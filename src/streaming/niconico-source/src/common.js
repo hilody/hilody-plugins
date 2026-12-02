@@ -83,6 +83,23 @@ function nicoGet(url, headers) {
     return { res: res };
 }
 
+// Value of cookie [name] from the response's Set-Cookie header(s). The runtime
+// joins repeated Set-Cookie headers with ", ", and Expires dates hold ", " too,
+// so the name is matched only at the start or right after a ", " separator.
+function readSetCookie(res, name) {
+    if (!res) return "";
+    var raw = "";
+    try {
+        if (typeof res.header === "function") raw = res.header("set-cookie") || "";
+        if (!raw && res.headers) raw = res.headers["set-cookie"] || "";
+    } catch (e) {
+        return "";
+    }
+    var re = new RegExp("(?:^|,\\s*)" + name + "=([^;,\\s]*)");
+    var m = String(raw).match(re);
+    return (m && m[1]) ? m[1] : "";
+}
+
 // Storage helpers (Quota-safe < 64 KiB)
 var CACHE_PREFIX = "nico:";
 

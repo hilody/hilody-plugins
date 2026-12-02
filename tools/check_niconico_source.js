@@ -83,7 +83,7 @@ test('common.js: extractNicoId and snapshot card parser', () => {
 });
 
 // 3. stream.js Domand access-rights HLS generation
-test('stream.js: Domand watch API and HLS output extraction', () => {
+function runNicoStream(setCookie) {
   let responseData = null;
   const mockResponse = {
     success: (d) => { responseData = { status: 'ok', data: d }; return responseData; },
@@ -127,7 +127,8 @@ test('stream.js: Domand watch API and HLS output extraction', () => {
         return {
           status: 201,
           ok: true,
-          header: () => null,
+          // Repeated Set-Cookie headers arrive joined with ", " (Expires holds one too).
+          header: (n) => (n === 'set-cookie' && setCookie) ? setCookie : null,
           json: () => ({
             meta: { status: 201 },
             data: {
@@ -145,11 +146,29 @@ test('stream.js: Domand watch API and HLS output extraction', () => {
   vm.runInContext(commonCode, ctx);
   vm.runInContext(streamCode, ctx);
 
-  const res = ctx.execute({ id: 'sm22791352' });
+  return ctx.execute({ id: 'sm22791352' });
+}
+
+test('stream.js: Domand watch API and HLS output extraction', () => {
+  const res = runNicoStream(
+    'nicosid=1.2; Expires=Wed, 02 Dec 2027 00:00:00 GMT; Path=/, ' +
+    'domand_bid=FAKEBID123; Max-Age=86400; Domain=.nicovideo.jp; Path=/; Secure; HttpOnly');
   assert.strictEqual(res.status, 'ok');
   assert.strictEqual(res.data.url, 'https://delivery.domand.nicovideo.jp/stream.m3u8?session=abc');
   assert.strictEqual(res.data.mimeType, 'application/x-mpegURL');
   assert.strictEqual(res.data.bitrate, 192000);
+  assert.strictEqual(res.data.headers.Cookie, 'domand_bid=FAKEBID123');
+  const names = Object.keys(res.data.headers).map((n) => n.toLowerCase());
+  assert.ok(names.length <= 20);
+  assert.ok(!names.includes('range') && !names.includes('if-range'));
+});
+
+test('stream.js: missing domand_bid cookie is an unavailable error', () => {
+  const res = runNicoStream(null);
+  assert.strictEqual(res.status, 'scriptError');
+  assert.strictEqual(res.opts.kind, 'unavailable');
+  const other = runNicoStream('x_domand_bid=nope; Path=/');
+  assert.strictEqual(other.status, 'scriptError');
 });
 
 // 4. search.js parser & snapshot query
@@ -328,7 +347,7 @@ test('NicoNico Douga live network search & stream generation', async () => {
           if (hlsResp.ok) {
             const hlsData = await hlsResp.json();
             const contentUrl = hlsData.data && hlsData.data.contentUrl;
-            console.log(`Live HLS stream URL: ${contentUrl}`);
+            console.log(`Live HLS stream host: ${new URL(contentUrl).host}`);
             assert.ok(contentUrl.startsWith('https://delivery.domand.nicovideo.jp/'));
           }
         }

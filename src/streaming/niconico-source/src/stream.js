@@ -108,6 +108,14 @@ function execute(input) {
         return Response.error("Không tìm thấy đường link HLS trong phản hồi của NicoNico", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
+    // The master playlist, the media playlists and the AES key on
+    // delivery.domand.nicovideo.jp answer 403 without the domand_bid cookie
+    // that this POST sets. Never log its value.
+    var domandBid = readSetCookie(hlsResp, "domand_bid");
+    if (!domandBid) {
+        return Response.error("NicoNico không cấp cookie phát HLS (domand_bid)", { kind: ERROR_KIND.UNAVAILABLE });
+    }
+
     var expiresAtMs = Date.now() + (24 * 3600 * 1000);
     if (hlsJson.data.expireTime) {
         var parsedTime = Date.parse(hlsJson.data.expireTime);
@@ -121,7 +129,8 @@ function execute(input) {
         headers: {
             "User-Agent": USER_AGENT,
             "Origin": "https://www.nicovideo.jp",
-            "Referer": "https://www.nicovideo.jp/watch/" + videoId
+            "Referer": "https://www.nicovideo.jp/watch/" + videoId,
+            "Cookie": "domand_bid=" + domandBid
         },
         mimeType: "application/x-mpegURL",
         bitrate: selectedAudio.bitRate || (preferredBitrate === "64kbps" ? 64000 : 192000),
