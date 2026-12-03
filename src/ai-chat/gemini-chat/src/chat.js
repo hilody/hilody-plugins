@@ -41,13 +41,22 @@ function run(input) {
   var url = streamUrl(model);
   var emitter = new Emitter();
   var best = null;
-  for (var k = 0; k < keys.length && k < MAX_SENDS; k++) {
-    var res = fetch(url, {
+  var sends = 0;
+  var gemma = isGemma(model);
+  for (var k = 0; k < keys.length && sends < MAX_SENDS; k++) {
+    var options = {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-goog-api-key': keys[k] },
       body: bodyText,
       stream: true,
-    });
+    };
+    sends++;
+    var res = fetch(url, options);
+    for (var r = 0; gemma && r < GEMMA_SERVER_RETRIES && isServerHiccup(res) && sends < MAX_SENDS; r++) {
+      res.close();
+      sends++;
+      res = fetch(url, options);
+    }
     var failed = null;
     try {
       if (!res.ok) failed = readHttpFailure(res);

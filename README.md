@@ -175,17 +175,19 @@ Provider data (`{ v: 1, p: <preset>, … }`, echoed only to the preset that made
 - OpenRouter `rd`: `reasoning_details` of the message (not for `anthropic/` models).
 - When the blob is too large `rd` and `ec` are dropped, then `rc` is truncated.
 
-Parameters by preset: OpenAI reasoning models (`o*`, `gpt-5*`) get `max_completion_tokens` and no `temperature`; DeepSeek with thinking on gets no `temperature`; DeepSeek with `thinking: off` sends `thinking: { type: "disabled" }`.
+Parameters by preset: OpenAI reasoning models (`o*`, `gpt-5*`, `gpt-6*` and later) get `max_completion_tokens` and no `temperature`; DeepSeek with thinking on gets no `temperature`; DeepSeek with `thinking: off` sends `thinking: { type: "disabled" }`.
 
 #### Gemini (`gemini-chat`)
 
 Config: `apiKeys`, `model` (single select, custom values allowed, default `gemini-3.5-flash-lite`), `temperature` (0–2), `maxOutputTokens` (1–65536), `thinking` (`auto` / `low` / `high`). One request per round to `https://generativelanguage.googleapis.com/v1beta/models/<model>:streamGenerateContent?alt=sse` (host `generativelanguage.googleapis.com`), key in `x-goog-api-key`. Docs: [streamGenerateContent](https://aistudio.google.com/api-reference/generate-content/stream-generate-content.md), [function calling](https://aistudio.google.com/docs/function-calling.md), [thinking](https://aistudio.google.com/docs/thinking).
 
-Models in the manifest (list: [models](https://aistudio.google.com/docs/models.md); each has a page `https://aistudio.google.com/docs/models/<id>.md`): `gemini-3.5-flash-lite` (default), `gemini-3.6-flash`, `gemini-3.8-flash`, `gemini-4-hydrogen`, `gemini-4-argon`, `gemini-4-carbon`, `gemini-3.1-pro-preview`, `gemini-2.5-flash-lite`. All have `tools: true`, `vision: false`, `context: 1048576`; other ids can be added by the user.
+Models in the manifest (list: [models](https://aistudio.google.com/docs/models.md); each has a page `https://aistudio.google.com/docs/models/<id>.md`): `gemini-3.5-flash-lite` (default), `gemini-3.6-flash`, `gemini-3.8-flash`, `gemini-4-hydrogen`, `gemini-4-argon`, `gemini-4-carbon`, `gemini-3.1-pro-preview`, `gemini-2.5-flash-lite` (`context: 1048576`), `gemma-4-31b-it`, `gemma-4-26b-a4b-it` (`context: 262144`; [Gemma on the Gemini API](https://gemma.ai/deployment/gemini-api/): function calling and system instructions). All have `tools: true`, `vision: false`; other ids can be added by the user. Retired ids are sent as their replacement: `gemini-3.7-flash` → `gemini-3.8-flash`, `gemini-3.5-flash` → `gemini-3.6-flash`, `gemini-flash-lite-latest` / `gemini-2.0-flash` / `gemini-2.0-flash-lite` → `gemini-3.5-flash-lite`.
 
 Refused models (`ai:model_not_found`): names matching `search|grounding|deep-research|computer-use|code-exec|url-context`.
 
 Thinking: `auto` leaves the model's default; `low` / `high` map to `thinkingLevel` for Gemini 3+ (Gemma: `minimal` / `high`), and to a token budget for Gemini 2.5 (`low` = 0, or 128 for Pro; `high` = the default). Thought parts never reach the text, the emits or the blob.
+
+Gemma 4 answers HTTP 500/503 to a good share of requests that pass when sent again: a Gemma model retries on the same key up to twice (Gemini models do not), within the run's 10 sends.
 
 Status table (docs as above; an `error` event inside the stream is classified the same way, and rotates only before any text or call was streamed):
 

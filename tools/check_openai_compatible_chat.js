@@ -274,6 +274,14 @@ const wellFormedStr = (s) => s.toWellFormed() === s;
   assert.ok(!('max_tokens' in b) && !('temperature' in b));
   const g5 = okRun(harness({ ...cfg, model: 'gpt-5-mini' }), input({ model: 'gpt-5-mini' }), [{ sse: fx('text_basic.sse') }]);
   assert.strictEqual(g5.requests[0].body.max_completion_tokens, 2048);
+  for (const m of ['gpt-6-luna', 'gpt-6.1-sol', 'gpt-6.1-terra', 'gpt-6-astra']) {
+    const g6 = okRun(harness({ ...cfg, model: m }), input({ model: m }), [{ sse: fx('text_basic.sse') }]).requests[0].body;
+    assert.strictEqual(g6.max_completion_tokens, 2048, m);
+    assert.ok(!('max_tokens' in g6) && !('temperature' in g6), m);
+  }
+  const g41 = okRun(harness({ ...cfg, model: 'gpt-4.1-mini' }), input({ model: 'gpt-4.1-mini' }), [{ sse: fx('text_basic.sse') }]).requests[0].body;
+  assert.strictEqual(g41.max_tokens, 2048);
+  assert.strictEqual(g41.temperature, 0.5);
   const old = okRun(harness(cfg), input(), [{ sse: fx('text_basic.sse') }]);
   assert.strictEqual(old.requests[0].body.max_tokens, 2048);
   assert.strictEqual(old.requests[0].body.temperature, 0.5);

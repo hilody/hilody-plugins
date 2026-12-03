@@ -300,6 +300,40 @@ t('429 + Retry-After', () => {
   assert.strictEqual(failed(r, 'rate_limit').retryAfterSec, 9);
 });
 
+t('Gemma 500/503 retried on the same key, Gemini not', () => {
+  const gemma = baseInput({ model: 'gemma-4-31b-it' });
+  const r = run([errBody(503, { code: 503, message: 'busy' }), errBody(500, { code: 500, message: 'x' }), answer('hi')], gemma);
+  assert.strictEqual(success(r).text, 'hi');
+  assert.strictEqual(r.requests.length, 3);
+  assert.ok(r.requests.every((q) => q.headers['x-goog-api-key'] === '«key#0»'));
+  // two retries at most, then server (no rotation)
+  const r2 = run([503, 503, 503, 503].map((s) => errBody(s, { code: s, message: 'busy' })), gemma, { config: { apiKeys: KEYS } });
+  failed(r2, 'server', 'server');
+  assert.strictEqual(r2.requests.length, 3);
+  // a Gemini model gets no retry
+  const r3 = run([errBody(503, { code: 503, message: 'busy' }), answer('never')]);
+  failed(r3, 'server', 'server');
+  assert.strictEqual(r3.requests.length, 1);
+  // a Gemma retry that hits a quota error still rotates to the next key
+  const r4 = run([errBody(503, { code: 503, message: 'busy' }), errBody(429, { code: 429, message: 'per day', status: 'RESOURCE_EXHAUSTED' }), answer('k2')],
+    gemma, { config: { apiKeys: KEYS } });
+  assert.strictEqual(success(r4).text, 'k2');
+  assert.strictEqual(r4.requests[2].headers['x-goog-api-key'], '«key#1»');
+});
+
+t('retired models mapped to their replacements', () => {
+  const pairs = [['gemini-3.7-flash', 'gemini-3.8-flash'], ['gemini-3.5-flash', 'gemini-3.6-flash'],
+    ['gemini-2.0-flash', 'gemini-3.5-flash-lite'], ['models/gemini-flash-lite-latest', 'gemini-3.5-flash-lite']];
+  for (const [from, to] of pairs) {
+    const r = run([answer('ok')], baseInput({ model: from }));
+    success(r);
+    assert.ok(r.requests[0].url.includes('/models/' + to + ':'), from + ' -> ' + r.requests[0].url);
+  }
+  // a current model is left alone
+  const r = run([answer('ok')], baseInput({ model: 'gemini-3.5-flash-lite' }));
+  assert.ok(r.requests[0].url.includes('/models/gemini-3.5-flash-lite:'));
+});
+
 t('404 model', () => {
   failed(run([errBody(404, { code: 404, status: 'NOT_FOUND', message: 'models/x is not found' })]), 'model_not_found', 'invalidResponse');
   // a model whose name implies provider-side tools is refused before any send

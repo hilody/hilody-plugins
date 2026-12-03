@@ -225,13 +225,32 @@ function positiveInt(v) {
 }
 
 /** The model id from the input or the settings, checked for the URL and the tool ban. */
+// Models Google shut down or dropped, mapped to their replacements so a saved
+// choice (or a custom id typed earlier) keeps working.
+var RETIRED_MODELS = {
+  'gemini-3.7-flash': 'gemini-3.8-flash',
+  'gemini-3.5-flash': 'gemini-3.6-flash',
+  'gemini-flash-lite-latest': 'gemini-3.5-flash-lite',
+  'gemini-2.0-flash': 'gemini-3.5-flash-lite',
+  'gemini-2.0-flash-lite': 'gemini-3.5-flash-lite',
+};
+
 function pickModel(input, configModel) {
   var raw = typeof input.model === 'string' && input.model ? input.model : configModel;
   if (typeof raw !== 'string' || !raw) throw new Fail('config');
   var model = raw.replace(/^models\//, '');
+  if (Object.prototype.hasOwnProperty.call(RETIRED_MODELS, model)) model = RETIRED_MODELS[model];
   if (!MODEL_ID.test(model)) throw new Fail('bad_request');
   if (PROVIDER_TOOL_MODEL.test(model)) throw new Fail('model_not_found');
   return model;
+}
+
+// Gemma 4 on the Gemini API answers 500/503 to a good share of requests that
+// pass when sent again; the same key gets up to two more tries.
+var GEMMA_SERVER_RETRIES = 2;
+
+function isServerHiccup(res) {
+  return res.status === 500 || res.status === 503;
 }
 
 /**

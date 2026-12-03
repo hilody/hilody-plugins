@@ -79,7 +79,8 @@ function providerFor(config) {
 }
 
 function isOpenAiReasoning(prov, model) {
-  return prov.preset === 'openai' && /^(o\d|gpt-5)/i.test(model);
+  // o-series and GPT-5 onwards (gpt-5*, gpt-6*, …) reason: no temperature, max_completion_tokens.
+  return prov.preset === 'openai' && /^(o\d|gpt-([5-9]|[1-9]\d))/i.test(model);
 }
 
 /** Temperature / max tokens / thinking, by preset. `opts.maxTokens` already merged (options wins). */

@@ -3,7 +3,7 @@
     "apiVersion": 1,
     "type": "ai-chat",
     "name": "Gemini Chat",
-    "version": 1,
+    "version": 2,
     "hosts": [
       "generativelanguage.googleapis.com"
     ],
@@ -70,6 +70,20 @@
         "tools": true,
         "vision": false,
         "context": 1048576
+      },
+      {
+        "id": "gemma-4-31b-it",
+        "title": "Gemma 4 31B",
+        "tools": true,
+        "vision": false,
+        "context": 262144
+      },
+      {
+        "id": "gemma-4-26b-a4b-it",
+        "title": "Gemma 4 26B A4B",
+        "tools": true,
+        "vision": false,
+        "context": 262144
       }
     ],
     "custom": {
@@ -133,6 +147,16 @@
           "value": "gemini-2.5-flash-lite",
           "title": "Gemini 2.5 Flash-Lite",
           "subtitle": "Dòng cũ, còn dùng được"
+        },
+        {
+          "value": "gemma-4-31b-it",
+          "title": "Gemma 4 31B",
+          "subtitle": "Model mở của Google, mạnh hơn 26B"
+        },
+        {
+          "value": "gemma-4-26b-a4b-it",
+          "title": "Gemma 4 26B A4B",
+          "subtitle": "Model mở của Google, nhanh hơn 31B"
         }
       ]
     },
