@@ -749,6 +749,17 @@
       "description": "Đường lượn theo nhạc, nốt nhạc bay ra từ đầu thanh."
     },
     {
+      "slug": "ocean",
+      "name": "Sóng biển",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "seekbar",
+      "hosts": [],
+      "path": "dist/ocean/plugin.zip",
+      "author": "kanaru313",
+      "description": "Con sóng đại dương chuyển sắc từ xanh thẳm lên bọt sóng sáng, tung bọt nước khi phát nhạc."
+    },
+    {
       "slug": "openai-compatible-chat",
       "name": "OpenAI-compatible",
       "version": 1,
@@ -911,7 +922,7 @@
     {
       "slug": "rocket",
       "name": "Tàu vũ trụ",
-      "version": 3,
+      "version": 4,
       "apiVersion": 1,
       "type": "seekbar",
       "hosts": [],
@@ -1022,6 +1033,17 @@
         "*"
       ],
       "icon": "dist/subsonic/icon.png"
+    },
+    {
+      "slug": "sunset",
+      "name": "Hoàng hôn",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "seekbar",
+      "hosts": [],
+      "path": "dist/sunset/plugin.zip",
+      "author": "kanaru313",
+      "description": "Dãy đồi hoàng hôn rực rỡ chuyển sắc từ đỏ thẫm lên vàng nắng, tỏa ánh chiều ấm áp."
     },
     {
       "slug": "vinyl",

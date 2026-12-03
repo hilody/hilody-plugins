@@ -1,0 +1,53 @@
+{
+  "metadata": {
+    "apiVersion": 1,
+    "type": "seekbar",
+    "slug": "ocean",
+    "name": "Sóng biển",
+    "description": "Con sóng đại dương chuyển sắc từ xanh thẳm lên bọt sóng sáng, tung bọt nước khi phát nhạc.",
+    "version": 1,
+    "author": "kanaru313",
+    "license": "CC0-1.0"
+  },
+  "seekbar": {
+    "track": {
+      "kind": "line",
+      "density": "mid",
+      "color": "height",
+      "rest": "dim"
+    },
+    "colors": {
+      "primary": "#90e0ef",
+      "secondary": "#0077b6"
+    },
+    "glow": 4,
+    "emitter": {
+      "image": "assets/foam.png",
+      "tint": "primary",
+      "size": [
+        10,
+        10
+      ],
+      "rate": 2.5,
+      "life": [
+        0.9,
+        1.8
+      ],
+      "velocity": {
+        "x": [
+          -20,
+          8
+        ],
+        "y": [
+          -24,
+          -6
+        ]
+      },
+      "spin": [
+        -30,
+        30
+      ],
+      "fade": true
+    }
+  }
+}

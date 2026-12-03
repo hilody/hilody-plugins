@@ -297,6 +297,23 @@ def car() -> None:
     save(sheet, SEEKBAR_DIR / "car" / "assets" / "car.png", (n * W, H))
 
 
+def ocean() -> None:
+    img = Image.new("RGBA", (12 * S, 12 * S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    P = lambda x, y: (x * S, y * S)
+    d.ellipse([P(3, 3), P(9, 9)], outline="black", width=int(1.4 * S))
+    d.ellipse([P(5, 4.5), P(6.5, 6)], fill="black")
+    save(img, SEEKBAR_DIR / "ocean" / "assets" / "foam.png", (12, 12))
+
+
+def sunset() -> None:
+    img = Image.new("RGBA", (12 * S, 12 * S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    P = lambda x, y: (x * S, y * S)
+    d.polygon([P(6, 1.5), P(7.5, 4.5), P(10.5, 6), P(7.5, 7.5), P(6, 10.5), P(4.5, 7.5), P(1.5, 6), P(4.5, 4.5)], fill="black")
+    save(img, SEEKBAR_DIR / "sunset" / "assets" / "spark.png", (12, 12))
+
+
 def generate_all() -> None:
     runner()
     snail()
@@ -316,7 +333,9 @@ def generate_all() -> None:
     fish()
     autumn()
     car()
-    print("ok: generated assets for all 22 seekbar plugins")
+    ocean()
+    sunset()
+    print("ok: generated assets for all 24 seekbar plugins")
 
 
 if __name__ == "__main__":

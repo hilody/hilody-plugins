@@ -1,0 +1,53 @@
+{
+  "metadata": {
+    "apiVersion": 1,
+    "type": "seekbar",
+    "slug": "sunset",
+    "name": "Hoàng hôn",
+    "description": "Dãy đồi hoàng hôn rực rỡ chuyển sắc từ đỏ thẫm lên vàng nắng, tỏa ánh chiều ấm áp.",
+    "version": 1,
+    "author": "kanaru313",
+    "license": "CC0-1.0"
+  },
+  "seekbar": {
+    "track": {
+      "kind": "line",
+      "density": "loose",
+      "color": "height",
+      "rest": "dim"
+    },
+    "colors": {
+      "primary": "#fcbf49",
+      "secondary": "#d62828"
+    },
+    "glow": 6,
+    "emitter": {
+      "image": "assets/spark.png",
+      "tint": "primary",
+      "size": [
+        10,
+        10
+      ],
+      "rate": 2.0,
+      "life": [
+        1.2,
+        2.2
+      ],
+      "velocity": {
+        "x": [
+          -15,
+          10
+        ],
+        "y": [
+          -20,
+          -5
+        ]
+      },
+      "spin": [
+        -45,
+        45
+      ],
+      "fade": true
+    }
+  }
+}
