@@ -29,7 +29,7 @@ KIND_KEYS = {
     **{k: WAVE for k in ("bars", "dots", "line", "mirror")},
     "squig": {"amplitude": {"low", "mid", "high"}, "wavelength": {"short", "mid", "long"},
               "motion": {"drift", "music", "still"}, "thumb": {"bar", "dot", "none"}},
-    "flat": {"thickness": {"thin", "mid", "thick"}, "thumb": {"bar", "dot", "none"}, "color": {"solid", "grad"}},
+    "flat": {"thickness": {"thin", "mid", "thick"}, "stroke": {"solid", "dots", "dashes"}, "thumb": {"bar", "dot", "none"}, "color": {"solid", "grad"}},
 }
 TOP_KEYS = {"track", "colors", "baseline", "glow", "thumb", "emitter"}
 SPRITE_KEYS = {"image", "frames", "fps", "size", "anchor", "tint", "paused"}
@@ -169,8 +169,8 @@ def check_size_anchor(part: str, a: dict) -> None:
     s = a["size"]
     if not isinstance(s, list) or len(s) != 2 or not all(is_num(x) for x in s):
         bad(f"seekbar.{part}.size", "must be [w, h] numbers")
-    if not (4 <= s[0] <= 64 and 4 <= s[1] <= 56):
-        bad(f"seekbar.{part}.size", "width 4-64, height 4-56 (the seek bar band is 56 high)")
+    if not (4 <= s[0] <= 64 and 4 <= s[1] <= 72):
+        bad(f"seekbar.{part}.size", "width 4-64, height 4-72 (the seek bar band is 72 high)")
     if "anchor" in a:
         pair(f"seekbar.{part}.anchor", a["anchor"], 0, 1)
     if "tint" in a:
@@ -396,6 +396,8 @@ def selftest() -> None:
         ("amplitude on bars", edit(lambda p: p["seekbar"].update(track={"kind": "bars", "amplitude": "low"})), {}, "seekbar.track.amplitude"),
         ("bad density", edit(lambda p: p["seekbar"].update(track={"kind": "bars", "density": "x"})), {}, "seekbar.track.density"),
         ("height on flat", edit(lambda p: p["seekbar"].update(track={"kind": "flat", "color": "height"})), {}, "seekbar.track.color"),
+        ("bad stroke", edit(lambda p: p["seekbar"].update(track={"kind": "flat", "stroke": "wavy"})), {}, "seekbar.track.stroke"),
+        ("stroke on bars", edit(lambda p: p["seekbar"].update(track={"kind": "bars", "stroke": "dots"})), {}, "seekbar.track.stroke"),
         ("rest on squig", edit(lambda p: p["seekbar"].update(track={"kind": "squig", "rest": "dim"})), {}, "seekbar.track.rest"),
         ("short hex", edit(lambda p: p["seekbar"].update(colors={"primary": "#fff"})), {}, "seekbar.colors.primary"),
         ("bad role", edit(lambda p: p["seekbar"].update(colors={"secondary": "red"})), {}, "seekbar.colors.secondary"),
@@ -409,7 +411,7 @@ def selftest() -> None:
         ("width % frames", with_thumb(frames=3), img, "seekbar.thumb.frames"),
         ("fps 31", with_thumb(fps=31), img, "seekbar.thumb.fps"),
         ("size small", with_thumb(size=[3, 16]), img, "seekbar.thumb.size"),
-        ("size tall", with_thumb(size=[16, 57]), img, "seekbar.thumb.size"),
+        ("size tall", with_thumb(size=[16, 73]), img, "seekbar.thumb.size"),
         ("anchor", with_thumb(anchor=[1.5, 0]), img, "seekbar.thumb.anchor"),
         ("paused", with_thumb(frames=2, paused=2), {"assets/t.png": _png(8, 8)}, "seekbar.thumb.paused"),
         ("thumb unknown key", with_thumb(rate=1), img, "seekbar.thumb.rate"),

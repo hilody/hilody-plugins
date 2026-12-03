@@ -73,14 +73,14 @@ Install is strict: the first problem is reported with its key path (for example 
 | `track.kind` | `bars` `dots` `line` `mirror` `squig` `flat` | required |
 | wave kinds (`bars` `dots` `line` `mirror`) | `density` `loose` / `mid` / `dense`; `color` `solid` / `grad` / `height`; `rest` `dim` / `outline` / `hide` | mid, solid, dim |
 | `squig` | `amplitude` `low` / `mid` / `high`; `wavelength` `short` / `mid` / `long`; `motion` `drift` / `music` / `still`; `thumb` `bar` / `dot` / `none` | mid, mid, drift, bar |
-| `flat` | `thickness` `thin` / `mid` / `thick`; `thumb` `bar` / `dot` / `none`; `color` `solid` / `grad` | mid, bar, solid |
+| `flat` | `thickness` `thin` / `mid` / `thick`; `stroke` `solid` / `dots` / `dashes`; `thumb` `bar` / `dot` / `none`; `color` `solid` / `grad` | mid, solid, bar, solid |
 | other kind's key | error (e.g. `amplitude` on `bars`) | - |
 | `colors.primary` / `.secondary` | role (`primary` `secondary` `tertiary` `onSurface` `onSurfaceVariant`) or `#rrggbb` (`#` + exactly 6 hex digits) | theme |
 | `baseline` | number 0.2-0.9 | 0.5 |
 | `glow` | number 0-16 (blur of colour A) | 0 |
 | `thumb.image` | `assets/<name>.png` or `.webp`, name `[A-Za-z0-9_.-]` 1-64 chars | - |
 | `thumb.frames` / `fps` | integer 1-64 / 1-30; image width must be divisible by `frames` | 1 / 12 |
-| `thumb.size` | `[w, h]` dp, w 4-64, h 4-56; required | - |
+| `thumb.size` | `[w, h]` dp, w 4-64, h 4-72 (the band height); required | - |
 | `thumb.anchor` | `[x, y]` 0-1, box offset at (head, baseline) | `[0.5, 0.5]` |
 | `thumb.tint` | colour | none (keep pixels) |
 | `thumb.paused` | frame index 0..frames-1 (paused and reduce-motion frame) | 0 |
@@ -95,9 +95,9 @@ Install is strict: the first problem is reported with its key path (for example 
 
 **Assets are drawn at 3x.** `size` is in dp; draw the image at 3 times that (a `[16, 16]` particle is a 48x48 image) so it stays sharp on dense screens. A sprite is a horizontal strip: width = frame width x `frames`, and each frame is stretched into `size`. `tools/gen_seekbar_assets.py` redraws the samples this way.
 
-**Baseline and clipping.** `baseline` moves the whole track and its overlay (thumb, particles) up or down inside the 56 dp band, by (baseline - 0.5) x 56. `bars`, `dots`, and `mirror` are only 32 dp tall, so with a baseline above about 0.72 they clip at the band's edge: the track is translated and clipped, never clamped. Pick a baseline <= 0.72 for them, or use `squig` / `flat`. `line` stands on its own 78 % baseline and rises ~40 dp tall (near the top edge), so keep `baseline` at the default `0.5` for `line` (values above `0.5` push its floor out of the bottom edge; values below `0.5` clip its peaks at the top).
+**Band, baseline and sizes.** The seek bar band is 72 dp high, set by Kanaru. `baseline` and `size` are relative to the band: `baseline` moves the whole track and its overlay (thumb, particles) by `translateY = (baseline - 0.5) x band height`, and a `size` height may be up to the band height. `bars`, `dots`, and `mirror` draw in a 42 dp wave area centred in the band; whatever a plugin draws is clipped at the band's edge, never clamped, so keep `baseline` low enough that the track and its thumb stay inside. `line` stands on its own baseline near the bottom and rises tall, so keep `baseline` at the default `0.5` for `line`.
 
-**Colour roles.** Roles follow the app theme (they change with the cover), `#hex` is fixed. When the user turns on *Apply to plugin styles* every plugin colour takes the user's colours and the base values follow the user's settings; image thumbs and untinted images stay as drawn.
+**Colour roles.** A plugin has its own colours only when `colors` has at least one `#rrggbb`. With own colours (the default choice, "From plugin"), `primary` = `colors.primary`, `secondary` / `tertiary` = `colors.secondary` (else `colors.primary`), and `#hex` is fixed. A plugin without `colors`, or with role-only `colors`, follows the page's colour setting (including its fill), and `track.color` applies only with own colours. When the user picks "My colours", everything follows the page. `onSurface` / `onSurfaceVariant` always come from the app theme. Image thumbs and untinted images stay as drawn.
 
 **Catalog `features`.** `tools/build.py` writes `"features": ["seekbar.lottie"]` into the `plugins.json` entry of every seekbar plugin with `thumb.lottie`, so an app without Lottie support shows it as "needs a newer Kanaru" instead of failing the install. Seekbar entries keep `hosts: []`.
 
