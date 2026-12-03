@@ -95,7 +95,7 @@ Install is strict: the first problem is reported with its key path (for example 
 
 **Assets are drawn at 3x.** `size` is in dp; draw the image at 3 times that (a `[16, 16]` particle is a 48x48 image) so it stays sharp on dense screens. A sprite is a horizontal strip: width = frame width x `frames`, and each frame is stretched into `size`. `tools/gen_seekbar_assets.py` redraws the samples this way.
 
-**Baseline and clipping.** `baseline` moves the whole track and its overlay (thumb, particles) up or down inside the 56 dp band, by (baseline - 0.5) x 56. The wave kinds are only 32 dp tall, so with a baseline above about 0.72 they clip at the band's edge: the track is translated and clipped, never clamped. Pick a baseline <= 0.72 for them, or use `squig` / `flat`.
+**Baseline and clipping.** `baseline` moves the whole track and its overlay (thumb, particles) up or down inside the 56 dp band, by (baseline - 0.5) x 56. `bars`, `dots`, and `mirror` are only 32 dp tall, so with a baseline above about 0.72 they clip at the band's edge: the track is translated and clipped, never clamped. Pick a baseline <= 0.72 for them, or use `squig` / `flat`. `line` stands on its own 78 % baseline and rises ~40 dp tall (near the top edge), so keep `baseline` at the default `0.5` for `line` (values above `0.5` push its floor out of the bottom edge; values below `0.5` clip its peaks at the top).
 
 **Colour roles.** Roles follow the app theme (they change with the cover), `#hex` is fixed. When the user turns on *Apply to plugin styles* every plugin colour takes the user's colours and the base values follow the user's settings; image thumbs and untinted images stay as drawn.
 

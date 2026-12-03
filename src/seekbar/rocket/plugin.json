@@ -5,17 +5,18 @@
     "slug": "rocket",
     "name": "Tàu vũ trụ",
     "description": "Tàu thám hiểm bay lướt trên đường sóng, động cơ phụt lửa khi lướt đi.",
-    "version": 2,
+    "version": 3,
     "author": "kanaru313",
     "license": "CC0-1.0"
   },
   "seekbar": {
-    "baseline": 0.78,
+    "baseline": 0.72,
     "track": {
-      "kind": "line",
-      "density": "mid",
-      "color": "grad",
-      "rest": "dim"
+      "kind": "squig",
+      "amplitude": "low",
+      "wavelength": "long",
+      "motion": "music",
+      "thumb": "none"
     },
     "colors": {
       "primary": "#3a86ff",

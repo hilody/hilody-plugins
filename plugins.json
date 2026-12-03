@@ -911,7 +911,7 @@
     {
       "slug": "rocket",
       "name": "Tàu vũ trụ",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "seekbar",
       "hosts": [],
@@ -995,7 +995,7 @@
     {
       "slug": "starfall",
       "name": "Mưa sao băng",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "seekbar",
       "hosts": [],
