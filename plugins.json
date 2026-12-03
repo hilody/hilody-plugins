@@ -922,7 +922,7 @@
     {
       "slug": "rocket",
       "name": "Tàu vũ trụ",
-      "version": 4,
+      "version": 5,
       "apiVersion": 1,
       "type": "seekbar",
       "hosts": [],
