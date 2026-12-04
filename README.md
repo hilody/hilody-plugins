@@ -59,7 +59,7 @@ A seekbar plugin (`metadata.type: "seekbar"`) gives the seek bar a custom look a
 ```
 src/seekbar/<slug>/
 ├── plugin.json      metadata / seekbar
-└── assets/          PNG / WebP images (sprite strips, particles), Lottie .json (coming, see below)
+└── assets/          PNG / WebP images (sprite strips, particles), Lottie .json (see Lottie below)
 ```
 
 Install is strict: the first problem is reported with its key path (for example `seekbar.track.amplitude`). `tools/check_seekbar.py` mirrors the same rules.
@@ -101,7 +101,22 @@ Install is strict: the first problem is reported with its key path (for example 
 
 **Catalog `features`.** `tools/build.py` writes `"features": ["seekbar.lottie"]` into the `plugins.json` entry of every seekbar plugin with `thumb.lottie`, so an app without Lottie support shows it as "needs a newer Kanaru" instead of failing the install. Seekbar entries keep `hosts: []`.
 
-**Lottie thumbs (coming).** `thumb.lottie` (with `size`, `anchor`, `recolor`, `paused`) is only accepted by a later Kanaru release; the rules for it (limits, allowed shapes) are completed with that release. Today `check_seekbar.py` keeps the first checks: shape and null layers only, no images, expressions or text, <= 20 layers, <= 300 frames.
+#### Lottie
+
+`thumb.lottie` (`assets/<name>.json`, with `size`, `anchor`, `recolor`, `paused`) needs a Kanaru release with Lottie support. The checker (`tools/lottie_rules.py`) applies the same rules as the app and refuses anything else. The first broken rule wins; its reason is named in the message.
+
+- **File:** UTF-8 JSON object, at most 256 KiB, nested at most 32 deep, at most 20 000 values. An object must not repeat a key (the app would read it differently from other parsers).
+- **Canvas and time:** `fr` 1..60; `ip` < `op` with at most 300 frames; `w` and `h` 1..1024; `ddd` 0 or absent.
+- **Numbers:** every number finite and at most 1e5 in size. Gradient stop count `g.p` is an integer 1..16; a star has at most 64 points (`pt`, including keyframe `s` and `e`).
+- **Layers:** 1..20, each a null (`ty` 3) or shape (`ty` 4) layer with a unique integer `ind`. `parent` names an existing layer and never loops back. No mattes (`tt`, `td`), no effects (`ef`), no images, precomps, text or fonts (`assets`, `fonts`, `chars` stay empty).
+- **Shapes:** only `gr sh rc el sr fl st gf gs tr tm`. No repeaters (`rp`), merges (`mm`) or dashed strokes (`d` on `st` / `gs`).
+- **Never allowed:** expressions (`x` as text), slots (`slots`, `sid`).
+- **Keys:** root, layer, transform, shape, property and keyframe objects may only use the standard Lottie keys; an unknown key is refused.
+- **Easing:** each keyframe handle `i` / `o` has `x` in 0..1 and `y` in -1..2; at most 64 different curves in the file.
+- **`recolor`:** at most 8 entries; each key is the `nm` of a group (`gr`) in the file, 1..64 characters, the value a colour role or `#rrggbb`.
+- **`paused`:** `"freeze"` or a frame index from 0 to `op - ip - 1`.
+
+Test files for these rules are in `tools/fixtures/seekbar/lottie/` (copied from the app, see its README); `--selftest` runs them.
 
 Check and build: `python3 -I tools/check_seekbar.py` (add `--selftest` to run the built-in hostile cases), then `python3 tools/build.py`.
 

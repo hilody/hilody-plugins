@@ -2,7 +2,7 @@
 """Check that every seekbar plugin in src/seekbar/<slug>/ follows the seekbar format v1 rules.
 
 The rules mirror what the Kanaru app enforces at install time (strict, first problem wins,
-the message names the key path). Lottie rules are unchanged from the first version.
+the message names the key path). Lottie rules: tools/lottie_rules.py (port of the app's lottie_rules.dart).
 
   python3 -I tools/check_seekbar.py             check every sample
   python3 -I tools/check_seekbar.py --selftest  build hostile manifests in memory, each must be refused
@@ -14,9 +14,16 @@ import re
 import struct
 import sys
 import zipfile
+import importlib.util
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SEEKBAR_DIR = ROOT / "src" / "seekbar"
+LOTTIE_FIXTURES = ROOT / "tools" / "fixtures" / "seekbar" / "lottie"
+
+# python3 -I leaves the script folder off sys.path, so load the sibling module by path
+_spec = importlib.util.spec_from_file_location("lottie_rules", pathlib.Path(__file__).resolve().parent / "lottie_rules.py")
+lottie_rules = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(lottie_rules)
 
 MIB = 1024 * 1024
 ROLES = {"primary", "secondary", "tertiary", "onSurface", "onSurfaceVariant"}
@@ -194,23 +201,18 @@ def check_thumb(th, files: dict, used: set) -> None:
         if src not in files:
             bad("seekbar.thumb.lottie", f"{src} is not in the package")
         used.add(src)
-        if len(files[src]) > 256 * 1024:
-            bad("seekbar.thumb.lottie", "Lottie file is larger than 256 KiB")
-        lot = json.loads(files[src].decode("utf-8"))
-        if lot.get("assets") or any(l.get("ty") not in (3, 4) for l in lot.get("layers", [])):
-            bad("seekbar.thumb.lottie", "only shape and null layers, no images, no expressions")
-        if len(lot.get("layers", [])) > 20 or lot.get("op", 0) - lot.get("ip", 0) > 300:
-            bad("seekbar.thumb.lottie", "at most 20 layers and 300 frames")
-        if '"x":"' in json.dumps(lot):
-            bad("seekbar.thumb.lottie", "expressions are not allowed")
-        if "recolor" in th:
-            if not isinstance(th["recolor"], dict):
-                bad("seekbar.thumb.recolor", "must be an object")
-            for k, v in th["recolor"].items():
-                colour(f"seekbar.thumb.recolor.{k}", v)
+        recolor = th.get("recolor", {})
+        if not isinstance(recolor, dict):
+            bad("seekbar.thumb.recolor", "must be an object")
+        for k, v in recolor.items():
+            colour(f"seekbar.thumb.recolor.{k}", v)
         p = th.get("paused", 0)
         if p != "freeze" and not is_int(p):
             bad("seekbar.thumb.paused", 'a frame index or "freeze"')
+        token = lottie_rules.check_lottie(files[src], list(recolor), None if p == "freeze" else p)
+        if token:
+            where = {"recolor": "seekbar.thumb.recolor", "paused": "seekbar.thumb.paused"}.get(token, "seekbar.thumb.lottie")
+            bad(where, f"Lottie rule {token}: {lottie_rules.REASONS[token]}")
         return
     w, _ = check_image_part("thumb", th, files, used, True)
     frames, fps = th.get("frames", 1), th.get("fps", 12)
@@ -345,6 +347,35 @@ def _png(w=8, h=8, extra=b"") -> bytes:
     return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0)) + extra + chunk(b"IDAT", b"")
 
 
+# fixture -> reason token; same as the app's test/plugins/domain/lottie_rules_test.dart, except the two
+# files with a repeated key, which this checker refuses as duplicate-key (the app re-encodes them).
+LOTTIE_FIXTURE_REASONS = {
+    "matte": "matte", "expression": "expression", "image_layer": "layer-type", "precomp": "assets",
+    "deep_nesting": "depth", "nodes_20001": "nodes", "frames_301": "duration", "repeater_1e6": "number",
+    "repeater_1e5": "shape", "star_pt_1e6": "number", "star_pt_1e5": "star-points", "star_pt_e": "star-points",
+    "slots": "slots", "slot_sid_only": "slots", "dash_huge": "dash", "gradient_p_17": "gradient",
+    "gradient_p_1e9": "number", "number_huge": "number", "unknown_shape_key": "key", "easing_y_100": "easing",
+    "easing_no_t": "easing", "easing_with_ty": "easing", "easing_65_unique": "easing",
+    "dup_ty_rp": "duplicate-key", "dup_layers": "duplicate-key", "parent_cycle": "parent-cycle",
+    "duplicate_ind": "layer-index", "parent_missing": "parent", "merge_mm": "shape",
+}
+
+
+def lottie_fixtures(failed: list) -> int:
+    """Runs every fixture file; appends mismatches to `failed`; returns the count."""
+    files = {f.stem: f for f in sorted(LOTTIE_FIXTURES.glob("*.json"))}
+    for name in files.keys() ^ (LOTTIE_FIXTURE_REASONS.keys() | {"valid_vinyl"}):
+        failed.append(f"lottie fixture {name}: missing file or missing expectation")
+    for name, f in files.items():
+        if name == "valid_vinyl":
+            got, want = lottie_rules.check_lottie(f.read_bytes(), ["label"]), None
+        else:
+            got, want = lottie_rules.check_lottie(f.read_bytes()), LOTTIE_FIXTURE_REASONS.get(name)
+        if got != want:
+            failed.append(f"lottie fixture {name}: got {got}, wanted {want}")
+    return len(files)
+
+
 def selftest() -> None:
     def base():
         return {
@@ -449,9 +480,10 @@ def selftest() -> None:
         validate("t", emitter(), dict(img))
     except Problem as e:
         failed.append(f"valid manifest refused: {e}")
+    fixtures = lottie_fixtures(failed)
     if failed:
         raise SystemExit("selftest failed:\n  " + "\n  ".join(failed))
-    print(f"selftest ok: {len(cases)} hostile cases refused")
+    print(f"selftest ok: {len(cases)} hostile cases and {fixtures} Lottie fixtures")
 
 
 def main() -> None:
