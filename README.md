@@ -537,6 +537,16 @@ Translates lyrics line by line using Alibaba Cloud DashScope (Qwen) API (`dashsc
 
 Cung cấp khả năng tìm kiếm bài hát, dán link track/album/playlist và giải mã link stream MP3 320 kbps chất lượng cao từ nền tảng Audius thông qua REST API công khai (`api.audius.co`).
 
+#### Trang nguồn (tabs)
+
+`home.js` trả về danh sách tab (không gọi mạng); mỗi tab do `tab.js` tải khi mở, phân trang bằng `next` (offset):
+
+| Tab | API | Nội dung | Kiểu | BXH | Phân trang |
+|---|---|---|---|---|---|
+| Thịnh hành | `/v1/tracks/trending` | Track thịnh hành | danh sách | có | có |
+| Mới | `/v1/tracks/trending/underground` | Track mới / underground | danh sách | không | có |
+| Playlist hot | `/v1/playlists/trending` | Playlist thịnh hành | danh sách | không | có |
+
 #### Contract
 
 - **`search.js`**:
@@ -571,6 +581,15 @@ Cung cấp khả năng tìm kiếm bài hát, dán link track/album/playlist và
 > **Lưu ý:** Đây là plugin loại `streaming` (nguồn phát âm thanh). Ứng dụng Kanaru hiện tại chưa hỗ trợ loại plugin này (đang trong giai đoạn spike / phát triển nền tảng).
 
 Cung cấp khả năng tìm kiếm bài hát, dán link track/playlist và giải mã link stream HLS AAC 160 kbps (hoặc MP3) chất lượng cao từ SoundCloud thông qua API v2 nội bộ (`api-v2.soundcloud.com`). Tự động trích xuất và xoay vòng `client_id` từ web client, tự hồi phục khi token hết hạn.
+
+#### Trang nguồn (tabs)
+
+`home.js` trả về danh sách tab (không gọi mạng); mỗi tab do `tab.js` tải khi mở, phân trang bằng `next` (offset):
+
+| Tab | API | Nội dung | Kiểu | Phân trang |
+|---|---|---|---|---|
+| Thịnh hành | `/search/tracks?q=top hits` | Track nổi bật | danh sách | có |
+| Playlist hot | `/search/playlists?q=hot hits` | Playlist nổi bật | danh sách | có |
 
 #### Contract
 
@@ -607,6 +626,16 @@ Cung cấp khả năng tìm kiếm bài hát, dán link track/playlist và giả
 > **Lưu ý:** Đây là plugin loại `streaming` (nguồn phát âm thanh). Ứng dụng Kanaru hiện tại chưa hỗ trợ loại plugin này (đang trong giai đoạn spike / phát triển nền tảng).
 
 Cung cấp khả năng tìm kiếm video/playlist âm nhạc và giải mã trực tiếp URL luồng audio (Opus ~160 kbps hoặc AAC ~128 kbps) từ YouTube thông qua client Innertube `VISIONOS`.
+
+#### Trang nguồn (tabs)
+
+`home.js` trả về danh sách tab (không gọi mạng); mỗi tab do `tab.js` tải khi mở:
+
+| Tab | API | Nội dung | Kiểu | BXH | Phân trang |
+|---|---|---|---|---|---|
+| Khám phá | Innertube `browse` (kênh YouTube Music Topic) | Trang trộn nhiều mục như trước | section | không | không |
+| BXH Việt Nam | `music.youtube.com` Innertube `browse` (`VLPL…` 100 video nhạc hàng đầu VN) | Top 100 bài hát | danh sách | có | không |
+| Mới phát hành | `music.youtube.com` Innertube `browse` (`FEmusic_new_releases`) | Video nhạc mới | danh sách | không | không |
 
 #### Contract
 
@@ -651,6 +680,16 @@ Cung cấp khả năng tìm kiếm video/playlist âm nhạc và giải mã tr�
 
 Cung cấp khả năng tìm kiếm video âm nhạc, giải mã link shortlink `b23.tv`, mã `BV...`/`av...` và bóc tách luồng âm thanh DASH (`.m4a` AAC 64–192 kbps) trực tiếp từ Bilibili. Bắt buộc kèm header `Referer: https://www.bilibili.com/` khi stream.
 
+#### Trang nguồn (tabs)
+
+`home.js` trả về danh sách tab (không gọi mạng); mỗi tab do `tab.js` tải khi mở, phân trang bằng `next` (số trang):
+
+| Tab | API | Nội dung | Kiểu | BXH | Phân trang |
+|---|---|---|---|---|---|
+| BXH âm nhạc | `/x/web-interface/ranking/v2?rid=3` | Top 100 nhạc | danh sách | có | không |
+| Thịnh hành | `/x/web-interface/popular` | Video thịnh hành | danh sách | không | có |
+| Mới đăng | `/x/web-interface/newlist?rid=3` | Video nhạc mới | danh sách | không | có |
+
 #### Contract
 
 - **`search.js`**:
@@ -685,6 +724,16 @@ Cung cấp khả năng tìm kiếm video âm nhạc, giải mã link shortlink `
 
 Kết nối tới danh bạ hơn 30.000 đài phát thanh Internet cộng đồng toàn cầu (`api.radio-browser.info`) với các luồng Icecast / Shoutcast phát liên tục 24/7. Hỗ trợ truyền header `Icy-MetaData: 1` cho phép player trích xuất tiêu đề bài hát thời gian thực.
 
+#### Trang nguồn (tabs)
+
+`home.js` trả về danh sách tab (không gọi mạng); mỗi tab do `tab.js` tải khi mở, phân trang bằng `next` (offset):
+
+| Tab | API | Nội dung | Phân trang |
+|---|---|---|---|
+| Bình chọn cao | `/json/stations/search?order=votes` | Đài nhiều bình chọn | có |
+| Nghe nhiều | `/json/stations/search?order=clickcount` | Đài được nghe nhiều | có |
+| Việt Nam | `/json/stations/search?countrycode=VN` | Đài Việt Nam | có |
+
 #### Contract
 
 - **`search.js`**:
@@ -705,6 +754,16 @@ Kết nối tới danh bạ hơn 30.000 đài phát thanh Internet cộng đồn
 > **Lưu ý:** Đây là plugin loại `streaming` (nguồn phát âm thanh). Ứng dụng Kanaru hiện tại chưa hỗ trợ loại plugin này (đang trong giai đoạn spike / phát triển nền tảng).
 
 Cung cấp khả năng tìm kiếm bài hát nhạc Việt (V-Pop) và giải mã đường link trực tiếp CDN MP3 128 kbps từ ZingMP3. Tự động sinh chữ ký bảo mật HMAC-SHA512 + SHA-256 kèm quản lý session cookie `zmp3_rqid`.
+
+#### Trang nguồn (tabs)
+
+`home.js` trả về danh sách tab (không gọi mạng); mỗi tab do `tab.js` tải khi mở:
+
+| Tab | API | Nội dung | Kiểu | BXH |
+|---|---|---|---|---|
+| Khám phá | `/page/get/home` | Trang trộn như trước | section | không |
+| #zingchart | `/page/get/chart-home` | Bảng xếp hạng thời gian thực | danh sách | có |
+| Mới phát hành | `/page/get/newrelease-chart` | Bài mới ra | danh sách | không |
 
 #### Contract
 
@@ -734,6 +793,18 @@ Cung cấp khả năng tìm kiếm bài hát nhạc Việt (V-Pop) và giải m�
 > **Lưu ý:** Đây là plugin loại `streaming` (nguồn phát âm thanh). Ứng dụng Kanaru hiện tại chưa hỗ trợ loại plugin này (đang trong giai đoạn spike / phát triển nền tảng).
 
 Cung cấp khả năng tìm kiếm, duyệt bảng xếp hạng Top 100, thể loại, nghệ sĩ, playlist và trích xuất đường link stream MP3 128/320 kbps trực tiếp từ NhacCuaTui thông qua API chính thức `graph.nhaccuatui.com`.
+
+#### Trang nguồn (tabs)
+
+`home.js` trả về danh sách tab (không gọi mạng); mỗi tab do `tab.js` tải khi mở. Cả 5 tab dùng chung `GET /app/playlist/top-100` (API chỉ có endpoint này): `Khám phá` hiện tất cả khu vực, bốn tab còn lại lọc đúng một khu vực trong cùng phản hồi:
+
+| Tab | Khu vực Top 100 |
+|---|---|
+| Khám phá | tất cả khu vực |
+| Việt Nam | `Vietnam` |
+| US-UK | `US-UK` |
+| Châu Á | `Asia` |
+| Lo-fi | `Lo-fi` |
 
 #### Contract
 
@@ -766,6 +837,17 @@ Cung cấp khả năng tìm kiếm, duyệt bảng xếp hạng Top 100, thể l
 
 Nguồn phát âm thanh Kuwo Music (酷我音乐 - MP3 128/320 kbps) cho Kanaru. Hỗ trợ tìm kiếm kho nhạc Hoa (C-Pop), Anime/J-Pop, US-UK đồ sộ, khám phá bảng xếp hạng Kuwo Billboard, danh sách phát, album, trang cá nhân nghệ sĩ và trích xuất đường dẫn CDN trực tiếp thông qua Antiserver gateway.
 
+#### Trang nguồn (tabs)
+
+`home.js` trả về danh sách tab (không gọi mạng); mỗi tab do `tab.js` tải khi mở bằng `search.kuwo.cn/r.s`, phân trang bằng `next` (số trang `pn`):
+
+| Tab | Từ khoá | Nội dung |
+|---|---|---|
+| Hot · 热歌榜 | `热歌` | Nhạc hot |
+| Douyin · 抖音 | `抖音` | Nhạc thịnh hành Douyin |
+| 经典老歌 | `经典` | Nhạc Hoa bất hủ |
+| Anime · 动漫 | `动漫` | Anime / ACG |
+
 #### Contract
 
 - **`search.js`**:
@@ -796,6 +878,17 @@ Nguồn phát âm thanh Kuwo Music (酷我音乐 - MP3 128/320 kbps) cho Kanaru.
 > **Lưu ý:** Đây là plugin loại `streaming` (nguồn phát âm thanh). Ứng dụng Kanaru hiện tại chưa hỗ trợ loại plugin này (đang trong giai đoạn spike / phát triển nền tảng).
 
 Nguồn phát âm thanh Internet Archive (`archive.org`) cho Kanaru. Cho phép tìm kiếm và thưởng thức hàng triệu bản thu âm lịch sử, live concert âm thanh phòng thu (Live Music Archive), nhạc cổ điển, đĩa than 78 vòng (The Great 78 Project), podcast và sách nói cộng đồng hoàn toàn mở và miễn phí.
+
+#### Trang nguồn (tabs)
+
+`home.js` trả về danh sách tab (không gọi mạng); mỗi tab do `tab.js` tải khi mở qua `advancedsearch.php`, phân trang bằng `next` (số trang):
+
+| Tab | Bộ sưu tập | Nội dung |
+|---|---|---|
+| Live Concert | `etree` | Live Music Archive |
+| Đĩa 78 vòng | `georgeblood` | Đĩa than 78 vòng |
+| Cổ điển | Mozart / Beethoven / Bach / Chopin | Nhạc cổ điển |
+| Sách nói | `audio_bookspoetry` | Sách nói & thơ |
 
 #### Contract
 
@@ -829,6 +922,16 @@ Nguồn phát âm thanh Internet Archive (`archive.org`) cho Kanaru. Cho phép t
 
 Nguồn phát âm thanh Jamendo Music (`api.jamendo.com` - MP3 320 kbps / Creative Commons) cho Kanaru. Khám phá kho nhạc mở độc lập lớn nhất thế giới với hơn 600.000 bài hát chất lượng cao từ các nghệ sĩ độc lập toàn cầu. Hỗ trợ đầy đủ tìm kiếm theo tên, tag âm nhạc, duyệt album, nghệ sĩ, playlist và nghe nhạc 100% hợp pháp không lo chặn WAF/IP.
 
+#### Trang nguồn (tabs)
+
+`home.js` trả về danh sách tab (không gọi mạng); mỗi tab do `tab.js` tải khi mở:
+
+| Tab | API | Nội dung | Kiểu | BXH | Phân trang |
+|---|---|---|---|---|---|
+| Khám phá | `tracks/` (weekly hot, acoustic, chillout) | Trang trộn như trước | section | không | không |
+| Thịnh hành | `tracks/?order=popularity_week` | Bài thịnh hành tuần | danh sách | có | có |
+| Mới phát hành | `tracks/?order=releasedate_desc` | Bài mới ra | danh sách | không | có |
+
 #### Contract
 
 - **`search.js`**:
@@ -859,6 +962,16 @@ Nguồn phát âm thanh Jamendo Music (`api.jamendo.com` - MP3 320 kbps / Creati
 > **Lưu ý:** Đây là plugin loại `streaming` (nguồn phát âm thanh). Ứng dụng Kanaru hiện tại chưa hỗ trợ loại plugin này (đang trong giai đoạn spike / phát triển nền tảng).
 
 Nguồn phát âm thanh Bandcamp (`bandcamp.com` - MP3 128 kbps) cho Kanaru. Bóc tách và phát trực tuyến hàng triệu album và track nhạc Indie, Synthwave, Lofi, Game OST và Doujin Music từ các nghệ sĩ độc lập trên toàn thế giới thông qua dữ liệu nhúng `data-tralbum` và CDN `t4.bcbits.com`.
+
+#### Trang nguồn (tabs)
+
+`home.js` trả về danh sách tab (không gọi mạng); mỗi tab do `tab.js` tải khi mở qua `bandcamp.com/api/fuzzysearch/2/app_autocomplete` (chỉ lấy album và track):
+
+| Tab | Từ khoá |
+|---|---|
+| Lofi & Chill | `lofi` |
+| Synthwave | `synthwave` |
+| Game OST | `game soundtrack` |
 
 #### Contract
 
@@ -893,6 +1006,17 @@ Nguồn phát âm thanh Bandcamp (`bandcamp.com` - MP3 128 kbps) cho Kanaru. Bó
 
 Nguồn phát âm thanh NicoNico Douga (ニコニコ動画 - AAC 192 kbps HLS) cho Kanaru. Khám phá kho dữ liệu âm nhạc Vocaloid, Utaite (Cover), Touhou Project và Doujin music đồ sộ thông qua Snapshot Search API v2 và giao thức truyền tải đa phương tiện Dwango Domand Delivery.
 
+#### Trang nguồn (tabs)
+
+`home.js` trả về danh sách tab (không gọi mạng); mỗi tab do `tab.js` tải khi mở qua Snapshot Search API v2, sắp theo lượt xem, phân trang bằng `next` (offset):
+
+| Tab | Bộ lọc | Nội dung | BXH |
+|---|---|---|---|
+| VOCALOID | `tags=VOCALOID` | Bảng xếp hạng VOCALOID | có |
+| Hát lại | `tags=歌ってみた` | Utaite / cover | có |
+| Touhou | `tags=東方` | Touhou & doujin | có |
+| Âm nhạc | `categoryTags=音楽` | Nhạc nói chung | có |
+
 #### Contract
 
 - **`search.js`**:
@@ -926,6 +1050,16 @@ Nguồn phát âm thanh NicoNico Douga (ニコニコ動画 - AAC 192 kbps HLS) c
 > **Lưu ý:** Đây là plugin loại `streaming` (nguồn phát âm thanh). Ứng dụng Kanaru hiện tại chưa hỗ trợ loại plugin này (đang trong giai đoạn spike / phát triển nền tảng).
 
 Nguồn phát âm thanh chuẩn Subsonic REST API (tương thích Navidrome, Airsonic, Subsonic, Gonic). Hỗ trợ xác thực token salt MD5, tìm kiếm thư viện cá nhân và stream trực tiếp / transcode đa định dạng với byte-range requests cho gapless playback mượt mà. Mặc định kết nối sẵn máy chủ demo `https://demo.navidrome.org`.
+
+#### Trang nguồn (tabs)
+
+`home.js` trả về danh sách tab (không gọi mạng); mỗi tab do `tab.js` tải khi mở bằng `getAlbumList2.view`:
+
+| Tab | `type` | Nội dung |
+|---|---|---|
+| Mới thêm | `recent` | Album thêm gần đây |
+| Nghe nhiều | `frequent` | Album nghe nhiều nhất |
+| Yêu thích | `starred` | Album đã đánh dấu |
 
 #### Contract
 

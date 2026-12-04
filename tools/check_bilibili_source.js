@@ -10,6 +10,8 @@ const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'),
 const commonCode = fs.readFileSync(path.join(pluginDir, 'src', 'common.js'), 'utf8');
 const searchCode = fs.readFileSync(path.join(pluginDir, 'src', 'search.js'), 'utf8');
 const streamCode = fs.readFileSync(path.join(pluginDir, 'src', 'stream.js'), 'utf8');
+const homeCode = fs.readFileSync(path.join(pluginDir, 'src', 'home.js'), 'utf8');
+const tabCode = fs.readFileSync(path.join(pluginDir, 'src', 'tab.js'), 'utf8');
 
 let passedTests = 0;
 function test(name, fn) {
@@ -33,6 +35,7 @@ test('plugin.json structure and fields', () => {
   assert.ok(manifest.metadata.hosts.includes('api.bilibili.com'));
   assert.strictEqual(manifest.script.search, 'search.js');
   assert.strictEqual(manifest.script.stream, 'stream.js');
+  assert.strictEqual(manifest.script.tab, 'tab.js');
   assert.ok(manifest.config && manifest.config.quality);
 });
 
@@ -393,6 +396,100 @@ test('all 10 scripts exported and conform to latest source contract', () => {
   const resolveRes = runScript('resolve.js', { url: 'https://www.bilibili.com/video/BV1xx411c7mD' }, { pluginSlug: 'bilibili' });
   assert.strictEqual(resolveRes.result.status, 'ok');
   assert.strictEqual(resolveRes.result.data.kind, 'track');
+});
+
+// 9. Offline home.js tabs & tab.js tests
+test('home.js returns tabs with no fetch and tab.js parses rank/popular/new', () => {
+  let fetchCalled = 0;
+  const mockResponse = {
+    success: (d) => ({ status: 'ok', data: d }),
+    error: (m, o) => ({ status: 'scriptError', message: m, opts: o }),
+  };
+  const homeCtx = vm.createContext({
+    Response: mockResponse,
+    fetch: () => { fetchCalled++; throw new Error('home.js must not fetch'); },
+  });
+  vm.runInContext(homeCode, homeCtx);
+  const homeRes = homeCtx.execute({});
+  assert.strictEqual(homeRes.status, 'ok');
+  assert.strictEqual(fetchCalled, 0);
+  assert.deepStrictEqual(Array.from(homeRes.data.map((t) => t.input)), ['rank', 'popular', 'new']);
+
+  const biliItem = (i) => ({
+    bvid: `BV1xx411c7m${i}`,
+    title: `Video ${i}`,
+    author: 'UP chủ',
+    mid: 1000 + i,
+    duration: 180 + i,
+    pic: `http://i0.hdslb.com/bfs/archive/${i}.jpg`,
+    arcurl: `https://www.bilibili.com/video/BV1xx411c7m${i}`,
+  });
+  const pageItems = (i) => Array.from({ length: 20 }, (_, k) => biliItem(i * 20 + k));
+
+  const tabCtx = vm.createContext({
+    Response: mockResponse,
+    load: () => {},
+    localConfig: { getItem: () => null },
+    cacheStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    fetch: (url) => {
+      if (url.includes('/x/web-interface/popular')) {
+        const pn = parseInt(url.match(/pn=(\d+)/)[1], 10);
+        return {
+          status: 200, ok: true, text: () => JSON.stringify({
+            code: 0, data: { list: pageItems(pn), no_more: pn >= 3 },
+          }),
+        };
+      }
+      if (url.includes('/x/web-interface/newlist')) {
+        const pn = parseInt(url.match(/pn=(\d+)/)[1], 10);
+        return {
+          status: 200, ok: true, text: () => JSON.stringify({
+            code: 0, data: { archives: pn === 1 ? pageItems(1) : [biliItem(99)], page: { count: 50, num: pn, size: 20 } },
+          }),
+        };
+      }
+      if (url.includes('/x/web-interface/ranking/v2')) {
+        return { status: 200, ok: true, text: () => JSON.stringify({ code: 0, data: { list: pageItems(1) } }) };
+      }
+      return { status: 404, ok: false, text: () => '{}' };
+    },
+  });
+  vm.runInContext(commonCode, tabCtx);
+  vm.runInContext(tabCode, tabCtx);
+
+  const rk = tabCtx.execute({ input: 'rank' });
+  assert.strictEqual(rk.status, 'ok');
+  assert.strictEqual(rk.data.rank, true);
+  assert.strictEqual(rk.data.items.length, 20);
+  assert.strictEqual(rk.data.next, null);
+  assert.strictEqual(rk.data.items[0].id, 'BV1xx411c7m20');
+
+  const pop1 = tabCtx.execute({ input: 'popular', next: null });
+  assert.strictEqual(pop1.status, 'ok');
+  assert.strictEqual(pop1.data.next, '2');
+  assert.strictEqual(pop1.data.rank, undefined);
+
+  const pop3 = tabCtx.execute({ input: 'popular', next: '3' });
+  assert.strictEqual(pop3.status, 'ok');
+  assert.strictEqual(pop3.data.next, null);
+
+  const nw = tabCtx.execute({ input: 'new', next: null });
+  assert.strictEqual(nw.status, 'ok');
+  assert.strictEqual(nw.data.items.length, 20);
+  assert.strictEqual(nw.data.next, '2');
+
+  const bad = tabCtx.execute({ input: 'nope' });
+  assert.strictEqual(bad.status, 'scriptError');
+});
+
+// 10. Live integration test for tab.js
+test('Live integration test: tab.js rank, popular, new', () => {
+  for (const which of ['rank', 'popular', 'new']) {
+    const res = runScript('tab.js', { input: which, next: null }, { pluginSlug: 'bilibili' });
+    assert.strictEqual(res.result.status, 'ok', `tab ${which} failed`);
+    assert.ok(Array.isArray(res.result.data.items) && res.result.data.items.length > 0, `tab ${which} empty`);
+  }
 });
 
 console.log(`\nAll ${passedTests} Bilibili tests passed successfully.`);

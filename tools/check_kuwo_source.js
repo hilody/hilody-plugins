@@ -14,6 +14,7 @@ const albumCode = fs.readFileSync(path.join(pluginDir, 'src', 'album.js'), 'utf8
 const artistCode = fs.readFileSync(path.join(pluginDir, 'src', 'artist.js'), 'utf8');
 const relatedCode = fs.readFileSync(path.join(pluginDir, 'src', 'related.js'), 'utf8');
 const homeCode = fs.readFileSync(path.join(pluginDir, 'src', 'home.js'), 'utf8');
+const tabCode = fs.readFileSync(path.join(pluginDir, 'src', 'tab.js'), 'utf8');
 const genreCode = fs.readFileSync(path.join(pluginDir, 'src', 'genre.js'), 'utf8');
 const resolveCode = fs.readFileSync(path.join(pluginDir, 'src', 'resolve.js'), 'utf8');
 const autocompleteCode = fs.readFileSync(path.join(pluginDir, 'src', 'autocomplete.js'), 'utf8');
@@ -47,6 +48,7 @@ test('plugin.json structure and fields', () => {
   assert.strictEqual(manifest.script.artist, 'artist.js');
   assert.strictEqual(manifest.script.related, 'related.js');
   assert.strictEqual(manifest.script.home, 'home.js');
+  assert.strictEqual(manifest.script.tab, 'tab.js');
   assert.strictEqual(manifest.script.genre, 'genre.js');
   assert.strictEqual(manifest.script.resolve, 'resolve.js');
   assert.strictEqual(manifest.script.autocomplete, 'autocomplete.js');
@@ -301,6 +303,71 @@ test('Kuwo live network smoke test (search + stream)', async () => {
     }
   } catch (err) {
     console.log('Live network test skipped/failed gracefully:', err.message);
+  }
+});
+
+// 8. Offline home.js tabs & tab.js tests
+test('home.js returns tabs with no fetch and tab.js pages each query', () => {
+  let fetchCalled = 0;
+  const mockResponse = {
+    success: (d) => ({ status: 'ok', data: d }),
+    error: (m, o) => ({ status: 'scriptError', message: m, opts: o }),
+  };
+  const homeCtx = vm.createContext({
+    Response: mockResponse,
+    fetch: () => { fetchCalled++; throw new Error('home.js must not fetch'); },
+  });
+  vm.runInContext(homeCode, homeCtx);
+  const homeRes = homeCtx.execute({});
+  assert.strictEqual(homeRes.status, 'ok');
+  assert.strictEqual(fetchCalled, 0);
+  assert.deepStrictEqual(Array.from(homeRes.data.map((t) => t.input)), ['hot', 'douyin', 'classic', 'anime']);
+
+  const abslist = Array.from({ length: 20 }, (_, i) => ({
+    MUSICRID: `MUSIC_${1000 + i}`,
+    NAME: `Kuwo Song ${i}`,
+    ARTIST: 'Kuwo Artist',
+    DURATION: '210',
+    web_albumpic_short: `albumpic/${i}.jpg`,
+    ALBUMID: String(900 + i),
+  }));
+  const requests = [];
+  const tabCtx = vm.createContext({
+    Response: mockResponse,
+    load: () => {},
+    localConfig: { getItem: () => null },
+    cacheStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    fetch: (url) => {
+      requests.push(url);
+      return { status: 200, ok: true, json: () => ({ abslist }) };
+    },
+  });
+  vm.runInContext(commonCode, tabCtx);
+  vm.runInContext(tabCode, tabCtx);
+
+  const hot = tabCtx.execute({ input: 'hot', next: null });
+  assert.strictEqual(hot.status, 'ok');
+  assert.strictEqual(hot.data.items.length, 20);
+  assert.strictEqual(hot.data.next, '1');
+  assert.ok(decodeURIComponent(requests[requests.length - 1]).includes('all=热歌'));
+
+  const anime = tabCtx.execute({ input: 'anime', next: '2' });
+  assert.strictEqual(anime.status, 'ok');
+  assert.ok(requests[requests.length - 1].includes('pn=2'));
+  assert.ok(decodeURIComponent(requests[requests.length - 1]).includes('all=动漫'));
+
+  const bad = tabCtx.execute({ input: 'nope' });
+  assert.strictEqual(bad.status, 'scriptError');
+});
+
+// 9. Live integration test for tab.js
+test('Kuwo live tab.js hot/douyin/classic/anime', async () => {
+  const { runScript } = require('./source_harness.js');
+  for (const which of ['hot', 'douyin', 'classic', 'anime']) {
+    const res = runScript('tab.js', { input: which, next: null }, { pluginSlug: 'kuwo-source' });
+    assert.strictEqual(res.result.status, 'ok', `tab ${which} failed`);
+    assert.ok(Array.isArray(res.result.data.items) && res.result.data.items.length > 0, `tab ${which} empty`);
   }
 });
 

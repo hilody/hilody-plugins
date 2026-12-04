@@ -9,6 +9,8 @@ const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'),
 const commonCode = fs.readFileSync(path.join(pluginDir, 'src', 'common.js'), 'utf8');
 const searchCode = fs.readFileSync(path.join(pluginDir, 'src', 'search.js'), 'utf8');
 const streamCode = fs.readFileSync(path.join(pluginDir, 'src', 'stream.js'), 'utf8');
+const homeCode = fs.readFileSync(path.join(pluginDir, 'src', 'home.js'), 'utf8');
+const tabCode = fs.readFileSync(path.join(pluginDir, 'src', 'tab.js'), 'utf8');
 
 let passedTests = 0;
 function test(name, fn) {
@@ -33,6 +35,8 @@ test('plugin.json structure and fields', () => {
   assert.ok(manifest.metadata.hosts.includes('*.googlevideo.com'));
   assert.strictEqual(manifest.script.search, 'search.js');
   assert.strictEqual(manifest.script.stream, 'stream.js');
+  assert.strictEqual(manifest.script.tab, 'tab.js');
+  assert.ok(manifest.metadata.hosts.includes('music.youtube.com'));
   assert.ok(manifest.config && manifest.config.quality);
 });
 
@@ -588,6 +592,141 @@ test('all 10 scripts exported and conform to latest source contract', () => {
   assert.strictEqual(resolveRes.result.status, 'ok');
   assert.strictEqual(resolveRes.result.data.kind, 'track');
   assert.strictEqual(resolveRes.result.data.id, 'CHw1b_1LVBA');
+});
+
+// 11. Offline home.js tabs & tab.js tests
+test('home.js returns tabs with no fetch and tab.js parses discover/chart/new', () => {
+  let fetchCalled = 0;
+  const mockResponse = {
+    success: (d) => ({ status: 'ok', data: d }),
+    error: (m, o) => ({ status: 'scriptError', message: m, opts: o }),
+  };
+  const homeCtx = vm.createContext({
+    Response: mockResponse,
+    fetch: () => { fetchCalled++; throw new Error('home.js must not fetch'); },
+  });
+  vm.runInContext(homeCode, homeCtx);
+  const homeRes = homeCtx.execute({});
+  assert.strictEqual(homeRes.status, 'ok');
+  assert.strictEqual(fetchCalled, 0);
+  assert.deepStrictEqual(Array.from(homeRes.data.map((t) => t.input)), ['discover', 'chart', 'new']);
+  assert.ok(homeRes.data.every((t) => t.script === 'tab' && t.title && t.title.length <= 50));
+
+  const chartItem = {
+    thumbnail: { musicThumbnailRenderer: { thumbnail: { thumbnails: [
+      { url: 'https://i.ytimg.com/vi/hGu7BVQy5G0/hqdefault.jpg?sqp=abc', width: 400, height: 225 },
+    ] } } },
+    overlay: { musicItemThumbnailOverlayRenderer: { content: { musicPlayButtonRenderer: {
+      playNavigationEndpoint: { watchEndpoint: { videoId: 'hGu7BVQy5G0', playlistId: 'PL4fGSI1pDJn4FPCRZtojwqQro5GPY6cuV' } },
+    } } } },
+    flexColumns: [
+      { musicResponsiveListItemFlexColumnRenderer: { text: { runs: [{ text: 'Như Một Người Rưng' }] } } },
+      { musicResponsiveListItemFlexColumnRenderer: { text: { runs: [
+        { text: 'Osad và Hà An Huy', navigationEndpoint: { browseEndpoint: {
+          browseId: 'UC-artist', browseEndpointContextSupportedConfigs: { browseEndpointContextMusicConfig: { pageType: 'MUSIC_PAGE_TYPE_ARTIST' } },
+        } } },
+      ] } } },
+      { musicResponsiveListItemFlexColumnRenderer: { text: { runs: [{ text: '3:24' }] } } },
+    ],
+  };
+  const newReleaseItem = {
+    thumbnailRenderer: { musicThumbnailRenderer: { thumbnail: { thumbnails: [
+      { url: 'https://i.ytimg.com/vi/yTLrmNMbU2w/hqdefault.jpg?s=1', width: 400, height: 225 },
+    ] } } },
+    title: { runs: [{ text: 'Single mới' }] },
+    subtitle: { runs: [{ text: 'TEMPLE-BOY' }, { text: ' • ' }, { text: '2,3 Tr lượt xem' }] },
+    navigationEndpoint: { watchEndpoint: { videoId: 'yTLrmNMbU2w' } },
+  };
+  const discoverLockup = (id, title) => ({
+    contentId: id,
+    contentType: 'LOCKUP_CONTENT_TYPE_VIDEO',
+    metadata: { lockupMetadataViewModel: { title: { content: title }, metadata: {
+      contentMetadataViewModel: { metadataRows: [{ metadataParts: [{ text: { content: 'Kênh A' } }] }] },
+    } } },
+    contentImage: { thumbnailViewModel: { image: { sources: [{ url: 'https://i.ytimg.com/vi/' + id + '/hq720.jpg', width: 800, height: 450 }] } } },
+  });
+  const discoverJson = {
+    contents: { twoColumnBrowseResultsRenderer: { tabs: [{ tabRenderer: { content: { sectionListRenderer: { contents: [
+      { musicShelfRenderer: { contents: [] } },
+      { richSectionRenderer: { content: { richShelfRenderer: {
+        title: { runs: [{ text: 'Bạn có thể thích' }] },
+        contents: [
+          { richItemRenderer: { content: { lockupViewModel: discoverLockup('aaaaaaaaaaa', 'Bài hát A') } } },
+          { richItemRenderer: { content: { lockupViewModel: discoverLockup('bbbbbbbbbbb', 'Bài hát B') } } },
+        ],
+      } } } },
+    ] } } } }] } },
+  };
+
+  const tabCtx = vm.createContext({
+    Response: mockResponse,
+    load: () => {},
+    localConfig: { getItem: () => null },
+    cacheStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    fetch: (url, options) => {
+      const body = options && options.body ? JSON.parse(options.body) : {};
+      if (body.browseId === 'VLPL4fGSI1pDJn4FPCRZtojwqQro5GPY6cuV') {
+        return { status: 200, ok: true, text: () => JSON.stringify({
+          contents: { singleColumnBrowseResultsRenderer: { tabs: [{ tabRenderer: { content: { sectionListRenderer: {
+            contents: [{ musicShelfRenderer: { contents: [{ musicResponsiveListItemRenderer: chartItem }, { musicResponsiveListItemRenderer: chartItem }] } }],
+          } } } }] } },
+        }) };
+      }
+      if (body.browseId === 'FEmusic_new_releases') {
+        return { status: 200, ok: true, text: () => JSON.stringify({
+          contents: { singleColumnBrowseResultsRenderer: { tabs: [{ tabRenderer: { content: { sectionListRenderer: {
+            contents: [{ musicCarouselShelfRenderer: { contents: [{ musicTwoRowItemRenderer: newReleaseItem }] } }],
+          } } } }] } },
+        }) };
+      }
+      if (body.browseId === 'UC-9-kyTW8ZkZNDHQJ6FgpwQ') {
+        return { status: 200, ok: true, text: () => JSON.stringify(discoverJson) };
+      }
+      return { status: 404, ok: false, text: () => '{}' };
+    },
+  });
+  vm.runInContext(commonCode, tabCtx);
+  vm.runInContext(tabCode, tabCtx);
+
+  const dis = tabCtx.execute({ input: 'discover' });
+  assert.strictEqual(dis.status, 'ok');
+  assert.strictEqual(dis.data.sections.length, 1);
+  assert.strictEqual(dis.data.sections[0].items.length, 2);
+  assert.strictEqual(dis.data.sections[0].title, 'Bạn có thể thích');
+
+  const ch = tabCtx.execute({ input: 'chart' });
+  assert.strictEqual(ch.status, 'ok');
+  assert.strictEqual(ch.data.rank, true);
+  assert.strictEqual(ch.data.items.length, 1, 'duplicate videoId deduped');
+  assert.strictEqual(ch.data.items[0].id, 'hGu7BVQy5G0');
+  assert.strictEqual(ch.data.items[0].title, 'Như Một Người Rưng');
+  assert.strictEqual(ch.data.items[0].artist, 'Osad và Hà An Huy');
+  assert.strictEqual(ch.data.items[0].artists[0].id, 'UC-artist');
+  assert.ok(ch.data.items[0].artworkUrl.includes('hq720'));
+
+  const nr = tabCtx.execute({ input: 'new' });
+  assert.strictEqual(nr.status, 'ok');
+  assert.strictEqual(nr.data.items.length, 1);
+  assert.strictEqual(nr.data.items[0].id, 'yTLrmNMbU2w');
+  assert.strictEqual(nr.data.items[0].title, 'Single mới');
+
+  const bad = tabCtx.execute({ input: 'nope' });
+  assert.strictEqual(bad.status, 'scriptError');
+});
+
+// 12. Live integration test for tab.js
+test('Live integration test: tab.js discover, chart, new', () => {
+  const { runScript } = require('./source_harness.js');
+  for (const which of ['discover', 'chart', 'new']) {
+    const res = runScript('tab.js', { input: which, next: null }, { pluginSlug: 'youtube', deadlineSec: 40 });
+    assert.strictEqual(res.result.status, 'ok', `tab ${which} failed`);
+    if (which === 'discover') {
+      assert.ok(Array.isArray(res.result.data.sections) && res.result.data.sections.length > 0);
+    } else {
+      assert.ok(Array.isArray(res.result.data.items) && res.result.data.items.length > 0);
+    }
+  }
 });
 
 console.log(`\nAll ${passedTests} offline tests passed successfully.`);

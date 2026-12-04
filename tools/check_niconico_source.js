@@ -9,6 +9,7 @@ const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'),
 const commonCode = fs.readFileSync(path.join(pluginDir, 'src', 'common.js'), 'utf8');
 const searchCode = fs.readFileSync(path.join(pluginDir, 'src', 'search.js'), 'utf8');
 const streamCode = fs.readFileSync(path.join(pluginDir, 'src', 'stream.js'), 'utf8');
+const tabCode = fs.readFileSync(path.join(pluginDir, 'src', 'tab.js'), 'utf8');
 const playlistCode = fs.readFileSync(path.join(pluginDir, 'src', 'playlist.js'), 'utf8');
 const albumCode = fs.readFileSync(path.join(pluginDir, 'src', 'album.js'), 'utf8');
 const artistCode = fs.readFileSync(path.join(pluginDir, 'src', 'artist.js'), 'utf8');
@@ -42,6 +43,7 @@ test('plugin.json structure and fields', () => {
   assert.ok(manifest.metadata.hosts.includes('sug.search.nicovideo.jp'));
   assert.strictEqual(manifest.script.search, 'search.js');
   assert.strictEqual(manifest.script.stream, 'stream.js');
+  assert.strictEqual(manifest.script.tab, 'tab.js');
   assert.strictEqual(manifest.script.playlist, 'playlist.js');
   assert.strictEqual(manifest.script.album, 'album.js');
   assert.strictEqual(manifest.script.artist, 'artist.js');
@@ -355,6 +357,77 @@ test('NicoNico Douga live network search & stream generation', async () => {
     }
   } catch (err) {
     console.log('Live network test skipped/failed gracefully:', err.message);
+  }
+});
+
+// 8. Offline home.js tabs & tab.js tests
+test('home.js returns tabs with no fetch and tab.js parses each category', () => {
+  let fetchCalled = 0;
+  const mockResponse = {
+    success: (d) => ({ status: 'ok', data: d }),
+    error: (m, o) => ({ status: 'scriptError', message: m, opts: o }),
+  };
+  const homeCtx = vm.createContext({
+    Response: mockResponse,
+    fetch: () => { fetchCalled++; throw new Error('home.js must not fetch'); },
+  });
+  vm.runInContext(homeCode, homeCtx);
+  const homeRes = homeCtx.execute({});
+  assert.strictEqual(homeRes.status, 'ok');
+  assert.strictEqual(fetchCalled, 0);
+  assert.deepStrictEqual(Array.from(homeRes.data.map((t) => t.input)), ['vocaloid', 'utaite', 'touhou', 'music']);
+  assert.ok(homeRes.data.every((t) => t.script === 'tab' && t.title && t.title.length <= 50));
+
+  const mockData = Array.from({ length: 20 }, (_, i) => ({
+    contentId: `sm${100 + i}`,
+    title: `Nico Song ${i}`,
+    lengthSeconds: '200',
+    thumbnailUrl: `https://nicovideo.cdn.nimg.jp/thumbnails/${100 + i}/${100 + i}`,
+    categoryTags: '音楽',
+    tags: 'VOCALOID 初音ミク',
+  }));
+  const requests = [];
+  const tabCtx = vm.createContext({
+    Response: mockResponse,
+    load: () => {},
+    localConfig: { getItem: () => null },
+    cacheStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    fetch: (url) => {
+      requests.push(url);
+      return { status: 200, ok: true, json: () => ({ meta: { status: 200 }, data: mockData }) };
+    },
+  });
+  vm.runInContext(commonCode, tabCtx);
+  vm.runInContext(tabCode, tabCtx);
+
+  const voca = tabCtx.execute({ input: 'vocaloid', next: null });
+  assert.strictEqual(voca.status, 'ok');
+  assert.strictEqual(voca.data.rank, true);
+  assert.strictEqual(voca.data.items.length, 20);
+  assert.strictEqual(voca.data.next, '20');
+  assert.ok(requests[requests.length - 1].includes('filters%5Btags%5D%5B0%5D=VOCALOID'));
+
+  const nou = tabCtx.execute({ input: 'touhou', next: '20' });
+  assert.strictEqual(nou.status, 'ok');
+  assert.strictEqual(nou.data.next, '40');
+  assert.ok(requests[requests.length - 1].includes('_offset=20'));
+
+  const music = tabCtx.execute({ input: 'music', next: null });
+  assert.strictEqual(music.status, 'ok');
+  assert.ok(requests[requests.length - 1].includes('categoryTags'));
+
+  const bad = tabCtx.execute({ input: 'nope' });
+  assert.strictEqual(bad.status, 'scriptError');
+});
+
+// 9. Live integration test for tab.js
+test('NicoNico live tab.js vocaloid/utaite/touhou/music', async () => {
+  const { runScript } = require('./source_harness.js');
+  for (const which of ['vocaloid', 'utaite', 'touhou', 'music']) {
+    const res = runScript('tab.js', { input: which, next: null }, { pluginSlug: 'niconico-source' });
+    assert.strictEqual(res.result.status, 'ok', `tab ${which} failed`);
+    assert.ok(Array.isArray(res.result.data.items) && res.result.data.items.length > 0, `tab ${which} empty`);
   }
 });
 

@@ -2,7 +2,7 @@
   "metadata": {
     "name": "Bandcamp",
     "author": "Kanaru Contributors",
-    "version": 1,
+    "version": 2,
     "apiVersion": 1,
     "type": "streaming",
     "description": "Nguồn phát âm thanh Bandcamp (bandcamp.com - MP3 128 kbps) cho Kanaru. Khám phá kho nhạc Indie, Synthwave, Lofi, Game OST và phát trực tuyến đầy đủ từ các nghệ sĩ độc lập toàn cầu.",
@@ -32,6 +32,7 @@
     "artist": "artist.js",
     "related": "related.js",
     "autocomplete": "autocomplete.js",
-    "resolve": "resolve.js"
+    "resolve": "resolve.js",
+    "tab": "tab.js"
   }
 }

@@ -2,7 +2,7 @@
   "metadata": {
     "name": "Radio Browser",
     "author": "Kanaru Contributors",
-    "version": 4,
+    "version": 5,
     "apiVersion": 1,
     "type": "streaming",
     "description": "Nguồn phát trực tiếp Radio FM/AM toàn cầu (Icecast/Shoutcast, stream vô tận) cho Kanaru qua cơ sở dữ liệu mở Radio Browser. Hỗ trợ tìm kiếm, khám phá đài thịnh hành, phân loại theo thể loại, quốc gia, trạm tương tự và giải mã URL trực tiếp.",
@@ -28,7 +28,8 @@
     "artist": "artist.js",
     "related": "related.js",
     "autocomplete": "autocomplete.js",
-    "resolve": "resolve.js"
+    "resolve": "resolve.js",
+    "tab": "tab.js"
   },
   "config": {
     "country": {

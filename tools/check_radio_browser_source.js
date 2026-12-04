@@ -10,6 +10,8 @@ const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'),
 const commonCode = fs.readFileSync(path.join(pluginDir, 'src', 'common.js'), 'utf8');
 const searchCode = fs.readFileSync(path.join(pluginDir, 'src', 'search.js'), 'utf8');
 const streamCode = fs.readFileSync(path.join(pluginDir, 'src', 'stream.js'), 'utf8');
+const homeCode = fs.readFileSync(path.join(pluginDir, 'src', 'home.js'), 'utf8');
+const tabCode = fs.readFileSync(path.join(pluginDir, 'src', 'tab.js'), 'utf8');
 
 let passedTests = 0;
 function test(name, fn) {
@@ -33,6 +35,7 @@ test('plugin.json structure and fields', () => {
   assert.strictEqual(manifest.script.search, 'search.js');
   assert.strictEqual(manifest.script.stream, 'stream.js');
   assert.strictEqual(manifest.script.home, 'home.js');
+  assert.strictEqual(manifest.script.tab, 'tab.js');
   assert.strictEqual(manifest.script.genre, 'genre.js');
   assert.strictEqual(manifest.script.album, 'album.js');
   assert.strictEqual(manifest.script.playlist, 'playlist.js');
@@ -230,13 +233,77 @@ test('Live integration test: search and stream resolution', () => {
   console.log(`  Live stream resolved: ${streamResult.result.data.url.slice(0, 60)}...`);
 });
 
-// 7. Live home.js test
-test('Live home.js: returns sections from Radio Browser', () => {
-  const homeRes = runScript('home.js', {}, { pluginSlug: 'radio-browser' });
-  assert.strictEqual(homeRes.result.status, 'ok');
-  assert.ok(Array.isArray(homeRes.result.data.sections));
-  assert.ok(homeRes.result.data.sections.length > 0);
-  console.log(`  Home sections returned: ${homeRes.result.data.sections.length}`);
+// 7. Offline home.js tabs & tab.js tests
+test('home.js returns tabs with no fetch and tab.js parses topvote/topclick/vn', () => {
+  let fetchCalled = 0;
+  const mockResponse = {
+    success: (d) => ({ status: 'ok', data: d }),
+    error: (m, o) => ({ status: 'scriptError', message: m, opts: o }),
+  };
+  const homeCtx = vm.createContext({
+    Response: mockResponse,
+    fetch: () => { fetchCalled++; throw new Error('home.js must not fetch'); },
+  });
+  vm.runInContext(homeCode, homeCtx);
+  const homeRes = homeCtx.execute({});
+  assert.strictEqual(homeRes.status, 'ok');
+  assert.strictEqual(fetchCalled, 0);
+  assert.deepStrictEqual(Array.from(homeRes.data.map((t) => t.input)), ['topvote', 'topclick', 'vn']);
+
+  const stations = Array.from({ length: 20 }, (_, i) => ({
+    stationuuid: `uuid-${i}`,
+    name: `Station ${i}`,
+    country: 'Vietnam',
+    countrycode: 'VN',
+    tags: 'pop, news',
+    codec: 'MP3',
+    favicon: `https://example.com/${i}.png`,
+    homepage: `https://example.com/${i}`,
+    url: `http://stream.example.com/${i}`,
+  }));
+  const requests = [];
+  const tabCtx = vm.createContext({
+    Response: mockResponse,
+    load: () => {},
+    localConfig: { getItem: () => null },
+    cacheStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    fetch: (url) => {
+      requests.push(url);
+      return { status: 200, ok: true, text: () => JSON.stringify(stations) };
+    },
+  });
+  vm.runInContext(commonCode, tabCtx);
+  vm.runInContext(tabCode, tabCtx);
+
+  const tv = tabCtx.execute({ input: 'topvote', next: null });
+  assert.strictEqual(tv.status, 'ok');
+  assert.strictEqual(tv.data.items.length, 20);
+  assert.strictEqual(tv.data.next, '20');
+  assert.ok(requests[requests.length - 1].includes('order=votes'));
+
+  const tc = tabCtx.execute({ input: 'topclick', next: '20' });
+  assert.strictEqual(tc.status, 'ok');
+  assert.strictEqual(tc.data.next, '40');
+  assert.ok(requests[requests.length - 1].includes('offset=20'));
+  assert.ok(requests[requests.length - 1].includes('order=clickcount'));
+
+  const vn = tabCtx.execute({ input: 'vn', next: null });
+  assert.strictEqual(vn.status, 'ok');
+  assert.ok(requests[requests.length - 1].includes('countrycode=VN'));
+
+  const bad = tabCtx.execute({ input: 'nope' });
+  assert.strictEqual(bad.status, 'scriptError');
+});
+
+// 8. Live tab.js test
+test('Live tab.js: returns stations for each tab', () => {
+  for (const which of ['topvote', 'topclick', 'vn']) {
+    const res = runScript('tab.js', { input: which, next: null }, { pluginSlug: 'radio-browser' });
+    assert.strictEqual(res.result.status, 'ok', `tab ${which} failed`);
+    assert.ok(Array.isArray(res.result.data.items) && res.result.data.items.length > 0, `tab ${which} empty`);
+    console.log(`  ${which}: ${res.result.data.items.length} stations`);
+  }
 });
 
 // 8. Live genre.js test
@@ -256,9 +323,13 @@ test('Live autocomplete.js: returns station / tag suggestions', () => {
   console.log(`  Suggestions: ${JSON.stringify(acRes.result.data.slice(0, 3))}`);
 });
 
-// 10. Live resolve.js test
+// 10. Live resolve.js test (UUID taken from the live directory so a removed station cannot fail it)
 test('Live resolve.js: resolves station by UUID or stream URL', () => {
-  const res = runScript('resolve.js', { id: 'ea8059be-d119-4de3-b27b-0d9bd6aedb17' }, { pluginSlug: 'radio-browser' });
+  const list = runScript('tab.js', { input: 'topvote', next: null }, { pluginSlug: 'radio-browser' });
+  assert.strictEqual(list.result.status, 'ok');
+  assert.ok(list.result.data.items.length > 0, 'no live station to resolve');
+  const uuid = list.result.data.items[0].id;
+  const res = runScript('resolve.js', { id: uuid }, { pluginSlug: 'radio-browser' });
   assert.strictEqual(res.result.status, 'ok');
   assert.strictEqual(res.result.data.kind, 'track');
   assert.ok(res.result.data.title);

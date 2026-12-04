@@ -2,14 +2,15 @@
   "metadata": {
     "name": "YouTube",
     "author": "Kanaru Contributors",
-    "version": 3,
+    "version": 4,
     "apiVersion": 1,
     "type": "streaming",
     "description": "Nguồn nhạc YouTube (chỉ âm thanh) cho Kanaru. Hỗ trợ tìm kiếm, khám phá, thể loại, radio, playlist, nghệ sĩ và dán link YouTube.",
     "hosts": [
       "www.youtube.com",
       "i.ytimg.com",
-      "*.googlevideo.com"
+      "*.googlevideo.com",
+      "music.youtube.com"
     ],
     "regexp": "^https?:\\/\\/(?:(?:www|m|music)\\.)?youtube\\.com\\/|^https?:\\/\\/youtu\\.be\\/"
   },
@@ -23,7 +24,8 @@
     "artist": "artist.js",
     "related": "related.js",
     "autocomplete": "autocomplete.js",
-    "resolve": "resolve.js"
+    "resolve": "resolve.js",
+    "tab": "tab.js"
   },
   "config": {
     "quality": {

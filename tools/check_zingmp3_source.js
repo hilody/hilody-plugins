@@ -10,6 +10,8 @@ const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'),
 const commonCode = fs.readFileSync(path.join(pluginDir, 'src', 'common.js'), 'utf8');
 const searchCode = fs.readFileSync(path.join(pluginDir, 'src', 'search.js'), 'utf8');
 const streamCode = fs.readFileSync(path.join(pluginDir, 'src', 'stream.js'), 'utf8');
+const homeCode = fs.readFileSync(path.join(pluginDir, 'src', 'home.js'), 'utf8');
+const tabCode = fs.readFileSync(path.join(pluginDir, 'src', 'tab.js'), 'utf8');
 
 let passedTests = 0;
 function test(name, fn) {
@@ -261,7 +263,7 @@ test('stream.js: cache hit on repeat call', () => {
         header: () => null,
         text: () => JSON.stringify({
           err: 0,
-          data: { '128': 'https://a128.zmdcdn.me/song.mp3?authen=exp=1794122958' },
+          data: { '128': 'https://a128.zmdcdn.me/song.mp3?authen=exp=1894122958' },
         }),
       };
     },
@@ -323,6 +325,100 @@ test('all 10 scripts exported and conform to latest source contract', () => {
   const relRes = runScript('related.js', { id: 'BQfYy9h2OKFO' }, { pluginSlug: 'zingmp3-source' });
   assert.strictEqual(relRes.result.status, 'ok');
   assert.ok(Array.isArray(relRes.result.data.items));
+});
+
+// 8. Offline home.js tabs & tab.js tests
+test('home.js returns tabs with no fetch and tab.js parses discover/chart/new', () => {
+  assert.strictEqual(manifest.script.tab, 'tab.js');
+  let fetchCalled = 0;
+  const mockResponse = {
+    success: (d) => ({ status: 'ok', data: d }),
+    error: (m, o) => ({ status: 'scriptError', message: m, opts: o }),
+  };
+  const homeCtx = vm.createContext({
+    Response: mockResponse,
+    fetch: () => { fetchCalled++; throw new Error('home.js must not fetch'); },
+  });
+  vm.runInContext(homeCode, homeCtx);
+  const homeRes = homeCtx.execute({});
+  assert.strictEqual(homeRes.status, 'ok');
+  assert.strictEqual(fetchCalled, 0);
+  assert.deepStrictEqual(Array.from(homeRes.data.map((t) => t.input)), ['discover', 'chart', 'new']);
+
+  const mockSong = { encodeId: 'ZW1', title: 'Song 1', artistsNames: 'Artist 1', duration: 200 };
+  const mockPl = { encodeId: 'PL1', title: 'Playlist 1', sortDescription: 'Desc' };
+  const tabCtx = vm.createContext({
+    Response: mockResponse,
+    load: (f) => {
+      if (f === 'crypto.js') {
+        const crypto = require('crypto');
+        tabCtx.CryptoJS = {
+          SHA256: (s) => ({ toString: () => crypto.createHash('sha256').update(String(s)).digest('hex') }),
+          HmacSHA512: (m, sec) => ({ toString: () => crypto.createHmac('sha512', String(sec)).update(String(m)).digest('hex') }),
+        };
+      }
+    },
+    localConfig: { getItem: () => null },
+    cacheStorage: { getItem: (k) => (k === 'zmp3_rqid' ? 'rq1' : (k === 'zmp3_rqidAt' ? String(Date.now()) : null)), setItem: () => {}, removeItem: () => {} },
+    localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    fetch: (url) => {
+      if (url.includes('/page/get/home')) {
+        return {
+          status: 200, ok: true, header: () => null,
+          text: () => JSON.stringify({
+            err: 0,
+            data: {
+              items: [
+                { sectionType: 'newReleaseChart', title: 'BXH Nhạc Mới', items: [mockSong] },
+                { sectionType: 'playlist', title: 'Gợi ý', items: [mockPl] },
+              ],
+            },
+          }),
+        };
+      }
+      if (url.includes('/page/get/chart-home')) {
+        return {
+          status: 200, ok: true, header: () => null,
+          text: () => JSON.stringify({ err: 0, data: { RTChart: { items: [mockSong] } } }),
+        };
+      }
+      if (url.includes('/page/get/newrelease-chart')) {
+        return {
+          status: 200, ok: true, header: () => null,
+          text: () => JSON.stringify({ err: 0, data: { items: [mockSong] } }),
+        };
+      }
+      return { status: 404, ok: false, header: () => null, text: () => '{}' };
+    },
+  });
+  vm.runInContext(commonCode, tabCtx);
+  vm.runInContext(tabCode, tabCtx);
+
+  const dRes = tabCtx.execute({ input: 'discover' });
+  assert.strictEqual(dRes.status, 'ok');
+  assert.strictEqual(dRes.data.sections.length, 2);
+
+  const cRes = tabCtx.execute({ input: 'chart' });
+  assert.strictEqual(cRes.status, 'ok');
+  assert.strictEqual(cRes.data.rank, true);
+  assert.strictEqual(cRes.data.items.length, 1);
+
+  const nRes = tabCtx.execute({ input: 'new' });
+  assert.strictEqual(nRes.status, 'ok');
+  assert.strictEqual(nRes.data.items.length, 1);
+});
+
+// 9. Live integration test for tab.js
+test('Live integration test: tab.js discover, chart, new', () => {
+  for (const which of ['discover', 'chart', 'new']) {
+    const res = runScript('tab.js', { input: which, next: null }, { pluginSlug: 'zingmp3-source' });
+    assert.strictEqual(res.result.status, 'ok', `tab ${which} failed`);
+    if (which === 'discover') {
+      assert.ok(Array.isArray(res.result.data.sections) && res.result.data.sections.length > 0);
+    } else {
+      assert.ok(Array.isArray(res.result.data.items) && res.result.data.items.length > 0);
+    }
+  }
 });
 
 console.log(`\nAll ${passedTests} ZingMP3 source tests passed successfully.`);

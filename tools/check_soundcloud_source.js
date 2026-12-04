@@ -10,6 +10,8 @@ const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'),
 const commonCode = fs.readFileSync(path.join(pluginDir, 'src', 'common.js'), 'utf8');
 const searchCode = fs.readFileSync(path.join(pluginDir, 'src', 'search.js'), 'utf8');
 const streamCode = fs.readFileSync(path.join(pluginDir, 'src', 'stream.js'), 'utf8');
+const homeCode = fs.readFileSync(path.join(pluginDir, 'src', 'home.js'), 'utf8');
+const tabCode = fs.readFileSync(path.join(pluginDir, 'src', 'tab.js'), 'utf8');
 
 let passedTests = 0;
 function test(name, fn) {
@@ -36,6 +38,7 @@ test('plugin.json structure and fields', () => {
   assert.ok(manifest.metadata.hosts.includes('*.soundcloud.cloud'));
   assert.strictEqual(manifest.script.search, 'search.js');
   assert.strictEqual(manifest.script.stream, 'stream.js');
+  assert.strictEqual(manifest.script.tab, 'tab.js');
   assert.ok(manifest.config && manifest.config.quality);
 });
 
@@ -419,6 +422,83 @@ test('all 10 scripts exported and conform to latest source contract', () => {
   const resolveRes = runScript('resolve.js', { url: 'https://soundcloud.com/spinninrecords/alok-alan-walker-headlights-feat-kiddo-listen-link' }, { pluginSlug: 'soundcloud' });
   assert.strictEqual(resolveRes.result.status, 'ok');
   assert.strictEqual(resolveRes.result.data.kind, 'track');
+});
+
+// 9. Offline home.js tabs & tab.js tests
+test('home.js returns tabs with no fetch and tab.js parses trending/playlists', () => {
+  let fetchCalled = 0;
+  const mockResponse = {
+    success: (d) => ({ status: 'ok', data: d }),
+    error: (m, o) => ({ status: 'scriptError', message: m, opts: o }),
+  };
+  const homeCtx = vm.createContext({
+    Response: mockResponse,
+    fetch: () => { fetchCalled++; throw new Error('home.js must not fetch'); },
+  });
+  vm.runInContext(homeCode, homeCtx);
+  const homeRes = homeCtx.execute({});
+  assert.strictEqual(homeRes.status, 'ok');
+  assert.strictEqual(fetchCalled, 0);
+  assert.deepStrictEqual(Array.from(homeRes.data.map((t) => t.input)), ['trending', 'playlists']);
+  assert.ok(homeRes.data.every((t) => t.script === 'tab' && t.title && t.title.length <= 50));
+
+  const mockTracks = Array.from({ length: 20 }, (_, i) => ({
+    id: 1000 + i,
+    title: `Track ${i}`,
+    user: { id: 1, username: 'Artist' },
+    duration: 200000,
+    permalink_url: `https://soundcloud.com/artist/track-${i}`,
+  }));
+  const mockPlaylists = [{
+    id: 9001,
+    title: 'Hot Playlist',
+    user: { id: 2, username: 'Curator' },
+    track_count: 12,
+    permalink_url: 'https://soundcloud.com/curator/sets/hot',
+  }];
+
+  const tabCtx = vm.createContext({
+    Response: mockResponse,
+    load: () => {},
+    localConfig: { getItem: () => null },
+    cacheStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    fetch: (url) => {
+      if (url.includes('/search/playlists')) {
+        return { status: 200, ok: true, text: () => JSON.stringify({ collection: mockPlaylists }) };
+      }
+      if (url.includes('/search/tracks')) {
+        return { status: 200, ok: true, text: () => JSON.stringify({ collection: mockTracks }) };
+      }
+      return { status: 404, ok: false, text: () => '{}' };
+    },
+  });
+  vm.runInContext(commonCode, tabCtx);
+  vm.runInContext(tabCode, tabCtx);
+
+  const tr = tabCtx.execute({ input: 'trending', next: null });
+  assert.strictEqual(tr.status, 'ok');
+  assert.strictEqual(tr.data.items.length, 20);
+  assert.strictEqual(tr.data.next, '20');
+  assert.strictEqual(tr.data.items[0].kind, 'track');
+
+  const pl = tabCtx.execute({ input: 'playlists', next: null });
+  assert.strictEqual(pl.status, 'ok');
+  assert.strictEqual(pl.data.items.length, 1);
+  assert.strictEqual(pl.data.items[0].kind, 'playlist');
+  assert.strictEqual(pl.data.next, null);
+
+  const bad = tabCtx.execute({ input: 'nope' });
+  assert.strictEqual(bad.status, 'scriptError');
+});
+
+// 10. Live integration test for tab.js
+test('Live integration test: tab.js trending and playlists', () => {
+  for (const which of ['trending', 'playlists']) {
+    const res = runScript('tab.js', { input: which, next: null }, { pluginSlug: 'soundcloud' });
+    assert.strictEqual(res.result.status, 'ok', `tab ${which} failed`);
+    assert.ok(Array.isArray(res.result.data.items) && res.result.data.items.length > 0, `tab ${which} empty`);
+  }
 });
 
 console.log(`\nAll ${passedTests} SoundCloud tests passed successfully.`);

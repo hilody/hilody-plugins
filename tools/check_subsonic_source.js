@@ -12,6 +12,8 @@ const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
 const commonCode = fs.readFileSync(path.join(PLUGIN_DIR, 'src/common.js'), 'utf8');
 const searchCode = fs.readFileSync(path.join(PLUGIN_DIR, 'src/search.js'), 'utf8');
 const streamCode = fs.readFileSync(path.join(PLUGIN_DIR, 'src/stream.js'), 'utf8');
+const homeCode = fs.readFileSync(path.join(PLUGIN_DIR, 'src/home.js'), 'utf8');
+const tabCode = fs.readFileSync(path.join(PLUGIN_DIR, 'src/tab.js'), 'utf8');
 
 let passedTests = 0;
 function test(name, fn) {
@@ -343,12 +345,75 @@ test('Live integration test: search and stream resolution against demo.navidrome
   console.log(`  Live Subsonic stream resolved: ${streamResult.result.data.url.slice(0, 70)}...`);
 });
 
-// 7. Live home.js test
-test('Live home.js: returns sections from demo server', () => {
-  const homeRes = runScript('home.js', {}, { pluginSlug: 'subsonic' });
-  assert.strictEqual(homeRes.result.status, 'ok');
-  assert.ok(Array.isArray(homeRes.result.data.sections));
-  console.log(`  Home sections returned: ${homeRes.result.data.sections.length}`);
+// 7. home.js tabs & tab.js
+test('home.js returns tabs with no fetch and tab.js maps each album list type', () => {
+  assert.strictEqual(manifest.script.tab, 'tab.js');
+  let fetchCalled = 0;
+  const mockResponse = {
+    success: (d) => ({ status: 'ok', data: d }),
+    error: (m, o) => ({ status: 'scriptError', message: m, opts: o }),
+  };
+  const homeCtx = vm.createContext({
+    Response: mockResponse,
+    fetch: () => { fetchCalled++; throw new Error('home.js must not fetch'); },
+  });
+  vm.runInContext(homeCode, homeCtx);
+  const homeRes = homeCtx.execute({});
+  assert.strictEqual(homeRes.status, 'ok');
+  assert.strictEqual(fetchCalled, 0);
+  assert.deepStrictEqual(Array.from(homeRes.data.map((t) => t.input)), ['recent', 'frequent', 'starred']);
+
+  const requests = [];
+  const tabCtx = vm.createContext({
+    Response: mockResponse,
+    load: (f) => {
+      if (f === 'crypto.js') {
+        tabCtx.CryptoJS = {
+          MD5: (s) => ({ toString: () => require('crypto').createHash('md5').update(String(s)).digest('hex') }),
+        };
+      }
+    },
+    localConfig: { getItem: () => null },
+    cacheStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    fetch: (url) => {
+      requests.push(url);
+      const type = url.match(/type=([a-z]+)/)[1];
+      return {
+        status: 200, ok: true,
+        text: () => JSON.stringify({
+          'subsonic-response': {
+            status: 'ok', version: '1.16.1',
+            albumList2: { album: [{ id: `${type}-1`, name: `Album ${type}`, artist: 'Artist', songCount: 10, coverArt: 'al-1' }] },
+          },
+        }),
+      };
+    },
+  });
+  vm.runInContext(commonCode, tabCtx);
+  vm.runInContext(tabCode, tabCtx);
+
+  const recent = tabCtx.execute({ input: 'recent' });
+  assert.strictEqual(recent.status, 'ok');
+  assert.strictEqual(recent.data.sections[0].items[0].id, 'recent-1');
+  assert.ok(requests[requests.length - 1].includes('type=recent'));
+
+  const starred = tabCtx.execute({ input: 'starred' });
+  assert.strictEqual(starred.status, 'ok');
+  assert.ok(requests[requests.length - 1].includes('type=starred'));
+
+  const bad = tabCtx.execute({ input: 'nope' });
+  assert.strictEqual(bad.status, 'scriptError');
+});
+
+// 7b. Live tab.js test
+test('Live tab.js: returns albums for each tab', () => {
+  for (const which of ['recent', 'frequent', 'starred']) {
+    const res = runScript('tab.js', { input: which, next: null }, { pluginSlug: 'subsonic' });
+    assert.strictEqual(res.result.status, 'ok', `tab ${which} failed`);
+    assert.ok(Array.isArray(res.result.data.sections) && res.result.data.sections.length > 0);
+    console.log(`  ${which}: ${res.result.data.sections[0].items.length} albums`);
+  }
 });
 
 // 8. Live genre.js test

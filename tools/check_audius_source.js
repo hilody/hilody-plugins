@@ -10,6 +10,8 @@ const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'),
 const commonCode = fs.readFileSync(path.join(pluginDir, 'src', 'common.js'), 'utf8');
 const searchCode = fs.readFileSync(path.join(pluginDir, 'src', 'search.js'), 'utf8');
 const streamCode = fs.readFileSync(path.join(pluginDir, 'src', 'stream.js'), 'utf8');
+const homeCode = fs.readFileSync(path.join(pluginDir, 'src', 'home.js'), 'utf8');
+const tabCode = fs.readFileSync(path.join(pluginDir, 'src', 'tab.js'), 'utf8');
 
 let passedTests = 0;
 function test(name, fn) {
@@ -34,6 +36,7 @@ test('plugin.json structure and fields', () => {
   assert.ok(manifest.metadata.hosts.includes('*.audius.co'));
   assert.strictEqual(manifest.script.search, 'search.js');
   assert.strictEqual(manifest.script.stream, 'stream.js');
+  assert.strictEqual(manifest.script.tab, 'tab.js');
   assert.ok(manifest.config && manifest.config.appName);
 });
 
@@ -365,6 +368,89 @@ test('all 10 scripts exported and conform to latest source contract', () => {
   const relRes = runScript('related.js', { id: 'G0wyE' }, { pluginSlug: 'audius' });
   assert.strictEqual(relRes.result.status, 'ok');
   assert.ok(Array.isArray(relRes.result.data.items));
+});
+
+// 9. Offline home.js tabs & tab.js tests
+test('home.js returns tabs with no fetch and tab.js parses trending/new/playlists', () => {
+  let fetchCalled = 0;
+  let resp = null;
+  const mockResponse = {
+    success: (d) => { resp = { status: 'ok', data: d }; return resp; },
+    error: (m, o) => { resp = { status: 'scriptError', message: m, opts: o }; return resp; },
+  };
+  const homeCtx = vm.createContext({
+    Response: mockResponse,
+    fetch: () => { fetchCalled++; throw new Error('home.js must not fetch'); },
+  });
+  vm.runInContext(homeCode, homeCtx);
+  const homeRes = homeCtx.execute({});
+  assert.strictEqual(homeRes.status, 'ok');
+  assert.strictEqual(fetchCalled, 0);
+  assert.ok(Array.isArray(homeRes.data) && homeRes.data.length === 3);
+  assert.deepStrictEqual(Array.from(homeRes.data.map((t) => t.input)), ['trending', 'new', 'playlists']);
+  assert.ok(homeRes.data.every((t) => t.script === 'tab' && t.title && t.title.length <= 50));
+
+  const mockTracks = Array.from({ length: 20 }, (_, i) => ({
+    id: `tr_${i}`,
+    title: `Track ${i}`,
+    user: { name: 'Artist' },
+    duration: 180,
+    permalink: `/artist/track-${i}`,
+  }));
+  const mockPlaylists = [{
+    id: 'pl_1',
+    playlist_name: 'Hot Playlist',
+    user: { name: 'Curator' },
+    permalink: '/curator/playlist/hot-playlist',
+    playlist_contents: [{ track_id: 1 }],
+  }];
+
+  const tabCtx = vm.createContext({
+    Response: mockResponse,
+    load: () => {},
+    localConfig: { getItem: () => null },
+    cacheStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    fetch: (url) => {
+      if (url.includes('/v1/tracks/trending/underground')) {
+        return { status: 200, ok: true, text: () => JSON.stringify({ data: mockTracks.slice(0, 5) }) };
+      }
+      if (url.includes('/v1/tracks/trending')) {
+        return { status: 200, ok: true, text: () => JSON.stringify({ data: mockTracks }) };
+      }
+      if (url.includes('/v1/playlists/trending')) {
+        return { status: 200, ok: true, text: () => JSON.stringify({ data: mockPlaylists }) };
+      }
+      return { status: 404, ok: false, text: () => '{}' };
+    },
+  });
+  vm.runInContext(commonCode, tabCtx);
+  vm.runInContext(tabCode, tabCtx);
+
+  const tr = tabCtx.execute({ input: 'trending', next: null });
+  assert.strictEqual(tr.status, 'ok');
+  assert.strictEqual(tr.data.rank, true);
+  assert.strictEqual(tr.data.items.length, 20);
+  assert.strictEqual(tr.data.next, '20');
+
+  const nw = tabCtx.execute({ input: 'new', next: null });
+  assert.strictEqual(nw.status, 'ok');
+  assert.strictEqual(nw.data.items.length, 5);
+  assert.strictEqual(nw.data.next, null);
+
+  const pl = tabCtx.execute({ input: 'playlists', next: null });
+  assert.strictEqual(pl.status, 'ok');
+  assert.strictEqual(pl.data.items.length, 1);
+  assert.strictEqual(pl.data.items[0].kind, 'playlist');
+});
+
+// 10. Live integration test for tab.js
+test('Live integration test: tab.js trending, new, playlists', () => {
+  for (const which of ['trending', 'new', 'playlists']) {
+    const res = runScript('tab.js', { input: which, next: null }, { pluginSlug: 'audius' });
+    assert.strictEqual(res.result.status, 'ok', `tab ${which} failed`);
+    assert.ok(Array.isArray(res.result.data.items) && res.result.data.items.length > 0, `tab ${which} empty`);
+  }
 });
 
 console.log(`\nAll ${passedTests} Audius tests passed successfully.`);

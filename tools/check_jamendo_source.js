@@ -14,6 +14,7 @@ const albumCode = fs.readFileSync(path.join(pluginDir, 'src', 'album.js'), 'utf8
 const artistCode = fs.readFileSync(path.join(pluginDir, 'src', 'artist.js'), 'utf8');
 const relatedCode = fs.readFileSync(path.join(pluginDir, 'src', 'related.js'), 'utf8');
 const homeCode = fs.readFileSync(path.join(pluginDir, 'src', 'home.js'), 'utf8');
+const tabCode = fs.readFileSync(path.join(pluginDir, 'src', 'tab.js'), 'utf8');
 const genreCode = fs.readFileSync(path.join(pluginDir, 'src', 'genre.js'), 'utf8');
 const resolveCode = fs.readFileSync(path.join(pluginDir, 'src', 'resolve.js'), 'utf8');
 const autocompleteCode = fs.readFileSync(path.join(pluginDir, 'src', 'autocomplete.js'), 'utf8');
@@ -45,6 +46,7 @@ test('plugin.json structure and fields', () => {
   assert.strictEqual(manifest.script.artist, 'artist.js');
   assert.strictEqual(manifest.script.related, 'related.js');
   assert.strictEqual(manifest.script.home, 'home.js');
+  assert.strictEqual(manifest.script.tab, 'tab.js');
   assert.strictEqual(manifest.script.genre, 'genre.js');
   assert.strictEqual(manifest.script.resolve, 'resolve.js');
   assert.strictEqual(manifest.script.autocomplete, 'autocomplete.js');
@@ -307,6 +309,82 @@ test('Jamendo Music live network search & stream verification', async () => {
     }
   } catch (err) {
     console.log('Live network test skipped/failed gracefully:', err.message);
+  }
+});
+
+// 8. Offline home.js tabs & tab.js tests
+test('home.js returns tabs with no fetch and tab.js parses discover/trending/new', () => {
+  let fetchCalled = 0;
+  const mockResponse = {
+    success: (d) => ({ status: 'ok', data: d }),
+    error: (m, o) => ({ status: 'scriptError', message: m, opts: o }),
+  };
+  const homeCtx = vm.createContext({
+    Response: mockResponse,
+    fetch: () => { fetchCalled++; throw new Error('home.js must not fetch'); },
+  });
+  vm.runInContext(homeCode, homeCtx);
+  const homeRes = homeCtx.execute({});
+  assert.strictEqual(homeRes.status, 'ok');
+  assert.strictEqual(fetchCalled, 0);
+  assert.deepStrictEqual(Array.from(homeRes.data.map((t) => t.input)), ['discover', 'trending', 'new']);
+
+  const mockTracks = Array.from({ length: 20 }, (_, i) => ({
+    id: 5000 + i,
+    name: `Jam Track ${i}`,
+    artist_name: 'Jam Artist',
+    album_name: 'Jam Album',
+    duration: '200',
+    album_image: 'https://usercontent.jamendo.com/cover.jpg',
+    shareurl: `https://www.jamendo.com/track/${5000 + i}`,
+  }));
+  const requests = [];
+  const tabCtx = vm.createContext({
+    Response: mockResponse,
+    load: () => {},
+    localConfig: { getItem: () => null },
+    cacheStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    fetch: (url) => {
+      requests.push(url);
+      return { status: 200, ok: true, json: () => ({ headers: { status: 'success' }, results: mockTracks }) };
+    },
+  });
+  vm.runInContext(commonCode, tabCtx);
+  vm.runInContext(tabCode, tabCtx);
+
+  const disco = tabCtx.execute({ input: 'discover' });
+  assert.strictEqual(disco.status, 'ok');
+  assert.strictEqual(disco.data.sections.length, 3);
+
+  const tr = tabCtx.execute({ input: 'trending', next: null });
+  assert.strictEqual(tr.status, 'ok');
+  assert.strictEqual(tr.data.rank, true);
+  assert.strictEqual(tr.data.items.length, 20);
+  assert.strictEqual(tr.data.next, '20');
+  assert.ok(requests[requests.length - 1].includes('order=popularity_week'));
+
+  const nw = tabCtx.execute({ input: 'new', next: '20' });
+  assert.strictEqual(nw.status, 'ok');
+  assert.strictEqual(nw.data.rank, undefined);
+  assert.ok(requests[requests.length - 1].includes('offset=20'));
+  assert.ok(requests[requests.length - 1].includes('order=releasedate_desc'));
+
+  const bad = tabCtx.execute({ input: 'nope' });
+  assert.strictEqual(bad.status, 'scriptError');
+});
+
+// 9. Live integration test for tab.js
+test('Jamendo live tab.js discover/trending/new', async () => {
+  const { runScript } = require('./source_harness.js');
+  for (const which of ['discover', 'trending', 'new']) {
+    const res = runScript('tab.js', { input: which, next: null }, { pluginSlug: 'jamendo' });
+    assert.strictEqual(res.result.status, 'ok', `tab ${which} failed`);
+    if (which === 'discover') {
+      assert.ok(Array.isArray(res.result.data.sections) && res.result.data.sections.length > 0);
+    } else {
+      assert.ok(Array.isArray(res.result.data.items) && res.result.data.items.length > 0);
+    }
   }
 });
 

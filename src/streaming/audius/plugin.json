@@ -2,7 +2,7 @@
   "metadata": {
     "name": "Audius",
     "author": "Kanaru Contributors",
-    "version": 4,
+    "version": 5,
     "apiVersion": 1,
     "type": "streaming",
     "description": "Nguồn phát âm thanh Audius chất lượng cao (MP3 320 kbps) cho Kanaru. Hỗ trợ tìm kiếm, khám phá, thể loại, radio, playlist, nghệ sĩ và dán link Audius.",
@@ -25,7 +25,8 @@
     "artist": "artist.js",
     "related": "related.js",
     "autocomplete": "autocomplete.js",
-    "resolve": "resolve.js"
+    "resolve": "resolve.js",
+    "tab": "tab.js"
   },
   "config": {
     "appName": {

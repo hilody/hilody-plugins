@@ -14,6 +14,7 @@ const albumCode = fs.readFileSync(path.join(pluginDir, 'src', 'album.js'), 'utf8
 const artistCode = fs.readFileSync(path.join(pluginDir, 'src', 'artist.js'), 'utf8');
 const relatedCode = fs.readFileSync(path.join(pluginDir, 'src', 'related.js'), 'utf8');
 const homeCode = fs.readFileSync(path.join(pluginDir, 'src', 'home.js'), 'utf8');
+const tabCode = fs.readFileSync(path.join(pluginDir, 'src', 'tab.js'), 'utf8');
 const genreCode = fs.readFileSync(path.join(pluginDir, 'src', 'genre.js'), 'utf8');
 const resolveCode = fs.readFileSync(path.join(pluginDir, 'src', 'resolve.js'), 'utf8');
 const autocompleteCode = fs.readFileSync(path.join(pluginDir, 'src', 'autocomplete.js'), 'utf8');
@@ -45,6 +46,7 @@ test('plugin.json structure and fields', () => {
   assert.strictEqual(manifest.script.artist, 'artist.js');
   assert.strictEqual(manifest.script.related, 'related.js');
   assert.strictEqual(manifest.script.home, 'home.js');
+  assert.strictEqual(manifest.script.tab, 'tab.js');
   assert.strictEqual(manifest.script.genre, 'genre.js');
   assert.strictEqual(manifest.script.resolve, 'resolve.js');
   assert.strictEqual(manifest.script.autocomplete, 'autocomplete.js');
@@ -306,6 +308,67 @@ test('Internet Archive live network search & stream verification', async () => {
     }
   } catch (err) {
     console.log('Live network test skipped/failed gracefully:', err.message);
+  }
+});
+
+// 8. Offline home.js tabs & tab.js tests
+test('home.js returns tabs with no fetch and tab.js parses each collection', () => {
+  let fetchCalled = 0;
+  const mockResponse = {
+    success: (d) => ({ status: 'ok', data: d }),
+    error: (m, o) => ({ status: 'scriptError', message: m, opts: o }),
+  };
+  const homeCtx = vm.createContext({
+    Response: mockResponse,
+    fetch: () => { fetchCalled++; throw new Error('home.js must not fetch'); },
+  });
+  vm.runInContext(homeCode, homeCtx);
+  const homeRes = homeCtx.execute({});
+  assert.strictEqual(homeRes.status, 'ok');
+  assert.strictEqual(fetchCalled, 0);
+  assert.deepStrictEqual(Array.from(homeRes.data.map((t) => t.input)), ['etree', 'rpm78', 'classical', 'audiobooks']);
+
+  const docs = Array.from({ length: 20 }, (_, i) => ({
+    identifier: `item_${i}`,
+    title: `Archive Item ${i}`,
+    creator: 'Archive Creator',
+  }));
+  const requests = [];
+  const tabCtx = vm.createContext({
+    Response: mockResponse,
+    load: () => {},
+    localConfig: { getItem: () => null },
+    cacheStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    fetch: (url) => {
+      requests.push(url);
+      return { status: 200, ok: true, json: () => ({ response: { docs, numFound: 100 } }) };
+    },
+  });
+  vm.runInContext(commonCode, tabCtx);
+  vm.runInContext(tabCode, tabCtx);
+
+  const et = tabCtx.execute({ input: 'etree', next: null });
+  assert.strictEqual(et.status, 'ok');
+  assert.strictEqual(et.data.items.length, 20);
+  assert.strictEqual(et.data.next, '2');
+  assert.ok(decodeURIComponent(requests[requests.length - 1]).includes('collection:(etree)'));
+
+  const cl = tabCtx.execute({ input: 'classical', next: '3' });
+  assert.strictEqual(cl.status, 'ok');
+  assert.ok(requests[requests.length - 1].includes('page=3'));
+
+  const bad = tabCtx.execute({ input: 'nope' });
+  assert.strictEqual(bad.status, 'scriptError');
+});
+
+// 9. Live integration test for tab.js
+test('Internet Archive live tab.js etree/rpm78/classical/audiobooks', async () => {
+  const { runScript } = require('./source_harness.js');
+  for (const which of ['etree', 'rpm78', 'classical', 'audiobooks']) {
+    const res = runScript('tab.js', { input: which, next: null }, { pluginSlug: 'archive-source' });
+    assert.strictEqual(res.result.status, 'ok', `tab ${which} failed`);
+    assert.ok(Array.isArray(res.result.data.items) && res.result.data.items.length > 0, `tab ${which} empty`);
   }
 });
 
