@@ -1,7 +1,7 @@
 function execute(input) {
     return Response.success([
         { title: "Thịnh hành", script: "tab", input: "trending" },
-        { title: "Mới", script: "tab", input: "new" },
+        { title: "Underground", script: "tab", input: "underground" },
         { title: "Playlist hot", script: "tab", input: "playlists" }
     ]);
 }

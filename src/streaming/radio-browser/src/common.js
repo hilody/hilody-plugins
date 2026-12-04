@@ -26,6 +26,27 @@ function safeJsonParse(text) {
     }
 }
 
+// An https cover, or "" (the app drops an http one, so sending it is noise).
+function httpsOrEmpty(url) {
+    if (!url) return "";
+    if (url.indexOf("https://") === 0) return url;
+    if (url.indexOf("//") === 0) return "https:" + url;
+    if (url.indexOf("http://") === 0) return "https://" + url.substring("http://".length);
+    return "";
+}
+
+// A pasted stream URL is not a usable card id (the app refuses URL-shaped
+// ids). A plain hash of the URL keys the card; stream.js maps it back with
+// the same function.
+function directStreamId(url) {
+    var text = String(url || "");
+    var hash = 5381;
+    for (var i = 0; i < text.length; i++) {
+        hash = ((hash << 5) + hash + text.charCodeAt(i)) | 0;
+    }
+    return "stream:" + (hash >>> 0).toString(36) + ":" + text.length;
+}
+
 function getStorage() {
     if (typeof cacheStorage !== "undefined" && cacheStorage) {
         return cacheStorage;
@@ -118,9 +139,12 @@ function parseRadioCard(station) {
     if (station.codec) artistParts.push(station.codec.toUpperCase());
     var artist = artistParts.join(" • ") || "Radio";
 
-    var artworkUrl = trimText(station.favicon || "");
+    // The app drops a non-https cover. Many stations list an http favicon
+    // whose site also serves https, so try https first; else no cover.
+    var artworkUrl = httpsOrEmpty(trimText(station.favicon || ""));
     var webUrl = station.homepage || ("https://www.radio-browser.info/history/" + id);
 
+    // A live station has no duration, so the field is left out entirely.
     return {
         kind: "track",
         id: id,
@@ -128,7 +152,6 @@ function parseRadioCard(station) {
         subtitle: artist,
         artist: artist,
         artists: [{ id: station.countrycode || "", title: artist }],
-        durationMs: 0, // Continuous live stream has 0 duration
         artworkUrl: artworkUrl,
         webUrl: webUrl
     };
@@ -139,13 +162,13 @@ function parseTagCard(tagObj) {
     var name = trimText(tagObj.name || tagObj.value || "");
     if (!name) return null;
 
-    var count = tagObj.stationcount ? (tagObj.stationcount + " đài phát") : "Thể loại";
+    var tag = trimText(tagObj.tag || name);
     return {
         kind: "genre",
-        id: name,
+        id: tag,
         title: name,
-        subtitle: count,
-        genre: name
+        subtitle: tagObj.stationcount ? (tagObj.stationcount + " đài phát") : "Thể loại",
+        genre: tag
     };
 }
 

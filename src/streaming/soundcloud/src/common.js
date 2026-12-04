@@ -222,17 +222,18 @@ function parseTrackCard(track) {
     var artworkUrl = chooseArtworkUrl(track.artwork_url, track.user && track.user.avatar_url);
     var webUrl = track.permalink_url || (SC_WEB_BASE + "/tracks/" + id);
 
-    return {
+    var card = {
         kind: "track",
         id: id,
         title: title,
         subtitle: artist,
         artist: artist,
         artists: [{ id: userId, title: artist }],
-        durationMs: durationMs,
         artworkUrl: artworkUrl,
         webUrl: webUrl
     };
+    if (durationMs > 0) card.durationMs = durationMs;
+    return card;
 }
 
 function parsePlaylistCard(playlist) {

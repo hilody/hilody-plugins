@@ -3,7 +3,8 @@ load("common.js");
 function execute(input) {
     input = input || {};
     var rawUrl = (typeof input === "string") ? input : (input.id || input.url || "");
-    var pageUrl = normalizeBandcampUrl(rawUrl);
+    var pageUrl = decodeBandcampId(rawUrl);
+    var pageId = encodeBandcampId(pageUrl);
 
     if (!pageUrl.startsWith("http")) {
         return Response.error("Thiếu đường dẫn bài hát Bandcamp", { kind: ERROR_KIND.UNAVAILABLE });
@@ -44,7 +45,7 @@ function execute(input) {
                 for (var i = 0; i < results.length; i++) {
                     var it = results[i];
                     var norm = normalizeBandcampUrl(it.url);
-                    if (norm === pageUrl) continue;
+                    if (encodeBandcampId(norm) === pageId) continue;
                     var card = parseBandcampSearchItem(it);
                     if (card) items.push(card);
                 }

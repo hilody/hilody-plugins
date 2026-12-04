@@ -442,10 +442,10 @@ test('home.js returns tabs with no fetch and tab.js parses rank/popular/new', ()
         };
       }
       if (url.includes('/x/web-interface/newlist')) {
-        const pn = parseInt(url.match(/pn=(\d+)/)[1], 10);
+        // The endpoint ignores pn: every pn answers the same newest page.
         return {
           status: 200, ok: true, text: () => JSON.stringify({
-            code: 0, data: { archives: pn === 1 ? pageItems(1) : [biliItem(99)], page: { count: 50, num: pn, size: 20 } },
+            code: 0, data: { archives: pageItems(1), page: { count: 0, num: 1, size: 50 } },
           }),
         };
       }
@@ -469,15 +469,19 @@ test('home.js returns tabs with no fetch and tab.js parses rank/popular/new', ()
   assert.strictEqual(pop1.status, 'ok');
   assert.strictEqual(pop1.data.next, '2');
   assert.strictEqual(pop1.data.rank, undefined);
+  // Covers are rewritten to https (the app drops an http cover).
+  assert.ok(pop1.data.items[0].artworkUrl.startsWith('https://i0.hdslb.com/'), pop1.data.items[0].artworkUrl);
 
   const pop3 = tabCtx.execute({ input: 'popular', next: '3' });
   assert.strictEqual(pop3.status, 'ok');
   assert.strictEqual(pop3.data.next, null);
 
+  // "Mới đăng" is one page: the endpoint answers the same newest list for
+  // every pn, so paging it would repeat the same rows forever.
   const nw = tabCtx.execute({ input: 'new', next: null });
   assert.strictEqual(nw.status, 'ok');
   assert.strictEqual(nw.data.items.length, 20);
-  assert.strictEqual(nw.data.next, '2');
+  assert.strictEqual(nw.data.next, null);
 
   const bad = tabCtx.execute({ input: 'nope' });
   assert.strictEqual(bad.status, 'scriptError');
@@ -490,6 +494,19 @@ test('Live integration test: tab.js rank, popular, new', () => {
     assert.strictEqual(res.result.status, 'ok', `tab ${which} failed`);
     assert.ok(Array.isArray(res.result.data.items) && res.result.data.items.length > 0, `tab ${which} empty`);
   }
+});
+
+// 11. The app's own reader rules for home.js and every tab.
+test('home.js and tab.js output passes the app reader rules', () => {
+  const { validateHome, validateTabs } = require('./validate_source_output');
+  const home = validateHome('bilibili');
+  assert.deepStrictEqual(home.problems, []);
+  const tabs = validateTabs('bilibili', home.tabs, { pages: 3 });
+  if (tabs.skipped) {
+    console.log(`  SKIPPED: ${tabs.skipped}`);
+    return;
+  }
+  assert.deepStrictEqual(tabs.problems, []);
 });
 
 console.log(`\nAll ${passedTests} Bilibili tests passed successfully.`);

@@ -1,14 +1,28 @@
 load("common.js");
 
-var TAB_QUERIES = {
-    trending: { kind: "tracks", q: "top hits", label: "Thịnh hành" },
-    playlists: { kind: "playlists", q: "hot hits", label: "Playlist hot" }
+// Real SoundCloud data: the trending charts and a live playlist search — not
+// keyword searches of tracks under a "chart" name.
+var ALL_MUSIC = "soundcloud:genres:all-music";
+
+var TABS = {
+    trending: { kind: "tracks", label: "Thịnh hành" },
+    playlists: { kind: "playlists", label: "Playlist hot" }
 };
+
+function chartUrl(offset) {
+    return SC_API_BASE + "/charts?kind=trending&genre=" + encodeURIComponent(ALL_MUSIC) +
+        "&limit=20&offset=" + offset;
+}
+
+function playlistSearchUrl(offset) {
+    return SC_API_BASE + "/search/playlists?q=" + encodeURIComponent("hot hits") +
+        "&limit=20&offset=" + offset;
+}
 
 function execute(input) {
     input = input || {};
     var which = trimText(input.input || "trending") || "trending";
-    var tab = TAB_QUERIES[which];
+    var tab = TABS[which];
     if (!tab) {
         return Response.error("Tab không hợp lệ: " + which, { kind: ERROR_KIND.UNAVAILABLE });
     }
@@ -22,8 +36,7 @@ function execute(input) {
         return Response.success(cached);
     }
 
-    var url = SC_API_BASE + "/search/" + tab.kind + "?q=" + encodeURIComponent(tab.q) +
-        "&limit=" + limit + "&offset=" + offset;
+    var url = which === "trending" ? chartUrl(offset) : playlistSearchUrl(offset);
     var rsp = fetchWithAuth(url);
 
     if (rsp.status >= 500) {
@@ -41,13 +54,18 @@ function execute(input) {
     var items = [];
     var seen = {};
     for (var i = 0; i < json.collection.length; i++) {
-        var card = which === "playlists"
-            ? parsePlaylistCard(json.collection[i])
-            : parseTrackCard(json.collection[i]);
+        var entry = json.collection[i];
+        // A chart row wraps its item: {track: {...}}.
+        if (which === "trending" && entry && entry.track) entry = entry.track;
+        var card = which === "playlists" ? parsePlaylistCard(entry) : parseTrackCard(entry);
         if (card && !seen[card.id]) {
             seen[card.id] = true;
             items.push(card);
         }
+    }
+
+    if (!items.length && offset === 0) {
+        return Response.error("SoundCloud trả về danh sách trống", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var page = {

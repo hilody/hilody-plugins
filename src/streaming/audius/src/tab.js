@@ -21,11 +21,16 @@ function execute(input) {
     if (which === "trending") {
         url = AUDIUS_API_BASE + "/v1/tracks/trending?limit=" + limit + "&offset=" + offset + "&app_name=" + encodeURIComponent(appName);
         isRanked = true;
-    } else if (which === "new") {
+    } else if (which === "underground") {
+        // Trending among the "underground" (less-played) tracks, not the newest.
         url = AUDIUS_API_BASE + "/v1/tracks/trending/underground?limit=" + limit + "&offset=" + offset + "&app_name=" + encodeURIComponent(appName);
     } else if (which === "playlists") {
         url = AUDIUS_API_BASE + "/v1/playlists/trending?limit=" + limit + "&offset=" + offset + "&app_name=" + encodeURIComponent(appName);
         isPlaylist = true;
+    } else if (which === "new") {
+        // Audius has no newest-tracks endpoint (its search is relevance-only),
+        // so "Mới" is gone rather than showing trending under a false name.
+        return Response.error("Tab không hợp lệ: " + which, { kind: ERROR_KIND.UNAVAILABLE });
     } else {
         return Response.error("Tab không hợp lệ: " + which, { kind: ERROR_KIND.UNAVAILABLE });
     }

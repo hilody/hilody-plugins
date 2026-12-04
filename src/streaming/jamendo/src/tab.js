@@ -10,24 +10,35 @@ function collectTracks(rawList, out) {
     return out;
 }
 
+// One section of the discover page. `failure` is kept so the caller can tell
+// "this section failed" from "this section is empty".
 function sectionFromTracks(title, layout, params) {
     var wrap = jamendoGet("tracks/", params);
-    if (wrap.failure || !wrap.json || !Array.isArray(wrap.json.results)) return null;
+    if (wrap.failure) return { failure: wrap.failure };
+    if (!wrap.json || !Array.isArray(wrap.json.results)) {
+        return { failure: Response.error("Jamendo trả về dữ liệu không đúng định dạng", { kind: ERROR_KIND.INVALID_RESPONSE }) };
+    }
     var items = collectTracks(wrap.json.results, []);
-    if (!items.length) return null;
-    return { title: title, layout: layout, items: items };
+    if (!items.length) return { empty: true };
+    return { section: { title: title, layout: layout, items: items } };
 }
 
-function buildDiscoverPage() {
+// The three discover sections are one page; `offset` past 0 has nothing more.
+function buildDiscoverPage(offset) {
+    if (offset > 0) {
+        return { page: { sections: [], next: null } };
+    }
     var quality = getAudioQuality();
     var sections = [];
+    var failures = [];
 
-    var hot = sectionFromTracks("Thịnh hành trong tuần (Jamendo Hot)", "grid", {
+    var hot = sectionFromTracks("Thịnh hành trong tuần (Jamendo Hot)", "shelf", {
         order: "popularity_week",
         limit: 10,
         audioformat: quality
     });
-    if (hot) sections.push(hot);
+    if (hot.section) sections.push(hot.section);
+    if (hot.failure) failures.push(hot.failure);
 
     var acoustic = sectionFromTracks("Acoustic & Indie chọn lọc", "list", {
         fuzzytags: "acoustic",
@@ -35,17 +46,27 @@ function buildDiscoverPage() {
         limit: 8,
         audioformat: quality
     });
-    if (acoustic) sections.push(acoustic);
+    if (acoustic.section) sections.push(acoustic.section);
+    if (acoustic.failure) failures.push(acoustic.failure);
 
-    var chill = sectionFromTracks("Chillout & Thư giãn", "grid", {
+    var chill = sectionFromTracks("Chillout & Thư giãn", "shelf", {
         fuzzytags: "chillout",
         order: "popularity_total",
         limit: 8,
         audioformat: quality
     });
-    if (chill) sections.push(chill);
+    if (chill.section) sections.push(chill.section);
+    if (chill.failure) failures.push(chill.failure);
 
-    return { sections: sections, next: null };
+    // Every request failed: that is an error, not an empty success.
+    if (!sections.length && failures.length) {
+        return { failure: failures[0] };
+    }
+    // A partial failure is not cached: the caller sets `cacheable: false`.
+    return {
+        page: { sections: sections, next: null },
+        cacheable: failures.length === 0
+    };
 }
 
 var TAB_ORDER = {
@@ -69,7 +90,7 @@ function buildListPage(which, offset) {
         next: rawTracks.length >= PAGE_SIZE ? String(offset + PAGE_SIZE) : null
     };
     if (which === "trending") page.rank = true;
-    return { page: page };
+    return { page: page, cacheable: true };
 }
 
 function execute(input) {
@@ -86,7 +107,7 @@ function execute(input) {
 
     var built;
     if (which === "discover") {
-        built = { page: buildDiscoverPage() };
+        built = buildDiscoverPage(offset);
     } else if (TAB_ORDER.hasOwnProperty(which)) {
         built = buildListPage(which, offset);
     } else {
@@ -95,6 +116,8 @@ function execute(input) {
 
     if (built.failure) return built.failure;
 
-    cacheSet(cacheKey, built.page, 300000);
+    if (built.cacheable !== false) {
+        cacheSet(cacheKey, built.page, 300000);
+    }
     return Response.success(built.page);
 }

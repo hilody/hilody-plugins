@@ -110,6 +110,9 @@ function chooseArtworkUrl(pic) {
     var s = trimText(pic);
     if (s.indexOf("//") === 0) {
         s = "https:" + s;
+    } else if (s.indexOf("http://") === 0) {
+        // i0/i1/i2.hdslb.com serve https; the app drops an http cover.
+        s = "https://" + s.substring("http://".length);
     }
     return s;
 }
@@ -167,17 +170,19 @@ function parseTrackCard(item) {
     var artworkUrl = chooseArtworkUrl(item.pic);
     var webUrl = item.arcurl || (BILI_WEB_BASE + "/video/" + bvid);
 
-    return {
+    var card = {
         kind: "track",
         id: bvid,
         title: title,
         subtitle: artist,
         artist: artist,
         artists: [{ id: mid, title: artist }],
-        durationMs: durationMs,
         artworkUrl: artworkUrl,
         webUrl: webUrl
     };
+    // An unknown duration is left out, not sent as 0 (the app reads 0 as null).
+    if (durationMs > 0) card.durationMs = durationMs;
+    return card;
 }
 
 function parseUserCard(u) {

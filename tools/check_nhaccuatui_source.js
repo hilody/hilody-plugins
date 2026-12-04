@@ -335,7 +335,7 @@ test('related.js parsing', () => {
 });
 
 // 6b. home.js tabs & tab.js areas
-test('home.js returns tabs with no fetch and tab.js parses each Top 100 area', () => {
+test('home.js returns tabs with no fetch and tab.js reads each Top 100 area from one cached response', () => {
   let fetchCalled = 0;
   const mockResponse = {
     success: (d) => ({ status: 'ok', data: d }),
@@ -349,25 +349,35 @@ test('home.js returns tabs with no fetch and tab.js parses each Top 100 area', (
   const homeRes = homeCtx.execute({});
   assert.strictEqual(homeRes.status, 'ok');
   assert.strictEqual(fetchCalled, 0);
-  assert.deepStrictEqual(Array.from(homeRes.data.map((t) => t.input)), ['discover', 'vn', 'usuk', 'asia', 'lofi']);
+  assert.deepStrictEqual(Array.from(homeRes.data.map((t) => t.input)), ['discover', 'area:Vietnam', 'area:US-UK', 'area:Asia']);
 
+  // Every area has several entries, except "Lo-fi" (one), which has no tab of
+  // its own and rides in "Khám phá".
+  const many = (prefix, n) => Array.from({ length: n }, (_, i) => ({ key: `${prefix}${i}`, name: `Top 100 ${prefix} ${i}`, subName: 'Artist' }));
   const top100 = {
     code: 0,
     data: [
-      { area: 'US-UK', data: [{ key: 'usuk1', name: 'Top 100 Pop USUK', subName: 'The Weeknd' }] },
-      { area: 'Vietnam', data: [{ key: 'vn1', name: 'Top 100 Nhạc Trẻ', subName: 'OSAD' }] },
-      { area: 'Asia', data: [{ key: 'asia1', name: 'Top 100 Nhạc Hoa', subName: 'Jay Chou' }] },
-      { area: 'Lo-fi', data: [{ key: 'lofi1', name: 'Top 100 Lo-fi', subName: 'Chillhop' }] },
+      { area: 'US-UK', data: many('usuk', 6) },
+      { area: 'Vietnam', data: many('vn', 6) },
+      { area: 'Asia', data: many('asia', 3) },
+      { area: 'Lo-fi', data: many('lofi', 1) },
     ],
   };
+  let top100Calls = 0;
+  const store = {};
   const tabCtx = vm.createContext({
     Response: mockResponse,
     load: () => {},
     localConfig: { getItem: () => null },
-    cacheStorage: null,
+    cacheStorage: {
+      getItem: (k) => (k in store ? store[k] : null),
+      setItem: (k, v) => { store[k] = String(v); },
+      removeItem: (k) => { delete store[k]; },
+    },
     localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
     fetch: (url) => {
       if (url.includes('/app/playlist/top-100')) {
+        top100Calls++;
         return { status: 200, ok: true, header: () => null, json: () => top100 };
       }
       return { status: 404, ok: false, header: () => null, json: () => ({ code: 224 }) };
@@ -378,31 +388,58 @@ test('home.js returns tabs with no fetch and tab.js parses each Top 100 area', (
 
   const dis = tabCtx.execute({ input: 'discover' });
   assert.strictEqual(dis.status, 'ok');
-  assert.strictEqual(dis.data.sections.length, 4);
+  // Only the areas with enough entries: US-UK, Vietnam and Asia (3 < 5 for
+  // Asia here, so Asia is left out too).
+  assert.strictEqual(dis.data.sections.length, 2);
   assert.ok(dis.data.sections[0].title.includes('US-UK'));
 
-  const vn = tabCtx.execute({ input: 'vn' });
+  const vn = tabCtx.execute({ input: 'area:Vietnam' });
   assert.strictEqual(vn.status, 'ok');
   assert.strictEqual(vn.data.sections.length, 1);
   assert.ok(vn.data.sections[0].title.includes('Vietnam'));
-  assert.strictEqual(vn.data.sections[0].items[0].id, 'vn1');
+  assert.strictEqual(vn.data.sections[0].items[0].id, 'vn0');
 
-  const lofi = tabCtx.execute({ input: 'lofi' });
-  assert.strictEqual(lofi.status, 'ok');
-  assert.strictEqual(lofi.data.sections[0].items[0].id, 'lofi1');
+  const us = tabCtx.execute({ input: 'area:US-UK' });
+  assert.strictEqual(us.status, 'ok');
+  // Three tabs, one top-100 request (the shared cache).
+  assert.strictEqual(top100Calls, 1);
+
+  const missing = tabCtx.execute({ input: 'area:Lo-fi' });
+  assert.strictEqual(missing.status, 'ok');
+  assert.strictEqual(missing.data.sections[0].items.length, 1);
 
   const bad = tabCtx.execute({ input: 'nope' });
   assert.strictEqual(bad.status, 'scriptError');
 });
 
 // 6c. Live integration test for tab.js
-test('NhacCuaTui live tab.js discover/vn/usuk/asia/lofi', () => {
+test('NhacCuaTui live tab.js discover and each area tab', () => {
   const { runScript } = require('./source_harness.js');
-  for (const which of ['discover', 'vn', 'usuk', 'asia', 'lofi']) {
+  for (const which of ['discover', 'area:Vietnam', 'area:US-UK', 'area:Asia']) {
     const res = runScript('tab.js', { input: which, next: null }, { pluginSlug: 'nhaccuatui-source' });
-    assert.strictEqual(res.result.status, 'ok', `tab ${which} failed`);
+    if (res.result.status !== 'ok') {
+      // No network is SKIPPED (reported, not a pass); any other error fails.
+      if (res.result.opts && res.result.opts.kind === 'network') {
+        console.log(`  SKIPPED: ${res.result.message}`);
+        return;
+      }
+      throw new Error(`tab ${which} failed: ${res.result.message}`);
+    }
     assert.ok(Array.isArray(res.result.data.sections) && res.result.data.sections.length > 0, `tab ${which} empty`);
   }
+});
+
+// 6d. The app's own reader rules for home.js and every tab.
+test('home.js and tab.js output passes the app reader rules', () => {
+  const { validateHome, validateTabs } = require('./validate_source_output');
+  const home = validateHome('nhaccuatui-source');
+  assert.deepStrictEqual(home.problems, []);
+  const tabs = validateTabs('nhaccuatui-source', home.tabs, { pages: 2 });
+  if (tabs.skipped) {
+    console.log(`  SKIPPED: ${tabs.skipped}`);
+    return;
+  }
+  assert.deepStrictEqual(tabs.problems, []);
 });
 
 // 7. resolve.js URL parser

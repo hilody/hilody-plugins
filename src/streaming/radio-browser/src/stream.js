@@ -25,10 +25,16 @@ function execute(input) {
         return fail("Thiếu mã đài phát hoặc URL stream hợp lệ", ERROR_KIND.UNAVAILABLE);
     }
 
-    // Direct stream link pasted
+    // Direct stream link pasted (the old id form) or a directStreamId card.
+    var directUrl = "";
     if (/^https?:\/\//i.test(id)) {
+        directUrl = id;
+    } else if (input.url && /^https?:\/\//i.test(String(input.url)) && directStreamId(String(input.url)) === id) {
+        directUrl = String(input.url);
+    }
+    if (directUrl) {
         return Response.success({
-            url: id,
+            url: directUrl,
             headers: {
                 "Icy-MetaData": "1",
                 "User-Agent": "Kanaru/1.0 (+https://github.com/hieu313/kanaru)"

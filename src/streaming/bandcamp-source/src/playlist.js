@@ -3,7 +3,7 @@ load("common.js");
 function execute(input) {
     input = input || {};
     var rawUrl = (typeof input === "string") ? input : (input.id || input.url || "");
-    var pageUrl = normalizeBandcampUrl(rawUrl);
+    var pageUrl = decodeBandcampId(rawUrl);
 
     if (!pageUrl.startsWith("http")) {
         return Response.error("Thiếu đường dẫn danh sách phát Bandcamp", { kind: ERROR_KIND.UNAVAILABLE });
@@ -45,23 +45,23 @@ function execute(input) {
         if (!t) continue;
         var tTitle = decodeHtml(t.title || ("Track " + (i + 1)));
         var tUrl = t.title_link ? (hostBase + t.title_link) : (pageUrl + "#" + t.id);
-
-        items.push({
+        var card = {
             kind: "track",
-            id: pageUrl + "#" + t.id,
+            id: bandcampTrackId(pageUrl, t.id),
             title: tTitle,
             subtitle: artistName,
             artist: artistName,
             artists: [{ id: "", title: artistName }],
-            durationMs: Math.round((t.duration || 0) * 1000),
             artworkUrl: artworkUrl,
             webUrl: tUrl
-        });
+        };
+        if (t.duration > 0) card.durationMs = Math.round(t.duration * 1000);
+        items.push(card);
     }
 
     var result = {
         kind: "playlist",
-        id: pageUrl,
+        id: encodeBandcampId(pageUrl),
         title: title,
         artist: artistName,
         artworkUrl: artworkUrl,

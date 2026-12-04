@@ -180,7 +180,7 @@ function parseJamendoTrack(t) {
     var durationSec = parseInt(t.duration || "0", 10) || 0;
     var artworkUrl = t.album_image || t.image || "";
 
-    return {
+    var card = {
         kind: "track",
         id: rawId,
         title: title,
@@ -189,8 +189,9 @@ function parseJamendoTrack(t) {
         artists: [{ id: String(t.artist_id || ""), title: artist }],
         album: album,
         albums: t.album_id ? [{ id: String(t.album_id), title: album }] : [],
-        durationMs: durationSec > 0 ? durationSec * 1000 : 0,
         artworkUrl: artworkUrl,
         webUrl: t.shareurl || ("https://www.jamendo.com/track/" + rawId)
     };
+    if (durationSec > 0) card.durationMs = durationSec * 1000;
+    return card;
 }

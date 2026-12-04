@@ -457,6 +457,7 @@ test('home.js returns tabs with no fetch and tab.js parses trending/playlists', 
     permalink_url: 'https://soundcloud.com/curator/sets/hot',
   }];
 
+  const requests = [];
   const tabCtx = vm.createContext({
     Response: mockResponse,
     load: () => {},
@@ -464,11 +465,13 @@ test('home.js returns tabs with no fetch and tab.js parses trending/playlists', 
     cacheStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
     localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
     fetch: (url) => {
+      requests.push(url);
       if (url.includes('/search/playlists')) {
         return { status: 200, ok: true, text: () => JSON.stringify({ collection: mockPlaylists }) };
       }
-      if (url.includes('/search/tracks')) {
-        return { status: 200, ok: true, text: () => JSON.stringify({ collection: mockTracks }) };
+      if (url.includes('/charts')) {
+        // A chart row wraps its track: {track: {...}}.
+        return { status: 200, ok: true, text: () => JSON.stringify({ collection: mockTracks.map((t) => ({ track: t })) }) };
       }
       return { status: 404, ok: false, text: () => '{}' };
     },
@@ -481,6 +484,9 @@ test('home.js returns tabs with no fetch and tab.js parses trending/playlists', 
   assert.strictEqual(tr.data.items.length, 20);
   assert.strictEqual(tr.data.next, '20');
   assert.strictEqual(tr.data.items[0].kind, 'track');
+  // "Thịnh hành" is the real trending chart, not a keyword track search.
+  assert.ok(requests[0].includes('/charts?kind=trending'), requests[0]);
+  assert.ok(!requests.some((u) => u.includes('/search/tracks')), 'no keyword track search');
 
   const pl = tabCtx.execute({ input: 'playlists', next: null });
   assert.strictEqual(pl.status, 'ok');
@@ -499,6 +505,19 @@ test('Live integration test: tab.js trending and playlists', () => {
     assert.strictEqual(res.result.status, 'ok', `tab ${which} failed`);
     assert.ok(Array.isArray(res.result.data.items) && res.result.data.items.length > 0, `tab ${which} empty`);
   }
+});
+
+// 11. The app's own reader rules for home.js and every tab.
+test('home.js and tab.js output passes the app reader rules', () => {
+  const { validateHome, validateTabs } = require('./validate_source_output');
+  const home = validateHome('soundcloud');
+  assert.deepStrictEqual(home.problems, []);
+  const tabs = validateTabs('soundcloud', home.tabs, { pages: 2 });
+  if (tabs.skipped) {
+    console.log(`  SKIPPED: ${tabs.skipped}`);
+    return;
+  }
+  assert.deepStrictEqual(tabs.problems, []);
 });
 
 console.log(`\nAll ${passedTests} SoundCloud tests passed successfully.`);

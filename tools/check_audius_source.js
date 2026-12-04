@@ -371,7 +371,7 @@ test('all 10 scripts exported and conform to latest source contract', () => {
 });
 
 // 9. Offline home.js tabs & tab.js tests
-test('home.js returns tabs with no fetch and tab.js parses trending/new/playlists', () => {
+test('home.js returns tabs with no fetch and tab.js parses trending/underground/playlists', () => {
   let fetchCalled = 0;
   let resp = null;
   const mockResponse = {
@@ -387,7 +387,7 @@ test('home.js returns tabs with no fetch and tab.js parses trending/new/playlist
   assert.strictEqual(homeRes.status, 'ok');
   assert.strictEqual(fetchCalled, 0);
   assert.ok(Array.isArray(homeRes.data) && homeRes.data.length === 3);
-  assert.deepStrictEqual(Array.from(homeRes.data.map((t) => t.input)), ['trending', 'new', 'playlists']);
+  assert.deepStrictEqual(Array.from(homeRes.data.map((t) => t.input)), ['trending', 'underground', 'playlists']);
   assert.ok(homeRes.data.every((t) => t.script === 'tab' && t.title && t.title.length <= 50));
 
   const mockTracks = Array.from({ length: 20 }, (_, i) => ({
@@ -433,10 +433,15 @@ test('home.js returns tabs with no fetch and tab.js parses trending/new/playlist
   assert.strictEqual(tr.data.items.length, 20);
   assert.strictEqual(tr.data.next, '20');
 
-  const nw = tabCtx.execute({ input: 'new', next: null });
+  const nw = tabCtx.execute({ input: 'underground', next: null });
   assert.strictEqual(nw.status, 'ok');
   assert.strictEqual(nw.data.items.length, 5);
   assert.strictEqual(nw.data.next, null);
+
+  // The old "Mới" name was trending/underground under a false title; the
+  // endpoint with that input is gone.
+  const stale = tabCtx.execute({ input: 'new', next: null });
+  assert.strictEqual(stale.status, 'scriptError');
 
   const pl = tabCtx.execute({ input: 'playlists', next: null });
   assert.strictEqual(pl.status, 'ok');
@@ -445,12 +450,25 @@ test('home.js returns tabs with no fetch and tab.js parses trending/new/playlist
 });
 
 // 10. Live integration test for tab.js
-test('Live integration test: tab.js trending, new, playlists', () => {
-  for (const which of ['trending', 'new', 'playlists']) {
+test('Live integration test: tab.js trending, underground, playlists', () => {
+  for (const which of ['trending', 'underground', 'playlists']) {
     const res = runScript('tab.js', { input: which, next: null }, { pluginSlug: 'audius' });
     assert.strictEqual(res.result.status, 'ok', `tab ${which} failed`);
     assert.ok(Array.isArray(res.result.data.items) && res.result.data.items.length > 0, `tab ${which} empty`);
   }
+});
+
+// 11. The app's own reader rules for home.js and every tab (2-3 pages each).
+test('home.js and tab.js output passes the app reader rules', () => {
+  const { validateHome, validateTabs } = require('./validate_source_output');
+  const home = validateHome('audius');
+  assert.deepStrictEqual(home.problems, []);
+  const tabs = validateTabs('audius', home.tabs, { pages: 2 });
+  if (tabs.skipped) {
+    console.log(`  SKIPPED: ${tabs.skipped}`);
+    return;
+  }
+  assert.deepStrictEqual(tabs.problems, []);
 });
 
 console.log(`\nAll ${passedTests} Audius tests passed successfully.`);

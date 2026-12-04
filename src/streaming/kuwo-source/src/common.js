@@ -153,7 +153,7 @@ function parseTrackCard(item) {
         artworkUrl = item.pic || item.cover;
     }
 
-    return {
+    var card = {
         kind: "track",
         id: rawId,
         title: title,
@@ -162,8 +162,9 @@ function parseTrackCard(item) {
         artists: [{ id: String(item.ARTISTID || ""), title: artist }],
         album: album,
         albums: album ? [{ id: String(item.ALBUMID || ""), title: album }] : [],
-        durationMs: durationSec > 0 ? durationSec * 1000 : 0,
         artworkUrl: artworkUrl,
         webUrl: "https://www.kuwo.cn/play_detail/" + rawId
     };
+    if (durationSec > 0) card.durationMs = durationSec * 1000;
+    return card;
 }

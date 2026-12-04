@@ -275,9 +275,16 @@ test('Kuwo live network smoke test (search + stream)', async () => {
   try {
     const fetch = global.fetch || require('node-fetch');
     const searchUrl = 'https://search.kuwo.cn/r.s?client=kt&all=%E5%91%A8%E6%9D%B0%E4%BC%A6&pn=0&rn=5&vipver=1&ft=music&encoding=utf8&rformat=json&mobi=1';
-    const resp = await fetch(searchUrl, { headers: { 'User-Agent': 'Mozilla/5.0' } });
+    let resp;
+    try {
+      resp = await fetch(searchUrl, { headers: { 'User-Agent': 'Mozilla/5.0' } });
+    } catch (netErr) {
+      // No network: this live check proves nothing, so it says SKIPPED.
+      console.log(`  SKIPPED: Kuwo live check (${netErr.message})`);
+      return;
+    }
     if (!resp.ok) {
-      console.log('Live Kuwo search returned HTTP', resp.status, '(skipping live test due to network)');
+      console.log('  SKIPPED: Kuwo live check (HTTP ' + resp.status + ')');
       return;
     }
     const text = await resp.text();
@@ -302,7 +309,8 @@ test('Kuwo live network smoke test (search + stream)', async () => {
       }
     }
   } catch (err) {
-    console.log('Live network test skipped/failed gracefully:', err.message);
+    // A parse/stream failure is a real failure, not a silent pass.
+    throw new Error('Kuwo live check failed: ' + err.message);
   }
 });
 
@@ -322,6 +330,8 @@ test('home.js returns tabs with no fetch and tab.js pages each query', () => {
   assert.strictEqual(homeRes.status, 'ok');
   assert.strictEqual(fetchCalled, 0);
   assert.deepStrictEqual(Array.from(homeRes.data.map((t) => t.input)), ['hot', 'douyin', 'classic', 'anime']);
+  // Titles say what the tab is: a keyword search, not a chart.
+  assert.ok(homeRes.data.every((t) => !t.title.includes('榜')));
 
   const abslist = Array.from({ length: 20 }, (_, i) => ({
     MUSICRID: `MUSIC_${1000 + i}`,
@@ -369,6 +379,21 @@ test('Kuwo live tab.js hot/douyin/classic/anime', async () => {
     assert.strictEqual(res.result.status, 'ok', `tab ${which} failed`);
     assert.ok(Array.isArray(res.result.data.items) && res.result.data.items.length > 0, `tab ${which} empty`);
   }
+});
+
+
+// The app's own reader rules for home.js and every tab (ids, layouts, card
+// fields, next progress over 2-3 pages).
+test('home.js and tab.js output passes the app reader rules', () => {
+  const { validateHome, validateTabs } = require('./validate_source_output');
+  const home = validateHome('kuwo-source');
+  assert.deepStrictEqual(home.problems, []);
+  const tabs = validateTabs('kuwo-source', home.tabs, { pages: 3 });
+  if (tabs.skipped) {
+    console.log(`  SKIPPED: ${tabs.skipped}`);
+    return;
+  }
+  assert.deepStrictEqual(tabs.problems, []);
 });
 
 console.log(`\nAll ${passedTests} unit tests passed for Kuwo Music!`);

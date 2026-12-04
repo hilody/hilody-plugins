@@ -40,17 +40,20 @@ function execute(input) {
     if (pages.length > 1) {
         for (var i = 0; i < pages.length; i++) {
             var p = pages[i];
-            tracks.push({
+            var durationMs = parseDurationMs(p.duration);
+            var track = {
                 kind: "track",
                 id: id + "?p=" + p.page,
                 title: stripHtml(p.part || (title + " - P" + p.page)),
                 subtitle: artist,
                 artist: artist,
                 artists: [{ id: String((vData.owner && vData.owner.mid) || ""), title: artist }],
-                durationMs: parseDurationMs(p.duration),
                 artworkUrl: artworkUrl,
                 webUrl: webUrl + "?p=" + p.page
-            });
+            };
+            // An unknown duration is left out, not sent as 0.
+            if (durationMs > 0) track.durationMs = durationMs;
+            tracks.push(track);
         }
     } else {
         var single = parseTrackCard(vData);

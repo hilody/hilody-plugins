@@ -69,9 +69,16 @@ test('common.js: station card parsing and metadata format', () => {
   assert.strictEqual(card.id, '047fcd05-775a-462f-97ba-37b21d170964');
   assert.strictEqual(card.title, 'VOV1 - Thời sự');
   assert.strictEqual(card.artist, 'Vietnam • news • MP3');
-  assert.strictEqual(card.durationMs, 0); // Live streams have 0 duration
+  // A live station has no duration: the field is absent, not 0.
+  assert.strictEqual(card.durationMs, undefined);
   assert.strictEqual(card.artworkUrl, 'https://vov.vn/favicon.ico');
   assert.strictEqual(card.webUrl, 'https://vov.vn');
+
+  // An http favicon is upgraded to https; without a usable one, no cover.
+  const httpCard = ctx.parseRadioCard(Object.assign({}, mockStation, { favicon: 'http://radio.example/favicon.ico' }));
+  assert.strictEqual(httpCard.artworkUrl, 'https://radio.example/favicon.ico');
+  const badCard = ctx.parseRadioCard(Object.assign({}, mockStation, { favicon: 'ftp://x/y.ico' }));
+  assert.strictEqual(badCard.artworkUrl, '');
 });
 
 // 3. search.js parser & query handling
@@ -111,11 +118,14 @@ test('search.js: offline search parsing, direct link resolve, and pagination', (
   vm.runInContext(commonCode, ctx);
   vm.runInContext(searchCode, ctx);
 
-  // 3a. Direct HTTP stream URL
+  // 3a. Direct HTTP stream URL: a URL is not a usable card id (the app drops
+  // it), so the stream URL travels as the card's webUrl/stream, keyed by a
+  // stable non-URL id.
   const directRes = ctx.execute({ query: 'http://stream.vov.vn:8000/vov1' });
   assert.strictEqual(directRes.status, 'ok');
   assert.strictEqual(directRes.data.items.length, 1);
-  assert.strictEqual(directRes.data.items[0].id, 'http://stream.vov.vn:8000/vov1');
+  assert.ok(!directRes.data.items[0].id.includes('://'), directRes.data.items[0].id);
+  assert.strictEqual(directRes.data.items[0].webUrl, 'http://stream.vov.vn:8000/vov1');
 
   // 3b. Station search with pagination token
   const searchRes = ctx.execute({ query: 'vov' });
@@ -234,7 +244,7 @@ test('Live integration test: search and stream resolution', () => {
 });
 
 // 7. Offline home.js tabs & tab.js tests
-test('home.js returns tabs with no fetch and tab.js parses topvote/topclick/vn', () => {
+test('home.js returns tabs with no fetch and tab.js parses topvote/topclick/vn/countries', () => {
   let fetchCalled = 0;
   const mockResponse = {
     success: (d) => ({ status: 'ok', data: d }),
@@ -248,7 +258,7 @@ test('home.js returns tabs with no fetch and tab.js parses topvote/topclick/vn',
   const homeRes = homeCtx.execute({});
   assert.strictEqual(homeRes.status, 'ok');
   assert.strictEqual(fetchCalled, 0);
-  assert.deepStrictEqual(Array.from(homeRes.data.map((t) => t.input)), ['topvote', 'topclick', 'vn']);
+  assert.deepStrictEqual(Array.from(homeRes.data.map((t) => t.input)), ['topvote', 'topclick', 'vn', 'countries']);
 
   const stations = Array.from({ length: 20 }, (_, i) => ({
     stationuuid: `uuid-${i}`,
@@ -292,18 +302,60 @@ test('home.js returns tabs with no fetch and tab.js parses topvote/topclick/vn',
   assert.strictEqual(vn.status, 'ok');
   assert.ok(requests[requests.length - 1].includes('countrycode=VN'));
 
+  // "Quốc gia": one request to /json/countries, one artist card per country.
+  const countryCtx = vm.createContext({
+    Response: mockResponse,
+    load: () => {},
+    localConfig: { getItem: () => null },
+    cacheStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    fetch: (url) => {
+      requests.push(url);
+      if (url.includes('/json/countries')) {
+        return {
+          status: 200, ok: true, text: () => JSON.stringify([
+            { name: 'Vietnam', iso_3166_1: 'VN', stationcount: 100 },
+            { name: 'Germany', iso_3166_1: 'DE', stationcount: 50 },
+          ]),
+        };
+      }
+      return { status: 200, ok: true, text: () => '[]' };
+    },
+  });
+  vm.runInContext(commonCode, countryCtx);
+  vm.runInContext(tabCode, countryCtx);
+  const countries = countryCtx.execute({ input: 'countries', next: null });
+  assert.strictEqual(countries.status, 'ok');
+  assert.strictEqual(countries.data.items.length, 2);
+  assert.strictEqual(countries.data.items[0].kind, 'artist');
+  assert.strictEqual(countries.data.items[0].id, 'Vietnam');
+  assert.strictEqual(countries.data.next, null);
+
   const bad = tabCtx.execute({ input: 'nope' });
   assert.strictEqual(bad.status, 'scriptError');
 });
 
 // 8. Live tab.js test
 test('Live tab.js: returns stations for each tab', () => {
-  for (const which of ['topvote', 'topclick', 'vn']) {
+  for (const which of ['topvote', 'topclick', 'vn', 'countries']) {
     const res = runScript('tab.js', { input: which, next: null }, { pluginSlug: 'radio-browser' });
     assert.strictEqual(res.result.status, 'ok', `tab ${which} failed`);
     assert.ok(Array.isArray(res.result.data.items) && res.result.data.items.length > 0, `tab ${which} empty`);
     console.log(`  ${which}: ${res.result.data.items.length} stations`);
   }
+});
+
+// 8b. The app's own reader rules for home.js and every tab.
+test('home.js and tab.js output passes the app reader rules', () => {
+  const { validateHome, validateTabs } = require('./validate_source_output');
+  const home = validateHome('radio-browser');
+  assert.deepStrictEqual(home.problems, []);
+  const tabs = validateTabs('radio-browser', home.tabs, { pages: 2 });
+  if (tabs.skipped) {
+    console.log(`  SKIPPED: ${tabs.skipped}`);
+    return;
+  }
+  assert.deepStrictEqual(tabs.problems, []);
 });
 
 // 8. Live genre.js test

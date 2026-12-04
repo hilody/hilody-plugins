@@ -340,4 +340,19 @@ test('Bandcamp live tab.js lofi/synthwave/game', async () => {
   }
 });
 
+
+// The app's own reader rules for home.js and every tab (ids, layouts, card
+// fields, next progress over 2-3 pages).
+test('home.js and tab.js output passes the app reader rules', () => {
+  const { validateHome, validateTabs } = require('./validate_source_output');
+  const home = validateHome('bandcamp-source');
+  assert.deepStrictEqual(home.problems, []);
+  const tabs = validateTabs('bandcamp-source', home.tabs, { pages: 3 });
+  if (tabs.skipped) {
+    console.log(`  SKIPPED: ${tabs.skipped}`);
+    return;
+  }
+  assert.deepStrictEqual(tabs.problems, []);
+});
+
 console.log(`\nAll ${passedTests} unit tests passed for Bandcamp!`);

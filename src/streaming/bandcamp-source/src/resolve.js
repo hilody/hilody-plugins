@@ -3,7 +3,8 @@ load("common.js");
 function execute(input) {
     input = input || {};
     var rawUrl = (typeof input === "string") ? input : (input.url || input.id || "");
-    var pageUrl = normalizeBandcampUrl(rawUrl);
+    var pageUrl = decodeBandcampId(rawUrl);
+    var pageId = encodeBandcampId(pageUrl);
 
     if (!pageUrl.startsWith("http") || pageUrl.indexOf("bandcamp.com") === -1) {
         return Response.error("Đường dẫn Bandcamp không hợp lệ", { kind: ERROR_KIND.UNAVAILABLE });
@@ -42,7 +43,7 @@ function execute(input) {
     if (isAlbum) {
         resolvedCard = {
             kind: "album",
-            id: pageUrl,
+            id: pageId,
             title: title,
             subtitle: artist + " (" + tracks.length + " bài hát)",
             artist: artist,
@@ -55,15 +56,15 @@ function execute(input) {
         var durSec = t0.duration || 0;
         resolvedCard = {
             kind: "track",
-            id: pageUrl,
+            id: pageId,
             title: title,
             subtitle: artist,
             artist: artist,
             artists: [{ id: "", title: artist }],
-            durationMs: Math.round(durSec * 1000),
             artworkUrl: artworkUrl,
             webUrl: pageUrl
         };
+        if (durSec > 0) resolvedCard.durationMs = Math.round(durSec * 1000);
     }
 
     cacheSet(cacheKey, resolvedCard, 300000);

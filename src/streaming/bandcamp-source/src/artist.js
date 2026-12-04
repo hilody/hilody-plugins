@@ -51,7 +51,7 @@ function execute(input) {
 
     var result = {
         kind: "artist",
-        id: rawId,
+        id: /^https?:\/\//i.test(rawId) ? encodeBandcampId(rawId) : rawId,
         title: displayTitle,
         artworkUrl: artworkUrl,
         items: items

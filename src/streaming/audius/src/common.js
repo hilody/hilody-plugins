@@ -142,17 +142,18 @@ function parseTrackCard(track) {
         ? (AUDIUS_WEB_BASE + track.permalink)
         : (AUDIUS_WEB_BASE + "/tracks/" + id);
 
-    return {
+    var card = {
         kind: "track",
         id: id,
         title: title,
         subtitle: artist,
         artist: artist,
         artists: [{ id: userId, title: artist }],
-        durationMs: durationMs,
         artworkUrl: artworkUrl,
         webUrl: webUrl
     };
+    if (durationMs > 0) card.durationMs = durationMs;
+    return card;
 }
 
 function parsePlaylistCard(playlist) {

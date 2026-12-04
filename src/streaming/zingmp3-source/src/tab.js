@@ -39,6 +39,12 @@ function buildDiscoverPage() {
         }
     }
 
+    // No usable section is a failed page, not an empty one: the app shows an
+    // error with its kind instead of a blank tab.
+    if (!sections.length) {
+        return { failure: Response.error("Zing MP3 không trả về nội dung khám phá", { kind: ERROR_KIND.UNAVAILABLE }) };
+    }
+
     return { page: { sections: sections, next: null } };
 }
 
@@ -55,6 +61,9 @@ function buildChartPage() {
         var card = parseTrackCard(rawItems[i]);
         if (card) items.push(card);
     }
+    if (!items.length) {
+        return { failure: Response.error("Bảng xếp hạng Zing MP3 đang trống", { kind: ERROR_KIND.UNAVAILABLE }) };
+    }
     return { page: { items: items, rank: true, next: null } };
 }
 
@@ -68,6 +77,9 @@ function buildNewReleasePage() {
     for (var i = 0; i < rawItems.length; i++) {
         var card = parseTrackCard(rawItems[i]);
         if (card) items.push(card);
+    }
+    if (!items.length) {
+        return { failure: Response.error("Danh sách nhạc mới của Zing MP3 đang trống", { kind: ERROR_KIND.UNAVAILABLE }) };
     }
     return { page: { items: items, next: null } };
 }

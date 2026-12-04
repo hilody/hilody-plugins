@@ -157,15 +157,16 @@ function parseNicoSnapshotItem(item) {
         if (tagArr.length > 0 && tagArr[0]) artist = tagArr[0];
     }
 
-    return {
+    var card = {
         kind: "track",
         id: contentId,
         title: title,
         subtitle: artist,
         artist: artist,
         artists: [{ id: "", title: artist }],
-        durationMs: durationSec > 0 ? durationSec * 1000 : 0,
         artworkUrl: artworkUrl,
         webUrl: "https://www.nicovideo.jp/watch/" + contentId
     };
+    if (durationSec > 0) card.durationMs = durationSec * 1000;
+    return card;
 }

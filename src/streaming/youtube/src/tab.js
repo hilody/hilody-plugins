@@ -39,7 +39,9 @@ function ytmBrowse(browseId) {
         body: JSON.stringify({ browseId: browseId, context: ytmContext() })
     });
     if (!rsp.ok) {
-        return { failure: Response.error("Không tải được dữ liệu YouTube Music (HTTP " + rsp.status + ")", { kind: ERROR_KIND.NETWORK }) };
+        // 429 and 5xx are the server's; a 4xx means the request/browse id is wrong.
+        var kind = (rsp.status === 429 || rsp.status >= 500) ? ERROR_KIND.NETWORK : ERROR_KIND.UNAVAILABLE;
+        return { failure: Response.error("Không tải được dữ liệu YouTube Music (HTTP " + rsp.status + ")", { kind: kind }) };
     }
     var json = safeJsonParse(rsp.text());
     if (!json) {
@@ -102,10 +104,10 @@ function parseResponsiveListItem(item, ranked) {
         subtitle: artist,
         artist: artist,
         artists: [{ id: channelId, title: artist }],
-        durationMs: durationMs,
         artworkUrl: artworkUrl,
         webUrl: YT_BASE + "/watch?v=" + id
     };
+    if (durationMs > 0) card.durationMs = durationMs;
     if (ranked) card.rank = true;
     return card;
 }
@@ -114,7 +116,12 @@ function parseTwoRowItem(item) {
     if (!item) return null;
     var ep = item.navigationEndpoint || {};
     var videoId = ep.watchEndpoint && ep.watchEndpoint.videoId;
-    if (!videoId) return null;
+    // An album (or playlist) row has no videoId: its browse endpoint names the
+    // browse id, and a "VL"-prefixed one is the playlist id album.js reads.
+    var browseId = ep.browseEndpoint && ep.browseEndpoint.browseId;
+    var isAlbum = !videoId && typeof browseId === "string" && /^(VL|PL|OLAK5uy_)/.test(browseId);
+    if (!videoId && !isAlbum) return null;
+    var playlistId = isAlbum ? browseId.replace(/^VL/, "") : "";
 
     var title = getTextValue(item.title) || "Không có tiêu đề";
     var artist = firstRunText(item.subtitle) || "YouTube Music";
@@ -123,6 +130,20 @@ function parseTwoRowItem(item) {
         var tn = item.thumbnailRenderer.musicThumbnailRenderer.thumbnail;
         thumbs = tn && tn.thumbnails ? tn.thumbnails : null;
     }
+    var artworkUrl = chooseArtworkUrl(thumbs, videoId || playlistId);
+    if (isAlbum) {
+        var albumCard = {
+            kind: "album",
+            id: playlistId,
+            title: title,
+            subtitle: artist,
+            artist: artist,
+            artists: [{ id: "", title: artist }],
+            artworkUrl: artworkUrl,
+            webUrl: YT_BASE + "/playlist?list=" + playlistId
+        };
+        return albumCard;
+    }
     return {
         kind: "track",
         id: videoId,
@@ -130,8 +151,7 @@ function parseTwoRowItem(item) {
         subtitle: artist,
         artist: artist,
         artists: [{ id: "", title: artist }],
-        durationMs: 0,
-        artworkUrl: chooseArtworkUrl(thumbs, videoId),
+        artworkUrl: artworkUrl,
         webUrl: YT_BASE + "/watch?v=" + videoId
     };
 }
@@ -205,6 +225,11 @@ function buildDiscoverPage() {
         }
     }
 
+    // Nothing usable is a failed page (an error with its kind), not a blank tab.
+    if (!sections.length) {
+        return { failure: Response.error("Trang khám phá YouTube Music không có nội dung", { kind: ERROR_KIND.UNAVAILABLE }) };
+    }
+
     return { page: { sections: sections, next: null } };
 }
 
@@ -225,7 +250,7 @@ function buildNewReleasePage() {
 
     var items = collectCards(wrap.json, "musicTwoRowItemRenderer", parseTwoRowItem, false, 30);
     if (!items.length) {
-        return { failure: Response.error("Danh sách mới phát hành trống", { kind: ERROR_KIND.UNAVAILABLE }) };
+        return { failure: Response.error("Danh sách video nhạc mới đang trống", { kind: ERROR_KIND.UNAVAILABLE }) };
     }
     return { page: { items: items, next: null } };
 }

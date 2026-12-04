@@ -544,8 +544,10 @@ Cung cấp khả năng tìm kiếm bài hát, dán link track/album/playlist và
 | Tab | API | Nội dung | Kiểu | BXH | Phân trang |
 |---|---|---|---|---|---|
 | Thịnh hành | `/v1/tracks/trending` | Track thịnh hành | danh sách | có | có |
-| Mới | `/v1/tracks/trending/underground` | Track mới / underground | danh sách | không | có |
+| Underground | `/v1/tracks/trending/underground` | Track thịnh hành trong nhóm ít lượt nghe (underground) — **không phải** track mới nhất | danh sách | không | có |
 | Playlist hot | `/v1/playlists/trending` | Playlist thịnh hành | danh sách | không | có |
+
+Audius không có endpoint "track mới nhất" (search của nó chỉ xếp theo độ liên quan), nên tab tên "Mới" cũ được bỏ thay vì gọi tab Underground là "Mới".
 
 #### Contract
 
@@ -588,8 +590,8 @@ Cung cấp khả năng tìm kiếm bài hát, dán link track/playlist và giả
 
 | Tab | API | Nội dung | Kiểu | Phân trang |
 |---|---|---|---|---|
-| Thịnh hành | `/search/tracks?q=top hits` | Track nổi bật | danh sách | có |
-| Playlist hot | `/search/playlists?q=hot hits` | Playlist nổi bật | danh sách | có |
+| Thịnh hành | `/charts?kind=trending&genre=soundcloud:genres:all-music` | Bảng thịnh hành thật của SoundCloud | danh sách | có |
+| Playlist hot | `/search/playlists?q=hot hits` | Playlist nổi bật (tìm theo từ khoá) | danh sách | có |
 
 #### Contract
 
@@ -635,7 +637,7 @@ Cung cấp khả năng tìm kiếm video/playlist âm nhạc và giải mã tr�
 |---|---|---|---|---|---|
 | Khám phá | Innertube `browse` (kênh YouTube Music Topic) | Trang trộn nhiều mục như trước | section | không | không |
 | BXH Việt Nam | `music.youtube.com` Innertube `browse` (`VLPL…` 100 video nhạc hàng đầu VN) | Top 100 bài hát | danh sách | có | không |
-| Mới phát hành | `music.youtube.com` Innertube `browse` (`FEmusic_new_releases`) | Video nhạc mới | danh sách | không | không |
+| Video nhạc mới | `music.youtube.com` Innertube `browse` (`FEmusic_new_releases`) | Video nhạc mới (API chỉ trả video, không trả album) | danh sách | không | không |
 
 #### Contract
 
@@ -733,6 +735,7 @@ Kết nối tới danh bạ hơn 30.000 đài phát thanh Internet cộng đồn
 | Bình chọn cao | `/json/stations/search?order=votes` | Đài nhiều bình chọn | có |
 | Nghe nhiều | `/json/stations/search?order=clickcount` | Đài được nghe nhiều | có |
 | Việt Nam | `/json/stations/search?countrycode=VN` | Đài Việt Nam | có |
+| Quốc gia | `/json/countries` | Mỗi quốc gia một card (`artist`), mở bằng `artist.js` (`/json/stations/bycountry/...`) | không |
 
 #### Contract
 
@@ -796,15 +799,14 @@ Cung cấp khả năng tìm kiếm, duyệt bảng xếp hạng Top 100, thể l
 
 #### Trang nguồn (tabs)
 
-`home.js` trả về danh sách tab (không gọi mạng); mỗi tab do `tab.js` tải khi mở. Cả 5 tab dùng chung `GET /app/playlist/top-100` (API chỉ có endpoint này): `Khám phá` hiện tất cả khu vực, bốn tab còn lại lọc đúng một khu vực trong cùng phản hồi:
+`home.js` trả về danh sách tab (không gọi mạng); mỗi tab do `tab.js` tải khi mở. Mọi tab dùng chung một phản hồi `GET /app/playlist/top-100` (API chỉ có endpoint này), cache một lần dưới `tab:top100` và chia sẻ cho mọi tab, nên mở trang chỉ tốn một request. Tên khu vực đọc từ phản hồi, không hard-code; `Khám phá` hiện mọi khu vực có từ 5 mục trở lên (khu vực "Lo-fi" chỉ có 1 mục nên không có tab riêng, nằm trong `Khám phá`):
 
 | Tab | Khu vực Top 100 |
 |---|---|
-| Khám phá | tất cả khu vực |
+| Khám phá | mọi khu vực có ≥ 5 mục |
 | Việt Nam | `Vietnam` |
 | US-UK | `US-UK` |
 | Châu Á | `Asia` |
-| Lo-fi | `Lo-fi` |
 
 #### Contract
 
@@ -841,12 +843,14 @@ Nguồn phát âm thanh Kuwo Music (酷我音乐 - MP3 128/320 kbps) cho Kanaru.
 
 `home.js` trả về danh sách tab (không gọi mạng); mỗi tab do `tab.js` tải khi mở bằng `search.kuwo.cn/r.s`, phân trang bằng `next` (số trang `pn`):
 
+Cả bốn tab đều là **tìm theo từ khoá** trên `search.kuwo.cn` (không phải bảng xếp hạng), nên tên tab ghi "Tìm" chứ không ghi "BXH"/"榜":
+
 | Tab | Từ khoá | Nội dung |
 |---|---|---|
-| Hot · 热歌榜 | `热歌` | Nhạc hot |
-| Douyin · 抖音 | `抖音` | Nhạc thịnh hành Douyin |
-| 经典老歌 | `经典` | Nhạc Hoa bất hủ |
-| Anime · 动漫 | `动漫` | Anime / ACG |
+| Tìm · 热歌 | `热歌` | Nhạc hot |
+| Tìm · 抖音 | `抖音` | Nhạc thịnh hành Douyin |
+| Tìm · 经典老歌 | `经典` | Nhạc Hoa bất hủ |
+| Tìm · 动漫 | `动漫` | Anime / ACG |
 
 #### Contract
 
@@ -982,9 +986,11 @@ Nguồn phát âm thanh Bandcamp (`bandcamp.com` - MP3 128 kbps) cho Kanaru. Bó
     - `next`: offset kết quả (`"20"`, `"40"`...).
   - Output: `Response.success({ filters, sections, items: [ { id, title, artist, artworkUrl, webUrl } ], next })`
 
+- **Card id Bandcamp** (dùng ở mọi script trả card, không phải URL): URL trang bỏ scheme, ví dụ `artist.bandcamp.com/album/slug`; track trong album thêm `#<trackId>`. App từ chối id trông như URL (`://`), nên id URL đầy đủ làm mọi card bị bỏ (lỗi cũ ở tab và search). Các script giải mã id về URL đầy đủ để gọi mạng.
+
 - **`stream.js`**:
   - Input: `{ id: string, fresh?: boolean }`
-    - `id`: URL trang track hoặc album Bandcamp (kèm `#trackId` nếu trỏ tới bài hát trong album).
+    - `id`: id card (xem trên), ví dụ `artist.bandcamp.com/track/song-1` hoặc `artist.bandcamp.com/album/slug#123`.
   - Output: `Response.success({ url, headers, mimeType: "audio/mpeg", bitrate, expiresAtMs })`
     - `url`: link trực tiếp từ CDN phát nhạc `https://t4.bcbits.com/stream/...` kèm token xác thực.
     - `headers`: tự động kèm `Referer` trang web nghệ sĩ để bảo đảm quyền phát.

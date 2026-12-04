@@ -15,7 +15,7 @@ function execute(input) {
         var directUrl = normalizeBandcampUrl(query);
         var directCard = {
             kind: directUrl.indexOf("/album/") !== -1 ? "album" : "track",
-            id: directUrl,
+            id: encodeBandcampId(directUrl),
             title: "Bandcamp Audio",
             subtitle: "Bandcamp",
             artist: "Bandcamp",

@@ -7,9 +7,9 @@ function execute(input) {
         return Response.error("Thiếu thông tin bài hát Bandcamp", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
-    var parts = rawId.split("#");
-    var pageUrl = normalizeBandcampUrl(parts[0]);
-    var targetTrackId = parts[1] || "";
+    var parts = splitBandcampTrackId(rawId);
+    var pageUrl = parts.pageUrl;
+    var targetTrackId = parts.trackId;
 
     if (!pageUrl.startsWith("http")) {
         return Response.error("Đường dẫn Bandcamp không hợp lệ", { kind: ERROR_KIND.UNAVAILABLE });

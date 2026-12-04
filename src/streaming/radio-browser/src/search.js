@@ -13,16 +13,18 @@ function execute(input) {
         return Response.success(cached);
     }
 
-    // Direct HTTP live stream link pasted
+    // Direct HTTP live stream link pasted. The app refuses a URL as a card id,
+    // so the card is keyed by a stable hash of the URL and keeps it as webUrl
+    // (stream.js takes the same key and rebuilds the URL from it).
     if (/^https?:\/\//i.test(query) && !next) {
+        var directId = directStreamId(query);
         var card = {
             kind: "track",
-            id: query,
+            id: directId,
             title: "Đài phát thanh trực tiếp",
             subtitle: "Live Audio Stream",
             artist: "Live Audio Stream",
             artists: [{ id: "", title: "Live Audio Stream" }],
-            durationMs: 0,
             artworkUrl: "",
             webUrl: query
         };

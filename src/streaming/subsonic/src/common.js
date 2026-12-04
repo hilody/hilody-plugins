@@ -248,17 +248,18 @@ function parseTrackCard(song, baseUrl, auth) {
         artworkUrl = root + "/rest/getCoverArt.view?" + toQueryString(covParams);
     }
 
-    return {
+    var card = {
         kind: "track",
         id: id,
         title: title,
         subtitle: artist,
         artist: artist,
         artists: [{ id: artistId, title: artist }],
-        durationMs: durationMs,
         artworkUrl: artworkUrl,
         webUrl: (baseUrl || getServerUrl()) + "/#"
     };
+    if (durationMs > 0) card.durationMs = durationMs;
+    return card;
 }
 
 function parseAlbumCard(album, baseUrl, auth) {

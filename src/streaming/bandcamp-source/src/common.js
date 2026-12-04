@@ -45,6 +45,42 @@ function normalizeBandcampUrl(rawUrl) {
     return url;
 }
 
+// Bandcamp card ids are page URLs. The app rejects an id that looks like a URL
+// (it is handed to the plugin in a link), so a card id is the same URL without
+// its scheme: "artist.bandcamp.com/album/slug". A track of an album page adds
+// "#<track id>". Old ids (full URLs) still decode.
+function encodeBandcampId(rawUrl) {
+    var url = normalizeBandcampUrl(rawUrl);
+    if (!url) return "";
+    var m = url.match(/^https?:\/\/(.+)$/i);
+    var body = m ? m[1] : url;
+    body = body.split("#")[0].split("?")[0];
+    return body.replace(/\/+$/, "");
+}
+
+function decodeBandcampId(id) {
+    var text = trimText(id);
+    if (!text) return "";
+    var base = text.split("#")[0];
+    if (/^https?:\/\//i.test(base)) return normalizeBandcampUrl(base);
+    return normalizeBandcampUrl("https://" + base);
+}
+
+/** The id of one track on an album page, and its parts. */
+function bandcampTrackId(pageUrl, trackId) {
+    return encodeBandcampId(pageUrl) + "#" + String(trackId);
+}
+
+function splitBandcampTrackId(id) {
+    var text = trimText(id);
+    var hash = text.indexOf("#");
+    if (hash === -1) return { pageUrl: decodeBandcampId(text), trackId: "" };
+    return {
+        pageUrl: decodeBandcampId(text.substring(0, hash)),
+        trackId: text.substring(hash + 1)
+    };
+}
+
 function bandcampGet(url, headers) {
     var reqHeaders = {
         "User-Agent": USER_AGENT,
@@ -157,9 +193,8 @@ function parseBandcampSearchItem(item) {
     var artist = decodeHtml(item.band_name || item.name || "Bandcamp Artist");
     var artworkUrl = item.img || "";
 
-    // ID encoding: if track: encode url or bandcamp track ID
-    // We store URL as primary resolver key for reliable direct streaming
-    var id = rawUrl;
+    // The app refuses a URL as a card id, so the URL travel without its scheme.
+    var id = encodeBandcampId(rawUrl);
 
     return {
         kind: kind,
