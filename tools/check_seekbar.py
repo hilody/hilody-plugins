@@ -376,6 +376,81 @@ def lottie_fixtures(failed: list) -> int:
     return len(files)
 
 
+def lottie_limits(failed: list) -> None:
+    """Boundary cases the app tests inline: the limit itself passes, one past it is refused."""
+    import copy
+    vinyl = json.loads((LOTTIE_FIXTURES / "valid_vinyl.json").read_text("utf-8"))
+
+    def run(edit, recolor=(), paused=None):
+        r = copy.deepcopy(vinyl)
+        edit(r)
+        return lottie_rules.check_lottie(json.dumps(r).encode(), recolor, paused)
+
+    def shapes(r, items):
+        r["layers"][0]["shapes"] = items
+
+    def chain(n):
+        def f(r):
+            layer = r["layers"][0]
+            r["layers"] = [{**layer, "ind": i, **({"parent": i - 1} if i > 1 else {})} for i in range(1, n + 1)]
+        return f
+
+    def eas(n, uniq=True):
+        def f(r):
+            def h(y):
+                return {"i": {"x": [0.5], "y": [y]}, "o": {"x": [0.1], "y": [0]}}
+            ks = [{"t": i, "s": [0], **h(i / 64 if uniq else 0.25)} for i in range(n)] + [{"t": n, "s": [360]}]
+            r["layers"][0]["ks"]["r"] = {"a": 1, "k": ks}
+        return f
+
+    def groups(n, nm=None):
+        return lambda r: shapes(r, [{"ty": "gr", "nm": nm or f"g{i}", "it": []} for i in range(n)])
+
+    def nest(n):  # root is depth 1, so meta holding n nested maps reaches depth n + 1
+        def f(r):
+            d = {}
+            for _ in range(n - 1):
+                d = {"a": d}
+            r["meta"] = d
+        return f
+
+    def star(k):
+        return lambda r: shapes(r, [{"ty": "sr", "pt": {"a": 0, "k": k}}])
+
+    def grad(p):
+        return lambda r: shapes(r, [{"ty": "gr", "nm": "g", "it": [{"ty": "gf", "t": 1, "g": {"p": p, "k": {"a": 0, "k": [0, 1, 1, 1]}}}]}])
+
+    def set_st(v):
+        return lambda r: r["layers"][0].update(st=v)
+
+    names8 = [f"g{i}" for i in range(8)]
+    long64, long65 = "n" * 64, "n" * 65
+    emoji40 = "\U0001F600" * 40  # 40 characters, 80 UTF-16 units
+    cases = [
+        ("20 layers", chain(20), (), None, None), ("21 layers", chain(21), (), None, "layers"),
+        ("8 recolor names", groups(8), names8, None, None),
+        ("9 recolor names", groups(9), [f"g{i}" for i in range(9)], None, "recolor"),
+        ("name of 64", groups(1, long64), [long64], None, None),
+        ("name of 65", groups(1, long65), [long65], None, "recolor"),
+        ("40 emoji name (80 UTF-16 units)", groups(1, emoji40), [emoji40], None, "recolor"),
+        ("paused 59", lambda r: None, (), 59, None), ("paused 60", lambda r: None, (), 60, "paused"),
+        ("64 different easings", eas(64), (), None, None), ("65 different easings", eas(65), (), None, "easing"),
+        ("100 repeated easings", eas(100, False), (), None, None),
+        ("star pt 64", star(64), (), None, None), ("star pt 65", star(65), (), None, "star-points"),
+        ("star keyframes s/e 64", star([{"t": 0, "s": [5], "e": [64]}]), (), None, None),
+        ("g.p 16", grad(16), (), None, None), ("g.p 17", grad(17), (), None, "gradient"),
+        ("number 1e5", set_st(100000), (), None, None), ("number 100001", set_st(100001), (), None, "number"),
+        ("depth 32", nest(31), (), None, None), ("depth 33", nest(32), (), None, "depth"),
+        ("fr 60 / 1", lambda r: r.update(fr=60), (), None, None),
+        ("300 frames", lambda r: r.update(op=300), (), None, None), ("301 frames", lambda r: r.update(op=301), (), None, "duration"),
+        ("canvas 1024", lambda r: r.update(w=1024, h=1024), (), None, None), ("canvas 1025", lambda r: r.update(w=1025), (), None, "canvas"),
+    ]
+    for name, edit, recolor, paused, want in cases:
+        got = run(edit, list(recolor), paused)
+        if got != want:
+            failed.append(f"lottie limit {name}: got {got}, wanted {want}")
+
+
 def selftest() -> None:
     def base():
         return {
@@ -481,6 +556,7 @@ def selftest() -> None:
     except Problem as e:
         failed.append(f"valid manifest refused: {e}")
     fixtures = lottie_fixtures(failed)
+    lottie_limits(failed)
     if failed:
         raise SystemExit("selftest failed:\n  " + "\n  ".join(failed))
     print(f"selftest ok: {len(cases)} hostile cases and {fixtures} Lottie fixtures")

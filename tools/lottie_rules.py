@@ -234,7 +234,7 @@ def _structure(root, recolor, paused):
     if len(recolor) > MAX_RECOLOR:
         return "recolor"
     for name in recolor:
-        if not name or len(name) > MAX_NAME or name not in groups:
+        if not name or len(name.encode("utf-16-le", "surrogatepass")) // 2 > MAX_NAME or name not in groups:
             return "recolor"
     if paused is not None and (paused < 0 or paused >= op - ip):
         return "paused"
