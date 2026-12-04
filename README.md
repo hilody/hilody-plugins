@@ -591,7 +591,7 @@ Cung cấp khả năng tìm kiếm bài hát, dán link track/playlist và giả
 | Tab | API | Nội dung | Kiểu | Phân trang |
 |---|---|---|---|---|
 | Thịnh hành | `/charts?kind=trending&genre=soundcloud:genres:all-music` | Bảng thịnh hành thật của SoundCloud | danh sách | có |
-| Playlist hot | `/search/playlists?q=hot hits` | Playlist nổi bật (tìm theo từ khoá) | danh sách | có |
+| Tìm playlist hot | `/search/playlists?q=hot hits` | Playlist nổi bật (tìm theo từ khoá) | danh sách | có |
 
 #### Contract
 

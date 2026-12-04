@@ -890,7 +890,7 @@
     {
       "slug": "radio-browser",
       "name": "Radio Browser",
-      "version": 6,
+      "version": 7,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -966,7 +966,7 @@
     {
       "slug": "soundcloud",
       "name": "SoundCloud",
-      "version": 9,
+      "version": 10,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [

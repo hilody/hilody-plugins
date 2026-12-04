@@ -25,12 +25,12 @@ function execute(input) {
         return fail("Thiếu mã đài phát hoặc URL stream hợp lệ", ERROR_KIND.UNAVAILABLE);
     }
 
-    // Direct stream link pasted (the old id form) or a directStreamId card.
+    // Direct stream link pasted (the old id form) or a card id made by directStreamId.
     var directUrl = "";
     if (/^https?:\/\//i.test(id)) {
         directUrl = id;
-    } else if (input.url && /^https?:\/\//i.test(String(input.url)) && directStreamId(String(input.url)) === id) {
-        directUrl = String(input.url);
+    } else {
+        directUrl = directStreamUrl(id);
     }
     if (directUrl) {
         return Response.success({

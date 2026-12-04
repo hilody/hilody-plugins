@@ -134,6 +134,21 @@ test('search.js: offline search parsing, direct link resolve, and pagination', (
   assert.strictEqual(searchRes.data.next, '20');
 });
 
+// Direct stream ids carry the URL without a scheme-shaped id and round-trip.
+test('common.js: directStreamId is non-URL and round-trips (incl. unicode)', () => {
+  const ctx = { Response: {}, load: () => {}, console };
+  vm.createContext(ctx);
+  vm.runInContext(commonCode, ctx);
+  const urls = ['http://a.example/live.mp3', 'https://r.example/stream?x=1&y=é日本🎵'];
+  urls.forEach((url) => {
+    const id = ctx.directStreamId(url);
+    assert.ok(!/:\/\//.test(id), 'id must not look like a URL: ' + id);
+    assert.strictEqual(ctx.directStreamUrl(id), url);
+  });
+  assert.strictEqual(ctx.directStreamUrl('stream:@@@'), '');
+  assert.strictEqual(ctx.directStreamUrl('abc'), '');
+});
+
 // 4. stream.js resolution & metadata handling
 test('stream.js: resolves live stream URL with Icy-MetaData header', () => {
   let responseData = null;

@@ -6,7 +6,7 @@ var ALL_MUSIC = "soundcloud:genres:all-music";
 
 var TABS = {
     trending: { kind: "tracks", label: "Thịnh hành" },
-    playlists: { kind: "playlists", label: "Playlist hot" }
+    playlists: { kind: "playlists", label: "Tìm playlist hot" }
 };
 
 function chartUrl(offset) {

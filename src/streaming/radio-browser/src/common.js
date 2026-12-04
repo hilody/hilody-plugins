@@ -36,15 +36,87 @@ function httpsOrEmpty(url) {
 }
 
 // A pasted stream URL is not a usable card id (the app refuses URL-shaped
-// ids). A plain hash of the URL keys the card; stream.js maps it back with
-// the same function.
-function directStreamId(url) {
-    var text = String(url || "");
-    var hash = 5381;
-    for (var i = 0; i < text.length; i++) {
-        hash = ((hash << 5) + hash + text.charCodeAt(i)) | 0;
+// ids), so the URL travels base64url-encoded behind "stream:". stream.js
+// decodes it back; no state is kept.
+var B64_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+
+function base64UrlEncode(text) {
+    var bytes = [];
+    var str = String(text || "");
+    for (var i = 0; i < str.length; i++) {
+        var code = str.charCodeAt(i);
+        // UTF-8 encode each code point (surrogates kept as bytes of their pair).
+        if (code < 0x80) {
+            bytes.push(code);
+        } else if (code < 0x800) {
+            bytes.push(0xC0 | (code >> 6), 0x80 | (code & 0x3F));
+        } else if (code >= 0xD800 && code <= 0xDBFF && i + 1 < str.length) {
+            var next = str.charCodeAt(++i);
+            var cp = 0x10000 + ((code - 0xD800) << 10) + (next - 0xDC00);
+            bytes.push(0xF0 | (cp >> 18), 0x80 | ((cp >> 12) & 0x3F), 0x80 | ((cp >> 6) & 0x3F), 0x80 | (cp & 0x3F));
+        } else {
+            bytes.push(0xE0 | (code >> 12), 0x80 | ((code >> 6) & 0x3F), 0x80 | (code & 0x3F));
+        }
     }
-    return "stream:" + (hash >>> 0).toString(36) + ":" + text.length;
+    var out = "";
+    for (var j = 0; j < bytes.length; j += 3) {
+        var b0 = bytes[j];
+        var b1 = j + 1 < bytes.length ? bytes[j + 1] : -1;
+        var b2 = j + 2 < bytes.length ? bytes[j + 2] : -1;
+        out += B64_ALPHABET.charAt(b0 >> 2);
+        out += B64_ALPHABET.charAt(((b0 & 3) << 4) | (b1 < 0 ? 0 : b1 >> 4));
+        if (b1 >= 0) out += B64_ALPHABET.charAt(((b1 & 15) << 2) | (b2 < 0 ? 0 : b2 >> 6));
+        if (b2 >= 0) out += B64_ALPHABET.charAt(b2 & 63);
+    }
+    return out;
+}
+
+function base64UrlDecode(text) {
+    var str = String(text || "");
+    var bytes = [];
+    var buffer = 0, bits = 0;
+    for (var i = 0; i < str.length; i++) {
+        var v = B64_ALPHABET.indexOf(str.charAt(i));
+        if (v < 0) continue;
+        buffer = (buffer << 6) | v;
+        bits += 6;
+        if (bits >= 8) {
+            bits -= 8;
+            bytes.push((buffer >> bits) & 0xFF);
+        }
+    }
+    var out = "";
+    for (var j = 0; j < bytes.length;) {
+        var b0 = bytes[j++];
+        if (b0 < 0x80) {
+            out += String.fromCharCode(b0);
+        } else if (b0 >= 0xF0 && j + 2 < bytes.length + 1 && j + 2 <= bytes.length) {
+            var cp = ((b0 & 7) << 18) | ((bytes[j] & 63) << 12) | ((bytes[j + 1] & 63) << 6) | (bytes[j + 2] & 63);
+            j += 3;
+            cp -= 0x10000;
+            out += String.fromCharCode(0xD800 + (cp >> 10), 0xDC00 + (cp & 0x3FF));
+        } else if (b0 >= 0xE0) {
+            out += String.fromCharCode(((b0 & 15) << 12) | ((bytes[j] & 63) << 6) | (bytes[j + 1] & 63));
+            j += 2;
+        } else if (b0 >= 0xC0) {
+            out += String.fromCharCode(((b0 & 31) << 6) | (bytes[j] & 63));
+            j += 1;
+        }
+    }
+    return out;
+}
+
+var DIRECT_STREAM_PREFIX = "stream:";
+
+function directStreamId(url) {
+    return DIRECT_STREAM_PREFIX + base64UrlEncode(url);
+}
+
+function directStreamUrl(id) {
+    var text = String(id || "");
+    if (text.indexOf(DIRECT_STREAM_PREFIX) !== 0) return "";
+    var url = base64UrlDecode(text.substring(DIRECT_STREAM_PREFIX.length));
+    return /^https?:\/\//i.test(url) ? url : "";
 }
 
 function getStorage() {
