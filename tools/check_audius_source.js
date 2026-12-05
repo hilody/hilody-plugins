@@ -13,6 +13,19 @@ const streamCode = fs.readFileSync(path.join(pluginDir, 'src', 'stream.js'), 'ut
 const homeCode = fs.readFileSync(path.join(pluginDir, 'src', 'home.js'), 'utf8');
 const tabCode = fs.readFileSync(path.join(pluginDir, 'src', 'tab.js'), 'utf8');
 
+// Host match as the app reads manifest hosts: exact, or `*.` wildcard = any subdomain.
+function hostDeclared(url) {
+  const host = new URL(url).hostname;
+  return manifest.metadata.hosts.some((h) =>
+    h.startsWith('*.') ? host.endsWith(h.slice(1)) : host === h);
+}
+function assertCoversDeclared(items, label) {
+  for (const it of items || []) {
+    if (!it.artworkUrl) continue;
+    assert.ok(hostDeclared(it.artworkUrl), `${label}: cover host not in metadata.hosts: ${it.artworkUrl}`);
+  }
+}
+
 let passedTests = 0;
 function test(name, fn) {
   try {
@@ -74,6 +87,11 @@ test('common.js: duration parsing, ID extraction, artwork choosing', () => {
     '1000x1000': 'https://img.audius.co/1000.jpg',
   };
   assert.strictEqual(ctx.chooseArtworkUrl(artwork), 'https://img.audius.co/480.jpg');
+  // Content-node artwork is rewritten to the declared stable host.
+  assert.strictEqual(
+    ctx.chooseArtworkUrl({ '480x480': 'https://val011.open-audio-validator.com/content/QmAbC/480x480.jpg' }),
+    'https://creatornode.audius.co/content/QmAbC/480x480.jpg');
+  assert.strictEqual(ctx.chooseArtworkUrl('https://other.example.com/x.jpg'), '');
 
   // parseTrackCard
   const mockTrack = {
@@ -339,6 +357,7 @@ test('Live integration test: search and stream resolution', () => {
   assert.ok(firstTrack.id);
   assert.ok(firstTrack.title);
   assert.ok(firstTrack.artworkUrl);
+  assertCoversDeclared(items, 'search');
   console.log(`  Live track found: "${firstTrack.title}" by ${firstTrack.artist} (id: ${firstTrack.id})`);
 
   // Stream live track
@@ -368,6 +387,7 @@ test('all 10 scripts exported and conform to latest source contract', () => {
   const relRes = runScript('related.js', { id: 'G0wyE' }, { pluginSlug: 'audius' });
   assert.strictEqual(relRes.result.status, 'ok');
   assert.ok(Array.isArray(relRes.result.data.items));
+  assertCoversDeclared(relRes.result.data.items, 'related');
 });
 
 // 9. Offline home.js tabs & tab.js tests
@@ -455,6 +475,8 @@ test('Live integration test: tab.js trending, underground, playlists', () => {
     const res = runScript('tab.js', { input: which, next: null }, { pluginSlug: 'audius' });
     assert.strictEqual(res.result.status, 'ok', `tab ${which} failed`);
     assert.ok(Array.isArray(res.result.data.items) && res.result.data.items.length > 0, `tab ${which} empty`);
+    assertCoversDeclared(res.result.data.items, `tab ${which}`);
+    assert.ok(res.result.data.items.some((it) => it.artworkUrl), `tab ${which} has no cover at all`);
   }
 });
 
@@ -469,6 +491,23 @@ test('home.js and tab.js output passes the app reader rules', () => {
     return;
   }
   assert.deepStrictEqual(tabs.problems, []);
+});
+
+// 12. Live: album, playlist and artist detail scripts keep covers on declared hosts.
+test('Live integration test: playlist, album and artist covers use declared hosts', () => {
+  const tab = runScript('tab.js', { input: 'playlists', next: null }, { pluginSlug: 'audius' });
+  const pl = tab.result.data.items[0];
+  const sr = runScript('search.js', { query: 'skrillex' }, { pluginSlug: 'audius' });
+  const artistId = sr.result.data.items[0].artists[0].id;
+  for (const [script, id] of [['playlist.js', pl.id], ['album.js', pl.id], ['artist.js', artistId]]) {
+    const res = runScript(script, { id }, { pluginSlug: 'audius' });
+    assert.strictEqual(res.result.status, 'ok', `${script} failed`);
+    const d = res.result.data;
+    assertCoversDeclared([d, ...(d.tracks || d.items || [])], script);
+    for (const [k, v] of Object.entries(d)) {
+      if (v && Array.isArray(v.items)) assertCoversDeclared(v.items, `${script}.${k}`);
+    }
+  }
 });
 
 console.log(`\nAll ${passedTests} Audius tests passed successfully.`);

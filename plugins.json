@@ -55,7 +55,7 @@
     {
       "slug": "audius",
       "name": "Audius",
-      "version": 6,
+      "version": 7,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [

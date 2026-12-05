@@ -84,10 +84,25 @@ function cacheRemove(key) {
     } catch (e) {}
 }
 
+// Artwork lives on rotating content-node hosts, which the app refuses (only
+// manifest hosts are fetched). Content is addressed by id, so serve it from
+// the stable declared host `creatornode.audius.co`, which answers with the
+// image bytes directly (no redirect to another host).
+var ARTWORK_HOST = "https://creatornode.audius.co";
+
+function stableArtworkUrl(url) {
+    var m = /\/content\/([^\/?#]+)\/(\d+x\d+)\.(?:jpg|jpeg|png|webp)(?:[?#].*)?$/i.exec(url);
+    if (m) return ARTWORK_HOST + "/content/" + m[1] + "/" + m[2] + ".jpg";
+    // Anything else is kept only when it is already on a declared host.
+    return /^https:\/\/(?:[a-z0-9-]+\.)*audius\.co\//i.test(url) ? url : "";
+}
+
 function chooseArtworkUrl(artwork) {
     if (!artwork) return "";
-    if (typeof artwork === "string") return artwork;
-    return artwork["480x480"] || artwork["1000x1000"] || artwork["150x150"] || "";
+    var url = typeof artwork === "string"
+        ? artwork
+        : (artwork["480x480"] || artwork["1000x1000"] || artwork["150x150"] || "");
+    return url ? stableArtworkUrl(url) : "";
 }
 
 function isAudiusUrl(str) {
