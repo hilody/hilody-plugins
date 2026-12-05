@@ -2,10 +2,10 @@
   "metadata": {
     "name": "SoundCloud",
     "author": "Kanaru Contributors",
-    "version": 17,
+    "version": 18,
     "apiVersion": 1,
     "type": "streaming",
-    "description": "Nguồn phát âm thanh SoundCloud (HLS AAC 160 kbps & Progressive MP3) cho Kanaru. Hỗ trợ tìm kiếm, khám phá, thể loại, radio, playlist, nghệ sĩ và dán link SoundCloud.",
+    "description": "SoundCloud audio streaming (HLS AAC 160 kbps & Progressive MP3) for Kanaru. Supports search, explore, genres, radio, playlists, artists, and SoundCloud links.",
     "hosts": [
       "soundcloud.com",
       "*.soundcloud.com",
@@ -32,25 +32,25 @@
   },
   "config": {
     "quality": {
-      "title": "Chất lượng âm thanh",
-      "subtitle": "Ưu tiên chất lượng cao nhất hoặc tiết kiệm dữ liệu",
+      "title": "Audio Quality",
+      "subtitle": "Prefer highest audio quality or save data",
       "mode": "select",
       "format": "single",
-      "default": "Cao nhất (HQ)",
+      "default": "hq",
       "options": [
         {
-          "value": "Cao nhất (HQ)",
-          "title": "Cao nhất (HQ)"
+          "value": "hq",
+          "title": "Highest (HQ)"
         },
         {
-          "value": "Tiêu chuẩn (SQ)",
-          "title": "Tiêu chuẩn (SQ)"
+          "value": "sq",
+          "title": "Standard (SQ)"
         }
       ]
     },
     "clientId": {
-      "title": "SoundCloud Client ID tuỳ chỉnh",
-      "subtitle": "Để trống để plugin tự động lấy và làm mới Client ID từ web",
+      "title": "Custom SoundCloud Client ID",
+      "subtitle": "Leave blank to automatically fetch and refresh Client ID from the web",
       "mode": "input",
       "format": "text",
       "default": ""

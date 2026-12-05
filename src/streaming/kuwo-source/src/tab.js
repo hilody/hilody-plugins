@@ -14,7 +14,7 @@ function execute(input) {
     var which = trimText(input.input || "hot") || "hot";
     var query = TABS[which];
     if (!query) {
-        return Response.error("Tab không hợp lệ: " + which, { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Invalid tab: " + which, { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var pn = input.next ? (parseInt(input.next, 10) || 0) : 0;
@@ -36,7 +36,7 @@ function execute(input) {
     try {
         json = resWrap.res.json();
     } catch (e) {
-        return Response.error("Kuwo Music phản hồi dữ liệu không hợp lệ", { kind: ERROR_KIND.INVALID_RESPONSE });
+        return Response.error("Invalid Kuwo Music response", { kind: ERROR_KIND.INVALID_RESPONSE });
     }
 
     var abslist = (json && Array.isArray(json.abslist)) ? json.abslist : [];

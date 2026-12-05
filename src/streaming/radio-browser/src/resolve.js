@@ -4,7 +4,7 @@ function execute(input) {
     input = input || {};
     var url = trimText(input.url || input.query || input.id || "");
     if (!url) {
-        return Response.error("Thiếu URL hoặc ID cần resolve", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Missing URL or ID to resolve", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var cacheKey = "res:" + url;
@@ -47,7 +47,7 @@ function execute(input) {
         var directCard = {
             kind: "track",
             id: url,
-            title: "Đài phát thanh trực tiếp",
+            title: "Live Radio Station",
             artist: "Live Audio Stream",
             artists: [{ id: "", title: "Live Audio Stream" }],
             artworkUrl: "",
@@ -57,5 +57,5 @@ function execute(input) {
         return Response.success(directCard);
     }
 
-    return Response.error("Không tìm thấy đài phát thanh tương ứng với URL: " + url, { kind: ERROR_KIND.UNAVAILABLE });
+    return Response.error("No radio station found for URL: " + url, { kind: ERROR_KIND.UNAVAILABLE });
 }

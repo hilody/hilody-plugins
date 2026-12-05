@@ -7,7 +7,7 @@ function execute(input) {
     var trackId = parsed.id || rawId;
 
     if (!trackId || !/^\d+$/.test(trackId)) {
-        return Response.error("Thiếu mã bài hát Jamendo", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Missing Jamendo track ID", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var cacheKey = "rel:" + trackId;
@@ -21,7 +21,7 @@ function execute(input) {
 
     var list = (fetchTrack.json && Array.isArray(fetchTrack.json.results)) ? fetchTrack.json.results : [];
     if (list.length === 0) {
-        return Response.error("Không tìm thấy bài hát Jamendo", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Jamendo track not found", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var current = list[0];
@@ -51,7 +51,7 @@ function execute(input) {
     }
 
     var result = {
-        title: "Bài hát tương tự",
+        title: "Similar Tracks",
         items: items
     };
 

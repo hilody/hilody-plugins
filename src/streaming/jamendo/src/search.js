@@ -7,7 +7,7 @@ function execute(input) {
     var filter = input.filter || "all";
 
     if (!query) {
-        return Response.error("Vui lòng nhập từ khóa tìm kiếm Jamendo", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Please enter a search query for Jamendo", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     // Direct URL check
@@ -24,7 +24,7 @@ function execute(input) {
         return Response.success({
             filters: [],
             sections: [
-                { title: "Liên kết trực tiếp", layout: "list", items: [directCard] }
+                { title: "Direct Link", layout: "list", items: [directCard] }
             ],
             items: [directCard],
             next: null
@@ -68,7 +68,7 @@ function execute(input) {
     var nextCursor = rawTracks.length >= 20 ? String(offset + 20) : null;
     var pageResult = {
         filters: [
-            { id: "all", title: "Tất cả bài hát" },
+            { id: "all", title: "All Tracks" },
             { id: "rock", title: "Rock" },
             { id: "pop", title: "Pop" },
             { id: "electronic", title: "Electronic" },
@@ -76,7 +76,7 @@ function execute(input) {
             { id: "acoustic", title: "Acoustic / Indie" }
         ],
         sections: [
-            { title: "Bài hát", layout: "list", items: items }
+            { title: "Tracks", layout: "list", items: items }
         ],
         items: items,
         next: nextCursor

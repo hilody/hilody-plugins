@@ -6,7 +6,7 @@ function execute(input) {
     var id = trimText(rawId).replace(/^series\//, "").replace(/\D/g, "");
 
     if (!id) {
-        return Response.error("Thiếu mã Series/Album NicoNico", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Missing NicoNico Series/Album ID", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var cacheKey = "series:" + id;
@@ -23,7 +23,7 @@ function execute(input) {
     try {
         json = fetchWrap.res.json();
     } catch (e) {
-        return Response.error("Phản hồi Series NicoNico không hợp lệ", { kind: ERROR_KIND.INVALID_RESPONSE });
+        return Response.error("Invalid NicoNico Series response", { kind: ERROR_KIND.INVALID_RESPONSE });
     }
 
     var detail = (json && json.data && json.data.detail) ? json.data.detail : {};

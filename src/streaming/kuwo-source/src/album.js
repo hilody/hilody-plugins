@@ -6,7 +6,7 @@ function execute(input) {
     var id = extractKuwoId(idParam);
 
     if (!id) {
-        return Response.error("Thiếu mã album Kuwo Music", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Missing Kuwo Music album ID", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var cacheKey = "alb:" + id;
@@ -25,7 +25,7 @@ function execute(input) {
     try {
         json = resWrap.res.json();
     } catch (e) {
-        return Response.error("Phản hồi album Kuwo không hợp lệ", { kind: ERROR_KIND.INVALID_RESPONSE });
+        return Response.error("Invalid Kuwo album response", { kind: ERROR_KIND.INVALID_RESPONSE });
     }
 
     var abslist = (json && Array.isArray(json.abslist)) ? json.abslist : [];

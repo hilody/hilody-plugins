@@ -46,7 +46,7 @@ function execute(input) {
     }
 
     if (!trackId) {
-        return fail("Thiếu ID track Audius hợp lệ", ERROR_KIND.UNAVAILABLE);
+        return fail("Missing valid Audius track ID", ERROR_KIND.UNAVAILABLE);
     }
 
     // Cache check (bypassed if fresh: true)
@@ -72,16 +72,16 @@ function execute(input) {
     });
 
     if (rsp.status === 400) {
-        return fail("ID track Audius không hợp lệ: " + trackId, ERROR_KIND.UNAVAILABLE);
+        return fail("Invalid Audius track ID: " + trackId, ERROR_KIND.UNAVAILABLE);
     }
     if (rsp.status === 403) {
-        return fail("Track này bị khoá (gated/NFT hoặc yêu cầu mua USDC)", ERROR_KIND.AUTH);
+        return fail("This track is gated (NFT or USDC purchase required)", ERROR_KIND.AUTH);
     }
     if (rsp.status === 404) {
-        return fail("Track Audius không tồn tại hoặc đã bị gỡ bỏ", ERROR_KIND.UNAVAILABLE);
+        return fail("Audius track does not exist or has been removed", ERROR_KIND.UNAVAILABLE);
     }
     if (rsp.status >= 500) {
-        return fail("Máy chủ Audius gặp sự cố tạm thời (HTTP " + rsp.status + ")", ERROR_KIND.NETWORK);
+        return fail("Audius server error (HTTP " + rsp.status + ")", ERROR_KIND.NETWORK);
     }
 
     if (rsp.status === 302 || rsp.status === 301 || rsp.status === 307) {
@@ -100,18 +100,18 @@ function execute(input) {
             }
         });
         if (detailRsp.status === 404) {
-            return fail("Không tìm thấy thông tin track Audius: " + trackId, ERROR_KIND.UNAVAILABLE);
+            return fail("Audius track info not found: " + trackId, ERROR_KIND.UNAVAILABLE);
         }
         var detailJson = safeJsonParse(detailRsp.text());
         var trackObj = detailJson && detailJson.data ? detailJson.data : null;
         if (!trackObj) {
-            return fail("Không đọc được dữ liệu track Audius", ERROR_KIND.INVALID_RESPONSE);
+            return fail("Failed to read Audius track data", ERROR_KIND.INVALID_RESPONSE);
         }
         if (trackObj.is_stream_gated) {
-            return fail("Track này yêu cầu trả phí hoặc khoá quyền truy cập", ERROR_KIND.AUTH);
+            return fail("This track requires payment or access permissions", ERROR_KIND.AUTH);
         }
         if (trackObj.is_streamable === false) {
-            return fail("Track này không cho phép phát trực tuyến", ERROR_KIND.UNSUPPORTED);
+            return fail("This track is not available for streaming", ERROR_KIND.UNSUPPORTED);
         }
         if (trackObj.stream && trackObj.stream.url) {
             streamUrl = trackObj.stream.url;
@@ -119,7 +119,7 @@ function execute(input) {
     }
 
     if (!streamUrl) {
-        return fail("Không tìm thấy luồng âm thanh khả dụng cho track này", ERROR_KIND.UNSUPPORTED);
+        return fail("No playable audio stream found for this track", ERROR_KIND.UNSUPPORTED);
     }
 
     // Audius CDN and signed URLs are valid for ~2 hours

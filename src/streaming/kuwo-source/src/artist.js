@@ -4,7 +4,7 @@ function execute(input) {
     input = input || {};
     var id = trimText(input.id || input.artistId || "");
     if (!id) {
-        return Response.error("Thiếu mã hoặc tên nghệ sĩ", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Missing artist ID or name", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var cacheKey = "art:" + id;
@@ -23,7 +23,7 @@ function execute(input) {
     try {
         json = resWrap.res.json();
     } catch (e) {
-        return Response.error("Phản hồi nghệ sĩ Kuwo không hợp lệ", { kind: ERROR_KIND.INVALID_RESPONSE });
+        return Response.error("Invalid Kuwo artist response", { kind: ERROR_KIND.INVALID_RESPONSE });
     }
 
     var abslist = (json && Array.isArray(json.abslist)) ? json.abslist : [];
@@ -47,7 +47,7 @@ function execute(input) {
     var sections = [];
     if (songs.length > 0) {
         sections.push({
-            title: "Bài hát nổi bật",
+            title: "Top Tracks",
             layout: "list",
             items: songs
         });

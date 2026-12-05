@@ -15,7 +15,7 @@ function buildTabPage(which) {
     try {
         json = wrap.res.json();
     } catch (e) {
-        return { failure: Response.error("Bandcamp phản hồi không hợp lệ", { kind: ERROR_KIND.INVALID_RESPONSE }) };
+        return { failure: Response.error("Invalid Bandcamp response", { kind: ERROR_KIND.INVALID_RESPONSE }) };
     }
 
     var results = (json && Array.isArray(json.results)) ? json.results : [];
@@ -38,7 +38,7 @@ function execute(input) {
     input = input || {};
     var which = trimText(input.input || "lofi") || "lofi";
     if (!TABS.hasOwnProperty(which)) {
-        return Response.error("Tab không hợp lệ: " + which, { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Invalid tab: " + which, { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var cacheKey = "tab:" + which;

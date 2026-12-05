@@ -43,7 +43,7 @@ function execute(input) {
                 seenNames[gName] = true;
                 genreItems.push({
                     title: cutRunes(gName, 100),
-                    group: "Thể loại",
+                    group: "Genres",
                     color: genreColor(gName),
                     input: gName,
                     script: "genre.js"
@@ -51,7 +51,7 @@ function execute(input) {
             }
         }
         if (genreItems.length === 0) {
-            return Response.error("Máy chủ không có thể loại nào", { kind: ERROR_KIND.INVALID_RESPONSE });
+            return Response.error("Server returned no genres", { kind: ERROR_KIND.INVALID_RESPONSE });
         }
 
         var listResult = genreItems;

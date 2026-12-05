@@ -24,7 +24,7 @@ function execute(input) {
             var item = {
                 kind: "track",
                 id: kuwoId,
-                title: "Bài hát Kuwo #" + kuwoId,
+                title: "Kuwo Track #" + kuwoId,
                 artists: [],
                 artworkUrl: "",
                 webUrl: "https://www.kuwo.cn/play_detail/" + kuwoId
@@ -32,7 +32,7 @@ function execute(input) {
             var directPage = {
                 filters: [],
                 sections: [
-                    { title: "Bài hát", layout: "list", items: [item] }
+                    { title: "Tracks", layout: "list", items: [item] }
                 ],
                 items: [item],
                 next: null
@@ -53,7 +53,7 @@ function execute(input) {
     try {
         json = resWrap.res.json();
     } catch (e) {
-        return Response.error("Kuwo Music phản hồi dữ liệu tìm kiếm không hợp lệ", { kind: ERROR_KIND.INVALID_RESPONSE });
+        return Response.error("Invalid Kuwo Music search response", { kind: ERROR_KIND.INVALID_RESPONSE });
     }
 
     var abslist = (json && Array.isArray(json.abslist)) ? json.abslist : [];
@@ -72,7 +72,7 @@ function execute(input) {
     var pageResult = {
         filters: [],
         sections: [
-            { title: "Bài hát", layout: "list", items: items }
+            { title: "Tracks", layout: "list", items: items }
         ],
         items: items,
         next: nextCursor

@@ -4,7 +4,7 @@ function execute(input) {
     input = input || {};
     var url = trimText(input.url || "");
     if (!url) {
-        return Response.error("Thiếu đường dẫn (url)", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Missing URL", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var appName = getAppName();
@@ -12,7 +12,7 @@ function execute(input) {
     var rsp = fetch(resolveUrl);
 
     if (rsp.status === 404) {
-        return Response.error("Không tìm thấy nội dung Audius từ đường link này", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Audius content not found for this URL", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var location = rsp.header ? rsp.header("location") : (rsp.headers && rsp.headers["location"]);
@@ -46,5 +46,5 @@ function execute(input) {
         if (card2) return Response.success(card2);
     }
 
-    return Response.error("Không thể giải mã liên kết Audius", { kind: ERROR_KIND.INVALID_RESPONSE });
+    return Response.error("Failed to resolve Audius URL", { kind: ERROR_KIND.INVALID_RESPONSE });
 }

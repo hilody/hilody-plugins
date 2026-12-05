@@ -1,9 +1,9 @@
 load("common.js");
 
 var TABS = {
-    recent: "Mới thêm gần đây",
-    frequent: "Nghe nhiều nhất",
-    starred: "Album yêu thích"
+    recent: "Recently Added",
+    frequent: "Most Played",
+    starred: "Favorite Albums"
 };
 
 function buildTabPage(which) {
@@ -34,7 +34,7 @@ function execute(input) {
     input = input || {};
     var which = trimText(input.input || "recent") || "recent";
     if (!TABS.hasOwnProperty(which)) {
-        return Response.error("Tab không hợp lệ: " + which, { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Invalid tab: " + which, { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var cacheKey = "tab:" + which;

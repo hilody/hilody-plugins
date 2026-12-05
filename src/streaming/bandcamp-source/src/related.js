@@ -7,7 +7,7 @@ function execute(input) {
     var pageId = encodeBandcampId(pageUrl);
 
     if (!pageUrl.startsWith("http")) {
-        return Response.error("Thiếu đường dẫn bài hát Bandcamp", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Missing Bandcamp track URL", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var cacheKey = "rel:" + pageUrl;
@@ -23,7 +23,7 @@ function execute(input) {
     try {
         html = fetchWrap.res.text();
     } catch (e) {
-        return Response.error("Không thể đọc nội dung bài hát Bandcamp", { kind: ERROR_KIND.INVALID_RESPONSE });
+        return Response.error("Unable to read Bandcamp track page", { kind: ERROR_KIND.INVALID_RESPONSE });
     }
 
     var tralbum = extractTralbumFromHtml(html);
@@ -54,7 +54,7 @@ function execute(input) {
     }
 
     var result = {
-        title: "Tác phẩm liên quan",
+        title: "Related Tracks",
         items: items
     };
 

@@ -6,7 +6,7 @@ function execute(input) {
     var videoId = extractNicoId(rawId);
 
     if (!videoId) {
-        return Response.error("Mã video NicoNico không hợp lệ", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Invalid NicoNico video ID", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var preferredBitrate = "192kbps";
@@ -35,21 +35,21 @@ function execute(input) {
     try {
         watchJson = watchResWrap.res.json();
     } catch (e) {
-        return Response.error("Phản hồi dữ liệu NicoNico không hợp lệ", { kind: ERROR_KIND.INVALID_RESPONSE });
+        return Response.error("Invalid NicoNico response", { kind: ERROR_KIND.INVALID_RESPONSE });
     }
 
     var watchData = (watchJson && watchJson.data) ? watchJson.data : {};
     var domand = (watchData.media && watchData.media.domand) ? watchData.media.domand : null;
 
     if (!domand || !domand.accessRightKey) {
-        return Response.error("Không thể lấy quyền phát trực tuyến từ NicoNico (Video có thể bị khóa vùng hoặc VIP)", { kind: ERROR_KIND.AUTH });
+        return Response.error("Unable to obtain streaming rights from NicoNico (video may be region-locked or VIP-only)", { kind: ERROR_KIND.AUTH });
     }
 
     var videos = Array.isArray(domand.videos) ? domand.videos : [];
     var audios = Array.isArray(domand.audios) ? domand.audios : [];
 
     if (videos.length === 0 || audios.length === 0) {
-        return Response.error("Không tìm thấy luồng âm thanh hợp lệ cho video này", { kind: ERROR_KIND.UNSUPPORTED });
+        return Response.error("No valid audio stream found for this video", { kind: ERROR_KIND.UNSUPPORTED });
     }
 
     // Pick audio track
@@ -93,19 +93,19 @@ function execute(input) {
     });
 
     if (!hlsResp.ok) {
-        return Response.error("Máy chủ Domand từ chối cấp luồng HLS (HTTP " + hlsResp.status + ")", { kind: ERROR_KIND.NETWORK });
+        return Response.error("Domand server rejected HLS stream request (HTTP " + hlsResp.status + ")", { kind: ERROR_KIND.NETWORK });
     }
 
     var hlsJson = null;
     try {
         hlsJson = hlsResp.json();
     } catch (e2) {
-        return Response.error("Phản hồi luồng HLS Domand không hợp lệ", { kind: ERROR_KIND.INVALID_RESPONSE });
+        return Response.error("Invalid Domand HLS stream response", { kind: ERROR_KIND.INVALID_RESPONSE });
     }
 
     var contentUrl = (hlsJson && hlsJson.data && hlsJson.data.contentUrl) ? hlsJson.data.contentUrl : "";
     if (!contentUrl) {
-        return Response.error("Không tìm thấy đường link HLS trong phản hồi của NicoNico", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("No HLS URL found in NicoNico response", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     // The master playlist, the media playlists and the AES key on
@@ -113,7 +113,7 @@ function execute(input) {
     // that this POST sets. Never log its value.
     var domandBid = readSetCookie(hlsResp, "domand_bid");
     if (!domandBid) {
-        return Response.error("NicoNico không cấp cookie phát HLS (domand_bid)", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("NicoNico did not issue an HLS playback cookie (domand_bid)", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var expiresAtMs = Date.now() + (24 * 3600 * 1000);

@@ -7,7 +7,7 @@ function execute(input) {
     var artistId = parsed.id || rawId;
 
     if (!artistId) {
-        return Response.error("Thiếu thông tin nghệ sĩ Jamendo", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Missing Jamendo artist ID", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var cacheKey = "artist:" + artistId;
@@ -17,7 +17,7 @@ function execute(input) {
     }
 
     var items = [];
-    var artistName = "Nghệ sĩ Jamendo";
+    var artistName = "Jamendo Artist";
     var artworkUrl = "";
 
     if (/^\d+$/.test(artistId)) {
@@ -32,7 +32,7 @@ function execute(input) {
         var list = (fetchWrap.json && Array.isArray(fetchWrap.json.results)) ? fetchWrap.json.results : [];
         if (list.length > 0) {
             var artData = list[0];
-            artistName = decodeHtml(artData.name || "Nghệ sĩ Jamendo");
+            artistName = decodeHtml(artData.name || "Jamendo Artist");
             artworkUrl = artData.image || "";
             var rawTracks = Array.isArray(artData.tracks) ? artData.tracks : [];
             for (var i = 0; i < rawTracks.length; i++) {

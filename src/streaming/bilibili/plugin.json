@@ -2,10 +2,10 @@
   "metadata": {
     "name": "Bilibili",
     "author": "Kanaru Contributors",
-    "version": 10,
+    "version": 11,
     "apiVersion": 1,
     "type": "streaming",
-    "description": "Nguồn phát âm thanh Bilibili (DASH .m4a AAC) cho Kanaru. Hỗ trợ tìm kiếm, khám phá, thể loại, radio, playlist, nghệ sĩ và dán link Bilibili (BV/av).",
+    "description": "Bilibili audio streaming (DASH .m4a AAC) for Kanaru. Supports search, explore, genres, radio, playlists, artists, and Bilibili links (BV/av).",
     "hosts": [
       "api.bilibili.com",
       "www.bilibili.com",
@@ -31,19 +31,19 @@
   },
   "config": {
     "quality": {
-      "title": "Chất lượng âm thanh",
-      "subtitle": "Ưu tiên bitrate cao nhất hoặc tiết kiệm dữ liệu",
+      "title": "Audio Quality",
+      "subtitle": "Prefer highest bitrate or save data",
       "mode": "select",
       "format": "single",
-      "default": "Cao nhất",
+      "default": "highest",
       "options": [
         {
-          "value": "Cao nhất",
-          "title": "Cao nhất"
+          "value": "highest",
+          "title": "Highest"
         },
         {
-          "value": "Tiết kiệm dữ liệu",
-          "title": "Tiết kiệm dữ liệu"
+          "value": "data_saver",
+          "title": "Data Saver"
         }
       ]
     }

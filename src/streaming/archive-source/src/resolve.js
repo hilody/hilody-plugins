@@ -6,7 +6,7 @@ function execute(input) {
 
     var parsed = extractArchiveId(url);
     if (!parsed.identifier) {
-        return Response.error("Đường dẫn Internet Archive không hợp lệ", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Invalid Internet Archive URL", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var cacheKey = "res:" + parsed.identifier + ":" + (parsed.filename || "");
@@ -23,7 +23,7 @@ function execute(input) {
     try {
         json = resWrap.res.json();
     } catch (e) {
-        return Response.error("Phản hồi metadata không hợp lệ", { kind: ERROR_KIND.INVALID_RESPONSE });
+        return Response.error("Invalid metadata response", { kind: ERROR_KIND.INVALID_RESPONSE });
     }
 
     var meta = (json && json.metadata) ? json.metadata : {};

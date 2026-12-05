@@ -1,16 +1,16 @@
 load("common.js");
 
 var GENRES = [
-    { title: "Electronic", group: "Thể loại", color: "#3b82f6", input: "electronic", script: "genre.js" },
-    { title: "Dance & EDM", group: "Thể loại", color: "#f59e0b", input: "edm", script: "genre.js" },
-    { title: "Hip-Hop & Rap", group: "Thể loại", color: "#ef4444", input: "hiphop", script: "genre.js" },
-    { title: "Pop", group: "Thể loại", color: "#ec4899", input: "pop", script: "genre.js" },
-    { title: "R&B & Soul", group: "Thể loại", color: "#8b5cf6", input: "r&b", script: "genre.js" },
-    { title: "Rock", group: "Thể loại", color: "#84cc16", input: "rock", script: "genre.js" },
-    { title: "Deep House", group: "Tâm trạng", color: "#06b6d4", input: "deep house", script: "genre.js" },
-    { title: "Lo-fi Chill", group: "Tâm trạng", color: "#10b981", input: "lofi", script: "genre.js" },
-    { title: "Ambient", group: "Tâm trạng", color: "#6366f1", input: "ambient", script: "genre.js" },
-    { title: "Piano", group: "Tâm trạng", color: "#64748b", input: "piano solo", script: "genre.js" }
+    { title: "Electronic", group: "Genres", color: "#3b82f6", input: "electronic", script: "genre.js" },
+    { title: "Dance & EDM", group: "Genres", color: "#f59e0b", input: "edm", script: "genre.js" },
+    { title: "Hip-Hop & Rap", group: "Genres", color: "#ef4444", input: "hiphop", script: "genre.js" },
+    { title: "Pop", group: "Genres", color: "#ec4899", input: "pop", script: "genre.js" },
+    { title: "R&B & Soul", group: "Genres", color: "#8b5cf6", input: "r&b", script: "genre.js" },
+    { title: "Rock", group: "Genres", color: "#84cc16", input: "rock", script: "genre.js" },
+    { title: "Deep House", group: "Moods", color: "#06b6d4", input: "deep house", script: "genre.js" },
+    { title: "Lo-fi Chill", group: "Moods", color: "#10b981", input: "lofi", script: "genre.js" },
+    { title: "Ambient", group: "Moods", color: "#6366f1", input: "ambient", script: "genre.js" },
+    { title: "Piano", group: "Moods", color: "#64748b", input: "piano solo", script: "genre.js" }
 ];
 
 function execute(input) {

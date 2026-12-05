@@ -17,19 +17,19 @@ function parseList(list, limit) {
 function fetchJson(url) {
     var rsp = fetchBili(url);
     if (rsp.status === 412 || rsp.status === 429) {
-        return { failure: Response.error("Bilibili giới hạn tần suất yêu cầu (HTTP " + rsp.status + ")", { kind: ERROR_KIND.NETWORK }) };
+        return { failure: Response.error("Bilibili rate limit exceeded (HTTP " + rsp.status + ")", { kind: ERROR_KIND.NETWORK }) };
     }
     if (!rsp.ok) {
-        return { failure: Response.error("Không tải được dữ liệu Bilibili (HTTP " + rsp.status + ")", { kind: ERROR_KIND.INVALID_RESPONSE }) };
+        return { failure: Response.error("Failed to load Bilibili data (HTTP " + rsp.status + ")", { kind: ERROR_KIND.INVALID_RESPONSE }) };
     }
     var json = safeJsonParse(rsp.text());
     if (!json || json.code !== 0 || !json.data) {
-        return { failure: Response.error((json && json.message) || "Định dạng dữ liệu Bilibili không đúng", { kind: ERROR_KIND.INVALID_RESPONSE }) };
+        return { failure: Response.error((json && json.message) || "Invalid Bilibili data format", { kind: ERROR_KIND.INVALID_RESPONSE }) };
     }
     return { json: json };
 }
 
-// Thịnh hành: /x/web-interface/popular pages by pn.
+// Trending: /x/web-interface/popular pages by pn.
 function buildPopularPage(pageNo) {
     var wrap = fetchJson(BILI_API_BASE + "/x/web-interface/popular?pn=" + pageNo + "&ps=20");
     if (wrap.failure) return wrap;
@@ -39,7 +39,7 @@ function buildPopularPage(pageNo) {
     return { page: { items: items, next: hasMore ? String(pageNo + 1) : null } };
 }
 
-// Mới đăng: /x/web-interface/newlist (music region). The endpoint ignores pn
+// New Uploads: /x/web-interface/newlist (music region). The endpoint ignores pn
 // and always answers the newest 50 entries, so it is one page, no paging.
 function buildNewPage() {
     var wrap = fetchJson(BILI_API_BASE + "/x/web-interface/newlist?rid=3&type=0&pn=1&ps=50");
@@ -47,19 +47,19 @@ function buildNewPage() {
     var list = wrap.json.data.archives;
     var items = parseList(Array.isArray(list) ? list : []);
     if (!items.length) {
-        return { failure: Response.error("Bilibili không có video mới trong mục âm nhạc", { kind: ERROR_KIND.UNAVAILABLE }) };
+        return { failure: Response.error("No new videos found in Bilibili Music", { kind: ERROR_KIND.UNAVAILABLE }) };
     }
     return { page: { items: items, next: null } };
 }
 
-// Bảng xếp hạng âm nhạc: stable top 100, ranked.
+// Music Charts: stable top 100, ranked.
 function buildRankPage() {
     var wrap = fetchJson(BILI_API_BASE + "/x/web-interface/ranking/v2?rid=3&type=all");
     if (wrap.failure) return wrap;
     var list = wrap.json.data.list;
     var items = parseList(Array.isArray(list) ? list : [], 100);
     if (!items.length) {
-        return { failure: Response.error("Bảng xếp hạng Bilibili trống", { kind: ERROR_KIND.UNAVAILABLE }) };
+        return { failure: Response.error("Bilibili chart is empty", { kind: ERROR_KIND.UNAVAILABLE }) };
     }
     return { page: { items: items, rank: true, next: null } };
 }
@@ -104,7 +104,7 @@ function execute(input) {
     } else if (which === "new") {
         built = buildNewPage();
     } else {
-        return Response.error("Tab không hợp lệ: " + which, { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Invalid tab: " + which, { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     if (built.failure) return built.failure;

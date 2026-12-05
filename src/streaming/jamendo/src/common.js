@@ -78,7 +78,7 @@ function jamendoGet(endpoint, params) {
     if (!res.ok) {
         var msg = "Jamendo API HTTP " + res.status;
         if (res.status === 429) {
-            return { failure: Response.error("Jamendo vượt quá giới hạn tần suất yêu cầu (429)", { kind: ERROR_KIND.NETWORK, retryAfterSec: 5 }) };
+            return { failure: Response.error("Jamendo rate limit exceeded (HTTP 429)", { kind: ERROR_KIND.NETWORK, retryAfterSec: 5 }) };
         }
         return { failure: Response.error(msg, { kind: ERROR_KIND.NETWORK }) };
     }
@@ -87,11 +87,11 @@ function jamendoGet(endpoint, params) {
     try {
         json = res.json();
     } catch (e) {
-        return { failure: Response.error("Phản hồi JSON của Jamendo không hợp lệ", { kind: ERROR_KIND.INVALID_RESPONSE }) };
+        return { failure: Response.error("Invalid JSON response from Jamendo", { kind: ERROR_KIND.INVALID_RESPONSE }) };
     }
 
     if (json && json.headers && json.headers.status === "failed") {
-        return { failure: Response.error("Lỗi Jamendo: " + (json.headers.error_message || "Không xác định"), { kind: ERROR_KIND.UNAVAILABLE }) };
+        return { failure: Response.error("Jamendo error: " + (json.headers.error_message || "Unknown"), { kind: ERROR_KIND.UNAVAILABLE }) };
     }
 
     return { res: res, json: json };

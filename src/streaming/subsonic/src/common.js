@@ -6,11 +6,11 @@ var SUBSONIC_API_VERSION = "1.16.1";
 var CLIENT_NAME = "Kanaru";
 
 var ERROR_KIND = {
-    AUTH: "auth",               // Sai tên đăng nhập / mật khẩu, token hết hạn hoặc không đủ quyền
-    UNAVAILABLE: "unavailable", // Bài hát không tồn tại trên server
-    UNSUPPORTED: "unsupported", // Định dạng hoặc tham số không được hỗ trợ
-    NETWORK: "network",         // Không kết nối được đến máy chủ Subsonic / Navidrome
-    INVALID_RESPONSE: "invalidResponse" // Lỗi định dạng dữ liệu trả về
+    AUTH: "auth",               // Invalid username/password, expired token, or insufficient permissions
+    UNAVAILABLE: "unavailable", // Track does not exist on server
+    UNSUPPORTED: "unsupported", // Unsupported format or parameter
+    NETWORK: "network",         // Failed to connect to Subsonic / Navidrome server
+    INVALID_RESPONSE: "invalidResponse" // Invalid response data format
 };
 
 function trimText(text) {
@@ -156,35 +156,35 @@ function subsonicGet(endpoint, params) {
             }
         });
     } catch (e) {
-        return { failure: Response.error("Không thể kết nối đến máy chủ Subsonic: " + (e.message || String(e)), { kind: ERROR_KIND.NETWORK }) };
+        return { failure: Response.error("Failed to connect to Subsonic server: " + (e.message || String(e)), { kind: ERROR_KIND.NETWORK }) };
     }
 
     if (res.status === 401 || res.status === 403) {
-        return { failure: Response.error("Máy chủ Subsonic từ chối xác thực (HTTP " + res.status + ")", { kind: ERROR_KIND.AUTH }) };
+        return { failure: Response.error("Subsonic server rejected authentication (HTTP " + res.status + ")", { kind: ERROR_KIND.AUTH }) };
     }
 
     if (res.status === 404) {
-        return { failure: Response.error("Không tìm thấy API Subsonic trên máy chủ (HTTP 404)", { kind: ERROR_KIND.UNAVAILABLE }) };
+        return { failure: Response.error("Subsonic API endpoint not found on server (HTTP 404)", { kind: ERROR_KIND.UNAVAILABLE }) };
     }
 
     if (res.status !== 200) {
-        return { failure: Response.error("Máy chủ Subsonic phản hồi HTTP " + res.status, { kind: ERROR_KIND.NETWORK }) };
+        return { failure: Response.error("Subsonic server returned HTTP " + res.status, { kind: ERROR_KIND.NETWORK }) };
     }
 
     var json = safeJsonParse(res.text());
     if (!json || typeof json !== "object") {
-        return { failure: Response.error("Dữ liệu Subsonic trả về không phải JSON hợp lệ", { kind: ERROR_KIND.INVALID_RESPONSE }) };
+        return { failure: Response.error("Subsonic server returned invalid JSON", { kind: ERROR_KIND.INVALID_RESPONSE }) };
     }
 
     var subRes = json["subsonic-response"];
     if (!subRes) {
-        return { failure: Response.error("Dữ liệu phản hồi thiếu trường subsonic-response", { kind: ERROR_KIND.INVALID_RESPONSE }) };
+        return { failure: Response.error("Response is missing the subsonic-response field", { kind: ERROR_KIND.INVALID_RESPONSE }) };
     }
 
     if (subRes.status === "failed") {
         var err = subRes.error || {};
         var code = Number(err.code || 0);
-        var msg = err.message || "Lỗi không xác định từ máy chủ Subsonic";
+        var msg = err.message || "Unknown error from Subsonic server";
 
         if (code === 40 || code === 50 || code === 60) {
             return { failure: Response.error(msg + " (code " + code + ")", { kind: ERROR_KIND.AUTH }) };
@@ -337,8 +337,8 @@ function parseArtistCard(art, baseUrl, auth) {
     var id = String(art.id || "");
     if (!id) return null;
 
-    var name = trimText(art.name || "Nghệ sĩ");
-    var count = art.albumCount ? (art.albumCount + " album") : "";
+    var name = trimText(art.name || "Artist");
+    var count = art.albumCount ? (art.albumCount + (Number(art.albumCount) === 1 ? " album" : " albums")) : "";
 
     var artworkUrl = "";
     if (art.coverArt || art.artistImageUrl) {

@@ -22,7 +22,7 @@ function execute(input) {
     }
 
     if (!id) {
-        return fail("Thiếu mã bài hát (rid) Kuwo Music hợp lệ", ERROR_KIND.UNAVAILABLE);
+        return fail("Missing valid Kuwo Music track ID (rid)", ERROR_KIND.UNAVAILABLE);
     }
 
     // Cache check
@@ -44,11 +44,11 @@ function execute(input) {
     try {
         streamUrl = trimText(resWrap.res.text());
     } catch (e) {
-        return fail("Không đọc được phản hồi từ máy chủ âm thanh Kuwo", ERROR_KIND.INVALID_RESPONSE);
+        return fail("Unable to read response from Kuwo audio server", ERROR_KIND.INVALID_RESPONSE);
     }
 
     if (!streamUrl || streamUrl.indexOf("http") !== 0 || streamUrl.indexOf("refuse") !== -1) {
-        return fail("Bài hát yêu cầu tài khoản VIP hoặc bị khóa bản quyền Kuwo", ERROR_KIND.AUTH);
+        return fail("This track requires a Kuwo VIP account or is copyright-restricted", ERROR_KIND.AUTH);
     }
 
     // Parse hex epoch timestamp from URL path (e.g. /6afb2470/)

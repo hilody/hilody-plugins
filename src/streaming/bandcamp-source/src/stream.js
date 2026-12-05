@@ -4,7 +4,7 @@ function execute(input) {
     input = input || {};
     var rawId = (typeof input === "string") ? input : (input.id || "");
     if (!rawId) {
-        return Response.error("Thiếu thông tin bài hát Bandcamp", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Missing Bandcamp track info", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var parts = splitBandcampTrackId(rawId);
@@ -12,7 +12,7 @@ function execute(input) {
     var targetTrackId = parts.trackId;
 
     if (!pageUrl.startsWith("http")) {
-        return Response.error("Đường dẫn Bandcamp không hợp lệ", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Invalid Bandcamp URL", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var cacheKey = "stream:" + pageUrl + ":" + targetTrackId;
@@ -30,17 +30,17 @@ function execute(input) {
     try {
         html = fetchWrap.res.text();
     } catch (e) {
-        return Response.error("Không thể đọc phản hồi HTML từ Bandcamp", { kind: ERROR_KIND.INVALID_RESPONSE });
+        return Response.error("Unable to read HTML response from Bandcamp", { kind: ERROR_KIND.INVALID_RESPONSE });
     }
 
     var tralbum = extractTralbumFromHtml(html);
     if (!tralbum) {
-        return Response.error("Không tìm thấy dữ liệu phát nhạc (data-tralbum) trên trang Bandcamp này", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Playback metadata (data-tralbum) not found on this Bandcamp page", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var trackList = Array.isArray(tralbum.trackinfo) ? tralbum.trackinfo : [];
     if (trackList.length === 0) {
-        return Response.error("Trang Bandcamp không chứa bài hát nào", { kind: ERROR_KIND.UNSUPPORTED });
+        return Response.error("No tracks found on this Bandcamp page", { kind: ERROR_KIND.UNSUPPORTED });
     }
 
     var selectedTrack = null;
@@ -63,7 +63,7 @@ function execute(input) {
     }
 
     if (!selectedTrack || !selectedTrack.file || !selectedTrack.file["mp3-128"]) {
-        return Response.error("Bài hát này chưa hỗ trợ phát trực tuyến miễn phí trên Bandcamp (Yêu cầu mua album)", { kind: ERROR_KIND.UNSUPPORTED });
+        return Response.error("This track is not available for free streaming on Bandcamp (album purchase required)", { kind: ERROR_KIND.UNSUPPORTED });
     }
 
     var streamUrl = selectedTrack.file["mp3-128"];

@@ -6,7 +6,7 @@ function execute(input) {
     var videoId = extractNicoId(rawId);
 
     if (!videoId) {
-        return Response.error("Thiếu mã video NicoNico", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Missing NicoNico video ID", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var cacheKey = "rel:" + videoId;
@@ -65,7 +65,7 @@ function execute(input) {
     }
 
     var result = {
-        title: "Tác phẩm liên quan",
+        title: "Related Tracks",
         items: items
     };
 

@@ -7,11 +7,11 @@ var RADIO_API_BASE = RADIO_SERVERS[0];
 var CACHE_PREFIX = "rb:";
 
 var ERROR_KIND = {
-    AUTH: "auth",               // Đài phát yêu cầu mật khẩu hoặc token riêng
-    UNAVAILABLE: "unavailable", // Đài phát không tồn tại hoặc offline
-    UNSUPPORTED: "unsupported", // Định dạng audio không hỗ trợ
-    NETWORK: "network",         // Không kết nối được tới server Radio Browser
-    INVALID_RESPONSE: "invalidResponse" // Cấu trúc JSON không đúng
+    AUTH: "auth",               // Station requires a password or token
+    UNAVAILABLE: "unavailable", // Station does not exist or is offline
+    UNSUPPORTED: "unsupported", // Unsupported audio format
+    NETWORK: "network",         // Failed to connect to Radio Browser server
+    INVALID_RESPONSE: "invalidResponse" // Invalid JSON response structure
 };
 
 function trimText(text) {
@@ -200,7 +200,7 @@ function parseRadioCard(station) {
     }
     if (!id) return null;
 
-    var title = cutTitle(trimText(station.name)) || "Đài phát thanh";
+    var title = cutTitle(trimText(station.name)) || "Radio Station";
 
     var country = trimText(station.country || "");
     var artist = country && country.toLowerCase() !== "radio" && country.toLowerCase() !== "radio browser" ? country : "";

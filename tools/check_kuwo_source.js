@@ -178,7 +178,7 @@ test('search.js: offline search parsing for all categories', () => {
   const res = ctx.execute({ query: 'Jay Chou' });
   assert.strictEqual(res.status, 'ok');
   assert.strictEqual(res.data.items.length, 2);
-  assert.strictEqual(res.data.sections[0].title, 'Bài hát');
+  assert.strictEqual(res.data.sections[0].title, 'Tracks');
   assert.strictEqual(res.data.items[0].id, '1001');
 });
 

@@ -6,7 +6,7 @@ function execute(input) {
     var pageUrl = decodeBandcampId(rawUrl);
 
     if (!pageUrl.startsWith("http")) {
-        return Response.error("Thiếu đường dẫn danh sách phát Bandcamp", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Missing Bandcamp playlist URL", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var cacheKey = "pl:" + pageUrl;
@@ -22,12 +22,12 @@ function execute(input) {
     try {
         html = fetchWrap.res.text();
     } catch (e) {
-        return Response.error("Không thể đọc nội dung danh sách phát Bandcamp", { kind: ERROR_KIND.INVALID_RESPONSE });
+        return Response.error("Unable to read Bandcamp playlist page", { kind: ERROR_KIND.INVALID_RESPONSE });
     }
 
     var tralbum = extractTralbumFromHtml(html);
     if (!tralbum) {
-        return Response.error("Không tìm thấy dữ liệu phát nhạc (data-tralbum)", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Playback metadata (data-tralbum) not found", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var current = tralbum.current || {};

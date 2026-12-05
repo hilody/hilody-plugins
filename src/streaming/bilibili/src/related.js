@@ -4,7 +4,7 @@ function execute(input) {
     input = input || {};
     var id = extractBvid(input.id || "");
     if (!id) {
-        return Response.error("Thiếu mã video Bilibili (id)", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Missing Bilibili video ID", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var cacheKey = "rel:" + id;
@@ -17,7 +17,7 @@ function execute(input) {
     var rsp = fetchBili(relUrl);
 
     if (!rsp.ok) {
-        return Response.error("Không lấy được video liên quan từ Bilibili (" + rsp.status + ")", { kind: ERROR_KIND.NETWORK });
+        return Response.error("Failed to load related videos from Bilibili (HTTP " + rsp.status + ")", { kind: ERROR_KIND.NETWORK });
     }
 
     var json = safeJsonParse(rsp.text());

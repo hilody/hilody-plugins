@@ -7,7 +7,7 @@ function execute(input) {
     var trackId = parsed.id || rawId;
 
     if (!trackId || !/^\d+$/.test(trackId)) {
-        return Response.error("Mã bài hát Jamendo không hợp lệ", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Invalid Jamendo track ID", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var quality = getAudioQuality();
@@ -28,13 +28,13 @@ function execute(input) {
 
     var list = (fetchWrap.json && Array.isArray(fetchWrap.json.results)) ? fetchWrap.json.results : [];
     if (list.length === 0) {
-        return Response.error("Không tìm thấy bài hát trên Jamendo", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Track not found on Jamendo", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var trackData = list[0];
     var streamUrl = trackData.audio || trackData.audiodownload || "";
     if (!streamUrl) {
-        return Response.error("Bài hát không có luồng phát trực tuyến khả dụng", { kind: ERROR_KIND.UNSUPPORTED });
+        return Response.error("No playable stream available for this track", { kind: ERROR_KIND.UNSUPPORTED });
     }
 
     var bitrate = quality === "mp32" ? 320000 : 128000;

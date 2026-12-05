@@ -2,10 +2,10 @@
   "metadata": {
     "name": "Subsonic / Navidrome",
     "author": "Kanaru Contributors",
-    "version": 10,
+    "version": 11,
     "apiVersion": 1,
     "type": "streaming",
-    "description": "Nguồn phát âm thanh chuẩn Subsonic REST API (hỗ trợ Navidrome, Airsonic, Subsonic, Gonic). Hỗ trợ tìm kiếm, khám phá thư viện cá nhân, thể loại, radio, playlist, nghệ sĩ và stream trực tiếp / transcode.",
+    "description": "Subsonic REST API streaming source (supports Navidrome, Airsonic, Subsonic, Gonic). Supports search, personal library browsing, genres, radio, playlists, artists, and direct streaming / transcoding.",
     "hosts": [
       "demo.navidrome.org",
       "*.navidrome.org",
@@ -32,26 +32,26 @@
   },
   "config": {
     "serverUrl": {
-      "title": "Địa chỉ máy chủ Subsonic / Navidrome (URL)",
+      "title": "Subsonic / Navidrome Server URL",
       "mode": "input",
       "format": "text",
       "default": "https://demo.navidrome.org"
     },
     "username": {
-      "title": "Tên đăng nhập",
+      "title": "Username",
       "mode": "input",
       "format": "text",
       "default": "demo"
     },
     "password": {
-      "title": "Mật khẩu",
+      "title": "Password",
       "mode": "input",
       "format": "text",
       "default": "demo"
     },
     "maxBitRate": {
-      "title": "Bitrate giới hạn khi phát (kbps)",
-      "subtitle": "Để trống để phát file gốc, hoặc nhập số bitrate (ví dụ: 128, 192, 256, 320)",
+      "title": "Max Streaming Bitrate (kbps)",
+      "subtitle": "Leave empty for original quality, or enter a bitrate limit (e.g., 128, 192, 256, 320)",
       "mode": "input",
       "format": "text",
       "default": ""

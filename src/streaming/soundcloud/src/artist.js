@@ -4,7 +4,7 @@ function execute(input) {
     input = input || {};
     var id = trimText(input.id || "");
     if (!id) {
-        return Response.error("Thiếu mã nghệ sĩ (id)", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Missing artist ID", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var cacheKey = "art:" + id;
@@ -23,7 +23,7 @@ function execute(input) {
     }
 
     if (!user) {
-        return Response.error("Không tìm thấy thông tin nghệ sĩ trên SoundCloud", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("SoundCloud artist info not found", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var numericId = user.id ? String(user.id) : id;
@@ -51,7 +51,7 @@ function execute(input) {
         },
         sections: [
             {
-                title: "Tracks nổi bật",
+                title: "Top Tracks",
                 layout: "list",
                 items: tracks
             }

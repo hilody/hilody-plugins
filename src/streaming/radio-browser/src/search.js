@@ -21,7 +21,7 @@ function execute(input) {
         var card = {
             kind: "track",
             id: directId,
-            title: "Đài phát thanh trực tiếp",
+            title: "Live Radio Station",
             artist: "Live Audio Stream",
             artists: [{ id: "", title: "Live Audio Stream" }],
             artworkUrl: "",
@@ -29,7 +29,7 @@ function execute(input) {
         };
         var directRes = {
             filters: [],
-            sections: [{ title: "Kết quả", layout: "list", items: [card] }],
+            sections: [{ title: "Results", layout: "list", items: [card] }],
             items: [card],
             next: null
         };
@@ -41,10 +41,10 @@ function execute(input) {
     var limit = 20;
 
     var filters = [
-        { title: "Tất cả", input: { query: query, filter: "all" } },
-        { title: "Đài phát", input: { query: query, filter: "station" } },
-        { title: "Thể loại", input: { query: query, filter: "tag" } },
-        { title: "Quốc gia", input: { query: query, filter: "country" } }
+        { title: "All", input: { query: query, filter: "all" } },
+        { title: "Stations", input: { query: query, filter: "station" } },
+        { title: "Genres", input: { query: query, filter: "tag" } },
+        { title: "Countries", input: { query: query, filter: "country" } }
     ];
 
     var path = "";
@@ -77,7 +77,7 @@ function execute(input) {
 
     var apiRes = fetchApi(path);
     if (!apiRes.ok || !Array.isArray(apiRes.data)) {
-        return Response.error("Không thể kết nối đến hệ thống Radio Browser", { kind: ERROR_KIND.NETWORK });
+        return Response.error("Failed to connect to Radio Browser", { kind: ERROR_KIND.NETWORK });
     }
 
     var rawList = apiRes.data;
@@ -114,7 +114,7 @@ function execute(input) {
     var sections = [];
     if (items.length > 0) {
         var layout = (filter === "tag" || filter === "country") ? "grid" : "list";
-        var title = filter === "tag" ? "Thể loại" : (filter === "country" ? "Quốc gia" : "Đài phát thanh");
+        var title = filter === "tag" ? "Genres" : (filter === "country" ? "Countries" : "Stations");
         sections.push({
             title: title,
             layout: layout,

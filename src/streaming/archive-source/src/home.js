@@ -1,8 +1,8 @@
 function execute(input) {
     return Response.success([
-        { title: "Live Concert", script: "tab", input: "etree" },
-        { title: "Đĩa 78 vòng", script: "tab", input: "rpm78" },
-        { title: "Cổ điển", script: "tab", input: "classical" },
-        { title: "Sách nói", script: "tab", input: "audiobooks" }
+        { title: "Live Concerts", script: "tab", input: "etree" },
+        { title: "78 RPM", script: "tab", input: "rpm78" },
+        { title: "Classical", script: "tab", input: "classical" },
+        { title: "Audiobooks", script: "tab", input: "audiobooks" }
     ]);
 }

@@ -424,7 +424,7 @@ test('Live integration test: track cards have durations, no snippet previews', (
     const full = runScript('playlist.js', { id: pl.id }, { pluginSlug: 'soundcloud' });
     assert.strictEqual(full.result.status, 'ok');
     const tr = full.result.data.tracks;
-    assert.strictEqual(tr.filter((c) => !(c.durationMs > 0) || !c.title || c.title === 'Không có tiêu đề').length, 0);
+    assert.strictEqual(tr.filter((c) => !(c.durationMs > 0) || !c.title || c.title === 'Untitled').length, 0);
   }
 });
 

@@ -20,7 +20,7 @@ function execute(input) {
         for (var i = 0; i < GENRE_LIST.length; i++) {
             catalog.push({
                 title: GENRE_LIST[i].title,
-                group: "Thể loại",
+                group: "Genres",
                 color: GENRE_LIST[i].color,
                 input: GENRE_LIST[i].id,
                 script: "genre.js"
@@ -51,7 +51,7 @@ function execute(input) {
     try {
         json = fetchWrap.res.json();
     } catch (e) {
-        return Response.error("Phản hồi danh mục Bandcamp không hợp lệ", { kind: ERROR_KIND.INVALID_RESPONSE });
+        return Response.error("Invalid Bandcamp genre response", { kind: ERROR_KIND.INVALID_RESPONSE });
     }
 
     var rawResults = (json && Array.isArray(json.results)) ? json.results : [];

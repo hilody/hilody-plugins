@@ -6,7 +6,7 @@ function execute(input) {
     var id = extractKuwoId(idParam);
 
     if (!id) {
-        return Response.error("Thiếu mã danh sách phát Kuwo Music", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Missing Kuwo Music playlist ID", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var cacheKey = "pl:" + id;
@@ -23,10 +23,10 @@ function execute(input) {
     try {
         json = resWrap.res.json();
     } catch (e) {
-        return Response.error("Phản hồi danh sách phát Kuwo không hợp lệ", { kind: ERROR_KIND.INVALID_RESPONSE });
+        return Response.error("Invalid Kuwo playlist response", { kind: ERROR_KIND.INVALID_RESPONSE });
     }
 
-    var title = trimText(json.title || "Danh sách phát");
+    var title = trimText(json.title || "Playlist");
     var artist = trimText(json.uname || "Kuwo Music");
     var artworkUrl = json.pic || "";
     var rawList = Array.isArray(json.musiclist) ? json.musiclist : [];

@@ -3,32 +3,32 @@ load("common.js");
 function resolveBilibiliUrl(url) {
     var bvid = extractBvid(url);
     if (!bvid) {
-        return { error: "Không tìm thấy mã video Bilibili (BV/av)", kind: ERROR_KIND.UNAVAILABLE };
+        return { error: "Bilibili video ID (BV/av) not found", kind: ERROR_KIND.UNAVAILABLE };
     }
 
     var viewUrl = BILI_API_BASE + "/x/web-interface/view?bvid=" + encodeURIComponent(bvid);
     var rsp = fetchBili(viewUrl);
 
     if (rsp.status === 404) {
-        return { error: "Không tìm thấy video trên Bilibili", kind: ERROR_KIND.UNAVAILABLE };
+        return { error: "Video not found on Bilibili", kind: ERROR_KIND.UNAVAILABLE };
     }
     if (!rsp.ok) {
-        return { error: "Không thể lấy thông tin video Bilibili (HTTP " + rsp.status + ")", kind: ERROR_KIND.NETWORK };
+        return { error: "Failed to load Bilibili video info (HTTP " + rsp.status + ")", kind: ERROR_KIND.NETWORK };
     }
 
     var json = safeJsonParse(rsp.text());
     if (!json || json.code !== 0 || !json.data) {
-        return { error: (json && json.message) || "Video Bilibili không hợp lệ", kind: ERROR_KIND.INVALID_RESPONSE };
+        return { error: (json && json.message) || "Invalid Bilibili video", kind: ERROR_KIND.INVALID_RESPONSE };
     }
 
     var card = parseTrackCard(json.data);
     if (!card) {
-        return { error: "Không đọc được dữ liệu video Bilibili", kind: ERROR_KIND.INVALID_RESPONSE };
+        return { error: "Failed to read Bilibili video data", kind: ERROR_KIND.INVALID_RESPONSE };
     }
 
     return {
         filters: [],
-        sections: [{ title: "Kết quả liên kết", layout: "list", items: [card] }],
+        sections: [{ title: "Link Result", layout: "list", items: [card] }],
         items: [card],
         next: null
     };
@@ -45,8 +45,8 @@ function execute(input) {
     }
 
     var filters = [
-        { title: "Video & Nhạc", input: "videos" },
-        { title: "UP Chủ / Nghệ sĩ", input: "users" }
+        { title: "Videos & Music", input: "videos" },
+        { title: "Creators / Artists", input: "users" }
     ];
 
     var cacheKey = "s:" + (next ? ("n:" + next) : ("q:" + query + ":f:" + filter));
@@ -82,7 +82,7 @@ function execute(input) {
         var uNext = (rawUsers.length >= pageSize) ? String(page + 1) : null;
         var uPage = {
             filters: filters,
-            sections: [{ title: "UP Chủ / Nghệ sĩ", layout: "list", items: uItems }],
+            sections: [{ title: "Creators / Artists", layout: "list", items: uItems }],
             items: uItems,
             next: uNext
         };
@@ -96,15 +96,15 @@ function execute(input) {
     var rsp = fetchBili(searchUrl);
 
     if (rsp.status >= 500) {
-        return Response.error("Máy chủ Bilibili gặp sự cố tạm thời (HTTP " + rsp.status + ")", { kind: ERROR_KIND.NETWORK });
+        return Response.error("Bilibili server error (HTTP " + rsp.status + ")", { kind: ERROR_KIND.NETWORK });
     }
     if (!rsp.ok) {
-        return Response.error("Không đọc được kết quả tìm kiếm từ Bilibili (HTTP " + rsp.status + ")", { kind: ERROR_KIND.INVALID_RESPONSE });
+        return Response.error("Failed to load Bilibili search results (HTTP " + rsp.status + ")", { kind: ERROR_KIND.INVALID_RESPONSE });
     }
 
     var json = safeJsonParse(rsp.text());
     if (!json || json.code !== 0 || !json.data || !Array.isArray(json.data.result)) {
-        return Response.error((json && json.message) || "Định dạng dữ liệu tìm kiếm Bilibili không đúng", { kind: ERROR_KIND.INVALID_RESPONSE });
+        return Response.error((json && json.message) || "Invalid Bilibili search data format", { kind: ERROR_KIND.INVALID_RESPONSE });
     }
 
     var items = [];
@@ -123,12 +123,12 @@ function execute(input) {
     var sections = [];
     if (items.length > 0) {
         sections.push({
-            title: "Kết quả hàng đầu",
+            title: "Top Result",
             layout: "top",
             items: [items[0]]
         });
         sections.push({
-            title: "Video & Bài hát",
+            title: "Videos & Songs",
             layout: "list",
             items: items.slice(1),
             more: { filter: "videos" }

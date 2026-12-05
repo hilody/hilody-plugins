@@ -3,11 +3,11 @@ var BILI_WEB_BASE = "https://www.bilibili.com";
 var CACHE_PREFIX = "bili:";
 
 var ERROR_KIND = {
-    AUTH: "auth",               // Video yêu cầu quyền hạn VIP/đăng nhập
-    UNAVAILABLE: "unavailable", // Video không tồn tại, bị ẩn, ID sai hoặc chặn vùng
-    UNSUPPORTED: "unsupported", // Video không có luồng âm thanh
-    NETWORK: "network",         // Lỗi kết nối mạng hoặc server 5xx
-    INVALID_RESPONSE: "invalidResponse" // Cấu trúc dữ liệu API Bilibili thay đổi
+    AUTH: "auth",               // Video requires VIP or login permissions
+    UNAVAILABLE: "unavailable", // Video does not exist, is hidden, invalid ID, or geo-blocked
+    UNSUPPORTED: "unsupported", // Video has no audio stream
+    NETWORK: "network",         // Network error or HTTP 5xx server error
+    INVALID_RESPONSE: "invalidResponse" // Bilibili API response structure changed
 };
 
 function trimText(text) {
@@ -163,7 +163,7 @@ function parseTrackCard(item) {
     var bvid = item.bvid || (item.id ? String(item.id) : "");
     if (!bvid) return null;
 
-    var title = stripHtml(item.title) || "Không có tiêu đề";
+    var title = stripHtml(item.title) || "Untitled";
     var artist = trimText(item.author || (item.owner && item.owner.name) || "");
     if (artist.toLowerCase() === "bilibili") artist = "";
     var mid = String(item.mid || (item.owner && item.owner.mid) || "");
@@ -171,7 +171,7 @@ function parseTrackCard(item) {
     var artworkUrl = chooseArtworkUrl(item.pic);
     var webUrl = item.arcurl || (BILI_WEB_BASE + "/video/" + bvid);
 
-    var views = compactCountVi(item.play != null ? item.play : (item.stat && item.stat.view));
+    var views = compactCount(item.play != null ? item.play : (item.stat && item.stat.view));
     var card = {
         kind: "track",
         id: bvid,
@@ -181,7 +181,7 @@ function parseTrackCard(item) {
         webUrl: webUrl
     };
     if (artist) card.artist = artist;
-    if (views) card.subtitle = views + " lượt xem";
+    if (views) card.subtitle = views + " views";
     // An unknown duration is left out, not sent as 0 (the app reads 0 as null).
     if (durationMs > 0) card.durationMs = durationMs;
     return card;
@@ -199,7 +199,7 @@ function parseUserCard(u) {
     var card = {
         kind: "artist",
         id: mid,
-        title: name || "UP chủ",
+        title: name || "Creator",
         artworkUrl: artworkUrl,
         webUrl: webUrl
     };
@@ -208,23 +208,23 @@ function parseUserCard(u) {
     return card;
 }
 
-// Vietnamese compact count: 850, 12,4 N (nghìn), 12,4 Tr (triệu), 1,2 Tỉ. "" when unknown.
-function compactCountVi(n) {
+// English compact count: 850, 12.4K, 12.4M, 1.2B. "" when unknown.
+function compactCount(n) {
     n = Number(n);
     if (!isFinite(n) || n <= 0) return "";
-    var units = [[1e9, " Tỉ"], [1e6, " Tr"], [1e3, " N"]];
+    var units = [[1e9, "B"], [1e6, "M"], [1e3, "K"]];
     for (var i = 0; i < units.length; i++) {
         if (n < units[i][0]) continue;
         var v = Math.round(n / units[i][0] * 10) / 10;
-        // Unit is chosen after rounding: 999,950 is "1 Tr", not "1000 N".
+        // Unit is chosen after rounding: 999,950 is "1M", not "1000K".
         if (v >= 1000 && i > 0) { v = 1; i--; }
-        return String(v).replace(".", ",") + units[i][1];
+        return String(v) + units[i][1];
     }
     return String(Math.floor(n));
 }
 
-// "12,4 Tr người theo dõi", or "" when the count is unknown.
+// "12.4M followers", or "" when the count is unknown.
 function followersText(n) {
-    var c = compactCountVi(n);
-    return c ? (c + " người theo dõi") : "";
+    var c = compactCount(n);
+    return c ? (c + " followers") : "";
 }

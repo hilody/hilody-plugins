@@ -5,8 +5,8 @@ load("common.js");
 var ALL_MUSIC = "soundcloud:genres:all-music";
 
 var TABS = {
-    trending: { kind: "tracks", label: "Thịnh hành" },
-    playlists: { kind: "playlists", label: "Tìm playlist hot" }
+    trending: { kind: "tracks", label: "Trending" },
+    playlists: { kind: "playlists", label: "Hot Playlists" }
 };
 
 function chartUrl(offset) {
@@ -24,7 +24,7 @@ function execute(input) {
     var which = trimText(input.input || "trending") || "trending";
     var tab = TABS[which];
     if (!tab) {
-        return Response.error("Tab không hợp lệ: " + which, { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Invalid tab: " + which, { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var offset = input.next ? (parseInt(input.next, 10) || 0) : 0;
@@ -40,15 +40,15 @@ function execute(input) {
     var rsp = fetchWithAuth(url);
 
     if (rsp.status >= 500) {
-        return Response.error("Máy chủ SoundCloud gặp sự cố tạm thời (HTTP " + rsp.status + ")", { kind: ERROR_KIND.NETWORK });
+        return Response.error("SoundCloud server error (HTTP " + rsp.status + ")", { kind: ERROR_KIND.NETWORK });
     }
     if (!rsp.ok) {
-        return Response.error("Không tải được dữ liệu SoundCloud (HTTP " + rsp.status + ")", { kind: ERROR_KIND.INVALID_RESPONSE });
+        return Response.error("Failed to load SoundCloud data (HTTP " + rsp.status + ")", { kind: ERROR_KIND.INVALID_RESPONSE });
     }
 
     var json = safeJsonParse(rsp.text());
     if (!json || !Array.isArray(json.collection)) {
-        return Response.error("Định dạng dữ liệu SoundCloud không đúng", { kind: ERROR_KIND.INVALID_RESPONSE });
+        return Response.error("Invalid SoundCloud data format", { kind: ERROR_KIND.INVALID_RESPONSE });
     }
 
     var items = [];
@@ -65,7 +65,7 @@ function execute(input) {
     }
 
     if (!items.length && offset === 0) {
-        return Response.error("SoundCloud trả về danh sách trống", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("SoundCloud returned an empty list", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var page = {

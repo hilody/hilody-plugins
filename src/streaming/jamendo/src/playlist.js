@@ -7,7 +7,7 @@ function execute(input) {
     var playlistId = parsed.id || rawId;
 
     if (!playlistId || !/^\d+$/.test(playlistId)) {
-        return Response.error("Mã danh sách phát Jamendo không hợp lệ", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Invalid Jamendo playlist ID", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var cacheKey = "pl:" + playlistId;
@@ -21,11 +21,11 @@ function execute(input) {
 
     var list = (fetchWrap.json && Array.isArray(fetchWrap.json.results)) ? fetchWrap.json.results : [];
     if (list.length === 0) {
-        return Response.error("Không tìm thấy danh sách phát trên Jamendo", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Playlist not found on Jamendo", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var plData = list[0];
-    var title = decodeHtml(plData.name || "Danh sách phát");
+    var title = decodeHtml(plData.name || "Playlist");
     var creator = decodeHtml(plData.user_name || "Jamendo Community");
     var rawTracks = Array.isArray(plData.tracks) ? plData.tracks : [];
     var items = [];

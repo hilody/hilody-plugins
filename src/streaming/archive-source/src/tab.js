@@ -21,7 +21,7 @@ function buildTabPage(which, page) {
     try {
         json = wrap.res.json();
     } catch (e) {
-        return { failure: Response.error("Internet Archive phản hồi không hợp lệ", { kind: ERROR_KIND.INVALID_RESPONSE }) };
+        return { failure: Response.error("Invalid Internet Archive response", { kind: ERROR_KIND.INVALID_RESPONSE }) };
     }
 
     var docs = (json && json.response && Array.isArray(json.response.docs)) ? json.response.docs : [];
@@ -47,7 +47,7 @@ function execute(input) {
     input = input || {};
     var which = trimText(input.input || "etree") || "etree";
     if (!TABS.hasOwnProperty(which)) {
-        return Response.error("Tab không hợp lệ: " + which, { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Invalid tab: " + which, { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var page = input.next ? (parseInt(input.next, 10) || 1) : 1;

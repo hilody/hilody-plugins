@@ -7,22 +7,22 @@ function getStreamCandidates(transcodings) {
     for (var i = 0; i < transcodings.length; i++) {
         var t = transcodings[i];
         if (!t || !t.url) continue;
-        if (t.snipped) continue; // Bỏ qua bản nghe thử 30s của SoundCloud Go+
+        if (t.snipped) continue; // Skip 30s SoundCloud Go+ preview
 
         var protocol = String((t.format && t.format.protocol) || "").toLowerCase();
-        // Hỗ trợ cả luồng HLS (m3u8) và luồng progressive (MP3)
+        // Support both HLS (m3u8) and progressive (MP3) streams
         if (protocol === "hls" || protocol === "progressive") {
             list.push(t);
         }
     }
 
-    // Sắp xếp ưu tiên:
+    // Priority order:
     // aac_160k (HLS AAC 160k) > mp3_128k (Progressive MP3 128k) > aac_96k (HLS AAC 96k) > abr_sq
     list.sort(function(a, b) {
         var pa = String(a.preset || "").toLowerCase();
         var pb = String(b.preset || "").toLowerCase();
         function score(p) {
-            if (p === "aac_160k") return 20; // HLS AAC 160k (chất lượng cao nhất, dùng test HLS)
+            if (p === "aac_160k") return 20; // HLS AAC 160k (highest quality)
             if (p === "mp3_128k") return 15; // Progressive MP3 128k
             if (p === "aac_96k") return 10;  // HLS AAC 96k
             if (p === "abr_sq") return 5;
@@ -70,7 +70,7 @@ function execute(input) {
     }
 
     if (!trackId) {
-        return fail("Thiếu ID track SoundCloud hợp lệ", ERROR_KIND.UNAVAILABLE);
+        return fail("Missing valid SoundCloud track ID", ERROR_KIND.UNAVAILABLE);
     }
 
     // Cache check (bypassed if fresh: true)
@@ -89,42 +89,42 @@ function execute(input) {
     var trackRsp = fetchWithAuth(trackUrl);
 
     if (trackRsp.status === 404) {
-        return fail("Track SoundCloud không tồn tại hoặc đã bị gỡ bỏ: " + trackId, ERROR_KIND.UNAVAILABLE);
+        return fail("SoundCloud track does not exist or has been removed: " + trackId, ERROR_KIND.UNAVAILABLE);
     }
     if (trackRsp.status >= 500) {
-        return fail("Máy chủ SoundCloud gặp sự cố tạm thời (HTTP " + trackRsp.status + ")", ERROR_KIND.NETWORK);
+        return fail("SoundCloud server error (HTTP " + trackRsp.status + ")", ERROR_KIND.NETWORK);
     }
     if (!trackRsp.ok) {
-        return fail("Không lấy được dữ liệu bài hát từ SoundCloud (HTTP " + trackRsp.status + ")", ERROR_KIND.INVALID_RESPONSE);
+        return fail("Failed to load SoundCloud track data (HTTP " + trackRsp.status + ")", ERROR_KIND.INVALID_RESPONSE);
     }
 
     var trackJson = safeJsonParse(trackRsp.text());
     if (!trackJson) {
-        return fail("Dữ liệu track SoundCloud không hợp lệ", ERROR_KIND.INVALID_RESPONSE);
+        return fail("Invalid SoundCloud track data", ERROR_KIND.INVALID_RESPONSE);
     }
 
     if (trackJson.policy === "BLOCK") {
-        return fail("Track bị chặn bản quyền theo vùng hoặc quốc gia", ERROR_KIND.UNAVAILABLE);
+        return fail("Track is geo-blocked in this region or country", ERROR_KIND.UNAVAILABLE);
     }
     if (trackJson.policy === "SNIP") {
-        return fail("Track yêu cầu gói SoundCloud Go+ (chỉ có bản nghe thử 30s)", ERROR_KIND.AUTH);
+        return fail("Track requires SoundCloud Go+ (30s preview only)", ERROR_KIND.AUTH);
     }
     if (trackJson.streamable === false) {
-        return fail("Track này không cho phép phát trực tuyến", ERROR_KIND.UNSUPPORTED);
+        return fail("This track is not available for streaming", ERROR_KIND.UNSUPPORTED);
     }
 
     var trackAuth = trackJson.track_authorization || "";
     var transcodings = (trackJson.media && trackJson.media.transcodings) || [];
     if (!transcodings.length) {
-        return fail("Không tìm thấy transcoding âm thanh cho track này", ERROR_KIND.UNSUPPORTED);
+        return fail("No audio transcodings found for this track", ERROR_KIND.UNSUPPORTED);
     }
 
     var streamCandidates = getStreamCandidates(transcodings);
     if (!streamCandidates.length) {
-        return fail("Không tìm thấy transcoding âm thanh (HLS / Progressive) khả dụng", ERROR_KIND.UNSUPPORTED);
+        return fail("No playable audio transcoding (HLS / Progressive) available", ERROR_KIND.UNSUPPORTED);
     }
 
-    // 2. Thử lần lượt các transcoding cho đến khi tìm được luồng tải thành công
+    // 2. Try transcodings in priority order until a stream URL succeeds
     var playUrl = "";
     var chosen = null;
     for (var i = 0; i < streamCandidates.length; i++) {
@@ -141,7 +141,7 @@ function execute(input) {
     }
 
     if (!playUrl || !chosen) {
-        return fail("Không thể lấy luồng âm thanh phát trực tiếp từ SoundCloud", ERROR_KIND.UNAVAILABLE);
+        return fail("Failed to obtain audio stream from SoundCloud", ERROR_KIND.UNAVAILABLE);
     }
 
     // Parse expiration from URL if present

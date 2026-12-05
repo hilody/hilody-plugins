@@ -1,14 +1,14 @@
 load("common.js");
 
 var GENRES = [
-    { title: "Nhạc gốc (原创音乐)", group: "Thể loại", color: "#3b82f6", input: "原创音乐", script: "genre.js" },
-    { title: "Cover (翻唱)", group: "Thể loại", color: "#ec4899", input: "翻唱", script: "genre.js" },
-    { title: "VOCALOID", group: "Thể loại", color: "#06b6d4", input: "VOCALOID", script: "genre.js" },
-    { title: "Anime Song (动漫音乐)", group: "Thể loại", color: "#f59e0b", input: "动漫音乐", script: "genre.js" },
-    { title: "Biểu diễn Live (演奏)", group: "Thể loại", color: "#84cc16", input: "音乐现场", script: "genre.js" },
-    { title: "Electronic (电音)", group: "Thể loại", color: "#8b5cf6", input: "电音", script: "genre.js" },
-    { title: "BGM & Nhạc phim", group: "Tâm trạng", color: "#10b981", input: "影视BGM", script: "genre.js" },
-    { title: "Lofi / Relax", group: "Tâm trạng", color: "#6366f1", input: "治愈音乐", script: "genre.js" }
+    { title: "Original Music (原创音乐)", group: "Genres", color: "#3b82f6", input: "原创音乐", script: "genre.js" },
+    { title: "Covers (翻唱)", group: "Genres", color: "#ec4899", input: "翻唱", script: "genre.js" },
+    { title: "VOCALOID", group: "Genres", color: "#06b6d4", input: "VOCALOID", script: "genre.js" },
+    { title: "Anime Music (动漫音乐)", group: "Genres", color: "#f59e0b", input: "动漫音乐", script: "genre.js" },
+    { title: "Live Performance (演奏)", group: "Genres", color: "#84cc16", input: "音乐现场", script: "genre.js" },
+    { title: "Electronic (电音)", group: "Genres", color: "#8b5cf6", input: "电音", script: "genre.js" },
+    { title: "BGM & Soundtracks", group: "Moods", color: "#10b981", input: "影视BGM", script: "genre.js" },
+    { title: "Lofi / Relax", group: "Moods", color: "#6366f1", input: "治愈音乐", script: "genre.js" }
 ];
 
 function execute(input) {

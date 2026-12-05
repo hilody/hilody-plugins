@@ -6,7 +6,7 @@ function execute(input) {
     var id = extractSongId(rawId);
 
     if (!id) {
-        return Response.error("Thiếu mã bài hát (id) Subsonic hợp lệ", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Missing valid Subsonic track ID", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var cacheKey = "st:" + id;
@@ -31,7 +31,7 @@ function execute(input) {
     var song = songRes.data && songRes.data.song;
     if (!song) {
         cacheRemove(cacheKey);
-        return Response.error("Bài hát không tồn tại trên máy chủ Subsonic", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Track not found on Subsonic server", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     // Step 2: Build streaming parameters

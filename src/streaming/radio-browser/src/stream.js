@@ -22,7 +22,7 @@ function execute(input) {
     }
 
     if (!id) {
-        return fail("Thiếu mã đài phát hoặc URL stream hợp lệ", ERROR_KIND.UNAVAILABLE);
+        return fail("Missing valid station ID or stream URL", ERROR_KIND.UNAVAILABLE);
     }
 
     // Direct stream link pasted (the old id form) or a card id made by directStreamId.
@@ -63,21 +63,21 @@ function execute(input) {
     });
 
     if (rsp.status === 404) {
-        return fail("Đài phát thanh không tồn tại: " + id, ERROR_KIND.UNAVAILABLE);
+        return fail("Radio station not found: " + id, ERROR_KIND.UNAVAILABLE);
     }
     if (!rsp.ok) {
-        return fail("Không thể lấy thông tin đài phát thanh (HTTP " + rsp.status + ")", ERROR_KIND.NETWORK);
+        return fail("Failed to fetch radio station info (HTTP " + rsp.status + ")", ERROR_KIND.NETWORK);
     }
 
     var json = safeJsonParse(rsp.text());
     if (!Array.isArray(json) || !json.length) {
-        return fail("Không tìm thấy đài phát thanh tương ứng", ERROR_KIND.UNAVAILABLE);
+        return fail("No matching radio station found", ERROR_KIND.UNAVAILABLE);
     }
 
     var station = json[0];
     var streamUrl = station.url_resolved || station.url;
     if (!streamUrl) {
-        return fail("Đài phát thanh này không có luồng phát sóng trực tuyến", ERROR_KIND.UNSUPPORTED);
+        return fail("This radio station has no available live stream", ERROR_KIND.UNSUPPORTED);
     }
 
     var codec = String(station.codec || "").toLowerCase();

@@ -4,7 +4,7 @@ function execute(input) {
     input = input || {};
     var id = extractBvid(input.id || "");
     if (!id) {
-        return Response.error("Thiếu mã video Bilibili (id)", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Missing Bilibili video ID", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var cacheKey = "pl:" + id;
@@ -17,15 +17,15 @@ function execute(input) {
     var rsp = fetchBili(viewUrl);
 
     if (rsp.status === 404) {
-        return Response.error("Không tìm thấy video/playlist trên Bilibili", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Video or playlist not found on Bilibili", { kind: ERROR_KIND.UNAVAILABLE });
     }
     if (!rsp.ok) {
-        return Response.error("Không tải được thông tin từ Bilibili (HTTP " + rsp.status + ")", { kind: ERROR_KIND.NETWORK });
+        return Response.error("Failed to load data from Bilibili (HTTP " + rsp.status + ")", { kind: ERROR_KIND.NETWORK });
     }
 
     var json = safeJsonParse(rsp.text());
     if (!json || json.code !== 0 || !json.data) {
-        return Response.error((json && json.message) || "Dữ liệu Bilibili không hợp lệ", { kind: ERROR_KIND.INVALID_RESPONSE });
+        return Response.error((json && json.message) || "Invalid Bilibili data", { kind: ERROR_KIND.INVALID_RESPONSE });
     }
 
     var vData = json.data;

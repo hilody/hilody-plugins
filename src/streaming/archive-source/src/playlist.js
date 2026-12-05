@@ -6,7 +6,7 @@ function execute(input) {
     var parsed = extractArchiveId(rawId);
 
     if (!parsed.identifier) {
-        return Response.error("Thiếu mã danh sách phát Internet Archive", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Missing Internet Archive playlist ID", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var cacheKey = "pl:" + parsed.identifier;
@@ -23,7 +23,7 @@ function execute(input) {
     try {
         json = resWrap.res.json();
     } catch (e) {
-        return Response.error("Phản hồi danh sách phát Internet Archive không hợp lệ", { kind: ERROR_KIND.INVALID_RESPONSE });
+        return Response.error("Invalid Internet Archive playlist response", { kind: ERROR_KIND.INVALID_RESPONSE });
     }
 
     var meta = (json && json.metadata) ? json.metadata : {};

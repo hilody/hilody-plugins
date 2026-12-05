@@ -7,7 +7,7 @@ function execute(input) {
     var filter = input.filter || "all";
 
     if (!query) {
-        return Response.error("Vui lòng nhập từ khóa tìm kiếm Bandcamp", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Please enter a Bandcamp search query", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     // Direct link check
@@ -24,7 +24,7 @@ function execute(input) {
         return Response.success({
             filters: [],
             sections: [
-                { title: "Liên kết trực tiếp", layout: "list", items: [directCard] }
+                { title: "Direct Link", layout: "list", items: [directCard] }
             ],
             items: [directCard],
             next: null
@@ -46,7 +46,7 @@ function execute(input) {
     try {
         json = fetchWrap.res.json();
     } catch (e) {
-        return Response.error("Phản hồi tìm kiếm Bandcamp không hợp lệ", { kind: ERROR_KIND.INVALID_RESPONSE });
+        return Response.error("Invalid Bandcamp search response", { kind: ERROR_KIND.INVALID_RESPONSE });
     }
 
     var rawResults = (json && Array.isArray(json.results)) ? json.results : [];
@@ -70,13 +70,13 @@ function execute(input) {
 
     var pageResult = {
         filters: [
-            { id: "all", title: "Tất cả" },
-            { id: "track", title: "Bài hát (Tracks)" },
-            { id: "album", title: "Album" },
-            { id: "artist", title: "Nghệ sĩ / Nhãn đĩa" }
+            { id: "all", title: "All" },
+            { id: "track", title: "Tracks" },
+            { id: "album", title: "Albums" },
+            { id: "artist", title: "Artists / Labels" }
         ],
         sections: [
-            { title: "Kết quả Bandcamp", layout: "list", items: pagedItems }
+            { title: "Bandcamp Results", layout: "list", items: pagedItems }
         ],
         items: pagedItems,
         next: nextCursor

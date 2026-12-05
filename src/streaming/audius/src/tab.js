@@ -29,23 +29,23 @@ function execute(input) {
         isPlaylist = true;
     } else if (which === "new") {
         // Audius has no newest-tracks endpoint (its search is relevance-only),
-        // so "Mới" is gone rather than showing trending under a false name.
-        return Response.error("Tab không hợp lệ: " + which, { kind: ERROR_KIND.UNAVAILABLE });
+        // so the "New" tab is removed rather than showing trending under a false name.
+        return Response.error("Invalid tab: " + which, { kind: ERROR_KIND.UNAVAILABLE });
     } else {
-        return Response.error("Tab không hợp lệ: " + which, { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Invalid tab: " + which, { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var rsp = fetch(url);
     if (!rsp || !rsp.ok) {
         var status = rsp ? rsp.status : 0;
-        return Response.error("Không thể tải dữ liệu Audius (HTTP " + status + ")", {
+        return Response.error("Failed to load Audius data (HTTP " + status + ")", {
             kind: status >= 500 || status === 0 ? ERROR_KIND.NETWORK : ERROR_KIND.UNAVAILABLE
         });
     }
 
     var json = safeJsonParse(rsp.text());
     if (!json || !Array.isArray(json.data)) {
-        return Response.error("Phản hồi từ Audius không hợp lệ", { kind: ERROR_KIND.INVALID_RESPONSE });
+        return Response.error("Invalid response from Audius", { kind: ERROR_KIND.INVALID_RESPONSE });
     }
 
     var items = [];

@@ -2,10 +2,10 @@
   "metadata": {
     "name": "Kuwo Music",
     "author": "Kanaru Contributors",
-    "version": 8,
+    "version": 9,
     "apiVersion": 1,
     "type": "streaming",
-    "description": "Nguồn phát âm thanh Kuwo Music (酷我音乐 - MP3 128/320 kbps) cho Kanaru. Hỗ trợ tìm kiếm bài hát Hoa/Anime/US-UK, nghệ sĩ, album, danh mục thịnh hành và dán link Kuwo.",
+    "description": "Kuwo Music audio source (酷我音乐 - MP3 128/320 kbps) for Kanaru. Search Chinese, Anime, and Western songs, artists, albums, trending categories, and Kuwo links.",
     "hosts": [
       "kuwo.cn",
       "search.kuwo.cn",
@@ -41,19 +41,19 @@
   },
   "config": {
     "quality": {
-      "title": "Chất lượng âm thanh",
-      "subtitle": "Ưu tiên bitrate cao nhất MP3 320 kbps hoặc 128 kbps",
+      "title": "Audio Quality",
+      "subtitle": "Prefer highest bitrate MP3 320 kbps or 128 kbps",
       "mode": "select",
       "format": "single",
       "default": "320 kbps",
       "options": [
         {
           "value": "320 kbps",
-          "title": "320 kbps (Chất lượng cao)"
+          "title": "320 kbps (High Quality)"
         },
         {
           "value": "128 kbps",
-          "title": "128 kbps (Tiết kiệm dữ liệu)"
+          "title": "128 kbps (Data Saver)"
         }
       ]
     }

@@ -18,7 +18,7 @@ function execute(input) {
 
     var videoId = extractNicoId(url);
     if (!videoId) {
-        return Response.error("Đường dẫn NicoNico không hợp lệ", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Invalid NicoNico URL", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var cacheKey = "res:" + videoId;
@@ -38,7 +38,7 @@ function execute(input) {
     try {
         json = resWrap.res.json();
     } catch (e) {
-        return Response.error("Phản hồi dữ liệu NicoNico không hợp lệ", { kind: ERROR_KIND.INVALID_RESPONSE });
+        return Response.error("Invalid NicoNico response", { kind: ERROR_KIND.INVALID_RESPONSE });
     }
 
     var watchData = (json && json.data) ? json.data : {};

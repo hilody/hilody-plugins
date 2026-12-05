@@ -4,7 +4,7 @@ function execute(input) {
     input = input || {};
     var id = extractSongId(input.id || input.query || "");
     if (!id) {
-        return Response.error("Thiếu mã bài hát (id) Subsonic", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Missing Subsonic track ID", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var cacheKey = "rel:" + id;

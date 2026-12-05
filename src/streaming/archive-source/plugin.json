@@ -2,10 +2,10 @@
   "metadata": {
     "name": "Internet Archive",
     "author": "Kanaru Contributors",
-    "version": 7,
+    "version": 8,
     "apiVersion": 1,
     "type": "streaming",
-    "description": "Nguồn phát âm thanh Internet Archive (archive.org) cho Kanaru. Tìm kiếm và phát trực tuyến hàng triệu bản thu âm lịch sử, live concert (Live Music Archive), nhạc cổ điển, podcast và audiobook công cộng miễn phí.",
+    "description": "Internet Archive audio source (archive.org) for Kanaru. Search and stream millions of historical recordings, live concerts (Live Music Archive), classical music, podcasts, and free public-domain audiobooks.",
     "hosts": [
       "archive.org",
       "*.archive.org",
@@ -40,26 +40,26 @@
   },
   "config": {
     "audioFormat": {
-      "title": "Định dạng âm thanh ưu tiên",
-      "subtitle": "Chọn MP3 nén linh hoạt (VBR) hoặc FLAC nguyên bản không nén",
+      "title": "Preferred Audio Format",
+      "subtitle": "Choose variable-bitrate MP3 (VBR) or lossless FLAC",
       "mode": "select",
       "format": "single",
       "default": "VBR MP3",
       "options": [
         {
           "value": "VBR MP3",
-          "title": "VBR MP3 (Khuyên dùng)",
-          "subtitle": "Tối ưu tốc độ tải và tiết kiệm dung lượng di động"
+          "title": "VBR MP3 (Recommended)",
+          "subtitle": "Fast loading and mobile data friendly"
         },
         {
           "value": "FLAC",
           "title": "FLAC Lossless",
-          "subtitle": "Chất lượng âm thanh phòng thu nguyên gốc (nếu có)"
+          "subtitle": "Original studio-quality audio (when available)"
         },
         {
           "value": "128Kbps MP3",
           "title": "128Kbps MP3",
-          "subtitle": "Băng thông thấp, ổn định cho mạng yếu"
+          "subtitle": "Low bandwidth, stable on slow connections"
         }
       ]
     }

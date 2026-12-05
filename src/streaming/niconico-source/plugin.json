@@ -2,10 +2,10 @@
   "metadata": {
     "name": "NicoNico Douga",
     "author": "Kanaru Contributors",
-    "version": 8,
+    "version": 9,
     "apiVersion": 1,
     "type": "streaming",
-    "description": "Nguồn phát âm thanh NicoNico Douga (ニコニコ動画 - AAC 192 kbps HLS) cho Kanaru. Khám phá kho nhạc Vocaloid, Utaite (Cover), Touhou Project và Doujin music đồ sộ thông qua Dwango Domand Delivery.",
+    "description": "NicoNico Douga audio source (ニコニコ動画 - AAC 192 kbps HLS) for Kanaru. Explore Vocaloid, Utaite (Cover), Touhou Project, and Doujin music via Dwango Domand Delivery.",
     "hosts": [
       "snapshot.search.nicovideo.jp",
       "sug.search.nicovideo.jp",
@@ -38,21 +38,21 @@
   },
   "config": {
     "audioBitrate": {
-      "title": "Chất lượng âm thanh",
-      "subtitle": "Chọn bitrate stream AAC mong muốn",
+      "title": "Audio Quality",
+      "subtitle": "Choose your preferred AAC stream bitrate",
       "mode": "select",
       "format": "single",
       "default": "192kbps",
       "options": [
         {
           "value": "192kbps",
-          "title": "AAC 192 kbps (Chuẩn cao nhất)",
-          "subtitle": "Chất lượng âm thanh trung thực, sắc nét"
+          "title": "AAC 192 kbps (Highest)",
+          "subtitle": "Crisp, high-fidelity audio quality"
         },
         {
           "value": "64kbps",
-          "title": "AAC 64 kbps (Tiết kiệm)",
-          "subtitle": "Tiết kiệm dữ liệu di động"
+          "title": "AAC 64 kbps (Data Saver)",
+          "subtitle": "Saves mobile data"
         }
       ]
     }

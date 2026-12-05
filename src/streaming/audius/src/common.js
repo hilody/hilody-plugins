@@ -4,11 +4,11 @@ var DEFAULT_APP_NAME = "Kanaru";
 var CACHE_PREFIX = "ad:";
 
 var ERROR_KIND = {
-    AUTH: "auth",               // Track bị khoá gated/NFT hoặc yêu cầu mua USDC
-    UNAVAILABLE: "unavailable", // Track không tồn tại, bị xoá hoặc ID sai
-    UNSUPPORTED: "unsupported", // Track không hỗ trợ phát (is_streamable: false)
-    NETWORK: "network",         // Lỗi kết nối mạng, server 5xx hoặc timeout
-    INVALID_RESPONSE: "invalidResponse" // Phản hồi từ Audius API không đúng định dạng
+    AUTH: "auth",               // Track is gated/NFT or requires USDC purchase
+    UNAVAILABLE: "unavailable", // Track does not exist, was removed, or invalid ID
+    UNSUPPORTED: "unsupported", // Track does not support streaming (is_streamable: false)
+    NETWORK: "network",         // Network error, 5xx server error, or timeout
+    INVALID_RESPONSE: "invalidResponse" // Unexpected response format from Audius API
 };
 
 function trimText(text) {
@@ -138,7 +138,7 @@ function parseTrackCard(track) {
     var id = track.id ? String(track.id) : (track.track_id ? String(track.track_id) : "");
     if (!id) return null;
 
-    var title = trimText(track.title) || "Không có tiêu đề";
+    var title = trimText(track.title) || "Untitled";
 
     var artist = "";
     var userId = "";
@@ -218,7 +218,7 @@ function parseUserCard(user) {
     var card = {
         kind: "artist",
         id: id,
-        title: name || "Nghệ sĩ",
+        title: name || "Artist",
         artworkUrl: artworkUrl,
         webUrl: webUrl
     };
@@ -226,23 +226,23 @@ function parseUserCard(user) {
     return card;
 }
 
-// Vietnamese compact count: 850, 12,4 N (nghìn), 12,4 Tr (triệu), 1,2 Tỉ. "" when unknown.
-function compactCountVi(n) {
+// English compact count: 850, 12.4K, 12.4M, 1.2B. "" when unknown.
+function compactCount(n) {
     n = Number(n);
     if (!isFinite(n) || n <= 0) return "";
-    var units = [[1e9, " Tỉ"], [1e6, " Tr"], [1e3, " N"]];
+    var units = [[1e9, "B"], [1e6, "M"], [1e3, "K"]];
     for (var i = 0; i < units.length; i++) {
         if (n < units[i][0]) continue;
         var v = Math.round(n / units[i][0] * 10) / 10;
-        // Unit is chosen after rounding: 999,950 is "1 Tr", not "1000 N".
+        // Unit is chosen after rounding: 999,950 is "1M", not "1000K".
         if (v >= 1000 && i > 0) { v = 1; i--; }
-        return String(v).replace(".", ",") + units[i][1];
+        return String(v) + units[i][1];
     }
     return String(Math.floor(n));
 }
 
-// "12,4 Tr người theo dõi", or "" when the count is unknown.
+// "12.4M followers", or "" when the count is unknown.
 function followersText(n) {
-    var c = compactCountVi(n);
-    return c ? (c + " người theo dõi") : "";
+    var c = compactCount(n);
+    return c ? (c + " followers") : "";
 }

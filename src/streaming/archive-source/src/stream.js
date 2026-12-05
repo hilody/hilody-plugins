@@ -6,7 +6,7 @@ function execute(input) {
     var parsed = extractArchiveId(rawId);
 
     if (!parsed.identifier) {
-        return Response.error("Thiếu mã định danh Internet Archive", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Missing Internet Archive identifier", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var preferredFormat = null;
@@ -50,14 +50,14 @@ function execute(input) {
     try {
         json = resWrap.res.json();
     } catch (e) {
-        return Response.error("Phản hồi metadata Internet Archive không hợp lệ", { kind: ERROR_KIND.INVALID_RESPONSE });
+        return Response.error("Invalid Internet Archive metadata response", { kind: ERROR_KIND.INVALID_RESPONSE });
     }
 
     var files = (json && Array.isArray(json.result)) ? json.result : ((json && Array.isArray(json.files)) ? json.files : []);
     var bestFile = findBestAudioFile(files, preferredFormat);
 
     if (!bestFile || !bestFile.name) {
-        return Response.error("Không tìm thấy tệp âm thanh hợp lệ trong bản ghi này", { kind: ERROR_KIND.UNSUPPORTED });
+        return Response.error("No valid audio file found in this recording", { kind: ERROR_KIND.UNSUPPORTED });
     }
 
     var streamUrl = buildStreamUrl(parsed.identifier, bestFile.name);

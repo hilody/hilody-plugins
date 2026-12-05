@@ -4,7 +4,7 @@ function execute(input) {
     input = input || {};
     var id = trimText(input.id || "");
     if (!id) {
-        return Response.error("Thiếu mã nghệ sĩ/UP chủ (id)", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Missing artist/creator ID", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var cacheKey = "art:" + id;
@@ -17,7 +17,7 @@ function execute(input) {
     var rsp = fetchBili(searchUrl);
 
     if (!rsp.ok) {
-        return Response.error("Không tải được thông tin nghệ sĩ Bilibili", { kind: ERROR_KIND.NETWORK });
+        return Response.error("Failed to load Bilibili artist info", { kind: ERROR_KIND.NETWORK });
     }
 
     var json = safeJsonParse(rsp.text());
@@ -41,7 +41,7 @@ function execute(input) {
         },
         sections: [
             {
-                title: "Video & Nhạc nổi bật",
+                title: "Top Videos & Music",
                 layout: "list",
                 items: tracks
             }

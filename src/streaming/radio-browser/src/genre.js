@@ -26,7 +26,7 @@ function execute(input) {
         // List popular genres (tags)
         var tagsRes = fetchApi("/json/tags?order=stationcount&reverse=true&limit=48");
         if (!tagsRes.ok || !Array.isArray(tagsRes.data)) {
-            return Response.error("Không thể tải danh sách thể loại từ Radio Browser", { kind: ERROR_KIND.NETWORK });
+            return Response.error("Failed to load genres from Radio Browser", { kind: ERROR_KIND.NETWORK });
         }
 
         var genreItems = [];
@@ -37,7 +37,7 @@ function execute(input) {
                 seenTags[g.id] = true;
                 genreItems.push({
                     title: cutRunes(g.title, 100),
-                    group: "Thể loại",
+                    group: "Genres",
                     color: genreColor(g.title),
                     input: g.id,
                     script: "genre.js"
@@ -45,7 +45,7 @@ function execute(input) {
             }
         }
         if (genreItems.length === 0) {
-            return Response.error("Radio Browser không trả về thể loại nào", { kind: ERROR_KIND.INVALID_RESPONSE });
+            return Response.error("Radio Browser returned no genres", { kind: ERROR_KIND.INVALID_RESPONSE });
         }
 
         var listResult = genreItems;
@@ -61,7 +61,7 @@ function execute(input) {
 
     var stRes = fetchApi(path);
     if (!stRes.ok || !Array.isArray(stRes.data)) {
-        return Response.error("Không thể tải danh sách đài phát cho thể loại: " + selectedGenre, { kind: ERROR_KIND.NETWORK });
+        return Response.error("Failed to load stations for genre: " + selectedGenre, { kind: ERROR_KIND.NETWORK });
     }
 
     var stations = [];

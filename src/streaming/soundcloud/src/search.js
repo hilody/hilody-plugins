@@ -5,15 +5,15 @@ function resolveSoundCloudUrl(url) {
     var rsp = fetchWithAuth(resolveUrl);
 
     if (rsp.status === 404) {
-        return { error: "Không tìm thấy nội dung SoundCloud từ đường link này", kind: ERROR_KIND.UNAVAILABLE };
+        return { error: "SoundCloud content not found for this URL", kind: ERROR_KIND.UNAVAILABLE };
     }
     if (!rsp.ok) {
-        return { error: "Không thể giải mã liên kết SoundCloud (HTTP " + rsp.status + ")", kind: ERROR_KIND.NETWORK };
+        return { error: "Failed to resolve SoundCloud URL (HTTP " + rsp.status + ")", kind: ERROR_KIND.NETWORK };
     }
 
     var json = safeJsonParse(rsp.text());
     if (!json) {
-        return { error: "Phản hồi giải mã link SoundCloud không hợp lệ", kind: ERROR_KIND.INVALID_RESPONSE };
+        return { error: "Invalid SoundCloud URL resolve response", kind: ERROR_KIND.INVALID_RESPONSE };
     }
 
     var cards = [];
@@ -38,7 +38,7 @@ function resolveSoundCloudUrl(url) {
     return {
         filters: [],
         sections: [
-            { title: "Kết quả liên kết", layout: "list", items: cards }
+            { title: "Link Result", layout: "list", items: cards }
         ],
         items: cards,
         next: null
@@ -58,7 +58,7 @@ function execute(input) {
     var filters = [
         { title: "Tracks", input: "tracks" },
         { title: "Playlists & Albums", input: "playlists" },
-        { title: "Nghệ sĩ", input: "users" }
+        { title: "Artists", input: "users" }
     ];
 
     // Cache check
@@ -118,7 +118,7 @@ function execute(input) {
         var uNext = (uJson && uJson.collection && uJson.collection.length >= limit) ? String(offset + limit) : null;
         var uPage = {
             filters: filters,
-            sections: [{ title: "Nghệ sĩ", layout: "list", items: uItems }],
+            sections: [{ title: "Artists", layout: "list", items: uItems }],
             items: uItems,
             next: uNext
         };
@@ -131,15 +131,15 @@ function execute(input) {
     var rsp = fetchWithAuth(searchUrl);
 
     if (rsp.status >= 500) {
-        return Response.error("Máy chủ SoundCloud gặp sự cố tạm thời (HTTP " + rsp.status + ")", { kind: ERROR_KIND.NETWORK });
+        return Response.error("SoundCloud server error (HTTP " + rsp.status + ")", { kind: ERROR_KIND.NETWORK });
     }
     if (!rsp.ok) {
-        return Response.error("Không đọc được kết quả tìm kiếm từ SoundCloud (HTTP " + rsp.status + ")", { kind: ERROR_KIND.INVALID_RESPONSE });
+        return Response.error("Failed to load SoundCloud search results (HTTP " + rsp.status + ")", { kind: ERROR_KIND.INVALID_RESPONSE });
     }
 
     var json = safeJsonParse(rsp.text());
     if (!json || !Array.isArray(json.collection)) {
-        return Response.error("Định dạng dữ liệu tìm kiếm SoundCloud không đúng", { kind: ERROR_KIND.INVALID_RESPONSE });
+        return Response.error("Invalid SoundCloud search data format", { kind: ERROR_KIND.INVALID_RESPONSE });
     }
 
     var items = [];
@@ -158,12 +158,12 @@ function execute(input) {
     var sections = [];
     if (items.length > 0) {
         sections.push({
-            title: "Kết quả hàng đầu",
+            title: "Top Result",
             layout: "top",
             items: [items[0]]
         });
         sections.push({
-            title: "Bài hát nổi bật",
+            title: "Top Tracks",
             layout: "list",
             items: items.slice(1),
             more: { filter: "tracks" }

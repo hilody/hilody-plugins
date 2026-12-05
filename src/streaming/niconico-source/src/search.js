@@ -7,7 +7,7 @@ function execute(input) {
     var filter = input.filter || "all";
 
     if (!query) {
-        return Response.error("Vui lòng nhập từ khóa tìm kiếm NicoNico", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Please enter a NicoNico search query", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     // Direct ID or link paste
@@ -24,7 +24,7 @@ function execute(input) {
         return Response.success({
             filters: [],
             sections: [
-                { title: "Video từ liên kết", layout: "list", items: [directCard] }
+                { title: "Video from link", layout: "list", items: [directCard] }
             ],
             items: [directCard],
             next: null
@@ -60,7 +60,7 @@ function execute(input) {
     try {
         json = fetchWrap.res.json();
     } catch (e) {
-        return Response.error("Phản hồi tìm kiếm NicoNico không hợp lệ", { kind: ERROR_KIND.INVALID_RESPONSE });
+        return Response.error("Invalid NicoNico search response", { kind: ERROR_KIND.INVALID_RESPONSE });
     }
 
     var rawData = (json && Array.isArray(json.data)) ? json.data : [];
@@ -78,14 +78,14 @@ function execute(input) {
     var nextCursor = rawData.length >= 20 ? String(offset + 20) : null;
     var pageResult = {
         filters: [
-            { id: "all", title: "Tất cả" },
+            { id: "all", title: "All" },
             { id: "vocaloid", title: "VOCALOID" },
             { id: "utaite", title: "Utaite (歌ってみた)" },
             { id: "touhou", title: "Touhou Project (東方)" },
-            { id: "music", title: "Âm nhạc chung" }
+            { id: "music", title: "General Music" }
         ],
         sections: [
-            { title: "Tác phẩm & Bài hát", layout: "list", items: items }
+            { title: "Tracks & Videos", layout: "list", items: items }
         ],
         items: items,
         next: nextCursor

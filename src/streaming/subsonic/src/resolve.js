@@ -4,7 +4,7 @@ function execute(input) {
     input = input || {};
     var url = trimText(input.url || input.query || input.id || "");
     if (!url) {
-        return Response.error("Thiếu URL hoặc ID cần resolve", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Missing URL or ID to resolve", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var cacheKey = "res:" + url;
@@ -23,7 +23,7 @@ function execute(input) {
     }
 
     if (!id) {
-        return Response.error("Không thể nhận diện mã Subsonic từ URL: " + url, { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Could not extract a Subsonic ID from URL: " + url, { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     if (type === "album") {
@@ -75,5 +75,5 @@ function execute(input) {
         }
     }
 
-    return Response.error("Không tìm thấy đối tượng Subsonic tương ứng", { kind: ERROR_KIND.UNAVAILABLE });
+    return Response.error("No matching Subsonic item found", { kind: ERROR_KIND.UNAVAILABLE });
 }

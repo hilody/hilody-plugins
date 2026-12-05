@@ -9,12 +9,12 @@ var TABS = {
     vn: { order: "clickcount", countrycode: "VN" }
 };
 
-// "Quốc gia": every country as a card; each opens that country's stations
+// "Countries": every country as a card; each opens that country's stations
 // through the existing `artist` script (bycountry).
 function buildCountriesPage() {
     var res = fetchApi("/json/countries?order=stationcount&reverse=true&limit=" + COUNTRY_LIMIT);
     if (!res.ok) {
-        return { failure: Response.error("Không thể kết nối đến hệ thống Radio Browser", { kind: ERROR_KIND.NETWORK }) };
+        return { failure: Response.error("Failed to connect to Radio Browser", { kind: ERROR_KIND.NETWORK }) };
     }
     var items = [];
     for (var i = 0; i < res.data.length; i++) {
@@ -22,7 +22,7 @@ function buildCountriesPage() {
         if (card) items.push(card);
     }
     if (!items.length) {
-        return { failure: Response.error("Radio Browser không trả về quốc gia nào", { kind: ERROR_KIND.UNAVAILABLE }) };
+        return { failure: Response.error("Radio Browser returned no countries", { kind: ERROR_KIND.UNAVAILABLE }) };
     }
     return { page: { items: items, next: null } };
 }
@@ -33,7 +33,7 @@ function buildStationsPage(tab, offset) {
 
     var apiRes = fetchApi(path);
     if (!apiRes.ok || !Array.isArray(apiRes.data)) {
-        return { failure: Response.error("Không thể kết nối đến hệ thống Radio Browser", { kind: ERROR_KIND.NETWORK }) };
+        return { failure: Response.error("Failed to connect to Radio Browser", { kind: ERROR_KIND.NETWORK }) };
     }
 
     var items = [];
@@ -72,7 +72,7 @@ function execute(input) {
     } else if (TABS.hasOwnProperty(which)) {
         built = buildStationsPage(TABS[which], offset);
     } else {
-        return Response.error("Tab không hợp lệ: " + which, { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Invalid tab: " + which, { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     if (built.failure) return built.failure;

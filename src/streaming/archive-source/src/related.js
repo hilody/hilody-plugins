@@ -6,7 +6,7 @@ function execute(input) {
     var parsed = extractArchiveId(rawId);
 
     if (!parsed.identifier) {
-        return Response.error("Thiếu mã bản ghi Internet Archive", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Missing Internet Archive item ID", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var cacheKey = "rel:" + parsed.identifier;
@@ -24,7 +24,7 @@ function execute(input) {
     try {
         json = resWrap.res.json();
     } catch (e) {
-        return Response.error("Phản hồi thông tin liên quan không hợp lệ", { kind: ERROR_KIND.INVALID_RESPONSE });
+        return Response.error("Invalid related metadata response", { kind: ERROR_KIND.INVALID_RESPONSE });
     }
 
     var meta = (json && json.result) ? json.result : {};
@@ -49,7 +49,7 @@ function execute(input) {
     try {
         searchJson = searchWrap.res.json();
     } catch (e2) {
-        return Response.error("Lỗi dữ liệu tìm kiếm bản ghi liên quan", { kind: ERROR_KIND.INVALID_RESPONSE });
+        return Response.error("Invalid related recordings search response", { kind: ERROR_KIND.INVALID_RESPONSE });
     }
 
     var docs = (searchJson && searchJson.response && Array.isArray(searchJson.response.docs)) ? searchJson.response.docs : [];
@@ -63,7 +63,7 @@ function execute(input) {
     }
 
     var result = {
-        title: "Bản ghi tương tự",
+        title: "Similar Recordings",
         items: items
     };
 

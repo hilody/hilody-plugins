@@ -6,7 +6,7 @@ function execute(input) {
     var id = extractKuwoId(idParam);
 
     if (!id) {
-        return Response.error("Thiếu mã bài hát Kuwo Music", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Missing Kuwo Music track ID", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var cacheKey = "rel:" + id;

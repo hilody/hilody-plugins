@@ -7,7 +7,7 @@ function execute(input) {
     var albumId = parsed.id || rawId;
 
     if (!albumId || !/^\d+$/.test(albumId)) {
-        return Response.error("Mã album Jamendo không hợp lệ", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Invalid Jamendo album ID", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var cacheKey = "album:" + albumId;
@@ -21,7 +21,7 @@ function execute(input) {
 
     var list = (fetchWrap.json && Array.isArray(fetchWrap.json.results)) ? fetchWrap.json.results : [];
     if (list.length === 0) {
-        return Response.error("Không tìm thấy album trên Jamendo", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Album not found on Jamendo", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var albumData = list[0];

@@ -6,7 +6,7 @@ function execute(input) {
     var artistName = trimText(rawId);
 
     if (!artistName) {
-        return Response.error("Thiếu thông tin nghệ sĩ Bandcamp", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Missing Bandcamp artist info", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     // If URL passed, extract artist subdomain or name
@@ -31,7 +31,7 @@ function execute(input) {
     try {
         json = fetchWrap.res.json();
     } catch (e) {
-        return Response.error("Phản hồi thông tin nghệ sĩ không hợp lệ", { kind: ERROR_KIND.INVALID_RESPONSE });
+        return Response.error("Invalid artist response", { kind: ERROR_KIND.INVALID_RESPONSE });
     }
 
     var rawResults = (json && Array.isArray(json.results)) ? json.results : [];

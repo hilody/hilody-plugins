@@ -6,7 +6,7 @@ function execute(input) {
     var id = trimText(rawId).replace(/^mylist\//, "").replace(/\D/g, "");
 
     if (!id) {
-        return Response.error("Thiếu mã danh sách phát (Mylist) NicoNico", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Missing NicoNico Mylist ID", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var cacheKey = "pl:" + id;
@@ -23,7 +23,7 @@ function execute(input) {
     try {
         json = fetchWrap.res.json();
     } catch (e) {
-        return Response.error("Phản hồi danh sách phát NicoNico không hợp lệ", { kind: ERROR_KIND.INVALID_RESPONSE });
+        return Response.error("Invalid NicoNico playlist response", { kind: ERROR_KIND.INVALID_RESPONSE });
     }
 
     var mylist = (json && json.data && json.data.mylist) ? json.data.mylist : {};

@@ -2,10 +2,10 @@
   "metadata": {
     "name": "Radio Browser",
     "author": "Kanaru Contributors",
-    "version": 12,
+    "version": 13,
     "apiVersion": 1,
     "type": "streaming",
-    "description": "Nguồn phát trực tiếp Radio FM/AM toàn cầu (Icecast/Shoutcast, stream vô tận) cho Kanaru qua cơ sở dữ liệu mở Radio Browser. Hỗ trợ tìm kiếm, khám phá đài thịnh hành, phân loại theo thể loại, quốc gia, trạm tương tự và giải mã URL trực tiếp.",
+    "description": "Global live FM/AM radio streaming source (Icecast/Shoutcast, continuous streams) for Kanaru powered by the open Radio Browser database. Supports search, trending stations, browsing by genre and country, related stations, and direct stream URL resolution.",
     "hosts": [
       "de1.api.radio-browser.info",
       "at1.api.radio-browser.info",
@@ -33,8 +33,8 @@
   },
   "config": {
     "country": {
-      "title": "Quốc gia ưu tiên",
-      "subtitle": "Lọc đài phát theo quốc gia khi tìm kiếm trống (ví dụ: Vietnam, Japan, United States)",
+      "title": "Preferred Country",
+      "subtitle": "Filter stations by country when searching with an empty query (e.g., Vietnam, Japan, United States)",
       "mode": "input",
       "format": "text",
       "default": "Vietnam"

@@ -14,20 +14,20 @@ function execute(input) {
     }
 
     var path = "";
-    var title = "Danh sách đài phát";
+    var title = "Radio Stations";
 
     if (id === "topvote") {
         path = "/json/stations/topvote?limit=" + limit + "&offset=" + offset;
-        title = "Đài phát bình chọn cao nhất";
+        title = "Top Voted Stations";
     } else if (id === "topclick") {
         path = "/json/stations/topclick?limit=" + limit + "&offset=" + offset;
-        title = "Đài phát nghe nhiều nhất";
+        title = "Most Played Stations";
     } else {
         path = "/json/stations/bytag/" + encodeURIComponent(id)
             + "?limit=" + limit
             + "&offset=" + offset
             + "&order=votes&reverse=true";
-        title = "Danh sách đài phát: " + id;
+        title = "Radio Stations: " + id;
     }
 
     var stRes = fetchApi(path);
@@ -37,7 +37,7 @@ function execute(input) {
             + "&offset=" + offset
             + "&order=votes&reverse=true";
         stRes = fetchApi(path);
-        title = "Đài phát quốc gia: " + id;
+        title = "Stations in " + id;
     }
 
     var rawStations = (stRes.ok && Array.isArray(stRes.data)) ? stRes.data : [];
@@ -62,7 +62,7 @@ function execute(input) {
         tracks: tracks,
         sections: [
             {
-                title: "Danh sách đài phát",
+                title: "Stations",
                 layout: "list",
                 items: tracks
             }

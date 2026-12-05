@@ -22,7 +22,7 @@ function execute(input) {
     }
 
     if (!bvid) {
-        return fail("Thiếu mã BV hoặc link video Bilibili hợp lệ", ERROR_KIND.UNAVAILABLE);
+        return fail("Missing valid Bilibili BV ID or video URL", ERROR_KIND.UNAVAILABLE);
     }
 
     // Cache check
@@ -45,15 +45,15 @@ function execute(input) {
     });
 
     if (viewRsp.status === 404) {
-        return fail("Video Bilibili không tồn tại hoặc đã bị xoá: " + bvid, ERROR_KIND.UNAVAILABLE);
+        return fail("Bilibili video does not exist or has been removed: " + bvid, ERROR_KIND.UNAVAILABLE);
     }
     if (!viewRsp.ok) {
-        return fail("Không lấy được dữ liệu video Bilibili (HTTP " + viewRsp.status + ")", ERROR_KIND.NETWORK);
+        return fail("Failed to load Bilibili video data (HTTP " + viewRsp.status + ")", ERROR_KIND.NETWORK);
     }
 
     var viewJson = safeJsonParse(viewRsp.text());
     if (!viewJson || viewJson.code !== 0 || !viewJson.data) {
-        return fail((viewJson && viewJson.message) || "Video Bilibili không khả dụng", ERROR_KIND.UNAVAILABLE);
+        return fail((viewJson && viewJson.message) || "Bilibili video unavailable", ERROR_KIND.UNAVAILABLE);
     }
 
     var cid = viewJson.data.cid;
@@ -61,7 +61,7 @@ function execute(input) {
         cid = viewJson.data.pages[0].cid;
     }
     if (!cid) {
-        return fail("Không tìm thấy nội dung phát (cid) của video này", ERROR_KIND.UNSUPPORTED);
+        return fail("No playable stream ID (cid) found for this video", ERROR_KIND.UNSUPPORTED);
     }
 
     // 2. Fetch DASH audio stream via playurl (fnval=16 requests DASH)
@@ -77,28 +77,28 @@ function execute(input) {
     });
 
     if (!playRsp.ok) {
-        return fail("Không lấy được luồng phát từ Bilibili (HTTP " + playRsp.status + ")", ERROR_KIND.NETWORK);
+        return fail("Failed to load stream from Bilibili (HTTP " + playRsp.status + ")", ERROR_KIND.NETWORK);
     }
 
     var playJson = safeJsonParse(playRsp.text());
     if (!playJson || playJson.code !== 0 || !playJson.data) {
-        return fail((playJson && playJson.message) || "Lỗi lấy luồng phát video Bilibili", ERROR_KIND.INVALID_RESPONSE);
+        return fail((playJson && playJson.message) || "Failed to load Bilibili video stream", ERROR_KIND.INVALID_RESPONSE);
     }
 
     var dash = playJson.data.dash;
     var audioStreams = (dash && Array.isArray(dash.audio)) ? dash.audio : [];
     if (!audioStreams.length) {
-        return fail("Video này không có luồng audio riêng biệt", ERROR_KIND.UNSUPPORTED);
+        return fail("This video has no separate audio stream", ERROR_KIND.UNSUPPORTED);
     }
 
-    // Quality preference
+    // Quality preference (backwards-compatible with old Vietnamese config value)
     var qualityPref = "";
     try {
         if (typeof localConfig !== "undefined" && localConfig.getItem) {
             qualityPref = String(localConfig.getItem("quality") || "");
         }
     } catch (e) {}
-    var preferLow = /tiết kiệm|low/i.test(qualityPref);
+    var preferLow = /ti\u1ebft ki\u1ec7m|data_saver|saver|low/i.test(qualityPref);
 
     // Sort by bandwidth descending
     audioStreams.sort(function(a, b) {
@@ -109,7 +109,7 @@ function execute(input) {
     var streamAudioUrl = chosenAudio.baseUrl || (Array.isArray(chosenAudio.backupUrl) && chosenAudio.backupUrl[0]);
 
     if (!streamAudioUrl) {
-        return fail("Không tìm thấy URL âm thanh khả dụng", ERROR_KIND.UNSUPPORTED);
+        return fail("No playable audio URL found", ERROR_KIND.UNSUPPORTED);
     }
 
     var bitrate = chosenAudio.bandwidth || 128000;

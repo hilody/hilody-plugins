@@ -4,7 +4,7 @@ function execute(input) {
     input = input || {};
     var id = trimText(input.id || input.query || "");
     if (!id) {
-        return Response.error("Thiếu mã hoặc chủ đề tuyển tập đài phát", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Missing station collection ID or topic", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var next = input.next ? trimText(input.next) : null;
@@ -42,7 +42,7 @@ function execute(input) {
     var info = {
         kind: "album",
         id: id,
-        title: "Tuyển tập đài phát: " + id,
+        title: "Radio Collection: " + id,
         artist: "Radio Browser",
         artworkUrl: tracks[0] ? tracks[0].artworkUrl : "",
         webUrl: "https://www.radio-browser.info"
@@ -54,7 +54,7 @@ function execute(input) {
         tracks: tracks,
         sections: [
             {
-                title: "Danh sách đài phát",
+                title: "Stations",
                 layout: "list",
                 items: tracks
             }

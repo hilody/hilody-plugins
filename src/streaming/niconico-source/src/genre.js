@@ -1,13 +1,13 @@
 load("common.js");
 
 var GENRE_LIST = [
-    { id: "vocaloid", group: "Cộng đồng", color: "#06b6d4", title: "VOCALOID (初音ミク)", tag: "VOCALOID" },
-    { id: "utaite", group: "Cộng đồng", color: "#ec4899", title: "Utaite (歌ってみた)", tag: "歌ってみた" },
-    { id: "touhou", group: "Cộng đồng", color: "#ef4444", title: "Touhou Project (東方)", tag: "東方" },
-    { id: "music", group: "Nội dung", color: "#3b82f6", title: "Âm nhạc chung (音楽)", tag: "音楽" },
-    { id: "doujin", group: "Cộng đồng", color: "#8b5cf6", title: "Doujin Music (同人音楽)", tag: "同人音楽" },
-    { id: "anime", group: "Nội dung", color: "#f59e0b", title: "Anime Song (アニメ)", tag: "アニメ" },
-    { id: "game", group: "Nội dung", color: "#10b981", title: "Game BGM (ゲーム)", tag: "ゲーム" }
+    { id: "vocaloid", group: "Community", color: "#06b6d4", title: "VOCALOID (初音ミク)", tag: "VOCALOID" },
+    { id: "utaite", group: "Community", color: "#ec4899", title: "Utaite (歌ってみた)", tag: "歌ってみた" },
+    { id: "touhou", group: "Community", color: "#ef4444", title: "Touhou Project (東方)", tag: "東方" },
+    { id: "music", group: "Content", color: "#3b82f6", title: "General Music (音楽)", tag: "音楽" },
+    { id: "doujin", group: "Community", color: "#8b5cf6", title: "Doujin Music (同人音楽)", tag: "同人音楽" },
+    { id: "anime", group: "Content", color: "#f59e0b", title: "Anime Song (アニメ)", tag: "アニメ" },
+    { id: "game", group: "Content", color: "#10b981", title: "Game BGM (ゲーム)", tag: "ゲーム" }
 ];
 
 function execute(input) {
@@ -58,7 +58,7 @@ function execute(input) {
     try {
         json = fetchWrap.res.json();
     } catch (e) {
-        return Response.error("Phản hồi danh mục NicoNico không hợp lệ", { kind: ERROR_KIND.INVALID_RESPONSE });
+        return Response.error("Invalid NicoNico genre response", { kind: ERROR_KIND.INVALID_RESPONSE });
     }
 
     var rawData = (json && Array.isArray(json.data)) ? json.data : [];

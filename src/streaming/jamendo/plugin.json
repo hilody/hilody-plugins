@@ -2,10 +2,10 @@
   "metadata": {
     "name": "Jamendo Music",
     "author": "Kanaru Contributors",
-    "version": 6,
+    "version": 7,
     "apiVersion": 1,
     "type": "streaming",
-    "description": "Nguồn phát âm thanh Jamendo Music (api.jamendo.com - MP3 320 kbps) cho Kanaru. Khám phá kho nhạc độc lập Creative Commons lớn nhất thế giới với hơn 600.000 bài hát bản quyền tự do.",
+    "description": "Jamendo Music streaming source (api.jamendo.com - MP3 320 kbps) for Kanaru. Explore the world's largest Creative Commons independent music catalog with over 600,000 royalty-free tracks.",
     "hosts": [
       "api.jamendo.com",
       "*.jamendo.com",
@@ -39,30 +39,30 @@
   },
   "config": {
     "audioQuality": {
-      "title": "Chất lượng âm thanh",
-      "subtitle": "Ưu tiên bitrate MP3 cao nhất 320 kbps hoặc 128 kbps",
+      "title": "Audio Quality",
+      "subtitle": "Prefer highest MP3 bitrate (320 kbps) or data-saving 128 kbps",
       "mode": "select",
       "format": "single",
       "default": "mp32",
       "options": [
         {
           "value": "mp32",
-          "title": "320 kbps (mp32 - Chất lượng cao)",
-          "subtitle": "Độ chi tiết âm thanh tốt nhất của Jamendo"
+          "title": "320 kbps (mp32 - High Quality)",
+          "subtitle": "Best audio detail available on Jamendo"
         },
         {
           "value": "mp31",
-          "title": "128 kbps (mp31 - Tiết kiệm)",
-          "subtitle": "Phù hợp cho mạng 3G/4G hạn chế lưu lượng"
+          "title": "128 kbps (mp31 - Data Saver)",
+          "subtitle": "Suitable for metered mobile connections"
         }
       ]
     },
     "clientId": {
-      "title": "Jamendo Client ID tùy chỉnh",
-      "subtitle": "Để trống để sử dụng Client ID tích hợp sẵn của ứng dụng",
+      "title": "Custom Jamendo Client ID",
+      "subtitle": "Leave empty to use the built-in Client ID",
       "mode": "input",
       "format": "text",
-      "placeholder": "Ví dụ: 3dce8b55",
+      "placeholder": "e.g., 3dce8b55",
       "default": ""
     }
   }

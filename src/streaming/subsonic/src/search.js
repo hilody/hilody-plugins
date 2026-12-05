@@ -25,7 +25,7 @@ function execute(input) {
             if (card) {
                 var directResult = {
                     filters: [],
-                    sections: [{ title: "Kết quả", layout: "list", items: [card] }],
+                    sections: [{ title: "Results", layout: "list", items: [card] }],
                     items: [card],
                     next: null
                 };
@@ -89,10 +89,10 @@ function execute(input) {
     }
 
     var filters = [
-        { title: "Tất cả", input: { query: query, filter: "all" } },
-        { title: "Bài hát", input: { query: query, filter: "song" } },
-        { title: "Album", input: { query: query, filter: "album" } },
-        { title: "Nghệ sĩ", input: { query: query, filter: "artist" } }
+        { title: "All", input: { query: query, filter: "all" } },
+        { title: "Tracks", input: { query: query, filter: "song" } },
+        { title: "Albums", input: { query: query, filter: "album" } },
+        { title: "Artists", input: { query: query, filter: "artist" } }
     ];
 
     var sections = [];
@@ -100,28 +100,28 @@ function execute(input) {
 
     if (filter === "song") {
         if (songItems.length > 0) {
-            sections.push({ title: "Bài hát", layout: "list", items: songItems });
+            sections.push({ title: "Tracks", layout: "list", items: songItems });
             allItems = songItems;
         }
     } else if (filter === "album") {
         if (albumItems.length > 0) {
-            sections.push({ title: "Album", layout: "grid", items: albumItems });
+            sections.push({ title: "Albums", layout: "grid", items: albumItems });
             allItems = albumItems;
         }
     } else if (filter === "artist") {
         if (artistItems.length > 0) {
-            sections.push({ title: "Nghệ sĩ", layout: "grid", items: artistItems });
+            sections.push({ title: "Artists", layout: "grid", items: artistItems });
             allItems = artistItems;
         }
     } else {
         if (artistItems.length > 0) {
-            sections.push({ title: "Nghệ sĩ", layout: "shelf", items: artistItems });
+            sections.push({ title: "Artists", layout: "shelf", items: artistItems });
         }
         if (albumItems.length > 0) {
-            sections.push({ title: "Album", layout: "shelf", items: albumItems });
+            sections.push({ title: "Albums", layout: "shelf", items: albumItems });
         }
         if (songItems.length > 0) {
-            sections.push({ title: "Bài hát", layout: "list", items: songItems });
+            sections.push({ title: "Tracks", layout: "list", items: songItems });
         }
         allItems = songItems.concat(albumItems).concat(artistItems);
     }

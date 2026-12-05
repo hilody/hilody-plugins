@@ -4,7 +4,7 @@ function execute(input) {
     input = input || {};
     var id = trimText(input.id || input.query || "");
     if (!id) {
-        return Response.error("Thiếu mã đài phát (UUID)", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Missing station ID (UUID)", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var cacheKey = "rel:" + id;

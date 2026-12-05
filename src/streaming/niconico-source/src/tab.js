@@ -4,9 +4,9 @@ var PAGE_SIZE = 20;
 
 var TABS = {
     vocaloid: { tag: "VOCALOID", label: "VOCALOID" },
-    utaite: { tag: "歌ってみた", label: "Hát lại (歌ってみた)" },
+    utaite: { tag: "歌ってみた", label: "Utaite (歌ってみた)" },
     touhou: { tag: "東方", label: "Touhou (東方)" },
-    music: { category: "音楽", label: "Âm nhạc" }
+    music: { category: "音楽", label: "Music" }
 };
 
 function buildTabPage(which, offset) {
@@ -29,7 +29,7 @@ function buildTabPage(which, offset) {
     try {
         json = wrap.res.json();
     } catch (e) {
-        return { failure: Response.error("Phản hồi NicoNico không hợp lệ", { kind: ERROR_KIND.INVALID_RESPONSE }) };
+        return { failure: Response.error("Invalid NicoNico response", { kind: ERROR_KIND.INVALID_RESPONSE }) };
     }
 
     var rawData = (json && Array.isArray(json.data)) ? json.data : [];
@@ -59,7 +59,7 @@ function execute(input) {
     if (offset < 0) offset = 0;
 
     if (!TABS.hasOwnProperty(which)) {
-        return Response.error("Tab không hợp lệ: " + which, { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Invalid tab: " + which, { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var cacheKey = "tab:" + which + ":" + offset;

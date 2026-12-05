@@ -7,7 +7,7 @@ function execute(input) {
     var filter = input.filter || "all";
 
     if (!query) {
-        return Response.error("Vui lòng nhập từ khóa tìm kiếm Internet Archive", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Please enter an Internet Archive search query", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     // Direct URL paste
@@ -25,7 +25,7 @@ function execute(input) {
         return Response.success({
             filters: [],
             sections: [
-                { title: "Bản ghi từ liên kết", layout: "list", items: [directCard] }
+                { title: "Recording from link", layout: "list", items: [directCard] }
             ],
             items: [directCard],
             next: null
@@ -63,7 +63,7 @@ function execute(input) {
     try {
         json = resWrap.res.json();
     } catch (e) {
-        return Response.error("Internet Archive phản hồi tìm kiếm không hợp lệ", { kind: ERROR_KIND.INVALID_RESPONSE });
+        return Response.error("Invalid Internet Archive search response", { kind: ERROR_KIND.INVALID_RESPONSE });
     }
 
     var docs = (json && json.response && Array.isArray(json.response.docs)) ? json.response.docs : [];
@@ -81,13 +81,13 @@ function execute(input) {
     var nextCursor = docs.length >= 20 ? String(page + 1) : null;
     var pageResult = {
         filters: [
-            { id: "all", title: "Tất cả bản ghi" },
-            { id: "etree", title: "Live Concert (etree)" },
-            { id: "78rpm", title: "Đĩa than 78 vòng" },
-            { id: "audio_bookspoetry", title: "Sách nói" }
+            { id: "all", title: "All Recordings" },
+            { id: "etree", title: "Live Concerts (etree)" },
+            { id: "78rpm", title: "78 RPM Records" },
+            { id: "audio_bookspoetry", title: "Audiobooks" }
         ],
         sections: [
-            { title: "Bản ghi âm", layout: "list", items: items }
+            { title: "Audio Recordings", layout: "list", items: items }
         ],
         items: items,
         next: nextCursor

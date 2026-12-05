@@ -1,7 +1,7 @@
 function execute(input) {
     return Response.success([
-        { title: "BXH âm nhạc", script: "tab", input: "rank" },
-        { title: "Thịnh hành", script: "tab", input: "popular" },
-        { title: "Mới đăng", script: "tab", input: "new" }
+        { title: "Music Charts", script: "tab", input: "rank" },
+        { title: "Trending", script: "tab", input: "popular" },
+        { title: "New Uploads", script: "tab", input: "new" }
     ]);
 }

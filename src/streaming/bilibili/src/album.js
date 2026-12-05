@@ -4,7 +4,7 @@ function execute(input) {
     input = input || {};
     var id = extractBvid(input.id || "");
     if (!id) {
-        return Response.error("Thiếu mã album (id)", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Missing album ID", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var cacheKey = "alb:" + id;
@@ -17,15 +17,15 @@ function execute(input) {
     var rsp = fetchBili(viewUrl);
 
     if (rsp.status === 404) {
-        return Response.error("Không tìm thấy album trên Bilibili", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Album not found on Bilibili", { kind: ERROR_KIND.UNAVAILABLE });
     }
     if (!rsp.ok) {
-        return Response.error("Không tải được album từ Bilibili (HTTP " + rsp.status + ")", { kind: ERROR_KIND.NETWORK });
+        return Response.error("Failed to load Bilibili album (HTTP " + rsp.status + ")", { kind: ERROR_KIND.NETWORK });
     }
 
     var json = safeJsonParse(rsp.text());
     if (!json || json.code !== 0 || !json.data) {
-        return Response.error((json && json.message) || "Dữ liệu album Bilibili không hợp lệ", { kind: ERROR_KIND.INVALID_RESPONSE });
+        return Response.error((json && json.message) || "Invalid Bilibili album data", { kind: ERROR_KIND.INVALID_RESPONSE });
     }
 
     var vData = json.data;

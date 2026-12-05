@@ -16,7 +16,7 @@ function sectionFromTracks(title, layout, params) {
     var wrap = jamendoGet("tracks/", params);
     if (wrap.failure) return { failure: wrap.failure };
     if (!wrap.json || !Array.isArray(wrap.json.results)) {
-        return { failure: Response.error("Jamendo trả về dữ liệu không đúng định dạng", { kind: ERROR_KIND.INVALID_RESPONSE }) };
+        return { failure: Response.error("Jamendo returned an invalid response format", { kind: ERROR_KIND.INVALID_RESPONSE }) };
     }
     var items = collectTracks(wrap.json.results, []);
     if (!items.length) return { empty: true };
@@ -32,7 +32,7 @@ function buildDiscoverPage(offset) {
     var sections = [];
     var failures = [];
 
-    var hot = sectionFromTracks("Thịnh hành trong tuần (Jamendo Hot)", "shelf", {
+    var hot = sectionFromTracks("Trending This Week (Jamendo Hot)", "shelf", {
         order: "popularity_week",
         limit: 10,
         audioformat: quality
@@ -40,7 +40,7 @@ function buildDiscoverPage(offset) {
     if (hot.section) sections.push(hot.section);
     if (hot.failure) failures.push(hot.failure);
 
-    var acoustic = sectionFromTracks("Acoustic & Indie chọn lọc", "list", {
+    var acoustic = sectionFromTracks("Selected Acoustic & Indie", "list", {
         fuzzytags: "acoustic",
         order: "popularity_month",
         limit: 8,
@@ -49,7 +49,7 @@ function buildDiscoverPage(offset) {
     if (acoustic.section) sections.push(acoustic.section);
     if (acoustic.failure) failures.push(acoustic.failure);
 
-    var chill = sectionFromTracks("Chillout & Thư giãn", "shelf", {
+    var chill = sectionFromTracks("Chillout & Relax", "shelf", {
         fuzzytags: "chillout",
         order: "popularity_total",
         limit: 8,
@@ -111,7 +111,7 @@ function execute(input) {
     } else if (TAB_ORDER.hasOwnProperty(which)) {
         built = buildListPage(which, offset);
     } else {
-        return Response.error("Tab không hợp lệ: " + which, { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Invalid tab: " + which, { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     if (built.failure) return built.failure;

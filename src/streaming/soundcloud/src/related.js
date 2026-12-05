@@ -4,7 +4,7 @@ function execute(input) {
     input = input || {};
     var id = extractTrackId(input.id || "");
     if (!id) {
-        return Response.error("Thiếu mã bài hát (id)", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Missing track ID", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var cacheKey = "rel:" + id;
@@ -17,7 +17,7 @@ function execute(input) {
     var rsp = fetchWithAuth(relUrl);
 
     if (!rsp.ok) {
-        return Response.error("Không lấy được bài hát liên quan từ SoundCloud (" + rsp.status + ")", { kind: ERROR_KIND.NETWORK });
+        return Response.error("Failed to load related tracks from SoundCloud (HTTP " + rsp.status + ")", { kind: ERROR_KIND.NETWORK });
     }
 
     var json = safeJsonParse(rsp.text());

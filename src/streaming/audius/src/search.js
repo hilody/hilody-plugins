@@ -6,7 +6,7 @@ function resolveAudiusUrl(url) {
     var rsp = fetch(resolveUrl);
 
     if (rsp.status === 404) {
-        return { error: "Không tìm thấy nội dung Audius từ đường link này", kind: ERROR_KIND.UNAVAILABLE };
+        return { error: "Audius content not found for this URL", kind: ERROR_KIND.UNAVAILABLE };
     }
 
     var directJson = safeJsonParse(rsp.text());
@@ -19,7 +19,7 @@ function resolveAudiusUrl(url) {
         if (directCard) {
             return {
                 filters: [],
-                sections: [{ title: "Kết quả", layout: "list", items: [directCard] }],
+                sections: [{ title: "Result", layout: "list", items: [directCard] }],
                 items: [directCard],
                 next: null
             };
@@ -44,7 +44,7 @@ function resolveAudiusUrl(url) {
                 if (card) {
                     return {
                         filters: [],
-                        sections: [{ title: "Kết quả", layout: "list", items: [card] }],
+                        sections: [{ title: "Result", layout: "list", items: [card] }],
                         items: [card],
                         next: null
                     };
@@ -53,7 +53,7 @@ function resolveAudiusUrl(url) {
         }
     }
 
-    return { error: "Không thể giải mã liên kết Audius", kind: ERROR_KIND.INVALID_RESPONSE };
+    return { error: "Failed to resolve Audius URL", kind: ERROR_KIND.INVALID_RESPONSE };
 }
 
 function execute(input) {
@@ -69,7 +69,7 @@ function execute(input) {
     var filters = [
         { title: "Tracks", input: "tracks" },
         { title: "Playlists", input: "playlists" },
-        { title: "Nghệ sĩ", input: "users" }
+        { title: "Artists", input: "users" }
     ];
 
     var cacheKey = "s:" + (next ? ("n:" + next) : ("q:" + query + ":f:" + filter));
@@ -130,7 +130,7 @@ function execute(input) {
         var uNext = (uJson && uJson.data && uJson.data.length >= limit) ? String(offset + limit) : null;
         var uPage = {
             filters: filters,
-            sections: [{ title: "Nghệ sĩ", layout: "list", items: uItems }],
+            sections: [{ title: "Artists", layout: "list", items: uItems }],
             items: uItems,
             next: uNext
         };
@@ -144,15 +144,15 @@ function execute(input) {
     var rsp = fetch(searchUrl);
 
     if (rsp.status >= 500) {
-        return Response.error("Máy chủ Audius gặp sự cố tạm thời (HTTP " + rsp.status + ")", { kind: ERROR_KIND.NETWORK });
+        return Response.error("Audius server error (HTTP " + rsp.status + ")", { kind: ERROR_KIND.NETWORK });
     }
     if (!rsp.ok) {
-        return Response.error("Không đọc được kết quả tìm kiếm từ Audius (HTTP " + rsp.status + ")", { kind: ERROR_KIND.INVALID_RESPONSE });
+        return Response.error("Failed to load Audius search results (HTTP " + rsp.status + ")", { kind: ERROR_KIND.INVALID_RESPONSE });
     }
 
     var json = safeJsonParse(rsp.text());
     if (!json || !Array.isArray(json.data)) {
-        return Response.error("Định dạng dữ liệu tìm kiếm Audius không đúng", { kind: ERROR_KIND.INVALID_RESPONSE });
+        return Response.error("Invalid Audius search data format", { kind: ERROR_KIND.INVALID_RESPONSE });
     }
 
     var items = [];
@@ -171,12 +171,12 @@ function execute(input) {
     var sections = [];
     if (items.length > 0) {
         sections.push({
-            title: "Kết quả hàng đầu",
+            title: "Top Result",
             layout: "top",
             items: [items[0]]
         });
         sections.push({
-            title: "Bài hát nổi bật",
+            title: "Top Tracks",
             layout: "list",
             items: items.slice(1),
             more: { filter: "tracks" }

@@ -1,16 +1,16 @@
 load("common.js");
 
 var GENRE_LIST = [
-    { id: "pop", group: "Thể loại", color: "#ec4899", title: "Pop & R&B" },
-    { id: "rock", group: "Thể loại", color: "#84cc16", title: "Rock & Alternative" },
-    { id: "electronic", group: "Thể loại", color: "#3b82f6", title: "Electronic & Dance" },
-    { id: "hiphop", group: "Thể loại", color: "#ef4444", title: "Hip-Hop & Rap" },
-    { id: "jazz", group: "Thể loại", color: "#f59e0b", title: "Jazz & Blues" },
-    { id: "classical", group: "Thể loại", color: "#8b5cf6", title: "Cổ điển (Classical)" },
-    { id: "chillout", group: "Tâm trạng", color: "#10b981", title: "Chillout & Lofi" },
-    { id: "ambient", group: "Tâm trạng", color: "#6366f1", title: "Ambient & Không gian" },
-    { id: "soundtrack", group: "Thể loại", color: "#06b6d4", title: "Nhạc phim (Soundtrack)" },
-    { id: "metal", group: "Thể loại", color: "#1e293b", title: "Metal & Hardcore" }
+    { id: "pop", group: "Genres", color: "#ec4899", title: "Pop & R&B" },
+    { id: "rock", group: "Genres", color: "#84cc16", title: "Rock & Alternative" },
+    { id: "electronic", group: "Genres", color: "#3b82f6", title: "Electronic & Dance" },
+    { id: "hiphop", group: "Genres", color: "#ef4444", title: "Hip-Hop & Rap" },
+    { id: "jazz", group: "Genres", color: "#f59e0b", title: "Jazz & Blues" },
+    { id: "classical", group: "Genres", color: "#8b5cf6", title: "Classical" },
+    { id: "chillout", group: "Moods", color: "#10b981", title: "Chillout & Lofi" },
+    { id: "ambient", group: "Moods", color: "#6366f1", title: "Ambient & Space" },
+    { id: "soundtrack", group: "Genres", color: "#06b6d4", title: "Soundtrack" },
+    { id: "metal", group: "Genres", color: "#1e293b", title: "Metal & Hardcore" }
 ];
 
 function execute(input) {

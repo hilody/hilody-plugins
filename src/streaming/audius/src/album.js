@@ -4,7 +4,7 @@ function execute(input) {
     input = input || {};
     var id = trimText(input.id || "");
     if (!id) {
-        return Response.error("Thiếu mã album (id)", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Missing album ID", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var cacheKey = "alb:" + id;
@@ -18,16 +18,16 @@ function execute(input) {
     var rsp = fetch(plUrl);
 
     if (rsp.status === 404) {
-        return Response.error("Không tìm thấy album trên Audius", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Album not found on Audius", { kind: ERROR_KIND.UNAVAILABLE });
     }
     if (!rsp.ok) {
-        return Response.error("Không tải được album Audius (HTTP " + rsp.status + ")", { kind: ERROR_KIND.NETWORK });
+        return Response.error("Failed to load Audius album (HTTP " + rsp.status + ")", { kind: ERROR_KIND.NETWORK });
     }
 
     var json = safeJsonParse(rsp.text());
     var pl = json && json.data ? (Array.isArray(json.data) ? json.data[0] : json.data) : null;
     if (!pl) {
-        return Response.error("Dữ liệu album Audius không hợp lệ", { kind: ERROR_KIND.INVALID_RESPONSE });
+        return Response.error("Invalid Audius album data", { kind: ERROR_KIND.INVALID_RESPONSE });
     }
 
     var tracksUrl = AUDIUS_API_BASE + "/v1/playlists/" + encodeURIComponent(id) + "/tracks?app_name=" + encodeURIComponent(appName);

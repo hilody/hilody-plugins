@@ -4,7 +4,7 @@ function execute(input) {
     input = input || {};
     var id = trimText(input.id || input.query || "");
     if (!id) {
-        return Response.error("Thiếu tên quốc gia hoặc mạng lưới phát thanh", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Missing country or radio network name", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var cacheKey = "art:" + id;
@@ -40,7 +40,7 @@ function execute(input) {
     var sections = [];
     if (items.length > 0) {
         sections.push({
-            title: "Đài phát sóng",
+            title: "Stations",
             layout: "list",
             items: items
         });

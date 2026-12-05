@@ -4,7 +4,7 @@ function execute(input) {
     input = input || {};
     var id = trimText(input.id || "");
     if (!id) {
-        return Response.error("Thiếu mã nghệ sĩ (id)", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Missing artist ID", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var cacheKey = "art:" + id;
@@ -23,13 +23,13 @@ function execute(input) {
     }
 
     if (!rsp.ok) {
-        return Response.error("Không tải được thông tin nghệ sĩ trên Audius", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Failed to load Audius artist info", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var json = safeJsonParse(rsp.text());
     var user = json && json.data ? (Array.isArray(json.data) ? json.data[0] : json.data) : null;
     if (!user) {
-        return Response.error("Dữ liệu nghệ sĩ Audius không hợp lệ", { kind: ERROR_KIND.INVALID_RESPONSE });
+        return Response.error("Invalid Audius artist data", { kind: ERROR_KIND.INVALID_RESPONSE });
     }
 
     var numericId = user.id ? String(user.id) : id;
@@ -58,7 +58,7 @@ function execute(input) {
         },
         sections: [
             {
-                title: "Tracks nổi bật",
+                title: "Top Tracks",
                 layout: "list",
                 items: tracks
             }

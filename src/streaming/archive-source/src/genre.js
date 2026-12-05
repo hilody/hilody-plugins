@@ -2,10 +2,10 @@ load("common.js");
 
 var GENRE_LIST = [
     { id: "etree", title: "Live Concerts (Etree)", color: "#ef4444", query: "collection:(etree)" },
-    { id: "78rpm", title: "The Great 78 Project (Đĩa than)", color: "#b45309", query: "collection:(georgeblood)" },
-    { id: "classical", title: "Nhạc cổ điển", color: "#8b5cf6", query: "subject:(classical music) AND mediatype:(audio)" },
+    { id: "78rpm", title: "The Great 78 Project (78 RPM)", color: "#b45309", query: "collection:(georgeblood)" },
+    { id: "classical", title: "Classical Music", color: "#8b5cf6", query: "subject:(classical music) AND mediatype:(audio)" },
     { id: "oldtimeradio", title: "Old Time Radio", color: "#f59e0b", query: "collection:(oldtimeradio)" },
-    { id: "audiobooks", title: "Sách nói & Văn học", color: "#10b981", query: "collection:(audio_bookspoetry)" },
+    { id: "audiobooks", title: "Audiobooks & Poetry", color: "#10b981", query: "collection:(audio_bookspoetry)" },
     { id: "netlabels", title: "Netlabels & Electronic", color: "#3b82f6", query: "collection:(netlabels)" }
 ];
 
@@ -19,7 +19,7 @@ function execute(input) {
         for (var i = 0; i < GENRE_LIST.length; i++) {
             catalog.push({
                 title: GENRE_LIST[i].title,
-                group: "Bộ sưu tập",
+                group: "Collections",
                 color: GENRE_LIST[i].color,
                 input: GENRE_LIST[i].id,
                 script: "genre.js"
@@ -58,7 +58,7 @@ function execute(input) {
     try {
         json = resWrap.res.json();
     } catch (e) {
-        return Response.error("Phản hồi danh mục Internet Archive không hợp lệ", { kind: ERROR_KIND.INVALID_RESPONSE });
+        return Response.error("Invalid Internet Archive genre response", { kind: ERROR_KIND.INVALID_RESPONSE });
     }
 
     var docs = (json && json.response && Array.isArray(json.response.docs)) ? json.response.docs : [];

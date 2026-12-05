@@ -4,7 +4,7 @@ function execute(input) {
     input = input || {};
     var id = trimText(input.id || input.query || "");
     if (!id) {
-        return Response.error("Thiếu mã danh sách phát (id) Subsonic", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Missing Subsonic playlist ID", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var cacheKey = "pl:" + id;
@@ -20,7 +20,7 @@ function execute(input) {
 
     var pl = plRes.data && plRes.data.playlist;
     if (!pl) {
-        return Response.error("Không tìm thấy danh sách phát trên máy chủ Subsonic", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Playlist not found on Subsonic server", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var info = parsePlaylistCard(pl, plRes.baseUrl, plRes.auth);
@@ -37,7 +37,7 @@ function execute(input) {
         tracks: tracks,
         sections: [
             {
-                title: "Danh sách bài hát",
+                title: "Tracks",
                 layout: "list",
                 items: tracks
             }

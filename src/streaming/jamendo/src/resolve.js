@@ -6,7 +6,7 @@ function execute(input) {
 
     var parsed = extractJamendoId(url);
     if (!parsed.id) {
-        return Response.error("Đường dẫn Jamendo Music không hợp lệ", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Invalid Jamendo Music URL", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var cacheKey = "res:" + parsed.type + ":" + parsed.id;
@@ -22,7 +22,7 @@ function execute(input) {
 
         var tList = (fetchTrack.json && Array.isArray(fetchTrack.json.results)) ? fetchTrack.json.results : [];
         if (tList.length === 0) {
-            return Response.error("Không tìm thấy bài hát Jamendo", { kind: ERROR_KIND.UNAVAILABLE });
+            return Response.error("Jamendo track not found", { kind: ERROR_KIND.UNAVAILABLE });
         }
 
         var trackCard = parseJamendoTrack(tList[0]);
@@ -37,7 +37,7 @@ function execute(input) {
 
         var albList = (fetchAlbum.json && Array.isArray(fetchAlbum.json.results)) ? fetchAlbum.json.results : [];
         if (albList.length === 0) {
-            return Response.error("Không tìm thấy album Jamendo", { kind: ERROR_KIND.UNAVAILABLE });
+            return Response.error("Jamendo album not found", { kind: ERROR_KIND.UNAVAILABLE });
         }
 
         var alb = albList[0];
@@ -60,7 +60,7 @@ function execute(input) {
 
         var artList = (fetchArtist.json && Array.isArray(fetchArtist.json.results)) ? fetchArtist.json.results : [];
         if (artList.length === 0) {
-            return Response.error("Không tìm thấy nghệ sĩ Jamendo", { kind: ERROR_KIND.UNAVAILABLE });
+            return Response.error("Jamendo artist not found", { kind: ERROR_KIND.UNAVAILABLE });
         }
 
         var art = artList[0];
@@ -82,7 +82,7 @@ function execute(input) {
 
         var plList = (fetchPl.json && Array.isArray(fetchPl.json.results)) ? fetchPl.json.results : [];
         if (plList.length === 0) {
-            return Response.error("Không tìm thấy danh sách phát Jamendo", { kind: ERROR_KIND.UNAVAILABLE });
+            return Response.error("Jamendo playlist not found", { kind: ERROR_KIND.UNAVAILABLE });
         }
 
         var pl = plList[0];
@@ -98,5 +98,5 @@ function execute(input) {
         return Response.success(plCard);
     }
 
-    return Response.error("Loại tài nguyên Jamendo không được hỗ trợ", { kind: ERROR_KIND.UNSUPPORTED });
+    return Response.error("Unsupported Jamendo resource type", { kind: ERROR_KIND.UNSUPPORTED });
 }

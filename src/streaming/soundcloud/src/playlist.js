@@ -6,7 +6,7 @@ function execute(input) {
     input = input || {};
     var id = trimText(input.id || "");
     if (!id) {
-        return Response.error("Thiếu mã danh sách phát (id)", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Missing playlist ID", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     // The app reads at most 200 cards per page: a longer playlist is paged through `next` (an offset).
@@ -22,18 +22,18 @@ function execute(input) {
     var rsp = fetchWithAuth(plUrl);
 
     if (rsp.status === 404) {
-        return Response.error("Không tìm thấy danh sách phát trên SoundCloud", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Playlist not found on SoundCloud", { kind: ERROR_KIND.UNAVAILABLE });
     }
     if (!rsp.ok) {
-        return Response.error("Không tải được danh sách phát SoundCloud (HTTP " + rsp.status + ")", { kind: ERROR_KIND.NETWORK });
+        return Response.error("Failed to load SoundCloud playlist (HTTP " + rsp.status + ")", { kind: ERROR_KIND.NETWORK });
     }
 
     var json = safeJsonParse(rsp.text());
     if (!json) {
-        return Response.error("Dữ liệu danh sách phát SoundCloud không hợp lệ", { kind: ERROR_KIND.INVALID_RESPONSE });
+        return Response.error("Invalid SoundCloud playlist data", { kind: ERROR_KIND.INVALID_RESPONSE });
     }
 
-    var title = trimText(json.title) || "Danh sách phát";
+    var title = trimText(json.title) || "Playlist";
     var artist = json.user ? trimText(json.user.username || json.user.full_name || "") : "";
     var knownArtist = artist && artist.toLowerCase() !== "soundcloud" ? artist : "";
     var artworkUrl = chooseArtworkUrl(json.artwork_url, json.user && json.user.avatar_url);

@@ -4,7 +4,7 @@ function execute(input) {
     input = input || {};
     var id = trimText(input.id || input.query || "");
     if (!id) {
-        return Response.error("Thiếu mã nghệ sĩ (id) Subsonic", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Missing Subsonic artist ID", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var cacheKey = "art:" + id;
@@ -20,7 +20,7 @@ function execute(input) {
 
     var art = artRes.data && artRes.data.artist;
     if (!art) {
-        return Response.error("Không tìm thấy thông tin nghệ sĩ trên máy chủ Subsonic", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Artist not found on Subsonic server", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var info = parseArtistCard(art, artRes.baseUrl, artRes.auth);
@@ -46,7 +46,7 @@ function execute(input) {
             }
             if (topSongs.length > 0) {
                 sections.push({
-                    title: "Bài hát nổi bật",
+                    title: "Top Tracks",
                     layout: "list",
                     items: topSongs
                 });
@@ -56,7 +56,7 @@ function execute(input) {
 
     if (albums.length > 0) {
         sections.push({
-            title: "Album",
+            title: "Albums",
             layout: "shelf",
             items: albums
         });

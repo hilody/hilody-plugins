@@ -4,7 +4,7 @@ function execute(input) {
     input = input || {};
     var id = trimText(input.id || "");
     if (!id) {
-        return Response.error("Thiếu mã album (id)", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Missing album ID", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var cacheKey = "alb:" + id;
@@ -17,15 +17,15 @@ function execute(input) {
     var rsp = fetchWithAuth(plUrl);
 
     if (rsp.status === 404) {
-        return Response.error("Không tìm thấy album trên SoundCloud", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Album not found on SoundCloud", { kind: ERROR_KIND.UNAVAILABLE });
     }
     if (!rsp.ok) {
-        return Response.error("Không tải được album SoundCloud (HTTP " + rsp.status + ")", { kind: ERROR_KIND.NETWORK });
+        return Response.error("Failed to load SoundCloud album (HTTP " + rsp.status + ")", { kind: ERROR_KIND.NETWORK });
     }
 
     var json = safeJsonParse(rsp.text());
     if (!json) {
-        return Response.error("Dữ liệu album SoundCloud không hợp lệ", { kind: ERROR_KIND.INVALID_RESPONSE });
+        return Response.error("Invalid SoundCloud album data", { kind: ERROR_KIND.INVALID_RESPONSE });
     }
 
     var title = trimText(json.title) || "Album";

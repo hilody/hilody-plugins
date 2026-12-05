@@ -4,12 +4,12 @@ function execute(input) {
     input = input || {};
     var url = trimText(input.url || "");
     if (!url) {
-        return Response.error("Thiếu đường dẫn (url)", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Missing URL", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var id = extractKuwoId(url);
     if (!id) {
-        return Response.error("Không tìm thấy mã định danh trong liên kết Kuwo", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Could not find ID in Kuwo URL", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     // Playlist
@@ -17,7 +17,7 @@ function execute(input) {
         return Response.success({
             kind: "playlist",
             id: id,
-            title: "Danh sách phát #" + id,
+            title: "Playlist #" + id,
             artworkUrl: "",
             webUrl: "https://www.kuwo.cn/playlist_detail/" + id
         });
@@ -39,7 +39,7 @@ function execute(input) {
         return Response.success({
             kind: "artist",
             id: id,
-            title: "Nghệ sĩ #" + id,
+            title: "Artist #" + id,
             artworkUrl: "",
             webUrl: "https://www.kuwo.cn/singer_detail/" + id
         });
@@ -49,7 +49,7 @@ function execute(input) {
     return Response.success({
         kind: "track",
         id: id,
-        title: "Bài hát Kuwo #" + id,
+        title: "Kuwo Track #" + id,
         artists: [],
         artworkUrl: "",
         webUrl: "https://www.kuwo.cn/play_detail/" + id
