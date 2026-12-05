@@ -35,7 +35,7 @@ function execute(input) {
     var description = trimText(json.description || "");
 
     var tracks = [];
-    var rawTracks = Array.isArray(json.tracks) ? json.tracks : [];
+    var rawTracks = hydrateTrackStubs(Array.isArray(json.tracks) ? json.tracks : []);
     for (var i = 0; i < rawTracks.length; i++) {
         var card = parseTrackCard(rawTracks[i]);
         if (card) tracks.push(card);

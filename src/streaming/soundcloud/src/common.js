@@ -203,8 +203,44 @@ function parseDurationMs(duration) {
     return Math.round(n);
 }
 
+// SoundCloud lists a "SNIP" track (Go+ only) with duration 30000: only a 30 s
+// preview exists and stream.js refuses it, so it must not appear as a song.
+// "BLOCK" tracks cannot be played in the region either.
+function isPlayableTrack(track) {
+    return !(track && (track.policy === "SNIP" || track.policy === "BLOCK"));
+}
+
+// A playlist / album response fully describes only its first few tracks; the
+// rest are stubs ({id, kind, policy, ...} without title or duration). Fetch the
+// stubs in batches of 50 so every card has a title and a duration.
+function hydrateTrackStubs(rawTracks) {
+    var stubIds = [];
+    for (var i = 0; i < rawTracks.length; i++) {
+        var t = rawTracks[i];
+        if (t && t.id && !t.title && isPlayableTrack(t)) stubIds.push(String(t.id));
+    }
+    if (!stubIds.length) return rawTracks;
+    var full = {};
+    for (var start = 0; start < stubIds.length; start += 50) {
+        var batch = stubIds.slice(start, start + 50);
+        var rsp = fetchWithAuth(SC_API_BASE + "/tracks?ids=" + batch.join(","));
+        var list = rsp && rsp.ok ? safeJsonParse(rsp.text()) : null;
+        if (!Array.isArray(list)) continue;
+        for (var j = 0; j < list.length; j++) {
+            if (list[j] && list[j].id) full[String(list[j].id)] = list[j];
+        }
+    }
+    var out = [];
+    for (var k = 0; k < rawTracks.length; k++) {
+        var raw = rawTracks[k];
+        out.push(raw && raw.id && !raw.title && full[String(raw.id)] ? full[String(raw.id)] : raw);
+    }
+    return out;
+}
+
 function parseTrackCard(track) {
     if (!track) return null;
+    if (!isPlayableTrack(track)) return null;
     var id = track.id ? String(track.id) : "";
     if (!id) return null;
 

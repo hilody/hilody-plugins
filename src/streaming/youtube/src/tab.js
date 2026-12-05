@@ -50,6 +50,37 @@ function ytmBrowse(browseId) {
     return { json: json };
 }
 
+// A two-row card (new releases) carries no length. One batched get_queue call
+// returns lengthText for every video id; a failure leaves the cards as they are.
+function fillDurations(items) {
+    var ids = [];
+    for (var i = 0; i < items.length; i++) {
+        if (items[i].kind === "track" && !(items[i].durationMs > 0)) ids.push(items[i].id);
+    }
+    if (!ids.length) return;
+    var rsp = fetch(YTM_BASE + "/youtubei/v1/music/get_queue?prettyPrint=false", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "Origin": YTM_BASE,
+            "Referer": YTM_BASE + "/"
+        },
+        body: JSON.stringify({ videoIds: ids, context: ytmContext() })
+    });
+    if (!rsp.ok) return;
+    var json = safeJsonParse(rsp.text());
+    if (!json) return;
+    var panels = collectRenderers(json, "playlistPanelVideoRenderer");
+    var byId = {};
+    for (var p = 0; p < panels.length; p++) {
+        var ms = parseDurationMs(getTextValue(panels[p].lengthText));
+        if (panels[p].videoId && ms > 0) byId[panels[p].videoId] = ms;
+    }
+    for (var k = 0; k < items.length; k++) {
+        if (byId[items[k].id]) items[k].durationMs = byId[items[k].id];
+    }
+}
+
 function firstRunText(obj) {
     var text = getTextValue(obj);
     if (text) return text;
@@ -90,6 +121,11 @@ function parseResponsiveListItem(item, ranked) {
     var channelId = columns.length > 1 ? channelIdFromColumn(columns[1]) : "";
 
     var durationMs = 0;
+    var fixed = item.fixedColumns || [];
+    var fixedText = fixed.length
+        ? (fixed[0].musicResponsiveListItemFixedColumnRenderer || {}).text
+        : null;
+    if (fixedText) durationMs = parseDurationMs(getTextValue(fixedText));
     var thumbs = null;
     if (item.thumbnail && item.thumbnail.musicThumbnailRenderer) {
         var tn = item.thumbnail.musicThumbnailRenderer.thumbnail;
@@ -252,6 +288,7 @@ function buildNewReleasePage() {
     if (!items.length) {
         return { failure: Response.error("Danh sách video nhạc mới đang trống", { kind: ERROR_KIND.UNAVAILABLE }) };
     }
+    fillDurations(items);
     return { page: { items: items, next: null } };
 }
 

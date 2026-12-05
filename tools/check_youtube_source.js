@@ -725,6 +725,9 @@ test('Live integration test: tab.js discover, chart, new', () => {
       assert.ok(Array.isArray(res.result.data.sections) && res.result.data.sections.length > 0);
     } else {
       assert.ok(Array.isArray(res.result.data.items) && res.result.data.items.length > 0);
+      const tracks = res.result.data.items.filter((c) => c.kind === 'track');
+      assert.ok(tracks.length > 0, `tab ${which} has track cards`);
+      assert.strictEqual(tracks.filter((c) => !(c.durationMs > 0)).map((c) => c.title).length, 0, `tab ${which}: every track card has durationMs`);
     }
   }
 });

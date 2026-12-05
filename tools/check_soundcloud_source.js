@@ -378,6 +378,16 @@ test('common.js: handles QuotaExceededError without crashing', () => {
   });
 });
 
+// Snippet-only (policy SNIP) tracks are 30 s previews: never listed as songs.
+test('parseTrackCard drops SNIP and BLOCK tracks, keeps ALLOW', () => {
+  const ctx = vm.createContext({ fetch: () => {}, localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} } });
+  vm.runInContext(commonCode, ctx);
+  assert.strictEqual(ctx.parseTrackCard({ id: 1, title: 'a', duration: 30000, full_duration: 170000, policy: 'SNIP' }), null);
+  assert.strictEqual(ctx.parseTrackCard({ id: 2, title: 'b', duration: 1000, policy: 'BLOCK' }), null);
+  const ok = ctx.parseTrackCard({ id: 3, title: 'c', duration: 200000, full_duration: 199990, policy: 'ALLOW' });
+  assert.strictEqual(ok.durationMs, 200000);
+});
+
 // 7. Live integration test with real SoundCloud API
 test('Live integration test: search and stream resolution', () => {
   // Search live tracks
@@ -397,6 +407,25 @@ test('Live integration test: search and stream resolution', () => {
   assert.ok(streamResult.result.data.url.startsWith('http'), 'Stream URL must be valid HTTP(S) URL');
   assert.ok(streamResult.result.data.bitrate >= 96000);
   console.log(`  Live stream resolved: ${streamResult.result.data.url.slice(0, 70)}...`);
+});
+
+// Live: every track card of the tabs, a playlist and related has a real duration, never a 30 s preview.
+test('Live integration test: track cards have durations, no snippet previews', () => {
+  const tracksOf = (data) => { const a = []; (function w(o) { if (o && typeof o === 'object') { if (o.kind === 'track') a.push(o); for (const k in o) w(o[k]); } })(data); return a; };
+  const trending = runScript('tab.js', { input: 'trending', next: null }, { pluginSlug: 'soundcloud' });
+  assert.strictEqual(trending.result.status, 'ok');
+  const cards = tracksOf(trending.result.data);
+  assert.ok(cards.length > 0);
+  assert.strictEqual(cards.filter((c) => !(c.durationMs > 0)).length, 0);
+  assert.strictEqual(cards.filter((c) => c.durationMs === 30000).map((c) => c.title).length, 0);
+  const pls = runScript('tab.js', { input: 'playlists', next: null }, { pluginSlug: 'soundcloud' });
+  const pl = pls.result.data.items.find((i) => i.kind === 'playlist');
+  if (pl) {
+    const full = runScript('playlist.js', { id: pl.id }, { pluginSlug: 'soundcloud' });
+    assert.strictEqual(full.result.status, 'ok');
+    const tr = full.result.data.tracks;
+    assert.strictEqual(tr.filter((c) => !(c.durationMs > 0) || !c.title || c.title === 'Không có tiêu đề').length, 0);
+  }
 });
 
 // 8. Test all new source specification scripts
