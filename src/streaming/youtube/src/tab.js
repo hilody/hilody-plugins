@@ -26,6 +26,9 @@ function parseTwoRowItem(item) {
 
     var title = getTextValue(item.title) || "Không có tiêu đề";
     var artist = firstRunText(item.subtitle) || "YouTube Music";
+    // YouTube Music labels some rows only with their kind ("Danh sách phát"): not an artist, and the app shows the kind itself.
+    var kindOnly = /^(danh sách phát|playlist|album|single|ep|nghệ sĩ)$/i.test(artist);
+    if (kindOnly) artist = "YouTube Music";
     var thumbs = null;
     if (item.thumbnailRenderer && item.thumbnailRenderer.musicThumbnailRenderer) {
         var tn = item.thumbnailRenderer.musicThumbnailRenderer.thumbnail;
@@ -37,7 +40,7 @@ function parseTwoRowItem(item) {
             kind: "album",
             id: playlistId,
             title: title,
-            subtitle: artist,
+            subtitle: kindOnly ? undefined : artist,
             artist: artist,
             artists: [{ id: "", title: artist }],
             artworkUrl: artworkUrl,

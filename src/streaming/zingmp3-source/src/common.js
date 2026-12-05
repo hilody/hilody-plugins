@@ -299,10 +299,11 @@ function compactCountVi(n) {
     if (!isFinite(n) || n <= 0) return "";
     var units = [[1e9, " Tỉ"], [1e6, " Tr"], [1e3, " N"]];
     for (var i = 0; i < units.length; i++) {
-        if (n >= units[i][0]) {
-            var v = Math.round(n / units[i][0] * 10) / 10;
-            return String(v).replace(".", ",") + units[i][1];
-        }
+        if (n < units[i][0]) continue;
+        var v = Math.round(n / units[i][0] * 10) / 10;
+        // Unit is chosen after rounding: 999,950 is "1 Tr", not "1000 N".
+        if (v >= 1000 && i > 0) { v = 1; i--; }
+        return String(v).replace(".", ",") + units[i][1];
     }
     return String(Math.floor(n));
 }

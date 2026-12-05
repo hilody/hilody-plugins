@@ -369,6 +369,9 @@ function parseCardFromLockup(lockup) {
         }
     }
 
+    // A lockup may label its first part only with the kind ("Danh sách phát"): not an artist.
+    if (/^(danh sách phát|playlist|album|single|ep|nghệ sĩ)$/i.test(artist || "")) artist = "";
+
     var durationMs = 0;
     var thumbnails = null;
     var contentImage = lockup.contentImage;
@@ -403,7 +406,7 @@ function parseCardFromLockup(lockup) {
             kind: "playlist",
             id: id,
             title: title || "Danh sách phát",
-            subtitle: artist || "YouTube",
+            subtitle: artist || undefined,
             artist: artist || "YouTube",
             artworkUrl: artworkUrl,
             webUrl: YT_BASE + "/playlist?list=" + id
@@ -436,7 +439,7 @@ function parseCardFromPlaylistRenderer(renderer) {
         kind: "playlist",
         id: id,
         title: title || "Danh sách phát",
-        subtitle: (artist ? artist + " · " : "") + (count || ""),
+        subtitle: [artist, count].filter(Boolean).join(" · "),
         artist: artist || "YouTube",
         artworkUrl: chooseArtworkUrl(thumbnails, id),
         webUrl: YT_BASE + "/playlist?list=" + id
@@ -736,10 +739,11 @@ function compactCountVi(n) {
     if (!isFinite(n) || n <= 0) return "";
     var units = [[1e9, " Tỉ"], [1e6, " Tr"], [1e3, " N"]];
     for (var i = 0; i < units.length; i++) {
-        if (n >= units[i][0]) {
-            var v = Math.round(n / units[i][0] * 10) / 10;
-            return String(v).replace(".", ",") + units[i][1];
-        }
+        if (n < units[i][0]) continue;
+        var v = Math.round(n / units[i][0] * 10) / 10;
+        // Unit is chosen after rounding: 999,950 is "1 Tr", not "1000 N".
+        if (v >= 1000 && i > 0) { v = 1; i--; }
+        return String(v).replace(".", ",") + units[i][1];
     }
     return String(Math.floor(n));
 }

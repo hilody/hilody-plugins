@@ -68,9 +68,11 @@ function pluginDirForSlug(slug) {
 }
 
 function readManifest(slug) {
-  return JSON.parse(
+  const manifest = JSON.parse(
     fs.readFileSync(path.join(pluginDirForSlug(slug), 'plugin.json'), 'utf8'),
   );
+  activeSource = String(manifest.name || '');
+  return manifest;
 }
 
 /** Mirrors DeclaredScripts.resolve: the manifest key a tab may name. */
@@ -116,6 +118,25 @@ function checkId(id, where, problems) {
   return true;
 }
 
+
+const KIND_WORDS = 'nghệ sĩ|album|playlist|danh sách phát|single|ep';
+const KIND_ONLY = new RegExp(`^(${KIND_WORDS})(\\s*\\(\\d+ bài hát\\))?$`, 'i');
+const KIND_PHRASE = new RegExp(`^(${KIND_WORDS}) (trên|của) `, 'i');
+let activeSource = '';
+
+/** Problem text for a subtitle that repeats what the app shows itself, else null. */
+function subtitleProblem(sub, sourceName) {
+  const source = String(sourceName || '').trim().toLowerCase();
+  for (const raw of String(sub).split(' · ')) {
+    const seg = raw.trim();
+    if (!seg) return `subtitle "${sub}" has an empty part`;
+    if (KIND_ONLY.test(seg)) return `subtitle "${sub}" names the kind "${seg}" (the app shows it itself)`;
+    if (KIND_PHRASE.test(seg)) return `subtitle "${sub}" has a kind + source phrase "${seg}"`;
+    if (source && seg.toLowerCase() === source) return `subtitle "${sub}" names the source "${sourceName}" (the app shows it itself)`;
+  }
+  return null;
+}
+
 /** One card as the app reads it; returns its id when the card is kept. */
 function checkCard(card, where, problems) {
   if (!card || typeof card !== 'object' || Array.isArray(card)) {
@@ -138,6 +159,11 @@ function checkCard(card, where, problems) {
   if (card.durationMs != null) {
     const ok = Number.isInteger(card.durationMs) && card.durationMs > 0;
     if (!ok) problems.push(`${where}: durationMs is not a positive integer (${card.durationMs})`);
+  }
+  if (card.subtitle != null) {
+    const sub = typeof card.subtitle === 'string' ? card.subtitle.trim() : '';
+    const bad = sub ? subtitleProblem(sub, activeSource) : null;
+    if (bad) problems.push(`${where}: ${bad}`);
   }
   return card.id;
 }
@@ -372,13 +398,11 @@ function validateDetail(slug, id, opts = {}) {
   if (!title || runes(title) > MAX_TITLE_RUNES) problems.push(`${script}: header title must be 1 to ${MAX_TITLE_RUNES} characters`);
   if (header.subtitle != null) {
     const sub = typeof header.subtitle === 'string' ? header.subtitle.trim() : '';
-    const source = String(manifest.name || '').trim().toLowerCase();
-    const lower = sub.toLowerCase();
-    const kindWords = ['nghệ sĩ', 'album', 'playlist', 'danh sách phát'];
     if (!sub) problems.push(`${script}: subtitle is empty (omit it instead)`);
-    else if (kindWords.includes(lower)) problems.push(`${script}: subtitle "${sub}" only names the kind (the app shows it itself)`);
-    else if (source && lower.includes(source)) problems.push(`${script}: subtitle "${sub}" names the source "${manifest.name}" (the app shows it itself)`);
-    else if (/^(nghệ sĩ|album|playlist|danh sách phát) (trên|của) /i.test(sub)) problems.push(`${script}: subtitle "${sub}" is a kind + source phrase`);
+    else {
+      const bad = subtitleProblem(sub, manifest.name);
+      if (bad) problems.push(`${script}: ${bad}`);
+    }
   }
   if (header.artworkUrl && !/^https:\/\//i.test(header.artworkUrl)) problems.push(`${script}: artworkUrl is not https`);
   if (typeof header.description === 'string' && runes(header.description) > 5000) problems.push(`${script}: description over 5000 characters (the app cuts it)`);
@@ -467,4 +491,4 @@ function main(argv) {
 
 if (require.main === module) main(process.argv);
 
-module.exports = { validateHome, validateTabs, validateDetail, resolveScript, checkPage };
+module.exports = { subtitleProblem, validateHome, validateTabs, validateDetail, resolveScript, checkPage };

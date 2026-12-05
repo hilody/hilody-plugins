@@ -55,7 +55,7 @@
     {
       "slug": "audius",
       "name": "Audius",
-      "version": 8,
+      "version": 9,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -137,7 +137,7 @@
     {
       "slug": "bilibili",
       "name": "Bilibili",
-      "version": 6,
+      "version": 7,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -552,7 +552,7 @@
     {
       "slug": "kuwo-source",
       "name": "Kuwo Music",
-      "version": 4,
+      "version": 5,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -689,7 +689,7 @@
     {
       "slug": "nhaccuatui-source",
       "name": "NhacCuaTui",
-      "version": 4,
+      "version": 5,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -966,7 +966,7 @@
     {
       "slug": "soundcloud",
       "name": "SoundCloud",
-      "version": 12,
+      "version": 13,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -1081,7 +1081,7 @@
     {
       "slug": "youtube",
       "name": "YouTube",
-      "version": 10,
+      "version": 11,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -1117,7 +1117,7 @@
     {
       "slug": "zingmp3-source",
       "name": "ZingMP3",
-      "version": 6,
+      "version": 7,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [

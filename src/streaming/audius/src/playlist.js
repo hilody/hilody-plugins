@@ -49,7 +49,7 @@ function execute(input) {
     var result = {
         info: {
             title: title,
-            subtitle: (artist ? artist + " · " : "") + (tracks.length + " bài hát"),
+            subtitle: [artist, tracks.length + " bài hát"].filter(Boolean).join(" · "),
             artworkUrl: artworkUrl,
             description: trimText(pl.description || ""),
             webUrl: webUrl,
