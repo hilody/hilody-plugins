@@ -1,6 +1,21 @@
 var YT_BASE = "https://www.youtube.com";
-var YT_PREFERRED_HL = "vi";
-var YT_PREFERRED_GL = "VN";
+var YT_PREFERRED_HL = "en";
+var YT_PREFERRED_GL = "US";
+
+function getChartRegion() {
+    var region = "";
+    try {
+        if (typeof localConfig !== "undefined" && localConfig && localConfig.getItem) {
+            region = trimText(localConfig.getItem("chartRegion") || "").toUpperCase();
+        }
+    } catch (e) {}
+    return /^[A-Z]{2}$/.test(region) ? region : "ZZ";
+}
+
+function getYoutubeGl() {
+    var region = getChartRegion();
+    return region === "ZZ" ? YT_PREFERRED_GL : region;
+}
 
 var VISIONOS_CLIENT = {
     name: "VISIONOS",
@@ -257,9 +272,8 @@ function parseCompactPlays(text) {
     if (unit === "n" || unit === "k") mult = 1e3;
     else if (unit === "tr" || unit === "m") mult = 1e6;
     else if (unit === "t" || unit === "tỉ" || unit === "b") mult = 1e9;
-    // Vietnamese decimals use comma when a unit is present ("9,6 T", "4,9 T").
     var normalized = mult > 1
-        ? numStr.replace(/\./g, "").replace(",", ".")
+        ? numStr.replace(",", ".")
         : numStr.replace(/[.,]/g, "");
     var val = parseFloat(normalized);
     if (!isFinite(val) || val <= 0) return 0;
@@ -440,7 +454,7 @@ function parseCardFromVideoRenderer(renderer) {
     var card = {
         kind: "track",
         id: id,
-        title: title || "Không có tiêu đề",
+        title: title || "Untitled",
         artists: finalArtist ? [{ id: channelId || "", title: finalArtist }] : [],
         artworkUrl: artworkUrl,
         webUrl: YT_BASE + "/watch?v=" + id
@@ -549,7 +563,7 @@ function parseCardFromLockup(lockup) {
         var plCard = {
             kind: "playlist",
             id: id,
-            title: title || "Danh sách phát",
+            title: title || "Playlist",
             artworkUrl: artworkUrl,
             webUrl: YT_BASE + "/playlist?list=" + id
         };
@@ -561,7 +575,7 @@ function parseCardFromLockup(lockup) {
     var trackCard = {
         kind: "track",
         id: id,
-        title: title || "Không có tiêu đề",
+        title: title || "Untitled",
         artists: artist ? [{ id: "", title: artist }] : [],
         artworkUrl: artworkUrl,
         webUrl: YT_BASE + "/watch?v=" + id
@@ -583,7 +597,7 @@ function parseCardFromPlaylistRenderer(renderer) {
     var card = {
         kind: "playlist",
         id: id,
-        title: title || "Danh sách phát",
+        title: title || "Playlist",
         artworkUrl: chooseArtworkUrl(thumbnails, id),
         webUrl: YT_BASE + "/playlist?list=" + id
     };
@@ -601,7 +615,7 @@ function parseCardFromChannelRenderer(renderer) {
     var card = {
         kind: "artist",
         id: id,
-        title: title || "Kênh YouTube",
+        title: title || "YouTube Channel",
         artworkUrl: chooseAvatarUrl(thumbnails) || chooseArtworkUrl(thumbnails, id),
         webUrl: YT_BASE + "/channel/" + id
     };

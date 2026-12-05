@@ -1,7 +1,25 @@
 load("common.js");
 load("ytm.js");
 
-var YTM_CHART_PLAYLIST = "VLPL4fGSI1pDJn4FPCRZtojwqQro5GPY6cuV"; // 100 video nhạc hàng đầu tại Việt Nam
+var YTM_CHART_PLAYLISTS = {
+    ZZ: "VLPL4fGSI1pDJn5kI81J1fYWK5eZRl1zJ5kM", // Global
+    US: "VLPL4fGSI1pDJn69On1f-8NAvX_CYlx7QyZc", // United States
+    GB: "VLPL4fGSI1pDJn688ebB8czINn0_nov50e3A", // United Kingdom
+    JP: "VLPL4fGSI1pDJn5FhDrWnRp2NLzJCoPliNgT", // Japan
+    KR: "VLPL4fGSI1pDJn5S09aId3dUGp40ygUqmPGc", // South Korea
+    VN: "VLPL4fGSI1pDJn4FPCRZtojwqQro5GPY6cuV", // Vietnam
+    CA: "VLPL4fGSI1pDJn4IeWA7bBJYh__qgOCRMkIh", // Canada
+    AU: "VLPL4fGSI1pDJn44PMHPLYatj8rta8WYtZ8_", // Australia
+    DE: "VLPL4fGSI1pDJn4X-OicSCOy-dChXWdTgziQ", // Germany
+    FR: "VLPL4fGSI1pDJn50iCQRUVmgUjOrCggCQ9nR", // France
+    ES: "VLPL4fGSI1pDJn4jhQB4kb9M36dvVmJQPt4T", // Spain
+    BR: "VLPL4fGSI1pDJn4Gs2meaJRo9O8PNYvhjHIg", // Brazil
+    MX: "VLPL4fGSI1pDJn5cDciLg1q9tabl7gzBZWOp", // Mexico
+    IN: "VLPL4fGSI1pDJn40WjZ6utkIuj2rNg-7iGsq", // India
+    ID: "VLPL4fGSI1pDJn5QPpj0R4vVgRWk8sSq549G", // Indonesia
+    TH: "VLPL4fGSI1pDJn5J-6eohuDgVr8lTdRpcVQo", // Thailand
+    TW: "VLPL4fGSI1pDJn4eKyK8APGwl0S0wgyHvQyU"  // Taiwan
+};
 
 function webContext() {
     return {
@@ -9,7 +27,7 @@ function webContext() {
             clientName: "WEB",
             clientVersion: "2.20260320.01.00",
             hl: YT_PREFERRED_HL,
-            gl: YT_PREFERRED_GL
+            gl: getYoutubeGl()
         }
     };
 }
@@ -24,7 +42,7 @@ function parseTwoRowItem(item) {
     if (!videoId && !isAlbum) return null;
     var playlistId = isAlbum ? browseId.replace(/^VL/, "") : "";
 
-    var title = getTextValue(item.title) || "Không có tiêu đề";
+    var title = getTextValue(item.title) || "Untitled";
     if (isAlbum) title = stripKindPrefix(title);
     var rawParts = splitYtmRuns(item.subtitle);
     var cleanParts = [];
@@ -100,11 +118,11 @@ function buildDiscoverPage() {
     });
 
     if (!rsp.ok) {
-        return { failure: Response.error("Không tải được trang chủ YouTube (" + rsp.status + ")", { kind: ERROR_KIND.NETWORK }) };
+        return { failure: Response.error("Failed to load YouTube Music home (" + rsp.status + ")", { kind: ERROR_KIND.NETWORK }) };
     }
     var json = safeJsonParse(rsp.text());
     if (!json) {
-        return { failure: Response.error("Dữ liệu trang chủ YouTube không hợp lệ", { kind: ERROR_KIND.INVALID_RESPONSE }) };
+        return { failure: Response.error("Invalid YouTube Music home response", { kind: ERROR_KIND.INVALID_RESPONSE }) };
     }
 
     var sections = [];
@@ -113,7 +131,7 @@ function buildDiscoverPage() {
         var shelf = richSections[i].content ? richSections[i].content.richShelfRenderer : null;
         if (!shelf) continue;
 
-        var title = getTextValue(shelf.title) || "Nổi bật";
+        var title = getTextValue(shelf.title) || "Featured";
         var contents = shelf.contents || [];
         var items = [];
         var seen = {};
@@ -136,25 +154,27 @@ function buildDiscoverPage() {
     if (!sections.length) {
         var parsed = parseCardsFromInitialData(json);
         if (parsed.items.length > 0) {
-            sections.push({ title: "Thịnh hành âm nhạc", layout: "list", items: parsed.items.slice(0, 20) });
+            sections.push({ title: "Trending Music", layout: "list", items: parsed.items.slice(0, 20) });
         }
     }
 
     // Nothing usable is a failed page (an error with its kind), not a blank tab.
     if (!sections.length) {
-        return { failure: Response.error("Trang khám phá YouTube Music không có nội dung", { kind: ERROR_KIND.UNAVAILABLE }) };
+        return { failure: Response.error("YouTube Music Discover has no content", { kind: ERROR_KIND.UNAVAILABLE }) };
     }
 
     return { page: { sections: sections, next: null } };
 }
 
 function buildChartPage() {
-    var chartWrap = ytmBrowse(YTM_CHART_PLAYLIST);
+    var region = getChartRegion();
+    var chartId = YTM_CHART_PLAYLISTS[region] || YTM_CHART_PLAYLISTS.ZZ;
+    var chartWrap = ytmBrowse(chartId);
     if (chartWrap.failure) return chartWrap;
 
     var items = collectCards(chartWrap.json, "musicResponsiveListItemRenderer", parseResponsiveListItem, true, 100);
     if (!items.length) {
-        return { failure: Response.error("Bảng xếp hạng YouTube Music không có dữ liệu", { kind: ERROR_KIND.UNAVAILABLE }) };
+        return { failure: Response.error("YouTube Music chart has no data", { kind: ERROR_KIND.UNAVAILABLE }) };
     }
     return { page: { items: items, rank: true, next: null } };
 }
@@ -165,7 +185,7 @@ function buildNewReleasePage() {
 
     var items = collectCards(wrap.json, "musicTwoRowItemRenderer", parseTwoRowItem, false, 30);
     if (!items.length) {
-        return { failure: Response.error("Danh sách video nhạc mới đang trống", { kind: ERROR_KIND.UNAVAILABLE }) };
+        return { failure: Response.error("New Releases list is empty", { kind: ERROR_KIND.UNAVAILABLE }) };
     }
     fillDurations(items);
     return { page: { items: items, next: null } };
@@ -180,7 +200,7 @@ function buildMorePage(which, next) {
     if (!spec || typeof spec.b !== "string" || !spec.b || spec.b.length > 300
         || (spec.p && typeof spec.p !== "string") || !owner
         || typeof owner.id !== "string" || typeof owner.title !== "string") {
-        return { failure: Response.error("Tab không hợp lệ", { kind: ERROR_KIND.UNAVAILABLE }) };
+        return { failure: Response.error("Invalid tab", { kind: ERROR_KIND.UNAVAILABLE }) };
     }
     var wrap = next ? ytmContinue(next) : ytmBrowse(spec.b, spec.p || "");
     if (wrap.failure) return wrap;
@@ -204,7 +224,7 @@ function buildMorePage(which, next) {
         items.push(card);
     }
     if (!items.length) {
-        return { failure: Response.error("Danh sách trống", { kind: ERROR_KIND.UNAVAILABLE }) };
+        return { failure: Response.error("Empty list", { kind: ERROR_KIND.UNAVAILABLE }) };
     }
     fillDurations(items);
     var token = ytmContinuationToken(wrap.json);
@@ -219,7 +239,8 @@ function execute(input) {
         if (more.failure) return more.failure;
         return Response.success(more.page);
     }
-    var cacheKey = "tab:" + which;
+    var region = getChartRegion();
+    var cacheKey = "tab:" + which + ":" + region;
     var cached = cacheGet(cacheKey);
     if (cached) {
         return Response.success(cached);
@@ -233,7 +254,7 @@ function execute(input) {
     } else if (which === "new") {
         built = buildNewReleasePage();
     } else {
-        return Response.error("Tab không hợp lệ: " + which, { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Invalid tab: " + which, { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     if (built.failure) return built.failure;

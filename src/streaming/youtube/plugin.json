@@ -2,10 +2,10 @@
   "metadata": {
     "name": "YouTube",
     "author": "Kanaru Contributors",
-    "version": 16,
+    "version": 17,
     "apiVersion": 1,
     "type": "streaming",
-    "description": "Nguồn nhạc YouTube (chỉ âm thanh) cho Kanaru. Hỗ trợ tìm kiếm, khám phá, thể loại, radio, playlist, nghệ sĩ và dán link YouTube.",
+    "description": "YouTube audio-only music source for Kanaru. Supports search, discover, regional charts, genres, radio, playlists, artists, and YouTube links.",
     "hosts": [
       "www.youtube.com",
       "*.ytimg.com",
@@ -29,20 +29,46 @@
     "tab": "tab.js"
   },
   "config": {
-    "quality": {
-      "title": "Chất lượng âm thanh",
-      "subtitle": "Ưu tiên bitrate cao nhất hoặc tiết kiệm dữ liệu",
+    "chartRegion": {
+      "title": "Chart Region",
+      "subtitle": "Country or region used for the Top 100 chart and recommendations",
       "mode": "select",
       "format": "single",
-      "default": "Cao nhất",
+      "default": "ZZ",
+      "options": [
+        { "value": "ZZ", "title": "Global" },
+        { "value": "US", "title": "United States" },
+        { "value": "GB", "title": "United Kingdom" },
+        { "value": "JP", "title": "Japan" },
+        { "value": "KR", "title": "South Korea" },
+        { "value": "VN", "title": "Vietnam" },
+        { "value": "CA", "title": "Canada" },
+        { "value": "AU", "title": "Australia" },
+        { "value": "DE", "title": "Germany" },
+        { "value": "FR", "title": "France" },
+        { "value": "ES", "title": "Spain" },
+        { "value": "BR", "title": "Brazil" },
+        { "value": "MX", "title": "Mexico" },
+        { "value": "IN", "title": "India" },
+        { "value": "ID", "title": "Indonesia" },
+        { "value": "TH", "title": "Thailand" },
+        { "value": "TW", "title": "Taiwan" }
+      ]
+    },
+    "quality": {
+      "title": "Audio Quality",
+      "subtitle": "Prefer highest bitrate or save mobile data",
+      "mode": "select",
+      "format": "single",
+      "default": "Highest",
       "options": [
         {
-          "value": "Cao nhất",
-          "title": "Cao nhất"
+          "value": "Highest",
+          "title": "Highest"
         },
         {
-          "value": "Tiết kiệm dữ liệu",
-          "title": "Tiết kiệm dữ liệu"
+          "value": "Data Saver",
+          "title": "Data Saver"
         }
       ]
     }

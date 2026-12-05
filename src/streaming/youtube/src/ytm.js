@@ -8,7 +8,7 @@ function ytmContext() {
             clientName: "WEB_REMIX",
             clientVersion: YTM_CLIENT_VERSION,
             hl: YT_PREFERRED_HL,
-            gl: YT_PREFERRED_GL
+            gl: getYoutubeGl()
         }
     };
 }
@@ -30,11 +30,11 @@ function ytmRequest(body) {
     if (!rsp.ok) {
         // 429 and 5xx are the server's; a 4xx means the request/browse id is wrong.
         var kind = (rsp.status === 429 || rsp.status >= 500) ? ERROR_KIND.NETWORK : ERROR_KIND.UNAVAILABLE;
-        return { failure: Response.error("Không tải được dữ liệu YouTube Music (HTTP " + rsp.status + ")", { kind: kind }) };
+        return { failure: Response.error("Failed to load YouTube Music data (HTTP " + rsp.status + ")", { kind: kind }) };
     }
     var json = safeJsonParse(rsp.text());
     if (!json) {
-        return { failure: Response.error("Dữ liệu YouTube Music không hợp lệ", { kind: ERROR_KIND.INVALID_RESPONSE }) };
+        return { failure: Response.error("Invalid YouTube Music response", { kind: ERROR_KIND.INVALID_RESPONSE }) };
     }
     return { json: json };
 }

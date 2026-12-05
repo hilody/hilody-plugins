@@ -2,9 +2,9 @@ load("common.js");
 
 function buildPageResult(items, playlists, channels, continuationToken, filter) {
     var filters = [
-        { title: "Bài hát & Video", input: "videos" },
-        { title: "Danh sách phát", input: "playlists" },
-        { title: "Kênh", input: "channels" }
+        { title: "Songs & Videos", input: "videos" },
+        { title: "Playlists", input: "playlists" },
+        { title: "Channels", input: "channels" }
     ];
 
     items = items || [];
@@ -16,7 +16,7 @@ function buildPageResult(items, playlists, channels, continuationToken, filter) 
         return {
             filters: filters,
             sections: [
-                { title: "Danh sách phát", layout: "shelf", items: pItems }
+                { title: "Playlists", layout: "shelf", items: pItems }
             ],
             items: pItems,
             next: continuationToken
@@ -28,7 +28,7 @@ function buildPageResult(items, playlists, channels, continuationToken, filter) 
         return {
             filters: filters,
             sections: [
-                { title: "Kênh", layout: "list", items: cItems }
+                { title: "Channels", layout: "list", items: cItems }
             ],
             items: cItems,
             next: continuationToken
@@ -40,7 +40,7 @@ function buildPageResult(items, playlists, channels, continuationToken, filter) 
         return {
             filters: filters,
             sections: [
-                { title: "Bài hát & Video", layout: "list", items: vItems }
+                { title: "Songs & Videos", layout: "list", items: vItems }
             ],
             items: vItems,
             next: continuationToken
@@ -59,12 +59,12 @@ function buildPageResult(items, playlists, channels, continuationToken, filter) 
 
     if (trackItems.length > 0) {
         sections.push({
-            title: "Kết quả hàng đầu",
+            title: "Top Result",
             layout: "top",
             items: [trackItems[0]]
         });
         sections.push({
-            title: "Bài hát & Video",
+            title: "Songs & Videos",
             layout: "list",
             items: trackItems.slice(1, 15),
             more: { filter: "videos" }
@@ -74,7 +74,7 @@ function buildPageResult(items, playlists, channels, continuationToken, filter) 
     var allPlaylists = playlists.concat(otherItems.filter(function(x) { return x.kind === "playlist"; }));
     if (allPlaylists.length > 0) {
         sections.push({
-            title: "Danh sách phát",
+            title: "Playlists",
             layout: "shelf",
             items: allPlaylists.slice(0, 10),
             more: { filter: "playlists" }
@@ -84,7 +84,7 @@ function buildPageResult(items, playlists, channels, continuationToken, filter) 
     var allChannels = channels.concat(otherItems.filter(function(x) { return x.kind === "artist"; }));
     if (allChannels.length > 0) {
         sections.push({
-            title: "Kênh",
+            title: "Channels",
             layout: "shelf",
             items: allChannels.slice(0, 10),
             more: { filter: "channels" }
@@ -93,7 +93,7 @@ function buildPageResult(items, playlists, channels, continuationToken, filter) 
 
     if (sections.length === 0 && items.length > 0) {
         sections.push({
-            title: "Kết quả",
+            title: "Results",
             layout: "list",
             items: items
         });
@@ -160,7 +160,7 @@ function execute(input) {
         var item = {
             kind: "track",
             id: videoId,
-            title: oembedJson.title || "Video YouTube",
+            title: oembedJson.title || "YouTube Video",
             artists: itemArtist ? [{ id: "", title: itemArtist }] : [],
             artworkUrl: sanitizeArtworkUrl(oembedJson.thumbnail_url, videoId),
             webUrl: YT_BASE + "/watch?v=" + videoId
@@ -174,12 +174,12 @@ function execute(input) {
     // Case 2: Playlist link pasted
     var playlistId = /https?:\/\/|[?&]list=/i.test(query) ? extractPlaylistId(query) : "";
     if (playlistId && !next) {
-        var playlistPageUrl = YT_BASE + "/playlist?list=" + encodeURIComponent(playlistId) + "&hl=" + YT_PREFERRED_HL + "&gl=" + YT_PREFERRED_GL;
+        var playlistPageUrl = YT_BASE + "/playlist?list=" + encodeURIComponent(playlistId) + "&hl=" + YT_PREFERRED_HL + "&gl=" + getYoutubeGl();
         var playlistRsp = fetch(playlistPageUrl, { headers: buildPreferredHeaders() });
         var playlistHtml = playlistRsp.text();
         var playlistData = extractInitialDataFromHtml(playlistHtml);
         if (!playlistData) {
-            return Response.error("Không đọc được dữ liệu danh sách phát", { kind: ERROR_KIND.INVALID_RESPONSE });
+            return Response.error("Failed to parse playlist data", { kind: ERROR_KIND.INVALID_RESPONSE });
         }
         var parsedPlaylist = parseAllFromInitialData(playlistData);
         var pageRes = buildPageResult(parsedPlaylist.items, parsedPlaylist.playlists, parsedPlaylist.channels, parsedPlaylist.next, filter);
@@ -197,7 +197,7 @@ function execute(input) {
                     clientName: "WEB",
                     clientVersion: "2.20260320.01.00",
                     hl: YT_PREFERRED_HL,
-                    gl: YT_PREFERRED_GL
+                    gl: getYoutubeGl()
                 }
             }
         };
@@ -218,12 +218,12 @@ function execute(input) {
     }
 
     // Case 4: Standard search query
-    var searchUrl = YT_BASE + "/results?search_query=" + encodeURIComponent(query) + "&hl=" + YT_PREFERRED_HL + "&gl=" + YT_PREFERRED_GL;
+    var searchUrl = YT_BASE + "/results?search_query=" + encodeURIComponent(query) + "&hl=" + YT_PREFERRED_HL + "&gl=" + getYoutubeGl();
     var searchRsp = fetch(searchUrl, { headers: buildPreferredHeaders() });
     var searchHtml = searchRsp.text();
     var initialData = extractInitialDataFromHtml(searchHtml);
     if (!initialData) {
-        return Response.error("Không đọc được kết quả tìm kiếm từ YouTube", { kind: ERROR_KIND.INVALID_RESPONSE });
+        return Response.error("Failed to read YouTube search results", { kind: ERROR_KIND.INVALID_RESPONSE });
     }
 
     var parsedSearch = parseAllFromInitialData(initialData);

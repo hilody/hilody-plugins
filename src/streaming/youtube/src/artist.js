@@ -81,7 +81,7 @@ function buildArtistSections(json, owner) {
             }
             if (songs.length) {
                 needLength.push(songs);
-                var songsSection = { title: "Bài nổi bật", layout: "list", items: songs };
+                var songsSection = { title: "Top Songs", layout: "list", items: songs };
                 var more = moreCall(shelf.bottomEndpoint, owner);
                 if (more) songsSection.more = more;
                 sections.push(songsSection);
@@ -101,7 +101,7 @@ function buildArtistSections(json, owner) {
             }
             if (!cards.length) continue;
             if (kind === "video") needLength.push(cards);
-            var title = kind === "album" ? "Album" : (kind === "single" ? "Single & EP" : "Video");
+            var title = kind === "album" ? "Albums" : (kind === "single" ? "Singles & EPs" : "Videos");
             var section = { title: title, layout: "shelf", items: cards };
             var button = head.moreContentButton && head.moreContentButton.buttonRenderer;
             var moreEndpoint = button ? button.navigationEndpoint : (head.title && head.title.runs && head.title.runs[0]);
@@ -145,30 +145,30 @@ function buildYtmArtist(id) {
     return { page: { info: info, sections: sections } };
 }
 
-// Subscriber count text of the artist header ("57,5 Tr người đăng ký"), or "".
+// Subscriber count text of the artist header ("57.5M subscribers"), or "".
 function ytmSubscribers(header) {
     var btn = header && header.subscriptionButton && header.subscriptionButton.subscribeButtonRenderer;
     var text = btn ? trimText(getTextValue(btn.subscriberCountText) || getTextValue(btn.longSubscriberCountText) || "") : "";
-    // The bare count ("63,5 Tr") gets its noun; a full phrase stays as YouTube wrote it.
-    return text && /^[\d.,\s]+(N|Tr|Tỉ)?$/.test(text) ? (text + " người đăng ký") : text;
+    // The bare count ("63.5M") gets its noun; a full phrase stays as YouTube wrote it.
+    return text && /^[\d.,\s]+(K|M|B|N|Tr|Tỉ)?$/i.test(text) ? (text + " subscribers") : text;
 }
 
 // The channel's Videos tab (handles, plain channels, or a YouTube Music miss).
 function buildChannelArtist(id) {
     var channelPath = ARTIST_ID_RE.test(id) ? ("/channel/" + id) : ("/@" + encodeURIComponent(id.replace(/^@/, "")));
-    var channelUrl = YT_BASE + channelPath + "/videos?hl=" + YT_PREFERRED_HL + "&gl=" + YT_PREFERRED_GL;
+    var channelUrl = YT_BASE + channelPath + "/videos?hl=" + YT_PREFERRED_HL + "&gl=" + getYoutubeGl();
     var rsp = fetch(channelUrl, { headers: buildPreferredHeaders() });
     if (rsp.status === 404) {
-        return { failure: Response.error("Không tìm thấy nghệ sĩ YouTube", { kind: ERROR_KIND.UNAVAILABLE }) };
+        return { failure: Response.error("YouTube artist not found", { kind: ERROR_KIND.UNAVAILABLE }) };
     }
     if (!rsp.ok) {
-        return { failure: Response.error("Không tải được trang nghệ sĩ YouTube (" + rsp.status + ")", { kind: ERROR_KIND.NETWORK }) };
+        return { failure: Response.error("Failed to load YouTube artist page (" + rsp.status + ")", { kind: ERROR_KIND.NETWORK }) };
     }
 
     var initialData = extractInitialDataFromHtml(rsp.text());
     var meta = initialData && initialData.metadata && initialData.metadata.channelMetadataRenderer;
     if (!meta || !meta.title) {
-        return { failure: Response.error("Không tìm thấy nghệ sĩ YouTube", { kind: ERROR_KIND.UNAVAILABLE }) };
+        return { failure: Response.error("YouTube artist not found", { kind: ERROR_KIND.UNAVAILABLE }) };
     }
     var parsed = parseCardsFromInitialData(initialData);
 
@@ -193,10 +193,10 @@ function buildChannelArtist(id) {
 
     var sections = [];
     if (trackItems.length > 0) {
-        sections.push({ title: "Bài hát & Video nổi bật", layout: "list", items: trackItems.slice(0, 20) });
+        sections.push({ title: "Popular Videos", layout: "list", items: trackItems.slice(0, 20) });
     }
     if (playlistItems.length > 0) {
-        sections.push({ title: "Danh sách phát", layout: "shelf", items: playlistItems.slice(0, 10) });
+        sections.push({ title: "Playlists", layout: "shelf", items: playlistItems.slice(0, 10) });
     }
 
     return {
@@ -216,7 +216,7 @@ function execute(input) {
     input = input || {};
     var id = trimText(input.id || "");
     if (!id) {
-        return Response.error("Thiếu mã nghệ sĩ (id)", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Missing artist ID", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var cacheKey = "art2:" + id;

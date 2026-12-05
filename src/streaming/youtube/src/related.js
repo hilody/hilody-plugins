@@ -4,7 +4,7 @@ function execute(input) {
     input = input || {};
     var id = trimText(input.id || "");
     if (!id) {
-        return Response.error("Thiếu mã bài hát (id)", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Missing track ID", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var cacheKey = "rel:" + id;
@@ -21,7 +21,7 @@ function execute(input) {
                 clientName: "WEB",
                 clientVersion: "2.20260320.01.00",
                 hl: YT_PREFERRED_HL,
-                gl: YT_PREFERRED_GL
+                gl: getYoutubeGl()
             }
         }
     };
@@ -37,12 +37,12 @@ function execute(input) {
     });
 
     if (!rsp.ok) {
-        return Response.error("Không lấy được bài hát liên quan (" + rsp.status + ")", { kind: ERROR_KIND.NETWORK });
+        return Response.error("Failed to load related tracks (" + rsp.status + ")", { kind: ERROR_KIND.NETWORK });
     }
 
     var json = safeJsonParse(rsp.text());
     if (!json) {
-        return Response.error("Dữ liệu liên quan không hợp lệ", { kind: ERROR_KIND.INVALID_RESPONSE });
+        return Response.error("Invalid related tracks response", { kind: ERROR_KIND.INVALID_RESPONSE });
     }
 
     var parsed = parseCardsFromInitialData(json);

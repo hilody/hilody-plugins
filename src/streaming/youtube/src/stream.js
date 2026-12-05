@@ -51,7 +51,7 @@ function execute(input) {
     }
 
     if (!videoId) {
-        return fail("Thiếu ID video YouTube hợp lệ", ERROR_KIND.UNAVAILABLE);
+        return fail("Invalid or missing YouTube video ID", ERROR_KIND.UNAVAILABLE);
     }
 
     // Cache check (ignored when fresh: true)
@@ -100,7 +100,7 @@ function execute(input) {
             qualityPref = String(localConfig.getItem("quality") || "");
         }
     } catch (e) {}
-    var preferLow = /tiết kiệm|low/i.test(qualityPref);
+    var preferLow = /saver|tiết kiệm|low/i.test(qualityPref);
 
     for (var c = 0; c < clients.length; c++) {
         var client = clients[c];
@@ -112,21 +112,21 @@ function execute(input) {
 
         if (status === "LOGIN_REQUIRED") {
             if (/tuổi|age|robot|xác nhận|sign in/i.test(reason)) {
-                return fail("Video giới hạn độ tuổi hoặc yêu cầu xác thực: " + reason, ERROR_KIND.AUTH);
+                return fail("Age-restricted or verification required: " + reason, ERROR_KIND.AUTH);
             }
-            lastError = "Yêu cầu đăng nhập: " + reason;
+            lastError = "Sign-in required: " + reason;
             continue;
         }
 
         if (playerJson.videoDetails && (playerJson.videoDetails.isLive || playerJson.videoDetails.isLiveContent)) {
-            return fail("Livestream chưa hỗ trợ phát audio", ERROR_KIND.UNSUPPORTED);
+            return fail("Livestream audio is not supported", ERROR_KIND.UNSUPPORTED);
         }
 
         if (status && status !== "OK") {
             if (status === "UNPLAYABLE" || status === "GEO_RESTRICTED" || /chặn|vùng|quốc gia|country/i.test(reason)) {
-                return fail("Video không khả dụng hoặc bị chặn theo vùng: " + (reason || status), ERROR_KIND.UNAVAILABLE);
+                return fail("Video unavailable or region-restricted: " + (reason || status), ERROR_KIND.UNAVAILABLE);
             }
-            lastError = "YouTube báo không phát được: " + (reason || status);
+            lastError = "YouTube playback error: " + (reason || status);
             continue;
         }
 
@@ -144,7 +144,7 @@ function execute(input) {
     }
 
     if (!chosenFormat || !chosenFormat.url) {
-        return fail(lastError || "Không tìm thấy stream audio khả dụng", ERROR_KIND.UNSUPPORTED);
+        return fail(lastError || "No playable audio stream found", ERROR_KIND.UNSUPPORTED);
     }
 
     var expireMatch = String(chosenFormat.url || "").match(/[?&]expire=(\d+)/);

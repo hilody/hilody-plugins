@@ -4,7 +4,7 @@ function execute(input) {
     input = input || {};
     var url = trimText(input.url || "");
     if (!url) {
-        return Response.error("Thiếu đường dẫn (url)", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Missing URL", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     // Check video
@@ -18,7 +18,7 @@ function execute(input) {
         var videoCard = {
             kind: "track",
             id: videoId,
-            title: oembedJson.title || "Video YouTube",
+            title: oembedJson.title || "YouTube Video",
             artists: author ? [{ id: "", title: author }] : [],
             artworkUrl: sanitizeArtworkUrl(oembedJson.thumbnail_url, videoId),
             webUrl: YT_BASE + "/watch?v=" + videoId
@@ -30,11 +30,11 @@ function execute(input) {
     // Check playlist
     var playlistId = extractPlaylistId(url);
     if (playlistId) {
-        var playlistUrl = YT_BASE + "/playlist?list=" + encodeURIComponent(playlistId) + "&hl=" + YT_PREFERRED_HL + "&gl=" + YT_PREFERRED_GL;
+        var playlistUrl = YT_BASE + "/playlist?list=" + encodeURIComponent(playlistId) + "&hl=" + YT_PREFERRED_HL + "&gl=" + getYoutubeGl();
         var plRsp = fetch(playlistUrl, { headers: buildPreferredHeaders() });
         var plData = extractInitialDataFromHtml(plRsp.text());
         var mf = plData && plData.microformat && plData.microformat.microformatDataRenderer ? plData.microformat.microformatDataRenderer : null;
-        var title = stripKindPrefix((mf && mf.title) || "Danh sách phát YouTube");
+        var title = stripKindPrefix((mf && mf.title) || "YouTube Playlist");
         var thumbnails = mf && mf.thumbnail && mf.thumbnail.thumbnails ? mf.thumbnail.thumbnails : null;
         var owner = detailOwner(plData);
         var plRes = {
@@ -60,5 +60,5 @@ function execute(input) {
         });
     }
 
-    return Response.error("Không nhận diện được loại liên kết YouTube", { kind: ERROR_KIND.INVALID_RESPONSE });
+    return Response.error("Unrecognized YouTube URL", { kind: ERROR_KIND.INVALID_RESPONSE });
 }

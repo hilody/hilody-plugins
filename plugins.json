@@ -1082,7 +1082,7 @@
     {
       "slug": "youtube",
       "name": "YouTube",
-      "version": 16,
+      "version": 17,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -1094,7 +1094,7 @@
       ],
       "path": "dist/youtube/plugin.zip",
       "author": "Kanaru Contributors",
-      "description": "Nguồn nhạc YouTube (chỉ âm thanh) cho Kanaru. Hỗ trợ tìm kiếm, khám phá, thể loại, radio, playlist, nghệ sĩ và dán link YouTube.",
+      "description": "YouTube audio-only music source for Kanaru. Supports search, discover, regional charts, genres, radio, playlists, artists, and YouTube links.",
       "icon": "dist/youtube/icon.png"
     },
     {

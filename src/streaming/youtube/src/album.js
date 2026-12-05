@@ -4,7 +4,7 @@ function execute(input) {
     input = input || {};
     var id = trimText(input.id || "");
     if (!id) {
-        return Response.error("Thiếu mã album (id)", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Missing album ID", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var cacheKey = "alb:" + id;
@@ -13,25 +13,25 @@ function execute(input) {
         return Response.success(cached);
     }
 
-    var playlistUrl = YT_BASE + "/playlist?list=" + encodeURIComponent(id) + "&hl=" + YT_PREFERRED_HL + "&gl=" + YT_PREFERRED_GL;
+    var playlistUrl = YT_BASE + "/playlist?list=" + encodeURIComponent(id) + "&hl=" + YT_PREFERRED_HL + "&gl=" + getYoutubeGl();
     // The playlist page sometimes comes back without its page data: ask once more.
     var initialData = null;
     for (var attempt = 0; attempt < 2 && !initialData; attempt++) {
         var rsp = fetch(playlistUrl, { headers: buildPreferredHeaders() });
         if (!rsp.ok) {
-            return Response.error("Không tải được album YouTube (" + rsp.status + ")", { kind: ERROR_KIND.NETWORK });
+            return Response.error("Failed to load YouTube album (" + rsp.status + ")", { kind: ERROR_KIND.NETWORK });
         }
         initialData = extractInitialDataFromHtml(rsp.text());
     }
     if (!initialData) {
-        return Response.error("Dữ liệu album YouTube không hợp lệ", { kind: ERROR_KIND.INVALID_RESPONSE });
+        return Response.error("Invalid YouTube album response", { kind: ERROR_KIND.INVALID_RESPONSE });
     }
 
     if (initialData.alerts && initialData.alerts.length) {
         for (var a = 0; a < initialData.alerts.length; a++) {
             var alert = initialData.alerts[a].alertRenderer;
             if (alert && alert.type === "ERROR") {
-                return Response.error(getTextValue(alert.text) || "Album không tồn tại", { kind: ERROR_KIND.UNAVAILABLE });
+                return Response.error(getTextValue(alert.text) || "Album not found", { kind: ERROR_KIND.UNAVAILABLE });
             }
         }
     }

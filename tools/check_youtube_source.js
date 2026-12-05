@@ -249,7 +249,7 @@ test('stream.js: handles live, age-restricted, region-locked, invalid ID', () =>
   ctx.execute({ id: '07FYdnEawAQ' });
   assert.strictEqual(responseData.status, 'scriptError');
   assert.strictEqual(responseData.opts.kind, 'auth');
-  assert.ok(responseData.message.includes('giới hạn độ tuổi'));
+  assert.ok(/age-restricted/i.test(responseData.message));
 
   // Livestream mock
   ctx.postPlayer = () => ({
@@ -276,7 +276,7 @@ test('stream.js: handles live, age-restricted, region-locked, invalid ID', () =>
   ctx.execute({ id: 'regionLck11' });
   assert.strictEqual(responseData.status, 'scriptError');
   assert.strictEqual(responseData.opts.kind, 'unavailable');
-  assert.ok(responseData.message.includes('bị chặn'));
+  assert.ok(/region-restricted|unavailable/i.test(responseData.message));
 
   // No audio format mock
   ctx.postPlayer = () => ({
@@ -668,7 +668,7 @@ test('home.js returns tabs with no fetch and tab.js parses discover/chart/new', 
     localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
     fetch: (url, options) => {
       const body = options && options.body ? JSON.parse(options.body) : {};
-      if (body.browseId === 'VLPL4fGSI1pDJn4FPCRZtojwqQro5GPY6cuV') {
+      if (body.browseId === 'VLPL4fGSI1pDJn5kI81J1fYWK5eZRl1zJ5kM') {
         return { status: 200, ok: true, text: () => JSON.stringify({
           contents: { singleColumnBrowseResultsRenderer: { tabs: [{ tabRenderer: { content: { sectionListRenderer: {
             contents: [{ musicShelfRenderer: { contents: [{ musicResponsiveListItemRenderer: chartItem }, { musicResponsiveListItemRenderer: chartItem }] } }],
@@ -847,12 +847,12 @@ test('artist.js opens the YouTube Music artist page of the searched artist (live
     assert.ok(/=s512-c$/.test(cover.href), `${q}: cover is rewritten to 512 px`);
     assert.ok(data.info.description.length > 0, `${q}: has a description`);
     const byTitle = (t) => data.sections.find((x) => x.title === t);
-    const top = byTitle('Bài nổi bật');
+    const top = byTitle('Top Songs');
     assert.ok(top && top.items.length >= 3, `${q}: has top songs`);
     assert.ok(top.items.every((t) => t.kind === 'track' && t.artists[0].title === data.info.title && t.artists[0].id === card.artists[0].id), `${q}: top songs belong to the artist`);
     assert.ok(top.items.every((t) => t.durationMs > 0), `${q}: top songs have durations`);
     assert.ok(top.more, `${q}: top songs have a see-all`);
-    const albums = byTitle('Album');
+    const albums = byTitle('Albums');
     assert.ok(albums && albums.items.every((c) => c.kind === 'album'), `${q}: has album cards`);
     // The playlist page sometimes comes back without its page data; a retry is enough.
     let al;
@@ -957,6 +957,53 @@ test('common.js & ytm.js: multi-artist runs and artist-page plays/album columns'
   assert.strictEqual(song.albums[0].id, 'MPREb_shape');
   assert.strictEqual(song.plays, 9600000000);
   assert.strictEqual(song.subtitle, undefined);
+});
+
+test('tab.js: chartRegion config selects the regional Top 100 playlist', () => {
+  const seenBrowse = [];
+  let region = 'ZZ';
+  const ctx = vm.createContext({
+    Response: { success: (d) => ({ status: 'ok', data: d }), error: (m, o) => ({ status: 'scriptError', message: m, opts: o }) },
+    load: () => {},
+    localConfig: { getItem: (k) => (k === 'chartRegion' ? region : '') },
+    localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    fetch: (url, opts) => {
+      const body = JSON.parse(opts.body);
+      seenBrowse.push({ browseId: body.browseId, gl: body.context.client.gl, hl: body.context.client.hl });
+      return {
+        ok: true,
+        status: 200,
+        text: () => JSON.stringify({
+          contents: {
+            musicResponsiveListItemRenderer: {
+              flexColumns: [
+                { musicResponsiveListItemFlexColumnRenderer: { text: { runs: [{ text: 'Song', navigationEndpoint: { watchEndpoint: { videoId: 'dQw4w9WgXcQ' } } }] } } },
+                { musicResponsiveListItemFlexColumnRenderer: { text: { runs: [{ text: 'Artist' }] } } },
+              ],
+            },
+          },
+        }),
+      };
+    },
+  });
+  vm.runInContext(commonCode, ctx);
+  vm.runInContext(ytmCode, ctx);
+  vm.runInContext(tabCode, ctx);
+
+  for (const [code, expectedId, expectedGl] of [
+    ['ZZ', 'VLPL4fGSI1pDJn5kI81J1fYWK5eZRl1zJ5kM', 'US'],
+    ['US', 'VLPL4fGSI1pDJn69On1f-8NAvX_CYlx7QyZc', 'US'],
+    ['JP', 'VLPL4fGSI1pDJn5FhDrWnRp2NLzJCoPliNgT', 'JP'],
+    ['VN', 'VLPL4fGSI1pDJn4FPCRZtojwqQro5GPY6cuV', 'VN'],
+  ]) {
+    region = code;
+    const res = ctx.execute({ input: 'chart' });
+    assert.strictEqual(res.status, 'ok');
+    const last = seenBrowse[seenBrowse.length - 1];
+    assert.strictEqual(last.browseId, expectedId, `region ${code}`);
+    assert.strictEqual(last.gl, expectedGl, `gl for ${code}`);
+    assert.strictEqual(last.hl, 'en');
+  }
 });
 
 console.log(`\nAll ${passedTests} offline tests passed successfully.`);
