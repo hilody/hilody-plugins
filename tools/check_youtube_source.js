@@ -11,6 +11,7 @@ const searchCode = fs.readFileSync(path.join(pluginDir, 'src', 'search.js'), 'ut
 const streamCode = fs.readFileSync(path.join(pluginDir, 'src', 'stream.js'), 'utf8');
 const homeCode = fs.readFileSync(path.join(pluginDir, 'src', 'home.js'), 'utf8');
 const ytmCode = fs.readFileSync(path.join(pluginDir, 'src', 'ytm.js'), 'utf8');
+const albumCode = fs.readFileSync(path.join(pluginDir, 'src', 'album.js'), 'utf8');
 const tabCode = fs.readFileSync(path.join(pluginDir, 'src', 'tab.js'), 'utf8');
 
 let passedTests = 0;
@@ -734,6 +735,42 @@ test('Live integration test: tab.js discover, chart, new', () => {
   }
 });
 
+
+// album.js asks once more when the playlist page has no page data, and caches only a full success.
+test('album.js: retries once on a page without data, then errors, caches only success', () => {
+  const run = (pages) => {
+    let calls = 0;
+    const store = {};
+    let out;
+    const ctx = vm.createContext({
+      Response: {
+        success: (d) => (out = { status: 'ok', data: d }),
+        error: (m, o) => (out = { status: 'scriptError', message: m, opts: o }),
+      },
+      load: (f) => { if (f === 'common.js') vm.runInContext(commonCode, ctx); },
+      localConfig: { getItem: () => null },
+      cacheStorage: { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = v; }, removeItem: (k) => { delete store[k]; } },
+      localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+      fetch: () => { const text = pages[Math.min(calls++, pages.length - 1)]; return { status: 200, ok: true, text: () => text }; },
+    });
+    vm.runInContext(commonCode, ctx);
+    vm.runInContext(albumCode, ctx);
+    ctx.execute({ id: 'OLAK5uy_test' });
+    return { out, calls, cached: Object.keys(store).length };
+  };
+  const bad = '<html>no data</html>';
+  const good = '<script>var ytInitialData = {"microformat":{"microformatDataRenderer":{"title":"Album X"}}};</script>';
+  const retried = run([bad, good]);
+  assert.strictEqual(retried.out.status, 'ok');
+  assert.strictEqual(retried.out.data.info.title, 'Album X');
+  assert.strictEqual(retried.calls, 2);
+  assert.strictEqual(retried.cached, 1, 'full success is cached');
+  const failed = run([bad, bad]);
+  assert.strictEqual(failed.out.status, 'scriptError');
+  assert.strictEqual(failed.out.opts.kind, 'invalidResponse');
+  assert.strictEqual(failed.calls, 2, 'exactly one retry');
+  assert.strictEqual(failed.cached, 0, 'failure is not cached');
+});
 
 // chooseAvatarUrl: largest variant, declared host, always 512 px.
 test('common.js: chooseAvatarUrl maps hosts and resizes to 512', () => {
