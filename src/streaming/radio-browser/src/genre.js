@@ -36,7 +36,7 @@ function execute(input) {
             if (g && !seenTags[g.id]) {
                 seenTags[g.id] = true;
                 genreItems.push({
-                    title: g.title,
+                    title: cutRunes(g.title, 100),
                     group: "Thể loại",
                     color: genreColor(g.title),
                     input: g.id,
@@ -83,4 +83,10 @@ function execute(input) {
 
     cacheSet(cacheKey, detailResult, 120000);
     return Response.success(detailResult);
+}
+
+// Cut to n code points (the app drops genre titles over 100).
+function cutRunes(text, n) {
+    var chars = Array.from(String(text || ""));
+    return chars.length > n ? chars.slice(0, n).join("").trim() : String(text || "");
 }

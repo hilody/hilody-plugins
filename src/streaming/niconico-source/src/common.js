@@ -160,7 +160,7 @@ function parseNicoSnapshotItem(item) {
     var card = {
         kind: "track",
         id: contentId,
-        title: title,
+        title: cutTitle(trimText(title)) || contentId,
         subtitle: artist,
         artist: artist,
         artists: [{ id: "", title: artist }],
@@ -169,4 +169,10 @@ function parseNicoSnapshotItem(item) {
     };
     if (durationSec > 0) card.durationMs = durationSec * 1000;
     return card;
+}
+
+// Cut a title to 300 code points (the app drops longer card titles).
+function cutTitle(text) {
+    var chars = Array.from(String(text || ""));
+    return chars.length > 300 ? chars.slice(0, 300).join("").trim() : String(text || "");
 }

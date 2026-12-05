@@ -42,7 +42,7 @@ function execute(input) {
             if (gName && !seenNames[gName]) {
                 seenNames[gName] = true;
                 genreItems.push({
-                    title: gName,
+                    title: cutRunes(gName, 100),
                     group: "Thể loại",
                     color: genreColor(gName),
                     input: gName,
@@ -95,4 +95,10 @@ function execute(input) {
 
     cacheSet(cacheKey, detailResult, 120000);
     return Response.success(detailResult);
+}
+
+// Cut to n code points (the app drops genre titles over 100).
+function cutRunes(text, n) {
+    var chars = Array.from(String(text || ""));
+    return chars.length > n ? chars.slice(0, n).join("").trim() : String(text || "");
 }

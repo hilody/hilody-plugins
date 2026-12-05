@@ -355,6 +355,7 @@ function validateTabs(slug, tabs, opts = {}) {
       }
       pagesRead++;
       const ids = checkPage(res.data, next, label, problems);
+      if (p === 0 && opts.requireFirstPage && ids.length === 0) problems.push(`${label}: first page has 0 cards (dead entry)`);
       const fresh = ids.filter((id) => !seen.has(id));
       for (const id of ids) seen.add(id);
       line.push(`${ids.length} cards, ${fresh.length} new, next=${JSON.stringify(res.data.next)}`);
@@ -521,9 +522,23 @@ function validateGenreHome(slug, opts = {}) {
   return { genres, groups: [...groups], problems, skipped: null };
 }
 
-/** Reads one genre answer (`genre.js` with `input`) for up to `pages` pages. */
+/** Up to `n` genres spread evenly over the list (first and last included). */
+function sampleGenres(genres, n = 5) {
+  if (genres.length <= n) return genres.slice();
+  const out = [];
+  for (let i = 0; i < n; i++) out.push(genres[Math.round((i * (genres.length - 1)) / (n - 1))]);
+  return out;
+}
+
+/**
+ * Reads genre answers (`genre.js` with `input`) for up to `pages` pages.
+ * `genre` is one genre or a list (a spread sample of 5 is opened). Page 1 with
+ * 0 cards is a problem: the home offers a dead entry.
+ */
 function validateGenreAnswer(slug, genre, opts = {}) {
-  return validateTabs(slug, [{ title: genre.title, script: 'genre.js', input: genre.input }], { pages: opts.pages || 3, deadlineSec: opts.deadlineSec });
+  const list = Array.isArray(genre) ? sampleGenres(genre, opts.sample || 5) : [genre];
+  const tabs = list.map((g) => ({ title: g.title, script: 'genre.js', input: g.input }));
+  return validateTabs(slug, tabs, { pages: opts.pages || 3, deadlineSec: opts.deadlineSec, requireFirstPage: true });
 }
 
 function main(argv) {
@@ -554,7 +569,7 @@ function main(argv) {
       console.log(`=== ${slug} genre home${skipped ? ' (SKIPPED: ' + skipped + ')' : ''}`);
       if (gh.genres.length) {
         console.log(`  ${gh.genres.length} genres, groups: ${JSON.stringify(gh.groups)}`);
-        const ans = validateGenreAnswer(slug, gh.genres[0]);
+        const ans = validateGenreAnswer(slug, gh.genres);
         for (const line of ans.summary) console.log(`  ${line}`);
         problems.push(...ans.problems);
         if (ans.skipped) skipped = ans.skipped;
@@ -580,4 +595,4 @@ function main(argv) {
 
 if (require.main === module) main(process.argv);
 
-module.exports = { subtitleProblem, validateGenreHome, validateGenreAnswer, validateHome, validateTabs, validateDetail, resolveScript, checkPage };
+module.exports = { sampleGenres, subtitleProblem, validateGenreHome, validateGenreAnswer, validateHome, validateTabs, validateDetail, resolveScript, checkPage };

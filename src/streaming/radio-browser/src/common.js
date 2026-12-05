@@ -200,7 +200,7 @@ function parseRadioCard(station) {
     }
     if (!id) return null;
 
-    var title = trimText(station.name) || "Đài phát thanh";
+    var title = cutTitle(trimText(station.name)) || "Đài phát thanh";
 
     var artistParts = [];
     if (station.country) artistParts.push(trimText(station.country));
@@ -258,4 +258,10 @@ function parseCountryCard(countryObj) {
         subtitle: count,
         artist: name
     };
+}
+
+// Cut a title to 300 code points (the app drops longer card titles).
+function cutTitle(text) {
+    var chars = Array.from(String(text || ""));
+    return chars.length > 300 ? chars.slice(0, 300).join("").trim() : String(text || "");
 }

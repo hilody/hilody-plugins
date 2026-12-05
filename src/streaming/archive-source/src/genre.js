@@ -3,7 +3,7 @@ load("common.js");
 var GENRE_LIST = [
     { id: "etree", title: "Live Concerts (Etree)", color: "#ef4444", query: "collection:(etree)" },
     { id: "78rpm", title: "The Great 78 Project (Đĩa than)", color: "#b45309", query: "collection:(georgeblood)" },
-    { id: "classical", title: "Nhạc cổ điển", color: "#8b5cf6", query: "collection:(classical_music)" },
+    { id: "classical", title: "Nhạc cổ điển", color: "#8b5cf6", query: "subject:(classical music) AND mediatype:(audio)" },
     { id: "oldtimeradio", title: "Old Time Radio", color: "#f59e0b", query: "collection:(oldtimeradio)" },
     { id: "audiobooks", title: "Sách nói & Văn học", color: "#10b981", query: "collection:(audio_bookspoetry)" },
     { id: "netlabels", title: "Netlabels & Electronic", color: "#3b82f6", query: "collection:(netlabels)" }
@@ -80,6 +80,6 @@ function execute(input) {
         next: (docs.length >= 20 && items.length > 0) ? String(page + 1) : null
     };
 
-    cacheSet(cacheKey, result, 300000);
+    if (items.length > 0) cacheSet(cacheKey, result, 300000);
     return Response.success(result);
 }

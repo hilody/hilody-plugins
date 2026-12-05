@@ -453,7 +453,7 @@ test('genre.js home is shape A and a genre answer passes the app reader rules', 
   const home = validateGenreHome('niconico-source');
   assert.deepStrictEqual(home.problems, []);
   assert.ok(home.genres.every((g) => g.color && g.group), 'every genre has a group and a colour');
-  const ans = validateGenreAnswer('niconico-source', home.genres[0], { pages: 2 });
+  const ans = validateGenreAnswer('niconico-source', home.genres, { pages: 1 });
   if (ans.skipped) {
     console.log(`  SKIPPED: ${ans.skipped}`);
     return;
