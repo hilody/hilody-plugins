@@ -733,6 +733,26 @@ test('Live integration test: tab.js discover, chart, new', () => {
 });
 
 
+// artist.js opens the real channel: search an artist, take the card's artist id,
+// the page title must equal that artist's name and its songs must be by them.
+test('artist.js opens the channel of the searched artist (live)', () => {
+  const { runScript } = require('./source_harness.js');
+  for (const q of ['Coldplay', 'Adele', 'Taylor Swift']) {
+    const s = runScript('search.js', { query: q }, { pluginSlug: 'youtube', deadlineSec: 40 });
+    assert.strictEqual(s.result.status, 'ok', `${q}: search failed`);
+    const cards = [].concat(...(s.result.data.sections || []).map((x) => x.items || []));
+    const card = cards.find((c) => c.artists && c.artists[0] && c.artists[0].id && c.artists[0].title.toLowerCase() === q.toLowerCase());
+    assert.ok(card, `${q}: no card by the artist in search`);
+    const a = runScript('artist.js', { id: card.artists[0].id }, { pluginSlug: 'youtube', deadlineSec: 40 });
+    assert.strictEqual(a.result.status, 'ok', `${q}: artist failed`);
+    assert.strictEqual(a.result.data.info.title, card.artists[0].title, `${q}: page title is the artist`);
+    const songs = [].concat(...(a.result.data.sections || []).map((x) => x.items || [])).filter((c) => c.kind === 'track');
+    assert.ok(songs.length >= 1, `${q}: has songs`);
+    assert.ok(songs.every((t) => t.artists[0].title === card.artists[0].title && t.artists[0].id === card.artists[0].id), `${q}: songs belong to the artist`);
+    assert.ok(songs.every((t) => t.durationMs > 0), `${q}: songs have durations`);
+  }
+});
+
 // The app's own reader rules for home.js and every tab (ids, layouts, card
 // fields, next progress over 2-3 pages).
 test('home.js and tab.js output passes the app reader rules', () => {

@@ -13,13 +13,22 @@ function execute(input) {
         return Response.success(cached);
     }
 
-    var searchUrl = YT_BASE + "/results?search_query=" + encodeURIComponent(id) + "&hl=" + YT_PREFERRED_HL + "&gl=" + YT_PREFERRED_GL;
-    var rsp = fetch(searchUrl, { headers: buildPreferredHeaders() });
+    // Open the channel itself (never a text search of the id).
+    var channelPath = /^UC[A-Za-z0-9_-]{22}$/.test(id) ? ("/channel/" + id) : ("/@" + encodeURIComponent(id.replace(/^@/, "")));
+    var channelUrl = YT_BASE + channelPath + "/videos?hl=" + YT_PREFERRED_HL + "&gl=" + YT_PREFERRED_GL;
+    var rsp = fetch(channelUrl, { headers: buildPreferredHeaders() });
+    if (rsp.status === 404) {
+        return Response.error("Không tìm thấy nghệ sĩ YouTube", { kind: ERROR_KIND.UNAVAILABLE });
+    }
     if (!rsp.ok) {
         return Response.error("Không tải được trang nghệ sĩ YouTube (" + rsp.status + ")", { kind: ERROR_KIND.NETWORK });
     }
 
     var initialData = extractInitialDataFromHtml(rsp.text());
+    var meta = initialData && initialData.metadata && initialData.metadata.channelMetadataRenderer;
+    if (!meta || !meta.title) {
+        return Response.error("Không tìm thấy nghệ sĩ YouTube", { kind: ERROR_KIND.UNAVAILABLE });
+    }
     var parsed = initialData ? parseCardsFromInitialData(initialData) : { items: [], next: null };
 
     var trackItems = [];
@@ -30,11 +39,16 @@ function execute(input) {
         else if (it.kind === "playlist") playlistItems.push(it);
     }
 
-    var title = id;
+    var title = meta.title;
+    var ownId = meta.externalId || id;
     var artworkUrl = "";
-    if (trackItems.length > 0) {
-        title = trackItems[0].artist || id;
-        artworkUrl = trackItems[0].artworkUrl;
+    var av = meta.avatar && meta.avatar.thumbnails;
+    if (av && av.length) artworkUrl = av[av.length - 1].url;
+    // Channel-tab cards carry the view count as "artist": set the channel.
+    for (var k = 0; k < trackItems.length; k++) {
+        trackItems[k].artist = title;
+        trackItems[k].subtitle = title;
+        trackItems[k].artists = [{ id: ownId, title: title }];
     }
 
     var sections = [];
@@ -58,8 +72,8 @@ function execute(input) {
             title: title,
             subtitle: "Nghệ sĩ trên YouTube",
             artworkUrl: artworkUrl,
-            description: "",
-            webUrl: YT_BASE + (/^UC/.test(id) ? ("/channel/" + id) : ("/@" + id.replace(/^@/, "")))
+            description: meta.description || "",
+            webUrl: YT_BASE + (/^UC/.test(ownId) ? ("/channel/" + ownId) : ("/@" + id.replace(/^@/, "")))
         },
         sections: sections
     };

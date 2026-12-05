@@ -1081,7 +1081,7 @@
     {
       "slug": "youtube",
       "name": "YouTube",
-      "version": 6,
+      "version": 7,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
