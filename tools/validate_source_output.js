@@ -127,6 +127,7 @@ function checkId(id, where, problems) {
 const KIND_WORDS = 'nghệ sĩ|album|playlist|danh sách phát|single|ep';
 const KIND_ONLY = new RegExp(`^(${KIND_WORDS})(\\s*\\(\\d+ bài hát\\))?$`, 'i');
 const KIND_PHRASE = new RegExp(`^(${KIND_WORDS}) (trên|của) `, 'i');
+const COUNT_ONLY = /^\d[\d.,\s]*\s*(bài hát|bài|đài phát|tracks?|songs?|stations?)$/i;
 let activeSource = '';
 
 /** Problem text for a subtitle that repeats what the app shows itself, else null. */
@@ -140,6 +141,11 @@ function subtitleProblem(sub, sourceName) {
     if (source && seg.toLowerCase() === source) return `subtitle "${sub}" names the source "${sourceName}" (the app shows it itself)`;
   }
   return null;
+}
+
+/** A detail header subtitle that is only a count repeats the app's own count line. */
+function detailCountProblem(sub) {
+  return COUNT_ONLY.test(String(sub).trim()) ? `subtitle "${sub}" is only a count (the app shows the track count itself)` : null;
 }
 
 /** One card as the app reads it; returns its id when the card is kept. */
@@ -406,7 +412,7 @@ function validateDetail(slug, id, opts = {}) {
     const sub = typeof header.subtitle === 'string' ? header.subtitle.trim() : '';
     if (!sub) problems.push(`${script}: subtitle is empty (omit it instead)`);
     else {
-      const bad = subtitleProblem(sub, manifest.name);
+      const bad = detailCountProblem(sub) || subtitleProblem(sub, manifest.name);
       if (bad) problems.push(`${script}: ${bad}`);
     }
   }
@@ -595,4 +601,4 @@ function main(argv) {
 
 if (require.main === module) main(process.argv);
 
-module.exports = { sampleGenres, subtitleProblem, validateGenreHome, validateGenreAnswer, validateHome, validateTabs, validateDetail, resolveScript, checkPage };
+module.exports = { sampleGenres, subtitleProblem, detailCountProblem, validateGenreHome, validateGenreAnswer, validateHome, validateTabs, validateDetail, resolveScript, checkPage };

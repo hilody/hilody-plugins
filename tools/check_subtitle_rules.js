@@ -1,6 +1,6 @@
 'use strict';
 // Self-test of the subtitle rules in validate_source_output.js.
-const { subtitleProblem } = require('./validate_source_output');
+const { subtitleProblem, detailCountProblem } = require('./validate_source_output');
 
 const flagged = [
   ['Album (12 bài hát)', 'ZingMP3'],
@@ -17,5 +17,7 @@ const passing = [
 let bad = 0;
 for (const [s, src] of flagged) if (!subtitleProblem(s, src)) { console.error(`not flagged: ${s}`); bad++; }
 for (const [s, src] of passing) if (subtitleProblem(s, src)) { console.error(`wrongly flagged: ${s}`); bad++; }
+for (const s of ['15 bài hát', '1 bài', '7 đài phát']) if (!detailCountProblem(s)) { console.error(`count not flagged: ${s}`); bad++; }
+for (const s of ['Ed Sheeran', 'OSAD · 5 bài hát']) if (detailCountProblem(s)) { console.error(`count wrongly flagged: ${s}`); bad++; }
 if (bad) process.exit(1);
 console.log('ok');

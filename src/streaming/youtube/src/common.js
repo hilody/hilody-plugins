@@ -231,6 +231,46 @@ function collectRenderers(root, key) {
     return items;
 }
 
+// YouTube Music prefixes some album / playlist titles with their kind in the
+// page language ("Đĩa nhạc - X", "Album - X", "Single - X"). The app shows the
+// kind itself: drop a leading "<kind> - " (only with the spaced hyphen/dash).
+var KIND_TITLE_PREFIX = /^(?:đĩa nhạc|đĩa đơn|album|single|ep|mini album|playlist|danh sách phát|álbum|sencillo|sencillos|альбом|アルバム|앨범|专辑|專輯)\s+[-\u2013\u2014]\s+(?=\S)/i;
+function stripKindPrefix(title) {
+    var t = trimText(title || "");
+    var stripped = t.replace(KIND_TITLE_PREFIX, "");
+    return stripped || t;
+}
+
+// The artist / owner of an album or playlist page: the first part of the page
+// header subtitle ("Ed Sheeran • Đĩa nhạc"), else its owner text. Kind-only
+// parts and counts are not an owner. Returns "" when nothing useful is known.
+function detailOwner(initialData) {
+    var kindOrCount = /^(đĩa nhạc|đĩa đơn|album|single|ep|playlist|danh sách phát|công khai|riêng tư|không công khai|public|private|unlisted)$|^\d[\d.,\s]*\s*(bài hát|bài|video|song|songs|videos|tracks?)$/i;
+    var header = initialData && initialData.header;
+    if (!header) return "";
+    var old = header.playlistHeaderRenderer;
+    if (old) {
+        var parts = getTextValue(old.subtitle).split(/\s*[\u2022\u00b7]\s*/);
+        for (var i = 0; i < parts.length; i++) {
+            if (parts[i] && !kindOrCount.test(parts[i])) return parts[i];
+        }
+        var owner = getTextValue(old.ownerText);
+        return owner && !kindOrCount.test(owner) ? owner : "";
+    }
+    // Newer playlist header: the first metadata part with an avatar is the owner.
+    var vm = header.pageHeaderRenderer && header.pageHeaderRenderer.content && header.pageHeaderRenderer.content.pageHeaderViewModel;
+    var rows = vm && vm.metadata && vm.metadata.contentMetadataViewModel && vm.metadata.contentMetadataViewModel.metadataRows;
+    var first = rows && rows.length && rows[0].metadataParts;
+    if (first) {
+        for (var j = 0; j < first.length; j++) {
+            var stack = first[j].avatarStack && first[j].avatarStack.avatarStackViewModel;
+            var name = stack ? getTextValue(stack.text) : "";
+            if (name && !kindOrCount.test(name)) return name;
+        }
+    }
+    return "";
+}
+
 function getTextValue(obj) {
     if (!obj) return "";
     if (typeof obj === "string") return trimText(obj);
@@ -350,10 +390,10 @@ function parseCardFromLockup(lockup) {
 
     var title = "";
     if (lockup.metadata && lockup.metadata.lockupMetadataViewModel) {
-        title = getTextValue(lockup.metadata.lockupMetadataViewModel.title);
+        title = stripKindPrefix(getTextValue(lockup.metadata.lockupMetadataViewModel.title));
     }
     if (!title && lockup.rendererContext && lockup.rendererContext.accessibilityContext) {
-        title = lockup.rendererContext.accessibilityContext.label || "";
+        title = stripKindPrefix(lockup.rendererContext.accessibilityContext.label || "");
     }
 
     var artist = "";
@@ -429,7 +469,7 @@ function parseCardFromLockup(lockup) {
 function parseCardFromPlaylistRenderer(renderer) {
     if (!renderer || !renderer.playlistId) return null;
     var id = renderer.playlistId;
-    var title = getTextValue(renderer.title);
+    var title = stripKindPrefix(getTextValue(renderer.title));
     var artist = getTextValue(renderer.longBylineText || renderer.shortBylineText);
     var count = getTextValue(renderer.videoCountText || renderer.videoCount);
     var thumbnails = (renderer.thumbnails && renderer.thumbnails.length ? renderer.thumbnails[0].thumbnails : null)

@@ -34,7 +34,7 @@ function execute(input) {
     }
 
     var mf = initialData.microformat && initialData.microformat.microformatDataRenderer ? initialData.microformat.microformatDataRenderer : null;
-    var title = (mf && mf.title) || "Danh sách phát";
+    var title = stripKindPrefix(mf && mf.title) || "Danh sách phát";
     var description = (mf && mf.description) || "";
     var thumbnails = mf && mf.thumbnail && mf.thumbnail.thumbnails ? mf.thumbnail.thumbnails : null;
     var artworkUrl = chooseArtworkUrl(thumbnails, id);
@@ -54,7 +54,9 @@ function execute(input) {
         next: cards.next,
         sections: []
     };
-    if (tracks.length) result.info.subtitle = tracks.length + " bài hát";
+    // Owner / artist only: the app shows the track count itself.
+    var owner = detailOwner(initialData);
+    if (owner) result.info.subtitle = owner;
 
     cacheSet(cacheKey, result, 120000);
     return Response.success(result);

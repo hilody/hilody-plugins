@@ -165,7 +165,7 @@ function parseResponsiveListItem(item, ranked) {
 function parseYtmTwoRow(item, owner) {
     if (!item) return null;
     var ep = item.navigationEndpoint || {};
-    var title = getTextValue(item.title);
+    var title = stripKindPrefix(getTextValue(item.title));
     if (!title) return null;
     var thumbs = null;
     if (item.thumbnailRenderer && item.thumbnailRenderer.musicThumbnailRenderer) {

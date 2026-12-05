@@ -43,7 +43,6 @@ function execute(input) {
         kind: "album",
         id: id,
         title: "Tuyển tập đài phát: " + id,
-        subtitle: tracks.length + " đài phát",
         artist: "Radio Browser",
         artworkUrl: tracks[0] ? tracks[0].artworkUrl : "",
         webUrl: "https://www.radio-browser.info"

@@ -772,6 +772,27 @@ test('album.js: retries once on a page without data, then errors, caches only su
   assert.strictEqual(failed.cached, 0, 'failure is not cached');
 });
 
+// Album / playlist detail header: kind prefix stripped, subtitle = owner, never the count.
+test('common.js: stripKindPrefix and detailOwner', () => {
+  const ctx = vm.createContext({});
+  vm.runInContext(commonCode, ctx);
+  const strip = vm.runInContext('stripKindPrefix', ctx);
+  const owner = vm.runInContext('detailOwner', ctx);
+  assert.strictEqual(strip('Đĩa nhạc - Winter\'s Night'), 'Winter\'s Night');
+  assert.strictEqual(strip('Album - O_O'), 'O_O');
+  assert.strictEqual(strip('Single - X'), 'X');
+  assert.strictEqual(strip('EP - X'), 'X');
+  assert.strictEqual(strip('Playlist - X'), 'X');
+  assert.strictEqual(strip('Album-less'), 'Album-less');
+  assert.strictEqual(strip('Single'), 'Single');
+  assert.strictEqual(strip('Songs - Album - X'), 'Songs - Album - X');
+  const hdr = (subtitle) => ({ header: { playlistHeaderRenderer: { subtitle: { simpleText: subtitle } } } });
+  assert.strictEqual(owner(hdr('Ed Sheeran \u2022 Đĩa nhạc')), 'Ed Sheeran');
+  assert.strictEqual(owner(hdr('Đĩa nhạc')), '');
+  assert.strictEqual(owner(hdr('15 bài hát')), '');
+  assert.strictEqual(owner({}), '');
+});
+
 // chooseAvatarUrl: largest variant, declared host, always 512 px.
 test('common.js: chooseAvatarUrl maps hosts and resizes to 512', () => {
   const ctx = vm.createContext({});
