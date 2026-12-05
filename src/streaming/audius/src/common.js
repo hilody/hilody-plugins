@@ -181,6 +181,7 @@ function parsePlaylistCard(playlist) {
     if (playlist.user) {
         artist = trimText(playlist.user.name || playlist.user.handle || "");
     }
+    var knownArtist = artist;
     if (!artist) artist = "Audius";
 
     var count = playlist.track_count || (playlist.tracks ? playlist.tracks.length : 0);
@@ -193,7 +194,7 @@ function parsePlaylistCard(playlist) {
         kind: "playlist",
         id: id,
         title: title,
-        subtitle: [artist, count ? count + " bài hát" : ""].filter(Boolean).join(" · "),
+        subtitle: [knownArtist, count ? count + " bài hát" : ""].filter(Boolean).join(" · "),
         artist: artist,
         artworkUrl: artworkUrl,
         webUrl: webUrl

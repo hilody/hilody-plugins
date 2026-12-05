@@ -76,7 +76,9 @@ function readManifest(slug) {
   const manifest = JSON.parse(
     fs.readFileSync(path.join(pluginDirForSlug(slug), 'plugin.json'), 'utf8'),
   );
-  activeSource = String(manifest.name || '');
+  const meta = manifest.metadata || {};
+  activeSource = String(meta.name || manifest.name || '');
+  activeHosts = Array.isArray(meta.hosts) ? meta.hosts : [];
   return manifest;
 }
 
@@ -124,11 +126,27 @@ function checkId(id, where, problems) {
 }
 
 
-const KIND_WORDS = 'nghệ sĩ|album|playlist|danh sách phát|single|ep';
+const KIND_WORDS = 'nghệ sĩ|album|playlist|danh sách phát|đĩa nhạc|đĩa đơn|single|ep';
 const KIND_ONLY = new RegExp(`^(${KIND_WORDS})(\\s*\\(\\d+ bài hát\\))?$`, 'i');
 const KIND_PHRASE = new RegExp(`^(${KIND_WORDS}) (trên|của) `, 'i');
 const COUNT_ONLY = /^\d[\d.,\s]*\s*(bài hát|bài|đài phát|tracks?|songs?|stations?)$/i;
 let activeSource = '';
+let activeHosts = [];
+
+/** Problem text when an artwork URL host is not in the manifest hosts (exact or one-label `*.` wildcard), else null. */
+function artworkHostProblem(url, hosts) {
+  let host;
+  try { host = new URL(url).hostname.toLowerCase(); } catch (_) { return null; }
+  const ok = (hosts || []).some((h) => {
+    h = String(h).toLowerCase();
+    if (h.startsWith('*.')) {
+      const rest = host.slice(0, host.length - h.length + 1);
+      return host.endsWith(h.slice(1)) && rest.length > 0 && !rest.includes('.');
+    }
+    return h === host;
+  });
+  return ok ? null : `artworkUrl host "${host}" is not in the manifest hosts (the app would show a placeholder)`;
+}
 
 /** Problem text for a subtitle that repeats what the app shows itself, else null. */
 function subtitleProblem(sub, sourceName) {
@@ -163,6 +181,10 @@ function checkCard(card, where, problems) {
   if (!title || runes(title) > MAX_TITLE_RUNES) {
     problems.push(`${where}: title must be 1 to ${MAX_TITLE_RUNES} characters`);
     return null;
+  }
+  if (card.artworkUrl) {
+    const hp = artworkHostProblem(card.artworkUrl, activeHosts);
+    if (hp) problems.push(`${where}: ${hp}`);
   }
   if (card.artworkUrl && !/^https:\/\//i.test(card.artworkUrl)) {
     problems.push(`${where}: artworkUrl is not https (${card.artworkUrl.slice(0, 60)})`);
@@ -416,6 +438,10 @@ function validateDetail(slug, id, opts = {}) {
       if (bad) problems.push(`${script}: ${bad}`);
     }
   }
+  if (header.artworkUrl) {
+    const hp = artworkHostProblem(header.artworkUrl, activeHosts);
+    if (hp) problems.push(`${script}: ${hp}`);
+  }
   if (header.artworkUrl && !/^https:\/\//i.test(header.artworkUrl)) problems.push(`${script}: artworkUrl is not https`);
   if (typeof header.description === 'string' && runes(header.description) > 5000) problems.push(`${script}: description over 5000 characters (the app cuts it)`);
   const ids = checkPage({ sections: data.sections || [], items: data.tracks }, null, script, problems);
@@ -601,4 +627,4 @@ function main(argv) {
 
 if (require.main === module) main(process.argv);
 
-module.exports = { sampleGenres, subtitleProblem, detailCountProblem, validateGenreHome, validateGenreAnswer, validateHome, validateTabs, validateDetail, resolveScript, checkPage };
+module.exports = { sampleGenres, subtitleProblem, detailCountProblem, artworkHostProblem, validateGenreHome, validateGenreAnswer, validateHome, validateTabs, validateDetail, resolveScript, checkPage };

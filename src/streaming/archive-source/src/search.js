@@ -17,7 +17,6 @@ function execute(input) {
             kind: "track",
             id: parsedId.identifier + (parsedId.filename ? (":" + parsedId.filename) : ""),
             title: parsedId.filename || parsedId.identifier,
-            subtitle: "Internet Archive",
             artist: "Internet Archive",
             artists: [{ id: "", title: "Internet Archive" }],
             artworkUrl: "https://archive.org/services/img/" + encodeURIComponent(parsedId.identifier),

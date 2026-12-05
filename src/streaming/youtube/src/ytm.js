@@ -172,7 +172,7 @@ function parseYtmTwoRow(item, owner) {
         var tn = item.thumbnailRenderer.musicThumbnailRenderer.thumbnail;
         thumbs = tn && tn.thumbnails ? tn.thumbnails : null;
     }
-    var subtitle = getTextValue(item.subtitle);
+    var subtitle = dropKindParts(getTextValue(item.subtitle));
     var artists = [{ id: owner.id, title: owner.title }];
 
     var videoId = ep.watchEndpoint && ep.watchEndpoint.videoId;

@@ -241,6 +241,17 @@ function stripKindPrefix(title) {
     return stripped || t;
 }
 
+// "Đĩa đơn • 2025" -> "2025": drop kind-only parts (the app shows the kind itself).
+var KIND_ONLY_PART = /^(?:đĩa nhạc|đĩa đơn|album|single|ep|playlist|danh sách phát|nghệ sĩ|artist)$/i;
+function dropKindParts(text) {
+    var parts = trimText(text || "").split(/\s*[\u2022\u00b7]\s*/);
+    var kept = [];
+    for (var i = 0; i < parts.length; i++) {
+        if (parts[i] && !KIND_ONLY_PART.test(parts[i])) kept.push(parts[i]);
+    }
+    return kept.join(" \u00b7 ");
+}
+
 // The artist / owner of an album or playlist page: the first part of the page
 // header subtitle ("Ed Sheeran • Đĩa nhạc"), else its owner text. Kind-only
 // parts and counts are not an owner. Returns "" when nothing useful is known.
@@ -410,7 +421,7 @@ function parseCardFromLockup(lockup) {
     }
 
     // A lockup may label its first part only with the kind ("Danh sách phát"): not an artist.
-    if (/^(danh sách phát|playlist|album|single|ep|nghệ sĩ)$/i.test(artist || "")) artist = "";
+    if (KIND_ONLY_PART.test(artist || "")) artist = "";
 
     var durationMs = 0;
     var thumbnails = null;

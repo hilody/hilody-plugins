@@ -53,7 +53,7 @@ function execute(input) {
     var result = {
         info: {
             title: albumTitle,
-            subtitle: [artist, tracks.length + " bài hát"].filter(Boolean).join(" · "),
+            subtitle: artist || undefined,
             artworkUrl: artworkUrl,
             description: "",
             webUrl: "https://www.kuwo.cn/album_detail/" + id,

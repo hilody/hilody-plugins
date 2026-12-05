@@ -791,6 +791,10 @@ test('common.js: stripKindPrefix and detailOwner', () => {
   assert.strictEqual(owner(hdr('Đĩa nhạc')), '');
   assert.strictEqual(owner(hdr('15 bài hát')), '');
   assert.strictEqual(owner({}), '');
+  const drop = vm.runInContext('dropKindParts', ctx);
+  assert.strictEqual(drop('Đĩa đơn \u2022 2025'), '2025');
+  assert.strictEqual(drop('Đĩa nhạc'), '');
+  assert.strictEqual(drop('Album · 2020'), '2020');
 });
 
 // chooseAvatarUrl: largest variant, declared host, always 512 px.

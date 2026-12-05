@@ -2,7 +2,7 @@
   "metadata": {
     "name": "Kuwo Music",
     "author": "Kanaru Contributors",
-    "version": 5,
+    "version": 6,
     "apiVersion": 1,
     "type": "streaming",
     "description": "Nguồn phát âm thanh Kuwo Music (酷我音乐 - MP3 128/320 kbps) cho Kanaru. Hỗ trợ tìm kiếm bài hát Hoa/Anime/US-UK, nghệ sĩ, album, danh mục thịnh hành và dán link Kuwo.",

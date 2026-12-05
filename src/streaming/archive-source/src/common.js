@@ -164,7 +164,7 @@ function parseArchiveDoc(doc) {
         kind: "track",
         id: id,
         title: title,
-        subtitle: artist,
+        subtitle: doc.creator ? artist : undefined,
         artist: artist,
         artists: [{ id: "", title: artist }],
         artworkUrl: artworkUrl,
