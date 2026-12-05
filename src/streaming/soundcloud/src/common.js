@@ -292,7 +292,7 @@ function parsePlaylistCard(playlist) {
         kind: "playlist",
         id: id,
         title: title,
-        subtitle: (artist ? artist + " · " : "") + (count ? count + " tracks" : "Danh sách phát"),
+        subtitle: (artist ? artist + " · " : "") + (count ? count + " tracks" : ""),
         artist: artist,
         artworkUrl: artworkUrl,
         webUrl: webUrl
@@ -305,17 +305,38 @@ function parseUserCard(user) {
     if (!id) return null;
 
     var name = trimText(user.username || user.full_name || "");
-    var subs = user.followers_count ? (user.followers_count + " followers") : "SoundCloud";
+    var subs = followersText(user.followers_count);
     var artworkUrl = chooseArtworkUrl(user.avatar_url);
     var webUrl = user.permalink_url || (SC_WEB_BASE + "/" + id);
 
-    return {
+    var card = {
         kind: "artist",
         id: id,
         title: name || "Nghệ sĩ",
-        subtitle: subs,
         artist: name || "SoundCloud",
         artworkUrl: artworkUrl,
         webUrl: webUrl
     };
+    if (subs) card.subtitle = subs;
+    return card;
+}
+
+// Vietnamese compact count: 850, 12,4 N (nghìn), 12,4 Tr (triệu), 1,2 Tỉ. "" when unknown.
+function compactCountVi(n) {
+    n = Number(n);
+    if (!isFinite(n) || n <= 0) return "";
+    var units = [[1e9, " Tỉ"], [1e6, " Tr"], [1e3, " N"]];
+    for (var i = 0; i < units.length; i++) {
+        if (n >= units[i][0]) {
+            var v = Math.round(n / units[i][0] * 10) / 10;
+            return String(v).replace(".", ",") + units[i][1];
+        }
+    }
+    return String(Math.floor(n));
+}
+
+// "12,4 Tr người theo dõi", or "" when the count is unknown.
+function followersText(n) {
+    var c = compactCountVi(n);
+    return c ? (c + " người theo dõi") : "";
 }

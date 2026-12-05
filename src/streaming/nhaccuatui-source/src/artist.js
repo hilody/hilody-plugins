@@ -86,7 +86,6 @@ function execute(input) {
     var result = {
         info: {
             title: artistName,
-            subtitle: "Nghệ sĩ trên NhacCuaTui",
             artworkUrl: artworkUrl,
             description: "",
             webUrl: "https://www.nhaccuatui.com/artist/" + artistId

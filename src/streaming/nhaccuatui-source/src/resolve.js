@@ -46,7 +46,6 @@ function execute(input) {
                 kind: "artist",
                 id: arId,
                 title: arId,
-                subtitle: "Nghệ sĩ trên NhacCuaTui",
                 artworkUrl: "",
                 webUrl: "https://www.nhaccuatui.com/artist/" + arId
             });

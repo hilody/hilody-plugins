@@ -45,14 +45,13 @@ function execute(input) {
     }
 
     var name = trimText(user.name || user.handle || id);
-    var subs = user.follower_count ? (user.follower_count + " followers") : "Audius Creator";
+    var subs = followersText(user.follower_count);
     var artworkUrl = chooseArtworkUrl(user.profile_picture);
     var webUrl = user.handle ? (AUDIUS_WEB_BASE + "/" + user.handle) : (AUDIUS_WEB_BASE + "/users/" + id);
 
     var result = {
         info: {
             title: name,
-            subtitle: subs,
             artworkUrl: artworkUrl,
             description: trimText(user.bio || ""),
             webUrl: webUrl
@@ -65,6 +64,8 @@ function execute(input) {
             }
         ]
     };
+
+    if (subs) result.info.subtitle = subs;
 
     cacheSet(cacheKey, result, 120000);
     return Response.success(result);

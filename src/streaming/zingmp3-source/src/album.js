@@ -35,7 +35,7 @@ function execute(input) {
     var result = {
         info: {
             title: title,
-            subtitle: artist + " · Album (" + tracks.length + " bài hát)",
+            subtitle: artist + " · " + tracks.length + " bài hát",
             artworkUrl: artworkUrl,
             description: description,
             webUrl: webUrl,

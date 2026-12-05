@@ -436,7 +436,7 @@ function parseCardFromPlaylistRenderer(renderer) {
         kind: "playlist",
         id: id,
         title: title || "Danh sách phát",
-        subtitle: (artist ? artist + " · " : "") + (count || "Danh sách phát"),
+        subtitle: (artist ? artist + " · " : "") + (count || ""),
         artist: artist || "YouTube",
         artworkUrl: chooseArtworkUrl(thumbnails, id),
         webUrl: YT_BASE + "/playlist?list=" + id
@@ -450,15 +450,16 @@ function parseCardFromChannelRenderer(renderer) {
     var sub = getTextValue(renderer.subscriberCountText || renderer.videoCountText);
     var thumbnails = renderer.thumbnail && renderer.thumbnail.thumbnails ? renderer.thumbnail.thumbnails : null;
 
-    return {
+    var card = {
         kind: "artist",
         id: id,
         title: title || "Kênh YouTube",
-        subtitle: sub || "Nghệ sĩ",
         artist: title || "YouTube",
         artworkUrl: chooseAvatarUrl(thumbnails) || chooseArtworkUrl(thumbnails, id),
         webUrl: YT_BASE + "/channel/" + id
     };
+    if (sub) card.subtitle = sub;
+    return card;
 }
 
 function parseCardsFromInitialData(initialData) {
@@ -727,4 +728,24 @@ function postPlayer(videoId, contextInfo, client) {
         json: json,
         client: client
     };
+}
+
+// Vietnamese compact count: 850, 12,4 N (nghìn), 12,4 Tr (triệu), 1,2 Tỉ. "" when unknown.
+function compactCountVi(n) {
+    n = Number(n);
+    if (!isFinite(n) || n <= 0) return "";
+    var units = [[1e9, " Tỉ"], [1e6, " Tr"], [1e3, " N"]];
+    for (var i = 0; i < units.length; i++) {
+        if (n >= units[i][0]) {
+            var v = Math.round(n / units[i][0] * 10) / 10;
+            return String(v).replace(".", ",") + units[i][1];
+        }
+    }
+    return String(Math.floor(n));
+}
+
+// "12,4 Tr người theo dõi", or "" when the count is unknown.
+function followersText(n) {
+    var c = compactCountVi(n);
+    return c ? (c + " người theo dõi") : "";
 }

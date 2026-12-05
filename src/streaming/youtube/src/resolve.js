@@ -39,7 +39,6 @@ function execute(input) {
             kind: "playlist",
             id: playlistId,
             title: title,
-            subtitle: "Danh sách phát YouTube",
             artist: "YouTube",
             artworkUrl: chooseArtworkUrl(thumbnails, playlistId),
             webUrl: YT_BASE + "/playlist?list=" + playlistId
@@ -53,7 +52,6 @@ function execute(input) {
             kind: "artist",
             id: channelId,
             title: channelId,
-            subtitle: "Nghệ sĩ trên YouTube",
             artworkUrl: "",
             webUrl: YT_BASE + (/^UC/.test(channelId) ? ("/channel/" + channelId) : ("/@" + channelId.replace(/^@/, "")))
         });

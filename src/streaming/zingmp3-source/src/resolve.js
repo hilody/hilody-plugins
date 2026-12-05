@@ -50,7 +50,6 @@ function execute(input) {
             kind: "artist",
             id: alias,
             title: alias,
-            subtitle: "Nghệ sĩ trên ZingMP3",
             artworkUrl: "",
             webUrl: "https://zingmp3.vn/nghe-si/" + alias
         });

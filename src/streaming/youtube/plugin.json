@@ -2,7 +2,7 @@
   "metadata": {
     "name": "YouTube",
     "author": "Kanaru Contributors",
-    "version": 9,
+    "version": 10,
     "apiVersion": 1,
     "type": "streaming",
     "description": "Nguồn nhạc YouTube (chỉ âm thanh) cho Kanaru. Hỗ trợ tìm kiếm, khám phá, thể loại, radio, playlist, nghệ sĩ và dán link YouTube.",

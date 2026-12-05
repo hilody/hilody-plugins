@@ -2,7 +2,7 @@
   "metadata": {
     "name": "SoundCloud",
     "author": "Kanaru Contributors",
-    "version": 11,
+    "version": 12,
     "apiVersion": 1,
     "type": "streaming",
     "description": "Nguồn phát âm thanh SoundCloud (HLS AAC 160 kbps & Progressive MP3) cho Kanaru. Hỗ trợ tìm kiếm, khám phá, thể loại, radio, playlist, nghệ sĩ và dán link SoundCloud.",

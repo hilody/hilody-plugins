@@ -194,13 +194,35 @@ function parseUserCard(u) {
     var artworkUrl = chooseArtworkUrl(u.upic || u.face);
     var webUrl = BILI_WEB_BASE + "/space/" + mid;
 
-    return {
+    var card = {
         kind: "artist",
         id: mid,
         title: name || "UP chủ",
-        subtitle: (u.fans ? (u.fans + " người hâm mộ") : "Nghệ sĩ"),
         artist: name,
         artworkUrl: artworkUrl,
         webUrl: webUrl
     };
+    var fans = followersText(u.fans);
+    if (fans) card.subtitle = fans;
+    return card;
+}
+
+// Vietnamese compact count: 850, 12,4 N (nghìn), 12,4 Tr (triệu), 1,2 Tỉ. "" when unknown.
+function compactCountVi(n) {
+    n = Number(n);
+    if (!isFinite(n) || n <= 0) return "";
+    var units = [[1e9, " Tỉ"], [1e6, " Tr"], [1e3, " N"]];
+    for (var i = 0; i < units.length; i++) {
+        if (n >= units[i][0]) {
+            var v = Math.round(n / units[i][0] * 10) / 10;
+            return String(v).replace(".", ",") + units[i][1];
+        }
+    }
+    return String(Math.floor(n));
+}
+
+// "12,4 Tr người theo dõi", or "" when the count is unknown.
+function followersText(n) {
+    var c = compactCountVi(n);
+    return c ? (c + " người theo dõi") : "";
 }

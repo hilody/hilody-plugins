@@ -38,14 +38,13 @@ function execute(input) {
     }
 
     var name = trimText(user.username || user.full_name || id);
-    var subs = user.followers_count ? (user.followers_count + " followers") : "Nghệ sĩ SoundCloud";
+    var subs = followersText(user.followers_count);
     var artworkUrl = chooseArtworkUrl(user.avatar_url);
     var webUrl = user.permalink_url || (SC_WEB_BASE + "/" + id);
 
     var result = {
         info: {
             title: name,
-            subtitle: subs,
             artworkUrl: artworkUrl,
             description: trimText(user.description || ""),
             webUrl: webUrl
@@ -58,6 +57,8 @@ function execute(input) {
             }
         ]
     };
+
+    if (subs) result.info.subtitle = subs;
 
     cacheSet(cacheKey, result, 120000);
     return Response.success(result);

@@ -134,18 +134,23 @@ function buildYtmArtist(id) {
     var descShelves = collectRenderers(wrap.json, "musicDescriptionShelfRenderer");
     if (descShelves.length) description = getTextValue(descShelves[0].description) || description;
 
-    return {
-        page: {
-            info: {
-                title: title,
-                subtitle: "Nghệ sĩ trên YouTube Music",
-                artworkUrl: ytmAvatar(wrap.json, header),
-                description: description || "",
-                webUrl: "https://music.youtube.com/channel/" + id
-            },
-            sections: sections
-        }
+    var info = {
+        title: title,
+        artworkUrl: ytmAvatar(wrap.json, header),
+        description: description || "",
+        webUrl: "https://music.youtube.com/channel/" + id
     };
+    var subscribers = ytmSubscribers(header);
+    if (subscribers) info.subtitle = subscribers;
+    return { page: { info: info, sections: sections } };
+}
+
+// Subscriber count text of the artist header ("57,5 Tr người đăng ký"), or "".
+function ytmSubscribers(header) {
+    var btn = header && header.subscriptionButton && header.subscriptionButton.subscribeButtonRenderer;
+    var text = btn ? trimText(getTextValue(btn.subscriberCountText) || getTextValue(btn.longSubscriberCountText) || "") : "";
+    // The bare count ("63,5 Tr") gets its noun; a full phrase stays as YouTube wrote it.
+    return text && /^[\d.,\s]+(N|Tr|Tỉ)?$/.test(text) ? (text + " người đăng ký") : text;
 }
 
 // The channel's Videos tab (handles, plain channels, or a YouTube Music miss).
@@ -196,7 +201,6 @@ function buildChannelArtist(id) {
         page: {
             info: {
                 title: title,
-                subtitle: "Nghệ sĩ trên YouTube",
                 artworkUrl: chooseAvatarUrl(meta.avatar && meta.avatar.thumbnails),
                 description: meta.description || "",
                 webUrl: YT_BASE + (/^UC/.test(ownId) ? ("/channel/" + ownId) : ("/@" + id.replace(/^@/, "")))

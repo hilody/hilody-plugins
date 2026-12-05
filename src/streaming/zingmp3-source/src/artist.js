@@ -56,13 +56,14 @@ function execute(input) {
     var result = {
         info: {
             title: name,
-            subtitle: "Nghệ sĩ trên ZingMP3",
             artworkUrl: artworkUrl,
             description: "",
             webUrl: webUrl
         },
         sections: sections
     };
+    var followers = artistObj ? followersText(artistObj.totalFollow) : "";
+    if (followers) result.info.subtitle = followers;
 
     cacheSet(cacheKey, result, 120000);
     return Response.success(result);

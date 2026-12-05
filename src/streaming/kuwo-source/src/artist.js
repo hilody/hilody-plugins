@@ -56,7 +56,6 @@ function execute(input) {
     var result = {
         info: {
             title: artistName,
-            subtitle: "Nghệ sĩ trên Kuwo Music",
             artworkUrl: artworkUrl,
             description: "",
             webUrl: "https://www.kuwo.cn/singer_detail/" + id

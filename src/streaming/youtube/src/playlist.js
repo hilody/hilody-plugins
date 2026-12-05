@@ -45,7 +45,6 @@ function execute(input) {
     var result = {
         info: {
             title: title,
-            subtitle: tracks.length ? (tracks.length + " bài hát") : "Danh sách phát YouTube",
             artworkUrl: artworkUrl,
             description: description,
             webUrl: YT_BASE + "/playlist?list=" + id,
@@ -55,6 +54,7 @@ function execute(input) {
         next: cards.next,
         sections: []
     };
+    if (tracks.length) result.info.subtitle = tracks.length + " bài hát";
 
     cacheSet(cacheKey, result, 120000);
     return Response.success(result);

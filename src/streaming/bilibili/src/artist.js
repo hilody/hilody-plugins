@@ -35,7 +35,6 @@ function execute(input) {
     var result = {
         info: {
             title: name,
-            subtitle: "UP chủ trên Bilibili",
             artworkUrl: artworkUrl,
             description: "",
             webUrl: webUrl

@@ -262,7 +262,7 @@ function parsePlaylistCard(p) {
         kind: "playlist",
         id: id,
         title: title,
-        subtitle: artist + " · Danh sách phát",
+        subtitle: artist,
         artist: artist,
         artworkUrl: artworkUrl,
         webUrl: webUrl
@@ -280,13 +280,35 @@ function parseArtistCard(a) {
     var artworkUrl = a.thumbnailM || a.thumbnail || "";
     var webUrl = a.link ? ("https://zingmp3.vn" + a.link) : ("https://zingmp3.vn/nghe-si/" + id);
 
-    return {
+    var card = {
         kind: "artist",
         id: id,
         title: name,
-        subtitle: (a.totalFollow ? (a.totalFollow + " người quan tâm") : "Nghệ sĩ"),
         artist: name,
         artworkUrl: artworkUrl,
         webUrl: webUrl
     };
+    var followers = followersText(a.totalFollow);
+    if (followers) card.subtitle = followers;
+    return card;
+}
+
+// Vietnamese compact count: 850, 12,4 N (nghìn), 12,4 Tr (triệu), 1,2 Tỉ. "" when unknown.
+function compactCountVi(n) {
+    n = Number(n);
+    if (!isFinite(n) || n <= 0) return "";
+    var units = [[1e9, " Tỉ"], [1e6, " Tr"], [1e3, " N"]];
+    for (var i = 0; i < units.length; i++) {
+        if (n >= units[i][0]) {
+            var v = Math.round(n / units[i][0] * 10) / 10;
+            return String(v).replace(".", ",") + units[i][1];
+        }
+    }
+    return String(Math.floor(n));
+}
+
+// "12,4 Tr người theo dõi", or "" when the count is unknown.
+function followersText(n) {
+    var c = compactCountVi(n);
+    return c ? (c + " người theo dõi") : "";
 }

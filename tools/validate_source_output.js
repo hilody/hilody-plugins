@@ -370,6 +370,16 @@ function validateDetail(slug, id, opts = {}) {
   const header = data.info || data;
   const title = typeof header.title === 'string' ? header.title.trim() : '';
   if (!title || runes(title) > MAX_TITLE_RUNES) problems.push(`${script}: header title must be 1 to ${MAX_TITLE_RUNES} characters`);
+  if (header.subtitle != null) {
+    const sub = typeof header.subtitle === 'string' ? header.subtitle.trim() : '';
+    const source = String(manifest.name || '').trim().toLowerCase();
+    const lower = sub.toLowerCase();
+    const kindWords = ['nghệ sĩ', 'album', 'playlist', 'danh sách phát'];
+    if (!sub) problems.push(`${script}: subtitle is empty (omit it instead)`);
+    else if (kindWords.includes(lower)) problems.push(`${script}: subtitle "${sub}" only names the kind (the app shows it itself)`);
+    else if (source && lower.includes(source)) problems.push(`${script}: subtitle "${sub}" names the source "${manifest.name}" (the app shows it itself)`);
+    else if (/^(nghệ sĩ|album|playlist|danh sách phát) (trên|của) /i.test(sub)) problems.push(`${script}: subtitle "${sub}" is a kind + source phrase`);
+  }
   if (header.artworkUrl && !/^https:\/\//i.test(header.artworkUrl)) problems.push(`${script}: artworkUrl is not https`);
   if (typeof header.description === 'string' && runes(header.description) > 5000) problems.push(`${script}: description over 5000 characters (the app cuts it)`);
   const ids = checkPage({ sections: data.sections || [], items: data.tracks }, null, script, problems);

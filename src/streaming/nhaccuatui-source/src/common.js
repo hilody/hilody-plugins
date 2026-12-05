@@ -218,13 +218,14 @@ function parseArtistCard(ar) {
     var name = trimText(ar.name || ar.fullName || "");
     if (!name) return null;
 
-    return {
+    var card = {
         kind: "artist",
         id: id,
         title: name,
-        subtitle: ar.national || "Nghệ sĩ",
         artist: name,
         artworkUrl: ar.image || ar.cover || ar.avatar || "",
         webUrl: "https://www.nhaccuatui.com/artist/" + id
     };
+    if (ar.national) card.subtitle = ar.national;
+    return card;
 }
