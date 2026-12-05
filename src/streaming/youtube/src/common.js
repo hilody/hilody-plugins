@@ -456,7 +456,7 @@ function parseCardFromChannelRenderer(renderer) {
         title: title || "Kênh YouTube",
         subtitle: sub || "Nghệ sĩ",
         artist: title || "YouTube",
-        artworkUrl: chooseArtworkUrl(thumbnails, id),
+        artworkUrl: chooseAvatarUrl(thumbnails) || chooseArtworkUrl(thumbnails, id),
         webUrl: YT_BASE + "/channel/" + id
     };
 }
@@ -594,6 +594,25 @@ function sanitizeArtworkUrl(url, videoId) {
         }
     }
     return str;
+}
+
+// Channel avatar: largest variant up to 512 px, https. Google avatar urls end
+// in "=sNNN-..."; a larger one is rewritten to =s512 (the size is a url param).
+function chooseAvatarUrl(thumbnails) {
+    if (!thumbnails || !thumbnails.length) return "";
+    var best = null;
+    for (var i = 0; i < thumbnails.length; i++) {
+        var t = thumbnails[i];
+        if (!t || !t.url) continue;
+        var w = t.width || 0;
+        if (w > 0 && w <= 512 && (!best || w > (best.width || 0))) best = t;
+    }
+    var url = String((best || thumbnails[thumbnails.length - 1] || {}).url || "");
+    if (!url) return "";
+    if (url.indexOf("//") === 0) url = "https:" + url;
+    url = url.replace(/^http:\/\//, "https://");
+    url = url.replace(/=s(\d+)(?=-|$)/, function (m, n) { return parseInt(n, 10) > 512 ? "=s512" : m; });
+    return url;
 }
 
 function chooseArtworkUrl(thumbnails, videoId) {

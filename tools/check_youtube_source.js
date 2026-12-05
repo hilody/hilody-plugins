@@ -746,6 +746,10 @@ test('artist.js opens the channel of the searched artist (live)', () => {
     const a = runScript('artist.js', { id: card.artists[0].id }, { pluginSlug: 'youtube', deadlineSec: 40 });
     assert.strictEqual(a.result.status, 'ok', `${q}: artist failed`);
     assert.strictEqual(a.result.data.info.title, card.artists[0].title, `${q}: page title is the artist`);
+    const cover = new URL(a.result.data.info.artworkUrl);
+    assert.strictEqual(cover.protocol, 'https:', `${q}: artist cover is https`);
+    assert.ok(manifest.metadata.hosts.includes(cover.hostname), `${q}: cover host ${cover.hostname} is declared`);
+    assert.ok(!/=s(\d+)/.test(cover.href) || Number(cover.href.match(/=s(\d+)/)[1]) <= 512, `${q}: cover <= 512 px`);
     const songs = [].concat(...(a.result.data.sections || []).map((x) => x.items || [])).filter((c) => c.kind === 'track');
     assert.ok(songs.length >= 1, `${q}: has songs`);
     assert.ok(songs.every((t) => t.artists[0].title === card.artists[0].title && t.artists[0].id === card.artists[0].id), `${q}: songs belong to the artist`);

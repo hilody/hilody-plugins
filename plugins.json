@@ -1081,12 +1081,13 @@
     {
       "slug": "youtube",
       "name": "YouTube",
-      "version": 7,
+      "version": 8,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
         "www.youtube.com",
         "i.ytimg.com",
+        "yt3.googleusercontent.com",
         "*.googlevideo.com",
         "music.youtube.com"
       ],

@@ -41,9 +41,7 @@ function execute(input) {
 
     var title = meta.title;
     var ownId = meta.externalId || id;
-    var artworkUrl = "";
-    var av = meta.avatar && meta.avatar.thumbnails;
-    if (av && av.length) artworkUrl = av[av.length - 1].url;
+    var artworkUrl = chooseAvatarUrl(meta.avatar && meta.avatar.thumbnails);
     // Channel-tab cards carry the view count as "artist": set the channel.
     for (var k = 0; k < trackItems.length; k++) {
         trackItems[k].artist = title;
