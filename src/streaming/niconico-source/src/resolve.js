@@ -54,13 +54,12 @@ function execute(input) {
         kind: "track",
         id: videoId,
         title: title,
-        subtitle: artist,
         artist: artist,
         artists: [{ id: String(owner.id || ""), title: artist }],
-        durationMs: durationSec * 1000,
         artworkUrl: artworkUrl,
         webUrl: "https://www.nicovideo.jp/watch/" + videoId
     };
+    if (durationSec > 0) card.durationMs = durationSec * 1000;
 
     cacheSet(cacheKey, card, 300000);
     return Response.success(card);

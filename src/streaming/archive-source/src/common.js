@@ -21,6 +21,7 @@ function safeJsonParse(text) {
 }
 
 function decodeHtml(html) {
+    if (Array.isArray(html)) html = html.filter(Boolean).join(", ");
     if (!html || typeof html !== "string") return "";
     return html
         .replace(/&amp;/g, "&")
@@ -156,20 +157,22 @@ function buildStreamUrl(identifier, filename) {
 function parseArchiveDoc(doc) {
     if (!doc || !doc.identifier) return null;
     var id = String(doc.identifier).trim();
-    var title = decodeHtml(doc.title || id);
-    var artist = decodeHtml(doc.creator || "Internet Archive");
+    var title = decodeHtml(doc.title) || id;
+    var artist = decodeHtml(doc.creator) || "Internet Archive";
     var artworkUrl = "https://archive.org/services/img/" + encodeURIComponent(id);
 
-    return {
+    var card = {
         kind: "track",
         id: id,
         title: title,
-        subtitle: doc.creator ? artist : undefined,
         artist: artist,
         artists: [{ id: "", title: artist }],
         artworkUrl: artworkUrl,
         webUrl: "https://archive.org/details/" + encodeURIComponent(id)
     };
+    var yearMatch = doc.year ? String(doc.year).match(/\b(19|20)\d{2}\b/) : null;
+    if (yearMatch) card.subtitle = yearMatch[0];
+    return card;
 }
 
 function isAudioFile(f) {

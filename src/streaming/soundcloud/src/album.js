@@ -29,7 +29,8 @@ function execute(input) {
     }
 
     var title = trimText(json.title) || "Album";
-    var artist = json.user ? trimText(json.user.username || json.user.full_name || "") : "SoundCloud";
+    var artist = json.user ? trimText(json.user.username || json.user.full_name || "") : "";
+    var knownArtist = artist && artist.toLowerCase() !== "soundcloud" ? artist : "";
     var artworkUrl = chooseArtworkUrl(json.artwork_url, json.user && json.user.avatar_url);
     var webUrl = json.permalink_url || (SC_WEB_BASE + "/playlists/" + id);
     var description = trimText(json.description || "");
@@ -44,16 +45,16 @@ function execute(input) {
     var result = {
         info: {
             title: title,
-            subtitle: artist || undefined,
             artworkUrl: artworkUrl,
             description: description,
             webUrl: webUrl,
-            artists: [{ id: String(json.user ? json.user.id : ""), title: artist }]
+            artists: knownArtist ? [{ id: String(json.user ? json.user.id : ""), title: knownArtist }] : []
         },
         tracks: tracks,
         next: null,
         sections: []
     };
+    if (knownArtist) result.info.subtitle = knownArtist;
 
     cacheSet(cacheKey, result, 120000);
     return Response.success(result);

@@ -2,7 +2,7 @@
   "metadata": {
     "name": "Bilibili",
     "author": "Kanaru Contributors",
-    "version": 8,
+    "version": 9,
     "apiVersion": 1,
     "type": "streaming",
     "description": "Nguồn phát âm thanh Bilibili (DASH .m4a AAC) cho Kanaru. Hỗ trợ tìm kiếm, khám phá, thể loại, radio, playlist, nghệ sĩ và dán link Bilibili (BV/av).",

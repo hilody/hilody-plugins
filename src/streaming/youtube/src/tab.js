@@ -26,10 +26,16 @@ function parseTwoRowItem(item) {
 
     var title = getTextValue(item.title) || "Không có tiêu đề";
     if (isAlbum) title = stripKindPrefix(title);
-    var artist = firstRunText(item.subtitle) || "YouTube Music";
-    // YouTube Music labels some rows only with their kind ("Danh sách phát"): not an artist, and the app shows the kind itself.
-    var kindOnly = KIND_ONLY_PART.test(artist);
-    if (kindOnly) artist = "YouTube Music";
+    var rawParts = splitYtmRuns(item.subtitle);
+    var cleanParts = [];
+    for (var p = 0; p < rawParts.length; p++) {
+        if (!KIND_ONLY_PART.test(rawParts[p]) && !COUNT_ONLY_PART.test(rawParts[p])) {
+            cleanParts.push(rawParts[p]);
+        }
+    }
+    var artist = cleanParts.length ? cleanParts[0] : "";
+    if (SOURCE_ONLY_PART.test(artist)) artist = "";
+    var extra = joinExtraParts(cleanParts.slice(1), artist);
     var thumbs = null;
     if (item.thumbnailRenderer && item.thumbnailRenderer.musicThumbnailRenderer) {
         var tn = item.thumbnailRenderer.musicThumbnailRenderer.thumbnail;
@@ -41,24 +47,28 @@ function parseTwoRowItem(item) {
             kind: "album",
             id: playlistId,
             title: title,
-            subtitle: kindOnly ? undefined : artist,
-            artist: artist,
-            artists: [{ id: "", title: artist }],
             artworkUrl: artworkUrl,
             webUrl: YT_BASE + "/playlist?list=" + playlistId
         };
+        if (artist) {
+            albumCard.artist = artist;
+            albumCard.artists = [{ id: "", title: artist }];
+        }
+        if (extra) albumCard.subtitle = extra;
         return albumCard;
     }
-    return {
+    var trackArtist = artist || "YouTube Music";
+    var trackCard = {
         kind: "track",
         id: videoId,
         title: title,
-        subtitle: artist,
-        artist: artist,
-        artists: [{ id: "", title: artist }],
+        artist: trackArtist,
+        artists: [{ id: "", title: trackArtist }],
         artworkUrl: artworkUrl,
         webUrl: YT_BASE + "/watch?v=" + videoId
     };
+    if (extra) trackCard.subtitle = extra;
+    return trackCard;
 }
 
 function collectCards(root, rendererKey, parser, ranked, limit) {

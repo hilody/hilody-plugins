@@ -28,17 +28,19 @@ function execute(input) {
                 var it = list[i];
                 if (!it || it.contentType !== "video" || !it.id) continue;
                 if (it.id === videoId) continue;
-                items.push({
+                var itArtist = decodeHtml((it.owner && it.owner.name) || "NicoNico Producer");
+                var itDur = (parseInt(it.duration || "0", 10) || 0) * 1000;
+                var recCard = {
                     kind: "track",
                     id: it.id,
                     title: decodeHtml(it.title || it.id),
-                    subtitle: "NicoNico Douga",
-                    artist: "NicoNico Producer",
-                    artists: [{ id: "", title: "NicoNico Producer" }],
-                    durationMs: (parseInt(it.duration || "0", 10) || 0) * 1000,
+                    artist: itArtist,
+                    artists: [{ id: "", title: itArtist }],
                     artworkUrl: (it.thumbnail && it.thumbnail.url) ? it.thumbnail.url : "",
                     webUrl: "https://www.nicovideo.jp/watch/" + it.id
-                });
+                };
+                if (itDur > 0) recCard.durationMs = itDur;
+                items.push(recCard);
             }
         } catch (ignored) {}
     }

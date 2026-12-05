@@ -50,19 +50,20 @@ function execute(input) {
         }
     }
 
+    var knownArtist = artist && artist.toLowerCase() !== "kuwo music" ? artist : "";
     var result = {
         info: {
             title: albumTitle,
-            subtitle: artist || undefined,
             artworkUrl: artworkUrl,
             description: "",
             webUrl: "https://www.kuwo.cn/album_detail/" + id,
-            artists: [{ id: "", title: artist }]
+            artists: knownArtist ? [{ id: "", title: knownArtist }] : []
         },
         tracks: tracks,
         next: null,
         sections: []
     };
+    if (knownArtist) result.info.subtitle = knownArtist;
 
     cacheSet(cacheKey, result, 180000);
     return Response.success(result);

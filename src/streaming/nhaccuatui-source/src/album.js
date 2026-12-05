@@ -23,7 +23,8 @@ function execute(input) {
 
     var data = res.data;
     var title = trimText(data.name || "Album");
-    var artist = trimText(data.artistName || data.subName || data.singerName || "NhacCuaTui");
+    var artist = trimText(data.artistName || data.subName || data.singerName || "");
+    var knownArtist = artist && artist.toLowerCase() !== "nhaccuatui" ? artist : "";
     var artworkUrl = data.image || data.imageShare || "";
     var webUrl = "https://www.nhaccuatui.com/playlist/" + id;
 
@@ -37,16 +38,16 @@ function execute(input) {
     var result = {
         info: {
             title: title,
-            subtitle: artist || undefined,
             artworkUrl: artworkUrl,
             description: trimText(data.description || ""),
             webUrl: webUrl,
-            artists: [{ id: String(data.artistId || ""), title: artist }]
+            artists: knownArtist ? [{ id: String(data.artistId || ""), title: knownArtist }] : []
         },
         tracks: tracks,
         next: null,
         sections: []
     };
+    if (knownArtist) result.info.subtitle = knownArtist;
 
     cacheSet(cacheKey, result, 180000);
     return Response.success(result);

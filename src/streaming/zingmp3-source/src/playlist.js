@@ -20,7 +20,8 @@ function execute(input) {
 
     var pl = res.data;
     var title = trimText(pl.title || "") || "Danh sách phát";
-    var artist = trimText(pl.artistsNames || "ZingMP3");
+    var artist = trimText(pl.artistsNames || "");
+    var knownArtist = artist && artist.toLowerCase() !== "zingmp3" ? artist : "";
     var artworkUrl = pl.thumbnailM || pl.thumbnail || "";
     var description = trimText(pl.description || pl.sortDescription || "");
     var webUrl = pl.link ? ("https://zingmp3.vn" + pl.link) : ("https://zingmp3.vn/album/" + id + ".html");
@@ -35,16 +36,16 @@ function execute(input) {
     var result = {
         info: {
             title: title,
-            subtitle: artist || undefined,
             artworkUrl: artworkUrl,
             description: description,
             webUrl: webUrl,
-            artists: [{ id: "", title: artist }]
+            artists: knownArtist ? [{ id: "", title: knownArtist }] : []
         },
         tracks: tracks,
         next: null,
         sections: []
     };
+    if (knownArtist) result.info.subtitle = knownArtist;
 
     cacheSet(cacheKey, result, 120000);
     return Response.success(result);

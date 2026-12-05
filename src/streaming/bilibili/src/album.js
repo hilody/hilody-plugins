@@ -45,7 +45,6 @@ function execute(input) {
                 kind: "track",
                 id: id + "?p=" + p.page,
                 title: stripHtml(p.part || (title + " - P" + p.page)),
-                subtitle: artist,
                 artist: artist,
                 artists: [{ id: String((vData.owner && vData.owner.mid) || ""), title: artist }],
                 artworkUrl: artworkUrl,
@@ -60,19 +59,20 @@ function execute(input) {
         if (single) tracks.push(single);
     }
 
+    var knownArtist = artist && artist.toLowerCase() !== "bilibili" ? artist : "";
     var result = {
         info: {
             title: title,
-            subtitle: artist || undefined,
             artworkUrl: artworkUrl,
             description: description,
             webUrl: webUrl,
-            artists: [{ id: String((vData.owner && vData.owner.mid) || ""), title: artist }]
+            artists: knownArtist ? [{ id: String((vData.owner && vData.owner.mid) || ""), title: knownArtist }] : []
         },
         tracks: tracks,
         next: null,
         sections: []
     };
+    if (knownArtist) result.info.subtitle = knownArtist;
 
     cacheSet(cacheKey, result, 120000);
     return Response.success(result);

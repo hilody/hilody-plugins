@@ -68,7 +68,8 @@ test('common.js: station card parsing and metadata format', () => {
   const card = ctx.parseRadioCard(mockStation);
   assert.strictEqual(card.id, '047fcd05-775a-462f-97ba-37b21d170964');
   assert.strictEqual(card.title, 'VOV1 - Thời sự');
-  assert.strictEqual(card.artist, 'Vietnam • news • MP3');
+  assert.strictEqual(card.artist, 'Vietnam');
+  assert.strictEqual(card.subtitle, '128 kbps · news');
   // A live station has no duration: the field is absent, not 0.
   assert.strictEqual(card.durationMs, undefined);
   assert.strictEqual(card.artworkUrl, 'https://vov.vn/favicon.ico');

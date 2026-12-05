@@ -42,17 +42,17 @@ function execute(input) {
         var trackArtist = decodeHtml(f.creator || artist);
         var durSec = parseFloat(f.length || "0") || 0;
 
-        items.push({
+        var card = {
             kind: "track",
             id: parsed.identifier + ":" + fName,
             title: trackTitle,
-            subtitle: trackArtist,
             artist: trackArtist,
             artists: [{ id: "", title: trackArtist }],
-            durationMs: Math.round(durSec * 1000),
             artworkUrl: artworkUrl,
             webUrl: "https://archive.org/details/" + encodeURIComponent(parsed.identifier)
-        });
+        };
+        if (durSec > 0) card.durationMs = Math.round(durSec * 1000);
+        items.push(card);
     }
 
     var result = {

@@ -36,17 +36,18 @@ function execute(input) {
     for (var i = 0; i < entries.length; i++) {
         var v = entries[i].video;
         if (!v || !v.id) continue;
+        var vArtist = decodeHtml((v.owner && v.owner.name) || creator);
+        var vDur = (parseInt(v.duration || "0", 10) || 0) * 1000;
         var card = {
             kind: "track",
             id: v.id,
             title: decodeHtml(v.title || v.id),
-            subtitle: creator,
-            artist: creator,
-            artists: [{ id: "", title: creator }],
-            durationMs: (parseInt(v.duration || "0", 10) || 0) * 1000,
+            artist: vArtist,
+            artists: [{ id: "", title: vArtist }],
             artworkUrl: (v.thumbnail && v.thumbnail.url) ? v.thumbnail.url : "",
             webUrl: "https://www.nicovideo.jp/watch/" + v.id
         };
+        if (vDur > 0) card.durationMs = vDur;
         if (!artworkUrl && card.artworkUrl) artworkUrl = card.artworkUrl;
         items.push(card);
     }

@@ -33,8 +33,6 @@ function execute(input) {
         kind: "artist",
         id: id,
         title: id,
-        subtitle: items.length + " đài phát sóng",
-        artist: id,
         artworkUrl: items[0] ? items[0].artworkUrl : "",
         webUrl: "https://www.radio-browser.info"
     };

@@ -248,16 +248,19 @@ function parseTrackCard(song, baseUrl, auth) {
         artworkUrl = root + "/rest/getCoverArt.view?" + toQueryString(covParams);
     }
 
+    var albumName = trimText(song.album || "");
     var card = {
         kind: "track",
         id: id,
         title: title,
-        subtitle: artist,
         artist: artist,
         artists: [{ id: artistId, title: artist }],
         artworkUrl: artworkUrl,
         webUrl: (baseUrl || getServerUrl()) + "/#"
     };
+    if (albumName && albumName.toLowerCase() !== artist.toLowerCase()) {
+        card.subtitle = albumName;
+    }
     if (durationMs > 0) card.durationMs = durationMs;
     return card;
 }
@@ -268,8 +271,8 @@ function parseAlbumCard(album, baseUrl, auth) {
     if (!id) return null;
 
     var title = trimText(album.name || album.title || "Album");
-    var artist = trimText(album.artist || "Unknown Artist");
-    var count = album.songCount ? (album.songCount + " bài hát") : "Album";
+    var artist = trimText(album.artist || "");
+    var year = album.year ? String(album.year).match(/\b(19|20)\d{2}\b/) : null;
 
     var artworkUrl = "";
     if (album.coverArt) {
@@ -283,15 +286,16 @@ function parseAlbumCard(album, baseUrl, auth) {
         artworkUrl = root + "/rest/getCoverArt.view?" + toQueryString(covParams);
     }
 
-    return {
+    var card = {
         kind: "album",
         id: id,
         title: title,
-        subtitle: artist + " · " + count,
-        artist: artist,
         artworkUrl: artworkUrl,
         webUrl: (baseUrl || getServerUrl()) + "/#"
     };
+    if (artist) card.artist = artist;
+    if (year) card.subtitle = year[0];
+    return card;
 }
 
 function parsePlaylistCard(pl, baseUrl, auth) {
@@ -300,8 +304,8 @@ function parsePlaylistCard(pl, baseUrl, auth) {
     if (!id) return null;
 
     var title = trimText(pl.name || pl.title || "Playlist");
-    var artist = trimText(pl.owner || "Subsonic");
-    var count = pl.songCount ? (pl.songCount + " bài hát") : "Playlist";
+    var artist = trimText(pl.owner || "");
+    if (artist.toLowerCase() === "subsonic") artist = "";
 
     var artworkUrl = "";
     if (pl.coverArt) {
@@ -315,15 +319,15 @@ function parsePlaylistCard(pl, baseUrl, auth) {
         artworkUrl = root + "/rest/getCoverArt.view?" + toQueryString(covParams);
     }
 
-    return {
+    var card = {
         kind: "playlist",
         id: id,
         title: title,
-        subtitle: artist + " · " + count,
-        artist: artist,
         artworkUrl: artworkUrl,
         webUrl: (baseUrl || getServerUrl()) + "/#"
     };
+    if (artist) card.artist = artist;
+    return card;
 }
 
 function parseArtistCard(art, baseUrl, auth) {
@@ -332,7 +336,7 @@ function parseArtistCard(art, baseUrl, auth) {
     if (!id) return null;
 
     var name = trimText(art.name || "Nghệ sĩ");
-    var count = art.albumCount ? (art.albumCount + " album") : "Nghệ sĩ";
+    var count = art.albumCount ? (art.albumCount + " album") : "";
 
     var artworkUrl = "";
     if (art.coverArt || art.artistImageUrl) {
@@ -346,13 +350,13 @@ function parseArtistCard(art, baseUrl, auth) {
         artworkUrl = root + "/rest/getCoverArt.view?" + toQueryString(covParams);
     }
 
-    return {
+    var card = {
         kind: "artist",
         id: id,
         title: name,
-        subtitle: count,
-        artist: name,
         artworkUrl: artworkUrl,
         webUrl: (baseUrl || getServerUrl()) + "/#"
     };
+    if (count) card.subtitle = count;
+    return card;
 }

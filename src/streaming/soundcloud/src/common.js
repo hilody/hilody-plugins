@@ -258,16 +258,25 @@ function parseTrackCard(track) {
     var artworkUrl = chooseArtworkUrl(track.artwork_url, track.user && track.user.avatar_url);
     var webUrl = track.permalink_url || (SC_WEB_BASE + "/tracks/" + id);
 
+    var extraParts = [];
+    var genre = trimText(track.genre || "");
+    if (genre && genre.toLowerCase() !== artist.toLowerCase() && genre.toLowerCase() !== "soundcloud") {
+        extraParts.push(genre);
+    }
+    var plays = compactCountVi(track.playback_count);
+    if (plays) extraParts.push(plays + " lượt phát");
+    var extra = extraParts.join(" · ");
+
     var card = {
         kind: "track",
         id: id,
         title: title,
-        subtitle: artist,
         artist: artist,
         artists: [{ id: userId, title: artist }],
         artworkUrl: artworkUrl,
         webUrl: webUrl
     };
+    if (extra) card.subtitle = extra;
     if (durationMs > 0) card.durationMs = durationMs;
     return card;
 }
@@ -282,21 +291,20 @@ function parsePlaylistCard(playlist) {
     if (playlist.user) {
         artist = trimText(playlist.user.username || playlist.user.full_name || "");
     }
-    if (!artist) artist = "SoundCloud";
+    var knownArtist = artist && artist.toLowerCase() !== "soundcloud" ? artist : "";
 
-    var count = playlist.track_count || (playlist.tracks ? playlist.tracks.length : 0);
     var artworkUrl = chooseArtworkUrl(playlist.artwork_url, playlist.user && playlist.user.avatar_url);
     var webUrl = playlist.permalink_url || (SC_WEB_BASE + "/playlists/" + id);
 
-    return {
+    var card = {
         kind: "playlist",
         id: id,
         title: title,
-        subtitle: [artist, count ? count + " bài hát" : ""].filter(Boolean).join(" · "),
-        artist: artist,
         artworkUrl: artworkUrl,
         webUrl: webUrl
     };
+    if (knownArtist) card.artist = knownArtist;
+    return card;
 }
 
 function parseUserCard(user) {
@@ -313,7 +321,6 @@ function parseUserCard(user) {
         kind: "artist",
         id: id,
         title: name || "Nghệ sĩ",
-        artist: name || "SoundCloud",
         artworkUrl: artworkUrl,
         webUrl: webUrl
     };

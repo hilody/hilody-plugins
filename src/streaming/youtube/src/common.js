@@ -242,12 +242,39 @@ function stripKindPrefix(title) {
 }
 
 // "Đĩa đơn • 2025" -> "2025": drop kind-only parts (the app shows the kind itself).
-var KIND_ONLY_PART = /^(?:đĩa nhạc|đĩa đơn|album|single|ep|playlist|danh sách phát|nghệ sĩ|artist)$/i;
+var KIND_ONLY_PART = /^(?:đĩa nhạc|đĩa đơn|album|single|ep|playlist|danh sách phát|nghệ sĩ|artist|bài hát|track|song|video|thể loại|genre)$/i;
+var COUNT_ONLY_PART = /^\d[\d.,\s]*\s*(?:bài hát|bài|đài phát sóng|đài phát|đài|tracks?|songs?|stations?)$/i;
+var SOURCE_ONLY_PART = /^youtube(?:\s+music)?$/i;
+
+function isNoiseSubtitlePart(part, artist) {
+    var p = trimText(part || "");
+    if (!p) return true;
+    if (KIND_ONLY_PART.test(p)) return true;
+    if (COUNT_ONLY_PART.test(p)) return true;
+    if (SOURCE_ONLY_PART.test(p)) return true;
+    if (artist && p.toLowerCase() === trimText(artist).toLowerCase()) return true;
+    return false;
+}
+
+function joinExtraParts(parts, artist) {
+    var kept = [];
+    var seen = {};
+    for (var i = 0; i < parts.length; i++) {
+        var p = trimText(parts[i] || "");
+        if (isNoiseSubtitlePart(p, artist)) continue;
+        var key = p.toLowerCase();
+        if (seen[key]) continue;
+        seen[key] = true;
+        kept.push(p);
+    }
+    return kept.join(" \u00b7 ");
+}
+
 function dropKindParts(text) {
     var parts = trimText(text || "").split(/\s*[\u2022\u00b7]\s*/);
     var kept = [];
     for (var i = 0; i < parts.length; i++) {
-        if (parts[i] && !KIND_ONLY_PART.test(parts[i])) kept.push(parts[i]);
+        if (parts[i] && !KIND_ONLY_PART.test(parts[i]) && !COUNT_ONLY_PART.test(parts[i])) kept.push(parts[i]);
     }
     return kept.join(" \u00b7 ");
 }
@@ -366,17 +393,24 @@ function parseCardFromVideoRenderer(renderer) {
         if (ep && ep.browseId) channelId = ep.browseId;
     }
 
-    return {
+    var finalArtist = artist || "YouTube";
+    var extra = joinExtraParts([
+        getTextValue(renderer.shortViewCountText || renderer.viewCountText),
+        getTextValue(renderer.publishedTimeText)
+    ], finalArtist);
+
+    var card = {
         kind: "track",
         id: id,
         title: title || "Không có tiêu đề",
-        subtitle: artist || "YouTube",
-        artist: artist || "YouTube",
-        artists: [{ id: channelId || "", title: artist || "YouTube" }],
-        durationMs: durationMs,
+        artist: finalArtist,
+        artists: [{ id: channelId || "", title: finalArtist }],
         artworkUrl: artworkUrl,
         webUrl: YT_BASE + "/watch?v=" + id
     };
+    if (extra) card.subtitle = extra;
+    if (durationMs > 0) card.durationMs = durationMs;
+    return card;
 }
 
 function parseCardFromLockup(lockup) {
@@ -410,21 +444,32 @@ function parseCardFromLockup(lockup) {
     // Only a playlist / album title carries the kind prefix, never a song or video title.
     if (isPlaylist) title = stripKindPrefix(title);
 
-    var artist = "";
+    var metaParts = [];
     if (lockup.metadata && lockup.metadata.lockupMetadataViewModel) {
         var vm = lockup.metadata.lockupMetadataViewModel;
-        if (vm.metadataRows && vm.metadataRows.length && vm.metadataRows[0].metadataParts && vm.metadataRows[0].metadataParts.length) {
-            artist = getTextValue(vm.metadataRows[0].metadataParts[0].text);
-        } else if (vm.metadata && vm.metadata.contentMetadataViewModel && vm.metadata.contentMetadataViewModel.metadataRows) {
-            var rows = vm.metadata.contentMetadataViewModel.metadataRows;
-            if (rows.length && rows[0].metadataParts && rows[0].metadataParts.length) {
-                artist = getTextValue(rows[0].metadataParts[0].text);
+        var rows = vm.metadataRows
+            || (vm.metadata && vm.metadata.contentMetadataViewModel && vm.metadata.contentMetadataViewModel.metadataRows)
+            || [];
+        var maxRows = isPlaylist ? Math.min(rows.length, 1) : rows.length;
+        for (var r = 0; r < maxRows; r++) {
+            var parts = rows[r] && rows[r].metadataParts ? rows[r].metadataParts : [];
+            for (var p = 0; p < parts.length; p++) {
+                var txt = getTextValue(parts[p] && parts[p].text);
+                if (!txt) continue;
+                var split = txt.split(/\s*[\u2022\u00b7]\s*/);
+                for (var sp = 0; sp < split.length; sp++) {
+                    var seg = trimText(split[sp]);
+                    if (seg && !KIND_ONLY_PART.test(seg) && !COUNT_ONLY_PART.test(seg)) {
+                        metaParts.push(seg);
+                    }
+                }
             }
         }
     }
 
-    // A lockup may label its first part only with the kind ("Danh sách phát"): not an artist.
-    if (KIND_ONLY_PART.test(artist || "")) artist = "";
+    var artist = metaParts.length ? metaParts[0] : "";
+    if (SOURCE_ONLY_PART.test(artist)) artist = "";
+    var extra = joinExtraParts(metaParts.slice(1), artist);
 
     var durationMs = 0;
     var thumbnails = null;
@@ -456,28 +501,31 @@ function parseCardFromLockup(lockup) {
     var artworkUrl = chooseArtworkUrl(thumbnails, id);
 
     if (isPlaylist) {
-        return {
+        var plCard = {
             kind: "playlist",
             id: id,
             title: title || "Danh sách phát",
-            subtitle: artist || undefined,
-            artist: artist || "YouTube",
             artworkUrl: artworkUrl,
             webUrl: YT_BASE + "/playlist?list=" + id
         };
+        if (artist) plCard.artist = artist;
+        if (extra) plCard.subtitle = extra;
+        return plCard;
     }
 
-    return {
+    var trackArtist = artist || "YouTube";
+    var trackCard = {
         kind: "track",
         id: id,
         title: title || "Không có tiêu đề",
-        subtitle: artist || "YouTube",
-        artist: artist || "YouTube",
-        artists: [{ id: "", title: artist || "YouTube" }],
-        durationMs: durationMs,
+        artist: trackArtist,
+        artists: [{ id: "", title: trackArtist }],
         artworkUrl: artworkUrl,
         webUrl: YT_BASE + "/watch?v=" + id
     };
+    if (extra) trackCard.subtitle = extra;
+    if (durationMs > 0) trackCard.durationMs = durationMs;
+    return trackCard;
 }
 
 function parseCardFromPlaylistRenderer(renderer) {
@@ -485,37 +533,35 @@ function parseCardFromPlaylistRenderer(renderer) {
     var id = renderer.playlistId;
     var title = stripKindPrefix(getTextValue(renderer.title));
     var artist = getTextValue(renderer.longBylineText || renderer.shortBylineText);
-    var count = getTextValue(renderer.videoCountText || renderer.videoCount);
     var thumbnails = (renderer.thumbnails && renderer.thumbnails.length ? renderer.thumbnails[0].thumbnails : null)
         || (renderer.thumbnail && renderer.thumbnail.thumbnails ? renderer.thumbnail.thumbnails : null);
 
-    return {
+    var card = {
         kind: "playlist",
         id: id,
         title: title || "Danh sách phát",
-        subtitle: [artist, count].filter(Boolean).join(" · "),
-        artist: artist || "YouTube",
         artworkUrl: chooseArtworkUrl(thumbnails, id),
         webUrl: YT_BASE + "/playlist?list=" + id
     };
+    if (artist && !SOURCE_ONLY_PART.test(artist)) card.artist = artist;
+    return card;
 }
 
 function parseCardFromChannelRenderer(renderer) {
     if (!renderer || !renderer.channelId) return null;
     var id = renderer.channelId;
     var title = getTextValue(renderer.title);
-    var sub = getTextValue(renderer.subscriberCountText || renderer.videoCountText);
+    var sub = getTextValue(renderer.subscriberCountText);
     var thumbnails = renderer.thumbnail && renderer.thumbnail.thumbnails ? renderer.thumbnail.thumbnails : null;
 
     var card = {
         kind: "artist",
         id: id,
         title: title || "Kênh YouTube",
-        artist: title || "YouTube",
         artworkUrl: chooseAvatarUrl(thumbnails) || chooseArtworkUrl(thumbnails, id),
         webUrl: YT_BASE + "/channel/" + id
     };
-    if (sub) card.subtitle = sub;
+    if (sub && !isNoiseSubtitlePart(sub, title)) card.subtitle = sub;
     return card;
 }
 

@@ -17,7 +17,6 @@ function execute(input) {
             kind: "track",
             id: directId,
             title: "NicoNico Video #" + directId,
-            subtitle: "NicoNico Douga",
             artist: "NicoNico Douga",
             artists: [{ id: "", title: "NicoNico Douga" }],
             artworkUrl: "https://nicovideo.cdn.nimg.jp/thumbnails/" + directId.replace(/^[a-z]+/, "") + "/" + directId.replace(/^[a-z]+/, ""),

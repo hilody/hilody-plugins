@@ -17,7 +17,6 @@ function execute(input) {
             kind: directUrl.indexOf("/album/") !== -1 ? "album" : "track",
             id: encodeBandcampId(directUrl),
             title: "Bandcamp Audio",
-            subtitle: "Bandcamp",
             artist: "Bandcamp",
             artists: [{ id: "", title: "Bandcamp" }],
             artworkUrl: "",

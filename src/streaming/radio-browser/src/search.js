@@ -22,7 +22,6 @@ function execute(input) {
             kind: "track",
             id: directId,
             title: "Đài phát thanh trực tiếp",
-            subtitle: "Live Audio Stream",
             artist: "Live Audio Stream",
             artists: [{ id: "", title: "Live Audio Stream" }],
             artworkUrl: "",

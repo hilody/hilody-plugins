@@ -127,10 +127,10 @@ function checkId(id, where, problems) {
 }
 
 
-const KIND_WORDS = 'nghệ sĩ|album|playlist|danh sách phát|đĩa nhạc|đĩa đơn|single|ep';
-const KIND_ONLY = new RegExp(`^(${KIND_WORDS})(\\s*\\(\\d+ bài hát\\))?$`, 'i');
+const KIND_WORDS = 'nghệ sĩ|album|playlist|danh sách phát|đĩa nhạc|đĩa đơn|single|ep|bài hát|track|song|artist|thể loại|genre';
+const KIND_ONLY = new RegExp(`^(${KIND_WORDS})(\\s*\\(\\d+\\s*(bài hát|bài|tracks?|songs?)\\))?$`, 'i');
 const KIND_PHRASE = new RegExp(`^(${KIND_WORDS}) (trên|của) `, 'i');
-const COUNT_ONLY = /^\d[\d.,\s]*\s*(bài hát|bài|đài phát|tracks?|songs?|stations?)$/i;
+const COUNT_ONLY = /^\d[\d.,\s]*\s*(bài hát|bài|đài phát sóng|đài phát|đài|tracks?|songs?|stations?)$/i;
 let activeSource = '';
 let activeHosts = [];
 // Plugins exempt from the artwork host rule. radio-browser covers are station favicons on arbitrary hosts;
@@ -161,6 +161,7 @@ function subtitleProblem(sub, sourceName) {
     if (!seg) return `subtitle "${sub}" has an empty part`;
     if (KIND_ONLY.test(seg)) return `subtitle "${sub}" names the kind "${seg}" (the app shows it itself)`;
     if (KIND_PHRASE.test(seg)) return `subtitle "${sub}" has a kind + source phrase "${seg}"`;
+    if (COUNT_ONLY.test(seg)) return `subtitle "${sub}" is/has a count "${seg}" (do not put track/station counts in subtitle)`;
     if (source && seg.toLowerCase() === source) return `subtitle "${sub}" names the source "${sourceName}" (the app shows it itself)`;
   }
   return null;
@@ -198,10 +199,19 @@ function checkCard(card, where, problems) {
     const ok = Number.isInteger(card.durationMs) && card.durationMs > 0;
     if (!ok) problems.push(`${where}: durationMs is not a positive integer (${card.durationMs})`);
   }
+  const isTrack = card.kind == null || card.kind === 'track';
+  const artist = typeof card.artist === 'string' ? card.artist.trim() : '';
+  if (isTrack && !artist) {
+    problems.push(`${where}: track card missing artist`);
+  }
   if (card.subtitle != null) {
     const sub = typeof card.subtitle === 'string' ? card.subtitle.trim() : '';
-    const bad = sub ? subtitleProblem(sub, activeSource) : null;
-    if (bad) problems.push(`${where}: ${bad}`);
+    if (sub && artist && sub.toLowerCase() === artist.toLowerCase()) {
+      problems.push(`${where}: subtitle "${sub}" equals artist`);
+    } else if (sub) {
+      const bad = subtitleProblem(sub, activeSource);
+      if (bad) problems.push(`${where}: ${bad}`);
+    }
   }
   return card.id;
 }
@@ -439,7 +449,7 @@ function validateDetail(slug, id, opts = {}) {
     const sub = typeof header.subtitle === 'string' ? header.subtitle.trim() : '';
     if (!sub) problems.push(`${script}: subtitle is empty (omit it instead)`);
     else {
-      const bad = detailCountProblem(sub) || subtitleProblem(sub, manifest.name);
+      const bad = detailCountProblem(sub) || subtitleProblem(sub, activeSource);
       if (bad) problems.push(`${script}: ${bad}`);
     }
   }
@@ -578,6 +588,27 @@ function validateGenreAnswer(slug, genre, opts = {}) {
   return validateTabs(slug, tabs, { pages: opts.pages || 3, deadlineSec: opts.deadlineSec, requireFirstPage: true });
 }
 
+function validateSearch(slug, query, opts = {}) {
+  const deadlineSec = opts.deadlineSec || 40;
+  const problems = [];
+  readManifest(slug);
+  let run;
+  try {
+    run = runScript('search.js', { query: query }, { pluginSlug: slug, deadlineSec, disableCacheStorage: true });
+  } catch (err) {
+    return { problems: [`search.js threw: ${err.message}`], skipped: err.message, data: null };
+  }
+  const res = run.result;
+  if (!res) return { problems: ['search.js returned nothing'], data: null };
+  if (res.status !== 'ok') {
+    const net = res.opts && res.opts.kind === 'network';
+    return { problems: [`search.js failed: ${res.message}`], skipped: net ? res.message : null, data: null };
+  }
+  const ids = checkPage(res.data, null, `search "${query}"`, problems);
+  if (!ids.length) problems.push(`search "${query}": 0 cards`);
+  return { problems, data: res.data, count: ids.length, skipped: null };
+}
+
 function main(argv) {
   const slugs = argv.slice(2);
   if (!slugs.length) {
@@ -587,6 +618,16 @@ function main(argv) {
   let failed = false;
   let skippedAll = true;
   for (const arg of slugs) {
+    const searchMatch = arg.match(/^([^:]+):search=(.+)$/);
+    if (searchMatch) {
+      const res = validateSearch(searchMatch[1], searchMatch[2]);
+      console.log(`=== ${searchMatch[1]} search "${searchMatch[2]}"${res.skipped ? ' (SKIPPED: ' + res.skipped + ')' : ''}`);
+      if (res.count != null) console.log(`  ${res.count} cards`);
+      console.log(`  problems: ${res.problems.length ? '\n   - ' + res.problems.join('\n   - ') : 'none'}`);
+      if (res.problems.length && !res.skipped) failed = true;
+      if (!res.skipped) skippedAll = false;
+      continue;
+    }
     // `<slug>` checks home + tabs; `<slug>:<script>=<id>` checks one detail page.
     const detail = arg.match(/^([^:]+):(artist|album|playlist)=(.+)$/);
     if (detail) {
@@ -632,4 +673,4 @@ function main(argv) {
 
 if (require.main === module) main(process.argv);
 
-module.exports = { sampleGenres, subtitleProblem, detailCountProblem, artworkHostProblem, validateGenreHome, validateGenreAnswer, validateHome, validateTabs, validateDetail, resolveScript, checkPage };
+module.exports = { sampleGenres, subtitleProblem, detailCountProblem, artworkHostProblem, validateGenreHome, validateGenreAnswer, validateHome, validateTabs, validateDetail, validateSearch, resolveScript, checkCard, checkPage };

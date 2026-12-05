@@ -232,18 +232,22 @@ function parseTrackCard(s) {
     var durationMs = (typeof s.duration === "number" && s.duration > 0) ? (s.duration * 1000) : 0;
     var artworkUrl = s.thumbnailM || s.thumbnail || "";
     var webUrl = s.link ? ("https://zingmp3.vn" + s.link) : ("https://zingmp3.vn/bai-hat/" + id + ".html");
+    var albumTitle = s.album && s.album.title ? trimText(s.album.title) : "";
 
-    return {
+    var card = {
         kind: "track",
         id: id,
         title: title,
-        subtitle: artist,
         artist: artist,
         artists: artistsList,
-        durationMs: durationMs,
         artworkUrl: artworkUrl,
         webUrl: webUrl
     };
+    if (albumTitle && albumTitle.toLowerCase() !== artist.toLowerCase() && albumTitle.toLowerCase() !== "zingmp3") {
+        card.subtitle = albumTitle;
+    }
+    if (durationMs > 0) card.durationMs = durationMs;
+    return card;
 }
 
 function parsePlaylistCard(p) {
@@ -254,19 +258,22 @@ function parsePlaylistCard(p) {
     var title = trimText(p.title || "");
     if (!title) return null;
 
-    var artist = trimText(p.artistsNames || (p.artists && p.artists[0] && p.artists[0].name) || "ZingMP3");
+    var artist = trimText(p.artistsNames || (p.artists && p.artists[0] && p.artists[0].name) || "");
+    if (artist.toLowerCase() === "zingmp3") artist = "";
     var artworkUrl = p.thumbnailM || p.thumbnail || "";
     var webUrl = p.link ? ("https://zingmp3.vn" + p.link) : ("https://zingmp3.vn/album/" + id + ".html");
+    var yearMatch = p.releaseDate ? String(p.releaseDate).match(/\b(19|20)\d{2}\b/) : null;
 
-    return {
+    var card = {
         kind: "playlist",
         id: id,
         title: title,
-        subtitle: artist,
-        artist: artist,
         artworkUrl: artworkUrl,
         webUrl: webUrl
     };
+    if (artist) card.artist = artist;
+    if (yearMatch) card.subtitle = yearMatch[0];
+    return card;
 }
 
 function parseArtistCard(a) {
@@ -284,7 +291,6 @@ function parseArtistCard(a) {
         kind: "artist",
         id: id,
         title: name,
-        artist: name,
         artworkUrl: artworkUrl,
         webUrl: webUrl
     };

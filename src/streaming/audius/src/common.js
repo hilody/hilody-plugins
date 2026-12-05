@@ -157,16 +157,25 @@ function parseTrackCard(track) {
         ? (AUDIUS_WEB_BASE + track.permalink)
         : (AUDIUS_WEB_BASE + "/tracks/" + id);
 
+    var extraParts = [];
+    var genre = trimText(track.genre || "");
+    if (genre && genre.toLowerCase() !== artist.toLowerCase() && genre.toLowerCase() !== "audius") {
+        extraParts.push(genre);
+    }
+    var plays = compactCountVi(track.play_count);
+    if (plays) extraParts.push(plays + " lượt phát");
+    var extra = extraParts.join(" · ");
+
     var card = {
         kind: "track",
         id: id,
         title: title,
-        subtitle: artist,
         artist: artist,
         artists: [{ id: userId, title: artist }],
         artworkUrl: artworkUrl,
         webUrl: webUrl
     };
+    if (extra) card.subtitle = extra;
     if (durationMs > 0) card.durationMs = durationMs;
     return card;
 }
@@ -181,24 +190,22 @@ function parsePlaylistCard(playlist) {
     if (playlist.user) {
         artist = trimText(playlist.user.name || playlist.user.handle || "");
     }
-    var knownArtist = artist === "Audius" ? "" : artist; // the app shows the source itself
-    if (!artist) artist = "Audius";
+    var knownArtist = artist && artist.toLowerCase() !== "audius" ? artist : "";
 
-    var count = playlist.track_count || (playlist.tracks ? playlist.tracks.length : 0);
     var artworkUrl = chooseArtworkUrl(playlist.artwork);
     var webUrl = playlist.permalink
         ? (AUDIUS_WEB_BASE + playlist.permalink)
         : (AUDIUS_WEB_BASE + "/playlists/" + id);
 
-    return {
+    var card = {
         kind: "playlist",
         id: id,
         title: title,
-        subtitle: [knownArtist, count ? count + " bài hát" : ""].filter(Boolean).join(" · "),
-        artist: artist,
         artworkUrl: artworkUrl,
         webUrl: webUrl
     };
+    if (knownArtist) card.artist = knownArtist;
+    return card;
 }
 
 function parseUserCard(user) {
@@ -215,7 +222,6 @@ function parseUserCard(user) {
         kind: "artist",
         id: id,
         title: name || "Nghệ sĩ",
-        artist: name || "Audius",
         artworkUrl: artworkUrl,
         webUrl: webUrl
     };

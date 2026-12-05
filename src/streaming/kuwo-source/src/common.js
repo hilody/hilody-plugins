@@ -157,7 +157,6 @@ function parseTrackCard(item) {
         kind: "track",
         id: rawId,
         title: title,
-        subtitle: artist,
         artist: artist,
         artists: [{ id: String(item.ARTISTID || ""), title: artist }],
         album: album,
@@ -165,6 +164,9 @@ function parseTrackCard(item) {
         artworkUrl: artworkUrl,
         webUrl: "https://www.kuwo.cn/play_detail/" + rawId
     };
+    if (album && album.toLowerCase() !== artist.toLowerCase() && album.toLowerCase() !== "kuwo music") {
+        card.subtitle = album;
+    }
     if (durationSec > 0) card.durationMs = durationSec * 1000;
     return card;
 }

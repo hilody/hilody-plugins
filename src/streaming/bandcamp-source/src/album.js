@@ -50,7 +50,6 @@ function execute(input) {
             kind: "track",
             id: bandcampTrackId(pageUrl, t.id),
             title: tTitle,
-            subtitle: artistName,
             artist: artistName,
             artists: [{ id: "", title: artistName }],
             artworkUrl: artworkUrl,

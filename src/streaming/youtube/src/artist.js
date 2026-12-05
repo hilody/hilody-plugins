@@ -185,7 +185,9 @@ function buildChannelArtist(id) {
     // Channel-tab cards carry the view count as "artist": set the channel.
     for (var k = 0; k < trackItems.length; k++) {
         trackItems[k].artist = title;
-        trackItems[k].subtitle = title;
+        if (trackItems[k].subtitle && trimText(trackItems[k].subtitle).toLowerCase() === trimText(title).toLowerCase()) {
+            delete trackItems[k].subtitle;
+        }
         trackItems[k].artists = [{ id: ownId, title: title }];
     }
 

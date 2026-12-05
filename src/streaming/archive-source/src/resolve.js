@@ -48,13 +48,12 @@ function execute(input) {
             kind: "track",
             id: parsed.identifier + ":" + parsed.filename,
             title: trackTitle,
-            subtitle: artist,
             artist: artist,
             artists: [{ id: "", title: artist }],
-            durationMs: Math.round(durSec * 1000),
             artworkUrl: artworkUrl,
             webUrl: "https://archive.org/details/" + encodeURIComponent(parsed.identifier)
         };
+        if (durSec > 0) trackItem.durationMs = Math.round(durSec * 1000);
         cacheSet(cacheKey, trackItem, 300000);
         return Response.success(trackItem);
     }
@@ -73,7 +72,6 @@ function execute(input) {
             kind: "album",
             id: parsed.identifier,
             title: title,
-            subtitle: artist + " (" + audioFiles.length + " tracks)",
             artist: artist,
             artists: [{ id: "", title: artist }],
             artworkUrl: artworkUrl,
@@ -86,13 +84,12 @@ function execute(input) {
             kind: "track",
             id: parsed.identifier + (firstAudio ? (":" + firstAudio.name) : ""),
             title: title,
-            subtitle: artist,
             artist: artist,
             artists: [{ id: "", title: artist }],
-            durationMs: Math.round(singleDur * 1000),
             artworkUrl: artworkUrl,
             webUrl: "https://archive.org/details/" + encodeURIComponent(parsed.identifier)
         };
+        if (singleDur > 0) resolvedItem.durationMs = Math.round(singleDur * 1000);
     }
 
     cacheSet(cacheKey, resolvedItem, 300000);

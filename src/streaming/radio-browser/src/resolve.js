@@ -48,10 +48,8 @@ function execute(input) {
             kind: "track",
             id: url,
             title: "Đài phát thanh trực tiếp",
-            subtitle: "Live Audio Stream",
             artist: "Live Audio Stream",
             artists: [{ id: "", title: "Live Audio Stream" }],
-            durationMs: 0,
             artworkUrl: "",
             webUrl: url
         };

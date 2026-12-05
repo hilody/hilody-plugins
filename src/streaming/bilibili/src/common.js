@@ -170,16 +170,17 @@ function parseTrackCard(item) {
     var artworkUrl = chooseArtworkUrl(item.pic);
     var webUrl = item.arcurl || (BILI_WEB_BASE + "/video/" + bvid);
 
+    var views = compactCountVi(item.play != null ? item.play : (item.stat && item.stat.view));
     var card = {
         kind: "track",
         id: bvid,
         title: title,
-        subtitle: artist,
         artist: artist,
         artists: [{ id: mid, title: artist }],
         artworkUrl: artworkUrl,
         webUrl: webUrl
     };
+    if (views) card.subtitle = views + " lượt xem";
     // An unknown duration is left out, not sent as 0 (the app reads 0 as null).
     if (durationMs > 0) card.durationMs = durationMs;
     return card;
@@ -198,7 +199,6 @@ function parseUserCard(u) {
         kind: "artist",
         id: mid,
         title: name || "UP chủ",
-        artist: name,
         artworkUrl: artworkUrl,
         webUrl: webUrl
     };

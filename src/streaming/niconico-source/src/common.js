@@ -142,6 +142,19 @@ function cacheSet(key, value, ttlMs) {
     } catch (quotaError) {}
 }
 
+function compactCountVi(n) {
+    n = Number(n);
+    if (!isFinite(n) || n <= 0) return "";
+    var units = [[1e9, " Tỉ"], [1e6, " Tr"], [1e3, " N"]];
+    for (var i = 0; i < units.length; i++) {
+        if (n < units[i][0]) continue;
+        var v = Math.round(n / units[i][0] * 10) / 10;
+        if (v >= 1000 && i > 0) { v = 1; i--; }
+        return String(v).replace(".", ",") + units[i][1];
+    }
+    return String(Math.floor(n));
+}
+
 function parseNicoSnapshotItem(item) {
     if (!item || !item.contentId) return null;
     var contentId = String(item.contentId).trim();
@@ -157,16 +170,17 @@ function parseNicoSnapshotItem(item) {
         if (tagArr.length > 0 && tagArr[0]) artist = tagArr[0];
     }
 
+    var views = compactCountVi(item.viewCounter);
     var card = {
         kind: "track",
         id: contentId,
         title: cutTitle(trimText(title)) || contentId,
-        subtitle: artist,
         artist: artist,
         artists: [{ id: "", title: artist }],
         artworkUrl: artworkUrl,
         webUrl: "https://www.nicovideo.jp/watch/" + contentId
     };
+    if (views) card.subtitle = views + " lượt xem";
     if (durationSec > 0) card.durationMs = durationSec * 1000;
     return card;
 }

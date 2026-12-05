@@ -91,15 +91,38 @@ function fillDurations(items) {
     }
 }
 
-function firstRunText(obj) {
-    var text = getTextValue(obj);
-    if (text) return text;
-    var runs = obj && obj.runs ? obj.runs : [];
-    var out = [];
-    for (var i = 0; i < runs.length; i++) {
-        if (runs[i] && runs[i].text && runs[i].text !== " • ") out.push(runs[i].text);
+function splitYtmRuns(obj) {
+    if (!obj) return [];
+    var parts = [];
+    if (obj.runs && obj.runs.length) {
+        var cur = [];
+        for (var i = 0; i < obj.runs.length; i++) {
+            var t = obj.runs[i] && obj.runs[i].text ? String(obj.runs[i].text) : "";
+            if (/^\s*[\u2022\u00b7]\s*$/.test(t)) {
+                var joined = trimText(cur.join(""));
+                if (joined) parts.push(joined);
+                cur = [];
+            } else {
+                cur.push(t);
+            }
+        }
+        var tail = trimText(cur.join(""));
+        if (tail) parts.push(tail);
+        return parts;
     }
-    return trimText(out.join(""));
+    var raw = getTextValue(obj);
+    if (!raw) return [];
+    var split = raw.split(/\s*[\u2022\u00b7]\s*/);
+    for (var j = 0; j < split.length; j++) {
+        var s = trimText(split[j]);
+        if (s) parts.push(s);
+    }
+    return parts;
+}
+
+function firstRunText(obj) {
+    var parts = splitYtmRuns(obj);
+    return parts.length ? parts[0] : "";
 }
 
 function channelIdFromColumn(column) {
@@ -126,9 +149,27 @@ function parseResponsiveListItem(item, ranked) {
     var columns = item.flexColumns || [];
     var title = columns.length ? firstRunText((columns[0].musicResponsiveListItemFlexColumnRenderer || {}).text) : "";
     if (!title) return null;
-    var artist = columns.length > 1 ? firstRunText((columns[1].musicResponsiveListItemFlexColumnRenderer || {}).text) : "";
+
+    var col1Parts = columns.length > 1
+        ? splitYtmRuns((columns[1].musicResponsiveListItemFlexColumnRenderer || {}).text)
+        : [];
+    var cleanCol1 = [];
+    for (var c = 0; c < col1Parts.length; c++) {
+        if (!KIND_ONLY_PART.test(col1Parts[c]) && !COUNT_ONLY_PART.test(col1Parts[c])) {
+            cleanCol1.push(col1Parts[c]);
+        }
+    }
+    var artist = cleanCol1.length ? cleanCol1[0] : "";
+    var extraParts = cleanCol1.slice(1);
+    for (var cx = 2; cx < columns.length; cx++) {
+        var moreParts = splitYtmRuns((columns[cx].musicResponsiveListItemFlexColumnRenderer || {}).text);
+        for (var mp = 0; mp < moreParts.length; mp++) {
+            extraParts.push(moreParts[mp]);
+        }
+    }
     if (!artist) artist = "YouTube Music";
     var channelId = columns.length > 1 ? channelIdFromColumn(columns[1]) : "";
+    var extra = joinExtraParts(extraParts, artist);
 
     var durationMs = 0;
     var fixed = item.fixedColumns || [];
@@ -147,12 +188,12 @@ function parseResponsiveListItem(item, ranked) {
         kind: "track",
         id: id,
         title: title,
-        subtitle: artist,
         artist: artist,
         artists: [{ id: channelId, title: artist }],
         artworkUrl: artworkUrl,
         webUrl: YT_BASE + "/watch?v=" + id
     };
+    if (extra) card.subtitle = extra;
     if (durationMs > 0) card.durationMs = durationMs;
     if (ranked) card.rank = true;
     return card;
@@ -172,22 +213,35 @@ function parseYtmTwoRow(item, owner) {
         var tn = item.thumbnailRenderer.musicThumbnailRenderer.thumbnail;
         thumbs = tn && tn.thumbnails ? tn.thumbnails : null;
     }
-    var subtitle = dropKindParts(getTextValue(item.subtitle));
+    var subParts = splitYtmRuns(item.subtitle);
     var artists = [{ id: owner.id, title: owner.title }];
 
     var videoId = ep.watchEndpoint && ep.watchEndpoint.videoId;
     if (videoId) {
-        var artist = firstRunText({ runs: (item.subtitle && item.subtitle.runs || []).slice(0, 1) }) || owner.title;
-        return {
+        var clean = [];
+        for (var i = 0; i < subParts.length; i++) {
+            if (!KIND_ONLY_PART.test(subParts[i]) && !COUNT_ONLY_PART.test(subParts[i])) {
+                clean.push(subParts[i]);
+            }
+        }
+        var artist = owner.title;
+        var extraParts = clean;
+        if (clean.length && !/^\d[\d.,\s]*(?:N|Tr|Tỉ|K|M|B)?\s*(?:lượt xem|lượt phát|views?|plays?)/i.test(clean[0])) {
+            artist = clean[0];
+            extraParts = clean.slice(1);
+        }
+        var trackExtra = joinExtraParts(extraParts, artist);
+        var trackCard = {
             kind: "track",
             id: videoId,
             title: title,
-            subtitle: artist,
             artist: artist,
             artists: artists,
             artworkUrl: chooseArtworkUrl(thumbs, videoId),
             webUrl: YT_BASE + "/watch?v=" + videoId
         };
+        if (trackExtra) trackCard.subtitle = trackExtra;
+        return trackCard;
     }
 
     title = stripKindPrefix(title); // albums and playlists only: tracks returned above
@@ -195,33 +249,36 @@ function parseYtmTwoRow(item, owner) {
     var browseId = browse.browseId || "";
     var cfg = browse.browseEndpointContextSupportedConfigs;
     var pageType = cfg && cfg.browseEndpointContextMusicConfig && cfg.browseEndpointContextMusicConfig.pageType;
+    var cardExtra = joinExtraParts(subParts, owner.title);
     if (pageType === "MUSIC_PAGE_TYPE_ALBUM") {
         // The album's playlist id sits in the card's menu / play button.
         var m = JSON.stringify(item).match(/"playlistId":"(OLAK5uy_[A-Za-z0-9_-]+)"/);
         if (!m) return null;
-        return {
+        var albCard = {
             kind: "album",
             id: m[1],
             title: title,
-            subtitle: subtitle || owner.title,
             artist: owner.title,
             artists: artists,
             artworkUrl: chooseArtworkUrl(thumbs, m[1]),
             webUrl: YT_BASE + "/playlist?list=" + m[1]
         };
+        if (cardExtra) albCard.subtitle = cardExtra;
+        return albCard;
     }
     if (/^VL(PL|OLAK5uy_)/.test(browseId)) {
         var listId = browseId.replace(/^VL/, "");
-        return {
+        var plCard = {
             kind: "playlist",
             id: listId,
             title: title,
-            subtitle: subtitle || owner.title,
             artist: owner.title,
             artists: artists,
             artworkUrl: chooseArtworkUrl(thumbs, listId),
             webUrl: YT_BASE + "/playlist?list=" + listId
         };
+        if (cardExtra) plCard.subtitle = cardExtra;
+        return plCard;
     }
     return null;
 }

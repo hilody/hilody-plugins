@@ -13,14 +13,13 @@ function execute(input) {
         var oembedUrl = "https://www.youtube.com/oembed?url=" + encodeURIComponent(YT_BASE + "/watch?v=" + videoId) + "&format=json";
         var oembedRsp = fetch(oembedUrl, { headers: buildPreferredHeaders() });
         var oembedJson = safeJsonParse(oembedRsp.text()) || {};
+        var author = oembedJson.author_name || "YouTube";
         return Response.success({
             kind: "track",
             id: videoId,
             title: oembedJson.title || "Video YouTube",
-            subtitle: oembedJson.author_name || "YouTube",
-            artist: oembedJson.author_name || "YouTube",
-            artists: [{ id: "", title: oembedJson.author_name || "YouTube" }],
-            durationMs: 0,
+            artist: author,
+            artists: [{ id: "", title: author }],
             artworkUrl: sanitizeArtworkUrl(oembedJson.thumbnail_url, videoId),
             webUrl: YT_BASE + "/watch?v=" + videoId
         });
@@ -33,16 +32,18 @@ function execute(input) {
         var plRsp = fetch(playlistUrl, { headers: buildPreferredHeaders() });
         var plData = extractInitialDataFromHtml(plRsp.text());
         var mf = plData && plData.microformat && plData.microformat.microformatDataRenderer ? plData.microformat.microformatDataRenderer : null;
-        var title = (mf && mf.title) || "Danh sách phát YouTube";
+        var title = stripKindPrefix((mf && mf.title) || "Danh sách phát YouTube");
         var thumbnails = mf && mf.thumbnail && mf.thumbnail.thumbnails ? mf.thumbnail.thumbnails : null;
-        return Response.success({
+        var owner = detailOwner(plData);
+        var plRes = {
             kind: "playlist",
             id: playlistId,
             title: title,
-            artist: "YouTube",
             artworkUrl: chooseArtworkUrl(thumbnails, playlistId),
             webUrl: YT_BASE + "/playlist?list=" + playlistId
-        });
+        };
+        if (owner) plRes.artist = owner;
+        return Response.success(plRes);
     }
 
     // Check channel / user

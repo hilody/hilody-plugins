@@ -184,7 +184,6 @@ function parseJamendoTrack(t) {
         kind: "track",
         id: rawId,
         title: title,
-        subtitle: artist,
         artist: artist,
         artists: [{ id: String(t.artist_id || ""), title: artist }],
         album: album,
@@ -192,6 +191,9 @@ function parseJamendoTrack(t) {
         artworkUrl: artworkUrl,
         webUrl: t.shareurl || ("https://www.jamendo.com/track/" + rawId)
     };
+    if (album && album.toLowerCase() !== artist.toLowerCase() && album.toLowerCase() !== "jamendo" && album.toLowerCase() !== "jamendo music") {
+        card.subtitle = album;
+    }
     if (durationSec > 0) card.durationMs = durationSec * 1000;
     return card;
 }

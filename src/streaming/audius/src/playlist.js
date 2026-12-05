@@ -42,23 +42,24 @@ function execute(input) {
     }
 
     var title = trimText(pl.playlist_name || pl.title || "Playlist");
-    var artist = pl.user ? trimText(pl.user.name || pl.user.handle || "Audius") : "Audius";
+    var artist = pl.user ? trimText(pl.user.name || pl.user.handle || "") : "";
+    var knownArtist = artist && artist.toLowerCase() !== "audius" ? artist : "";
     var artworkUrl = chooseArtworkUrl(pl.artwork);
     var webUrl = pl.permalink ? (AUDIUS_WEB_BASE + pl.permalink) : (AUDIUS_WEB_BASE + "/playlists/" + id);
 
     var result = {
         info: {
             title: title,
-            subtitle: artist || undefined,
             artworkUrl: artworkUrl,
             description: trimText(pl.description || ""),
             webUrl: webUrl,
-            artists: [{ id: String(pl.user ? pl.user.id : ""), title: artist }]
+            artists: knownArtist ? [{ id: String(pl.user ? pl.user.id : ""), title: knownArtist }] : []
         },
         tracks: tracks,
         next: null,
         sections: []
     };
+    if (knownArtist) result.info.subtitle = knownArtist;
 
     cacheSet(cacheKey, result, 120000);
     return Response.success(result);

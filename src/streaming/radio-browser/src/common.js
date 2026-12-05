@@ -202,14 +202,28 @@ function parseRadioCard(station) {
 
     var title = cutTitle(trimText(station.name)) || "Đài phát thanh";
 
-    var artistParts = [];
-    if (station.country) artistParts.push(trimText(station.country));
-    if (station.tags) {
-        var firstTag = trimText(station.tags.split(",")[0]);
-        if (firstTag) artistParts.push(firstTag);
+    var country = trimText(station.country || "");
+    var artist = country || "Radio";
+
+    var extraParts = [];
+    var bitrate = parseInt(station.bitrate, 10) || 0;
+    if (bitrate > 0) {
+        extraParts.push(bitrate + " kbps");
+    } else if (station.codec) {
+        extraParts.push(trimText(station.codec).toUpperCase());
     }
-    if (station.codec) artistParts.push(station.codec.toUpperCase());
-    var artist = artistParts.join(" • ") || "Radio";
+    if (station.tags) {
+        var tagList = station.tags.split(",");
+        for (var ti = 0; ti < tagList.length; ti++) {
+            var t = trimText(tagList[ti]);
+            if (!t) continue;
+            if (/^\d+\s*kbps$/i.test(t)) continue;
+            if (t.toLowerCase() === artist.toLowerCase() || t.toLowerCase() === "radio browser") continue;
+            extraParts.push(t);
+            break;
+        }
+    }
+    var extra = extraParts.join(" · ");
 
     // The app drops a non-https cover. Many stations list an http favicon
     // whose site also serves https, so try https first; else no cover.
@@ -217,16 +231,17 @@ function parseRadioCard(station) {
     var webUrl = station.homepage || ("https://www.radio-browser.info/history/" + id);
 
     // A live station has no duration, so the field is left out entirely.
-    return {
+    var card = {
         kind: "track",
         id: id,
         title: title,
-        subtitle: artist,
         artist: artist,
         artists: [{ id: station.countrycode || "", title: artist }],
         artworkUrl: artworkUrl,
         webUrl: webUrl
     };
+    if (extra) card.subtitle = extra;
+    return card;
 }
 
 function parseTagCard(tagObj) {
@@ -239,7 +254,6 @@ function parseTagCard(tagObj) {
         kind: "genre",
         id: tag,
         title: name,
-        subtitle: tagObj.stationcount ? (tagObj.stationcount + " đài phát") : "Thể loại",
         genre: tag
     };
 }
@@ -247,16 +261,12 @@ function parseTagCard(tagObj) {
 function parseCountryCard(countryObj) {
     if (!countryObj) return null;
     var name = trimText(countryObj.name || "");
-    var code = trimText(countryObj.iso_3166_1 || countryObj.code || name);
     if (!name) return null;
 
-    var count = countryObj.stationcount ? (countryObj.stationcount + " đài phát") : "Quốc gia";
     return {
         kind: "artist",
         id: name,
-        title: name,
-        subtitle: count,
-        artist: name
+        title: name
     };
 }
 

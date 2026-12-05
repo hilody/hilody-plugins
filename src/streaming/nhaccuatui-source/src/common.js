@@ -178,18 +178,22 @@ function parseTrackCard(s) {
 
     var durationSec = typeof s.duration === "number" ? s.duration : 0;
     var artworkUrl = s.image || s.imageShare || s.avatar || "";
+    var albumName = trimText(s.albumName || s.genreName || "");
 
-    return {
+    var card = {
         kind: "track",
         id: s.key,
         title: title,
-        subtitle: artist,
         artist: artist,
         artists: [{ id: String(s.artistId || ""), title: artist }],
-        durationMs: durationSec > 0 ? durationSec * 1000 : 0,
         artworkUrl: artworkUrl,
         webUrl: "https://www.nhaccuatui.com/song/" + s.key
     };
+    if (albumName && albumName.toLowerCase() !== artist.toLowerCase() && albumName.toLowerCase() !== "nhaccuatui") {
+        card.subtitle = albumName;
+    }
+    if (durationSec > 0) card.durationMs = durationSec * 1000;
+    return card;
 }
 
 function parsePlaylistCard(pl) {
@@ -197,19 +201,18 @@ function parsePlaylistCard(pl) {
     var title = trimText(pl.name || pl.title || "");
     if (!title) return null;
 
-    var artist = trimText(pl.artistName || pl.subName || pl.singerName || "NhacCuaTui");
-    var totalSongs = typeof pl.totalSongs === "number" ? pl.totalSongs : 0;
-    var sub = artist + (totalSongs > 0 ? (" · " + totalSongs + " bài hát") : "");
+    var artist = trimText(pl.artistName || pl.subName || pl.singerName || "");
+    if (artist.toLowerCase() === "nhaccuatui") artist = "";
 
-    return {
+    var card = {
         kind: "playlist",
         id: pl.key,
         title: title,
-        subtitle: sub,
-        artist: artist,
         artworkUrl: pl.image || pl.avatar || "",
         webUrl: "https://www.nhaccuatui.com/playlist/" + pl.key
     };
+    if (artist) card.artist = artist;
+    return card;
 }
 
 function parseArtistCard(ar) {
@@ -222,10 +225,10 @@ function parseArtistCard(ar) {
         kind: "artist",
         id: id,
         title: name,
-        artist: name,
         artworkUrl: ar.image || ar.cover || ar.avatar || "",
         webUrl: "https://www.nhaccuatui.com/artist/" + id
     };
-    if (ar.national) card.subtitle = ar.national;
+    var nat = trimText(ar.national || "");
+    if (nat && nat.toLowerCase() !== name.toLowerCase()) card.subtitle = nat;
     return card;
 }

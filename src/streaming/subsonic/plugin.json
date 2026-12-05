@@ -2,7 +2,7 @@
   "metadata": {
     "name": "Subsonic / Navidrome",
     "author": "Kanaru Contributors",
-    "version": 8,
+    "version": 9,
     "apiVersion": 1,
     "type": "streaming",
     "description": "Nguồn phát âm thanh chuẩn Subsonic REST API (hỗ trợ Navidrome, Airsonic, Subsonic, Gonic). Hỗ trợ tìm kiếm, khám phá thư viện cá nhân, thể loại, radio, playlist, nghệ sĩ và stream trực tiếp / transcode.",

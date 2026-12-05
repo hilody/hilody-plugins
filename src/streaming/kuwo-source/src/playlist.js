@@ -37,17 +37,23 @@ function execute(input) {
         if (!m) continue;
         var mId = String(m.id || "").replace(/^MUSIC_/, "").trim();
         if (!mId) continue;
-        items.push({
+        var mArtist = decodeHtml(m.artist || artist);
+        var mAlbum = decodeHtml(m.album || "");
+        var mDur = (parseInt(m.duration || "0", 10) || 0) * 1000;
+        var trackCard = {
             kind: "track",
             id: mId,
             title: decodeHtml(m.name || ""),
-            subtitle: decodeHtml(m.artist || artist),
-            artist: decodeHtml(m.artist || artist),
-            artists: [{ id: "", title: decodeHtml(m.artist || artist) }],
-            durationMs: (parseInt(m.duration || "0", 10) || 0) * 1000,
+            artist: mArtist,
+            artists: [{ id: "", title: mArtist }],
             artworkUrl: m.pic || artworkUrl,
             webUrl: "https://www.kuwo.cn/play_detail/" + mId
-        });
+        };
+        if (mAlbum && mAlbum.toLowerCase() !== mArtist.toLowerCase() && mAlbum.toLowerCase() !== "kuwo music") {
+            trackCard.subtitle = mAlbum;
+        }
+        if (mDur > 0) trackCard.durationMs = mDur;
+        items.push(trackCard);
     }
 
     var result = {

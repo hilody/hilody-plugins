@@ -18,8 +18,6 @@ function execute(input) {
             kind: "playlist",
             id: id,
             title: "Danh sách phát #" + id,
-            subtitle: "Kuwo Music",
-            artist: "Kuwo Music",
             artworkUrl: "",
             webUrl: "https://www.kuwo.cn/playlist_detail/" + id
         });
@@ -31,8 +29,6 @@ function execute(input) {
             kind: "album",
             id: id,
             title: "Album #" + id,
-            subtitle: "Kuwo Music",
-            artist: "Kuwo Music",
             artworkUrl: "",
             webUrl: "https://www.kuwo.cn/album_detail/" + id
         });
@@ -44,8 +40,6 @@ function execute(input) {
             kind: "artist",
             id: id,
             title: "Nghệ sĩ #" + id,
-            subtitle: "Kuwo Music",
-            artist: "Kuwo Music",
             artworkUrl: "",
             webUrl: "https://www.kuwo.cn/singer_detail/" + id
         });
@@ -56,10 +50,8 @@ function execute(input) {
         kind: "track",
         id: id,
         title: "Bài hát Kuwo #" + id,
-        subtitle: "Kuwo Music",
         artist: "Kuwo Music",
         artists: [{ id: "", title: "Kuwo Music" }],
-        durationMs: 0,
         artworkUrl: "",
         webUrl: "https://www.kuwo.cn/play_detail/" + id
     });
