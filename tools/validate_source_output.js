@@ -345,6 +345,82 @@ function validateTabs(slug, tabs, opts = {}) {
   return { problems, summary, skipped, pagesRead };
 }
 
+/**
+ * Reads `artist.js` (or `album.js` / `playlist.js` via opts.script) for one id as
+ * the app does: header title, sections (items, layouts), each section's
+ * `more` script call, and up to `pages` pages of every `more`.
+ */
+function validateDetail(slug, id, opts = {}) {
+  const script = opts.script || 'artist.js';
+  const pages = opts.pages || 2;
+  const deadlineSec = opts.deadlineSec || 60;
+  const problems = [];
+  const manifest = readManifest(slug);
+  let page;
+  try {
+    const run = runScript(script, { id }, { pluginSlug: slug, deadlineSec, disableCacheStorage: true });
+    page = run.result;
+  } catch (err) {
+    return { problems: [`${script} threw: ${err.message}`], skipped: err.message };
+  }
+  if (!page || page.status !== 'ok') {
+    return { problems: [`${script} failed: ${page && page.message}`], data: null };
+  }
+  const data = page.data;
+  const header = data.info || data;
+  const title = typeof header.title === 'string' ? header.title.trim() : '';
+  if (!title || runes(title) > MAX_TITLE_RUNES) problems.push(`${script}: header title must be 1 to ${MAX_TITLE_RUNES} characters`);
+  if (header.artworkUrl && !/^https:\/\//i.test(header.artworkUrl)) problems.push(`${script}: artworkUrl is not https`);
+  if (typeof header.description === 'string' && runes(header.description) > 5000) problems.push(`${script}: description over 5000 characters (the app cuts it)`);
+  const ids = checkPage({ sections: data.sections || [], items: data.tracks }, null, script, problems);
+  if (!ids.length) problems.push(`${script}: no card`);
+
+  const mores = [];
+  for (const [i, s] of (data.sections || []).entries()) {
+    if (!s.more) continue;
+    const key = resolveScript(manifest, s.more.script);
+    if (!key) {
+      problems.push(`${script} section ${i + 1}: more.script ${JSON.stringify(s.more.script)} does not resolve to a non-fixed script`);
+      continue;
+    }
+    const input = s.more.input == null ? '' : s.more.input;
+    if (typeof input !== 'string' || bytes(input) > MAX_TOKEN_BYTES) {
+      problems.push(`${script} section ${i + 1}: more.input is not a string of at most ${MAX_TOKEN_BYTES} bytes`);
+      continue;
+    }
+    mores.push({ title: s.title, script: manifest.script[key], input });
+  }
+  const summary = [];
+  for (const m of mores) {
+    let next = null;
+    const seen = new Set();
+    const line = [];
+    for (let p = 0; p < pages; p++) {
+      const label = `${script} more "${m.title}" page ${p}`;
+      let res;
+      try {
+        res = runScript(m.script, next ? { input: m.input, next } : { input: m.input }, { pluginSlug: slug, deadlineSec, disableCacheStorage: true }).result;
+      } catch (err) {
+        problems.push(`${label}: threw ${err.message}`);
+        break;
+      }
+      if (!res || res.status !== 'ok') {
+        problems.push(`${label}: error ${res && res.message}`);
+        break;
+      }
+      const got = checkPage(res.data, next, label, problems);
+      const fresh = got.filter((x) => !seen.has(x));
+      got.forEach((x) => seen.add(x));
+      line.push(`${got.length} cards, ${fresh.length} new, next=${res.data.next ? 'yes' : 'no'}`);
+      if (p > 0 && got.length > 0 && fresh.length === 0) problems.push(`${label}: no new id (the app would show the same rows again)`);
+      if (!res.data.next) break;
+      next = res.data.next;
+    }
+    summary.push(`more "${m.title}": ${line.join(' | ')}`);
+  }
+  return { problems, data, summary };
+}
+
 function main(argv) {
   const slugs = argv.slice(2);
   if (!slugs.length) {
@@ -353,7 +429,19 @@ function main(argv) {
   }
   let failed = false;
   let skippedAll = true;
-  for (const slug of slugs) {
+  for (const arg of slugs) {
+    // `<slug>` checks home + tabs; `<slug>:<script>=<id>` checks one detail page.
+    const detail = arg.match(/^([^:]+):(artist|album|playlist)=(.+)$/);
+    if (detail) {
+      const res = validateDetail(detail[1], detail[3], { script: `${detail[2]}.js` });
+      console.log(`=== ${detail[1]} ${detail[2]} ${detail[3]}${res.skipped ? ' (SKIPPED: ' + res.skipped + ')' : ''}`);
+      for (const line of res.summary || []) console.log(`  ${line}`);
+      console.log(`  problems: ${res.problems.length ? '\n   - ' + res.problems.join('\n   - ') : 'none'}`);
+      if (res.problems.length) failed = true;
+      if (!res.skipped) skippedAll = false;
+      continue;
+    }
+    const slug = arg;
     const home = validateHome(slug);
     const tabs = validateTabs(slug, home.tabs);
     const problems = [...home.problems, ...tabs.problems];
@@ -369,4 +457,4 @@ function main(argv) {
 
 if (require.main === module) main(process.argv);
 
-module.exports = { validateHome, validateTabs, resolveScript, checkPage };
+module.exports = { validateHome, validateTabs, validateDetail, resolveScript, checkPage };

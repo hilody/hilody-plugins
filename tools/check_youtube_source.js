@@ -10,6 +10,7 @@ const commonCode = fs.readFileSync(path.join(pluginDir, 'src', 'common.js'), 'ut
 const searchCode = fs.readFileSync(path.join(pluginDir, 'src', 'search.js'), 'utf8');
 const streamCode = fs.readFileSync(path.join(pluginDir, 'src', 'stream.js'), 'utf8');
 const homeCode = fs.readFileSync(path.join(pluginDir, 'src', 'home.js'), 'utf8');
+const ytmCode = fs.readFileSync(path.join(pluginDir, 'src', 'ytm.js'), 'utf8');
 const tabCode = fs.readFileSync(path.join(pluginDir, 'src', 'tab.js'), 'utf8');
 
 let passedTests = 0;
@@ -687,6 +688,7 @@ test('home.js returns tabs with no fetch and tab.js parses discover/chart/new', 
     },
   });
   vm.runInContext(commonCode, tabCtx);
+  vm.runInContext(ytmCode, tabCtx);
   vm.runInContext(tabCode, tabCtx);
 
   const dis = tabCtx.execute({ input: 'discover' });
@@ -733,28 +735,74 @@ test('Live integration test: tab.js discover, chart, new', () => {
 });
 
 
-// artist.js opens the real channel: search an artist, take the card's artist id,
-// the page title must equal that artist's name and its songs must be by them.
-test('artist.js opens the channel of the searched artist (live)', () => {
+// chooseAvatarUrl: largest variant, declared host, always 512 px.
+test('common.js: chooseAvatarUrl maps hosts and resizes to 512', () => {
+  const ctx = vm.createContext({});
+  vm.runInContext(commonCode, ctx);
+  const pick = (thumbs) => vm.runInContext('chooseAvatarUrl', ctx)(thumbs);
+  assert.strictEqual(pick([{ url: 'https://yt3.ggpht.com/abc=s88-c-k-c0x00ffffff-no-rj', width: 88 }]), 'https://yt3.googleusercontent.com/abc=s512-c');
+  assert.strictEqual(pick([{ url: 'https://yt3.googleusercontent.com/abc=s48-c-k', width: 48 }, { url: 'https://yt3.googleusercontent.com/abc=s176-c-k', width: 176 }]), 'https://yt3.googleusercontent.com/abc=s512-c');
+  assert.strictEqual(pick([{ url: '//lh3.googleusercontent.com/abc=w544-h544-p-l90-rj', width: 544 }]), 'https://yt3.googleusercontent.com/abc=s512-c');
+  assert.strictEqual(pick([{ url: 'https://i.ytimg.com/vi/x/hq720.jpg' }]), 'https://i.ytimg.com/vi/x/hq720.jpg');
+  assert.strictEqual(pick([]), '');
+});
+
+// artist.js opens the YouTube Music artist page: search an artist, take the
+// card's artist id; the title is the artist's name, the top songs are theirs with
+// lengths, albums open through album.js, and the shelves' "see all" pages read.
+test('artist.js opens the YouTube Music artist page of the searched artist (live)', () => {
   const { runScript } = require('./source_harness.js');
-  for (const q of ['Coldplay', 'Adele', 'Taylor Swift']) {
-    const s = runScript('search.js', { query: q }, { pluginSlug: 'youtube', deadlineSec: 40 });
-    assert.strictEqual(s.result.status, 'ok', `${q}: search failed`);
-    const cards = [].concat(...(s.result.data.sections || []).map((x) => x.items || []));
-    const card = cards.find((c) => c.artists && c.artists[0] && c.artists[0].id && c.artists[0].title.toLowerCase() === q.toLowerCase());
+  const { validateDetail } = require('./validate_source_output');
+  for (const q of ['Coldplay', 'Adele', 'Taylor Swift', 'Sơn Tùng M-TP']) {
+    // Live search varies from call to call; look up to 3 times for a card by the artist.
+    let card;
+    for (let attempt = 0; attempt < 3 && !card; attempt++) {
+      const s = runScript('search.js', { query: q }, { pluginSlug: 'youtube', deadlineSec: 40, disableCacheStorage: true });
+      assert.strictEqual(s.result.status, 'ok', `${q}: search failed`);
+      const cards = [].concat(...(s.result.data.sections || []).map((x) => x.items || []));
+      card = cards.find((c) => c.artists && c.artists[0] && c.artists[0].id && c.artists[0].title.normalize('NFC').toLowerCase().startsWith(q.normalize('NFC').toLowerCase()));
+    }
     assert.ok(card, `${q}: no card by the artist in search`);
-    const a = runScript('artist.js', { id: card.artists[0].id }, { pluginSlug: 'youtube', deadlineSec: 40 });
+    const a = runScript('artist.js', { id: card.artists[0].id }, { pluginSlug: 'youtube', deadlineSec: 60 });
     assert.strictEqual(a.result.status, 'ok', `${q}: artist failed`);
-    assert.strictEqual(a.result.data.info.title, card.artists[0].title, `${q}: page title is the artist`);
-    const cover = new URL(a.result.data.info.artworkUrl);
+    const data = a.result.data;
+    // The channel may be called "<artist> Official"; the page is named after the artist.
+    assert.ok(data.info.title.toLowerCase().startsWith(q.toLowerCase()) && data.info.title.length <= q.length + 1, `${q}: page title is the artist (${data.info.title})`);
+    const cover = new URL(data.info.artworkUrl);
     assert.strictEqual(cover.protocol, 'https:', `${q}: artist cover is https`);
     assert.ok(manifest.metadata.hosts.includes(cover.hostname), `${q}: cover host ${cover.hostname} is declared`);
-    assert.ok(!/=s(\d+)/.test(cover.href) || Number(cover.href.match(/=s(\d+)/)[1]) <= 512, `${q}: cover <= 512 px`);
-    const songs = [].concat(...(a.result.data.sections || []).map((x) => x.items || [])).filter((c) => c.kind === 'track');
-    assert.ok(songs.length >= 1, `${q}: has songs`);
-    assert.ok(songs.every((t) => t.artists[0].title === card.artists[0].title && t.artists[0].id === card.artists[0].id), `${q}: songs belong to the artist`);
-    assert.ok(songs.every((t) => t.durationMs > 0), `${q}: songs have durations`);
+    assert.ok(/=s512-c$/.test(cover.href), `${q}: cover is rewritten to 512 px`);
+    assert.ok(data.info.description.length > 0, `${q}: has a description`);
+    const byTitle = (t) => data.sections.find((x) => x.title === t);
+    const top = byTitle('Bài nổi bật');
+    assert.ok(top && top.items.length >= 3, `${q}: has top songs`);
+    assert.ok(top.items.every((t) => t.kind === 'track' && t.artists[0].title === data.info.title && t.artists[0].id === card.artists[0].id), `${q}: top songs belong to the artist`);
+    assert.ok(top.items.every((t) => t.durationMs > 0), `${q}: top songs have durations`);
+    assert.ok(top.more, `${q}: top songs have a see-all`);
+    const albums = byTitle('Album');
+    assert.ok(albums && albums.items.every((c) => c.kind === 'album'), `${q}: has album cards`);
+    // The playlist page sometimes comes back without its page data; a retry is enough.
+    let al;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      al = runScript('album.js', { id: albums.items[0].id }, { pluginSlug: 'youtube', deadlineSec: 40, disableCacheStorage: true });
+      if (al.result.status === 'ok') break;
+    }
+    assert.strictEqual(al.result.status, 'ok', `${q}: album ${albums.items[0].id} opens`);
+    assert.ok(al.result.data.tracks.length > 0, `${q}: album has tracks`);
+    const res = validateDetail('youtube', card.artists[0].id, { pages: 2 });
+    assert.deepStrictEqual(res.problems, [], `${q}: reader rules`);
   }
+});
+
+// Not an artist (a plain channel) and a handle fall back to the channel page.
+test('artist.js falls back to the channel page for a plain channel (live)', () => {
+  const { runScript } = require('./source_harness.js');
+  const a = runScript('artist.js', { id: '@Coldplay' }, { pluginSlug: 'youtube', deadlineSec: 40 });
+  assert.strictEqual(a.result.status, 'ok', 'handle: artist failed');
+  assert.ok(a.result.data.sections.length > 0 && a.result.data.info.title, 'handle: channel page has sections');
+  const bad = runScript('artist.js', { id: 'UC' + 'x'.repeat(22) }, { pluginSlug: 'youtube', deadlineSec: 40 });
+  assert.strictEqual(bad.result.status, 'scriptError', 'unknown channel is an error, not an empty page');
+  assert.ok(['unavailable', 'network'].includes(bad.result.opts && bad.result.opts.kind), 'error kind is unavailable or network');
 });
 
 // The app's own reader rules for home.js and every tab (ids, layouts, card

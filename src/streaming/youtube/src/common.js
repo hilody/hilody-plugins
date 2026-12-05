@@ -596,22 +596,32 @@ function sanitizeArtworkUrl(url, videoId) {
     return str;
 }
 
-// Channel avatar: largest variant up to 512 px, https. Google avatar urls end
-// in "=sNNN-..."; a larger one is rewritten to =s512 (the size is a url param).
+// Channel / artist avatar: the largest variant, https, on a declared host,
+// always rewritten to 512 px. Google image urls end in a size parameter
+// ("=s88-c-k-...", "=w544-h544-p-l90-rj"); it is replaced by "=s512-c"
+// (square crop), which any variant of the same image accepts.
 function chooseAvatarUrl(thumbnails) {
     if (!thumbnails || !thumbnails.length) return "";
     var best = null;
+    var bestW = -1;
     for (var i = 0; i < thumbnails.length; i++) {
         var t = thumbnails[i];
         if (!t || !t.url) continue;
         var w = t.width || 0;
-        if (w > 0 && w <= 512 && (!best || w > (best.width || 0))) best = t;
+        if (w >= bestW) { best = t; bestW = w; }
     }
-    var url = String((best || thumbnails[thumbnails.length - 1] || {}).url || "");
+    var url = String((best || {}).url || "");
     if (!url) return "";
     if (url.indexOf("//") === 0) url = "https:" + url;
     url = url.replace(/^http:\/\//, "https://");
-    url = url.replace(/=s(\d+)(?=-|$)/, function (m, n) { return parseInt(n, 10) > 512 ? "=s512" : m; });
+    // One host serves every Google image; yt3.googleusercontent.com is declared.
+    url = url.replace(/^https:\/\/(?:yt3\.ggpht\.com|lh\d+\.googleusercontent\.com)\//, "https://yt3.googleusercontent.com/");
+    if (/^https:\/\/yt3\.googleusercontent\.com\//.test(url)) {
+        // Any size parameter becomes =s512-c, whatever variant was largest: a
+        // tiny one (88 px) would look blurry, and the image is served at 512.
+        var m = url.match(/=(?:s\d+|w\d+-h\d+)(?:-[^=?\/]*)?$/);
+        url = (m ? url.slice(0, m.index) : url) + "=s512-c";
+    }
     return url;
 }
 
