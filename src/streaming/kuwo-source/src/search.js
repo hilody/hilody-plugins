@@ -25,8 +25,7 @@ function execute(input) {
                 kind: "track",
                 id: kuwoId,
                 title: "Bài hát Kuwo #" + kuwoId,
-                artist: "Kuwo Music",
-                artists: [{ id: "", title: "Kuwo Music" }],
+                artists: [],
                 artworkUrl: "",
                 webUrl: "https://www.kuwo.cn/play_detail/" + kuwoId
             };

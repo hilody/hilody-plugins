@@ -139,6 +139,22 @@ function channelIdFromColumn(column) {
     return "";
 }
 
+function albumFromColumn(column) {
+    var renderer = column && column.musicResponsiveListItemFlexColumnRenderer;
+    var text = renderer && renderer.text;
+    var runs = text && text.runs ? text.runs : [];
+    for (var i = 0; i < runs.length; i++) {
+        var endpoint = runs[i] && runs[i].navigationEndpoint;
+        var browse = endpoint && endpoint.browseEndpoint;
+        var cfg = browse && browse.browseEndpointContextSupportedConfigs;
+        var pageType = cfg && cfg.browseEndpointContextMusicConfig && cfg.browseEndpointContextMusicConfig.pageType;
+        if (pageType === "MUSIC_PAGE_TYPE_ALBUM") {
+            return { id: browse.browseId || "", title: trimText(runs[i].text || getTextValue(text)) };
+        }
+    }
+    return null;
+}
+
 function parseResponsiveListItem(item, ranked) {
     if (!item) return null;
     var json = JSON.stringify(item);
@@ -159,15 +175,35 @@ function parseResponsiveListItem(item, ranked) {
             cleanCol1.push(col1Parts[c]);
         }
     }
-    var artist = cleanCol1.length ? cleanCol1[0] : "";
-    var extraParts = cleanCol1.slice(1);
+    var mergedCol1 = mergeArtistParts(cleanCol1);
+    var artist = mergedCol1.artist;
+    if (SOURCE_ONLY_PART.test(artist)) artist = "";
+    var extraParts = [];
+    var plays = 0;
+    var albumInfo = null;
+
+    for (var r1 = 0; r1 < mergedCol1.rest.length; r1++) {
+        var p1 = parseCompactPlays(mergedCol1.rest[r1]);
+        if (p1 > 0 && !plays) plays = p1;
+        else extraParts.push(mergedCol1.rest[r1]);
+    }
+
     for (var cx = 2; cx < columns.length; cx++) {
+        var alb = albumFromColumn(columns[cx]);
+        if (alb && alb.title) {
+            if (!albumInfo) albumInfo = alb;
+            continue;
+        }
         var moreParts = splitYtmRuns((columns[cx].musicResponsiveListItemFlexColumnRenderer || {}).text);
         for (var mp = 0; mp < moreParts.length; mp++) {
-            extraParts.push(moreParts[mp]);
+            var parsedPlays = parseCompactPlays(moreParts[mp]);
+            if (parsedPlays > 0 && !plays) {
+                plays = parsedPlays;
+            } else {
+                extraParts.push(moreParts[mp]);
+            }
         }
     }
-    if (!artist) artist = "YouTube Music";
     var channelId = columns.length > 1 ? channelIdFromColumn(columns[1]) : "";
     var extra = joinExtraParts(extraParts, artist);
 
@@ -188,11 +224,16 @@ function parseResponsiveListItem(item, ranked) {
         kind: "track",
         id: id,
         title: title,
-        artist: artist,
-        artists: [{ id: channelId, title: artist }],
+        artists: artist ? [{ id: channelId, title: artist }] : [],
         artworkUrl: artworkUrl,
         webUrl: YT_BASE + "/watch?v=" + id
     };
+    if (artist) card.artist = artist;
+    if (albumInfo && albumInfo.title) {
+        card.album = albumInfo.title;
+        if (albumInfo.id) card.albums = [{ id: albumInfo.id, title: albumInfo.title }];
+    }
+    if (plays > 0) card.plays = plays;
     if (extra) card.subtitle = extra;
     if (durationMs > 0) card.durationMs = durationMs;
     if (ranked) card.rank = true;
@@ -226,9 +267,10 @@ function parseYtmTwoRow(item, owner) {
         }
         var artist = owner.title;
         var extraParts = clean;
-        if (clean.length && !/^\d[\d.,\s]*(?:N|Tr|Tỉ|K|M|B)?\s*(?:lượt xem|lượt phát|views?|plays?)/i.test(clean[0])) {
-            artist = clean[0];
-            extraParts = clean.slice(1);
+        if (clean.length && !/^\d[\d.,\s]*(?:N|Tr|Tỉ|T|K|M|B)?\s*(?:lượt xem|lượt phát|views?|plays?)/i.test(clean[0])) {
+            var merged = mergeArtistParts(clean);
+            artist = merged.artist || owner.title;
+            extraParts = merged.rest;
         }
         var trackExtra = joinExtraParts(extraParts, artist);
         var trackCard = {

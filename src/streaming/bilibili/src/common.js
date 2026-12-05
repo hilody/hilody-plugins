@@ -164,7 +164,8 @@ function parseTrackCard(item) {
     if (!bvid) return null;
 
     var title = stripHtml(item.title) || "Không có tiêu đề";
-    var artist = trimText(item.author || (item.owner && item.owner.name) || "Bilibili");
+    var artist = trimText(item.author || (item.owner && item.owner.name) || "");
+    if (artist.toLowerCase() === "bilibili") artist = "";
     var mid = String(item.mid || (item.owner && item.owner.mid) || "");
     var durationMs = parseDurationMs(item.duration);
     var artworkUrl = chooseArtworkUrl(item.pic);
@@ -175,11 +176,11 @@ function parseTrackCard(item) {
         kind: "track",
         id: bvid,
         title: title,
-        artist: artist,
-        artists: [{ id: mid, title: artist }],
+        artists: artist ? [{ id: mid, title: artist }] : [],
         artworkUrl: artworkUrl,
         webUrl: webUrl
     };
+    if (artist) card.artist = artist;
     if (views) card.subtitle = views + " lượt xem";
     // An unknown duration is left out, not sent as 0 (the app reads 0 as null).
     if (durationMs > 0) card.durationMs = durationMs;

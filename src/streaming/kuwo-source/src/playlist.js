@@ -38,19 +38,21 @@ function execute(input) {
         var mId = String(m.id || "").replace(/^MUSIC_/, "").trim();
         if (!mId) continue;
         var mArtist = decodeHtml(m.artist || artist);
+        if (mArtist.toLowerCase() === "kuwo music") mArtist = "";
         var mAlbum = decodeHtml(m.album || "");
         var mDur = (parseInt(m.duration || "0", 10) || 0) * 1000;
         var trackCard = {
             kind: "track",
             id: mId,
             title: decodeHtml(m.name || ""),
-            artist: mArtist,
-            artists: [{ id: "", title: mArtist }],
+            artists: mArtist ? [{ id: "", title: mArtist }] : [],
             artworkUrl: m.pic || artworkUrl,
             webUrl: "https://www.kuwo.cn/play_detail/" + mId
         };
-        if (mAlbum && mAlbum.toLowerCase() !== mArtist.toLowerCase() && mAlbum.toLowerCase() !== "kuwo music") {
-            trackCard.subtitle = mAlbum;
+        if (mArtist) trackCard.artist = mArtist;
+        if (mAlbum) {
+            trackCard.album = mAlbum;
+            if (m.albumid) trackCard.albums = [{ id: String(m.albumid), title: mAlbum }];
         }
         if (mDur > 0) trackCard.durationMs = mDur;
         items.push(trackCard);

@@ -2,7 +2,7 @@
   "metadata": {
     "name": "Jamendo Music",
     "author": "Kanaru Contributors",
-    "version": 5,
+    "version": 6,
     "apiVersion": 1,
     "type": "streaming",
     "description": "Nguồn phát âm thanh Jamendo Music (api.jamendo.com - MP3 320 kbps) cho Kanaru. Khám phá kho nhạc độc lập Creative Commons lớn nhất thế giới với hơn 600.000 bài hát bản quyền tự do.",

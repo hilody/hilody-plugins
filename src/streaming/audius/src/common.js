@@ -149,7 +149,7 @@ function parseTrackCard(track) {
     if (!artist && track.artists && track.artists.length) {
         artist = trimText(track.artists[0].name || "");
     }
-    if (!artist) artist = "Audius";
+    if (artist.toLowerCase() === "audius") artist = "";
 
     var durationMs = parseDurationMs(track.duration);
     var artworkUrl = chooseArtworkUrl(track.artwork);
@@ -157,25 +157,22 @@ function parseTrackCard(track) {
         ? (AUDIUS_WEB_BASE + track.permalink)
         : (AUDIUS_WEB_BASE + "/tracks/" + id);
 
-    var extraParts = [];
     var genre = trimText(track.genre || "");
-    if (genre && genre.toLowerCase() !== artist.toLowerCase() && genre.toLowerCase() !== "audius") {
-        extraParts.push(genre);
-    }
-    var plays = compactCountVi(track.play_count);
-    if (plays) extraParts.push(plays + " lượt phát");
-    var extra = extraParts.join(" · ");
+    var plays = Number(track.play_count);
 
     var card = {
         kind: "track",
         id: id,
         title: title,
-        artist: artist,
-        artists: [{ id: userId, title: artist }],
+        artists: artist ? [{ id: userId, title: artist }] : [],
         artworkUrl: artworkUrl,
         webUrl: webUrl
     };
-    if (extra) card.subtitle = extra;
+    if (artist) card.artist = artist;
+    if (genre && genre.toLowerCase() !== artist.toLowerCase() && genre.toLowerCase() !== "audius") {
+        card.subtitle = genre;
+    }
+    if (isFinite(plays) && plays > 0) card.plays = Math.floor(plays);
     if (durationMs > 0) card.durationMs = durationMs;
     return card;
 }

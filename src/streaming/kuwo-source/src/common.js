@@ -140,7 +140,8 @@ function parseTrackCard(item) {
     var title = decodeHtml(item.SONGNAME || item.FSONGNAME || item.NAME || item.name || "");
     if (!title) return null;
 
-    var artist = decodeHtml(item.ARTIST || item.FARTIST || item.artist || "Kuwo Music");
+    var artist = decodeHtml(item.ARTIST || item.FARTIST || item.artist || "");
+    if (artist.toLowerCase() === "kuwo music") artist = "";
     var album = decodeHtml(item.ALBUM || item.FALBUM || item.album || "");
     var durationSec = parseInt(item.DURATION || item.duration || "0", 10) || 0;
 
@@ -157,15 +158,14 @@ function parseTrackCard(item) {
         kind: "track",
         id: rawId,
         title: title,
-        artist: artist,
-        artists: [{ id: String(item.ARTISTID || ""), title: artist }],
-        album: album,
-        albums: album ? [{ id: String(item.ALBUMID || ""), title: album }] : [],
+        artists: artist ? [{ id: String(item.ARTISTID || ""), title: artist }] : [],
         artworkUrl: artworkUrl,
         webUrl: "https://www.kuwo.cn/play_detail/" + rawId
     };
-    if (album && album.toLowerCase() !== artist.toLowerCase() && album.toLowerCase() !== "kuwo music") {
-        card.subtitle = album;
+    if (artist) card.artist = artist;
+    if (album) {
+        card.album = album;
+        if (item.ALBUMID) card.albums = [{ id: String(item.ALBUMID), title: album }];
     }
     if (durationSec > 0) card.durationMs = durationSec * 1000;
     return card;

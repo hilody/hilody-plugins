@@ -203,7 +203,7 @@ function parseRadioCard(station) {
     var title = cutTitle(trimText(station.name)) || "Đài phát thanh";
 
     var country = trimText(station.country || "");
-    var artist = country || "Radio";
+    var artist = country && country.toLowerCase() !== "radio" && country.toLowerCase() !== "radio browser" ? country : "";
 
     var extraParts = [];
     var bitrate = parseInt(station.bitrate, 10) || 0;
@@ -218,7 +218,7 @@ function parseRadioCard(station) {
             var t = trimText(tagList[ti]);
             if (!t) continue;
             if (/^\d+\s*kbps$/i.test(t)) continue;
-            if (t.toLowerCase() === artist.toLowerCase() || t.toLowerCase() === "radio browser") continue;
+            if ((artist && t.toLowerCase() === artist.toLowerCase()) || t.toLowerCase() === "radio browser") continue;
             extraParts.push(t);
             break;
         }
@@ -235,11 +235,11 @@ function parseRadioCard(station) {
         kind: "track",
         id: id,
         title: title,
-        artist: artist,
-        artists: [{ id: station.countrycode || "", title: artist }],
+        artists: artist ? [{ id: station.countrycode || "", title: artist }] : [],
         artworkUrl: artworkUrl,
         webUrl: webUrl
     };
+    if (artist) card.artist = artist;
     if (extra) card.subtitle = extra;
     return card;
 }

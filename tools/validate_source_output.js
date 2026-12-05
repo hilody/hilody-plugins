@@ -136,6 +136,8 @@ let activeHosts = [];
 // Plugins exempt from the artwork host rule. radio-browser covers are station favicons on arbitrary hosts;
 // they stay placeholders until the app may fetch covers from any public https host (todo [ONCOV2]).
 const ARTWORK_HOST_OPT_OUT = new Set(['radio-browser']);
+// Sources whose upstream API genuinely omits creator/country on some records (the app falls back to "Không rõ nghệ sĩ").
+const MISSING_ARTIST_OPT_OUT = new Set(['archive-source', 'radio-browser']);
 let activeSlug = '';
 
 /** Problem text when an artwork URL host is not in the manifest hosts (exact or one-label `*.` wildcard), else null. */
@@ -199,15 +201,40 @@ function checkCard(card, where, problems) {
     const ok = Number.isInteger(card.durationMs) && card.durationMs > 0;
     if (!ok) problems.push(`${where}: durationMs is not a positive integer (${card.durationMs})`);
   }
+  if (card.plays != null) {
+    const ok = Number.isInteger(card.plays) && card.plays >= 0;
+    if (!ok) problems.push(`${where}: plays is not a non-negative integer (${card.plays})`);
+  }
   const isTrack = card.kind == null || card.kind === 'track';
   const artist = typeof card.artist === 'string' ? card.artist.trim() : '';
-  if (isTrack && !artist) {
+  const sourceLower = String(activeSource || '').trim().toLowerCase();
+  if (isTrack && !artist && !MISSING_ARTIST_OPT_OUT.has(activeSlug)) {
     problems.push(`${where}: track card missing artist`);
+  }
+  if (artist && sourceLower && artist.toLowerCase() === sourceLower) {
+    problems.push(`${where}: artist "${artist}" equals source name "${activeSource}"`);
   }
   if (card.subtitle != null) {
     const sub = typeof card.subtitle === 'string' ? card.subtitle.trim() : '';
+    const albumNames = [];
+    if (typeof card.album === 'string' && card.album.trim()) albumNames.push(card.album.trim());
+    if (Array.isArray(card.albums)) {
+      for (const a of card.albums) {
+        if (a && typeof a.title === 'string' && a.title.trim()) albumNames.push(a.title.trim());
+      }
+    }
+    const albumDup = sub
+      ? albumNames.find((a) => {
+          const al = a.toLowerCase();
+          return sub.toLowerCase() === al || sub.split(' · ').some((seg) => seg.trim().toLowerCase() === al);
+        })
+      : null;
     if (sub && artist && sub.toLowerCase() === artist.toLowerCase()) {
       problems.push(`${where}: subtitle "${sub}" equals artist`);
+    } else if (sub && albumDup) {
+      problems.push(`${where}: subtitle "${sub}" duplicates album "${albumDup}"`);
+    } else if (sub && /^(?:và\s+|,\s*)/i.test(sub)) {
+      problems.push(`${where}: subtitle "${sub}" starts with an artist fragment`);
     } else if (sub) {
       const bad = subtitleProblem(sub, activeSource);
       if (bad) problems.push(`${where}: ${bad}`);

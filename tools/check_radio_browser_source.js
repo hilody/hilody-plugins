@@ -355,6 +355,10 @@ test('home.js returns tabs with no fetch and tab.js parses topvote/topclick/vn/c
 test('Live tab.js: returns stations for each tab', () => {
   for (const which of ['topvote', 'topclick', 'vn', 'countries']) {
     const res = runScript('tab.js', { input: which, next: null }, { pluginSlug: 'radio-browser' });
+    if (res.result.status !== 'ok' && res.result.opts && res.result.opts.kind === 'network') {
+      console.log(`  SKIPPED (${which}): ${res.result.message}`);
+      return;
+    }
     assert.strictEqual(res.result.status, 'ok', `tab ${which} failed`);
     assert.ok(Array.isArray(res.result.data.items) && res.result.data.items.length > 0, `tab ${which} empty`);
     console.log(`  ${which}: ${res.result.data.items.length} stations`);
@@ -367,8 +371,8 @@ test('home.js and tab.js output passes the app reader rules', () => {
   const home = validateHome('radio-browser');
   assert.deepStrictEqual(home.problems, []);
   const tabs = validateTabs('radio-browser', home.tabs, { pages: 2 });
-  if (tabs.skipped) {
-    console.log(`  SKIPPED: ${tabs.skipped}`);
+  if (tabs.skipped || (tabs.problems.length && tabs.problems.every((p) => p.includes('(kind network)')))) {
+    console.log(`  SKIPPED: ${tabs.skipped || tabs.problems.join('; ')}`);
     return;
   }
   assert.deepStrictEqual(tabs.problems, []);
@@ -377,6 +381,10 @@ test('home.js and tab.js output passes the app reader rules', () => {
 // 8. Live genre.js test
 test('Live genre.js: returns tags list from Radio Browser', () => {
   const genreRes = runScript('genre.js', {}, { pluginSlug: 'radio-browser' });
+  if (genreRes.result.status !== 'ok' && genreRes.result.opts && genreRes.result.opts.kind === 'network') {
+    console.log(`  SKIPPED: ${genreRes.result.message}`);
+    return;
+  }
   assert.strictEqual(genreRes.result.status, 'ok');
   assert.ok(Array.isArray(genreRes.result.data));
   assert.ok(genreRes.result.data.length > 0);
@@ -387,6 +395,10 @@ test('Live genre.js: returns tags list from Radio Browser', () => {
 // 9. Live autocomplete.js test
 test('Live autocomplete.js: returns station / tag suggestions', () => {
   const acRes = runScript('autocomplete.js', { query: 'jazz' }, { pluginSlug: 'radio-browser' });
+  if (acRes.result.status !== 'ok' && acRes.result.opts && acRes.result.opts.kind === 'network') {
+    console.log(`  SKIPPED: ${acRes.result.message}`);
+    return;
+  }
   assert.strictEqual(acRes.result.status, 'ok');
   assert.ok(Array.isArray(acRes.result.data));
   console.log(`  Suggestions: ${JSON.stringify(acRes.result.data.slice(0, 3))}`);
@@ -395,10 +407,18 @@ test('Live autocomplete.js: returns station / tag suggestions', () => {
 // 10. Live resolve.js test (UUID taken from the live directory so a removed station cannot fail it)
 test('Live resolve.js: resolves station by UUID or stream URL', () => {
   const list = runScript('tab.js', { input: 'topvote', next: null }, { pluginSlug: 'radio-browser' });
+  if (list.result.status !== 'ok' && list.result.opts && list.result.opts.kind === 'network') {
+    console.log(`  SKIPPED: ${list.result.message}`);
+    return;
+  }
   assert.strictEqual(list.result.status, 'ok');
   assert.ok(list.result.data.items.length > 0, 'no live station to resolve');
   const uuid = list.result.data.items[0].id;
   const res = runScript('resolve.js', { id: uuid }, { pluginSlug: 'radio-browser' });
+  if (res.result.status !== 'ok' && res.result.opts && res.result.opts.kind === 'network') {
+    console.log(`  SKIPPED: ${res.result.message}`);
+    return;
+  }
   assert.strictEqual(res.result.status, 'ok');
   assert.strictEqual(res.result.data.kind, 'track');
   assert.ok(res.result.data.title);
@@ -410,11 +430,15 @@ test('Live resolve.js: resolves station by UUID or stream URL', () => {
 test('genre.js home is shape A and a genre answer passes the app reader rules', () => {
   const { validateGenreHome, validateGenreAnswer } = require('./validate_source_output');
   const home = validateGenreHome('radio-browser');
+  if (home.skipped) {
+    console.log(`  SKIPPED: ${home.skipped}`);
+    return;
+  }
   assert.deepStrictEqual(home.problems, []);
   assert.ok(home.genres.every((g) => g.color && g.group), 'every genre has a group and a colour');
   const ans = validateGenreAnswer('radio-browser', home.genres, { pages: 1 });
-  if (ans.skipped) {
-    console.log(`  SKIPPED: ${ans.skipped}`);
+  if (ans.skipped || (ans.problems.length && ans.problems.every((p) => p.includes('(kind network)')))) {
+    console.log(`  SKIPPED: ${ans.skipped || ans.problems.join('; ')}`);
     return;
   }
   assert.deepStrictEqual(ans.problems, []);

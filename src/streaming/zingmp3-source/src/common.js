@@ -224,8 +224,8 @@ function parseTrackCard(s) {
         }
         if (!artist) artist = names.join(", ");
     }
-    if (!artist) artist = "ZingMP3";
-    if (artistsList.length === 0) {
+    if (artist.toLowerCase() === "zingmp3") artist = "";
+    if (artistsList.length === 0 && artist) {
         artistsList.push({ id: "", title: artist });
     }
 
@@ -233,18 +233,20 @@ function parseTrackCard(s) {
     var artworkUrl = s.thumbnailM || s.thumbnail || "";
     var webUrl = s.link ? ("https://zingmp3.vn" + s.link) : ("https://zingmp3.vn/bai-hat/" + id + ".html");
     var albumTitle = s.album && s.album.title ? trimText(s.album.title) : "";
+    var albumId = s.album ? String(s.album.encodeId || s.album.id || "") : "";
 
     var card = {
         kind: "track",
         id: id,
         title: title,
-        artist: artist,
         artists: artistsList,
         artworkUrl: artworkUrl,
         webUrl: webUrl
     };
-    if (albumTitle && albumTitle.toLowerCase() !== artist.toLowerCase() && albumTitle.toLowerCase() !== "zingmp3") {
-        card.subtitle = albumTitle;
+    if (artist) card.artist = artist;
+    if (albumTitle) {
+        card.album = albumTitle;
+        if (albumId) card.albums = [{ id: albumId, title: albumTitle }];
     }
     if (durationMs > 0) card.durationMs = durationMs;
     return card;

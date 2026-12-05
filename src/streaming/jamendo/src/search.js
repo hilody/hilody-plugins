@@ -17,8 +17,7 @@ function execute(input) {
             kind: parsed.type || "track",
             id: parsed.id,
             title: "Jamendo " + (parsed.type || "Track") + " #" + parsed.id,
-            artist: "Jamendo Music",
-            artists: [{ id: "", title: "Jamendo Music" }],
+            artists: [],
             artworkUrl: "",
             webUrl: query
         };

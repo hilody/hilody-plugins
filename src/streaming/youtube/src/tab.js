@@ -33,9 +33,10 @@ function parseTwoRowItem(item) {
             cleanParts.push(rawParts[p]);
         }
     }
-    var artist = cleanParts.length ? cleanParts[0] : "";
+    var merged = mergeArtistParts(cleanParts);
+    var artist = merged.artist;
     if (SOURCE_ONLY_PART.test(artist)) artist = "";
-    var extra = joinExtraParts(cleanParts.slice(1), artist);
+    var extra = joinExtraParts(merged.rest, artist);
     var thumbs = null;
     if (item.thumbnailRenderer && item.thumbnailRenderer.musicThumbnailRenderer) {
         var tn = item.thumbnailRenderer.musicThumbnailRenderer.thumbnail;
@@ -57,16 +58,15 @@ function parseTwoRowItem(item) {
         if (extra) albumCard.subtitle = extra;
         return albumCard;
     }
-    var trackArtist = artist || "YouTube Music";
     var trackCard = {
         kind: "track",
         id: videoId,
         title: title,
-        artist: trackArtist,
-        artists: [{ id: "", title: trackArtist }],
+        artists: artist ? [{ id: "", title: artist }] : [],
         artworkUrl: artworkUrl,
         webUrl: YT_BASE + "/watch?v=" + videoId
     };
+    if (artist) trackCard.artist = artist;
     if (extra) trackCard.subtitle = extra;
     return trackCard;
 }

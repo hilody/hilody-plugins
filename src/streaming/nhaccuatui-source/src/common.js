@@ -174,23 +174,29 @@ function parseTrackCard(s) {
         }
         artist = names.join(", ");
     }
-    if (!artist) artist = "NhacCuaTui";
+    if (artist.toLowerCase() === "nhaccuatui") artist = "";
 
     var durationSec = typeof s.duration === "number" ? s.duration : 0;
     var artworkUrl = s.image || s.imageShare || s.avatar || "";
-    var albumName = trimText(s.albumName || s.genreName || "");
+    var albumName = trimText(s.albumName || "");
+    var albumId = String(s.albumKey || s.albumId || "");
+    var genreName = trimText(s.genreName || "");
 
     var card = {
         kind: "track",
         id: s.key,
         title: title,
-        artist: artist,
-        artists: [{ id: String(s.artistId || ""), title: artist }],
+        artists: artist ? [{ id: String(s.artistId || ""), title: artist }] : [],
         artworkUrl: artworkUrl,
         webUrl: "https://www.nhaccuatui.com/song/" + s.key
     };
-    if (albumName && albumName.toLowerCase() !== artist.toLowerCase() && albumName.toLowerCase() !== "nhaccuatui") {
-        card.subtitle = albumName;
+    if (artist) card.artist = artist;
+    if (albumName) {
+        card.album = albumName;
+        if (albumId) card.albums = [{ id: albumId, title: albumName }];
+    }
+    if (genreName && genreName.toLowerCase() !== artist.toLowerCase() && genreName.toLowerCase() !== albumName.toLowerCase() && genreName.toLowerCase() !== "nhaccuatui") {
+        card.subtitle = genreName;
     }
     if (durationSec > 0) card.durationMs = durationSec * 1000;
     return card;

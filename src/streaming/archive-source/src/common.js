@@ -158,18 +158,19 @@ function parseArchiveDoc(doc) {
     if (!doc || !doc.identifier) return null;
     var id = String(doc.identifier).trim();
     var title = decodeHtml(doc.title) || id;
-    var artist = decodeHtml(doc.creator) || "Internet Archive";
+    var artist = decodeHtml(doc.creator);
+    if (artist.toLowerCase() === "internet archive") artist = "";
     var artworkUrl = "https://archive.org/services/img/" + encodeURIComponent(id);
 
     var card = {
         kind: "track",
         id: id,
         title: title,
-        artist: artist,
-        artists: [{ id: "", title: artist }],
+        artists: artist ? [{ id: "", title: artist }] : [],
         artworkUrl: artworkUrl,
         webUrl: "https://archive.org/details/" + encodeURIComponent(id)
     };
+    if (artist) card.artist = artist;
     var yearMatch = doc.year ? String(doc.year).match(/\b(19|20)\d{2}\b/) : null;
     if (yearMatch) card.subtitle = yearMatch[0];
     return card;

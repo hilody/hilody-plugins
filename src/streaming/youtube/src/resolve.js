@@ -13,16 +13,18 @@ function execute(input) {
         var oembedUrl = "https://www.youtube.com/oembed?url=" + encodeURIComponent(YT_BASE + "/watch?v=" + videoId) + "&format=json";
         var oembedRsp = fetch(oembedUrl, { headers: buildPreferredHeaders() });
         var oembedJson = safeJsonParse(oembedRsp.text()) || {};
-        var author = oembedJson.author_name || "YouTube";
-        return Response.success({
+        var author = trimText(oembedJson.author_name || "");
+        if (SOURCE_ONLY_PART.test(author)) author = "";
+        var videoCard = {
             kind: "track",
             id: videoId,
             title: oembedJson.title || "Video YouTube",
-            artist: author,
-            artists: [{ id: "", title: author }],
+            artists: author ? [{ id: "", title: author }] : [],
             artworkUrl: sanitizeArtworkUrl(oembedJson.thumbnail_url, videoId),
             webUrl: YT_BASE + "/watch?v=" + videoId
-        });
+        };
+        if (author) videoCard.artist = author;
+        return Response.success(videoCard);
     }
 
     // Check playlist

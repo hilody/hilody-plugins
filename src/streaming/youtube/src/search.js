@@ -155,16 +155,17 @@ function execute(input) {
         var oembedUrl = "https://www.youtube.com/oembed?url=" + encodeURIComponent(YT_BASE + "/watch?v=" + videoId) + "&format=json";
         var oembedRsp = fetch(oembedUrl, { headers: buildPreferredHeaders() });
         var oembedJson = safeJsonParse(oembedRsp.text()) || {};
-        var itemArtist = oembedJson.author_name || "YouTube";
+        var itemArtist = trimText(oembedJson.author_name || "");
+        if (SOURCE_ONLY_PART.test(itemArtist)) itemArtist = "";
         var item = {
             kind: "track",
             id: videoId,
             title: oembedJson.title || "Video YouTube",
-            artist: itemArtist,
-            artists: [{ id: "", title: itemArtist }],
+            artists: itemArtist ? [{ id: "", title: itemArtist }] : [],
             artworkUrl: sanitizeArtworkUrl(oembedJson.thumbnail_url, videoId),
             webUrl: YT_BASE + "/watch?v=" + videoId
         };
+        if (itemArtist) item.artist = itemArtist;
         var res = buildPageResult([item], [], [], null, filter);
         cacheSet(cacheKey, res, 120000);
         return Response.success(res);

@@ -45,5 +45,35 @@ const p4 = [];
 checkCard({ id: 'ar1', kind: 'artist', title: 'Artist Name', subtitle: '882 N người đăng ký' }, 'c4', p4);
 if (p4.length) { console.error('valid artist flagged:', p4); bad++; }
 
+// New rules: subtitle == album, subtitle starting with "và " / ", ", artist == source, invalid plays
+const p5 = [];
+checkCard({ id: 't5', kind: 'track', title: 'Song', artist: 'Ed Sheeran', album: 'Shape of You', subtitle: 'Shape of You' }, 'c5', p5);
+if (!p5.some((e) => e.includes('duplicates album'))) { console.error('album duplicate not flagged'); bad++; }
+const p6 = [];
+checkCard({ id: 't6', kind: 'track', title: 'Song', artist: 'Ed Sheeran', albums: [{ id: 'a1', title: 'Divide' }], subtitle: '9,6 T lượt phát · Divide' }, 'c6', p6);
+if (!p6.some((e) => e.includes('duplicates album'))) { console.error('albums[0] duplicate not flagged'); bad++; }
+const p7 = [];
+checkCard({ id: 't7', kind: 'track', title: 'Song', artist: 'Shakira', subtitle: 'và 2 người khác · 1,4 T' }, 'c7', p7);
+if (!p7.some((e) => e.includes('artist fragment'))) { console.error('"và " prefix not flagged'); bad++; }
+const p8 = [];
+checkCard({ id: 't8', kind: 'track', title: 'Song', artist: 'Artist', subtitle: ', Other · 2025' }, 'c8', p8);
+if (!p8.some((e) => e.includes('artist fragment'))) { console.error('", " prefix not flagged'); bad++; }
+const p9 = [];
+checkCard({ id: 't9', kind: 'track', title: 'Song', artist: 'Artist', plays: -5 }, 'c9', p9);
+if (!p9.some((e) => e.includes('plays'))) { console.error('negative plays not flagged'); bad++; }
+const p10 = [];
+checkCard({ id: 't10', kind: 'track', title: 'Song', artist: 'Artist', plays: 12.5 }, 'c10', p10);
+if (!p10.some((e) => e.includes('plays'))) { console.error('non-integer plays not flagged'); bad++; }
+const p11 = [];
+checkCard({ id: 't11', kind: 'track', title: 'Song', artist: 'Artist', plays: 1200000 }, 'c11', p11);
+if (p11.length) { console.error('valid plays flagged:', p11); bad++; }
+
+// artist == source name (use validateHome/readManifest via a real slug context or checkCard after setting activeSource)
+const { validateHome } = require('./validate_source_output');
+validateHome('youtube');
+const p12 = [];
+checkCard({ id: 't12', kind: 'track', title: 'Song', artist: 'YouTube' }, 'c12', p12);
+if (!p12.some((e) => e.includes('equals source name'))) { console.error('artist == source not flagged'); bad++; }
+
 if (bad) process.exit(1);
 console.log('ok');

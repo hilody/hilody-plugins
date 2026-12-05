@@ -231,7 +231,8 @@ function parseTrackCard(song, baseUrl, auth) {
     if (!id) return null;
 
     var title = trimText(song.title || "Unknown");
-    var artist = trimText(song.artist || song.albumArtist || song.displayArtist || "Unknown Artist");
+    var artist = trimText(song.artist || song.albumArtist || song.displayArtist || "");
+    if (artist.toLowerCase() === "subsonic") artist = "";
     var artistId = String(song.artistId || "");
     var durationSec = Number(song.duration || 0);
     var durationMs = durationSec > 0 ? Math.round(durationSec * 1000) : 0;
@@ -253,13 +254,14 @@ function parseTrackCard(song, baseUrl, auth) {
         kind: "track",
         id: id,
         title: title,
-        artist: artist,
-        artists: [{ id: artistId, title: artist }],
+        artists: artist ? [{ id: artistId, title: artist }] : [],
         artworkUrl: artworkUrl,
         webUrl: (baseUrl || getServerUrl()) + "/#"
     };
-    if (albumName && albumName.toLowerCase() !== artist.toLowerCase()) {
-        card.subtitle = albumName;
+    if (artist) card.artist = artist;
+    if (albumName) {
+        card.album = albumName;
+        if (song.albumId) card.albums = [{ id: String(song.albumId), title: albumName }];
     }
     if (durationMs > 0) card.durationMs = durationMs;
     return card;

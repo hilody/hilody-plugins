@@ -175,7 +175,8 @@ function parseJamendoTrack(t) {
     var title = decodeHtml(t.name || "");
     if (!title) return null;
 
-    var artist = decodeHtml(t.artist_name || "Jamendo Artist");
+    var artist = decodeHtml(t.artist_name || "");
+    if (artist.toLowerCase() === "jamendo" || artist.toLowerCase() === "jamendo music") artist = "";
     var album = decodeHtml(t.album_name || "");
     var durationSec = parseInt(t.duration || "0", 10) || 0;
     var artworkUrl = t.album_image || t.image || "";
@@ -184,15 +185,14 @@ function parseJamendoTrack(t) {
         kind: "track",
         id: rawId,
         title: title,
-        artist: artist,
-        artists: [{ id: String(t.artist_id || ""), title: artist }],
-        album: album,
-        albums: t.album_id ? [{ id: String(t.album_id), title: album }] : [],
+        artists: artist ? [{ id: String(t.artist_id || ""), title: artist }] : [],
         artworkUrl: artworkUrl,
         webUrl: t.shareurl || ("https://www.jamendo.com/track/" + rawId)
     };
-    if (album && album.toLowerCase() !== artist.toLowerCase() && album.toLowerCase() !== "jamendo" && album.toLowerCase() !== "jamendo music") {
-        card.subtitle = album;
+    if (artist) card.artist = artist;
+    if (album) {
+        card.album = album;
+        if (t.album_id) card.albums = [{ id: String(t.album_id), title: album }];
     }
     if (durationSec > 0) card.durationMs = durationSec * 1000;
     return card;

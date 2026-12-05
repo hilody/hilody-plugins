@@ -2,7 +2,7 @@
   "metadata": {
     "name": "NicoNico Douga",
     "author": "Kanaru Contributors",
-    "version": 7,
+    "version": 8,
     "apiVersion": 1,
     "type": "streaming",
     "description": "Nguồn phát âm thanh NicoNico Douga (ニコニコ動画 - AAC 192 kbps HLS) cho Kanaru. Khám phá kho nhạc Vocaloid, Utaite (Cover), Touhou Project và Doujin music đồ sộ thông qua Dwango Domand Delivery.",

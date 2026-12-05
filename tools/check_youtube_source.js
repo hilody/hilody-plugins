@@ -892,4 +892,71 @@ test('home.js and tab.js output passes the app reader rules', () => {
   assert.deepStrictEqual(tabs.problems, []);
 });
 
+// Regression test: multi-artist lockup runs ("và X") stay whole in artist,
+// and YTM artist-page track columns split plays -> plays (number) and album -> album.
+test('common.js & ytm.js: multi-artist runs and artist-page plays/album columns', () => {
+  const ctx = vm.createContext({ fetch: () => {}, localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} } });
+  vm.runInContext(commonCode, ctx);
+  vm.runInContext(ytmCode, ctx);
+
+  const lockup = (id, title, row0Parts, row1Parts) => ({
+    contentId: id,
+    metadata: {
+      lockupMetadataViewModel: {
+        title: { content: title },
+        metadata: {
+          contentMetadataViewModel: {
+            metadataRows: [
+              { metadataParts: row0Parts.map((t) => ({ text: { content: t } })) },
+              { metadataParts: row1Parts.map((t) => ({ text: { content: t } })) },
+            ],
+          },
+        },
+      },
+    },
+  });
+
+  const c1 = ctx.parseCardFromLockup(lockup('vidShakira1', 'Soltera', ['Shakira', 'và 2 người khác'], ['1,4 T', '6 tháng trước']));
+  assert.strictEqual(c1.artist, 'Shakira và 2 người khác');
+  assert.strictEqual(c1.subtitle, '1,4 T · 6 tháng trước');
+
+  const c2 = ctx.parseCardFromLockup(lockup('vidIllit001', 'Magnetic', ['HYBE LABELS', 'và ILLIT'], ['235 Tr', '1 năm trước']));
+  assert.strictEqual(c2.artist, 'HYBE LABELS và ILLIT');
+  assert.strictEqual(c2.subtitle, '235 Tr · 1 năm trước');
+
+  const c3 = ctx.parseCardFromLockup(lockup('vidSidemen1', 'Collab', ['Sidemen', 'và Jesser'], ['6,1 Tr', '2 tháng trước']));
+  assert.strictEqual(c3.artist, 'Sidemen và Jesser');
+  assert.strictEqual(c3.subtitle, '6,1 Tr · 2 tháng trước');
+
+  // YTM artist-page top song: plays -> plays (integer), album column -> album, no subtitle
+  const resp = {
+    flexColumns: [
+      { musicResponsiveListItemFlexColumnRenderer: { text: { runs: [{ text: 'Shape of You', navigationEndpoint: { watchEndpoint: { videoId: 'JGwWNGJdvx8' } } }] } } },
+      { musicResponsiveListItemFlexColumnRenderer: { text: { runs: [{ text: 'Ed Sheeran' }] } } },
+      { musicResponsiveListItemFlexColumnRenderer: { text: { runs: [{ text: '9,6\u00a0T lượt phát' }] } } },
+      {
+        musicResponsiveListItemFlexColumnRenderer: {
+          text: {
+            runs: [{
+              text: 'Shape of You',
+              navigationEndpoint: {
+                browseEndpoint: {
+                  browseId: 'MPREb_shape',
+                  browseEndpointContextSupportedConfigs: { browseEndpointContextMusicConfig: { pageType: 'MUSIC_PAGE_TYPE_ALBUM' } },
+                },
+              },
+            }],
+          },
+        },
+      },
+    ],
+  };
+  const song = ctx.parseResponsiveListItem(resp, false);
+  assert.strictEqual(song.artist, 'Ed Sheeran');
+  assert.strictEqual(song.album, 'Shape of You');
+  assert.strictEqual(song.albums[0].id, 'MPREb_shape');
+  assert.strictEqual(song.plays, 9600000000);
+  assert.strictEqual(song.subtitle, undefined);
+});
+
 console.log(`\nAll ${passedTests} offline tests passed successfully.`);

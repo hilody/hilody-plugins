@@ -190,7 +190,8 @@ function parseBandcampSearchItem(item) {
     else if (item.type === "b") kind = "artist";
 
     var title = decodeHtml(item.name || "Bandcamp Track");
-    var artist = decodeHtml(item.band_name || item.name || "Bandcamp Artist");
+    var artist = decodeHtml(item.band_name || "");
+    if (artist.toLowerCase() === "bandcamp") artist = "";
     var artworkUrl = item.img || "";
 
     // The app refuses a URL as a card id, so the URL travel without its scheme.
@@ -207,13 +208,15 @@ function parseBandcampSearchItem(item) {
         var loc = decodeHtml(item.location || "");
         if (loc && loc.toLowerCase() !== title.toLowerCase()) card.subtitle = loc;
     } else {
-        card.artist = artist;
-        card.artists = [{ id: String(item.band_id || ""), title: artist }];
+        if (artist) {
+            card.artist = artist;
+            card.artists = [{ id: String(item.band_id || ""), title: artist }];
+        } else {
+            card.artists = [];
+        }
         if (kind === "track") {
             var alb = decodeHtml(item.album_name || "");
-            if (alb && alb.toLowerCase() !== artist.toLowerCase() && alb.toLowerCase() !== "bandcamp") {
-                card.subtitle = alb;
-            }
+            if (alb) card.album = alb;
         }
     }
     return card;

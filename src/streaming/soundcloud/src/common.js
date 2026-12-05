@@ -252,31 +252,28 @@ function parseTrackCard(track) {
         artist = trimText(track.user.username || track.user.full_name || "");
         if (track.user.id) userId = String(track.user.id);
     }
-    if (!artist) artist = "SoundCloud";
+    if (artist.toLowerCase() === "soundcloud") artist = "";
 
     var durationMs = parseDurationMs(track.duration);
     var artworkUrl = chooseArtworkUrl(track.artwork_url, track.user && track.user.avatar_url);
     var webUrl = track.permalink_url || (SC_WEB_BASE + "/tracks/" + id);
 
-    var extraParts = [];
     var genre = trimText(track.genre || "");
-    if (genre && genre.toLowerCase() !== artist.toLowerCase() && genre.toLowerCase() !== "soundcloud") {
-        extraParts.push(genre);
-    }
-    var plays = compactCountVi(track.playback_count);
-    if (plays) extraParts.push(plays + " lượt phát");
-    var extra = extraParts.join(" · ");
+    var plays = Number(track.playback_count);
 
     var card = {
         kind: "track",
         id: id,
         title: title,
-        artist: artist,
-        artists: [{ id: userId, title: artist }],
+        artists: artist ? [{ id: userId, title: artist }] : [],
         artworkUrl: artworkUrl,
         webUrl: webUrl
     };
-    if (extra) card.subtitle = extra;
+    if (artist) card.artist = artist;
+    if (genre && genre.toLowerCase() !== artist.toLowerCase() && genre.toLowerCase() !== "soundcloud") {
+        card.subtitle = genre;
+    }
+    if (isFinite(plays) && plays > 0) card.plays = Math.floor(plays);
     if (durationMs > 0) card.durationMs = durationMs;
     return card;
 }

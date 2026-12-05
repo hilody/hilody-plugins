@@ -245,6 +245,43 @@ function stripKindPrefix(title) {
 var KIND_ONLY_PART = /^(?:đĩa nhạc|đĩa đơn|album|single|ep|playlist|danh sách phát|nghệ sĩ|artist|bài hát|track|song|video|thể loại|genre)$/i;
 var COUNT_ONLY_PART = /^\d[\d.,\s]*\s*(?:bài hát|bài|đài phát sóng|đài phát|đài|tracks?|songs?|stations?)$/i;
 var SOURCE_ONLY_PART = /^youtube(?:\s+music)?$/i;
+var ARTIST_CONT_PART = /^(?:và\s+|and\s+|&\s*|,\s*|ft\.?\s+|feat\.?\s+)/i;
+
+function parseCompactPlays(text) {
+    var s = trimText(text || "").replace(/\u00a0/g, " ");
+    var m = s.match(/^([\d.,]+)\s*(N|Tr|Tỉ|T|K|M|B)?\s*(?:lượt phát|lượt nghe|plays?)$/i);
+    if (!m) return 0;
+    var numStr = m[1];
+    var unit = (m[2] || "").toLowerCase();
+    var mult = 1;
+    if (unit === "n" || unit === "k") mult = 1e3;
+    else if (unit === "tr" || unit === "m") mult = 1e6;
+    else if (unit === "t" || unit === "tỉ" || unit === "b") mult = 1e9;
+    // Vietnamese decimals use comma when a unit is present ("9,6 T", "4,9 T").
+    var normalized = mult > 1
+        ? numStr.replace(/\./g, "").replace(",", ".")
+        : numStr.replace(/[.,]/g, "");
+    var val = parseFloat(normalized);
+    if (!isFinite(val) || val <= 0) return 0;
+    return Math.round(val * mult);
+}
+
+function mergeArtistParts(parts) {
+    if (!parts || !parts.length) return { artist: "", rest: [] };
+    var artist = trimText(parts[0] || "");
+    var idx = 1;
+    while (idx < parts.length) {
+        var next = trimText(parts[idx] || "");
+        if (!next) { idx++; continue; }
+        if (ARTIST_CONT_PART.test(next)) {
+            artist = next.charAt(0) === "," ? (artist + next) : (artist + " " + next);
+            idx++;
+        } else {
+            break;
+        }
+    }
+    return { artist: trimText(artist), rest: parts.slice(idx) };
+}
 
 function isNoiseSubtitlePart(part, artist) {
     var p = trimText(part || "");
@@ -252,6 +289,7 @@ function isNoiseSubtitlePart(part, artist) {
     if (KIND_ONLY_PART.test(p)) return true;
     if (COUNT_ONLY_PART.test(p)) return true;
     if (SOURCE_ONLY_PART.test(p)) return true;
+    if (ARTIST_CONT_PART.test(p)) return true;
     if (artist && p.toLowerCase() === trimText(artist).toLowerCase()) return true;
     return false;
 }
@@ -393,7 +431,7 @@ function parseCardFromVideoRenderer(renderer) {
         if (ep && ep.browseId) channelId = ep.browseId;
     }
 
-    var finalArtist = artist || "YouTube";
+    var finalArtist = artist && !SOURCE_ONLY_PART.test(artist) ? artist : "";
     var extra = joinExtraParts([
         getTextValue(renderer.shortViewCountText || renderer.viewCountText),
         getTextValue(renderer.publishedTimeText)
@@ -403,11 +441,11 @@ function parseCardFromVideoRenderer(renderer) {
         kind: "track",
         id: id,
         title: title || "Không có tiêu đề",
-        artist: finalArtist,
-        artists: [{ id: channelId || "", title: finalArtist }],
+        artists: finalArtist ? [{ id: channelId || "", title: finalArtist }] : [],
         artworkUrl: artworkUrl,
         webUrl: YT_BASE + "/watch?v=" + id
     };
+    if (finalArtist) card.artist = finalArtist;
     if (extra) card.subtitle = extra;
     if (durationMs > 0) card.durationMs = durationMs;
     return card;
@@ -467,9 +505,16 @@ function parseCardFromLockup(lockup) {
         }
     }
 
-    var artist = metaParts.length ? metaParts[0] : "";
-    if (SOURCE_ONLY_PART.test(artist)) artist = "";
-    var extra = joinExtraParts(metaParts.slice(1), artist);
+    var merged = mergeArtistParts(metaParts);
+    var artist = merged.artist;
+    // Discover playlists can be explicitly curated by "YouTube Music" (not equal to source name "YouTube");
+    // tracks never use "YouTube" or "YouTube Music" as artist.
+    if (isPlaylist) {
+        if (artist.toLowerCase() === "youtube") artist = "";
+    } else if (SOURCE_ONLY_PART.test(artist)) {
+        artist = "";
+    }
+    var extra = joinExtraParts(merged.rest, artist);
 
     var durationMs = 0;
     var thumbnails = null;
@@ -513,16 +558,15 @@ function parseCardFromLockup(lockup) {
         return plCard;
     }
 
-    var trackArtist = artist || "YouTube";
     var trackCard = {
         kind: "track",
         id: id,
         title: title || "Không có tiêu đề",
-        artist: trackArtist,
-        artists: [{ id: "", title: trackArtist }],
+        artists: artist ? [{ id: "", title: artist }] : [],
         artworkUrl: artworkUrl,
         webUrl: YT_BASE + "/watch?v=" + id
     };
+    if (artist) trackCard.artist = artist;
     if (extra) trackCard.subtitle = extra;
     if (durationMs > 0) trackCard.durationMs = durationMs;
     return trackCard;
