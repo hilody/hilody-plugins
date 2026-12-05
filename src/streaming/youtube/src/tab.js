@@ -24,7 +24,8 @@ function parseTwoRowItem(item) {
     if (!videoId && !isAlbum) return null;
     var playlistId = isAlbum ? browseId.replace(/^VL/, "") : "";
 
-    var title = stripKindPrefix(getTextValue(item.title)) || "Không có tiêu đề";
+    var title = getTextValue(item.title) || "Không có tiêu đề";
+    if (isAlbum) title = stripKindPrefix(title);
     var artist = firstRunText(item.subtitle) || "YouTube Music";
     // YouTube Music labels some rows only with their kind ("Danh sách phát"): not an artist, and the app shows the kind itself.
     var kindOnly = KIND_ONLY_PART.test(artist);

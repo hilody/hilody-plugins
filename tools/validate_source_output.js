@@ -73,6 +73,7 @@ function pluginDirForSlug(slug) {
 }
 
 function readManifest(slug) {
+  activeSlug = slug;
   const manifest = JSON.parse(
     fs.readFileSync(path.join(pluginDirForSlug(slug), 'plugin.json'), 'utf8'),
   );
@@ -132,6 +133,10 @@ const KIND_PHRASE = new RegExp(`^(${KIND_WORDS}) (trên|của) `, 'i');
 const COUNT_ONLY = /^\d[\d.,\s]*\s*(bài hát|bài|đài phát|tracks?|songs?|stations?)$/i;
 let activeSource = '';
 let activeHosts = [];
+// Plugins exempt from the artwork host rule. radio-browser covers are station favicons on arbitrary hosts;
+// they stay placeholders until the app may fetch covers from any public https host (todo [ONCOV2]).
+const ARTWORK_HOST_OPT_OUT = new Set(['radio-browser']);
+let activeSlug = '';
 
 /** Problem text when an artwork URL host is not in the manifest hosts (exact or one-label `*.` wildcard), else null. */
 function artworkHostProblem(url, hosts) {
@@ -183,7 +188,7 @@ function checkCard(card, where, problems) {
     return null;
   }
   if (card.artworkUrl) {
-    const hp = artworkHostProblem(card.artworkUrl, activeHosts);
+    const hp = (ARTWORK_HOST_OPT_OUT.has(activeSlug) ? null : artworkHostProblem(card.artworkUrl, activeHosts));
     if (hp) problems.push(`${where}: ${hp}`);
   }
   if (card.artworkUrl && !/^https:\/\//i.test(card.artworkUrl)) {
@@ -439,7 +444,7 @@ function validateDetail(slug, id, opts = {}) {
     }
   }
   if (header.artworkUrl) {
-    const hp = artworkHostProblem(header.artworkUrl, activeHosts);
+    const hp = (ARTWORK_HOST_OPT_OUT.has(activeSlug) ? null : artworkHostProblem(header.artworkUrl, activeHosts));
     if (hp) problems.push(`${script}: ${hp}`);
   }
   if (header.artworkUrl && !/^https:\/\//i.test(header.artworkUrl)) problems.push(`${script}: artworkUrl is not https`);

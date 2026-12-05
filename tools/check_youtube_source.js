@@ -797,6 +797,17 @@ test('common.js: stripKindPrefix and detailOwner', () => {
   assert.strictEqual(drop('Album · 2020'), '2020');
 });
 
+// The kind prefix is stripped from album / playlist cards only, never from song or video titles.
+test('lockup cards: kind prefix stripped for playlists, kept for songs', () => {
+  const ctx = vm.createContext({});
+  vm.runInContext(commonCode, ctx);
+  const parse = vm.runInContext('parseCardFromLockup', ctx);
+  const lockup = (id, title, type) => ({ contentId: id, contentType: type, metadata: { lockupMetadataViewModel: { title: { content: title } } } });
+  assert.strictEqual(parse(lockup('PLabc', 'Đĩa nhạc - Winter', 'LOCKUP_CONTENT_TYPE_PLAYLIST')).title, 'Winter');
+  assert.strictEqual(parse(lockup('abcdefghijk', 'Single - Remix', 'LOCKUP_CONTENT_TYPE_VIDEO')).title, 'Single - Remix');
+  assert.strictEqual(parse(lockup('abcdefghijk', 'Album - Live', 'LOCKUP_CONTENT_TYPE_VIDEO')).title, 'Album - Live');
+});
+
 // chooseAvatarUrl: largest variant, declared host, always 512 px.
 test('common.js: chooseAvatarUrl maps hosts and resizes to 512', () => {
   const ctx = vm.createContext({});

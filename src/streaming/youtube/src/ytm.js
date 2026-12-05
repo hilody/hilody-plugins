@@ -165,7 +165,7 @@ function parseResponsiveListItem(item, ranked) {
 function parseYtmTwoRow(item, owner) {
     if (!item) return null;
     var ep = item.navigationEndpoint || {};
-    var title = stripKindPrefix(getTextValue(item.title));
+    var title = getTextValue(item.title);
     if (!title) return null;
     var thumbs = null;
     if (item.thumbnailRenderer && item.thumbnailRenderer.musicThumbnailRenderer) {
@@ -190,6 +190,7 @@ function parseYtmTwoRow(item, owner) {
         };
     }
 
+    title = stripKindPrefix(title); // albums and playlists only: tracks returned above
     var browse = ep.browseEndpoint || {};
     var browseId = browse.browseId || "";
     var cfg = browse.browseEndpointContextSupportedConfigs;

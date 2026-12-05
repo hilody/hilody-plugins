@@ -401,11 +401,14 @@ function parseCardFromLockup(lockup) {
 
     var title = "";
     if (lockup.metadata && lockup.metadata.lockupMetadataViewModel) {
-        title = stripKindPrefix(getTextValue(lockup.metadata.lockupMetadataViewModel.title));
+        title = getTextValue(lockup.metadata.lockupMetadataViewModel.title);
     }
     if (!title && lockup.rendererContext && lockup.rendererContext.accessibilityContext) {
-        title = stripKindPrefix(lockup.rendererContext.accessibilityContext.label || "");
+        title = lockup.rendererContext.accessibilityContext.label || "";
     }
+
+    // Only a playlist / album title carries the kind prefix, never a song or video title.
+    if (isPlaylist) title = stripKindPrefix(title);
 
     var artist = "";
     if (lockup.metadata && lockup.metadata.lockupMetadataViewModel) {
