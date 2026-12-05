@@ -449,7 +449,7 @@ function validateDetail(slug, id, opts = {}) {
   }
   if (header.artworkUrl && !/^https:\/\//i.test(header.artworkUrl)) problems.push(`${script}: artworkUrl is not https`);
   if (typeof header.description === 'string' && runes(header.description) > 5000) problems.push(`${script}: description over 5000 characters (the app cuts it)`);
-  const ids = checkPage({ sections: data.sections || [], items: data.tracks }, null, script, problems);
+  const ids = checkPage({ sections: data.sections || [], items: data.tracks ?? data.items }, null, script, problems);
   if (!ids.length) problems.push(`${script}: no card`);
 
   const mores = [];

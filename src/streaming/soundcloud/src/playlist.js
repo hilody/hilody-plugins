@@ -1,5 +1,7 @@
 load("common.js");
 
+var SC_DETAIL_PAGE = 200;
+
 function execute(input) {
     input = input || {};
     var id = trimText(input.id || "");
@@ -7,7 +9,10 @@ function execute(input) {
         return Response.error("Thiếu mã danh sách phát (id)", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
-    var cacheKey = "pl:" + id;
+    // The app reads at most 200 cards per page: a longer playlist is paged through `next` (an offset).
+    var offset = parseInt(input.next, 10);
+    if (!(offset > 0)) offset = 0;
+    var cacheKey = "pl:" + id + ":" + offset;
     var cached = cacheGet(cacheKey);
     if (cached) {
         return Response.success(cached);
@@ -35,7 +40,9 @@ function execute(input) {
     var description = trimText(json.description || "");
 
     var tracks = [];
-    var rawTracks = hydrateTrackStubs(Array.isArray(json.tracks) ? json.tracks : []);
+    var rawTracks = Array.isArray(json.tracks) ? json.tracks : [];
+    var nextOffset = offset + SC_DETAIL_PAGE < rawTracks.length ? offset + SC_DETAIL_PAGE : -1;
+    rawTracks = hydrateTrackStubs(rawTracks.slice(offset, offset + SC_DETAIL_PAGE));
     for (var i = 0; i < rawTracks.length; i++) {
         var card = parseTrackCard(rawTracks[i]);
         if (card) tracks.push(card);
@@ -51,7 +58,7 @@ function execute(input) {
             artists: [{ id: String(json.user ? json.user.id : ""), title: artist }]
         },
         tracks: tracks,
-        next: null,
+        next: nextOffset > 0 ? String(nextOffset) : null,
         sections: []
     };
 
