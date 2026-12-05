@@ -181,7 +181,7 @@ function parsePlaylistCard(playlist) {
     if (playlist.user) {
         artist = trimText(playlist.user.name || playlist.user.handle || "");
     }
-    var knownArtist = artist;
+    var knownArtist = artist === "Audius" ? "" : artist; // the app shows the source itself
     if (!artist) artist = "Audius";
 
     var count = playlist.track_count || (playlist.tracks ? playlist.tracks.length : 0);
