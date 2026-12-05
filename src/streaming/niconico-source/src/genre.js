@@ -1,29 +1,31 @@
 load("common.js");
 
 var GENRE_LIST = [
-    { id: "vocaloid", title: "VOCALOID (初音ミク)", tag: "VOCALOID" },
-    { id: "utaite", title: "Utaite (歌ってみた)", tag: "歌ってみた" },
-    { id: "touhou", title: "Touhou Project (東方)", tag: "東方" },
-    { id: "music", title: "Âm nhạc chung (音楽)", tag: "音楽" },
-    { id: "doujin", title: "Doujin Music (同人音楽)", tag: "同人音楽" },
-    { id: "anime", title: "Anime Song (アニメ)", tag: "アニメ" },
-    { id: "game", title: "Game BGM (ゲーム)", tag: "ゲーム" }
+    { id: "vocaloid", group: "Cộng đồng", color: "#06b6d4", title: "VOCALOID (初音ミク)", tag: "VOCALOID" },
+    { id: "utaite", group: "Cộng đồng", color: "#ec4899", title: "Utaite (歌ってみた)", tag: "歌ってみた" },
+    { id: "touhou", group: "Cộng đồng", color: "#ef4444", title: "Touhou Project (東方)", tag: "東方" },
+    { id: "music", group: "Nội dung", color: "#3b82f6", title: "Âm nhạc chung (音楽)", tag: "音楽" },
+    { id: "doujin", group: "Cộng đồng", color: "#8b5cf6", title: "Doujin Music (同人音楽)", tag: "同人音楽" },
+    { id: "anime", group: "Nội dung", color: "#f59e0b", title: "Anime Song (アニメ)", tag: "アニメ" },
+    { id: "game", group: "Nội dung", color: "#10b981", title: "Game BGM (ゲーム)", tag: "ゲーム" }
 ];
 
 function execute(input) {
     input = input || {};
-    var genreId = trimText((typeof input === "string") ? input : (input.id || input.genre || ""));
+    var genreId = trimText((typeof input === "string") ? input : (input.input || input.id || input.genre || ""));
 
     if (!genreId) {
         var catalog = [];
         for (var i = 0; i < GENRE_LIST.length; i++) {
             catalog.push({
-                id: GENRE_LIST[i].id,
                 title: GENRE_LIST[i].title,
-                artworkUrl: "https://nicovideo.cdn.nimg.jp/web/images/favicon/192.png"
+                group: GENRE_LIST[i].group,
+                color: GENRE_LIST[i].color,
+                input: GENRE_LIST[i].id,
+                script: "genre.js"
             });
         }
-        return Response.success({ items: catalog });
+        return Response.success(catalog);
     }
 
     var selectedTag = genreId;
@@ -46,7 +48,7 @@ function execute(input) {
 
     var url = "https://snapshot.search.nicovideo.jp/api/v2/snapshot/video/contents/search?q=" + encodeURIComponent(selectedTag) +
         "&targets=tags&fields=contentId,title,lengthSeconds,thumbnailUrl,categoryTags,tags" +
-        "&filters[tags][0]=" + encodeURIComponent(selectedTag) +
+        "&filters%5Btags%5D%5B0%5D=" + encodeURIComponent(selectedTag) +
         "&_sort=-viewCounter&_limit=20&_offset=" + offset;
 
     var fetchWrap = nicoGet(url);
@@ -61,17 +63,21 @@ function execute(input) {
 
     var rawData = (json && Array.isArray(json.data)) ? json.data : [];
     var items = [];
+    var seen = {};
 
     for (var k = 0; k < rawData.length; k++) {
         var card = parseNicoSnapshotItem(rawData[k]);
-        if (card) items.push(card);
+        if (card && !seen[card.id]) {
+            seen[card.id] = true;
+            items.push(card);
+        }
     }
 
     var result = {
         id: genreId,
         title: selectedTitle,
         items: items,
-        next: rawData.length >= 20 ? String(offset + 20) : null
+        next: (rawData.length >= 20 && items.length > 0) ? String(offset + 20) : null
     };
 
     cacheSet(cacheKey, result, 300000);

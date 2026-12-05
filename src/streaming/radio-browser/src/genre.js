@@ -1,13 +1,22 @@
 load("common.js");
 
+// Fixed palette; a genre gets the colour its name hashes to, so it never changes.
+var GENRE_COLORS = ["#3b82f6", "#ef4444", "#ec4899", "#8b5cf6", "#84cc16", "#10b981", "#f59e0b", "#06b6d4", "#6366f1", "#e11d48"];
+
+function genreColor(name) {
+    var h = 0;
+    for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 1000003;
+    return GENRE_COLORS[h % GENRE_COLORS.length];
+}
+
 function execute(input) {
     input = input || {};
-    var selectedGenre = trimText(input.genre || input.title || input.name || "");
+    var selectedGenre = trimText(input.input || input.genre || input.title || input.name || "");
     var next = input.next ? trimText(input.next) : null;
     var offset = next ? (parseInt(next, 10) || 0) : 0;
     var limit = 24;
 
-    var cacheKey = "g:" + (selectedGenre ? (selectedGenre + ":" + offset) : "list");
+    var cacheKey = "g:" + (selectedGenre ? (selectedGenre + ":" + offset) : "list2");
     var cached = cacheGet(cacheKey);
     if (cached) {
         return Response.success(cached);
@@ -21,22 +30,25 @@ function execute(input) {
         }
 
         var genreItems = [];
+        var seenTags = {};
         for (var i = 0; i < tagsRes.data.length; i++) {
             var g = parseTagCard(tagsRes.data[i]);
-            if (g) genreItems.push(g);
+            if (g && !seenTags[g.id]) {
+                seenTags[g.id] = true;
+                genreItems.push({
+                    title: g.title,
+                    group: "Thể loại",
+                    color: genreColor(g.title),
+                    input: g.id,
+                    script: "genre.js"
+                });
+            }
+        }
+        if (genreItems.length === 0) {
+            return Response.error("Radio Browser không trả về thể loại nào", { kind: ERROR_KIND.INVALID_RESPONSE });
         }
 
-        var listResult = {
-            genres: genreItems,
-            sections: [
-                {
-                    title: "Thể loại phát thanh",
-                    layout: "grid",
-                    items: genreItems
-                }
-            ],
-            next: null
-        };
+        var listResult = genreItems;
         cacheSet(cacheKey, listResult, 300000);
         return Response.success(listResult);
     }
@@ -53,21 +65,18 @@ function execute(input) {
     }
 
     var stations = [];
+    var seenIds = {};
     for (var j = 0; j < stRes.data.length; j++) {
         var card = parseRadioCard(stRes.data[j]);
-        if (card) stations.push(card);
+        if (card && !seenIds[card.id]) {
+            seenIds[card.id] = true;
+            stations.push(card);
+        }
     }
 
-    var nextToken = (stRes.data.length >= limit) ? String(offset + limit) : null;
+    var nextToken = (stRes.data.length >= limit && stations.length > 0) ? String(offset + limit) : null;
     var detailResult = {
         title: selectedGenre,
-        sections: [
-            {
-                title: "Đài phát thể loại: " + selectedGenre,
-                layout: "list",
-                items: stations
-            }
-        ],
         items: stations,
         next: nextToken
     };

@@ -355,4 +355,19 @@ test('home.js and tab.js output passes the app reader rules', () => {
   assert.deepStrictEqual(tabs.problems, []);
 });
 
+// Genre home is an array of {title, group, color, input} (shape A) and one
+// genre answer passes the app reader rules, paging included.
+test('genre.js home is shape A and a genre answer passes the app reader rules', () => {
+  const { validateGenreHome, validateGenreAnswer } = require('./validate_source_output');
+  const home = validateGenreHome('bandcamp-source');
+  assert.deepStrictEqual(home.problems, []);
+  assert.ok(home.genres.every((g) => g.color && g.group), 'every genre has a group and a colour');
+  const ans = validateGenreAnswer('bandcamp-source', home.genres[0], { pages: 2 });
+  if (ans.skipped) {
+    console.log(`  SKIPPED: ${ans.skipped}`);
+    return;
+  }
+  assert.deepStrictEqual(ans.problems, []);
+});
+
 console.log(`\nAll ${passedTests} unit tests passed for Bandcamp!`);

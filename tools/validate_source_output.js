@@ -16,6 +16,7 @@
  *   assert.deepStrictEqual(tabs.problems, []);
  *
  * CLI: `node tools/validate_source_output.js <slug> [<slug> ...]`
+ * `<slug>:genre` checks the genre home (shape A) and one genre answer.
  * Exits 1 when a plugin breaks a rule, 2 when the network could not be
  * reached (printed as SKIPPED: the run proves nothing, so it does not pass).
  */
@@ -49,6 +50,10 @@ const MAX_SECTIONS = 20;
 const MAX_TABS = 20;
 const MAX_TAB_TITLE_RUNES = 50;
 const MAX_TOKEN_BYTES = 8 * 1024;
+const MAX_GENRES = 200;
+const MAX_GENRE_GROUPS = 30;
+const MAX_GENRE_TITLE_RUNES = 100;
+const GENRE_COLOR = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
 
 // The app's OnlineCardKind.
 const KINDS = ['track', 'album', 'playlist', 'artist'];
@@ -455,6 +460,72 @@ function validateDetail(slug, id, opts = {}) {
   return { problems, data, summary };
 }
 
+/**
+ * Reads `genre.js` with no input as the app does (genre_reader.dart): an
+ * array of `{title, input, group?, color?, script?}`. Returns the usable genres.
+ */
+function validateGenreHome(slug, opts = {}) {
+  const problems = [];
+  const genres = [];
+  readManifest(slug);
+  let run;
+  try {
+    run = runScript('genre.js', {}, { pluginSlug: slug, deadlineSec: opts.deadlineSec || 40, disableCacheStorage: true });
+  } catch (err) {
+    return { genres, problems: [`genre.js threw: ${err.message}`], skipped: err.message };
+  }
+  const res = run.result;
+  if (!res) return { genres, problems: ['genre.js returned nothing'] };
+  if (res.status !== 'ok') {
+    const net = res.opts && res.opts.kind === 'network';
+    return { genres, problems: [`genre.js failed: ${res.message}`], skipped: net ? res.message : null };
+  }
+  if (!Array.isArray(res.data)) {
+    return { genres, problems: ['genre home must be an array (shape A), got ' + typeof res.data] };
+  }
+  if (res.data.length > MAX_GENRES) problems.push(`${res.data.length} genres, the app keeps ${MAX_GENRES}`);
+  const groups = new Set();
+  const inputs = new Set();
+  res.data.forEach((raw, i) => {
+    const where = `genre #${i + 1}`;
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+      problems.push(`${where}: must be an object`);
+      return;
+    }
+    const title = typeof raw.title === 'string' ? raw.title.trim() : '';
+    if (!title || runes(title) > MAX_GENRE_TITLE_RUNES) {
+      problems.push(`${where}: title must be 1 to ${MAX_GENRE_TITLE_RUNES} characters`);
+      return;
+    }
+    if (typeof raw.input !== 'string' || !raw.input || bytes(raw.input) > MAX_TOKEN_BYTES) {
+      problems.push(`${where} (${title}): input must be a non-empty string of at most ${MAX_TOKEN_BYTES} bytes`);
+      return;
+    }
+    if (inputs.has(raw.input)) problems.push(`${where} (${title}): input ${JSON.stringify(raw.input)} repeated`);
+    inputs.add(raw.input);
+    if (raw.group != null) {
+      if (typeof raw.group !== 'string' || !raw.group.trim()) problems.push(`${where} (${title}): group must be a non-empty string`);
+      else {
+        if (runes(raw.group.trim()) > MAX_GENRE_TITLE_RUNES) problems.push(`${where} (${title}): group over ${MAX_GENRE_TITLE_RUNES} characters (cut)`);
+        groups.add(raw.group.trim());
+      }
+    }
+    if (raw.color != null && (typeof raw.color !== 'string' || !GENRE_COLOR.test(raw.color))) {
+      problems.push(`${where} (${title}): color ${JSON.stringify(raw.color)} is not #RGB or #RRGGBB (the app drops it)`);
+    }
+    if (raw.script != null && raw.script !== 'genre.js') problems.push(`${where} (${title}): script must be "genre.js" when present`);
+    genres.push({ title, input: raw.input, group: raw.group || null, color: raw.color || null });
+  });
+  if (groups.size > MAX_GENRE_GROUPS) problems.push(`${groups.size} groups, the app keeps ${MAX_GENRE_GROUPS}`);
+  if (genres.length === 0) problems.push('genre home has no usable genre');
+  return { genres, groups: [...groups], problems, skipped: null };
+}
+
+/** Reads one genre answer (`genre.js` with `input`) for up to `pages` pages. */
+function validateGenreAnswer(slug, genre, opts = {}) {
+  return validateTabs(slug, [{ title: genre.title, script: 'genre.js', input: genre.input }], { pages: opts.pages || 3, deadlineSec: opts.deadlineSec });
+}
+
 function main(argv) {
   const slugs = argv.slice(2);
   if (!slugs.length) {
@@ -475,6 +546,24 @@ function main(argv) {
       if (!res.skipped) skippedAll = false;
       continue;
     }
+    if (arg.endsWith(':genre')) {
+      const slug = arg.slice(0, -':genre'.length);
+      const gh = validateGenreHome(slug);
+      const problems = [...gh.problems];
+      let skipped = gh.skipped;
+      console.log(`=== ${slug} genre home${skipped ? ' (SKIPPED: ' + skipped + ')' : ''}`);
+      if (gh.genres.length) {
+        console.log(`  ${gh.genres.length} genres, groups: ${JSON.stringify(gh.groups)}`);
+        const ans = validateGenreAnswer(slug, gh.genres[0]);
+        for (const line of ans.summary) console.log(`  ${line}`);
+        problems.push(...ans.problems);
+        if (ans.skipped) skipped = ans.skipped;
+      }
+      console.log(`  problems: ${problems.length ? '\n   - ' + problems.join('\n   - ') : 'none'}`);
+      if (problems.length && !skipped) failed = true;
+      if (!skipped) skippedAll = false;
+      continue;
+    }
     const slug = arg;
     const home = validateHome(slug);
     const tabs = validateTabs(slug, home.tabs);
@@ -491,4 +580,4 @@ function main(argv) {
 
 if (require.main === module) main(process.argv);
 
-module.exports = { subtitleProblem, validateHome, validateTabs, validateDetail, resolveScript, checkPage };
+module.exports = { subtitleProblem, validateGenreHome, validateGenreAnswer, validateHome, validateTabs, validateDetail, resolveScript, checkPage };

@@ -1,29 +1,31 @@
 load("common.js");
 
 var GENRE_LIST = [
-    { id: "etree", title: "Live Concerts (Etree)", query: "collection:(etree)" },
-    { id: "78rpm", title: "The Great 78 Project (Đĩa than)", query: "collection:(georgeblood)" },
-    { id: "classical", title: "Nhạc cổ điển", query: "collection:(classical_music)" },
-    { id: "oldtimeradio", title: "Old Time Radio", query: "collection:(oldtimeradio)" },
-    { id: "audiobooks", title: "Sách nói & Văn học", query: "collection:(audio_bookspoetry)" },
-    { id: "netlabels", title: "Netlabels & Electronic", query: "collection:(netlabels)" }
+    { id: "etree", title: "Live Concerts (Etree)", color: "#ef4444", query: "collection:(etree)" },
+    { id: "78rpm", title: "The Great 78 Project (Đĩa than)", color: "#b45309", query: "collection:(georgeblood)" },
+    { id: "classical", title: "Nhạc cổ điển", color: "#8b5cf6", query: "collection:(classical_music)" },
+    { id: "oldtimeradio", title: "Old Time Radio", color: "#f59e0b", query: "collection:(oldtimeradio)" },
+    { id: "audiobooks", title: "Sách nói & Văn học", color: "#10b981", query: "collection:(audio_bookspoetry)" },
+    { id: "netlabels", title: "Netlabels & Electronic", color: "#3b82f6", query: "collection:(netlabels)" }
 ];
 
 function execute(input) {
     input = input || {};
-    var genreId = trimText((typeof input === "string") ? input : (input.id || input.genre || ""));
+    var genreId = trimText((typeof input === "string") ? input : (input.input || input.id || input.genre || ""));
 
-    // If no genre requested, return catalog
+    // No genre requested: the genre home (one group, a fixed colour each).
     if (!genreId) {
         var catalog = [];
         for (var i = 0; i < GENRE_LIST.length; i++) {
             catalog.push({
-                id: GENRE_LIST[i].id,
                 title: GENRE_LIST[i].title,
-                artworkUrl: "https://archive.org/images/ia-logo.png"
+                group: "Bộ sưu tập",
+                color: GENRE_LIST[i].color,
+                input: GENRE_LIST[i].id,
+                script: "genre.js"
             });
         }
-        return Response.success({ items: catalog });
+        return Response.success(catalog);
     }
 
     var selected = null;
@@ -75,7 +77,7 @@ function execute(input) {
         id: selected.id,
         title: selected.title,
         items: items,
-        next: docs.length >= 20 ? String(page + 1) : null
+        next: (docs.length >= 20 && items.length > 0) ? String(page + 1) : null
     };
 
     cacheSet(cacheKey, result, 300000);

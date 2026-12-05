@@ -1,32 +1,34 @@
 load("common.js");
 
 var GENRE_LIST = [
-    { id: "pop", title: "Pop & R&B" },
-    { id: "rock", title: "Rock & Alternative" },
-    { id: "electronic", title: "Electronic & Dance" },
-    { id: "hiphop", title: "Hip-Hop & Rap" },
-    { id: "jazz", title: "Jazz & Blues" },
-    { id: "classical", title: "Cổ điển (Classical)" },
-    { id: "chillout", title: "Chillout & Lofi" },
-    { id: "ambient", title: "Ambient & Không gian" },
-    { id: "soundtrack", title: "Nhạc phim (Soundtrack)" },
-    { id: "metal", title: "Metal & Hardcore" }
+    { id: "pop", group: "Thể loại", color: "#ec4899", title: "Pop & R&B" },
+    { id: "rock", group: "Thể loại", color: "#84cc16", title: "Rock & Alternative" },
+    { id: "electronic", group: "Thể loại", color: "#3b82f6", title: "Electronic & Dance" },
+    { id: "hiphop", group: "Thể loại", color: "#ef4444", title: "Hip-Hop & Rap" },
+    { id: "jazz", group: "Thể loại", color: "#f59e0b", title: "Jazz & Blues" },
+    { id: "classical", group: "Thể loại", color: "#8b5cf6", title: "Cổ điển (Classical)" },
+    { id: "chillout", group: "Tâm trạng", color: "#10b981", title: "Chillout & Lofi" },
+    { id: "ambient", group: "Tâm trạng", color: "#6366f1", title: "Ambient & Không gian" },
+    { id: "soundtrack", group: "Thể loại", color: "#06b6d4", title: "Nhạc phim (Soundtrack)" },
+    { id: "metal", group: "Thể loại", color: "#1e293b", title: "Metal & Hardcore" }
 ];
 
 function execute(input) {
     input = input || {};
-    var genreId = trimText((typeof input === "string") ? input : (input.id || input.genre || ""));
+    var genreId = trimText((typeof input === "string") ? input : (input.input || input.id || input.genre || ""));
 
     if (!genreId) {
         var catalog = [];
         for (var i = 0; i < GENRE_LIST.length; i++) {
             catalog.push({
-                id: GENRE_LIST[i].id,
                 title: GENRE_LIST[i].title,
-                artworkUrl: "https://www.jamendo.com/images/genres/" + GENRE_LIST[i].id + ".jpg"
+                group: GENRE_LIST[i].group,
+                color: GENRE_LIST[i].color,
+                input: GENRE_LIST[i].id,
+                script: "genre.js"
             });
         }
-        return Response.success({ items: catalog });
+        return Response.success(catalog);
     }
 
     var selectedTitle = genreId;
@@ -56,17 +58,21 @@ function execute(input) {
 
     var rawTracks = (fetchWrap.json && Array.isArray(fetchWrap.json.results)) ? fetchWrap.json.results : [];
     var items = [];
+    var seen = {};
 
     for (var k = 0; k < rawTracks.length; k++) {
         var c = parseJamendoTrack(rawTracks[k]);
-        if (c) items.push(c);
+        if (c && !seen[c.id]) {
+            seen[c.id] = true;
+            items.push(c);
+        }
     }
 
     var result = {
         id: genreId,
         title: selectedTitle,
         items: items,
-        next: rawTracks.length >= 20 ? String(offset + 20) : null
+        next: (rawTracks.length >= 20 && items.length > 0) ? String(offset + 20) : null
     };
 
     cacheSet(cacheKey, result, 300000);

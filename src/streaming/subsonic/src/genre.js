@@ -1,13 +1,22 @@
 load("common.js");
 
+// Fixed palette; a genre gets the colour its name hashes to, so it never changes.
+var GENRE_COLORS = ["#3b82f6", "#ef4444", "#ec4899", "#8b5cf6", "#84cc16", "#10b981", "#f59e0b", "#06b6d4", "#6366f1", "#e11d48"];
+
+function genreColor(name) {
+    var h = 0;
+    for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 1000003;
+    return GENRE_COLORS[h % GENRE_COLORS.length];
+}
+
 function execute(input) {
     input = input || {};
-    var selectedGenre = trimText(input.genre || input.title || input.name || "");
+    var selectedGenre = trimText(input.input || input.genre || input.title || input.name || "");
     var next = input.next ? trimText(input.next) : null;
     var offset = next ? (parseInt(next, 10) || 0) : 0;
     var count = 24;
 
-    var cacheKey = "g:" + (selectedGenre ? (selectedGenre + ":" + offset) : "list");
+    var cacheKey = "g:" + (selectedGenre ? (selectedGenre + ":" + offset) : "list2");
     var cached = cacheGet(cacheKey);
     if (cached) {
         return Response.success(cached);
@@ -26,34 +35,26 @@ function execute(input) {
         }
 
         var genreItems = [];
-        for (var i = 0; i < rawGenres.length; i++) {
+        var seenNames = {};
+        for (var i = 0; i < rawGenres.length && genreItems.length < 200; i++) {
             var g = rawGenres[i];
             var gName = trimText(g.value || g.name || "");
-            if (gName) {
-                var countStr = [];
-                if (g.albumCount) countStr.push(g.albumCount + " album");
-                if (g.songCount) countStr.push(g.songCount + " bài hát");
+            if (gName && !seenNames[gName]) {
+                seenNames[gName] = true;
                 genreItems.push({
-                    kind: "genre",
-                    id: gName,
                     title: gName,
-                    subtitle: countStr.join(" · ") || "Thể loại",
-                    genre: gName
+                    group: "Thể loại",
+                    color: genreColor(gName),
+                    input: gName,
+                    script: "genre.js"
                 });
             }
         }
+        if (genreItems.length === 0) {
+            return Response.error("Máy chủ không có thể loại nào", { kind: ERROR_KIND.INVALID_RESPONSE });
+        }
 
-        var listResult = {
-            genres: genreItems,
-            sections: [
-                {
-                    title: "Thể loại nhạc",
-                    layout: "grid",
-                    items: genreItems
-                }
-            ],
-            next: null
-        };
+        var listResult = genreItems;
         cacheSet(cacheKey, listResult, 300000);
         return Response.success(listResult);
     }
@@ -76,21 +77,18 @@ function execute(input) {
     }
 
     var items = [];
+    var seenIds = {};
     for (var j = 0; j < albums.length; j++) {
         var card = parseAlbumCard(albums[j], albumRes.baseUrl, albumRes.auth);
-        if (card) items.push(card);
+        if (card && !seenIds[card.id]) {
+            seenIds[card.id] = true;
+            items.push(card);
+        }
     }
 
-    var nextToken = (albums.length >= count) ? String(offset + count) : null;
+    var nextToken = (albums.length >= count && items.length > 0) ? String(offset + count) : null;
     var detailResult = {
         title: selectedGenre,
-        sections: [
-            {
-                title: "Album thể loại: " + selectedGenre,
-                layout: "grid",
-                items: items
-            }
-        ],
         items: items,
         next: nextToken
     };

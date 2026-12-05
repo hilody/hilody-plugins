@@ -1,30 +1,32 @@
 load("common.js");
 
 var GENRE_LIST = [
-    { id: "lofi", title: "Lofi & Chillhop" },
-    { id: "synthwave", title: "Synthwave & Retrowave" },
-    { id: "indie", title: "Indie Rock & Pop" },
-    { id: "ambient", title: "Ambient & Drone" },
-    { id: "soundtrack", title: "Game OST & Soundtrack" },
-    { id: "electronic", title: "Electronic & IDM" },
-    { id: "metal", title: "Metal & Post-Metal" },
-    { id: "punk", title: "Punk & Post-Punk" }
+    { id: "lofi", color: "#10b981", title: "Lofi & Chillhop" },
+    { id: "synthwave", color: "#ec4899", title: "Synthwave & Retrowave" },
+    { id: "indie", color: "#f59e0b", title: "Indie Rock & Pop" },
+    { id: "ambient", color: "#6366f1", title: "Ambient & Drone" },
+    { id: "soundtrack", color: "#06b6d4", title: "Game OST & Soundtrack" },
+    { id: "electronic", color: "#3b82f6", title: "Electronic & IDM" },
+    { id: "metal", color: "#1e293b", title: "Metal & Post-Metal" },
+    { id: "punk", color: "#ef4444", title: "Punk & Post-Punk" }
 ];
 
 function execute(input) {
     input = input || {};
-    var genreId = trimText((typeof input === "string") ? input : (input.id || input.genre || ""));
+    var genreId = trimText((typeof input === "string") ? input : (input.input || input.id || input.genre || ""));
 
     if (!genreId) {
         var catalog = [];
         for (var i = 0; i < GENRE_LIST.length; i++) {
             catalog.push({
-                id: GENRE_LIST[i].id,
                 title: GENRE_LIST[i].title,
-                artworkUrl: "https://bandcamp.com/img/favicon/apple-touch-icon-180x180.png"
+                group: "Thể loại",
+                color: GENRE_LIST[i].color,
+                input: GENRE_LIST[i].id,
+                script: "genre.js"
             });
         }
-        return Response.success({ items: catalog });
+        return Response.success(catalog);
     }
 
     var selectedTitle = genreId;

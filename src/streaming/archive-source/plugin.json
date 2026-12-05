@@ -2,7 +2,7 @@
   "metadata": {
     "name": "Internet Archive",
     "author": "Kanaru Contributors",
-    "version": 2,
+    "version": 3,
     "apiVersion": 1,
     "type": "streaming",
     "description": "Nguồn phát âm thanh Internet Archive (archive.org) cho Kanaru. Tìm kiếm và phát trực tuyến hàng triệu bản thu âm lịch sử, live concert (Live Music Archive), nhạc cổ điển, podcast và audiobook công cộng miễn phí.",

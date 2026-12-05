@@ -377,9 +377,10 @@ test('home.js and tab.js output passes the app reader rules', () => {
 test('Live genre.js: returns tags list from Radio Browser', () => {
   const genreRes = runScript('genre.js', {}, { pluginSlug: 'radio-browser' });
   assert.strictEqual(genreRes.result.status, 'ok');
-  assert.ok(Array.isArray(genreRes.result.data.genres));
-  assert.ok(genreRes.result.data.genres.length > 0);
-  console.log(`  Genres returned: ${genreRes.result.data.genres.length}`);
+  assert.ok(Array.isArray(genreRes.result.data));
+  assert.ok(genreRes.result.data.length > 0);
+  assert.strictEqual(genreRes.result.data[0].script, 'genre.js');
+  console.log(`  Genres returned: ${genreRes.result.data.length}`);
 });
 
 // 9. Live autocomplete.js test
@@ -401,6 +402,21 @@ test('Live resolve.js: resolves station by UUID or stream URL', () => {
   assert.strictEqual(res.result.data.kind, 'track');
   assert.ok(res.result.data.title);
   console.log(`  Resolved: ${res.result.data.title}`);
+});
+
+// Genre home is an array of {title, group, color, input} (shape A) and one
+// genre answer passes the app reader rules, paging included.
+test('genre.js home is shape A and a genre answer passes the app reader rules', () => {
+  const { validateGenreHome, validateGenreAnswer } = require('./validate_source_output');
+  const home = validateGenreHome('radio-browser');
+  assert.deepStrictEqual(home.problems, []);
+  assert.ok(home.genres.every((g) => g.color && g.group), 'every genre has a group and a colour');
+  const ans = validateGenreAnswer('radio-browser', home.genres[0], { pages: 2 });
+  if (ans.skipped) {
+    console.log(`  SKIPPED: ${ans.skipped}`);
+    return;
+  }
+  assert.deepStrictEqual(ans.problems, []);
 });
 
 console.log(`\nAll ${passedTests} Radio Browser tests passed successfully.`);
