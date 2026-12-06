@@ -1,0 +1,219 @@
+{
+  "items": [
+    {
+      "thumbnail": {
+        "musicThumbnailRenderer": {
+          "thumbnail": {
+            "thumbnails": [
+              {
+                "url": "https://i.ytimg.com/vi/fRIhCiUVaKs/hqdefault.jpg?sqp=-oaymwEWCJADEOEBIAQqCggAEOADGC0guwJIWg&rs=AMzJL3n3_4Oo-gGLAznj0LgGPe7G-Y4t4g",
+                "width": 400,
+                "height": 225
+              }
+            ]
+          },
+          "thumbnailCrop": "MUSIC_THUMBNAIL_CROP_UNSPECIFIED",
+          "thumbnailScale": "MUSIC_THUMBNAIL_SCALE_ASPECT_FIT",
+          "trackingParams": "CPQKEIS_AiITCOS2srGdvpgDFRCFVgEdzEoZZg=="
+        }
+      },
+      "overlay": {
+        "musicItemThumbnailOverlayRenderer": {
+          "content": {
+            "musicPlayButtonRenderer": {
+              "playNavigationEndpoint": {
+                "watchEndpoint": {
+                  "videoId": "fRIhCiUVaKs"
+                }
+              }
+            }
+          }
+        }
+      },
+      "flexColumns": [
+        {
+          "musicResponsiveListItemFlexColumnRenderer": {
+            "text": {
+              "runs": [
+                {
+                  "text": "BbY WOW",
+                  "navigationEndpoint": {
+                    "clickTrackingParams": "COMKEMn0AhgXIhMI5LaysZ2-mAMVEIVWAR3MShlmygEEJjUpGA==",
+                    "watchEndpoint": {
+                      "videoId": "fRIhCiUVaKs",
+                      "playlistId": "PL4fGSI1pDJn5kI81J1fYWK5eZRl1zJ5kM",
+                      "loggingContext": {
+                        "vssLoggingContext": {
+                          "serializedContextData": "GiJQTDRmR1NJMXBESm41a0k4MUoxZllXSzVlWlJsMXpKNWtN"
+                        }
+                      },
+                      "watchEndpointMusicSupportedConfigs": {
+                        "watchEndpointMusicConfig": {
+                          "musicVideoType": "MUSIC_VIDEO_TYPE_OMV"
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "displayPriority": "MUSIC_RESPONSIVE_LIST_ITEM_COLUMN_DISPLAY_PRIORITY_HIGH"
+          }
+        },
+        {
+          "musicResponsiveListItemFlexColumnRenderer": {
+            "text": {
+              "runs": [
+                {
+                  "text": "KAROL G",
+                  "navigationEndpoint": {
+                    "clickTrackingParams": "COMKEMn0AhgXIhMI5LaysZ2-mAMVEIVWAR3MShlmygEEJjUpGA==",
+                    "browseEndpoint": {
+                      "browseId": "UC7n3gWRN0vQzgiOKc51aZ4w",
+                      "browseEndpointContextSupportedConfigs": {
+                        "browseEndpointContextMusicConfig": {
+                          "pageType": "MUSIC_PAGE_TYPE_ARTIST"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "text": ", "
+                },
+                {
+                  "text": "Judeline"
+                },
+                {
+                  "text": " & "
+                },
+                {
+                  "text": "rusowsky",
+                  "navigationEndpoint": {
+                    "clickTrackingParams": "COMKEMn0AhgXIhMI5LaysZ2-mAMVEIVWAR3MShlmygEEJjUpGA==",
+                    "browseEndpoint": {
+                      "browseId": "UCYcm1D23PES7WPlnOevJynA",
+                      "browseEndpointContextSupportedConfigs": {
+                        "browseEndpointContextMusicConfig": {
+                          "pageType": "MUSIC_PAGE_TYPE_ARTIST"
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "displayPriority": "MUSIC_RESPONSIVE_LIST_ITEM_COLUMN_DISPLAY_PRIORITY_HIGH"
+          }
+        },
+        {
+          "musicResponsiveListItemFlexColumnRenderer": {
+            "text": {},
+            "displayPriority": "MUSIC_RESPONSIVE_LIST_ITEM_COLUMN_DISPLAY_PRIORITY_MEDIUM"
+          }
+        }
+      ],
+      "fixedColumns": [
+        {
+          "musicResponsiveListItemFixedColumnRenderer": {
+            "text": {
+              "runs": [
+                {
+                  "text": "3:46"
+                }
+              ],
+              "accessibility": {
+                "accessibilityData": {
+                  "label": "3 minutes, 46 seconds"
+                }
+              }
+            },
+            "displayPriority": "MUSIC_RESPONSIVE_LIST_ITEM_COLUMN_DISPLAY_PRIORITY_HIGH",
+            "size": "MUSIC_RESPONSIVE_LIST_ITEM_FIXED_COLUMN_SIZE_SMALL"
+          }
+        }
+      ]
+    },
+    {
+      "thumbnail": {
+        "musicThumbnailRenderer": {
+          "thumbnail": {
+            "thumbnails": [
+              {
+                "url": "https://i.ytimg.com/vi/bpSupreme01/hqdefault.jpg",
+                "width": 400,
+                "height": 225
+              }
+            ]
+          }
+        }
+      },
+      "overlay": {
+        "musicItemThumbnailOverlayRenderer": {
+          "content": {
+            "musicPlayButtonRenderer": {
+              "playNavigationEndpoint": {
+                "watchEndpoint": {
+                  "videoId": "bpSupreme01"
+                }
+              }
+            }
+          }
+        }
+      },
+      "flexColumns": [
+        {
+          "musicResponsiveListItemFlexColumnRenderer": {
+            "text": {
+              "runs": [
+                {
+                  "text": "大展鴻圖(Blueprint Supreme)"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "musicResponsiveListItemFlexColumnRenderer": {
+            "text": {
+              "runs": [
+                {
+                  "text": "揽佬SKAI ISYOURGOD",
+                  "navigationEndpoint": {
+                    "browseEndpoint": {
+                      "browseId": "UCskai000000000000000001",
+                      "browseEndpointContextSupportedConfigs": {
+                        "browseEndpointContextMusicConfig": {
+                          "pageType": "MUSIC_PAGE_TYPE_ARTIST"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "text": " & "
+                },
+                {
+                  "text": "AR劉夫陽"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "fixedColumns": [
+        {
+          "musicResponsiveListItemFixedColumnRenderer": {
+            "text": {
+              "runs": [
+                {
+                  "text": "3:12"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

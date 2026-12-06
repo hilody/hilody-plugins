@@ -1,0 +1,642 @@
+{
+  "contents": {
+    "twoColumnSearchResultsRenderer": {
+      "primaryContents": {
+        "sectionListRenderer": {
+          "contents": [
+            {
+              "itemSectionRenderer": {
+                "contents": [
+                  {
+                    "lockupViewModel": {
+                      "contentId": "jrGLpWZqZns",
+                      "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+                      "contentImage": {
+                        "thumbnailViewModel": {
+                          "image": {
+                            "sources": [
+                              {
+                                "url": "https://i.ytimg.com/vi/jrGLpWZqZns/hqdefault.jpg?sqp=-oaymwEjCOADEI4CSFryq4qpAxUIARUAAAAAGAElAADIQj0AgKJDeAE=&rs=AOn4CLC9T17QYhhiyRf6b1i_P16xu95GQg",
+                                "width": 480,
+                                "height": 270
+                              }
+                            ]
+                          },
+                          "overlays": [
+                            {
+                              "thumbnailBottomOverlayViewModel": {
+                                "badges": [
+                                  {
+                                    "thumbnailBadgeViewModel": {
+                                      "text": "59:34"
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "metadata": {
+                        "lockupMetadataViewModel": {
+                          "title": {
+                            "content": "Ed Sheeran - Divide (Full Album)"
+                          },
+                          "metadata": {
+                            "contentMetadataViewModel": {
+                              "metadataRows": [
+                                {
+                                  "lockupContentMetadataRowExtension": {
+                                    "contentType": "METADATA_ROW_CONTENT_TYPE_BYLINE"
+                                  },
+                                  "metadataParts": [
+                                    {
+                                      "avatarStack": {
+                                        "avatarStackViewModel": {
+                                          "avatars": [
+                                            {
+                                              "decoratedAvatarViewModel": {
+                                                "a11yLabel": "Go to channel Collins Music",
+                                                "rendererContext": {
+                                                  "commandContext": {
+                                                    "onTap": {
+                                                      "innertubeCommand": {
+                                                        "clickTrackingParams": "CJECENTEDBgEIhMItaTf4J2-mAMVyWv1BR3RbRLOygEEawynqQ==",
+                                                        "commandMetadata": {
+                                                          "webCommandMetadata": {
+                                                            "url": "/@collinsmusic4459",
+                                                            "webPageType": "WEB_PAGE_TYPE_CHANNEL",
+                                                            "rootVe": 3611,
+                                                            "apiUrl": "/youtubei/v1/browse"
+                                                          }
+                                                        },
+                                                        "browseEndpoint": {
+                                                          "browseId": "UCYWQkzBZk9QDHqajhhSBPQQ",
+                                                          "canonicalBaseUrl": "/@collinsmusic4459"
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          ],
+                                          "text": {
+                                            "content": "Collins Music",
+                                            "commandRuns": [
+                                              {
+                                                "startIndex": 0,
+                                                "length": 13,
+                                                "onTap": {
+                                                  "innertubeCommand": {
+                                                    "clickTrackingParams": "CJECENTEDBgEIhMItaTf4J2-mAMVyWv1BR3RbRLOygEEawynqQ==",
+                                                    "commandMetadata": {
+                                                      "webCommandMetadata": {
+                                                        "url": "/@collinsmusic4459",
+                                                        "webPageType": "WEB_PAGE_TYPE_CHANNEL",
+                                                        "rootVe": 3611,
+                                                        "apiUrl": "/youtubei/v1/browse"
+                                                      }
+                                                    },
+                                                    "browseEndpoint": {
+                                                      "browseId": "UCYWQkzBZk9QDHqajhhSBPQQ",
+                                                      "canonicalBaseUrl": "/@collinsmusic4459"
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            ],
+                                            "styleRuns": [
+                                              {
+                                                "startIndex": 0,
+                                                "length": 13,
+                                                "weightLabel": "FONT_WEIGHT_NORMAL"
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "text": {
+                                        "content": "25K"
+                                      }
+                                    },
+                                    {
+                                      "text": {
+                                        "content": "8y ago"
+                                      }
+                                    }
+                                  ]
+                                }
+                              ],
+                              "delimiter": " "
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "lockupViewModel": {
+                      "contentId": "AsSLmm7NE1c",
+                      "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+                      "contentImage": {
+                        "thumbnailViewModel": {
+                          "image": {
+                            "sources": [
+                              {
+                                "url": "https://i.ytimg.com/vi/AsSLmm7NE1c/hq720.jpg?sqp=-oaymwEjCOgCEMoBSFryq4qpAxUIARUAAAAAGAElAADIQj0AgKJDeAE=&rs=AOn4CLCddTIRi2NDgWuP0n0CF2gyAUt8ZA",
+                                "width": 360,
+                                "height": 202
+                              },
+                              {
+                                "url": "https://i.ytimg.com/vi/AsSLmm7NE1c/hq720.jpg?sqp=-oaymwEXCNAFEJQDSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLDukOivyMxIRvZUJeMUQ2K0fhyQTw",
+                                "width": 720,
+                                "height": 404
+                              }
+                            ]
+                          },
+                          "overlays": [
+                            {
+                              "thumbnailBottomOverlayViewModel": {
+                                "badges": [
+                                  {
+                                    "thumbnailBadgeViewModel": {
+                                      "text": "48:23"
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "metadata": {
+                        "lockupMetadataViewModel": {
+                          "title": {
+                            "content": "Ed Sheeran Greatest Hits Full Album - Best Songs of Ed Sheeran"
+                          },
+                          "metadata": {
+                            "contentMetadataViewModel": {
+                              "metadataRows": [
+                                {
+                                  "lockupContentMetadataRowExtension": {
+                                    "contentType": "METADATA_ROW_CONTENT_TYPE_BYLINE"
+                                  },
+                                  "metadataParts": [
+                                    {
+                                      "avatarStack": {
+                                        "avatarStackViewModel": {
+                                          "avatars": [
+                                            {
+                                              "decoratedAvatarViewModel": {
+                                                "a11yLabel": "Go to channel Rain Melody ",
+                                                "rendererContext": {
+                                                  "commandContext": {
+                                                    "onTap": {
+                                                      "innertubeCommand": {
+                                                        "clickTrackingParams": "CIgCENTEDBgFIhMItaTf4J2-mAMVyWv1BR3RbRLOygEEawynqQ==",
+                                                        "commandMetadata": {
+                                                          "webCommandMetadata": {
+                                                            "url": "/@shrebashmandal9154",
+                                                            "webPageType": "WEB_PAGE_TYPE_CHANNEL",
+                                                            "rootVe": 3611,
+                                                            "apiUrl": "/youtubei/v1/browse"
+                                                          }
+                                                        },
+                                                        "browseEndpoint": {
+                                                          "browseId": "UCSZ0dLaxS8wH2VwHM-2R3GQ",
+                                                          "canonicalBaseUrl": "/@shrebashmandal9154"
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          ],
+                                          "text": {
+                                            "content": "Rain Melody ",
+                                            "commandRuns": [
+                                              {
+                                                "startIndex": 0,
+                                                "length": 12,
+                                                "onTap": {
+                                                  "innertubeCommand": {
+                                                    "clickTrackingParams": "CIgCENTEDBgFIhMItaTf4J2-mAMVyWv1BR3RbRLOygEEawynqQ==",
+                                                    "commandMetadata": {
+                                                      "webCommandMetadata": {
+                                                        "url": "/@shrebashmandal9154",
+                                                        "webPageType": "WEB_PAGE_TYPE_CHANNEL",
+                                                        "rootVe": 3611,
+                                                        "apiUrl": "/youtubei/v1/browse"
+                                                      }
+                                                    },
+                                                    "browseEndpoint": {
+                                                      "browseId": "UCSZ0dLaxS8wH2VwHM-2R3GQ",
+                                                      "canonicalBaseUrl": "/@shrebashmandal9154"
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            ],
+                                            "styleRuns": [
+                                              {
+                                                "startIndex": 0,
+                                                "length": 12,
+                                                "weightLabel": "FONT_WEIGHT_NORMAL"
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "text": {
+                                        "content": "1M"
+                                      }
+                                    },
+                                    {
+                                      "text": {
+                                        "content": "1y ago"
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "isSpacerRow": true,
+                                  "lockupContentMetadataRowExtension": {
+                                    "contentType": "METADATA_ROW_CONTENT_TYPE_SPACER"
+                                  }
+                                },
+                                {
+                                  "lockupContentMetadataRowExtension": {
+                                    "contentType": "METADATA_ROW_CONTENT_TYPE_DESCRIPTION"
+                                  },
+                                  "metadataParts": [
+                                    {
+                                      "text": {
+                                        "content": "Ed Sheeran Greatest Hits Full Album - Best Songs of Ed Sheeran.",
+                                        "styleRuns": [
+                                          {
+                                            "startIndex": 0,
+                                            "length": 10,
+                                            "weightLabel": "FONT_WEIGHT_MEDIUM"
+                                          },
+                                          {
+                                            "startIndex": 30,
+                                            "length": 5,
+                                            "weightLabel": "FONT_WEIGHT_MEDIUM"
+                                          },
+                                          {
+                                            "startIndex": 43,
+                                            "length": 5,
+                                            "weightLabel": "FONT_WEIGHT_MEDIUM"
+                                          },
+                                          {
+                                            "startIndex": 52,
+                                            "length": 10,
+                                            "weightLabel": "FONT_WEIGHT_MEDIUM"
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  ]
+                                }
+                              ],
+                              "delimiter": " "
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "lockupViewModel": {
+                      "contentId": "QL7CnuPcjr0",
+                      "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+                      "contentImage": {
+                        "thumbnailViewModel": {
+                          "image": {
+                            "sources": [
+                              {
+                                "url": "https://i.ytimg.com/vi/QL7CnuPcjr0/hq720.jpg?sqp=-oaymwEjCOgCEMoBSFryq4qpAxUIARUAAAAAGAElAADIQj0AgKJDeAE=&rs=AOn4CLDWFkFBr435DwZLXOAODiqRcgqDCQ",
+                                "width": 360,
+                                "height": 202
+                              },
+                              {
+                                "url": "https://i.ytimg.com/vi/QL7CnuPcjr0/hq720.jpg?sqp=-oaymwEXCNAFEJQDSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLB3zFx2YQUX77ko5YZW5GYBlCx6Dw",
+                                "width": 720,
+                                "height": 404
+                              }
+                            ]
+                          },
+                          "overlays": [
+                            {
+                              "thumbnailBottomOverlayViewModel": {
+                                "badges": [
+                                  {
+                                    "thumbnailBadgeViewModel": {
+                                      "text": "1:00:25"
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "metadata": {
+                        "lockupMetadataViewModel": {
+                          "title": {
+                            "content": "Ed Sheeran Divide (full album)"
+                          },
+                          "metadata": {
+                            "contentMetadataViewModel": {
+                              "metadataRows": [
+                                {
+                                  "lockupContentMetadataRowExtension": {
+                                    "contentType": "METADATA_ROW_CONTENT_TYPE_BYLINE"
+                                  },
+                                  "metadataParts": [
+                                    {
+                                      "avatarStack": {
+                                        "avatarStackViewModel": {
+                                          "avatars": [
+                                            {
+                                              "decoratedAvatarViewModel": {
+                                                "a11yLabel": "Go to channel SpOoKy Dog's Life",
+                                                "rendererContext": {
+                                                  "commandContext": {
+                                                    "onTap": {
+                                                      "innertubeCommand": {
+                                                        "clickTrackingParams": "CPsBENTEDBgHIhMItaTf4J2-mAMVyWv1BR3RbRLOygEEawynqQ==",
+                                                        "commandMetadata": {
+                                                          "webCommandMetadata": {
+                                                            "url": "/@SpOoKyDogsLife",
+                                                            "webPageType": "WEB_PAGE_TYPE_CHANNEL",
+                                                            "rootVe": 3611,
+                                                            "apiUrl": "/youtubei/v1/browse"
+                                                          }
+                                                        },
+                                                        "browseEndpoint": {
+                                                          "browseId": "UCxqO1UqNtEmxT_DrK2RTfYw",
+                                                          "canonicalBaseUrl": "/@SpOoKyDogsLife"
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          ],
+                                          "text": {
+                                            "content": "SpOoKy Dog's Life",
+                                            "commandRuns": [
+                                              {
+                                                "startIndex": 0,
+                                                "length": 17,
+                                                "onTap": {
+                                                  "innertubeCommand": {
+                                                    "clickTrackingParams": "CPsBENTEDBgHIhMItaTf4J2-mAMVyWv1BR3RbRLOygEEawynqQ==",
+                                                    "commandMetadata": {
+                                                      "webCommandMetadata": {
+                                                        "url": "/@SpOoKyDogsLife",
+                                                        "webPageType": "WEB_PAGE_TYPE_CHANNEL",
+                                                        "rootVe": 3611,
+                                                        "apiUrl": "/youtubei/v1/browse"
+                                                      }
+                                                    },
+                                                    "browseEndpoint": {
+                                                      "browseId": "UCxqO1UqNtEmxT_DrK2RTfYw",
+                                                      "canonicalBaseUrl": "/@SpOoKyDogsLife"
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            ],
+                                            "styleRuns": [
+                                              {
+                                                "startIndex": 0,
+                                                "length": 17,
+                                                "weightLabel": "FONT_WEIGHT_NORMAL"
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "text": {
+                                        "content": "13K"
+                                      }
+                                    },
+                                    {
+                                      "text": {
+                                        "content": "3y ago"
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "isSpacerRow": true,
+                                  "lockupContentMetadataRowExtension": {
+                                    "contentType": "METADATA_ROW_CONTENT_TYPE_SPACER"
+                                  }
+                                },
+                                {
+                                  "lockupContentMetadataRowExtension": {
+                                    "contentType": "METADATA_ROW_CONTENT_TYPE_DESCRIPTION"
+                                  },
+                                  "metadataParts": [
+                                    {
+                                      "text": {
+                                        "content": "EdSheeran for official. thank you for subscribing!",
+                                        "styleRuns": [
+                                          {
+                                            "startIndex": 0,
+                                            "length": 9,
+                                            "weightLabel": "FONT_WEIGHT_MEDIUM"
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  ]
+                                }
+                              ],
+                              "delimiter": " "
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "lockupViewModel": {
+                      "contentId": "Wv2rLZmbPMA",
+                      "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+                      "contentImage": {
+                        "thumbnailViewModel": {
+                          "image": {
+                            "sources": [
+                              {
+                                "url": "https://i.ytimg.com/vi/Wv2rLZmbPMA/hqdefault.jpg?sqp=-oaymwEjCOADEI4CSFryq4qpAxUIARUAAAAAGAElAADIQj0AgKJDeAE=&rs=AOn4CLCPeXOnpH6AroaxxXnIjB2IERKo0Q",
+                                "width": 480,
+                                "height": 270
+                              }
+                            ]
+                          },
+                          "overlays": [
+                            {
+                              "thumbnailBottomOverlayViewModel": {
+                                "badges": [
+                                  {
+                                    "thumbnailBadgeViewModel": {
+                                      "text": "3:59"
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "metadata": {
+                        "lockupMetadataViewModel": {
+                          "title": {
+                            "content": "Ed Sheeran - Dive [Official Audio]"
+                          },
+                          "metadata": {
+                            "contentMetadataViewModel": {
+                              "metadataRows": [
+                                {
+                                  "lockupContentMetadataRowExtension": {
+                                    "contentType": "METADATA_ROW_CONTENT_TYPE_BYLINE"
+                                  },
+                                  "metadataParts": [
+                                    {
+                                      "avatarStack": {
+                                        "avatarStackViewModel": {
+                                          "avatars": [
+                                            {
+                                              "decoratedAvatarViewModel": {
+                                                "a11yLabel": "Go to channel Ed Sheeran",
+                                                "rendererContext": {
+                                                  "commandContext": {
+                                                    "onTap": {
+                                                      "innertubeCommand": {
+                                                        "clickTrackingParams": "COEBENTEDBgLIhMItaTf4J2-mAMVyWv1BR3RbRLOygEEawynqQ==",
+                                                        "commandMetadata": {
+                                                          "webCommandMetadata": {
+                                                            "url": "/channel/UC0C-w0YjGpqDXGB8IHb662A",
+                                                            "webPageType": "WEB_PAGE_TYPE_CHANNEL",
+                                                            "rootVe": 3611,
+                                                            "apiUrl": "/youtubei/v1/browse"
+                                                          }
+                                                        },
+                                                        "browseEndpoint": {
+                                                          "browseId": "UC0C-w0YjGpqDXGB8IHb662A"
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          ],
+                                          "text": {
+                                            "content": "Ed Sheeran",
+                                            "commandRuns": [
+                                              {
+                                                "startIndex": 0,
+                                                "length": 10,
+                                                "onTap": {
+                                                  "innertubeCommand": {
+                                                    "clickTrackingParams": "COEBENTEDBgLIhMItaTf4J2-mAMVyWv1BR3RbRLOygEEawynqQ==",
+                                                    "commandMetadata": {
+                                                      "webCommandMetadata": {
+                                                        "url": "/channel/UC0C-w0YjGpqDXGB8IHb662A",
+                                                        "webPageType": "WEB_PAGE_TYPE_CHANNEL",
+                                                        "rootVe": 3611,
+                                                        "apiUrl": "/youtubei/v1/browse"
+                                                      }
+                                                    },
+                                                    "browseEndpoint": {
+                                                      "browseId": "UC0C-w0YjGpqDXGB8IHb662A",
+                                                      "canonicalBaseUrl": "/channel/UC0C-w0YjGpqDXGB8IHb662A"
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            ],
+                                            "styleRuns": [
+                                              {
+                                                "startIndex": 0,
+                                                "length": 10,
+                                                "weightLabel": "FONT_WEIGHT_NORMAL"
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "text": {
+                                        "content": "288M"
+                                      }
+                                    },
+                                    {
+                                      "text": {
+                                        "content": "9y ago"
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "isSpacerRow": true,
+                                  "lockupContentMetadataRowExtension": {
+                                    "contentType": "METADATA_ROW_CONTENT_TYPE_SPACER"
+                                  }
+                                },
+                                {
+                                  "lockupContentMetadataRowExtension": {
+                                    "contentType": "METADATA_ROW_CONTENT_TYPE_DESCRIPTION"
+                                  },
+                                  "metadataParts": [
+                                    {
+                                      "text": {
+                                        "content": "The official audio for Ed Sheeran - Dive Subtract, the new album, out 05.05.2023. Pre-order: https://es.lnk.to/subtract Taken from ...",
+                                        "styleRuns": [
+                                          {
+                                            "startIndex": 23,
+                                            "length": 10,
+                                            "weightLabel": "FONT_WEIGHT_MEDIUM"
+                                          },
+                                          {
+                                            "startIndex": 59,
+                                            "length": 5,
+                                            "weightLabel": "FONT_WEIGHT_MEDIUM"
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  ]
+                                }
+                              ],
+                              "delimiter": " "
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

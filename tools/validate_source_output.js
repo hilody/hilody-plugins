@@ -140,7 +140,7 @@ const ARTIST_RELATIVE_DATE = /^(?:(?:streamed|premiered|updated)\s+)?\d+\s*(?:s|
 
 const ARTIST_KIND_WORD = /^(?:bài hát|track|song|video|videos|album|single|ep|playlist|danh sách phát|đĩa nhạc|đĩa đơn|thể loại|genre)$/i;
 
-/** Problem text when an artist field looks like a count, duration, date, kind word, or the source name. */
+/** Problem text when an artist field looks like a count, duration, date, kind word, description, malformed join, or the source name. */
 function artistProblem(artist, sourceName) {
   const s = String(artist || '').trim().replace(/\u00a0/g, ' ');
   if (!s) return null;
@@ -154,6 +154,17 @@ function artistProblem(artist, sourceName) {
   }
   if (ARTIST_RELATIVE_DATE.test(s)) return `artist "${s}" looks like a date`;
   if (ARTIST_KIND_WORD.test(s)) return `artist "${s}" looks like a kind word`;
+  if (/[,&]\s*$/.test(s)) return `artist "${s}" has a trailing separator`;
+  if (/,\s{2,}|,\s*&/.test(s)) return `artist "${s}" has a malformed artist separator`;
+  if (/https?:\/\/|\bwww\./i.test(s)) return `artist "${s}" looks like a description (contains URL)`;
+  const segs = s.split(/\s*(?:,|&|\band\b|\bvà\b|\bft\.?|\bfeat\.?)\s*/i);
+  if (s.length > 100 || segs.some((seg) => seg.trim().length > 60)) {
+    return `artist "${s}" is too long (looks like a description)`;
+  }
+  const clean = s.replace(/\b(?:ft|feat|mr|mrs|ms|dr|jr|sr|st|vs|vol|no|inc|ltd|co|prod)\./gi, '');
+  if (clean.length > 25 && (/[a-z\u00C0-\u024F]{3,}\.\s+\S/i.test(clean) || /\s\S+.*\s\S+\.$/.test(clean))) {
+    return `artist "${s}" looks like a description sentence`;
+  }
   return null;
 }
 let activeSource = '';
@@ -254,8 +265,18 @@ function checkCard(card, where, problems) {
           return sub.toLowerCase() === al || sub.split(' · ').some((seg) => seg.trim().toLowerCase() === al);
         })
       : null;
+    const artistParts = artist
+      ? [artist, ...artist.split(/\s*(?:,|&|\band\b|\bvà\b|\bx\b|\u00d7)\s*/i)]
+          .map((x) => x.trim().toLowerCase())
+          .filter((x) => x.length >= 2)
+      : [];
+    const artistDup = sub && artistParts.length
+      ? sub.split(' · ').map((seg) => seg.trim()).find((seg) => artistParts.includes(seg.toLowerCase()))
+      : null;
     if (sub && artist && sub.toLowerCase() === artist.toLowerCase()) {
       problems.push(`${where}: subtitle "${sub}" equals artist`);
+    } else if (sub && artistDup) {
+      problems.push(`${where}: subtitle "${sub}" duplicates artist "${artistDup}"`);
     } else if (sub && albumDup) {
       problems.push(`${where}: subtitle "${sub}" duplicates album "${albumDup}"`);
     } else if (sub && /^(?:và\s+|,\s*)/i.test(sub)) {

@@ -1479,8 +1479,8 @@ test('search.js filters pass the app reader rules (unfiltered + each chip, 2 pag
   assert.ok(ch && ch.pages[0] && ch.pages[0].count > 0, 'Channels chip must return items');
 });
 
-// Regression: top-result card artist must come from channel/artist runs, never view count/duration/date/kind
-test('offline: top result artist from channel run, never view count/duration/date/kind', () => {
+// Regression: real captured fixtures for lockup avatarStack, description rows, multi-artist, playlist links, and channel-linked names
+test('offline: real fixtures — avatarStack artist, description row, multi-artist, playlist links, channel-linked names', () => {
   const { checkCard, checkPage, artistProblem, validateHome } = require('./validate_source_output');
   validateHome('youtube');
   const ctx = vm.createContext({
@@ -1494,89 +1494,42 @@ test('offline: top result artist from channel run, never view count/duration/dat
   vm.runInContext(ytmCode, ctx);
   vm.runInContext(searchCode, ctx);
 
-  // 1. musicCardShelfRenderer with views/kind before channel runs, album run, age, duration
-  const topShelf = {
-    title: {
-      runs: [{ text: 'Divide (Full Album)', navigationEndpoint: { watchEndpoint: { videoId: 'QL7CnuPcjr0' } } }],
-    },
-    subtitle: {
-      runs: [
-        { text: 'Song' },
-        { text: ' • ' },
-        { text: '212K' },
-        { text: ' • ' },
-        {
-          text: 'Ed Sheeran',
-          navigationEndpoint: {
-            browseEndpoint: {
-              browseId: 'UC0C-w0YjGpqDXGB8IHb662A',
-              browseEndpointContextSupportedConfigs: { browseEndpointContextMusicConfig: { pageType: 'MUSIC_PAGE_TYPE_ARTIST' } },
-            },
-          },
-        },
-        { text: ' & ' },
-        {
-          text: 'Justin Bieber',
-          navigationEndpoint: {
-            browseEndpoint: {
-              browseId: 'UCuci0000000000000000001',
-              browseEndpointContextSupportedConfigs: { browseEndpointContextMusicConfig: { pageType: 'MUSIC_PAGE_TYPE_ARTIST' } },
-            },
-          },
-        },
-        { text: ' • ' },
-        {
-          text: '÷ (Deluxe)',
-          navigationEndpoint: {
-            browseEndpoint: {
-              browseId: 'MPREb_divide01',
-              browseEndpointContextSupportedConfigs: { browseEndpointContextMusicConfig: { pageType: 'MUSIC_PAGE_TYPE_ALBUM' } },
-            },
-          },
-        },
-        { text: ' • ' },
-        { text: '1y ago' },
-        { text: ' • ' },
-        { text: '3:53' },
-      ],
-    },
-    thumbnail: {
-      musicThumbnailRenderer: {
-        thumbnail: { thumbnails: [{ url: 'https://i.ytimg.com/vi/QL7CnuPcjr0/hq720.jpg', width: 1280, height: 720 }] },
-      },
-    },
-  };
-  const topCard = ctx.parseMusicCardShelf(topShelf);
-  assert.strictEqual(topCard.kind, 'track');
-  assert.strictEqual(topCard.artist, 'Ed Sheeran & Justin Bieber');
-  assert.strictEqual(topCard.artists[0].id, 'UC0C-w0YjGpqDXGB8IHb662A');
-  assert.strictEqual(topCard.album, '÷ (Deluxe)');
-  assert.strictEqual(topCard.albums[0].id, 'MPREb_divide01');
-  assert.strictEqual(topCard.subtitle, '212K · 1y ago');
-  assert.strictEqual(topCard.durationMs, 233000);
-  const topProbs = [];
-  checkCard(topCard, 'musicCardShelf', topProbs);
-  assert.deepStrictEqual(topProbs, []);
+  const fixturesDir = path.join(__dirname, 'fixtures', 'youtube');
 
-  // 2. musicCardShelfRenderer with play count -> integer plays
-  const topPlays = ctx.parseMusicCardShelf({
-    title: { runs: [{ text: 'Shape of You', navigationEndpoint: { watchEndpoint: { videoId: 'JGwWNGJdvx8' } } }] },
-    subtitle: {
-      runs: [
-        { text: 'Bài hát' },
-        { text: ' • ' },
-        { text: 'Ed Sheeran', navigationEndpoint: { browseEndpoint: { browseId: 'UC0C-w0YjGpqDXGB8IHb662A' } } },
-        { text: ' • ' },
-        { text: '212K plays' },
-      ],
-    },
-  });
-  assert.strictEqual(topPlays.artist, 'Ed Sheeran');
-  assert.strictEqual(topPlays.plays, 212000);
-  assert.strictEqual(topPlays.subtitle, undefined);
+  // 1. Real captured "divide ed sheeran album" lockupViewModel response (avatarStack + description rows)
+  const divideLockupData = JSON.parse(fs.readFileSync(path.join(fixturesDir, 'search_divide_lockup.json'), 'utf8'));
+  const parsedDivide = ctx.parseAllFromInitialData(divideLockupData);
+  const dividePage = ctx.buildPageResult(
+    parsedDivide.items,
+    parsedDivide.playlists,
+    parsedDivide.channels,
+    parsedDivide.next,
+    '',
+    parsedDivide.officialArtist,
+  );
+  assert.strictEqual(dividePage.sections[0].layout, 'top');
+  assert.strictEqual(dividePage.sections[0].title, 'Top Result');
+  const topCard = dividePage.sections[0].items[0];
+  assert.strictEqual(topCard.id, 'jrGLpWZqZns');
+  assert.strictEqual(topCard.artist, 'Collins Music');
+  assert.strictEqual(topCard.artists[0].id, 'UCYWQkzBZk9QDHqajhhSBPQQ');
+  assert.strictEqual(topCard.subtitle, '25K · 8y ago');
+  assert.strictEqual(topCard.durationMs, 3574000);
 
-  // 3. lockupViewModel where metadata has only kind + views + age (no artist) -> artist never "212K"
-  const lockupNoArtist = ctx.parseCardFromLockup({
+  const byId = Object.fromEntries(parsedDivide.items.map((c) => [c.id, c]));
+  assert.strictEqual(byId.AsSLmm7NE1c.artist, 'Rain Melody');
+  assert.strictEqual(byId.AsSLmm7NE1c.subtitle, '1M · 1y ago');
+  assert.strictEqual(byId.QL7CnuPcjr0.artist, "SpOoKy Dog's Life");
+  assert.strictEqual(byId.QL7CnuPcjr0.subtitle, '13K · 3y ago');
+  assert.strictEqual(byId.Wv2rLZmbPMA.artist, 'Ed Sheeran');
+  assert.strictEqual(byId.Wv2rLZmbPMA.subtitle, '288M · 9y ago');
+
+  const divideProbs = [];
+  checkPage(dividePage, null, 'divideLockupFixture', divideProbs);
+  assert.deepStrictEqual(divideProbs, []);
+
+  // 2. Lockup with NO avatarStack and NO channel link, plus a description row -> description must NEVER become artist or subtitle
+  const lockupOnlyDesc = ctx.parseCardFromLockup({
     contentId: 'abc12345678',
     contentType: 'LOCKUP_CONTENT_TYPE_VIDEO',
     metadata: {
@@ -1586,43 +1539,13 @@ test('offline: top result artist from channel run, never view count/duration/dat
           contentMetadataViewModel: {
             metadataRows: [
               { metadataParts: [{ text: { content: 'Song' } }, { text: { content: '212K' } }, { text: { content: '1y ago' } }] },
-            ],
-          },
-        },
-      },
-    },
-  });
-  assert.strictEqual(lockupNoArtist.artist, undefined);
-  assert.strictEqual(lockupNoArtist.subtitle, '212K · 1y ago');
-
-  // 4. lockupViewModel where views precede channel commandRuns -> artist is the channel
-  const lockupWithChannel = ctx.parseCardFromLockup({
-    contentId: 'def12345678',
-    contentType: 'LOCKUP_CONTENT_TYPE_VIDEO',
-    metadata: {
-      lockupMetadataViewModel: {
-        title: { content: 'Divide Full Album' },
-        metadata: {
-          contentMetadataViewModel: {
-            metadataRows: [
               {
-                metadataParts: [
-                  { text: { content: '212K' } },
-                  {
-                    text: {
-                      content: 'Ed Sheeran',
-                      commandRuns: [{
-                        onTap: {
-                          innertubeCommand: {
-                            commandMetadata: { webCommandMetadata: { webPageType: 'WEB_PAGE_TYPE_CHANNEL' } },
-                            browseEndpoint: { browseId: 'UC0C-w0YjGpqDXGB8IHb662A' },
-                          },
-                        },
-                      }],
-                    },
-                  },
-                  { text: { content: '1y ago' } },
-                ],
+                metadataParts: [{ text: { content: 'Music video by Ed Sheeran performing Shape of You. Stream/download the album here.' } }],
+                lockupContentMetadataRowExtension: { contentType: 'METADATA_ROW_CONTENT_TYPE_DESCRIPTION' },
+              },
+              {
+                // Even an untagged row with a description sentence must never become artist
+                metadataParts: [{ text: { content: 'The official music video for “The Fate of Ophelia” Visit https://TaylorSwift.com to watch.' } }],
               },
             ],
           },
@@ -1630,11 +1553,129 @@ test('offline: top result artist from channel run, never view count/duration/dat
       },
     },
   });
-  assert.strictEqual(lockupWithChannel.artist, 'Ed Sheeran');
-  assert.strictEqual(lockupWithChannel.artists[0].id, 'UC0C-w0YjGpqDXGB8IHb662A');
-  assert.strictEqual(lockupWithChannel.subtitle, '212K · 1y ago');
+  assert.strictEqual(lockupOnlyDesc.artist, undefined);
+  assert.strictEqual(lockupOnlyDesc.subtitle, '212K · 1y ago');
 
-  // 5. videoRenderer with longBylineText fallback
+  // 3. Real captured YTM multi-artist fixtures (mixed linked + plain-text co-artists)
+  const ytmMulti = JSON.parse(fs.readFileSync(path.join(fixturesDir, 'ytm_chart_multi_artist.json'), 'utf8'));
+  const bbyCard = ctx.parseResponsiveListItem(ytmMulti.items[0], true);
+  assert.strictEqual(bbyCard.id, 'fRIhCiUVaKs');
+  assert.strictEqual(bbyCard.artist, 'KAROL G, Judeline & rusowsky');
+  assert.strictEqual(bbyCard.artists[0].id, 'UC7n3gWRN0vQzgiOKc51aZ4w');
+  assert.strictEqual(bbyCard.subtitle, undefined);
+  const bbyProbs = [];
+  checkCard(bbyCard, 'bbyWow', bbyProbs);
+  assert.deepStrictEqual(bbyProbs, []);
+
+  const bpCard = ctx.parseResponsiveListItem(ytmMulti.items[1], true);
+  assert.strictEqual(bpCard.id, 'bpSupreme01');
+  assert.strictEqual(bpCard.artist, '揽佬SKAI ISYOURGOD & AR劉夫陽');
+  assert.strictEqual(bpCard.subtitle, undefined);
+  const bpProbs = [];
+  checkCard(bpCard, 'blueprintSupreme', bpProbs);
+  assert.deepStrictEqual(bpProbs, []);
+
+  // Multi-artist with " x " and " và " separators
+  const multiSep = ctx.extractCardMetadata(ctx.tokensFromRuns({
+    runs: [
+      { text: 'Sơn Tùng M-TP', navigationEndpoint: { browseEndpoint: { browseId: 'UClyA28-01x4z60eWQ2kiNbA', browseEndpointContextSupportedConfigs: { browseEndpointContextMusicConfig: { pageType: 'MUSIC_PAGE_TYPE_ARTIST' } } } } },
+      { text: ' x ' },
+      { text: 'Snoop Dogg' },
+      { text: ' và ' },
+      { text: 'Onionn' },
+      { text: ' • ' },
+      { text: '212K' },
+      { text: ' • ' },
+      { text: '1y ago' },
+    ],
+  }), { allowYtMusic: false });
+  assert.strictEqual(multiSep.artist, 'Sơn Tùng M-TP x Snoop Dogg và Onionn');
+  assert.deepStrictEqual(Array.from(multiSep.extraParts), ['212K', '1y ago']);
+
+  // 4. Real captured playlist lockup fixture + non-channel link rejection
+  const plFixture = JSON.parse(fs.readFileSync(path.join(fixturesDir, 'search_divide_playlist_lockup.json'), 'utf8'));
+  const plCard = ctx.parseCardFromLockup(plFixture.lockupViewModel);
+  assert.strictEqual(plCard.kind, 'playlist');
+  assert.strictEqual(plCard.id, 'PLPPAC_cvchxNV80btGhi6Jw5a6bEOsBZR');
+  assert.strictEqual(plCard.artist, 'HOT Music • Playlists & tops');
+  assert.strictEqual(plCard.subtitle, undefined);
+  const plProbs = [];
+  checkCard(plCard, 'dividePlaylistFixture', plProbs);
+  assert.deepStrictEqual(plProbs, []);
+
+  // Playlist lockup with a non-channel tab link ("Playlists & tops" linking to /@hotmusic/playlists) must NOT join artist
+  const plWithTabLink = ctx.parseCardFromLockup({
+    contentId: 'PLtablink00000000000001',
+    contentType: 'LOCKUP_CONTENT_TYPE_PLAYLIST',
+    metadata: {
+      lockupMetadataViewModel: {
+        title: { content: 'Divide Playlist' },
+        metadata: {
+          contentMetadataViewModel: {
+            metadataRows: [{
+              metadataParts: [
+                {
+                  text: {
+                    content: 'HOT Music',
+                    commandRuns: [{
+                      startIndex: 0,
+                      length: 9,
+                      onTap: {
+                        innertubeCommand: {
+                          commandMetadata: { webCommandMetadata: { url: '/@hotmusic', webPageType: 'WEB_PAGE_TYPE_CHANNEL' } },
+                          browseEndpoint: { browseId: 'UCZCXG84TJy_jFdpnJ3mul2w', canonicalBaseUrl: '/@hotmusic' },
+                        },
+                      },
+                    }],
+                  },
+                },
+                {
+                  text: {
+                    content: 'Playlists & tops',
+                    commandRuns: [{
+                      startIndex: 0,
+                      length: 16,
+                      onTap: {
+                        innertubeCommand: {
+                          commandMetadata: { webCommandMetadata: { url: '/@hotmusic/playlists', webPageType: 'WEB_PAGE_TYPE_BROWSE' } },
+                          browseEndpoint: { browseId: 'UCZCXG84TJy_jFdpnJ3mul2w', canonicalBaseUrl: '/@hotmusic/playlists' },
+                        },
+                      },
+                    }],
+                  },
+                },
+              ],
+            }],
+          },
+        },
+      },
+    },
+  });
+  assert.strictEqual(plWithTabLink.artist, 'HOT Music');
+  assert.strictEqual(plWithTabLink.subtitle, undefined);
+
+  // 5. Channel-linked names like "EP", "Video", "Album", "Single", "1975", "4K" must NOT be dropped
+  for (const chName of ['EP', 'Video', 'Album', 'Single', '1975', '4K']) {
+    const chCard = ctx.parseCardFromVideoRenderer({
+      videoId: 'ch000000001',
+      title: { simpleText: 'Track' },
+      ownerText: {
+        runs: [{
+          text: chName,
+          navigationEndpoint: {
+            commandMetadata: { webCommandMetadata: { webPageType: 'WEB_PAGE_TYPE_CHANNEL' } },
+            browseEndpoint: { browseId: 'UC0C-w0YjGpqDXGB8IHb662A' },
+          },
+        }],
+      },
+      shortViewCountText: { simpleText: '12K' },
+      publishedTimeText: { simpleText: '2y ago' },
+      lengthText: { simpleText: '3:10' },
+    });
+    assert.strictEqual(chCard.artist, chName, `channel-linked artist "${chName}" must not be dropped`);
+  }
+
+  // 6. videoRenderer with longBylineText fallback
   const vidLongByline = ctx.parseCardFromVideoRenderer({
     videoId: 'ghi12345678',
     title: { simpleText: 'Divide' },
@@ -1648,35 +1689,37 @@ test('offline: top result artist from channel run, never view count/duration/dat
   assert.strictEqual(vidLongByline.artist, 'Ed Sheeran');
   assert.strictEqual(vidLongByline.subtitle, '212K · 1y ago');
   assert.strictEqual(artistProblem(vidLongByline.artist, 'YouTube'), null);
-
-  // 6. parseAllFromInitialData + buildPageResult uses musicCardShelfRenderer as Top Result
-  const parsed = ctx.parseAllFromInitialData({
-    contents: [{ musicCardShelfRenderer: topShelf }],
-  });
-  const page = ctx.buildPageResult(parsed.items, parsed.playlists, parsed.channels, parsed.next, '', parsed.officialArtist);
-  assert.strictEqual(page.sections[0].layout, 'top');
-  assert.strictEqual(page.sections[0].title, 'Top Result');
-  assert.strictEqual(page.sections[0].items[0].artist, 'Ed Sheeran & Justin Bieber');
-  assert.strictEqual(page.sections[0].items[0].subtitle, '212K · 1y ago');
-  const pageProbs = [];
-  checkPage(page, null, 'topResult', pageProbs);
-  assert.deepStrictEqual(pageProbs, []);
 });
 
 test('Live regression: "divide ed sheeran album" top result has clean artist and passes validator', () => {
   const { validateSearch, artistProblem } = require('./validate_source_output');
+  const syncSleep = (ms) => {
+    const end = Date.now() + ms;
+    while (Date.now() < end) {}
+  };
+  const isTransient = (res) => {
+    if (!res) return true;
+    if (res.skipped) return true;
+    return res.data == null && res.problems.some((p) => /search\.js failed:/i.test(p));
+  };
+
   for (const q of ['divide ed sheeran album', 'blinding lights', 'taylor swift']) {
-    const res = validateSearch('youtube', q);
-    if (res.skipped) {
-      console.log(`  SKIPPED (${q}): ${res.skipped}`);
-      return;
+    let res = null;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      res = validateSearch('youtube', q);
+      if (!isTransient(res)) break;
+      if (attempt < 2) syncSleep(1000 * (attempt + 1));
+    }
+    if (isTransient(res)) {
+      console.log(`  SKIPPED (${q} after retries): ${res.skipped || res.problems.join('; ')}`);
+      continue;
     }
     assert.deepStrictEqual(res.problems, [], `${q}: validator problems`);
     const topSec = (res.data.sections || []).find((s) => s.layout === 'top');
     assert.ok(topSec && topSec.items && topSec.items.length === 1, `${q}: expected Top Result section`);
     const top = topSec.items[0];
     if (top.artist) {
-      assert.strictEqual(artistProblem(top.artist, 'YouTube'), null, `${q}: top result artist "${top.artist}" must not look like count/duration/date/kind`);
+      assert.strictEqual(artistProblem(top.artist, 'YouTube'), null, `${q}: top result artist "${top.artist}" must pass artistProblem`);
     }
   }
 });

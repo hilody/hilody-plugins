@@ -1,0 +1,253 @@
+{
+  "lockupViewModel": {
+    "contentId": "PLPPAC_cvchxNV80btGhi6Jw5a6bEOsBZR",
+    "contentType": "LOCKUP_CONTENT_TYPE_PLAYLIST",
+    "contentImage": {
+      "collectionThumbnailViewModel": {
+        "primaryThumbnail": {
+          "thumbnailViewModel": {
+            "image": {
+              "sources": [
+                {
+                  "url": "https://i.ytimg.com/vi/OjGrcJ4lZCc/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLAeeMNzgCqqurDfJWZnbao9t-oYjw",
+                  "width": 480,
+                  "height": 270
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "metadata": {
+      "lockupMetadataViewModel": {
+        "title": {
+          "content": "Ed Sheeran - Divide (Full album)"
+        },
+        "metadata": {
+          "contentMetadataViewModel": {
+            "metadataRows": [
+              {
+                "lockupContentMetadataRowExtension": {
+                  "contentType": "METADATA_ROW_CONTENT_TYPE_BYLINE"
+                },
+                "metadataParts": [
+                  {
+                    "text": {
+                      "content": "HOT Music • Playlists & tops",
+                      "commandRuns": [
+                        {
+                          "startIndex": 0,
+                          "length": 28,
+                          "onTap": {
+                            "innertubeCommand": {
+                              "clickTrackingParams": "CGMQ0sQMGAoiEwjexZO-nb6YAxWsSvUFHUQ-L3QyBnNlYXJjaMoBBPTUuu8=",
+                              "commandMetadata": {
+                                "webCommandMetadata": {
+                                  "url": "/@hotmusicplaylist",
+                                  "webPageType": "WEB_PAGE_TYPE_CHANNEL",
+                                  "rootVe": 3611,
+                                  "apiUrl": "/youtubei/v1/browse"
+                                }
+                              },
+                              "browseEndpoint": {
+                                "browseId": "UCZCXG84TJy_jFdpnJ3mul2w",
+                                "canonicalBaseUrl": "/@hotmusicplaylist"
+                              }
+                            }
+                          }
+                        }
+                      ],
+                      "styleRuns": [
+                        {
+                          "startIndex": 0,
+                          "length": 28,
+                          "weightLabel": "FONT_WEIGHT_NORMAL"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "text": {
+                      "content": "Danh sách phát",
+                      "commandRuns": [
+                        {
+                          "startIndex": 0,
+                          "length": 14,
+                          "onTap": {
+                            "innertubeCommand": {
+                              "clickTrackingParams": "CGMQ0sQMGAoiEwjexZO-nb6YAxWsSvUFHUQ-L3QyBnNlYXJjaMoBBPTUuu8=",
+                              "commandMetadata": {
+                                "webCommandMetadata": {
+                                  "url": "/@hotmusicplaylist",
+                                  "webPageType": "WEB_PAGE_TYPE_CHANNEL",
+                                  "rootVe": 3611,
+                                  "apiUrl": "/youtubei/v1/browse"
+                                }
+                              },
+                              "browseEndpoint": {
+                                "browseId": "UCZCXG84TJy_jFdpnJ3mul2w",
+                                "canonicalBaseUrl": "/@hotmusicplaylist"
+                              }
+                            }
+                          }
+                        }
+                      ],
+                      "styleRuns": [
+                        {
+                          "startIndex": 0,
+                          "length": 14,
+                          "weightLabel": "FONT_WEIGHT_NORMAL"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "isSpacerRow": true
+              },
+              {
+                "metadataParts": [
+                  {
+                    "text": {
+                      "content": "Ed Sheeran - Eraser [Official Audio] · 3:48",
+                      "commandRuns": [
+                        {
+                          "startIndex": 0,
+                          "length": 44,
+                          "onTap": {
+                            "innertubeCommand": {
+                              "clickTrackingParams": "CGMQ0sQMGAoiEwjexZO-nb6YAxWsSvUFHUQ-L3QyBnNlYXJjaMoBBPTUuu8=",
+                              "commandMetadata": {
+                                "webCommandMetadata": {
+                                  "url": "/watch?v=OjGrcJ4lZCc&list=PLPPAC_cvchxNV80btGhi6Jw5a6bEOsBZR",
+                                  "webPageType": "WEB_PAGE_TYPE_WATCH",
+                                  "rootVe": 3832
+                                }
+                              },
+                              "watchEndpoint": {
+                                "videoId": "OjGrcJ4lZCc",
+                                "playlistId": "PLPPAC_cvchxNV80btGhi6Jw5a6bEOsBZR",
+                                "loggingContext": {
+                                  "vssLoggingContext": {
+                                    "serializedContextData": "GiJQTFBQQUNfY3ZjaHhOVjgwYnRHaGk2Snc1YTZiRU9zQlpS"
+                                  }
+                                },
+                                "watchEndpointSupportedOnesieConfig": {
+                                  "html5PlaybackOnesieConfig": {
+                                    "commonConfig": {
+                                      "url": "https://rr7---sn-42u-i5osl.googlevideo.com/initplayback?source=youtube&oeis=1&c=WEB&oad=3200&ovd=3200&oaad=11000&oavd=11000&ocs=700&oewis=1&oputc=1&epbp=1&msp=1&odepv=1&id=3a31ab709e256427&ip=1.53.166.62&initcwndbps=2947750&mt=1796540746&oweuc="
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "metadataParts": [
+                  {
+                    "text": {
+                      "content": "Ed Sheeran - Castle On The Hill [Official Music Video] · 4:48",
+                      "commandRuns": [
+                        {
+                          "startIndex": 0,
+                          "length": 62,
+                          "onTap": {
+                            "innertubeCommand": {
+                              "clickTrackingParams": "CGMQ0sQMGAoiEwjexZO-nb6YAxWsSvUFHUQ-L3QyBnNlYXJjaMoBBPTUuu8=",
+                              "commandMetadata": {
+                                "webCommandMetadata": {
+                                  "url": "/watch?v=K0ibBPhiaG0&list=PLPPAC_cvchxNV80btGhi6Jw5a6bEOsBZR",
+                                  "webPageType": "WEB_PAGE_TYPE_WATCH",
+                                  "rootVe": 3832
+                                }
+                              },
+                              "watchEndpoint": {
+                                "videoId": "K0ibBPhiaG0",
+                                "playlistId": "PLPPAC_cvchxNV80btGhi6Jw5a6bEOsBZR",
+                                "loggingContext": {
+                                  "vssLoggingContext": {
+                                    "serializedContextData": "GiJQTFBQQUNfY3ZjaHhOVjgwYnRHaGk2Snc1YTZiRU9zQlpS"
+                                  }
+                                },
+                                "watchEndpointSupportedOnesieConfig": {
+                                  "html5PlaybackOnesieConfig": {
+                                    "commonConfig": {
+                                      "url": "https://rr1---sn-42u-i5os7.googlevideo.com/initplayback?source=youtube&oeis=1&c=WEB&oad=3200&ovd=3200&oaad=11000&oavd=11000&ocs=700&oewis=1&oputc=1&epbp=1&msp=1&odepv=1&id=2b489b04f862686d&ip=1.53.166.62&initcwndbps=2909125&mt=1796540465&oweuc="
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "metadataParts": [
+                  {
+                    "text": {
+                      "content": "Xem toàn bộ danh sách",
+                      "commandRuns": [
+                        {
+                          "startIndex": 0,
+                          "length": 21,
+                          "onTap": {
+                            "innertubeCommand": {
+                              "clickTrackingParams": "CGMQ0sQMGAoiEwjexZO-nb6YAxWsSvUFHUQ-L3QyBnNlYXJjaMoBBPTUuu8=",
+                              "commandMetadata": {
+                                "webCommandMetadata": {
+                                  "url": "/playlist?list=PLPPAC_cvchxNV80btGhi6Jw5a6bEOsBZR",
+                                  "webPageType": "WEB_PAGE_TYPE_PLAYLIST",
+                                  "rootVe": 5754,
+                                  "apiUrl": "/youtubei/v1/browse"
+                                }
+                              },
+                              "browseEndpoint": {
+                                "browseId": "VLPLPPAC_cvchxNV80btGhi6Jw5a6bEOsBZR"
+                              }
+                            }
+                          }
+                        }
+                      ],
+                      "styleRuns": [
+                        {
+                          "startIndex": 0,
+                          "length": 21,
+                          "weightLabel": "FONT_WEIGHT_MEDIUM"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "lockupContentMetadataRowExtension": {
+                  "contentType": "METADATA_ROW_CONTENT_TYPE_DESCRIPTION"
+                },
+                "metadataParts": [
+                  {
+                    "text": {
+                      "content": "Ed Sheeran’s Divide album released in 2017.\n\nCheck our other playlists! We create new curated playlists each week for your ears to enjoy.\n\nEd Sheeran - Divide (Full album)\n\n-\nIf you are an artist & you would like to promote your music through our playlists, contact us.\nHOT Music is a global music brand that has been reaching millions of music lovers every month since 2017 & is still expanding.\n\nPlaylist active since November 2019."
+                    }
+                  }
+                ]
+              }
+            ],
+            "delimiter": " "
+          }
+        }
+      }
+    }
+  }
+}

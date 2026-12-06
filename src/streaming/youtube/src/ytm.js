@@ -217,7 +217,7 @@ function parseResponsiveListItem(item, ranked) {
     if (!title) return null;
 
     var col1Text = columns.length > 1 ? (columns[1].musicResponsiveListItemFlexColumnRenderer || {}).text : null;
-    var parsedCol1 = parseYtmSubtitleRuns(col1Text, false);
+    var parsedCol1 = extractCardMetadata(tokensFromRuns(col1Text), { allowYtMusic: false, allowUnlinkedFallback: true });
     var artist = parsedCol1.artist;
     var channelId = parsedCol1.channelId || (columns.length > 1 ? channelIdFromColumn(columns[1]) : "");
     var extraParts = parsedCol1.extraParts.slice();
@@ -309,7 +309,7 @@ function parseYtmTwoRow(item, owner) {
 
     var videoId = ep.watchEndpoint && ep.watchEndpoint.videoId;
     if (videoId) {
-        var parsedTrack = parseYtmSubtitleRuns(item.subtitle, false);
+        var parsedTrack = extractCardMetadata(tokensFromRuns(item.subtitle), { allowYtMusic: false, allowUnlinkedFallback: true });
         var artist = parsedTrack.artist || (hasOwner ? owner.title : "");
         var trackChannelId = parsedTrack.channelId || (hasOwner ? (owner.id || "") : "");
         var trackExtra = joinExtraParts(parsedTrack.extraParts, artist);
@@ -352,7 +352,7 @@ function parseYtmTwoRow(item, owner) {
     }
 
     title = stripKindPrefix(title); // albums and playlists only: tracks and artists returned above
-    var parsedSub = parseYtmSubtitleRuns(item.subtitle, true);
+    var parsedSub = extractCardMetadata(tokensFromRuns(item.subtitle), { allowYtMusic: true, allowUnlinkedFallback: true });
     var cardArtist = hasOwner ? owner.title : parsedSub.artist;
     var cardExtraParts = hasOwner ? subParts : parsedSub.extraParts;
     var cardExtra = joinExtraParts(cardExtraParts, cardArtist);

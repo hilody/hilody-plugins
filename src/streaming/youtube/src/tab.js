@@ -44,7 +44,7 @@ function parseTwoRowItem(item) {
 
     var title = getTextValue(item.title) || "Untitled";
     if (isAlbum) title = stripKindPrefix(title);
-    var parsed = parseYtmSubtitleRuns(item.subtitle, isAlbum);
+    var parsed = extractCardMetadata(tokensFromRuns(item.subtitle), { allowYtMusic: isAlbum, allowUnlinkedFallback: true });
     var artist = parsed.artist;
     if (isAlbum && SOURCE_ONLY_PART.test(artist)) artist = "";
     var extra = joinExtraParts(parsed.extraParts, artist);

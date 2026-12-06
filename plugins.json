@@ -1082,7 +1082,7 @@
     {
       "slug": "youtube",
       "name": "YouTube",
-      "version": 23,
+      "version": 24,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [

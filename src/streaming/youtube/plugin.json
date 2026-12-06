@@ -2,7 +2,7 @@
   "metadata": {
     "name": "YouTube",
     "author": "Kanaru Contributors",
-    "version": 23,
+    "version": 24,
     "apiVersion": 1,
     "type": "streaming",
     "description": "YouTube audio-only music source for Kanaru. Supports search, discover, regional charts, genres, radio, playlists, artists, and YouTube links.",

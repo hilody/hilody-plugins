@@ -147,16 +147,6 @@ function parseAllFromInitialData(initialData) {
     var channels = [];
     var seenChannels = {};
     var officialArtist = null;
-    var musicTopCard = null;
-
-    var mRenderers = collectRenderers(initialData, "musicCardShelfRenderer");
-    for (var m = 0; m < mRenderers.length; m++) {
-        var mCard = parseMusicCardShelf(mRenderers[m]);
-        if (mCard) {
-            if (!musicTopCard) musicTopCard = mCard;
-            break;
-        }
-    }
 
     var pRenderers = collectRenderers(initialData, "playlistRenderer");
     for (var i = 0; i < pRenderers.length; i++) {
@@ -187,7 +177,7 @@ function parseAllFromInitialData(initialData) {
         items: raw.items,
         playlists: playlists,
         channels: channels,
-        officialArtist: officialArtist || musicTopCard,
+        officialArtist: officialArtist,
         next: raw.next
     };
 }
