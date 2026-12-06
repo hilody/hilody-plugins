@@ -564,4 +564,30 @@ test('search.js filters pass the app reader rules (unfiltered + each chip, 2 pag
   assert.deepStrictEqual(res.problems, []);
 });
 
+test('lyrics.js live: synced LRC track and no-lyrics track pass contract', () => {
+  const { runScript } = require('./source_harness');
+  const { validateLyrics } = require('./validate_source_output');
+
+  const bad = runScript('lyrics.js', 'kM9SkAzMbTKV', { pluginSlug: 'nhaccuatui-source' });
+  assert.strictEqual(bad.result.status, 'scriptError');
+
+  // Track with synced LRC lyrics (Lạc Trôi - Sơn Tùng M-TP)
+  const synced = validateLyrics('nhaccuatui-source', 'kM9SkAzMbTKV');
+  if (synced.skipped) {
+    console.log(`  SKIPPED: ${synced.skipped}`);
+    return;
+  }
+  assert.deepStrictEqual(synced.problems, []);
+  assert.strictEqual(synced.shape.kind, 'lrc');
+
+  // Track without lyrics (Someday My Prince Will Come)
+  const none = validateLyrics('nhaccuatui-source', 'A9lQOIqv7ccP');
+  if (none.skipped) {
+    console.log(`  SKIPPED: ${none.skipped}`);
+    return;
+  }
+  assert.deepStrictEqual(none.problems, []);
+  assert.strictEqual(none.data, null);
+});
+
 console.log(`\nAll ${passedTests} tests passed successfully.`);

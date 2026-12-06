@@ -381,4 +381,39 @@ test('search.js filters pass the app reader rules (unfiltered + each chip, 2 pag
   assert.deepStrictEqual(res.problems, []);
 });
 
+test('lyrics.js live: track page, album#trackId, and no-lyrics track pass contract', () => {
+  const { runScript } = require('./source_harness');
+  const { validateLyrics } = require('./validate_source_output');
+
+  const bad = runScript('lyrics.js', 'carseatheadrest.bandcamp.com/track/my-boy-twin-fantasy', { pluginSlug: 'bandcamp-source' });
+  assert.strictEqual(bad.result.status, 'scriptError');
+
+  // Track page with lyrics (My Boy - Car Seat Headrest)
+  const track = validateLyrics('bandcamp-source', 'carseatheadrest.bandcamp.com/track/my-boy-twin-fantasy');
+  if (track.skipped) {
+    console.log(`  SKIPPED: ${track.skipped}`);
+    return;
+  }
+  assert.deepStrictEqual(track.problems, []);
+  assert.strictEqual(track.shape.kind, 'txt');
+
+  // Album track with lyrics via JSON-LD
+  const albumTrack = validateLyrics('bandcamp-source', 'carseatheadrest.bandcamp.com/album/twin-fantasy#1661928256');
+  if (albumTrack.skipped) {
+    console.log(`  SKIPPED: ${albumTrack.skipped}`);
+    return;
+  }
+  assert.deepStrictEqual(albumTrack.problems, []);
+  assert.strictEqual(albumTrack.shape.kind, 'txt');
+
+  // Track without lyrics (C418 - Sweden)
+  const none = validateLyrics('bandcamp-source', 'c418.bandcamp.com/track/sweden');
+  if (none.skipped) {
+    console.log(`  SKIPPED: ${none.skipped}`);
+    return;
+  }
+  assert.deepStrictEqual(none.problems, []);
+  assert.strictEqual(none.data, null);
+});
+
 console.log(`\nAll ${passedTests} unit tests passed for Bandcamp!`);

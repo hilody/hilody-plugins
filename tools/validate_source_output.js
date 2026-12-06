@@ -31,6 +31,7 @@ const SRC_ROOT = path.join(__dirname, '..', 'src');
 const FIXED_SCRIPTS = [
   'search',
   'stream',
+  'lyrics',
   'autocomplete',
   'home',
   'genre',
@@ -242,6 +243,13 @@ function checkCard(card, where, problems) {
     if (!ok) problems.push(`${where}: plays is not a non-negative integer (${card.plays})`);
   }
   const isTrack = card.kind == null || card.kind === 'track';
+  if (card.hasLyrics !== undefined) {
+    if (card.hasLyrics !== true) {
+      problems.push(`${where}: hasLyrics must be true when present (never false)`);
+    } else if (!isTrack) {
+      problems.push(`${where}: hasLyrics is only valid on track cards`);
+    }
+  }
   const artist = typeof card.artist === 'string' ? card.artist.trim() : '';
   if (isTrack && !artist && !MISSING_ARTIST_OPT_OUT.has(activeSlug)) {
     problems.push(`${where}: track card missing artist`);
@@ -877,6 +885,95 @@ function validateSearchFilters(slug, query, opts = {}) {
   return { problems, filters, unfiltered: base, results, skipped };
 }
 
+const LYRICS_MAX_BYTES = 1024 * 1024;
+const LYRICS_TYPES = ['lrc', 'txt'];
+const LYRICS_ERROR_KINDS = ['rateLimited', 'invalidResponse', 'server', 'auth', 'quota', 'unavailable', 'network', 'unsupported'];
+
+/** Check one lyrics script payload against the source-lyrics contract. */
+function checkLyricsResult(data, where, problems) {
+  if (data === null) return { kind: 'null' };
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    problems.push(`${where}: lyrics result must be null or an object (got ${typeof data})`);
+    return { kind: 'invalid' };
+  }
+  const keys = Object.keys(data);
+  if (data.instrumental === true) {
+    const extra = keys.filter((k) => k !== 'instrumental');
+    if (extra.length) {
+      problems.push(`${where}: instrumental result has unexpected keys: ${extra.join(', ')}`);
+    }
+    return { kind: 'instrumental' };
+  }
+  if ('instrumental' in data) {
+    problems.push(`${where}: instrumental must be true when present (got ${JSON.stringify(data.instrumental)})`);
+  }
+  const extra = keys.filter((k) => k !== 'data' && k !== 'type');
+  if (extra.length) {
+    problems.push(`${where}: lyrics result has unexpected keys: ${extra.join(', ')}`);
+  }
+  if (typeof data.data !== 'string' || !data.data.trim()) {
+    problems.push(`${where}: lyrics data must be a non-empty string`);
+    return { kind: 'invalid' };
+  }
+  if (bytes(data.data) > LYRICS_MAX_BYTES) {
+    problems.push(`${where}: lyrics data exceeds 1 MiB (${bytes(data.data)} bytes)`);
+  }
+  if (data.data.charCodeAt(0) === 0xFEFF) {
+    problems.push(`${where}: lyrics data still has a leading UTF-8 BOM`);
+  }
+  if (data.data.includes('\r')) {
+    problems.push(`${where}: lyrics data contains CR (\\r) line endings`);
+  }
+  if (data.type !== undefined && !LYRICS_TYPES.includes(data.type)) {
+    problems.push(`${where}: lyrics type must be "lrc" or "txt" (got ${JSON.stringify(data.type)})`);
+  }
+  if (data.type === 'lrc' && !/\[\d{1,2}:\d{2}(?:[.:]\d{1,3})?\]/.test(data.data)) {
+    problems.push(`${where}: type is "lrc" but data has no [mm:ss.xx] timestamps`);
+  }
+  return { kind: data.type || 'txt', bytes: bytes(data.data), lines: data.data.split('\n').length };
+}
+
+/** Run `lyrics` for one track id and validate its output shape. */
+function validateLyrics(slug, trackId, opts = {}) {
+  const deadlineSec = opts.deadlineSec || 30;
+  const manifest = readManifest(slug);
+  const scriptFile = manifest.script && manifest.script.lyrics;
+  const problems = [];
+  if (!scriptFile) {
+    problems.push(`${slug}: manifest.script.lyrics is not declared`);
+    return { problems, result: null, data: null, skipped: null };
+  }
+  const label = `${slug} lyrics(${trackId})`;
+  let run;
+  try {
+    run = runScript(scriptFile, { id: trackId }, {
+      pluginSlug: slug,
+      deadlineSec,
+      config: opts.config,
+      initialStorage: opts.storage,
+      disableCacheStorage: opts.disableCacheStorage !== false,
+    });
+  } catch (err) {
+    problems.push(`${label}: threw ${err.message}`);
+    return { problems, result: null, data: null, skipped: err.message };
+  }
+  const res = run.result;
+  if (!res) {
+    problems.push(`${label}: returned nothing`);
+    return { problems, result: null, data: null, skipped: null };
+  }
+  if (res.status !== 'ok') {
+    const kind = res.opts && res.opts.kind;
+    if (kind && !LYRICS_ERROR_KINDS.includes(kind)) {
+      problems.push(`${label}: unknown error kind ${JSON.stringify(kind)}`);
+    }
+    problems.push(`${label}: error ${res.message} (kind ${kind || 'none'})`);
+    return { problems, result: res, data: null, skipped: kind === 'network' ? res.message : null };
+  }
+  const shape = checkLyricsResult(res.data, label, problems);
+  return { problems, result: res, data: res.data, shape, skipped: null };
+}
+
 function main(argv) {
   const slugs = argv.slice(2);
   if (!slugs.length) {
@@ -886,6 +983,16 @@ function main(argv) {
   let failed = false;
   let skippedAll = true;
   for (const arg of slugs) {
+    const lyricsMatch = arg.match(/^([^:]+):lyrics=(.+)$/);
+    if (lyricsMatch) {
+      const res = validateLyrics(lyricsMatch[1], lyricsMatch[2]);
+      console.log(`=== ${lyricsMatch[1]} lyrics ${lyricsMatch[2]}${res.skipped ? ' (SKIPPED: ' + res.skipped + ')' : ''}`);
+      if (res.shape) console.log(`  shape: ${JSON.stringify(res.shape)}`);
+      console.log(`  problems: ${res.problems.length ? '\n   - ' + res.problems.join('\n   - ') : 'none'}`);
+      if (res.problems.length && !res.skipped) failed = true;
+      if (!res.skipped) skippedAll = false;
+      continue;
+    }
     const searchMatch = arg.match(/^([^:]+):search=(.+)$/);
     if (searchMatch) {
       const res = validateSearch(searchMatch[1], searchMatch[2]);
@@ -941,4 +1048,4 @@ function main(argv) {
 
 if (require.main === module) main(process.argv);
 
-module.exports = { sampleGenres, subtitleProblem, detailCountProblem, artistProblem, artworkHostProblem, checkGenres, validateGenreHome, validateGenreAnswer, validateHome, validateTabs, validateDetail, validateSearch, validateSearchFilters, resolveScript, checkCard, checkFilters, checkPage };
+module.exports = { sampleGenres, subtitleProblem, detailCountProblem, artistProblem, artworkHostProblem, checkGenres, checkLyricsResult, validateLyrics, validateGenreHome, validateGenreAnswer, validateHome, validateTabs, validateDetail, validateSearch, validateSearchFilters, resolveScript, checkCard, checkFilters, checkPage };

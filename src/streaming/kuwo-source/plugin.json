@@ -2,7 +2,7 @@
   "metadata": {
     "name": "Kuwo Music",
     "author": "Hilody Contributors",
-    "version": 11,
+    "version": 12,
     "apiVersion": 1,
     "type": "streaming",
     "description": "Kuwo Music audio source (酷我音乐 - MP3 128/320 kbps) for Hilody. Search Chinese, Anime, and Western songs, artists, albums, trending categories, and Kuwo links.",
@@ -29,6 +29,7 @@
   "script": {
     "search": "search.js",
     "stream": "stream.js",
+    "lyrics": "lyrics.js",
     "home": "home.js",
     "genre": "genre.js",
     "album": "album.js",

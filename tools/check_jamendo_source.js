@@ -466,4 +466,40 @@ test('search.js filters pass the app reader rules (unfiltered + each chip, 2 pag
   assert.deepStrictEqual(res.problems, []);
 });
 
+test('lyrics.js live: plain text, instrumental, and no-lyrics tracks pass contract', () => {
+  const { runScript } = require('./source_harness');
+  const { validateLyrics } = require('./validate_source_output');
+
+  const bad = runScript('lyrics.js', '1214935', { pluginSlug: 'jamendo' });
+  assert.strictEqual(bad.result.status, 'scriptError');
+
+  // Track with plain text lyrics (Wish You Were Here)
+  const txt = validateLyrics('jamendo', '1214935');
+  if (txt.skipped) {
+    console.log(`  SKIPPED: ${txt.skipped}`);
+    return;
+  }
+  assert.deepStrictEqual(txt.problems, []);
+  assert.strictEqual(txt.shape.kind, 'txt');
+
+  // Instrumental track (Energy)
+  const inst = validateLyrics('jamendo', '1129271');
+  if (inst.skipped) {
+    console.log(`  SKIPPED: ${inst.skipped}`);
+    return;
+  }
+  assert.deepStrictEqual(inst.problems, []);
+  assert.strictEqual(inst.shape.kind, 'instrumental');
+  assert.strictEqual(inst.data.instrumental, true);
+
+  // Vocal track without lyrics (What Is Love)
+  const none = validateLyrics('jamendo', '1204669');
+  if (none.skipped) {
+    console.log(`  SKIPPED: ${none.skipped}`);
+    return;
+  }
+  assert.deepStrictEqual(none.problems, []);
+  assert.strictEqual(none.data, null);
+});
+
 console.log(`\nAll ${passedTests} unit tests passed for Jamendo Music!`);

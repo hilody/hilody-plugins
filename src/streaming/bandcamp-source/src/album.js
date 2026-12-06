@@ -56,6 +56,7 @@ function execute(input) {
             webUrl: tUrl
         };
         if (t.duration > 0) card.durationMs = Math.round(t.duration * 1000);
+        if (t.has_lyrics === true) card.hasLyrics = true;
         items.push(card);
     }
 

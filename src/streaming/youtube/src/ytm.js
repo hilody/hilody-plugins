@@ -49,6 +49,31 @@ function ytmContinue(token) {
     return ytmRequest({ continuation: token });
 }
 
+function ytmNext(videoId) {
+    var rsp = fetch(YTM_BASE + "/youtubei/v1/next?prettyPrint=false", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "Origin": YTM_BASE,
+            "Referer": YTM_BASE + "/"
+        },
+        body: JSON.stringify({
+            videoId: videoId,
+            isAudioOnly: true,
+            context: ytmContext()
+        })
+    });
+    if (!rsp.ok) {
+        var kind = (rsp.status === 429 || rsp.status >= 500) ? ERROR_KIND.NETWORK : ERROR_KIND.UNAVAILABLE;
+        return { failure: Response.error("Failed to load YouTube Music next data (HTTP " + rsp.status + ")", { kind: kind }) };
+    }
+    var json = safeJsonParse(rsp.text());
+    if (!json) {
+        return { failure: Response.error("Invalid YouTube Music next response", { kind: ERROR_KIND.INVALID_RESPONSE }) };
+    }
+    return { json: json };
+}
+
 // The token of the next page of a list (continuation item or legacy nextContinuationData), or "".
 function ytmContinuationToken(json) {
     var items = collectRenderers(json, "continuationItemRenderer");

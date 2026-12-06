@@ -70,6 +70,7 @@ function createHostEnvironment(options = {}) {
     initialStorage = {},
     initialCacheStorage = {},
     config = {},
+    mockFetch = null,
   } = options;
 
   const srcDir = path.join(pluginDir, 'src');
@@ -180,6 +181,16 @@ function createHostEnvironment(options = {}) {
     }
 
     metrics.sends++;
+
+    if (typeof mockFetch === 'function') {
+      const m = mockFetch(url, fetchOptions);
+      const status = m && typeof m.status === 'number' ? m.status : 200;
+      const ok = m && typeof m.ok === 'boolean' ? m.ok : (status >= 200 && status < 300);
+      const textFn = m && typeof m.text === 'function' ? m.text : () => (m && m.body ? String(m.body) : '');
+      const jsonFn = m && typeof m.json === 'function' ? m.json : () => JSON.parse(textFn());
+      const headerFn = m && typeof m.header === 'function' ? m.header : () => '';
+      return { status, ok, url: (m && m.url) || url, text: textFn, json: jsonFn, header: headerFn, headers: (m && m.headers) || {} };
+    }
 
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kanaru-src-'));
     const headerFile = path.join(tmpDir, 'headers.txt');

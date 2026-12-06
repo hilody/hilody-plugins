@@ -170,3 +170,30 @@ function parseTrackCard(item) {
     if (durationSec > 0) card.durationMs = durationSec * 1000;
     return card;
 }
+
+function formatLrcTime(sec) {
+    var total = parseFloat(sec) || 0;
+    if (total < 0) total = 0;
+    var m = Math.floor(total / 60);
+    var s = total % 60;
+    var mStr = (m < 10 ? "0" : "") + m;
+    var sStr = (s < 10 ? "0" : "") + s.toFixed(2);
+    return "[" + mStr + ":" + sStr + "]";
+}
+
+var CREDIT_PREFIXES = [
+    "作词", "作曲", "词", "曲", "编曲", "制作人", "合声", "混音", "母带",
+    "吉他", "贝斯", "鼓", "键盘", "弦乐", "录音", "监制",
+    "Written by", "Composed by", "Arranged by", "Produced by"
+];
+
+function isCredit(line) {
+    var trimmed = String(line || "").trim();
+    for (var i = 0; i < CREDIT_PREFIXES.length; i++) {
+        var p = CREDIT_PREFIXES[i];
+        if (trimmed.indexOf(p + "：") === 0 || trimmed.indexOf(p + ":") === 0 || trimmed.indexOf(p + " ") === 0) {
+            return true;
+        }
+    }
+    return false;
+}

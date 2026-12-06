@@ -1724,4 +1724,122 @@ test('Live regression: "divide ed sheeran album" top result has clean artist and
   }
 });
 
+test('lyrics.js offline: timed LRC, plain txt, unselectable/missing tab -> null, network error', () => {
+  const { runScript: runSrc } = require('./source_harness');
+  const { checkLyricsResult } = require('./validate_source_output');
+
+  // 1. Timed lyrics with cueRange -> lrc
+  const timed = runSrc('lyrics.js', { id: 'dQw4w9WgXcQ' }, {
+    pluginSlug: 'youtube',
+    mockFetch: (url) => {
+      if (url.includes('/youtubei/v1/next')) {
+        return {
+          status: 200,
+          ok: true,
+          text: () => JSON.stringify({
+            contents: {
+              singleColumnMusicWatchNextResultsRenderer: {
+                tabbedRenderer: {
+                  watchNextTabbedResultsRenderer: {
+                    tabs: [
+                      { tabRenderer: { title: 'Lyrics', endpoint: { browseEndpoint: { browseId: 'MPLYt_test123' } } } },
+                    ],
+                  },
+                },
+              },
+            },
+          }),
+        };
+      }
+      if (url.includes('/youtubei/v1/browse')) {
+        return {
+          status: 200,
+          ok: true,
+          text: () => JSON.stringify({
+            contents: {
+              timedLyricsModel: {
+                lyricsData: {
+                  timedLyricsData: [
+                    { lyricLine: 'Line one', cueRange: { startTimeMilliseconds: '18500' } },
+                    { lyricLine: 'Line two', cueRange: { startTimeMilliseconds: '22000' } },
+                  ],
+                },
+              },
+            },
+          }),
+        };
+      }
+      throw new Error('unexpected url: ' + url);
+    },
+  });
+  assert.strictEqual(timed.result.status, 'ok');
+  assert.strictEqual(timed.result.data.type, 'lrc');
+  assert.strictEqual(timed.result.data.data, '[00:18.50]Line one\n[00:22.00]Line two');
+  const p1 = [];
+  checkLyricsResult(timed.result.data, 'ytm-timed', p1);
+  assert.deepStrictEqual(p1, []);
+
+  // 2. Unselectable lyrics tab -> null without calling browse
+  let browseCalled = false;
+  const noTab = runSrc('lyrics.js', { id: 'aBkTkxKDduc' }, {
+    pluginSlug: 'youtube',
+    mockFetch: (url) => {
+      if (url.includes('/youtubei/v1/browse')) { browseCalled = true; }
+      return {
+        status: 200,
+        ok: true,
+        text: () => JSON.stringify({
+          contents: {
+            singleColumnMusicWatchNextResultsRenderer: {
+              tabbedRenderer: {
+                watchNextTabbedResultsRenderer: {
+                  tabs: [
+                    { tabRenderer: { title: 'Lyrics', unselectable: true, endpoint: { browseEndpoint: { browseId: 'MPLYt_none' } } } },
+                  ],
+                },
+              },
+            },
+          },
+        }),
+      };
+    },
+  });
+  assert.strictEqual(noTab.result.status, 'ok');
+  assert.strictEqual(noTab.result.data, null);
+  assert.strictEqual(browseCalled, false);
+
+  // 3. HTTP 500 -> scriptError, never null
+  const err = runSrc('lyrics.js', { id: 'dQw4w9WgXcQ' }, {
+    pluginSlug: 'youtube',
+    mockFetch: () => ({ status: 500, ok: false, text: () => 'error' }),
+  });
+  assert.strictEqual(err.result.status, 'scriptError');
+});
+
+test('lyrics.js live: YouTube Music track with lyrics and track without lyrics', () => {
+  const { runScript: runSrc } = require('./source_harness');
+  const { validateLyrics } = require('./validate_source_output');
+
+  const bad = runSrc('lyrics.js', 'dQw4w9WgXcQ', { pluginSlug: 'youtube' });
+  assert.strictEqual(bad.result.status, 'scriptError');
+
+  // Track with lyrics (Never Gonna Give You Up)
+  const withLyrics = validateLyrics('youtube', 'dQw4w9WgXcQ');
+  if (withLyrics.skipped) {
+    console.log(`  SKIPPED: ${withLyrics.skipped}`);
+    return;
+  }
+  assert.deepStrictEqual(withLyrics.problems, []);
+  assert.ok(withLyrics.data && typeof withLyrics.data.data === 'string' && withLyrics.data.data.length > 0);
+
+  // Track without lyrics (C418 - Sweden)
+  const none = validateLyrics('youtube', 'aBkTkxKDduc');
+  if (none.skipped) {
+    console.log(`  SKIPPED: ${none.skipped}`);
+    return;
+  }
+  assert.deepStrictEqual(none.problems, []);
+  assert.strictEqual(none.data, null);
+});
+
 console.log(`\nAll ${passedTests} tests passed successfully.`);

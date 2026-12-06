@@ -507,4 +507,30 @@ test('search.js filters pass the app reader rules (unfiltered + each chip, 2 pag
   assert.deepStrictEqual(res.problems, []);
 });
 
+test('lyrics.js live: synced LRC track and no-lyrics track pass contract', () => {
+  const { validateLyrics } = require('./validate_source_output');
+
+  // Invalid input (bare string instead of { id }) must fail
+  const bad = runScript('lyrics.js', 'qYD31k5TVTCQ', { pluginSlug: 'zingmp3-source' });
+  assert.strictEqual(bad.result.status, 'scriptError');
+
+  // Track with synced LRC lyrics (Lạc Trôi - Sơn Tùng M-TP)
+  const synced = validateLyrics('zingmp3-source', 'qYD31k5TVTCQ');
+  if (synced.skipped) {
+    console.log(`  SKIPPED: ${synced.skipped}`);
+    return;
+  }
+  assert.deepStrictEqual(synced.problems, []);
+  assert.strictEqual(synced.shape.kind, 'lrc');
+
+  // Track without lyrics (Relaxing Piano)
+  const none = validateLyrics('zingmp3-source', 'KOI4T2UUbJd3');
+  if (none.skipped) {
+    console.log(`  SKIPPED: ${none.skipped}`);
+    return;
+  }
+  assert.deepStrictEqual(none.problems, []);
+  assert.strictEqual(none.data, null);
+});
+
 console.log(`\nAll ${passedTests} ZingMP3 source tests passed successfully.`);

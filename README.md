@@ -686,6 +686,10 @@ Cung cấp khả năng tìm kiếm video/playlist âm nhạc và giải mã tr�
     - `bitrate`: tốc độ bit tính bằng bps (ví dụ `160578`).
     - `expiresAtMs`: Unix epoch timestamp tính bằng mili-giây (`expire=` trên URL × 1000). Nếu URL không có `expire=`, mặc định là `Date.now() + 5 * 60 * 1000` (5 phút).
 
+- **`lyrics.js`** *(tuỳ chọn)*:
+  - Input: `{ id: string }` (mã video 11 ký tự).
+  - Gọi `music.youtube.com/youtubei/v1/next` tìm tab lời bài hát (`MPLY…`), sau đó gọi `browse`; trả `{ data, type: "lrc" | "txt" }` (có timestamp khi phản hồi trả `timedLyricsData` kèm `cueRange`, ngược lại plain text `txt`), hoặc `null` nếu không có tab lời.
+
 #### Bảng ánh xạ Error Kind (`Response.error`)
 
 | Error Kind | Ý nghĩa | Ví dụ nguyên nhân |
@@ -808,6 +812,10 @@ Cung cấp khả năng tìm kiếm bài hát nhạc Việt (V-Pop) và giải m�
     - `url`: link CDN trực tiếp `https://a128-z3.zmdcdn.me/...` kèm token `authen=exp=...`.
     - `expiresAtMs`: trích xuất chính xác từ timestamp `exp=` trong URL ký.
 
+- **`lyrics.js`** *(tuỳ chọn)*:
+  - Input: `{ id: string }` (`encodeId`).
+  - Gọi `/lyric/get/lyric`: ưu tiên file `.lrc` từ `static-zmp3.zmdcdn.me`, dự phòng `sentences` (ghép timestamp LRC) rồi `lyric` (plain text); lọc credit đầu/cuối. Track card gắn `hasLyrics: true` khi API trả `hasLyric: true`.
+
 #### Bảng ánh xạ Error Kind (`Response.error`)
 
 | Error Kind | Ý nghĩa | Ví dụ nguyên nhân |
@@ -848,6 +856,10 @@ Cung cấp khả năng tìm kiếm, duyệt bảng xếp hạng Top 100, thể l
     - `url`: link CDN stream trực tiếp từ `stream.nct.vn` hoặc `a01.nct.vn`.
     - `bitrate`: `320000` (mặc định) hoặc `128000` (theo cấu hình cài đặt plugin).
     - `expiresAtMs`: trích xuất chính xác từ tham số `e=` trong URL ký (thời hạn 7 ngày).
+
+- **`lyrics.js`** *(tuỳ chọn)*:
+  - Input: `{ id: string }` (`songKey`).
+  - Gọi `/song/lyric/detail`: giải mã RC4 file `.lrc` từ `lyric.nct.vn`, dự phòng `content` (plain text); lọc credit đầu/cuối. Trả `null` nếu không có lời.
 
 #### Bảng ánh xạ Error Kind (`Response.error`)
 
@@ -892,6 +904,10 @@ Cả bốn tab đều là **tìm theo từ khoá** trên `search.kuwo.cn` (khôn
     - `url`: link trực tiếp từ CDN `kw-bj.kuwo.cn` hoặc `*.kwcdn.kuwo.cn`.
     - `bitrate`: `320000` (mặc định) hoặc `128000`.
     - `expiresAtMs`: trích xuất chính xác từ epoch hex token trong URL CDN Kuwo.
+
+- **`lyrics.js`** *(tuỳ chọn)*:
+  - Input: `{ id: string }` (`musicId`).
+  - Gọi `kuwo.cn/openapi/v1/www/lyric/getlyric`: trả LRC đồng bộ (`type: "lrc"`), `{ instrumental: true }` cho nhạc không lời (`纯音乐`), hoặc `null`; lọc credit đầu/cuối.
 
 #### Bảng ánh xạ Error Kind (`Response.error`)
 
@@ -978,6 +994,10 @@ Nguồn phát âm thanh Jamendo Music (`api.jamendo.com` - MP3 320 kbps / Creati
     - `bitrate`: `320000` (chuẩn `mp32` chất lượng cao mặc định) hoặc `128000` (`mp31` theo cấu hình).
     - `expiresAtMs`: thời hạn token CDN Jamendo (~6 giờ).
 
+- **`lyrics.js`** *(tuỳ chọn)*:
+  - Input: `{ id: string }`.
+  - Gọi `tracks/?id=<id>&include=lyrics+musicinfo`: trả `{ data, type: "txt" }` khi có lời, `{ instrumental: true }` khi `musicinfo.vocalinstrumental === "instrumental"`, hoặc `null`.
+
 #### Bảng ánh xạ Error Kind (`Response.error`)
 
 | Error Kind | Ý nghĩa | Ví dụ nguyên nhân |
@@ -1022,6 +1042,10 @@ Nguồn phát âm thanh Bandcamp (`bandcamp.com` - MP3 128 kbps) cho Hilody. Bó
     - `headers`: tự động kèm `Referer` trang web nghệ sĩ để bảo đảm quyền phát.
     - `bitrate`: `128000` (MP3 128 kbps).
     - `expiresAtMs`: trích xuất chính xác từ timestamp `ts=` / `token=` trong đường dẫn stream.
+
+- **`lyrics.js`** *(tuỳ chọn)*:
+  - Input: `{ id: string }` (id card dạng `artist.bandcamp.com/track/slug` hoặc `artist.bandcamp.com/album/slug#trackId`).
+  - Trích xuất lời plain text (`type: "txt"`) từ `data-tralbum` (`current.lyrics`) hoặc JSON-LD (`recordingOf.lyrics.text`), dự phòng tải trang track khi `has_lyrics: true`; trả `null` nếu không có lời. Track card trong `album.js` gắn `hasLyrics: true` khi `has_lyrics: true`.
 
 #### Bảng ánh xạ Error Kind (`Response.error`)
 
@@ -1107,6 +1131,10 @@ Nguồn phát âm thanh chuẩn Subsonic REST API (tương thích Navidrome, Air
   - Output: `Response.success({ url, headers, mimeType, bitrate, expiresAtMs })`
     - `url`: link stream `/rest/stream.view` kèm thông số xác thực token salt.
     - `bitrate`: tự động bám theo `maxBitRate` (kbps) trong cài đặt cấu hình plugin khi cần transcode tiết kiệm dữ liệu.
+
+- **`lyrics.js`** *(tuỳ chọn)*:
+  - Input: `{ id: string }`.
+  - Gọi OpenSubsonic `getLyricsBySongId.view` (dòng có `synced: true` → LRC, ngược lại plain `txt`), dự phòng `getSong.view` + `getLyrics.view?artist&title` (plain `txt`); máy chủ không có extension hoặc không có lời → `null`.
 
 #### Bảng ánh xạ Error Kind (`Response.error`)
 

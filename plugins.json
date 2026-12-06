@@ -112,7 +112,7 @@
     {
       "slug": "bandcamp-source",
       "name": "Bandcamp",
-      "version": 10,
+      "version": 11,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -472,7 +472,7 @@
     {
       "slug": "jamendo",
       "name": "Jamendo Music",
-      "version": 11,
+      "version": 12,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -553,7 +553,7 @@
     {
       "slug": "kuwo-source",
       "name": "Kuwo Music",
-      "version": 11,
+      "version": 12,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -690,7 +690,7 @@
     {
       "slug": "nhaccuatui-source",
       "name": "NhacCuaTui",
-      "version": 12,
+      "version": 13,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -1018,7 +1018,7 @@
     {
       "slug": "subsonic",
       "name": "Subsonic / Navidrome",
-      "version": 15,
+      "version": 16,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -1082,7 +1082,7 @@
     {
       "slug": "youtube",
       "name": "YouTube",
-      "version": 25,
+      "version": 26,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -1118,7 +1118,7 @@
     {
       "slug": "zingmp3-source",
       "name": "ZingMP3",
-      "version": 14,
+      "version": 15,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [

@@ -2,6 +2,7 @@ load("crypto.js");
 
 var ZING_API = "https://zingmp3.vn/api/v2";
 var ZING_HOME = "https://zingmp3.vn/";
+var ZING_LRC_PREFIX = "https://static-zmp3.zmdcdn.me/";
 var SIGNED_KEYS = ["count", "ctime", "id", "page", "type", "version"];
 var SESSION_MAX_AGE_MS = 14 * 24 * 60 * 60 * 1000;
 var CACHE_PREFIX = "zmp3:";
@@ -249,6 +250,7 @@ function parseTrackCard(s) {
         if (albumId) card.albums = [{ id: albumId, title: albumTitle }];
     }
     if (durationMs > 0) card.durationMs = durationMs;
+    if (s.hasLyric === true) card.hasLyrics = true;
     return card;
 }
 

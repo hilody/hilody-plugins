@@ -2,7 +2,7 @@
   "metadata": {
     "name": "Subsonic / Navidrome",
     "author": "Hilody Contributors",
-    "version": 15,
+    "version": 16,
     "apiVersion": 1,
     "type": "streaming",
     "description": "Subsonic REST API streaming source (supports Navidrome, Airsonic, Subsonic, Gonic). Supports search, personal library browsing, genres, radio, playlists, artists, and direct streaming / transcoding.",
@@ -20,6 +20,7 @@
   "script": {
     "search": "search.js",
     "stream": "stream.js",
+    "lyrics": "lyrics.js",
     "home": "home.js",
     "genre": "genre.js",
     "album": "album.js",

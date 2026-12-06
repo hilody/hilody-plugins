@@ -555,4 +555,124 @@ test('search.js filters pass the app reader rules (unfiltered + each chip, 2 pag
   assert.deepStrictEqual(res.problems, []);
 });
 
+test('lyrics.js offline: OpenSubsonic synced LRC, legacy getLyrics fallback, no-extension server, network error', () => {
+  const { checkLyricsResult } = require('./validate_source_output');
+
+  // 1. OpenSubsonic synced lyrics -> LRC
+  const synced = runScript('lyrics.js', { id: 'song-1' }, {
+    pluginSlug: 'subsonic',
+    mockFetch: (url) => {
+      assert.ok(url.includes('getLyricsBySongId.view'));
+      return {
+        status: 200,
+        text: () => JSON.stringify({
+          'subsonic-response': {
+            status: 'ok',
+            lyricsList: {
+              structuredLyrics: [{
+                synced: true,
+                line: [
+                  { start: 12340, value: 'First line' },
+                  { start: 25500, value: 'Second line' },
+                ],
+              }],
+            },
+          },
+        }),
+      };
+    },
+  });
+  assert.strictEqual(synced.result.status, 'ok');
+  assert.strictEqual(synced.result.data.type, 'lrc');
+  assert.strictEqual(synced.result.data.data, '[00:12.34]First line\n[00:25.50]Second line');
+  const p1 = [];
+  checkLyricsResult(synced.result.data, 'synced', p1);
+  assert.deepStrictEqual(p1, []);
+
+  // 2. Server without OpenSubsonic extension (HTTP 404) -> fallback to getSong + getLyrics plain text
+  const fallback = runScript('lyrics.js', { id: 'song-2' }, {
+    pluginSlug: 'subsonic',
+    mockFetch: (url) => {
+      if (url.includes('getLyricsBySongId.view')) return { status: 404, text: () => '' };
+      if (url.includes('getSong.view')) {
+        return {
+          status: 200,
+          text: () => JSON.stringify({
+            'subsonic-response': { status: 'ok', song: { id: 'song-2', title: 'Hello', artist: 'Adele' } },
+          }),
+        };
+      }
+      if (url.includes('getLyrics.view')) {
+        return {
+          status: 200,
+          text: () => JSON.stringify({
+            'subsonic-response': { status: 'ok', lyrics: { artist: 'Adele', title: 'Hello', value: 'Hello from the other side\r\nI must have called' } },
+          }),
+        };
+      }
+      throw new Error('unexpected url: ' + url);
+    },
+  });
+  assert.strictEqual(fallback.result.status, 'ok');
+  assert.strictEqual(fallback.result.data.type, 'txt');
+  assert.strictEqual(fallback.result.data.data, 'Hello from the other side\nI must have called');
+
+  // 3. Server without extension and empty legacy lyrics -> null
+  const noExt = runScript('lyrics.js', { id: 'song-3' }, {
+    pluginSlug: 'subsonic',
+    mockFetch: (url) => {
+      if (url.includes('getLyricsBySongId.view')) return { status: 404, text: () => '' };
+      if (url.includes('getSong.view')) {
+        return {
+          status: 200,
+          text: () => JSON.stringify({
+            'subsonic-response': { status: 'ok', song: { id: 'song-3', title: 'Instrumental', artist: 'Solo' } },
+          }),
+        };
+      }
+      if (url.includes('getLyrics.view')) {
+        return {
+          status: 200,
+          text: () => JSON.stringify({ 'subsonic-response': { status: 'ok', lyrics: {} } }),
+        };
+      }
+      throw new Error('unexpected url: ' + url);
+    },
+  });
+  assert.strictEqual(noExt.result.status, 'ok');
+  assert.strictEqual(noExt.result.data, null);
+
+  // 4. Network error (HTTP 500) -> scriptError, never null
+  const err = runScript('lyrics.js', { id: 'song-4' }, {
+    pluginSlug: 'subsonic',
+    mockFetch: () => ({ status: 500, text: () => 'Internal Server Error' }),
+  });
+  assert.strictEqual(err.result.status, 'scriptError');
+});
+
+test('lyrics.js live: demo.navidrome.org track with lyrics and track without lyrics', () => {
+  const { validateLyrics } = require('./validate_source_output');
+
+  const bad = runScript('lyrics.js', '09zL7F9lzbOdU7LK8rno3m', { pluginSlug: 'subsonic' });
+  assert.strictEqual(bad.result.status, 'scriptError');
+
+  // Track with lyrics on demo.navidrome.org (Demon Seed - Nine Inch Nails)
+  const withLyrics = validateLyrics('subsonic', '09zL7F9lzbOdU7LK8rno3m');
+  if (withLyrics.skipped) {
+    console.log(`  SKIPPED: ${withLyrics.skipped}`);
+    return;
+  }
+  assert.deepStrictEqual(withLyrics.problems, []);
+  assert.ok(withLyrics.data && typeof withLyrics.data.data === 'string' && withLyrics.data.data.length > 0);
+
+  // Track without lyrics on demo.navidrome.org (Love - Back On Earth)
+  const none = validateLyrics('subsonic', '12CyVV6UsF1YXW0YbJQiRe');
+  if (none.skipped) {
+    console.log(`  SKIPPED: ${none.skipped}`);
+    return;
+  }
+  assert.deepStrictEqual(none.problems, []);
+  assert.strictEqual(none.data, null);
+});
+
 console.log(`\nAll ${passedTests} Subsonic source tests passed successfully.`);

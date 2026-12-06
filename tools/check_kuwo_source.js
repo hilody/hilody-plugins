@@ -396,4 +396,40 @@ test('home.js and tab.js output passes the app reader rules', () => {
   assert.deepStrictEqual(tabs.problems, []);
 });
 
+test('lyrics.js live: synced LRC, instrumental, and no-lyrics tracks pass contract', () => {
+  const { runScript } = require('./source_harness');
+  const { validateLyrics } = require('./validate_source_output');
+
+  const bad = runScript('lyrics.js', '26445261', { pluginSlug: 'kuwo-source' });
+  assert.strictEqual(bad.result.status, 'scriptError');
+
+  // Track with synced LRC lyrics (起风了)
+  const synced = validateLyrics('kuwo-source', '26445261');
+  if (synced.skipped) {
+    console.log(`  SKIPPED: ${synced.skipped}`);
+    return;
+  }
+  assert.deepStrictEqual(synced.problems, []);
+  assert.strictEqual(synced.shape.kind, 'lrc');
+
+  // Instrumental track (Summer PIANO VER.)
+  const inst = validateLyrics('kuwo-source', '51554031');
+  if (inst.skipped) {
+    console.log(`  SKIPPED: ${inst.skipped}`);
+    return;
+  }
+  assert.deepStrictEqual(inst.problems, []);
+  assert.strictEqual(inst.shape.kind, 'instrumental');
+  assert.strictEqual(inst.data.instrumental, true);
+
+  // Track without lyrics (Kiss the Rain)
+  const none = validateLyrics('kuwo-source', '38887115');
+  if (none.skipped) {
+    console.log(`  SKIPPED: ${none.skipped}`);
+    return;
+  }
+  assert.deepStrictEqual(none.problems, []);
+  assert.strictEqual(none.data, null);
+});
+
 console.log(`\nAll ${passedTests} unit tests passed for Kuwo Music!`);
