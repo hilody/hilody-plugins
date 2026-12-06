@@ -510,4 +510,15 @@ test('Live integration test: playlist, album and artist covers use declared host
   }
 });
 
+test('search.js filters pass the app reader rules (unfiltered + each chip, 2 pages)', () => {
+  const { validateSearchFilters } = require('./validate_source_output');
+  const res = validateSearchFilters('audius', 'lofi', { pages: 2 });
+  if (res.skipped || (res.problems.length && res.problems.every((p) => p.includes('(kind network)')))) {
+    console.log(`  SKIPPED: ${res.skipped || res.problems.join('; ')}`);
+    return;
+  }
+  assert.ok(res.filters.length > 0, 'expected search filters');
+  assert.deepStrictEqual(res.problems, []);
+});
+
 console.log(`\nAll ${passedTests} Audius tests passed successfully.`);

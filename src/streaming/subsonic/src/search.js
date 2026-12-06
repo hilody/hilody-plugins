@@ -4,13 +4,17 @@ function execute(input) {
     input = input || {};
     var query = trimText(input.query || "");
     var next = input.next ? trimText(input.next) : null;
-    var filter = input.filter ? trimText(input.filter) : "all";
+    var rawFilter = typeof input.filter === "string" ? trimText(input.filter) : "";
+    var filter = "";
+    if (rawFilter === "songs" || rawFilter === "song") filter = "songs";
+    else if (rawFilter === "albums" || rawFilter === "album") filter = "albums";
+    else if (rawFilter === "artists" || rawFilter === "artist") filter = "artists";
 
     if (!query && !next) {
         return Response.success({ filters: [], sections: [], items: [], next: null });
     }
 
-    var cacheKey = "s:" + filter + ":" + (next ? ("n:" + next) : ("q:" + query));
+    var cacheKey = "s:" + (filter || "all") + ":q:" + query + (next ? (":n:" + next) : "");
     var cached = cacheGet(cacheKey);
     if (cached) {
         return Response.success(cached);
@@ -39,17 +43,17 @@ function execute(input) {
     var count = 20;
 
     var params = { query: query };
-    if (filter === "song") {
+    if (filter === "songs") {
         params.songCount = count;
         params.songOffset = offset;
         params.albumCount = 0;
         params.artistCount = 0;
-    } else if (filter === "album") {
+    } else if (filter === "albums") {
         params.songCount = 0;
         params.albumCount = count;
         params.albumOffset = offset;
         params.artistCount = 0;
-    } else if (filter === "artist") {
+    } else if (filter === "artists") {
         params.songCount = 0;
         params.albumCount = 0;
         params.artistCount = count;
@@ -89,56 +93,59 @@ function execute(input) {
     }
 
     var filters = [
-        { title: "All", input: { query: query, filter: "all" } },
-        { title: "Tracks", input: { query: query, filter: "song" } },
-        { title: "Albums", input: { query: query, filter: "album" } },
-        { title: "Artists", input: { query: query, filter: "artist" } }
+        { title: "Tracks", input: "songs" },
+        { title: "Albums", input: "albums" },
+        { title: "Artists", input: "artists" }
     ];
 
-    var sections = [];
-    var allItems = [];
-
-    if (filter === "song") {
-        if (songItems.length > 0) {
-            sections.push({ title: "Tracks", layout: "list", items: songItems });
-            allItems = songItems;
-        }
-    } else if (filter === "album") {
-        if (albumItems.length > 0) {
-            sections.push({ title: "Albums", layout: "grid", items: albumItems });
-            allItems = albumItems;
-        }
-    } else if (filter === "artist") {
-        if (artistItems.length > 0) {
-            sections.push({ title: "Artists", layout: "grid", items: artistItems });
-            allItems = artistItems;
-        }
-    } else {
-        if (artistItems.length > 0) {
-            sections.push({ title: "Artists", layout: "shelf", items: artistItems });
-        }
-        if (albumItems.length > 0) {
-            sections.push({ title: "Albums", layout: "shelf", items: albumItems });
-        }
-        if (songItems.length > 0) {
-            sections.push({ title: "Tracks", layout: "list", items: songItems });
-        }
-        allItems = songItems.concat(albumItems).concat(artistItems);
-    }
-
     var hasMore = false;
-    if (filter === "song" && rawSongs.length >= count) hasMore = true;
-    if (filter === "album" && rawAlbums.length >= count) hasMore = true;
-    if (filter === "artist" && rawArtists.length >= count) hasMore = true;
-    if (filter === "all" && rawSongs.length >= count) hasMore = true;
+    if (filter === "songs" && rawSongs.length >= count) hasMore = true;
+    if (filter === "albums" && rawAlbums.length >= count) hasMore = true;
+    if (filter === "artists" && rawArtists.length >= count) hasMore = true;
+    if (!filter && rawSongs.length >= count) hasMore = true;
 
     var nextToken = hasMore ? String(offset + count) : null;
-    var result = {
-        filters: filters,
-        sections: sections,
-        items: songItems.length > 0 ? songItems : allItems,
-        next: nextToken
-    };
+    var result;
+
+    if (filter === "songs") {
+        result = {
+            filters: filters,
+            items: songItems,
+            next: nextToken
+        };
+    } else if (filter === "albums") {
+        result = {
+            filters: filters,
+            sections: albumItems.length > 0 ? [{ title: "Albums", layout: "list", items: albumItems }] : [],
+            items: albumItems,
+            next: nextToken
+        };
+    } else if (filter === "artists") {
+        result = {
+            filters: filters,
+            sections: artistItems.length > 0 ? [{ title: "Artists", layout: "list", items: artistItems }] : [],
+            items: artistItems,
+            next: nextToken
+        };
+    } else {
+        var sections = [];
+        if (artistItems.length > 0) {
+            sections.push({ title: "Artists", layout: "shelf", items: artistItems, more: { filter: "artists" } });
+        }
+        if (albumItems.length > 0) {
+            sections.push({ title: "Albums", layout: "shelf", items: albumItems, more: { filter: "albums" } });
+        }
+        if (songItems.length > 0) {
+            sections.push({ title: "Tracks", layout: "list", items: songItems, more: { filter: "songs" } });
+        }
+        var allItems = songItems.concat(albumItems).concat(artistItems);
+        result = {
+            filters: filters,
+            sections: sections,
+            items: songItems.length > 0 ? songItems : allItems,
+            next: nextToken
+        };
+    }
 
     cacheSet(cacheKey, result, 60000);
     return Response.success(result);

@@ -213,7 +213,8 @@ test('search.js: offline search parsing for snapshot API', () => {
   assert.strictEqual(res.data.items.length, 1);
   assert.strictEqual(res.data.items[0].id, 'sm1001');
   assert.strictEqual(res.data.items[0].title, 'World is Mine');
-  assert.strictEqual(res.data.filters.length, 5);
+  assert.strictEqual(res.data.filters.length, 4);
+  assert.ok(res.data.filters.every((f) => typeof f.input === 'string' && f.input.length > 0 && typeof f.title === 'string' && f.title.length > 0));
 });
 
 // 5. playlist.js Mylist parsing
@@ -459,6 +460,17 @@ test('genre.js home is shape A and a genre answer passes the app reader rules', 
     return;
   }
   assert.deepStrictEqual(ans.problems, []);
+});
+
+test('search.js filters pass the app reader rules (unfiltered + each chip, 2 pages)', () => {
+  const { validateSearchFilters } = require('./validate_source_output');
+  const res = validateSearchFilters('niconico-source', 'miku', { pages: 2 });
+  if (res.skipped || (res.problems.length && res.problems.every((p) => p.includes('(kind network)')))) {
+    console.log(`  SKIPPED: ${res.skipped || res.problems.join('; ')}`);
+    return;
+  }
+  assert.ok(res.filters.length > 0, 'expected search filters');
+  assert.deepStrictEqual(res.problems, []);
 });
 
 console.log(`\nAll ${passedTests} unit tests passed for NicoNico Douga!`);

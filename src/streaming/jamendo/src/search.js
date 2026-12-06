@@ -4,7 +4,8 @@ function execute(input) {
     input = input || {};
     var query = trimText((typeof input === "string") ? input : (input.query || ""));
     var next = input.next || "";
-    var filter = input.filter || "all";
+    var filter = typeof input.filter === "string" ? trimText(input.filter) : "";
+    if (filter === "all") filter = "";
 
     if (!query) {
         return Response.error("Please enter a search query for Jamendo", { kind: ERROR_KIND.UNAVAILABLE });
@@ -65,22 +66,28 @@ function execute(input) {
         }
     }
 
+    var filters = [
+        { title: "Rock", input: "rock" },
+        { title: "Pop", input: "pop" },
+        { title: "Electronic", input: "electronic" },
+        { title: "Jazz", input: "jazz" },
+        { title: "Acoustic / Indie", input: "acoustic" }
+    ];
     var nextCursor = rawTracks.length >= 20 ? String(offset + 20) : null;
-    var pageResult = {
-        filters: [
-            { id: "all", title: "All Tracks" },
-            { id: "rock", title: "Rock" },
-            { id: "pop", title: "Pop" },
-            { id: "electronic", title: "Electronic" },
-            { id: "jazz", title: "Jazz" },
-            { id: "acoustic", title: "Acoustic / Indie" }
-        ],
-        sections: [
-            { title: "Tracks", layout: "list", items: items }
-        ],
-        items: items,
-        next: nextCursor
-    };
+    var pageResult = filter
+        ? {
+            filters: filters,
+            items: items,
+            next: nextCursor
+        }
+        : {
+            filters: filters,
+            sections: items.length ? [
+                { title: "Tracks", layout: "list", items: items }
+            ] : [],
+            items: items,
+            next: nextCursor
+        };
 
     cacheSet(cacheKey, pageResult, 60000);
     return Response.success(pageResult);

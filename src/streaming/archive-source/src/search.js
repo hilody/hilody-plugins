@@ -4,7 +4,8 @@ function execute(input) {
     input = input || {};
     var query = trimText((typeof input === "string") ? input : (input.query || ""));
     var next = input.next || "";
-    var filter = input.filter || "all";
+    var filter = typeof input.filter === "string" ? trimText(input.filter) : "";
+    if (filter === "all") filter = "";
 
     if (!query) {
         return Response.error("Please enter an Internet Archive search query", { kind: ERROR_KIND.UNAVAILABLE });
@@ -41,7 +42,7 @@ function execute(input) {
 
     var baseQuery = "mediatype:(audio) AND format:(MP3)";
     if (filter === "etree") {
-        baseQuery += " AND collection:(etree)";
+        baseQuery = "mediatype:(etree) AND format:(MP3)";
     } else if (filter === "78rpm") {
         baseQuery += " AND collection:(georgeblood OR 78rpm)";
     } else if (filter === "audio_bookspoetry") {
@@ -78,20 +79,26 @@ function execute(input) {
         }
     }
 
+    var filters = [
+        { title: "Live Concerts (etree)", input: "etree" },
+        { title: "78 RPM Records", input: "78rpm" },
+        { title: "Audiobooks", input: "audio_bookspoetry" }
+    ];
     var nextCursor = docs.length >= 20 ? String(page + 1) : null;
-    var pageResult = {
-        filters: [
-            { id: "all", title: "All Recordings" },
-            { id: "etree", title: "Live Concerts (etree)" },
-            { id: "78rpm", title: "78 RPM Records" },
-            { id: "audio_bookspoetry", title: "Audiobooks" }
-        ],
-        sections: [
-            { title: "Audio Recordings", layout: "list", items: items }
-        ],
-        items: items,
-        next: nextCursor
-    };
+    var pageResult = filter
+        ? {
+            filters: filters,
+            items: items,
+            next: nextCursor
+        }
+        : {
+            filters: filters,
+            sections: items.length ? [
+                { title: "Audio Recordings", layout: "list", items: items }
+            ] : [],
+            items: items,
+            next: nextCursor
+        };
 
     cacheSet(cacheKey, pageResult, 60000);
     return Response.success(pageResult);

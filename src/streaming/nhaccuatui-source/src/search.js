@@ -16,7 +16,7 @@ function execute(input) {
         { title: "Nghệ sĩ", input: "artists" }
     ];
 
-    var cacheKey = "s:" + (next ? ("n:" + next) : ("q:" + query + ":f:" + filter));
+    var cacheKey = "s:q:" + query + ":f:" + filter + (next ? (":n:" + next) : "");
     var cached = cacheGet(cacheKey);
     if (cached) {
         return Response.success(cached);
@@ -51,16 +51,20 @@ function execute(input) {
         if (plRes.failure) return plRes.failure;
         var rawPl = (plRes.data && Array.isArray(plRes.data.playlists)) ? plRes.data.playlists : [];
         var plItems = [];
+        var plSeen = {};
         for (var i = 0; i < rawPl.length; i++) {
             var plCard = parsePlaylistCard(rawPl[i]);
-            if (plCard) plItems.push(plCard);
+            if (plCard && !plSeen[plCard.id]) {
+                plSeen[plCard.id] = true;
+                plItems.push(plCard);
+            }
         }
         var nextPl = rawPl.length >= 20 ? String(page + 1) : null;
         var plPage = {
             filters: filters,
-            sections: [
-                { title: "Danh sách phát", layout: "shelf", items: plItems }
-            ],
+            sections: plItems.length ? [
+                { title: "Danh sách phát", layout: "list", items: plItems }
+            ] : [],
             items: plItems,
             next: nextPl
         };
@@ -74,15 +78,19 @@ function execute(input) {
         if (arRes.failure) return arRes.failure;
         var rawAr = (arRes.data && Array.isArray(arRes.data.artists)) ? arRes.data.artists : [];
         var arItems = [];
+        var arSeen = {};
         for (var j = 0; j < rawAr.length; j++) {
             var arCard = parseArtistCard(rawAr[j]);
-            if (arCard) arItems.push(arCard);
+            if (arCard && !arSeen[arCard.id]) {
+                arSeen[arCard.id] = true;
+                arItems.push(arCard);
+            }
         }
         var arPage = {
             filters: filters,
-            sections: [
+            sections: arItems.length ? [
                 { title: "Nghệ sĩ", layout: "list", items: arItems }
-            ],
+            ] : [],
             items: arItems,
             next: null
         };
@@ -96,16 +104,17 @@ function execute(input) {
         if (sRes.failure) return sRes.failure;
         var rawSongs = (sRes.data && Array.isArray(sRes.data.songs)) ? sRes.data.songs : [];
         var sItems = [];
+        var sSeen = {};
         for (var k = 0; k < rawSongs.length; k++) {
             var sCard = parseTrackCard(rawSongs[k]);
-            if (sCard) sItems.push(sCard);
+            if (sCard && !sSeen[sCard.id]) {
+                sSeen[sCard.id] = true;
+                sItems.push(sCard);
+            }
         }
         var nextSongs = rawSongs.length >= 20 ? String(page + 1) : null;
         var songPage = {
             filters: filters,
-            sections: [
-                { title: "Bài hát", layout: "list", items: sItems }
-            ],
             items: sItems,
             next: nextSongs
         };
@@ -135,7 +144,8 @@ function execute(input) {
         sections.push({
             title: "Bài hát",
             layout: "list",
-            items: songCards
+            items: songCards,
+            more: { filter: "songs" }
         });
     }
 
@@ -153,7 +163,8 @@ function execute(input) {
         sections.push({
             title: "Danh sách phát",
             layout: "shelf",
-            items: plCards
+            items: plCards,
+            more: { filter: "playlists" }
         });
     }
 
@@ -171,7 +182,8 @@ function execute(input) {
         sections.push({
             title: "Nghệ sĩ",
             layout: "shelf",
-            items: arCards
+            items: arCards,
+            more: { filter: "artists" }
         });
     }
 
@@ -179,7 +191,7 @@ function execute(input) {
         filters: filters,
         sections: sections,
         items: allItems,
-        next: songCards.length >= 20 ? "2" : null
+        next: null
     };
 
     cacheSet(cacheKey, resultPage, 60000);

@@ -1,6 +1,6 @@
 'use strict';
 // Self-test of the subtitle rules in validate_source_output.js.
-const { subtitleProblem, detailCountProblem, artworkHostProblem, checkCard } = require('./validate_source_output');
+const { subtitleProblem, detailCountProblem, artworkHostProblem, checkCard, checkFilters } = require('./validate_source_output');
 
 const flagged = [
   ['Album (12 bài hát)', 'ZingMP3'],
@@ -74,6 +74,27 @@ validateHome('youtube');
 const p12 = [];
 checkCard({ id: 't12', kind: 'track', title: 'Song', artist: 'YouTube' }, 'c12', p12);
 if (!p12.some((e) => e.includes('equals source name'))) { console.error('artist == source not flagged'); bad++; }
+
+// checkFilters rules: non-empty string input, title 1-50 chars, <= 20 filters, no id-only or object input
+const f1 = [];
+checkFilters([{ id: 'rock', title: 'Rock' }], 'f1', f1);
+if (!f1.some((e) => e.includes('non-empty string'))) { console.error('id-only filter not flagged'); bad++; }
+const f2 = [];
+checkFilters([{ title: 'Stations', input: { filter: 'station' } }], 'f2', f2);
+if (!f2.some((e) => e.includes('non-empty string'))) { console.error('object input filter not flagged'); bad++; }
+const f3 = [];
+checkFilters([{ title: '', input: 'songs' }], 'f3', f3);
+if (!f3.some((e) => e.includes('title must be 1 to 50'))) { console.error('empty filter title not flagged'); bad++; }
+const f4 = [];
+checkFilters([{ title: 'A'.repeat(51), input: 'songs' }], 'f4', f4);
+if (!f4.some((e) => e.includes('title must be 1 to 50'))) { console.error('overlong filter title not flagged'); bad++; }
+const f5 = [];
+const many = Array.from({ length: 21 }, (_, i) => ({ title: 'F' + i, input: 'f' + i }));
+checkFilters(many, 'f5', f5);
+if (!f5.some((e) => e.includes('limit 20'))) { console.error('>20 filters not flagged'); bad++; }
+const f6 = [];
+const goodFilters = checkFilters([{ title: 'Songs', input: 'songs' }, { title: 'Albums', input: 'albums' }], 'f6', f6);
+if (f6.length || goodFilters.length !== 2) { console.error('valid filters flagged:', f6); bad++; }
 
 if (bad) process.exit(1);
 console.log('ok');

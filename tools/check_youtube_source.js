@@ -1464,4 +1464,19 @@ test('Live: Discover section more and artist Album shelf more (2 pages, offline 
   }
 });
 
+test('search.js filters pass the app reader rules (unfiltered + each chip, 2 pages)', () => {
+  const { validateSearchFilters } = require('./validate_source_output');
+  const res = validateSearchFilters('youtube', 'adele hello', { pages: 2 });
+  if (res.skipped || (res.problems.length && res.problems.every((p) => p.includes('(kind network)')))) {
+    console.log(`  SKIPPED: ${res.skipped || res.problems.join('; ')}`);
+    return;
+  }
+  assert.ok(res.filters.length >= 3, 'expected search filters');
+  assert.deepStrictEqual(res.problems, []);
+  const pl = res.results.find((r) => r.input === 'playlists');
+  const ch = res.results.find((r) => r.input === 'channels');
+  assert.ok(pl && pl.pages[0] && pl.pages[0].count > 1, 'Playlists chip must return multiple items');
+  assert.ok(ch && ch.pages[0] && ch.pages[0].count > 0, 'Channels chip must return items');
+});
+
 console.log(`\nAll ${passedTests} tests passed successfully.`);

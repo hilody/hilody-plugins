@@ -549,4 +549,15 @@ test('home.js and tab.js output passes the app reader rules', () => {
   assert.deepStrictEqual(tabs.problems, []);
 });
 
+test('search.js filters pass the app reader rules (unfiltered + each chip, 2 pages)', () => {
+  const { validateSearchFilters } = require('./validate_source_output');
+  const res = validateSearchFilters('soundcloud', 'lofi', { pages: 2 });
+  if (res.skipped || (res.problems.length && res.problems.every((p) => p.includes('(kind network)')))) {
+    console.log(`  SKIPPED: ${res.skipped || res.problems.join('; ')}`);
+    return;
+  }
+  assert.ok(res.filters.length > 0, 'expected search filters');
+  assert.deepStrictEqual(res.problems, []);
+});
+
 console.log(`\nAll ${passedTests} SoundCloud tests passed successfully.`);

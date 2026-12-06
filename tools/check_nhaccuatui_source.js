@@ -553,4 +553,15 @@ test('resolve.js parses NhacCuaTui URLs', () => {
   assert.strictEqual(res.data.title, 'Waiting For Love');
 });
 
+test('search.js filters pass the app reader rules (unfiltered + each chip, 2 pages)', () => {
+  const { validateSearchFilters } = require('./validate_source_output');
+  const res = validateSearchFilters('nhaccuatui-source', 'sơn tùng', { pages: 2 });
+  if (res.skipped || (res.problems.length && res.problems.every((p) => p.includes('(kind network)')))) {
+    console.log(`  SKIPPED: ${res.skipped || res.problems.join('; ')}`);
+    return;
+  }
+  assert.ok(res.filters.length > 0, 'expected search filters');
+  assert.deepStrictEqual(res.problems, []);
+});
+
 console.log(`\nAll ${passedTests} tests passed successfully.`);

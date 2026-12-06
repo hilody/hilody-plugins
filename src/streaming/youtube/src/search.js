@@ -12,24 +12,40 @@ function buildPageResult(items, playlists, channels, continuationToken, filter, 
     channels = channels || [];
 
     if (filter === "playlists") {
-        var pItems = playlists.length ? playlists : items.filter(function(x) { return x.kind === "playlist"; });
+        var pItems = [];
+        var seenP = {};
+        var allP = playlists.concat(items.filter(function(x) { return x.kind === "playlist"; }));
+        for (var pi = 0; pi < allP.length; pi++) {
+            if (allP[pi] && !seenP[allP[pi].id]) {
+                seenP[allP[pi].id] = true;
+                pItems.push(allP[pi]);
+            }
+        }
         return {
             filters: filters,
-            sections: [
-                { title: "Playlists", layout: "shelf", items: pItems }
-            ],
+            sections: pItems.length ? [
+                { title: "Playlists", layout: "list", items: pItems }
+            ] : [],
             items: pItems,
             next: continuationToken
         };
     }
 
     if (filter === "channels") {
-        var cItems = channels.length ? channels : items.filter(function(x) { return x.kind === "artist"; });
+        var cItems = [];
+        var seenC = {};
+        var allC = channels.concat(items.filter(function(x) { return x.kind === "artist"; }));
+        for (var ci = 0; ci < allC.length; ci++) {
+            if (allC[ci] && !seenC[allC[ci].id]) {
+                seenC[allC[ci].id] = true;
+                cItems.push(allC[ci]);
+            }
+        }
         return {
             filters: filters,
-            sections: [
+            sections: cItems.length ? [
                 { title: "Channels", layout: "list", items: cItems }
-            ],
+            ] : [],
             items: cItems,
             next: continuationToken
         };
@@ -39,9 +55,6 @@ function buildPageResult(items, playlists, channels, continuationToken, filter, 
         var vItems = items.filter(function(x) { return x.kind === "track"; });
         return {
             filters: filters,
-            sections: [
-                { title: "Songs & Videos", layout: "list", items: vItems }
-            ],
             items: vItems,
             next: continuationToken
         };
@@ -176,7 +189,7 @@ function execute(input) {
     }
 
     // Cache check
-    var cacheKey = "s:" + (next ? "n:" + next.slice(0, 32) : "q:" + query + ":f:" + filter);
+    var cacheKey = "s:q:" + query + ":f:" + filter + (next ? ":n:" + next.slice(0, 32) : "");
     var cached = cacheGet(cacheKey);
     if (cached) {
         return Response.success(cached);
@@ -243,7 +256,15 @@ function execute(input) {
             },
             body: JSON.stringify(continuationBody)
         });
-        var contJson = safeJsonParse(continuationRsp.text()) || {};
+        if (!continuationRsp.ok) {
+            return Response.error("Failed to load more YouTube results (HTTP " + continuationRsp.status + ")", {
+                kind: continuationRsp.status >= 500 ? ERROR_KIND.NETWORK : ERROR_KIND.INVALID_RESPONSE
+            });
+        }
+        var contJson = safeJsonParse(continuationRsp.text());
+        if (!contJson) {
+            return Response.error("Failed to parse YouTube continuation response", { kind: ERROR_KIND.INVALID_RESPONSE });
+        }
         var parsedCont = parseAllFromInitialData(contJson);
         var contPageRes = buildPageResult(parsedCont.items, parsedCont.playlists, parsedCont.channels, parsedCont.next, filter);
         cacheSet(cacheKey, contPageRes, 60000);
@@ -251,8 +272,20 @@ function execute(input) {
     }
 
     // Case 4: Standard search query
-    var searchUrl = YT_BASE + "/results?search_query=" + encodeURIComponent(query) + "&hl=" + YT_PREFERRED_HL + "&gl=" + getYoutubeGl();
+    var spMap = {
+        videos: "EgIQAQ%3D%3D",
+        channels: "EgIQAg%3D%3D",
+        playlists: "EgIQAw%3D%3D"
+    };
+    var searchUrl = YT_BASE + "/results?search_query=" + encodeURIComponent(query)
+        + (spMap[filter] ? "&sp=" + spMap[filter] : "")
+        + "&hl=" + YT_PREFERRED_HL + "&gl=" + getYoutubeGl();
     var searchRsp = fetch(searchUrl, { headers: buildPreferredHeaders() });
+    if (!searchRsp.ok) {
+        return Response.error("Failed to load YouTube search results (HTTP " + searchRsp.status + ")", {
+            kind: searchRsp.status >= 500 ? ERROR_KIND.NETWORK : ERROR_KIND.INVALID_RESPONSE
+        });
+    }
     var searchHtml = searchRsp.text();
     var initialData = extractInitialDataFromHtml(searchHtml);
     if (!initialData) {

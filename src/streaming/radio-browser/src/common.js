@@ -246,22 +246,22 @@ function parseRadioCard(station) {
 
 function parseTagCard(tagObj) {
     if (!tagObj) return null;
-    var name = trimText(tagObj.name || tagObj.value || "");
+    var name = cutTitle(trimText(tagObj.name || tagObj.value || ""));
     if (!name) return null;
 
     var tag = trimText(tagObj.tag || name);
+    if (!tag || tag === "." || tag === ".." || Array.from(tag).length > 200 || /^[a-z][a-z0-9+.-]*:\/\//i.test(tag) || tag.indexOf("//") === 0) return null;
     return {
-        kind: "genre",
+        kind: "playlist",
         id: tag,
-        title: name,
-        genre: tag
+        title: name
     };
 }
 
 function parseCountryCard(countryObj) {
     if (!countryObj) return null;
-    var name = trimText(countryObj.name || "");
-    if (!name) return null;
+    var name = cutTitle(trimText(countryObj.name || ""));
+    if (!name || name === "." || name === ".." || Array.from(name).length > 200) return null;
 
     return {
         kind: "artist",

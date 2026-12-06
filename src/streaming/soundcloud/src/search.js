@@ -62,7 +62,7 @@ function execute(input) {
     ];
 
     // Cache check
-    var cacheKey = "s:" + (next ? ("n:" + next) : ("q:" + query + ":f:" + filter));
+    var cacheKey = "s:q:" + query + ":f:" + filter + (next ? (":n:" + next) : "");
     var cached = cacheGet(cacheKey);
     if (cached) {
         return Response.success(cached);
@@ -85,18 +85,29 @@ function execute(input) {
     if (filter === "playlists") {
         var plUrl = SC_API_BASE + "/search/playlists?q=" + encodeURIComponent(query) + "&limit=" + limit + "&offset=" + offset;
         var plRsp = fetchWithAuth(plUrl);
-        var plJson = plRsp.ok ? safeJsonParse(plRsp.text()) : null;
+        if (plRsp.status >= 500) {
+            return Response.error("SoundCloud server error (HTTP " + plRsp.status + ")", { kind: ERROR_KIND.NETWORK });
+        }
+        if (!plRsp.ok) {
+            return Response.error("Failed to load SoundCloud playlists (HTTP " + plRsp.status + ")", { kind: ERROR_KIND.INVALID_RESPONSE });
+        }
+        var plJson = safeJsonParse(plRsp.text());
+        if (!plJson || !Array.isArray(plJson.collection)) {
+            return Response.error("Invalid SoundCloud playlist search response", { kind: ERROR_KIND.INVALID_RESPONSE });
+        }
         var plItems = [];
-        if (plJson && Array.isArray(plJson.collection)) {
-            for (var p = 0; p < plJson.collection.length; p++) {
-                var pCard = parsePlaylistCard(plJson.collection[p]);
-                if (pCard) plItems.push(pCard);
+        var plSeen = {};
+        for (var p = 0; p < plJson.collection.length; p++) {
+            var pCard = parsePlaylistCard(plJson.collection[p]);
+            if (pCard && !plSeen[pCard.id]) {
+                plSeen[pCard.id] = true;
+                plItems.push(pCard);
             }
         }
-        var plNext = (plJson && plJson.collection && plJson.collection.length >= limit) ? String(offset + limit) : null;
+        var plNext = (plJson.collection.length >= limit) ? String(offset + limit) : null;
         var plPage = {
             filters: filters,
-            sections: [{ title: "Playlists & Albums", layout: "shelf", items: plItems }],
+            sections: plItems.length ? [{ title: "Playlists & Albums", layout: "list", items: plItems }] : [],
             items: plItems,
             next: plNext
         };
@@ -107,18 +118,29 @@ function execute(input) {
     if (filter === "users") {
         var uUrl = SC_API_BASE + "/search/users?q=" + encodeURIComponent(query) + "&limit=" + limit + "&offset=" + offset;
         var uRsp = fetchWithAuth(uUrl);
-        var uJson = uRsp.ok ? safeJsonParse(uRsp.text()) : null;
+        if (uRsp.status >= 500) {
+            return Response.error("SoundCloud server error (HTTP " + uRsp.status + ")", { kind: ERROR_KIND.NETWORK });
+        }
+        if (!uRsp.ok) {
+            return Response.error("Failed to load SoundCloud artists (HTTP " + uRsp.status + ")", { kind: ERROR_KIND.INVALID_RESPONSE });
+        }
+        var uJson = safeJsonParse(uRsp.text());
+        if (!uJson || !Array.isArray(uJson.collection)) {
+            return Response.error("Invalid SoundCloud artist search response", { kind: ERROR_KIND.INVALID_RESPONSE });
+        }
         var uItems = [];
-        if (uJson && Array.isArray(uJson.collection)) {
-            for (var u = 0; u < uJson.collection.length; u++) {
-                var uC = parseUserCard(uJson.collection[u]);
-                if (uC) uItems.push(uC);
+        var uSeen = {};
+        for (var u = 0; u < uJson.collection.length; u++) {
+            var uC = parseUserCard(uJson.collection[u]);
+            if (uC && !uSeen[uC.id]) {
+                uSeen[uC.id] = true;
+                uItems.push(uC);
             }
         }
-        var uNext = (uJson && uJson.collection && uJson.collection.length >= limit) ? String(offset + limit) : null;
+        var uNext = (uJson.collection.length >= limit) ? String(offset + limit) : null;
         var uPage = {
             filters: filters,
-            sections: [{ title: "Artists", layout: "list", items: uItems }],
+            sections: uItems.length ? [{ title: "Artists", layout: "list", items: uItems }] : [],
             items: uItems,
             next: uNext
         };
@@ -155,27 +177,35 @@ function execute(input) {
 
     var nextToken = (json.collection.length >= limit) ? String(offset + limit) : null;
 
-    var sections = [];
-    if (items.length > 0) {
-        sections.push({
-            title: "Top Result",
-            layout: "top",
-            items: [items[0]]
-        });
-        sections.push({
-            title: "Top Tracks",
-            layout: "list",
-            items: items.slice(1),
-            more: { filter: "tracks" }
-        });
+    var result;
+    if (filter === "tracks" || next) {
+        result = {
+            filters: filters,
+            items: items,
+            next: nextToken
+        };
+    } else {
+        var sections = [];
+        if (items.length > 0) {
+            sections.push({
+                title: "Top Result",
+                layout: "top",
+                items: [items[0]]
+            });
+            sections.push({
+                title: "Top Tracks",
+                layout: "list",
+                items: items.slice(1),
+                more: { filter: "tracks" }
+            });
+        }
+        result = {
+            filters: filters,
+            sections: sections,
+            items: items,
+            next: nextToken
+        };
     }
-
-    var result = {
-        filters: filters,
-        sections: sections,
-        items: items,
-        next: nextToken
-    };
 
     cacheSet(cacheKey, result, 60000);
     return Response.success(result);

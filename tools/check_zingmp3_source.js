@@ -496,4 +496,15 @@ test('home.js, tab.js, and artist.js shelf more pass the app reader rules', () =
   for (const line of artist.summary) console.log(`  artist ${line}`);
 });
 
+test('search.js filters pass the app reader rules (unfiltered + each chip, 2 pages)', () => {
+  const { validateSearchFilters } = require('./validate_source_output');
+  const res = validateSearchFilters('zingmp3-source', 'sơn tùng', { pages: 2 });
+  if (res.skipped || (res.problems.length && res.problems.every((p) => p.includes('(kind network)')))) {
+    console.log(`  SKIPPED: ${res.skipped || res.problems.join('; ')}`);
+    return;
+  }
+  assert.ok(res.filters.length > 0, 'expected search filters');
+  assert.deepStrictEqual(res.problems, []);
+});
+
 console.log(`\nAll ${passedTests} ZingMP3 source tests passed successfully.`);

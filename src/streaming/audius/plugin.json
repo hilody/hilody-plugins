@@ -2,7 +2,7 @@
   "metadata": {
     "name": "Audius",
     "author": "Kanaru Contributors",
-    "version": 13,
+    "version": 14,
     "apiVersion": 1,
     "type": "streaming",
     "description": "High-quality Audius audio streaming (MP3 320 kbps) for Kanaru. Supports search, explore, genres, radio, playlists, artists, and Audius links.",

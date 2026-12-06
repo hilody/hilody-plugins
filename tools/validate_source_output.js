@@ -49,6 +49,8 @@ const MAX_TITLE_RUNES = 300;
 const MAX_SECTIONS = 20;
 const MAX_TABS = 20;
 const MAX_TAB_TITLE_RUNES = 50;
+const MAX_FILTERS = 20;
+const MAX_FILTER_TITLE_RUNES = 50;
 const MAX_TOKEN_BYTES = 8 * 1024;
 const MAX_GENRES = 200;
 const MAX_GENRE_GROUPS = 30;
@@ -256,11 +258,56 @@ function checkCardList(list, where, problems) {
   return ids;
 }
 
+function checkFilters(filters, where, problems) {
+  if (filters == null) return [];
+  if (!Array.isArray(filters)) {
+    problems.push(`${where}: filters must be an array`);
+    return [];
+  }
+  if (filters.length > MAX_FILTERS) {
+    problems.push(`${where}: ${filters.length} filters, limit ${MAX_FILTERS}`);
+  }
+  const out = [];
+  const seen = new Set();
+  for (let i = 0; i < filters.length; i++) {
+    const f = filters[i];
+    const loc = `${where} filter #${i + 1}`;
+    if (!f || typeof f !== 'object' || Array.isArray(f)) {
+      problems.push(`${loc}: must be an object`);
+      continue;
+    }
+    const title = typeof f.title === 'string' ? f.title.trim() : '';
+    let ok = true;
+    if (!title || runes(title) > MAX_FILTER_TITLE_RUNES) {
+      problems.push(`${loc}: title must be 1 to ${MAX_FILTER_TITLE_RUNES} characters`);
+      ok = false;
+    }
+    if (typeof f.input !== 'string' || f.input.length === 0) {
+      problems.push(`${loc} (${title || '?'}): input must be a non-empty string`);
+      ok = false;
+    } else if (bytes(f.input) > MAX_TOKEN_BYTES) {
+      problems.push(`${loc} (${title || '?'}): input is over ${MAX_TOKEN_BYTES} bytes`);
+      ok = false;
+    } else if (seen.has(f.input)) {
+      problems.push(`${loc} (${title || '?'}): duplicate input ${JSON.stringify(f.input)}`);
+      ok = false;
+    }
+    if (ok) {
+      seen.add(f.input);
+      out.push({ title, input: f.input });
+    }
+  }
+  return out;
+}
+
 /** One page object; returns the ids it shows. */
 function checkPage(page, inputNext, pageLabel, problems) {
   if (!page || typeof page !== 'object' || Array.isArray(page)) {
     problems.push(`${pageLabel}: page must be an object`);
     return [];
+  }
+  if (page.filters != null) {
+    checkFilters(page.filters, pageLabel, problems);
   }
   const sections = page.sections;
   const items = page.items;
@@ -672,9 +719,18 @@ function validateSearch(slug, query, opts = {}) {
   const deadlineSec = opts.deadlineSec || 40;
   const problems = [];
   readManifest(slug);
+  const input = { query: query };
+  if (opts.filter) input.filter = opts.filter;
+  if (opts.next) input.next = opts.next;
   let run;
   try {
-    run = runScript('search.js', { query: query }, { pluginSlug: slug, deadlineSec, disableCacheStorage: true });
+    run = runScript('search.js', input, {
+      pluginSlug: slug,
+      deadlineSec,
+      config: opts.config,
+      initialStorage: opts.initialStorage,
+      disableCacheStorage: true,
+    });
   } catch (err) {
     return { problems: [`search.js threw: ${err.message}`], skipped: err.message, data: null };
   }
@@ -684,9 +740,87 @@ function validateSearch(slug, query, opts = {}) {
     const net = res.opts && res.opts.kind === 'network';
     return { problems: [`search.js failed: ${res.message}`], skipped: net ? res.message : null, data: null };
   }
-  const ids = checkPage(res.data, null, `search "${query}"`, problems);
-  if (!ids.length) problems.push(`search "${query}": 0 cards`);
-  return { problems, data: res.data, count: ids.length, skipped: null };
+  const label = opts.filter ? `search "${query}" [${opts.filter}]` : `search "${query}"`;
+  const ids = checkPage(res.data, opts.next || null, label, problems);
+  if (!ids.length && !opts.allowEmpty) problems.push(`${label}: 0 cards`);
+  return { problems, data: res.data, count: ids.length, ids, storage: run.storage, skipped: null };
+}
+
+/**
+ * Runs `search.js` unfiltered, reads `filters`, then runs each filter for up to
+ * `pages` pages (default 2) and validates every response with `checkPage`.
+ */
+function validateSearchFilters(slug, query, opts = {}) {
+  const pages = opts.pages || 2;
+  const deadlineSec = opts.deadlineSec || 40;
+  const problems = [];
+  const results = [];
+  const base = validateSearch(slug, query, {
+    deadlineSec,
+    config: opts.config,
+    initialStorage: opts.initialStorage,
+    allowEmpty: opts.allowEmpty,
+  });
+  if (base.skipped) {
+    return { problems: base.problems, filters: [], unfiltered: base, results, skipped: base.skipped };
+  }
+  problems.push(...base.problems);
+  const filters = checkFilters((base.data && base.data.filters) || [], `search "${query}"`, []);
+  let storage = base.storage || opts.initialStorage || {};
+  let networkErrors = 0;
+  let pagesRead = 1;
+
+  for (const f of filters) {
+    const seen = new Set();
+    let next = null;
+    const chipPages = [];
+    for (let p = 0; p < pages; p++) {
+      const label = `search "${query}" [${f.input}] page ${p}`;
+      const input = next ? { query, filter: f.input, next } : { query, filter: f.input };
+      let run;
+      try {
+        run = runScript('search.js', input, {
+          pluginSlug: slug,
+          deadlineSec,
+          config: opts.config,
+          initialStorage: storage,
+          disableCacheStorage: true,
+        });
+      } catch (err) {
+        problems.push(`${label}: threw ${err.message}`);
+        networkErrors++;
+        break;
+      }
+      storage = run.storage || storage;
+      const res = run.result;
+      if (!res) {
+        problems.push(`${label}: returned nothing`);
+        break;
+      }
+      if (res.status !== 'ok') {
+        const kind = res.opts && res.opts.kind;
+        problems.push(`${label}: error ${res.message} (kind ${kind || 'none'})`);
+        if (kind === 'network') networkErrors++;
+        break;
+      }
+      pagesRead++;
+      const ids = checkPage(res.data, next, label, problems);
+      const fresh = ids.filter((id) => !seen.has(id));
+      for (const id of ids) seen.add(id);
+      chipPages.push({ count: ids.length, fresh: fresh.length, next: res.data.next || null, data: res.data });
+      if (p > 0 && ids.length > 0 && fresh.length === 0) {
+        problems.push(`${label}: no new id on page ${p}`);
+      }
+      if (p > 0 && ids.length === 0 && res.data.next) {
+        problems.push(`${label}: empty page but next is set`);
+      }
+      if (!res.data.next) break;
+      next = res.data.next;
+    }
+    results.push({ title: f.title, input: f.input, pages: chipPages });
+  }
+  const skipped = (pagesRead === 0 && networkErrors > 0) ? `${networkErrors} network error(s)` : null;
+  return { problems, filters, unfiltered: base, results, skipped };
 }
 
 function main(argv) {
@@ -753,4 +887,4 @@ function main(argv) {
 
 if (require.main === module) main(process.argv);
 
-module.exports = { sampleGenres, subtitleProblem, detailCountProblem, artworkHostProblem, validateGenreHome, validateGenreAnswer, validateHome, validateTabs, validateDetail, validateSearch, resolveScript, checkCard, checkPage };
+module.exports = { sampleGenres, subtitleProblem, detailCountProblem, artworkHostProblem, validateGenreHome, validateGenreAnswer, validateHome, validateTabs, validateDetail, validateSearch, validateSearchFilters, resolveScript, checkCard, checkFilters, checkPage };

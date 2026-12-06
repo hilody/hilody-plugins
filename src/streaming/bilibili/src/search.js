@@ -49,7 +49,7 @@ function execute(input) {
         { title: "Creators / Artists", input: "users" }
     ];
 
-    var cacheKey = "s:" + (next ? ("n:" + next) : ("q:" + query + ":f:" + filter));
+    var cacheKey = "s:q:" + query + ":f:" + filter + (next ? (":n:" + next) : "");
     var cached = cacheGet(cacheKey);
     if (cached) {
         return Response.success(cached);
@@ -72,17 +72,30 @@ function execute(input) {
         var uUrl = BILI_API_BASE + "/x/web-interface/search/type?search_type=bili_user&keyword=" + encodeURIComponent(query)
             + "&page=" + page + "&page_size=" + pageSize;
         var uRsp = fetchBili(uUrl);
-        var uJson = uRsp.ok ? safeJsonParse(uRsp.text()) : null;
+        if (uRsp.status >= 500) {
+            return Response.error("Bilibili server error (HTTP " + uRsp.status + ")", { kind: ERROR_KIND.NETWORK });
+        }
+        if (!uRsp.ok) {
+            return Response.error("Failed to load Bilibili creators (HTTP " + uRsp.status + ")", { kind: ERROR_KIND.INVALID_RESPONSE });
+        }
+        var uJson = safeJsonParse(uRsp.text());
+        if (!uJson || uJson.code !== 0 || !uJson.data) {
+            return Response.error((uJson && uJson.message) || "Invalid Bilibili creator search response", { kind: ERROR_KIND.INVALID_RESPONSE });
+        }
         var uItems = [];
-        var rawUsers = (uJson && uJson.data && Array.isArray(uJson.data.result)) ? uJson.data.result : [];
+        var uSeen = {};
+        var rawUsers = Array.isArray(uJson.data.result) ? uJson.data.result : [];
         for (var u = 0; u < rawUsers.length; u++) {
             var uCard = parseUserCard(rawUsers[u]);
-            if (uCard) uItems.push(uCard);
+            if (uCard && !uSeen[uCard.id]) {
+                uSeen[uCard.id] = true;
+                uItems.push(uCard);
+            }
         }
         var uNext = (rawUsers.length >= pageSize) ? String(page + 1) : null;
         var uPage = {
             filters: filters,
-            sections: [{ title: "Creators / Artists", layout: "list", items: uItems }],
+            sections: uItems.length ? [{ title: "Creators / Artists", layout: "list", items: uItems }] : [],
             items: uItems,
             next: uNext
         };
@@ -120,27 +133,35 @@ function execute(input) {
 
     var nextToken = (json.data.result.length >= pageSize) ? String(page + 1) : null;
 
-    var sections = [];
-    if (items.length > 0) {
-        sections.push({
-            title: "Top Result",
-            layout: "top",
-            items: [items[0]]
-        });
-        sections.push({
-            title: "Videos & Songs",
-            layout: "list",
-            items: items.slice(1),
-            more: { filter: "videos" }
-        });
+    var result;
+    if (filter === "videos" || next) {
+        result = {
+            filters: filters,
+            items: items,
+            next: nextToken
+        };
+    } else {
+        var sections = [];
+        if (items.length > 0) {
+            sections.push({
+                title: "Top Result",
+                layout: "top",
+                items: [items[0]]
+            });
+            sections.push({
+                title: "Videos & Songs",
+                layout: "list",
+                items: items.slice(1),
+                more: { filter: "videos" }
+            });
+        }
+        result = {
+            filters: filters,
+            sections: sections,
+            items: items,
+            next: nextToken
+        };
     }
-
-    var result = {
-        filters: filters,
-        sections: sections,
-        items: items,
-        next: nextToken
-    };
 
     cacheSet(cacheKey, result, 60000);
     return Response.success(result);

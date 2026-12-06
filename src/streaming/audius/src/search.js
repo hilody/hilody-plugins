@@ -72,7 +72,7 @@ function execute(input) {
         { title: "Artists", input: "users" }
     ];
 
-    var cacheKey = "s:" + (next ? ("n:" + next) : ("q:" + query + ":f:" + filter));
+    var cacheKey = "s:q:" + query + ":f:" + filter + (next ? (":n:" + next) : "");
     var cached = cacheGet(cacheKey);
     if (cached) {
         return Response.success(cached);
@@ -96,18 +96,29 @@ function execute(input) {
         var plUrl = AUDIUS_API_BASE + "/v1/playlists/search?query=" + encodeURIComponent(query)
             + "&limit=" + limit + "&offset=" + offset + "&app_name=" + encodeURIComponent(appName);
         var plRsp = fetch(plUrl);
-        var plJson = plRsp.ok ? safeJsonParse(plRsp.text()) : null;
+        if (plRsp.status >= 500) {
+            return Response.error("Audius server error (HTTP " + plRsp.status + ")", { kind: ERROR_KIND.NETWORK });
+        }
+        if (!plRsp.ok) {
+            return Response.error("Failed to load Audius playlists (HTTP " + plRsp.status + ")", { kind: ERROR_KIND.INVALID_RESPONSE });
+        }
+        var plJson = safeJsonParse(plRsp.text());
+        if (!plJson || !Array.isArray(plJson.data)) {
+            return Response.error("Invalid Audius playlist search response", { kind: ERROR_KIND.INVALID_RESPONSE });
+        }
         var plItems = [];
-        if (plJson && Array.isArray(plJson.data)) {
-            for (var p = 0; p < plJson.data.length; p++) {
-                var pCard = parsePlaylistCard(plJson.data[p]);
-                if (pCard) plItems.push(pCard);
+        var plSeen = {};
+        for (var p = 0; p < plJson.data.length; p++) {
+            var pCard = parsePlaylistCard(plJson.data[p]);
+            if (pCard && !plSeen[pCard.id]) {
+                plSeen[pCard.id] = true;
+                plItems.push(pCard);
             }
         }
-        var plNext = (plJson && plJson.data && plJson.data.length >= limit) ? String(offset + limit) : null;
+        var plNext = (plJson.data.length >= limit) ? String(offset + limit) : null;
         var plPage = {
             filters: filters,
-            sections: [{ title: "Playlists", layout: "shelf", items: plItems }],
+            sections: plItems.length ? [{ title: "Playlists", layout: "list", items: plItems }] : [],
             items: plItems,
             next: plNext
         };
@@ -119,18 +130,29 @@ function execute(input) {
         var uUrl = AUDIUS_API_BASE + "/v1/users/search?query=" + encodeURIComponent(query)
             + "&limit=" + limit + "&offset=" + offset + "&app_name=" + encodeURIComponent(appName);
         var uRsp = fetch(uUrl);
-        var uJson = uRsp.ok ? safeJsonParse(uRsp.text()) : null;
+        if (uRsp.status >= 500) {
+            return Response.error("Audius server error (HTTP " + uRsp.status + ")", { kind: ERROR_KIND.NETWORK });
+        }
+        if (!uRsp.ok) {
+            return Response.error("Failed to load Audius artists (HTTP " + uRsp.status + ")", { kind: ERROR_KIND.INVALID_RESPONSE });
+        }
+        var uJson = safeJsonParse(uRsp.text());
+        if (!uJson || !Array.isArray(uJson.data)) {
+            return Response.error("Invalid Audius artist search response", { kind: ERROR_KIND.INVALID_RESPONSE });
+        }
         var uItems = [];
-        if (uJson && Array.isArray(uJson.data)) {
-            for (var u = 0; u < uJson.data.length; u++) {
-                var uCard = parseUserCard(uJson.data[u]);
-                if (uCard) uItems.push(uCard);
+        var uSeen = {};
+        for (var u = 0; u < uJson.data.length; u++) {
+            var uCard = parseUserCard(uJson.data[u]);
+            if (uCard && !uSeen[uCard.id]) {
+                uSeen[uCard.id] = true;
+                uItems.push(uCard);
             }
         }
-        var uNext = (uJson && uJson.data && uJson.data.length >= limit) ? String(offset + limit) : null;
+        var uNext = (uJson.data.length >= limit) ? String(offset + limit) : null;
         var uPage = {
             filters: filters,
-            sections: [{ title: "Artists", layout: "list", items: uItems }],
+            sections: uItems.length ? [{ title: "Artists", layout: "list", items: uItems }] : [],
             items: uItems,
             next: uNext
         };
@@ -168,27 +190,35 @@ function execute(input) {
 
     var nextToken = (json.data.length >= limit) ? String(offset + limit) : null;
 
-    var sections = [];
-    if (items.length > 0) {
-        sections.push({
-            title: "Top Result",
-            layout: "top",
-            items: [items[0]]
-        });
-        sections.push({
-            title: "Top Tracks",
-            layout: "list",
-            items: items.slice(1),
-            more: { filter: "tracks" }
-        });
+    var result;
+    if (filter === "tracks" || next) {
+        result = {
+            filters: filters,
+            items: items,
+            next: nextToken
+        };
+    } else {
+        var sections = [];
+        if (items.length > 0) {
+            sections.push({
+                title: "Top Result",
+                layout: "top",
+                items: [items[0]]
+            });
+            sections.push({
+                title: "Top Tracks",
+                layout: "list",
+                items: items.slice(1),
+                more: { filter: "tracks" }
+            });
+        }
+        result = {
+            filters: filters,
+            sections: sections,
+            items: items,
+            next: nextToken
+        };
     }
-
-    var result = {
-        filters: filters,
-        sections: sections,
-        items: items,
-        next: nextToken
-    };
 
     cacheSet(cacheKey, result, 60000);
     return Response.success(result);

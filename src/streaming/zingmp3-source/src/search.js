@@ -16,7 +16,7 @@ function execute(input) {
         { title: "Nghệ sĩ", input: "artists" }
     ];
 
-    var cacheKey = "s:" + (next ? ("n:" + next) : ("q:" + query + ":f:" + filter));
+    var cacheKey = "s:q:" + query + ":f:" + filter + (next ? (":n:" + next) : "");
     var cached = cacheGet(cacheKey);
     if (cached) {
         return Response.success(cached);
@@ -47,36 +47,50 @@ function execute(input) {
 
     // Filter-specific searches
     if (filter === "playlists") {
-        var plRes = zingGet("/search/multi", { q: query });
+        var plRes = zingGet("/search", { q: query, type: "playlist", page: page, count: 20 });
+        if (plRes.failure) {
+            return plRes.failure;
+        }
         var playlists = [];
-        var rawPlaylists = (plRes.data && Array.isArray(res.data.playlists)) ? res.data.playlists : [];
+        var plSeen = {};
+        var rawPlaylists = (plRes.data && Array.isArray(plRes.data.items)) ? plRes.data.items : [];
         for (var j = 0; j < rawPlaylists.length; j++) {
             var pc = parsePlaylistCard(rawPlaylists[j]);
-            if (pc) playlists.push(pc);
+            if (pc && !plSeen[pc.id]) {
+                plSeen[pc.id] = true;
+                playlists.push(pc);
+            }
         }
         var plPage = {
             filters: filters,
-            sections: [{ title: "Playlist & Album", layout: "shelf", items: playlists }],
+            sections: playlists.length ? [{ title: "Playlist & Album", layout: "list", items: playlists }] : [],
             items: playlists,
-            next: null
+            next: rawPlaylists.length >= 20 ? String(page + 1) : null
         };
         cacheSet(cacheKey, plPage, 60000);
         return Response.success(plPage);
     }
 
     if (filter === "artists") {
-        var arRes = zingGet("/search/multi", { q: query });
+        var arRes = zingGet("/search", { q: query, type: "artist", page: page, count: 20 });
+        if (arRes.failure) {
+            return arRes.failure;
+        }
         var artists = [];
-        var rawArtists = (arRes.data && Array.isArray(arRes.data.artists)) ? arRes.data.artists : [];
+        var arSeen = {};
+        var rawArtists = (arRes.data && Array.isArray(arRes.data.items)) ? arRes.data.items : [];
         for (var k = 0; k < rawArtists.length; k++) {
             var ac = parseArtistCard(rawArtists[k]);
-            if (ac) artists.push(ac);
+            if (ac && !arSeen[ac.id]) {
+                arSeen[ac.id] = true;
+                artists.push(ac);
+            }
         }
         var arPage = {
             filters: filters,
-            sections: [{ title: "Nghệ sĩ", layout: "shelf", items: artists }],
+            sections: artists.length ? [{ title: "Nghệ sĩ", layout: "list", items: artists }] : [],
             items: artists,
-            next: null
+            next: rawArtists.length >= 20 ? String(page + 1) : null
         };
         cacheSet(cacheKey, arPage, 60000);
         return Response.success(arPage);
@@ -102,27 +116,35 @@ function execute(input) {
 
     var nextToken = (rawItems.length >= 20) ? String(page + 1) : null;
 
-    var sections = [];
-    if (items.length > 0) {
-        sections.push({
-            title: "Kết quả hàng đầu",
-            layout: "top",
-            items: [items[0]]
-        });
-        sections.push({
-            title: "Bài hát",
-            layout: "list",
-            items: items.slice(1),
-            more: { filter: "songs" }
-        });
+    var result;
+    if (filter === "songs" || next) {
+        result = {
+            filters: filters,
+            items: items,
+            next: nextToken
+        };
+    } else {
+        var sections = [];
+        if (items.length > 0) {
+            sections.push({
+                title: "Kết quả hàng đầu",
+                layout: "top",
+                items: [items[0]]
+            });
+            sections.push({
+                title: "Bài hát",
+                layout: "list",
+                items: items.slice(1),
+                more: { filter: "songs" }
+            });
+        }
+        result = {
+            filters: filters,
+            sections: sections,
+            items: items,
+            next: nextToken
+        };
     }
-
-    var result = {
-        filters: filters,
-        sections: sections,
-        items: items,
-        next: nextToken
-    };
 
     cacheSet(cacheKey, result, 60000);
     return Response.success(result);

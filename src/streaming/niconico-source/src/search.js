@@ -4,7 +4,8 @@ function execute(input) {
     input = input || {};
     var query = trimText((typeof input === "string") ? input : (input.query || ""));
     var next = input.next || "";
-    var filter = input.filter || "all";
+    var filter = typeof input.filter === "string" ? trimText(input.filter) : "";
+    if (filter === "all") filter = "";
 
     if (!query) {
         return Response.error("Please enter a NicoNico search query", { kind: ERROR_KIND.UNAVAILABLE });
@@ -44,13 +45,13 @@ function execute(input) {
         "&_sort=-viewCounter&_limit=20&_offset=" + offset;
 
     if (filter === "vocaloid") {
-        url += "&filters[tags][0]=VOCALOID";
+        url += "&filters%5Btags%5D%5B0%5D=VOCALOID";
     } else if (filter === "utaite") {
-        url += "&filters[tags][0]=" + encodeURIComponent("歌ってみた");
+        url += "&filters%5Btags%5D%5B0%5D=" + encodeURIComponent("歌ってみた");
     } else if (filter === "touhou") {
-        url += "&filters[tags][0]=" + encodeURIComponent("東方");
+        url += "&filters%5Btags%5D%5B0%5D=" + encodeURIComponent("東方");
     } else if (filter === "music") {
-        url += "&filters[categoryTags][0]=" + encodeURIComponent("音楽");
+        url += "&filters%5BcategoryTags%5D%5B0%5D=" + encodeURIComponent("音楽");
     }
 
     var fetchWrap = nicoGet(url);
@@ -75,21 +76,27 @@ function execute(input) {
         }
     }
 
+    var filters = [
+        { title: "VOCALOID", input: "vocaloid" },
+        { title: "Utaite (歌ってみた)", input: "utaite" },
+        { title: "Touhou Project (東方)", input: "touhou" },
+        { title: "General Music", input: "music" }
+    ];
     var nextCursor = rawData.length >= 20 ? String(offset + 20) : null;
-    var pageResult = {
-        filters: [
-            { id: "all", title: "All" },
-            { id: "vocaloid", title: "VOCALOID" },
-            { id: "utaite", title: "Utaite (歌ってみた)" },
-            { id: "touhou", title: "Touhou Project (東方)" },
-            { id: "music", title: "General Music" }
-        ],
-        sections: [
-            { title: "Tracks & Videos", layout: "list", items: items }
-        ],
-        items: items,
-        next: nextCursor
-    };
+    var pageResult = filter
+        ? {
+            filters: filters,
+            items: items,
+            next: nextCursor
+        }
+        : {
+            filters: filters,
+            sections: items.length ? [
+                { title: "Tracks & Videos", layout: "list", items: items }
+            ] : [],
+            items: items,
+            next: nextCursor
+        };
 
     cacheSet(cacheKey, pageResult, 60000);
     return Response.success(pageResult);

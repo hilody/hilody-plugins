@@ -2,7 +2,7 @@
   "metadata": {
     "name": "Radio Browser",
     "author": "Kanaru Contributors",
-    "version": 13,
+    "version": 14,
     "apiVersion": 1,
     "type": "streaming",
     "description": "Global live FM/AM radio streaming source (Icecast/Shoutcast, continuous streams) for Kanaru powered by the open Radio Browser database. Supports search, trending stations, browsing by genre and country, related stations, and direct stream URL resolution.",

@@ -4,7 +4,8 @@ function execute(input) {
     input = input || {};
     var query = trimText((typeof input === "string") ? input : (input.query || ""));
     var next = input.next || "";
-    var filter = input.filter || "all";
+    var filter = typeof input.filter === "string" ? trimText(input.filter) : "";
+    if (filter === "all") filter = "";
 
     if (!query) {
         return Response.error("Please enter a Bandcamp search query", { kind: ERROR_KIND.UNAVAILABLE });
@@ -68,19 +69,40 @@ function execute(input) {
     var pagedItems = filtered.slice(offset, offset + pageSize);
     var nextCursor = (offset + pageSize < filtered.length) ? String(offset + pageSize) : null;
 
-    var pageResult = {
-        filters: [
-            { id: "all", title: "All" },
-            { id: "track", title: "Tracks" },
-            { id: "album", title: "Albums" },
-            { id: "artist", title: "Artists / Labels" }
-        ],
-        sections: [
-            { title: "Bandcamp Results", layout: "list", items: pagedItems }
-        ],
-        items: pagedItems,
-        next: nextCursor
-    };
+    var filters = [
+        { title: "Tracks", input: "track" },
+        { title: "Albums", input: "album" },
+        { title: "Artists / Labels", input: "artist" }
+    ];
+    var pageResult;
+    if (filter === "track") {
+        pageResult = {
+            filters: filters,
+            items: pagedItems,
+            next: nextCursor
+        };
+    } else if (filter === "album") {
+        pageResult = {
+            filters: filters,
+            sections: pagedItems.length ? [{ title: "Albums", layout: "list", items: pagedItems }] : [],
+            items: pagedItems,
+            next: nextCursor
+        };
+    } else if (filter === "artist") {
+        pageResult = {
+            filters: filters,
+            sections: pagedItems.length ? [{ title: "Artists / Labels", layout: "list", items: pagedItems }] : [],
+            items: pagedItems,
+            next: nextCursor
+        };
+    } else {
+        pageResult = {
+            filters: filters,
+            sections: pagedItems.length ? [{ title: "Bandcamp Results", layout: "list", items: pagedItems }] : [],
+            items: pagedItems,
+            next: nextCursor
+        };
+    }
 
     cacheSet(cacheKey, pageResult, 60000);
     return Response.success(pageResult);
