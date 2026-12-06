@@ -1,16 +1,16 @@
 load("common.js");
 
 var GENRES = [
-    { title: "Electronic", group: "Genres", color: "#3b82f6", input: "Electronic", script: "genre.js" },
-    { title: "Hip-Hop/Rap", group: "Genres", color: "#ef4444", input: "Hip-Hop/Rap", script: "genre.js" },
-    { title: "Pop", group: "Genres", color: "#ec4899", input: "Pop", script: "genre.js" },
-    { title: "R&B/Soul", group: "Genres", color: "#8b5cf6", input: "R&B/Soul", script: "genre.js" },
-    { title: "Rock", group: "Genres", color: "#84cc16", input: "Rock", script: "genre.js" },
-    { title: "Lo-Fi", group: "Moods", color: "#10b981", input: "Lo-Fi", script: "genre.js" },
-    { title: "Trap", group: "Genres", color: "#f59e0b", input: "Trap", script: "genre.js" },
-    { title: "Deep House", group: "Moods", color: "#06b6d4", input: "Deep House", script: "genre.js" },
-    { title: "Ambient", group: "Moods", color: "#6366f1", input: "Ambient", script: "genre.js" },
-    { title: "Techno", group: "Genres", color: "#1e293b", input: "Techno", script: "genre.js" }
+    { title: "Electronic", group: "Genres", input: "Electronic", script: "genre.js" },
+    { title: "Hip-Hop/Rap", group: "Genres", input: "Hip-Hop/Rap", script: "genre.js" },
+    { title: "Pop", group: "Genres", input: "Pop", script: "genre.js" },
+    { title: "R&B/Soul", group: "Genres", input: "R&B/Soul", script: "genre.js" },
+    { title: "Rock", group: "Genres", input: "Rock", script: "genre.js" },
+    { title: "Lo-Fi", group: "Moods", input: "Lo-Fi", script: "genre.js" },
+    { title: "Trap", group: "Genres", input: "Trap", script: "genre.js" },
+    { title: "Deep House", group: "Moods", input: "Deep House", script: "genre.js" },
+    { title: "Ambient", group: "Moods", input: "Ambient", script: "genre.js" },
+    { title: "Techno", group: "Genres", input: "Techno", script: "genre.js" }
 ];
 
 function execute(input) {

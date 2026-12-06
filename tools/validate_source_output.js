@@ -55,7 +55,6 @@ const MAX_TOKEN_BYTES = 8 * 1024;
 const MAX_GENRES = 200;
 const MAX_GENRE_GROUPS = 30;
 const MAX_GENRE_TITLE_RUNES = 100;
-const GENRE_COLOR = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
 
 // The app's OnlineCardKind.
 const KINDS = ['track', 'album', 'playlist', 'artist'];
@@ -636,32 +635,19 @@ function validateDetail(slug, id, opts = {}) {
 }
 
 /**
- * Reads `genre.js` with no input as the app does (genre_reader.dart): an
- * array of `{title, input, group?, color?, script?}`. Returns the usable genres.
+ * Validates a shape A genre array (`[{title, input, group?, script?}]`).
+ * A `color` field is an error: the app picks genre tile colours from the name.
  */
-function validateGenreHome(slug, opts = {}) {
-  const problems = [];
+function checkGenres(rawList, problems) {
   const genres = [];
-  readManifest(slug);
-  let run;
-  try {
-    run = runScript('genre.js', {}, { pluginSlug: slug, deadlineSec: opts.deadlineSec || 40, disableCacheStorage: true });
-  } catch (err) {
-    return { genres, problems: [`genre.js threw: ${err.message}`], skipped: err.message };
-  }
-  const res = run.result;
-  if (!res) return { genres, problems: ['genre.js returned nothing'] };
-  if (res.status !== 'ok') {
-    const net = res.opts && res.opts.kind === 'network';
-    return { genres, problems: [`genre.js failed: ${res.message}`], skipped: net ? res.message : null };
-  }
-  if (!Array.isArray(res.data)) {
-    return { genres, problems: ['genre home must be an array (shape A), got ' + typeof res.data] };
-  }
-  if (res.data.length > MAX_GENRES) problems.push(`${res.data.length} genres, the app keeps ${MAX_GENRES}`);
   const groups = new Set();
   const inputs = new Set();
-  res.data.forEach((raw, i) => {
+  if (!Array.isArray(rawList)) {
+    problems.push('genre home must be an array (shape A), got ' + typeof rawList);
+    return { genres, groups: [] };
+  }
+  if (rawList.length > MAX_GENRES) problems.push(`${rawList.length} genres, the app keeps ${MAX_GENRES}`);
+  rawList.forEach((raw, i) => {
     const where = `genre #${i + 1}`;
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
       problems.push(`${where}: must be an object`);
@@ -685,15 +671,38 @@ function validateGenreHome(slug, opts = {}) {
         groups.add(raw.group.trim());
       }
     }
-    if (raw.color != null && (typeof raw.color !== 'string' || !GENRE_COLOR.test(raw.color))) {
-      problems.push(`${where} (${title}): color ${JSON.stringify(raw.color)} is not #RGB or #RRGGBB (the app drops it)`);
+    if (Object.prototype.hasOwnProperty.call(raw, 'color')) {
+      problems.push(`${where} (${title}): color field is no longer part of the contract (the app picks genre tile colours)`);
     }
     if (raw.script != null && raw.script !== 'genre.js') problems.push(`${where} (${title}): script must be "genre.js" when present`);
-    genres.push({ title, input: raw.input, group: raw.group || null, color: raw.color || null });
+    genres.push({ title, input: raw.input, group: raw.group || null });
   });
   if (groups.size > MAX_GENRE_GROUPS) problems.push(`${groups.size} groups, the app keeps ${MAX_GENRE_GROUPS}`);
   if (genres.length === 0) problems.push('genre home has no usable genre');
-  return { genres, groups: [...groups], problems, skipped: null };
+  return { genres, groups: [...groups] };
+}
+
+/**
+ * Reads `genre.js` with no input as the app does (genre_reader.dart): an
+ * array of `{title, input, group?, script?}`. Returns the usable genres.
+ */
+function validateGenreHome(slug, opts = {}) {
+  const problems = [];
+  readManifest(slug);
+  let run;
+  try {
+    run = runScript('genre.js', {}, { pluginSlug: slug, deadlineSec: opts.deadlineSec || 40, disableCacheStorage: true });
+  } catch (err) {
+    return { genres: [], problems: [`genre.js threw: ${err.message}`], skipped: err.message };
+  }
+  const res = run.result;
+  if (!res) return { genres: [], problems: ['genre.js returned nothing'] };
+  if (res.status !== 'ok') {
+    const net = res.opts && res.opts.kind === 'network';
+    return { genres: [], problems: [`genre.js failed: ${res.message}`], skipped: net ? res.message : null };
+  }
+  const checked = checkGenres(res.data, problems);
+  return { genres: checked.genres, groups: checked.groups, problems, skipped: null };
 }
 
 /** Up to `n` genres spread evenly over the list (first and last included). */
@@ -887,4 +896,4 @@ function main(argv) {
 
 if (require.main === module) main(process.argv);
 
-module.exports = { sampleGenres, subtitleProblem, detailCountProblem, artworkHostProblem, validateGenreHome, validateGenreAnswer, validateHome, validateTabs, validateDetail, validateSearch, validateSearchFilters, resolveScript, checkCard, checkFilters, checkPage };
+module.exports = { sampleGenres, subtitleProblem, detailCountProblem, artworkHostProblem, checkGenres, validateGenreHome, validateGenreAnswer, validateHome, validateTabs, validateDetail, validateSearch, validateSearchFilters, resolveScript, checkCard, checkFilters, checkPage };

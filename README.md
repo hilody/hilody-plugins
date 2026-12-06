@@ -546,6 +546,17 @@ Translates lyrics line by line using Alibaba Cloud DashScope (Qwen) API (`dashsc
 - Region selection: International (Singapore) or China Mainland (Beijing), plus optional custom endpoint override.
 - Automatic key rotation, retry on untranslated lines, and musical symbol line preservation (`♪`, `(x2)`).
 
+### Streaming plugins — Genre contract
+
+When `genre.js` is called with no input, it returns **shape A**, an array of genre entries:
+
+```json
+[{ "title": "...", "group": "...", "input": "...", "script": "genre.js" }]
+```
+
+- `title` (required, 1–100 chars), `input` (required, non-empty string ≤ 8 KiB, unique), `group` (optional, non-empty string ≤ 100 chars, at most 30 groups), `script` (`"genre.js"` when present).
+- Do **not** include a `color` field: the Kanaru app picks genre tile colours itself from the genre name (like its local library). `color` is no longer part of the contract, the app ignores it, and `tools/validate_source_output.js` flags any genre entry that still carries `color` as an error.
+
 ### Audius (`audius`)
 
 > **Lưu ý:** Đây là plugin loại `streaming` (nguồn phát âm thanh). Ứng dụng Kanaru hiện tại chưa hỗ trợ loại plugin này (đang trong giai đoạn spike / phát triển nền tảng).

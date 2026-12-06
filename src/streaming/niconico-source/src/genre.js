@@ -1,13 +1,13 @@
 load("common.js");
 
 var GENRE_LIST = [
-    { id: "vocaloid", group: "Community", color: "#06b6d4", title: "VOCALOID (初音ミク)", tag: "VOCALOID" },
-    { id: "utaite", group: "Community", color: "#ec4899", title: "Utaite (歌ってみた)", tag: "歌ってみた" },
-    { id: "touhou", group: "Community", color: "#ef4444", title: "Touhou Project (東方)", tag: "東方" },
-    { id: "music", group: "Content", color: "#3b82f6", title: "General Music (音楽)", tag: "音楽" },
-    { id: "doujin", group: "Community", color: "#8b5cf6", title: "Doujin Music (同人音楽)", tag: "同人音楽" },
-    { id: "anime", group: "Content", color: "#f59e0b", title: "Anime Song (アニメ)", tag: "アニメ" },
-    { id: "game", group: "Content", color: "#10b981", title: "Game BGM (ゲーム)", tag: "ゲーム" }
+    { id: "vocaloid", group: "Community", title: "VOCALOID (初音ミク)", tag: "VOCALOID" },
+    { id: "utaite", group: "Community", title: "Utaite (歌ってみた)", tag: "歌ってみた" },
+    { id: "touhou", group: "Community", title: "Touhou Project (東方)", tag: "東方" },
+    { id: "music", group: "Content", title: "General Music (音楽)", tag: "音楽" },
+    { id: "doujin", group: "Community", title: "Doujin Music (同人音楽)", tag: "同人音楽" },
+    { id: "anime", group: "Content", title: "Anime Song (アニメ)", tag: "アニメ" },
+    { id: "game", group: "Content", title: "Game BGM (ゲーム)", tag: "ゲーム" }
 ];
 
 function execute(input) {
@@ -20,7 +20,6 @@ function execute(input) {
             catalog.push({
                 title: GENRE_LIST[i].title,
                 group: GENRE_LIST[i].group,
-                color: GENRE_LIST[i].color,
                 input: GENRE_LIST[i].id,
                 script: "genre.js"
             });

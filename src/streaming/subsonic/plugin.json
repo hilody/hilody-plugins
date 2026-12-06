@@ -2,7 +2,7 @@
   "metadata": {
     "name": "Subsonic / Navidrome",
     "author": "Kanaru Contributors",
-    "version": 13,
+    "version": 14,
     "apiVersion": 1,
     "type": "streaming",
     "description": "Subsonic REST API streaming source (supports Navidrome, Airsonic, Subsonic, Gonic). Supports search, personal library browsing, genres, radio, playlists, artists, and direct streaming / transcoding.",

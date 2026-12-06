@@ -1,26 +1,25 @@
 load("common.js");
 
 var GENRE_LIST = [
-    { id: "etree", title: "Live Concerts (Etree)", color: "#ef4444", query: "collection:(etree)" },
-    { id: "78rpm", title: "The Great 78 Project (78 RPM)", color: "#b45309", query: "collection:(georgeblood)" },
-    { id: "classical", title: "Classical Music", color: "#8b5cf6", query: "subject:(classical music) AND mediatype:(audio)" },
-    { id: "oldtimeradio", title: "Old Time Radio", color: "#f59e0b", query: "collection:(oldtimeradio)" },
-    { id: "audiobooks", title: "Audiobooks & Poetry", color: "#10b981", query: "collection:(audio_bookspoetry)" },
-    { id: "netlabels", title: "Netlabels & Electronic", color: "#3b82f6", query: "collection:(netlabels)" }
+    { id: "etree", title: "Live Concerts (Etree)", query: "collection:(etree)" },
+    { id: "78rpm", title: "The Great 78 Project (78 RPM)", query: "collection:(georgeblood)" },
+    { id: "classical", title: "Classical Music", query: "subject:(classical music) AND mediatype:(audio)" },
+    { id: "oldtimeradio", title: "Old Time Radio", query: "collection:(oldtimeradio)" },
+    { id: "audiobooks", title: "Audiobooks & Poetry", query: "collection:(audio_bookspoetry)" },
+    { id: "netlabels", title: "Netlabels & Electronic", query: "collection:(netlabels)" }
 ];
 
 function execute(input) {
     input = input || {};
     var genreId = trimText((typeof input === "string") ? input : (input.input || input.id || input.genre || ""));
 
-    // No genre requested: the genre home (one group, a fixed colour each).
+    // No genre requested: the genre home.
     if (!genreId) {
         var catalog = [];
         for (var i = 0; i < GENRE_LIST.length; i++) {
             catalog.push({
                 title: GENRE_LIST[i].title,
                 group: "Collections",
-                color: GENRE_LIST[i].color,
                 input: GENRE_LIST[i].id,
                 script: "genre.js"
             });

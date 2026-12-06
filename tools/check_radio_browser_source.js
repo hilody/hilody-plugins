@@ -425,7 +425,7 @@ test('Live resolve.js: resolves station by UUID or stream URL', () => {
   console.log(`  Resolved: ${res.result.data.title}`);
 });
 
-// Genre home is an array of {title, group, color, input} (shape A) and one
+// Genre home is an array of {title, group, input, script} (shape A, no color) and one
 // genre answer passes the app reader rules, paging included.
 test('genre.js home is shape A and a genre answer passes the app reader rules', () => {
   const { validateGenreHome, validateGenreAnswer } = require('./validate_source_output');
@@ -435,7 +435,7 @@ test('genre.js home is shape A and a genre answer passes the app reader rules', 
     return;
   }
   assert.deepStrictEqual(home.problems, []);
-  assert.ok(home.genres.every((g) => g.color && g.group), 'every genre has a group and a colour');
+  assert.ok(home.genres.every((g) => g.group), 'every genre has a group');
   const ans = validateGenreAnswer('radio-browser', home.genres, { pages: 1 });
   if (ans.skipped || (ans.problems.length && ans.problems.every((p) => p.includes('(kind network)')))) {
     console.log(`  SKIPPED: ${ans.skipped || ans.problems.join('; ')}`);

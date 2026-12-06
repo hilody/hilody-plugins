@@ -2,7 +2,7 @@
   "metadata": {
     "name": "SoundCloud",
     "author": "Kanaru Contributors",
-    "version": 19,
+    "version": 20,
     "apiVersion": 1,
     "type": "streaming",
     "description": "SoundCloud audio streaming (HLS AAC 160 kbps & Progressive MP3) for Kanaru. Supports search, explore, genres, radio, playlists, artists, and SoundCloud links.",

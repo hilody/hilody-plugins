@@ -529,13 +529,13 @@ test('home.js and tab.js output passes the app reader rules', () => {
   assert.deepStrictEqual(tabs.problems, []);
 });
 
-// Genre home is an array of {title, group, color, input} (shape A) and one
+// Genre home is an array of {title, group, input, script} (shape A, no color) and one
 // genre answer passes the app reader rules, paging included.
 test('genre.js home is shape A and a genre answer passes the app reader rules', () => {
   const { validateGenreHome, validateGenreAnswer } = require('./validate_source_output');
   const home = validateGenreHome('subsonic');
   assert.deepStrictEqual(home.problems, []);
-  assert.ok(home.genres.every((g) => g.color && g.group), 'every genre has a group and a colour');
+  assert.ok(home.genres.every((g) => g.group), 'every genre has a group');
   const ans = validateGenreAnswer('subsonic', home.genres, { pages: 1 });
   if (ans.skipped) {
     console.log(`  SKIPPED: ${ans.skipped}`);

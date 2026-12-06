@@ -1,6 +1,6 @@
 'use strict';
 // Self-test of the subtitle rules in validate_source_output.js.
-const { subtitleProblem, detailCountProblem, artworkHostProblem, checkCard, checkFilters } = require('./validate_source_output');
+const { subtitleProblem, detailCountProblem, artworkHostProblem, checkCard, checkFilters, checkGenres } = require('./validate_source_output');
 
 const flagged = [
   ['Album (12 bài hát)', 'ZingMP3'],
@@ -95,6 +95,17 @@ if (!f5.some((e) => e.includes('limit 20'))) { console.error('>20 filters not fl
 const f6 = [];
 const goodFilters = checkFilters([{ title: 'Songs', input: 'songs' }, { title: 'Albums', input: 'albums' }], 'f6', f6);
 if (f6.length || goodFilters.length !== 2) { console.error('valid filters flagged:', f6); bad++; }
+
+// checkGenres rules: genre entry with color is an error; clean shape A passes
+const g1 = [];
+checkGenres([{ title: 'Pop', group: 'Genres', color: '#ec4899', input: 'pop', script: 'genre.js' }], g1);
+if (!g1.some((e) => e.includes('color'))) { console.error('genre with color not flagged'); bad++; }
+const g2 = [];
+checkGenres([{ title: 'Pop', group: 'Genres', color: null, input: 'pop', script: 'genre.js' }], g2);
+if (!g2.some((e) => e.includes('color'))) { console.error('genre with null color not flagged'); bad++; }
+const g3 = [];
+const goodGenres = checkGenres([{ title: 'Pop', group: 'Genres', input: 'pop', script: 'genre.js' }], g3);
+if (g3.length || goodGenres.genres.length !== 1) { console.error('valid genre flagged:', g3); bad++; }
 
 if (bad) process.exit(1);
 console.log('ok');

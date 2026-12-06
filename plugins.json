@@ -27,7 +27,7 @@
     {
       "slug": "archive-source",
       "name": "Internet Archive",
-      "version": 9,
+      "version": 10,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -55,7 +55,7 @@
     {
       "slug": "audius",
       "name": "Audius",
-      "version": 14,
+      "version": 15,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -112,7 +112,7 @@
     {
       "slug": "bandcamp-source",
       "name": "Bandcamp",
-      "version": 8,
+      "version": 9,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -137,7 +137,7 @@
     {
       "slug": "bilibili",
       "name": "Bilibili",
-      "version": 12,
+      "version": 13,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -472,7 +472,7 @@
     {
       "slug": "jamendo",
       "name": "Jamendo Music",
-      "version": 9,
+      "version": 10,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -553,7 +553,7 @@
     {
       "slug": "kuwo-source",
       "name": "Kuwo Music",
-      "version": 9,
+      "version": 10,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -690,7 +690,7 @@
     {
       "slug": "nhaccuatui-source",
       "name": "NhacCuaTui",
-      "version": 10,
+      "version": 11,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -715,7 +715,7 @@
     {
       "slug": "niconico-source",
       "name": "NicoNico Douga",
-      "version": 10,
+      "version": 11,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -891,7 +891,7 @@
     {
       "slug": "radio-browser",
       "name": "Radio Browser",
-      "version": 14,
+      "version": 15,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -967,7 +967,7 @@
     {
       "slug": "soundcloud",
       "name": "SoundCloud",
-      "version": 19,
+      "version": 20,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -1018,7 +1018,7 @@
     {
       "slug": "subsonic",
       "name": "Subsonic / Navidrome",
-      "version": 13,
+      "version": 14,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -1082,7 +1082,7 @@
     {
       "slug": "youtube",
       "name": "YouTube",
-      "version": 21,
+      "version": 22,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -1118,7 +1118,7 @@
     {
       "slug": "zingmp3-source",
       "name": "ZingMP3",
-      "version": 12,
+      "version": 13,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [

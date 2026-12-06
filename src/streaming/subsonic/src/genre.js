@@ -1,14 +1,5 @@
 load("common.js");
 
-// Fixed palette; a genre gets the colour its name hashes to, so it never changes.
-var GENRE_COLORS = ["#3b82f6", "#ef4444", "#ec4899", "#8b5cf6", "#84cc16", "#10b981", "#f59e0b", "#06b6d4", "#6366f1", "#e11d48"];
-
-function genreColor(name) {
-    var h = 0;
-    for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 1000003;
-    return GENRE_COLORS[h % GENRE_COLORS.length];
-}
-
 function execute(input) {
     input = input || {};
     var selectedGenre = trimText(input.input || input.genre || input.title || input.name || "");
@@ -44,7 +35,6 @@ function execute(input) {
                 genreItems.push({
                     title: cutRunes(gName, 100),
                     group: "Genres",
-                    color: genreColor(gName),
                     input: gName,
                     script: "genre.js"
                 });
