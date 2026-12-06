@@ -12,6 +12,7 @@ const streamCode = fs.readFileSync(path.join(pluginDir, 'src', 'stream.js'), 'ut
 const homeCode = fs.readFileSync(path.join(pluginDir, 'src', 'home.js'), 'utf8');
 const ytmCode = fs.readFileSync(path.join(pluginDir, 'src', 'ytm.js'), 'utf8');
 const albumCode = fs.readFileSync(path.join(pluginDir, 'src', 'album.js'), 'utf8');
+const artistCode = fs.readFileSync(path.join(pluginDir, 'src', 'artist.js'), 'utf8');
 const tabCode = fs.readFileSync(path.join(pluginDir, 'src', 'tab.js'), 'utf8');
 
 let passedTests = 0;
@@ -1089,4 +1090,378 @@ test('tab.js: chartRegion config selects the regional Top 100 playlist', () => {
   }
 });
 
-console.log(`\nAll ${passedTests} offline tests passed successfully.`);
+// Offline: shelfMoreEndpoint, moreCall, Discover more, artist shelves more, buildMorePage (lists, grids, paging, limits, errors)
+test('ytm.js & tab.js & artist.js: shelf more extraction and buildMorePage (offline)', () => {
+  const { checkPage, validateHome } = require('./validate_source_output');
+  validateHome('youtube');
+
+  const store = {};
+  const mockResponse = {
+    success: (d) => ({ status: 'ok', data: d }),
+    error: (m, o) => ({ status: 'scriptError', message: m, opts: o }),
+  };
+
+  // 1. shelfMoreEndpoint & moreCall unit checks
+  const helperCtx = vm.createContext({
+    localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+  });
+  vm.runInContext(commonCode, helperCtx);
+  vm.runInContext(ytmCode, helperCtx);
+
+  const epBtn = helperCtx.shelfMoreEndpoint({
+    header: {
+      musicCarouselShelfBasicHeaderRenderer: {
+        moreContentButton: { buttonRenderer: { navigationEndpoint: { browseEndpoint: { browseId: 'MPADUC1', params: 'p1' } } } },
+      },
+    },
+  });
+  assert.strictEqual(epBtn.browseEndpoint.browseId, 'MPADUC1');
+  const epBottom = helperCtx.shelfMoreEndpoint({ bottomEndpoint: { browseEndpoint: { browseId: 'VLPL1', params: 'p2' } } });
+  assert.strictEqual(epBottom.browseEndpoint.browseId, 'VLPL1');
+  const epTitle = helperCtx.shelfMoreEndpoint({
+    header: {
+      musicCarouselShelfBasicHeaderRenderer: {
+        title: { runs: [{ text: 'Albums', navigationEndpoint: { browseEndpoint: { browseId: 'MPADUC2' } } }] },
+      },
+    },
+  });
+  assert.strictEqual(epTitle.browseEndpoint.browseId, 'MPADUC2');
+  const epRich = helperCtx.shelfMoreEndpoint({ endpoint: { browseEndpoint: { browseId: 'VLOL1' } } });
+  assert.strictEqual(epRich.browseEndpoint.browseId, 'VLOL1');
+  // Non-browse (e.g. watchEndpoint) or missing button -> null
+  assert.strictEqual(helperCtx.shelfMoreEndpoint({
+    header: { musicCarouselShelfBasicHeaderRenderer: { moreContentButton: { buttonRenderer: { navigationEndpoint: { watchEndpoint: { videoId: 'aaaaaaaaaaa' } } } } } },
+  }), null);
+  assert.strictEqual(helperCtx.shelfMoreEndpoint({ title: { simpleText: 'No button' } }), null);
+
+  const mcNoOwner = helperCtx.moreCall(epRich);
+  assert.strictEqual(mcNoOwner.script, 'tab.js');
+  assert.deepStrictEqual(JSON.parse(mcNoOwner.input), { b: 'VLOL1', p: '' });
+  const mcWithOwner = helperCtx.moreCall(epBtn, { id: 'UC123', title: 'Artist X' });
+  assert.deepStrictEqual(JSON.parse(mcWithOwner.input), { b: 'MPADUC1', p: 'p1', a: { id: 'UC123', title: 'Artist X' } });
+
+  // 2. tab.js buildDiscoverPage & buildMorePage (songs, grids, continuation paging, 200 cap, errors)
+  const makeRespRow = (vid, title, artist, album, playsText, dur) => ({
+    musicResponsiveListItemRenderer: {
+      thumbnail: { musicThumbnailRenderer: { thumbnail: { thumbnails: [{ url: `https://i.ytimg.com/vi/${vid}/hq720.jpg`, width: 800, height: 450 }] } } },
+      flexColumns: [
+        { musicResponsiveListItemFlexColumnRenderer: { text: { runs: [{ text: title, navigationEndpoint: { watchEndpoint: { videoId: vid } } }] } } },
+        { musicResponsiveListItemFlexColumnRenderer: { text: { runs: [{ text: artist }] } } },
+        { musicResponsiveListItemFlexColumnRenderer: { text: { runs: [{ text: playsText }] } } },
+        { musicResponsiveListItemFlexColumnRenderer: { text: { runs: [{ text: album, navigationEndpoint: { browseEndpoint: { browseId: 'MPREb_1', browseEndpointContextSupportedConfigs: { browseEndpointContextMusicConfig: { pageType: 'MUSIC_PAGE_TYPE_ALBUM' } } } } }] } } },
+      ],
+      fixedColumns: [{ musicResponsiveListItemFixedColumnRenderer: { text: { simpleText: dur } } }],
+    },
+  });
+
+  const makeTwoRowAlbum = (olak, title, sub) => ({
+    musicTwoRowItemRenderer: {
+      title: { runs: [{ text: title }] },
+      subtitle: { runs: [{ text: sub }] },
+      thumbnailRenderer: { musicThumbnailRenderer: { thumbnail: { thumbnails: [{ url: 'https://i.ytimg.com/vi/aaaaaaaaaaa/hq720.jpg', width: 544, height: 544 }] } } },
+      navigationEndpoint: { browseEndpoint: { browseId: 'MPREb_a', browseEndpointContextSupportedConfigs: { browseEndpointContextMusicConfig: { pageType: 'MUSIC_PAGE_TYPE_ALBUM' } } } },
+      menu: { playlistId: olak },
+    },
+  });
+
+  const makeTwoRowPlaylist = (plId, title, sub) => ({
+    musicTwoRowItemRenderer: {
+      title: { runs: [{ text: title }] },
+      subtitle: { runs: [{ text: sub }] },
+      thumbnailRenderer: { musicThumbnailRenderer: { thumbnail: { thumbnails: [{ url: 'https://i.ytimg.com/vi/bbbbbbbbbbb/hq720.jpg', width: 544, height: 544 }] } } },
+      navigationEndpoint: { browseEndpoint: { browseId: 'VL' + plId, browseEndpointContextSupportedConfigs: { browseEndpointContextMusicConfig: { pageType: 'MUSIC_PAGE_TYPE_PLAYLIST' } } } },
+    },
+  });
+
+  const makeTwoRowArtist = (ucId, title, sub) => ({
+    musicTwoRowItemRenderer: {
+      title: { runs: [{ text: title }] },
+      subtitle: { runs: [{ text: sub }] },
+      thumbnailRenderer: { musicThumbnailRenderer: { thumbnail: { thumbnails: [{ url: 'https://yt3.ggpht.com/abc=s176-c', width: 176, height: 176 }] } } },
+      navigationEndpoint: { browseEndpoint: { browseId: ucId, browseEndpointContextSupportedConfigs: { browseEndpointContextMusicConfig: { pageType: 'MUSIC_PAGE_TYPE_ARTIST' } } } },
+    },
+  });
+
+  const tabCtx = vm.createContext({
+    Response: mockResponse,
+    load: () => {},
+    localConfig: { getItem: () => null },
+    cacheStorage: {
+      getItem: (k) => (k in store ? store[k] : null),
+      setItem: (k, v) => { store[k] = v; },
+      removeItem: (k) => { delete store[k]; },
+    },
+    localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    fetch: (url, opts) => {
+      const body = opts && opts.body ? JSON.parse(opts.body) : {};
+      if (body.browseId === 'UC-9-kyTW8ZkZNDHQJ6FgpwQ') {
+        const lk = (id, title) => ({
+          richItemRenderer: { content: { lockupViewModel: {
+            contentId: id,
+            contentType: 'LOCKUP_CONTENT_TYPE_VIDEO',
+            metadata: { lockupMetadataViewModel: { title: { content: title }, metadata: { contentMetadataViewModel: { metadataRows: [{ metadataParts: [{ text: { content: 'Singer A' } }] }] } } } },
+            contentImage: { thumbnailViewModel: { image: { sources: [{ url: `https://i.ytimg.com/vi/${id}/hq720.jpg`, width: 800, height: 450 }] } } },
+          } } },
+        });
+        return {
+          ok: true, status: 200,
+          text: () => JSON.stringify({
+            contents: { twoColumnBrowseResultsRenderer: { tabs: [{ tabRenderer: { content: { sectionListRenderer: { contents: [
+              { richSectionRenderer: { content: { richShelfRenderer: { title: { simpleText: 'No More Shelf' }, contents: [lk('aaaaaaaaaaa', 'Song 1')] } } } },
+              { richSectionRenderer: { content: { richShelfRenderer: {
+                title: { runs: [{ text: 'Has More Shelf', navigationEndpoint: { browseEndpoint: { browseId: 'VLOL_SONGS' } } }] },
+                endpoint: { browseEndpoint: { browseId: 'VLOL_SONGS' } },
+                contents: [lk('bbbbbbbbbbb', 'Song 2')],
+              } } } },
+            ] } } } }] } },
+          }),
+        };
+      }
+      if (body.browseId === 'VLOL_SONGS') {
+        return {
+          ok: true, status: 200,
+          text: () => JSON.stringify({
+            contents: { items: [
+              makeRespRow('ccccccccccc', 'Track 1', 'Artist A', 'Album 1', '1.2M plays', '3:15'),
+              makeRespRow('ddddddddddd', 'Track 2', 'Artist B', 'Album 2', '500K plays', '4:00'),
+              { continuationItemRenderer: { continuationEndpoint: { continuationCommand: { token: 'TOK_PAGE_2' } } } },
+            ] },
+          }),
+        };
+      }
+      if (body.continuation === 'TOK_PAGE_2') {
+        return {
+          ok: true, status: 200,
+          text: () => JSON.stringify({
+            contents: { items: [
+              makeRespRow('eeeeeeeeeee', 'Track 3', 'Artist C', 'Album 3', '2M plays', '2:45'),
+              // Same token returned again -> buildMorePage must clamp to next: null
+              { continuationItemRenderer: { continuationEndpoint: { continuationCommand: { token: 'TOK_PAGE_2' } } } },
+            ] },
+          }),
+        };
+      }
+      if (body.browseId === 'MIXED_GRID') {
+        return {
+          ok: true, status: 200,
+          text: () => JSON.stringify({
+            contents: { items: [
+              makeTwoRowAlbum('OLAK5uy_alb1', 'Album - Debut', 'Album • Ed Sheeran • 2024'),
+              makeTwoRowPlaylist('PL_mix1', 'Playlist - Chill Mix', 'Playlist • YouTube Music • 25 songs'),
+              makeTwoRowArtist('UC1234567890123456789012', 'Taylor Swift', '60M subscribers'),
+            ] },
+          }),
+        };
+      }
+      if (body.browseId === 'HUGE_LIST') {
+        const items = [];
+        for (let i = 0; i < 230; i++) {
+          const id = ('v' + String(i).padStart(10, '0')).slice(0, 11);
+          items.push(makeRespRow(id, `Song ${i}`, 'Singer X', 'Alb', '100 plays', '3:00'));
+        }
+        return { ok: true, status: 200, text: () => JSON.stringify({ contents: { items } }) };
+      }
+      if (body.browseId === 'EMPTY_LIST') return { ok: true, status: 200, text: () => JSON.stringify({ contents: {} }) };
+      if (body.browseId === 'ERR_500') return { ok: false, status: 500, text: () => 'err' };
+      if (body.browseId === 'ERR_404') return { ok: false, status: 404, text: () => 'not found' };
+      return { ok: false, status: 404, text: () => '{}' };
+    },
+  });
+  vm.runInContext(commonCode, tabCtx);
+  vm.runInContext(ytmCode, tabCtx);
+  vm.runInContext(tabCode, tabCtx);
+
+  const disc = tabCtx.execute({ input: 'discover' });
+  assert.strictEqual(disc.status, 'ok');
+  assert.strictEqual(disc.data.sections.length, 2);
+  assert.strictEqual(disc.data.sections[0].more, undefined, 'shelf without endpoint has no more');
+  assert.ok(disc.data.sections[1].more, 'shelf with endpoint has more');
+  assert.strictEqual(disc.data.sections[1].more.script, 'tab.js');
+
+  // Page 1 & 2 of songs more
+  const p1 = tabCtx.execute({ input: disc.data.sections[1].more.input });
+  assert.strictEqual(p1.status, 'ok');
+  assert.strictEqual(p1.data.items.length, 2);
+  assert.strictEqual(p1.data.items[0].plays, 1200000);
+  assert.strictEqual(p1.data.items[0].album, 'Album 1');
+  assert.strictEqual(p1.data.next, 'TOK_PAGE_2');
+  const p1Probs = [];
+  checkPage(p1.data, null, 'more p1', p1Probs);
+  assert.deepStrictEqual(p1Probs, []);
+
+  const p2 = tabCtx.execute({ input: disc.data.sections[1].more.input, next: p1.data.next });
+  assert.strictEqual(p2.status, 'ok');
+  assert.strictEqual(p2.data.items.length, 1);
+  assert.strictEqual(p2.data.items[0].id, 'eeeeeeeeeee');
+  assert.strictEqual(p2.data.next, null, 'repeated continuation token must become null');
+
+  // Mixed grid: album, playlist, artist without owner
+  const gridRes = tabCtx.execute({ input: JSON.stringify({ b: 'MIXED_GRID', p: '' }) });
+  assert.strictEqual(gridRes.status, 'ok');
+  assert.deepStrictEqual(Array.from(gridRes.data.items.map((x) => x.kind)), ['album', 'playlist', 'artist']);
+  assert.strictEqual(gridRes.data.items[0].title, 'Debut');
+  assert.strictEqual(gridRes.data.items[0].artist, 'Ed Sheeran');
+  assert.strictEqual(gridRes.data.items[0].subtitle, '2024');
+  assert.strictEqual(gridRes.data.items[1].title, 'Chill Mix');
+  assert.strictEqual(gridRes.data.items[1].artist, 'YouTube Music');
+  assert.strictEqual(gridRes.data.items[1].subtitle, undefined);
+  assert.strictEqual(gridRes.data.items[2].id, 'UC1234567890123456789012');
+  const gridProbs = [];
+  checkPage(gridRes.data, null, 'grid', gridProbs);
+  assert.deepStrictEqual(gridProbs, []);
+
+  // <= 200 card cap
+  const huge = tabCtx.execute({ input: JSON.stringify({ b: 'HUGE_LIST', p: '' }) });
+  assert.strictEqual(huge.status, 'ok');
+  assert.strictEqual(huge.data.items.length, 200, 'capped at 200 cards');
+
+  // Errors & never cached
+  const storeCountBefore = Object.keys(store).length;
+  const eEmpty = tabCtx.execute({ input: JSON.stringify({ b: 'EMPTY_LIST', p: '' }) });
+  assert.strictEqual(eEmpty.status, 'scriptError');
+  assert.strictEqual(eEmpty.opts.kind, 'unavailable');
+  const e500 = tabCtx.execute({ input: JSON.stringify({ b: 'ERR_500', p: '' }) });
+  assert.strictEqual(e500.status, 'scriptError');
+  assert.strictEqual(e500.opts.kind, 'network');
+  const e404 = tabCtx.execute({ input: JSON.stringify({ b: 'ERR_404', p: '' }) });
+  assert.strictEqual(e404.status, 'scriptError');
+  assert.strictEqual(e404.opts.kind, 'unavailable');
+  const eBad = tabCtx.execute({ input: '{bad json' });
+  assert.strictEqual(eBad.status, 'scriptError');
+  assert.strictEqual(eBad.opts.kind, 'unavailable');
+  assert.strictEqual(Object.keys(store).length, storeCountBefore, 'failed more pages must never be cached');
+
+  // 3. artist.js emits more for Top Songs, Albums (via title run fallback), Singles & EPs, Videos
+  const artistCtx = vm.createContext({
+    Response: mockResponse,
+    load: () => {},
+    localConfig: { getItem: () => null },
+    localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    fetch: () => ({ ok: true, status: 200, text: () => '{}' }),
+  });
+  vm.runInContext(commonCode, artistCtx);
+  vm.runInContext(ytmCode, artistCtx);
+  vm.runInContext(artistCode, artistCtx);
+
+  const owner = { id: 'UC1234567890123456789012', title: 'Artist X' };
+  const fakeArtistJson = {
+    contents: { singleColumnBrowseResultsRenderer: { tabs: [{ tabRenderer: { content: { sectionListRenderer: { contents: [
+      { musicShelfRenderer: {
+        bottomEndpoint: { browseEndpoint: { browseId: 'VLOLAK5uy_songs', params: 'pS' } },
+        contents: [makeRespRow('aaaaaaaaaaa', 'Hit 1', 'Artist X', 'Alb', '1M plays', '3:00')],
+      } },
+      { musicCarouselShelfRenderer: {
+        header: { musicCarouselShelfBasicHeaderRenderer: {
+          title: { runs: [{ text: 'Albums', navigationEndpoint: { browseEndpoint: { browseId: 'MPADUC_alb', params: 'pA' } } }] },
+        } },
+        contents: [makeTwoRowAlbum('OLAK5uy_a1', 'Alb 1', 'Album • 2024')],
+      } },
+      { musicCarouselShelfRenderer: {
+        header: { musicCarouselShelfBasicHeaderRenderer: {
+          title: { runs: [{ text: 'Singles & EPs' }] },
+          moreContentButton: { buttonRenderer: { navigationEndpoint: { browseEndpoint: { browseId: 'MPADUC_sng', params: 'pE' } } } },
+        } },
+        contents: [makeTwoRowAlbum('OLAK5uy_s1', 'Single 1', 'Single • 2025')],
+      } },
+    ] } } } }] } },
+  };
+  const artSections = artistCtx.buildArtistSections(fakeArtistJson, owner);
+  assert.strictEqual(artSections.length, 3);
+  assert.deepStrictEqual(JSON.parse(artSections[0].more.input), { b: 'VLOLAK5uy_songs', p: 'pS', a: owner });
+  assert.deepStrictEqual(JSON.parse(artSections[1].more.input), { b: 'MPADUC_alb', p: 'pA', a: owner });
+  assert.deepStrictEqual(JSON.parse(artSections[2].more.input), { b: 'MPADUC_sng', p: 'pE', a: owner });
+});
+
+// Live: Discover shelves with `more` (2 pages each) + artist Album shelf `more` (2 pages); offline -> SKIPPED
+test('Live: Discover section more and artist Album shelf more (2 pages, offline -> SKIPPED)', () => {
+  const { runScript } = require('./source_harness.js');
+  const { checkPage, validateHome } = require('./validate_source_output');
+  validateHome('youtube');
+
+  const isNetworkFail = (res) => !res || (res.status !== 'ok' && res.opts && res.opts.kind === 'network');
+
+  // 1. Khám phá / Discover tab
+  let discRun;
+  try {
+    discRun = runScript('tab.js', { input: 'discover', next: null }, { pluginSlug: 'youtube', deadlineSec: 40, disableCacheStorage: true });
+  } catch (err) {
+    console.log(`  SKIPPED (offline): ${err.message}`);
+    return;
+  }
+  if (isNetworkFail(discRun.result)) {
+    console.log(`  SKIPPED (offline): ${discRun.result && discRun.result.message}`);
+    return;
+  }
+  assert.strictEqual(discRun.result.status, 'ok', 'discover tab failed');
+  const sectionsWithMore = (discRun.result.data.sections || []).filter((s) => s.more);
+  assert.ok(sectionsWithMore.length > 0, 'Discover must have at least one section with more');
+
+  for (const s of sectionsWithMore) {
+    assert.strictEqual(s.more.script, 'tab.js');
+    const seen = new Set();
+    let next = null;
+    for (let p = 0; p < 2; p++) {
+      const moreRun = runScript(
+        s.more.script,
+        next ? { input: s.more.input, next } : { input: s.more.input },
+        { pluginSlug: 'youtube', deadlineSec: 40, disableCacheStorage: true },
+      );
+      if (isNetworkFail(moreRun.result)) {
+        console.log(`  SKIPPED (offline on Discover more "${s.title}"): ${moreRun.result && moreRun.result.message}`);
+        return;
+      }
+      assert.strictEqual(moreRun.result.status, 'ok', `Discover more "${s.title}" page ${p} failed`);
+      const probs = [];
+      const ids = checkPage(moreRun.result.data, next, `Discover more "${s.title}" p${p}`, probs);
+      assert.deepStrictEqual(probs, [], `Discover more "${s.title}" p${p} card/page rules`);
+      const fresh = ids.filter((id) => !seen.has(id));
+      ids.forEach((id) => seen.add(id));
+      if (p > 0) assert.ok(fresh.length > 0, `Discover more "${s.title}" p${p} must have new ids`);
+      if (!moreRun.result.data.next) break;
+      assert.notStrictEqual(moreRun.result.data.next, next, 'next token must not repeat');
+      next = moreRun.result.data.next;
+    }
+  }
+
+  // 2. Artist Album shelf `more` (Taylor Swift has >10 albums so Albums shelf has `more`)
+  let artRun;
+  try {
+    artRun = runScript('artist.js', { id: 'UCqECaJ8Gagnn7YCbPEzWH6g' }, { pluginSlug: 'youtube', deadlineSec: 60, disableCacheStorage: true });
+  } catch (err) {
+    console.log(`  SKIPPED (offline): ${err.message}`);
+    return;
+  }
+  if (isNetworkFail(artRun.result)) {
+    console.log(`  SKIPPED (offline): ${artRun.result && artRun.result.message}`);
+    return;
+  }
+  assert.strictEqual(artRun.result.status, 'ok', 'Taylor Swift artist page failed');
+  const albumsSection = (artRun.result.data.sections || []).find((s) => s.title === 'Albums');
+  assert.ok(albumsSection && albumsSection.more, 'Taylor Swift Albums shelf must have more');
+  const seenAlb = new Set();
+  let albNext = null;
+  for (let p = 0; p < 2; p++) {
+    const mRun = runScript(
+      albumsSection.more.script,
+      albNext ? { input: albumsSection.more.input, next: albNext } : { input: albumsSection.more.input },
+      { pluginSlug: 'youtube', deadlineSec: 40, disableCacheStorage: true },
+    );
+    if (isNetworkFail(mRun.result)) {
+      console.log(`  SKIPPED (offline on artist Albums more): ${mRun.result && mRun.result.message}`);
+      return;
+    }
+    assert.strictEqual(mRun.result.status, 'ok', `artist Albums more page ${p} failed`);
+    const probs = [];
+    const ids = checkPage(mRun.result.data, albNext, `artist Albums more p${p}`, probs);
+    assert.deepStrictEqual(probs, [], `artist Albums more p${p} rules`);
+    assert.ok(mRun.result.data.items.every((c) => c.kind === 'album'), 'Albums see-all returns album cards');
+    const fresh = ids.filter((id) => !seenAlb.has(id));
+    ids.forEach((id) => seenAlb.add(id));
+    if (p > 0) assert.ok(fresh.length > 0, `artist Albums more p${p} must have new ids`);
+    if (!mRun.result.data.next) break;
+    assert.notStrictEqual(mRun.result.data.next, albNext, 'next token must not repeat');
+    albNext = mRun.result.data.next;
+  }
+});
+
+console.log(`\nAll ${passedTests} tests passed successfully.`);

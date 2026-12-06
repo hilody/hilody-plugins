@@ -3,16 +3,6 @@ load("ytm.js");
 
 var ARTIST_ID_RE = /^UC[A-Za-z0-9_-]{22}$/;
 
-// The "see all" call of a YouTube Music shelf: the tab script answers it
-// (input is a JSON string, see tab.js buildMorePage).
-function moreCall(endpoint, owner) {
-    var browse = endpoint && endpoint.browseEndpoint;
-    if (!browse || !browse.browseId) return null;
-    var input = JSON.stringify({ b: browse.browseId, p: browse.params || "", a: owner });
-    if (input.length > 2000) return null;
-    return { script: "tab.js", input: input };
-}
-
 function pageTypeOf(browse) {
     var cfg = browse && browse.browseEndpointContextSupportedConfigs;
     return cfg && cfg.browseEndpointContextMusicConfig ? cfg.browseEndpointContextMusicConfig.pageType : "";
@@ -82,7 +72,7 @@ function buildArtistSections(json, owner) {
             if (songs.length) {
                 needLength.push(songs);
                 var songsSection = { title: "Top Songs", layout: "list", items: songs };
-                var more = moreCall(shelf.bottomEndpoint, owner);
+                var more = moreCall(shelfMoreEndpoint(shelf), owner);
                 if (more) songsSection.more = more;
                 sections.push(songsSection);
             }
@@ -103,9 +93,7 @@ function buildArtistSections(json, owner) {
             if (kind === "video") needLength.push(cards);
             var title = kind === "album" ? "Albums" : (kind === "single" ? "Singles & EPs" : "Videos");
             var section = { title: title, layout: "shelf", items: cards };
-            var button = head.moreContentButton && head.moreContentButton.buttonRenderer;
-            var moreEndpoint = button ? button.navigationEndpoint : (head.title && head.title.runs && head.title.runs[0]);
-            var call = moreCall(moreEndpoint, owner);
+            var call = moreCall(shelfMoreEndpoint(carousel), owner);
             if (call) section.more = call;
             sections.push(section);
         }

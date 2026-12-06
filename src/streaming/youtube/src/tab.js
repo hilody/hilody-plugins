@@ -147,7 +147,39 @@ function buildDiscoverPage() {
             }
         }
         if (items.length > 0) {
-            sections.push({ title: title, layout: i === 0 ? "list" : "shelf", items: items });
+            var section = { title: title, layout: i === 0 ? "list" : "shelf", items: items };
+            var more = moreCall(shelfMoreEndpoint(shelf));
+            if (more) section.more = more;
+            sections.push(section);
+        }
+    }
+
+    if (!sections.length) {
+        var carousels = collectRenderers(json, "musicCarouselShelfRenderer");
+        for (var c = 0; c < carousels.length; c++) {
+            var carousel = carousels[c];
+            var head = carousel.header && carousel.header.musicCarouselShelfBasicHeaderRenderer;
+            var cTitle = (head && getTextValue(head.title)) || "Featured";
+            var cRaw = carousel.contents || [];
+            var cItems = [];
+            var cSeen = {};
+            for (var k = 0; k < cRaw.length; k++) {
+                var cCard = cRaw[k].musicTwoRowItemRenderer
+                    ? parseYtmTwoRow(cRaw[k].musicTwoRowItemRenderer, null)
+                    : (cRaw[k].musicResponsiveListItemRenderer
+                        ? parseResponsiveListItem(cRaw[k].musicResponsiveListItemRenderer, false)
+                        : null);
+                if (cCard && (!cSeen[cCard.id]) && (cCard.kind !== "track" || cCard.artist)) {
+                    cSeen[cCard.id] = true;
+                    cItems.push(cCard);
+                }
+            }
+            if (cItems.length > 0) {
+                var cSection = { title: cTitle, layout: sections.length === 0 ? "list" : "shelf", items: cItems };
+                var cMore = moreCall(shelfMoreEndpoint(carousel));
+                if (cMore) cSection.more = cMore;
+                sections.push(cSection);
+            }
         }
     }
 
@@ -191,16 +223,23 @@ function buildNewReleasePage() {
     return { page: { items: items, next: null } };
 }
 
-// "See all" of an artist page shelf. `which` is the JSON string artist.js put in
-// the section's `more.input`: { b: browseId, p: params, a: { id, title } }.
+var MAX_MORE_PAGE_CARDS = 200;
+
+// "See all" of a YouTube / YouTube Music shelf. `which` is the JSON string
+// moreCall put in the section's `more.input`: { b: browseId, p: params, a?: { id, title } }.
 // `next` is the continuation token of the previous page.
 function buildMorePage(which, next) {
     var spec = safeJsonParse(which);
-    var owner = spec && spec.a;
     if (!spec || typeof spec.b !== "string" || !spec.b || spec.b.length > 300
-        || (spec.p && typeof spec.p !== "string") || !owner
-        || typeof owner.id !== "string" || typeof owner.title !== "string") {
+        || (spec.p != null && typeof spec.p !== "string")) {
         return { failure: Response.error("Invalid tab", { kind: ERROR_KIND.UNAVAILABLE }) };
+    }
+    var owner = null;
+    if (spec.a != null) {
+        if (typeof spec.a !== "object" || typeof spec.a.id !== "string" || typeof spec.a.title !== "string") {
+            return { failure: Response.error("Invalid tab", { kind: ERROR_KIND.UNAVAILABLE }) };
+        }
+        owner = spec.a;
     }
     var wrap = next ? ytmContinue(next) : ytmBrowse(spec.b, spec.p || "");
     if (wrap.failure) return wrap;
@@ -208,18 +247,23 @@ function buildMorePage(which, next) {
     var items = [];
     var seen = {};
     var rows = collectRenderers(wrap.json, "musicResponsiveListItemRenderer");
-    for (var i = 0; i < rows.length; i++) {
+    for (var i = 0; i < rows.length && items.length < MAX_MORE_PAGE_CARDS; i++) {
         var song = parseResponsiveListItem(rows[i], false);
         if (!song || seen[song.id]) continue;
-        // The list belongs to the artist whose page opened it.
-        song.artists = [{ id: owner.id, title: owner.title }];
+        if (owner) {
+            // The list belongs to the artist whose page opened it.
+            song.artists = [{ id: owner.id, title: owner.title }];
+            if (!song.artist && owner.title) song.artist = owner.title;
+        }
+        if (song.kind === "track" && !song.artist) continue;
         seen[song.id] = true;
         items.push(song);
     }
     var cards = collectRenderers(wrap.json, "musicTwoRowItemRenderer");
-    for (var j = 0; j < cards.length; j++) {
+    for (var j = 0; j < cards.length && items.length < MAX_MORE_PAGE_CARDS; j++) {
         var card = parseYtmTwoRow(cards[j], owner);
         if (!card || seen[card.id]) continue;
+        if (card.kind === "track" && !card.artist) continue;
         seen[card.id] = true;
         items.push(card);
     }

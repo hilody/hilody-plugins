@@ -49,7 +49,7 @@ function ytmContinue(token) {
     return ytmRequest({ continuation: token });
 }
 
-// The token of the next page of a list (continuation item), or "".
+// The token of the next page of a list (continuation item or legacy nextContinuationData), or "".
 function ytmContinuationToken(json) {
     var items = collectRenderers(json, "continuationItemRenderer");
     for (var i = 0; i < items.length; i++) {
@@ -57,7 +57,57 @@ function ytmContinuationToken(json) {
         var token = ep && ep.continuationCommand && ep.continuationCommand.token;
         if (token) return token;
     }
+    var nextData = collectRenderers(json, "nextContinuationData");
+    for (var j = 0; j < nextData.length; j++) {
+        if (nextData[j] && nextData[j].continuation) return nextData[j].continuation;
+    }
     return "";
+}
+
+function firstRunBrowseEndpoint(titleObj) {
+    var runs = titleObj && titleObj.runs;
+    if (!runs || !runs.length) return null;
+    for (var i = 0; i < runs.length; i++) {
+        var ep = runs[i] && runs[i].navigationEndpoint;
+        if (ep && ep.browseEndpoint && ep.browseEndpoint.browseId) return ep;
+    }
+    return null;
+}
+
+// Extracts the "see all" navigationEndpoint (with browseEndpoint.browseId) from
+// a YouTube / YouTube Music shelf (musicCarouselShelfRenderer, musicShelfRenderer,
+// or richShelfRenderer), or null when the shelf has no see-all target.
+function shelfMoreEndpoint(shelf) {
+    if (!shelf || typeof shelf !== "object") return null;
+    var head = shelf.header && shelf.header.musicCarouselShelfBasicHeaderRenderer;
+    var btn = (head && head.moreContentButton && head.moreContentButton.buttonRenderer)
+        || (shelf.moreContentButton && shelf.moreContentButton.buttonRenderer);
+    var candidates = [
+        btn && btn.navigationEndpoint,
+        shelf.bottomEndpoint,
+        shelf.endpoint,
+        firstRunBrowseEndpoint(head && head.title),
+        firstRunBrowseEndpoint(shelf.title)
+    ];
+    for (var i = 0; i < candidates.length; i++) {
+        var ep = candidates[i];
+        if (ep && ep.browseEndpoint && ep.browseEndpoint.browseId) return ep;
+    }
+    return null;
+}
+
+// The "see all" call of a YouTube / YouTube Music shelf: the tab script answers it
+// (input is a JSON string: { b: browseId, p: params, a?: { id, title } }, see tab.js buildMorePage).
+function moreCall(endpoint, owner) {
+    var browse = endpoint && endpoint.browseEndpoint;
+    if (!browse || !browse.browseId) return null;
+    var payload = { b: browse.browseId, p: browse.params || "" };
+    if (owner && owner.id && owner.title) {
+        payload.a = { id: owner.id, title: owner.title };
+    }
+    var input = JSON.stringify(payload);
+    if (input.length > 2000) return null;
+    return { script: "tab.js", input: input };
 }
 
 // A two-row card (new releases) carries no length. One batched get_queue call
@@ -91,6 +141,14 @@ function fillDurations(items) {
     }
 }
 
+function pushSplitParts(parts, text) {
+    var split = trimText(text || "").split(/\s*[\u2022\u00b7]\s*/);
+    for (var i = 0; i < split.length; i++) {
+        var s = trimText(split[i]);
+        if (s) parts.push(s);
+    }
+}
+
 function splitYtmRuns(obj) {
     if (!obj) return [];
     var parts = [];
@@ -99,24 +157,16 @@ function splitYtmRuns(obj) {
         for (var i = 0; i < obj.runs.length; i++) {
             var t = obj.runs[i] && obj.runs[i].text ? String(obj.runs[i].text) : "";
             if (/^\s*[\u2022\u00b7]\s*$/.test(t)) {
-                var joined = trimText(cur.join(""));
-                if (joined) parts.push(joined);
+                pushSplitParts(parts, cur.join(""));
                 cur = [];
             } else {
                 cur.push(t);
             }
         }
-        var tail = trimText(cur.join(""));
-        if (tail) parts.push(tail);
+        pushSplitParts(parts, cur.join(""));
         return parts;
     }
-    var raw = getTextValue(obj);
-    if (!raw) return [];
-    var split = raw.split(/\s*[\u2022\u00b7]\s*/);
-    for (var j = 0; j < split.length; j++) {
-        var s = trimText(split[j]);
-        if (s) parts.push(s);
-    }
+    pushSplitParts(parts, getTextValue(obj));
     return parts;
 }
 
@@ -240,10 +290,10 @@ function parseResponsiveListItem(item, ranked) {
     return card;
 }
 
-// A two-row card of an artist page or its see-all pages: an album / single
-// (id = the OLAK playlist album.js opens), a playlist or a video. `owner` is
-// { id, title }, the artist the page belongs to. Returns null when the card
-// has no id the other scripts can open.
+// A two-row card of an artist page, discover shelf, or see-all grid: an album / single
+// (id = the OLAK playlist album.js opens), a playlist, an artist, or a track/video.
+// `owner` is optional { id, title } when the page belongs to a single artist.
+// Returns null when the card has no id the other scripts can open.
 function parseYtmTwoRow(item, owner) {
     if (!item) return null;
     var ep = item.navigationEndpoint || {};
@@ -255,7 +305,8 @@ function parseYtmTwoRow(item, owner) {
         thumbs = tn && tn.thumbnails ? tn.thumbnails : null;
     }
     var subParts = splitYtmRuns(item.subtitle);
-    var artists = [{ id: owner.id, title: owner.title }];
+    var hasOwner = !!(owner && owner.title);
+    var ownerArtists = hasOwner ? [{ id: owner.id || "", title: owner.title }] : [];
 
     var videoId = ep.watchEndpoint && ep.watchEndpoint.videoId;
     if (videoId) {
@@ -265,60 +316,107 @@ function parseYtmTwoRow(item, owner) {
                 clean.push(subParts[i]);
             }
         }
-        var artist = owner.title;
+        var artist = hasOwner ? owner.title : "";
         var extraParts = clean;
         if (clean.length && !/^\d[\d.,\s]*(?:N|Tr|Tỉ|T|K|M|B)?\s*(?:lượt xem|lượt phát|views?|plays?)/i.test(clean[0])) {
             var merged = mergeArtistParts(clean);
-            artist = merged.artist || owner.title;
+            if (merged.artist && !SOURCE_ONLY_PART.test(merged.artist)) {
+                artist = merged.artist;
+            }
             extraParts = merged.rest;
         }
-        var trackExtra = joinExtraParts(extraParts, artist);
+        if (SOURCE_ONLY_PART.test(artist)) artist = hasOwner ? owner.title : "";
+        var plays = 0;
+        var keptExtra = [];
+        for (var e = 0; e < extraParts.length; e++) {
+            var parsedPlays = parseCompactPlays(extraParts[e]);
+            if (parsedPlays > 0 && !plays) plays = parsedPlays;
+            else keptExtra.push(extraParts[e]);
+        }
+        var trackExtra = joinExtraParts(keptExtra, artist);
         var trackCard = {
             kind: "track",
             id: videoId,
             title: title,
-            artist: artist,
-            artists: artists,
+            artists: hasOwner ? ownerArtists : (artist ? [{ id: "", title: artist }] : []),
             artworkUrl: chooseArtworkUrl(thumbs, videoId),
             webUrl: YT_BASE + "/watch?v=" + videoId
         };
+        if (artist) trackCard.artist = artist;
+        if (plays > 0) trackCard.plays = plays;
         if (trackExtra) trackCard.subtitle = trackExtra;
         return trackCard;
     }
 
-    title = stripKindPrefix(title); // albums and playlists only: tracks returned above
     var browse = ep.browseEndpoint || {};
     var browseId = browse.browseId || "";
     var cfg = browse.browseEndpointContextSupportedConfigs;
     var pageType = cfg && cfg.browseEndpointContextMusicConfig && cfg.browseEndpointContextMusicConfig.pageType;
-    var cardExtra = joinExtraParts(subParts, owner.title);
-    if (pageType === "MUSIC_PAGE_TYPE_ALBUM") {
+
+    if (pageType === "MUSIC_PAGE_TYPE_ARTIST" || /^UC[A-Za-z0-9_-]{22}$/.test(browseId)) {
+        if (!browseId) return null;
+        var artistExtra = joinExtraParts(subParts, title);
+        var artistCard = {
+            kind: "artist",
+            id: browseId,
+            title: title,
+            artworkUrl: chooseAvatarUrl(thumbs) || chooseArtworkUrl(thumbs, browseId),
+            webUrl: YT_BASE + "/channel/" + browseId
+        };
+        if (artistExtra) artistCard.subtitle = artistExtra;
+        return artistCard;
+    }
+
+    title = stripKindPrefix(title); // albums and playlists only: tracks and artists returned above
+    var cleanSub = [];
+    for (var s = 0; s < subParts.length; s++) {
+        if (!KIND_ONLY_PART.test(subParts[s]) && !COUNT_ONLY_PART.test(subParts[s])) {
+            cleanSub.push(subParts[s]);
+        }
+    }
+    var cardArtist = hasOwner ? owner.title : "";
+    var cardExtraParts = subParts;
+    if (!hasOwner && cleanSub.length && !/^\d{4}$/.test(cleanSub[0])) {
+        var mergedSub = mergeArtistParts(cleanSub);
+        if (mergedSub.artist && mergedSub.artist.toLowerCase() !== "youtube") {
+            cardArtist = mergedSub.artist;
+            cardExtraParts = mergedSub.rest;
+        }
+    }
+    var cardExtra = joinExtraParts(cardExtraParts, cardArtist);
+
+    if (pageType === "MUSIC_PAGE_TYPE_ALBUM" || /^MPREb_/.test(browseId)) {
         // The album's playlist id sits in the card's menu / play button.
         var m = JSON.stringify(item).match(/"playlistId":"(OLAK5uy_[A-Za-z0-9_-]+)"/);
         if (!m) return null;
+        if (SOURCE_ONLY_PART.test(cardArtist)) cardArtist = "";
         var albCard = {
             kind: "album",
             id: m[1],
             title: title,
-            artist: owner.title,
-            artists: artists,
             artworkUrl: chooseArtworkUrl(thumbs, m[1]),
             webUrl: YT_BASE + "/playlist?list=" + m[1]
         };
+        if (cardArtist) {
+            albCard.artist = cardArtist;
+            albCard.artists = hasOwner ? ownerArtists : [{ id: "", title: cardArtist }];
+        }
         if (cardExtra) albCard.subtitle = cardExtra;
         return albCard;
     }
-    if (/^VL(PL|OLAK5uy_)/.test(browseId)) {
+    if (/^VL(PL|OLAK5uy_|RDCLAK5uy_)/.test(browseId) || (pageType === "MUSIC_PAGE_TYPE_PLAYLIST" && /^VL/.test(browseId))) {
         var listId = browseId.replace(/^VL/, "");
         var plCard = {
             kind: "playlist",
             id: listId,
             title: title,
-            artist: owner.title,
-            artists: artists,
             artworkUrl: chooseArtworkUrl(thumbs, listId),
             webUrl: YT_BASE + "/playlist?list=" + listId
         };
+        if (cardArtist) {
+            plCard.artist = cardArtist;
+            plCard.artists = hasOwner ? ownerArtists : [{ id: "", title: cardArtist }];
+        }
         if (cardExtra) plCard.subtitle = cardExtra;
         return plCard;
     }

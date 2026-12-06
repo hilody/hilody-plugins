@@ -385,7 +385,9 @@ function validateHome(slug, opts = {}) {
  */
 function validateTabs(slug, tabs, opts = {}) {
   const pages = opts.pages || 3;
+  const morePages = opts.morePages || 2;
   const deadlineSec = opts.deadlineSec || 40;
+  const manifest = readManifest(slug);
   const problems = [];
   const summary = [];
   let networkErrors = 0;
@@ -397,6 +399,7 @@ function validateTabs(slug, tabs, opts = {}) {
     const seen = new Set();
     let next = null;
     const line = [];
+    const tabMores = [];
     for (let p = 0; p < pages; p++) {
       const label = `${tab.title} page ${p}`;
       let result;
@@ -426,6 +429,23 @@ function validateTabs(slug, tabs, opts = {}) {
       pagesRead++;
       const ids = checkPage(res.data, next, label, problems);
       if (p === 0 && opts.requireFirstPage && ids.length === 0) problems.push(`${label}: first page has 0 cards (dead entry)`);
+      if (p === 0 && Array.isArray(res.data.sections)) {
+        for (let si = 0; si < res.data.sections.length; si++) {
+          const s = res.data.sections[si];
+          if (!s || !s.more) continue;
+          const key = resolveScript(manifest, s.more.script);
+          if (!key) {
+            problems.push(`${label} section ${si + 1}: more.script ${JSON.stringify(s.more.script)} does not resolve to a non-fixed script`);
+            continue;
+          }
+          const mInput = s.more.input == null ? '' : s.more.input;
+          if (typeof mInput !== 'string' || bytes(mInput) > MAX_TOKEN_BYTES) {
+            problems.push(`${label} section ${si + 1}: more.input is not a string of at most ${MAX_TOKEN_BYTES} bytes`);
+            continue;
+          }
+          tabMores.push({ title: s.title || `section ${si + 1}`, script: manifest.script[key], input: mInput });
+        }
+      }
       const fresh = ids.filter((id) => !seen.has(id));
       for (const id of ids) seen.add(id);
       line.push(`${ids.length} cards, ${fresh.length} new, next=${JSON.stringify(res.data.next)}`);
@@ -439,6 +459,39 @@ function validateTabs(slug, tabs, opts = {}) {
       next = res.data.next;
     }
     summary.push(`${tab.title} [${tab.input}]: ${line.join(' | ')}`);
+    for (const m of tabMores) {
+      let mNext = null;
+      const mSeen = new Set();
+      const mLine = [];
+      for (let mp = 0; mp < morePages; mp++) {
+        const mLabel = `${tab.title} more "${m.title}" page ${mp}`;
+        let mRes;
+        try {
+          mRes = runScript(
+            m.script,
+            mNext ? { input: m.input, next: mNext } : { input: m.input },
+            { pluginSlug: slug, deadlineSec, disableCacheStorage: true },
+          ).result;
+        } catch (err) {
+          problems.push(`${mLabel}: threw ${err.message}`);
+          break;
+        }
+        if (!mRes || mRes.status !== 'ok') {
+          problems.push(`${mLabel}: error ${mRes && mRes.message}`);
+          break;
+        }
+        const got = checkPage(mRes.data, mNext, mLabel, problems);
+        const fresh = got.filter((x) => !mSeen.has(x));
+        got.forEach((x) => mSeen.add(x));
+        mLine.push(`${got.length} cards, ${fresh.length} new, next=${mRes.data.next ? 'yes' : 'no'}`);
+        if (mp > 0 && got.length > 0 && fresh.length === 0) {
+          problems.push(`${mLabel}: no new id (the app would show the same rows again)`);
+        }
+        if (!mRes.data.next) break;
+        mNext = mRes.data.next;
+      }
+      summary.push(`  more "${m.title}": ${mLine.join(' | ')}`);
+    }
   }
 
   if (pagesRead === 0 && networkErrors > 0) {
