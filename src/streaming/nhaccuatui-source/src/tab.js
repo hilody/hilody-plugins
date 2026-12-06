@@ -84,11 +84,43 @@ function buildAreaPage(areaName) {
     };
 }
 
+var ARTIST_ALBUM_PAGE_SIZE = 20;
+var MAX_MORE_CARDS = 200;
+
+function buildArtistAlbumsPage(artistId, next) {
+    if (!/^\d+$/.test(artistId)) {
+        return { failure: Response.error("Mã nghệ sĩ NhacCuaTui không hợp lệ", { kind: ERROR_KIND.UNAVAILABLE }) };
+    }
+    var page = next ? (parseInt(next, 10) || 1) : 1;
+    if (page < 1) page = 1;
+
+    var res = nctGet("/search/artist/album/" + artistId, { pageindex: page, pagesize: ARTIST_ALBUM_PAGE_SIZE });
+    if (res.failure) return { failure: res.failure };
+
+    var raw = Array.isArray(res.data) ? res.data : [];
+    var items = [];
+    var seen = {};
+    for (var i = 0; i < raw.length && items.length < MAX_MORE_CARDS; i++) {
+        var card = parsePlaylistCard(raw[i]);
+        if (card && !seen[card.id]) {
+            seen[card.id] = true;
+            items.push(card);
+        }
+    }
+    if (!items.length && page === 1) {
+        return { failure: Response.error("Nghệ sĩ chưa có tuyển tập nào trên NhacCuaTui", { kind: ERROR_KIND.UNAVAILABLE }) };
+    }
+    var nextToken = (raw.length >= ARTIST_ALBUM_PAGE_SIZE && items.length > 0) ? String(page + 1) : null;
+    if (nextToken === next) nextToken = null;
+    return { page: { items: items, next: nextToken } };
+}
+
 function execute(input) {
     input = input || {};
     var which = trimText(input.input || "discover") || "discover";
+    var next = input.next ? trimText(input.next) : null;
 
-    var cacheKey = "tab:" + which;
+    var cacheKey = "tab:" + which + (next ? (":" + next) : "");
     var cached = cacheGet(cacheKey);
     if (cached) {
         return Response.success(cached);
@@ -99,6 +131,8 @@ function execute(input) {
         built = buildDiscoverPage();
     } else if (which.indexOf("area:") === 0) {
         built = buildAreaPage(which.substring("area:".length));
+    } else if (which.indexOf("artist-albums:") === 0) {
+        built = buildArtistAlbumsPage(trimText(which.substring("artist-albums:".length)), next);
     } else {
         return Response.error("Tab không hợp lệ: " + which, { kind: ERROR_KIND.UNAVAILABLE });
     }

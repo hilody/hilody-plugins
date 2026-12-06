@@ -347,6 +347,8 @@ test('home.js returns tabs with no fetch and tab.js parses discover/chart/new', 
 
   const mockSong = { encodeId: 'ZW1', title: 'Song 1', artistsNames: 'Artist 1', duration: 200 };
   const mockPl = { encodeId: 'PL1', title: 'Playlist 1', sortDescription: 'Desc' };
+  const mockPlPage1 = Array.from({ length: 20 }, (_, i) => ({ encodeId: `APL1_${i}`, title: `Artist Playlist 1-${i}`, artistsNames: 'Artist 1' }));
+  const mockPlPage2 = Array.from({ length: 5 }, (_, i) => ({ encodeId: `APL2_${i}`, title: `Artist Playlist 2-${i}`, artistsNames: 'Artist 1' }));
   const tabCtx = vm.createContext({
     Response: mockResponse,
     load: (f) => {
@@ -361,7 +363,8 @@ test('home.js returns tabs with no fetch and tab.js parses discover/chart/new', 
     localConfig: { getItem: () => null },
     cacheStorage: { getItem: (k) => (k === 'zmp3_rqid' ? 'rq1' : (k === 'zmp3_rqidAt' ? String(Date.now()) : null)), setItem: () => {}, removeItem: () => {} },
     localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
-    fetch: (url) => {
+    fetch: (url, opts) => {
+      const q = (opts && opts.queries) || {};
       if (url.includes('/page/get/home')) {
         return {
           status: 200, ok: true, header: () => null,
@@ -370,10 +373,31 @@ test('home.js returns tabs with no fetch and tab.js parses discover/chart/new', 
             data: {
               items: [
                 { sectionType: 'newReleaseChart', title: 'BXH Nhạc Mới', items: [mockSong] },
-                { sectionType: 'playlist', title: 'Gợi ý', items: [mockPl] },
+                { sectionType: 'playlist', sectionId: 'h100', link: '/top100', title: 'Top 100', items: [mockPl] },
+                { sectionType: 'playlist', sectionId: 'hAlbum', link: '', title: 'Album Hot', items: [mockPl] },
               ],
             },
           }),
+        };
+      }
+      if (url.includes('/page/get/top-100')) {
+        return {
+          status: 200, ok: true, header: () => null,
+          text: () => JSON.stringify({
+            err: 0,
+            data: [
+              { title: 'Nổi bật', items: [{ encodeId: 'T1', title: 'Top 100 V-Pop' }, { encodeId: 'T2', title: 'Top 100 US-UK' }] },
+              { title: 'Việt Nam', items: [{ encodeId: 'T1', title: 'Top 100 V-Pop' }, { encodeId: 'T3', title: 'Top 100 Rap' }] },
+            ],
+          }),
+        };
+      }
+      if (url.includes('/playlist/get/list')) {
+        const p = Number(q.page || 1);
+        const list = p === 1 ? mockPlPage1 : mockPlPage2;
+        return {
+          status: 200, ok: true, header: () => null,
+          text: () => JSON.stringify({ err: 0, data: { items: list, total: 25, hasMore: p === 1 } }),
         };
       }
       if (url.includes('/page/get/chart-home')) {
@@ -396,7 +420,34 @@ test('home.js returns tabs with no fetch and tab.js parses discover/chart/new', 
 
   const dRes = tabCtx.execute({ input: 'discover' });
   assert.strictEqual(dRes.status, 'ok');
-  assert.strictEqual(dRes.data.sections.length, 2);
+  assert.strictEqual(dRes.data.sections.length, 3);
+  assert.strictEqual(dRes.data.sections[1].more.script, 'tab.js');
+  assert.strictEqual(dRes.data.sections[1].more.input, 'top100');
+  assert.strictEqual(dRes.data.sections[2].more, undefined);
+
+  const { checkPage } = require('./validate_source_output');
+  const topRes = tabCtx.execute({ input: 'top100' });
+  assert.strictEqual(topRes.status, 'ok');
+  const topProblems = [];
+  const topIds = checkPage(topRes.data, null, 'zing top100', topProblems);
+  assert.deepStrictEqual(topProblems, []);
+  assert.strictEqual(topIds.length, 3);
+  assert.strictEqual(topRes.data.next, null);
+
+  // Artist playlists "more" paging: page 1 -> page 2 -> end
+  const ap1 = tabCtx.execute({ input: 'artist-playlists:ART1' });
+  assert.strictEqual(ap1.status, 'ok');
+  const apProblems = [];
+  const ap1Ids = checkPage(ap1.data, null, 'zing artist-playlists p1', apProblems);
+  assert.strictEqual(ap1Ids.length, 20);
+  assert.strictEqual(ap1.data.next, '2');
+  const ap2 = tabCtx.execute({ input: 'artist-playlists:ART1', next: ap1.data.next });
+  assert.strictEqual(ap2.status, 'ok');
+  const ap2Ids = checkPage(ap2.data, ap1.data.next, 'zing artist-playlists p2', apProblems);
+  assert.deepStrictEqual(apProblems, []);
+  assert.strictEqual(ap2Ids.length, 5);
+  assert.ok(ap2Ids.every((id) => !ap1Ids.includes(id)));
+  assert.strictEqual(ap2.data.next, null);
 
   const cRes = tabCtx.execute({ input: 'chart' });
   assert.strictEqual(cRes.status, 'ok');
@@ -422,18 +473,27 @@ test('Live integration test: tab.js discover, chart, new', () => {
 });
 
 
-// The app's own reader rules for home.js and every tab (ids, layouts, card
-// fields, next progress over 2-3 pages).
-test('home.js and tab.js output passes the app reader rules', () => {
-  const { validateHome, validateTabs } = require('./validate_source_output');
+// The app's own reader rules for home.js, every tab, and every shelf `more`
+// (ids, layouts, card fields, next progress over 2 pages).
+test('home.js, tab.js, and artist.js shelf more pass the app reader rules', () => {
+  const { validateHome, validateTabs, validateDetail } = require('./validate_source_output');
   const home = validateHome('zingmp3-source');
   assert.deepStrictEqual(home.problems, []);
-  const tabs = validateTabs('zingmp3-source', home.tabs, { pages: 3 });
+  const tabs = validateTabs('zingmp3-source', home.tabs, { pages: 3, morePages: 2 });
   if (tabs.skipped) {
     console.log(`  SKIPPED: ${tabs.skipped}`);
     return;
   }
   assert.deepStrictEqual(tabs.problems, []);
+  for (const line of tabs.summary) console.log(`  ${line}`);
+
+  const artist = validateDetail('zingmp3-source', 'Son-Tung-M-TP', { script: 'artist.js', pages: 2 });
+  if (artist.skipped) {
+    console.log(`  SKIPPED artist: ${artist.skipped}`);
+    return;
+  }
+  assert.deepStrictEqual(artist.problems, []);
+  for (const line of artist.summary) console.log(`  artist ${line}`);
 });
 
 console.log(`\nAll ${passedTests} ZingMP3 source tests passed successfully.`);

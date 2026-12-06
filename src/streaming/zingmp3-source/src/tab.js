@@ -31,11 +31,15 @@ function buildDiscoverPage() {
         }
 
         if (items.length > 0) {
-            sections.push({
+            var section = {
                 title: s.title,
                 layout: layout,
                 items: items
-            });
+            };
+            if (layout === "shelf" && (s.sectionId === "h100" || s.link === "/top100")) {
+                section.more = { script: "tab.js", input: "top100" };
+            }
+            sections.push(section);
         }
     }
 
@@ -84,6 +88,60 @@ function buildNewReleasePage() {
     return { page: { items: items, next: null } };
 }
 
+var MAX_MORE_CARDS = 200;
+
+function buildTop100Page() {
+    var res = zingGet("/page/get/top-100", {});
+    if (res.failure) {
+        return { failure: res.failure };
+    }
+    var groups = Array.isArray(res.data) ? res.data : [];
+    var items = [];
+    var seen = {};
+    for (var i = 0; i < groups.length && items.length < MAX_MORE_CARDS; i++) {
+        var gItems = groups[i] && Array.isArray(groups[i].items) ? groups[i].items : [];
+        for (var j = 0; j < gItems.length && items.length < MAX_MORE_CARDS; j++) {
+            var card = parsePlaylistCard(gItems[j]);
+            if (card && !seen[card.id]) {
+                seen[card.id] = true;
+                items.push(card);
+            }
+        }
+    }
+    if (!items.length) {
+        return { failure: Response.error("Danh sách Top 100 của Zing MP3 đang trống", { kind: ERROR_KIND.UNAVAILABLE }) };
+    }
+    return { page: { items: items, next: null } };
+}
+
+function buildArtistPlaylistsPage(artistId, next) {
+    if (!artistId) {
+        return { failure: Response.error("Thiếu mã nghệ sĩ", { kind: ERROR_KIND.UNAVAILABLE }) };
+    }
+    var page = next ? (parseInt(next, 10) || 1) : 1;
+    if (page < 1) page = 1;
+    var res = zingGet("/playlist/get/list", { id: artistId, type: "artist", page: page, count: 20 });
+    if (res.failure) {
+        return { failure: res.failure };
+    }
+    var rawItems = res.data && Array.isArray(res.data.items) ? res.data.items : [];
+    var items = [];
+    var seen = {};
+    for (var i = 0; i < rawItems.length && items.length < MAX_MORE_CARDS; i++) {
+        var card = parsePlaylistCard(rawItems[i]);
+        if (card && !seen[card.id]) {
+            seen[card.id] = true;
+            items.push(card);
+        }
+    }
+    if (!items.length && page === 1) {
+        return { failure: Response.error("Nghệ sĩ chưa có tuyển tập nào trên Zing MP3", { kind: ERROR_KIND.UNAVAILABLE }) };
+    }
+    var nextToken = (res.data && res.data.hasMore && items.length > 0) ? String(page + 1) : null;
+    if (nextToken === next) nextToken = null;
+    return { page: { items: items, next: nextToken } };
+}
+
 function execute(input) {
     input = input || {};
     var which = trimText(input.input || "discover") || "discover";
@@ -101,6 +159,10 @@ function execute(input) {
         built = buildChartPage();
     } else if (which === "new") {
         built = buildNewReleasePage();
+    } else if (which === "top100") {
+        built = buildTop100Page();
+    } else if (which.indexOf("artist-playlists:") === 0) {
+        built = buildArtistPlaylistsPage(trimText(which.substring("artist-playlists:".length)), next);
     } else {
         return Response.error("Tab không hợp lệ: " + which, { kind: ERROR_KIND.UNAVAILABLE });
     }

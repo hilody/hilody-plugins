@@ -76,11 +76,15 @@ function execute(input) {
         });
     }
     if (albums.length > 0) {
-        sections.push({
+        var albSection = {
             title: "Tuyển tập & Album",
             layout: "shelf",
             items: albums
-        });
+        };
+        if (/^\d+$/.test(artistId)) {
+            albSection.more = { script: "tab.js", input: "artist-albums:" + artistId };
+        }
+        sections.push(albSection);
     }
 
     var result = {

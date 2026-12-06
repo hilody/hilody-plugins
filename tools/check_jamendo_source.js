@@ -347,7 +347,20 @@ test('home.js returns tabs with no fetch and tab.js parses discover/trending/new
     localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
     fetch: (url) => {
       requests.push(url);
-      return { status: 200, ok: true, json: () => ({ headers: { status: 'success' }, results: mockTracks }) };
+      const offMatch = url.match(/offset=(\d+)/);
+      const off = offMatch ? Number(offMatch[1]) : 0;
+      const results = off === 0
+        ? mockTracks
+        : Array.from({ length: 5 }, (_, i) => ({
+            id: 6000 + i,
+            name: `Jam Track P2 ${i}`,
+            artist_name: 'Jam Artist',
+            album_name: 'Jam Album',
+            duration: '200',
+            album_image: 'https://usercontent.jamendo.com/cover.jpg',
+            shareurl: `https://www.jamendo.com/track/${6000 + i}`,
+          }));
+      return { status: 200, ok: true, json: () => ({ headers: { status: 'success' }, results }) };
     },
   });
   vm.runInContext(commonCode, tabCtx);
@@ -356,6 +369,28 @@ test('home.js returns tabs with no fetch and tab.js parses discover/trending/new
   const disco = tabCtx.execute({ input: 'discover' });
   assert.strictEqual(disco.status, 'ok');
   assert.strictEqual(disco.data.sections.length, 3);
+  assert.strictEqual(disco.data.sections[0].more.script, 'tab.js');
+  assert.strictEqual(disco.data.sections[0].more.input, 'trending');
+  assert.strictEqual(disco.data.sections[1].more, undefined);
+  assert.strictEqual(disco.data.sections[2].more.script, 'tab.js');
+  assert.strictEqual(disco.data.sections[2].more.input, 'more:chillout');
+
+  const { checkPage, validateHome } = require('./validate_source_output');
+  validateHome('jamendo');
+  const chillP1 = tabCtx.execute({ input: 'more:chillout' });
+  assert.strictEqual(chillP1.status, 'ok');
+  const chillProblems = [];
+  const chillIds1 = checkPage(chillP1.data, null, 'jamendo chillout p1', chillProblems);
+  assert.strictEqual(chillIds1.length, 20);
+  assert.strictEqual(chillP1.data.next, '20');
+  assert.ok(requests[requests.length - 1].includes('fuzzytags=chillout'));
+  const chillP2 = tabCtx.execute({ input: 'more:chillout', next: chillP1.data.next });
+  assert.strictEqual(chillP2.status, 'ok');
+  const chillIds2 = checkPage(chillP2.data, chillP1.data.next, 'jamendo chillout p2', chillProblems);
+  assert.deepStrictEqual(chillProblems, []);
+  assert.strictEqual(chillIds2.length, 5);
+  assert.ok(chillIds2.every((id) => !chillIds1.includes(id)));
+  assert.strictEqual(chillP2.data.next, null);
 
   const tr = tabCtx.execute({ input: 'trending', next: null });
   assert.strictEqual(tr.status, 'ok');
@@ -395,12 +430,13 @@ test('home.js and tab.js output passes the app reader rules', () => {
   const { validateHome, validateTabs } = require('./validate_source_output');
   const home = validateHome('jamendo');
   assert.deepStrictEqual(home.problems, []);
-  const tabs = validateTabs('jamendo', home.tabs, { pages: 3 });
+  const tabs = validateTabs('jamendo', home.tabs, { pages: 3, morePages: 2 });
   if (tabs.skipped) {
     console.log(`  SKIPPED: ${tabs.skipped}`);
     return;
   }
   assert.deepStrictEqual(tabs.problems, []);
+  for (const line of tabs.summary) console.log(`  ${line}`);
 });
 
 // Genre home is an array of {title, group, color, input} (shape A) and one

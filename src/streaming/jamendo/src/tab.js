@@ -1,18 +1,23 @@
 load("common.js");
 
 var PAGE_SIZE = 20;
+var MAX_MORE_CARDS = 200;
 
 function collectTracks(rawList, out) {
-    for (var i = 0; i < rawList.length; i++) {
+    var seen = {};
+    for (var i = 0; i < rawList.length && out.length < MAX_MORE_CARDS; i++) {
         var card = parseJamendoTrack(rawList[i]);
-        if (card) out.push(card);
+        if (card && !seen[card.id]) {
+            seen[card.id] = true;
+            out.push(card);
+        }
     }
     return out;
 }
 
 // One section of the discover page. `failure` is kept so the caller can tell
 // "this section failed" from "this section is empty".
-function sectionFromTracks(title, layout, params) {
+function sectionFromTracks(title, layout, params, moreInput) {
     var wrap = jamendoGet("tracks/", params);
     if (wrap.failure) return { failure: wrap.failure };
     if (!wrap.json || !Array.isArray(wrap.json.results)) {
@@ -20,7 +25,11 @@ function sectionFromTracks(title, layout, params) {
     }
     var items = collectTracks(wrap.json.results, []);
     if (!items.length) return { empty: true };
-    return { section: { title: title, layout: layout, items: items } };
+    var section = { title: title, layout: layout, items: items };
+    if (moreInput) {
+        section.more = { script: "tab.js", input: moreInput };
+    }
+    return { section: section };
 }
 
 // The three discover sections are one page; `offset` past 0 has nothing more.
@@ -36,7 +45,7 @@ function buildDiscoverPage(offset) {
         order: "popularity_week",
         limit: 10,
         audioformat: quality
-    });
+    }, "trending");
     if (hot.section) sections.push(hot.section);
     if (hot.failure) failures.push(hot.failure);
 
@@ -54,7 +63,7 @@ function buildDiscoverPage(offset) {
         order: "popularity_total",
         limit: 8,
         audioformat: quality
-    });
+    }, "more:chillout");
     if (chill.section) sections.push(chill.section);
     if (chill.failure) failures.push(chill.failure);
 
@@ -87,16 +96,39 @@ function buildListPage(which, offset) {
     var items = collectTracks(rawTracks, []);
     var page = {
         items: items,
-        next: rawTracks.length >= PAGE_SIZE ? String(offset + PAGE_SIZE) : null
+        next: (rawTracks.length >= PAGE_SIZE && items.length > 0) ? String(offset + PAGE_SIZE) : null
     };
     if (which === "trending") page.rank = true;
     return { page: page, cacheable: true };
 }
 
+function buildChilloutMorePage(offset, inputNext) {
+    var wrap = jamendoGet("tracks/", {
+        fuzzytags: "chillout",
+        order: "popularity_total",
+        limit: PAGE_SIZE,
+        offset: offset,
+        audioformat: getAudioQuality()
+    });
+    if (wrap.failure) return { failure: wrap.failure };
+    if (!wrap.json || !Array.isArray(wrap.json.results)) {
+        return { failure: Response.error("Jamendo returned an invalid response format", { kind: ERROR_KIND.INVALID_RESPONSE }) };
+    }
+    var rawTracks = wrap.json.results;
+    var items = collectTracks(rawTracks, []);
+    if (!items.length && offset === 0) {
+        return { failure: Response.error("Jamendo returned an empty list", { kind: ERROR_KIND.UNAVAILABLE }) };
+    }
+    var nextToken = (rawTracks.length >= PAGE_SIZE && items.length > 0) ? String(offset + PAGE_SIZE) : null;
+    if (nextToken === inputNext) nextToken = null;
+    return { page: { items: items, next: nextToken }, cacheable: true };
+}
+
 function execute(input) {
     input = input || {};
     var which = trimText(input.input || "discover") || "discover";
-    var offset = input.next ? (parseInt(input.next, 10) || 0) : 0;
+    var rawNext = input.next ? trimText(input.next) : null;
+    var offset = rawNext ? (parseInt(rawNext, 10) || 0) : 0;
     if (offset < 0) offset = 0;
 
     var cacheKey = "tab:" + which + ":" + offset;
@@ -110,6 +142,8 @@ function execute(input) {
         built = buildDiscoverPage(offset);
     } else if (TAB_ORDER.hasOwnProperty(which)) {
         built = buildListPage(which, offset);
+    } else if (which === "more:chillout") {
+        built = buildChilloutMorePage(offset, rawNext);
     } else {
         return Response.error("Invalid tab: " + which, { kind: ERROR_KIND.UNAVAILABLE });
     }

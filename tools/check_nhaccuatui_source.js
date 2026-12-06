@@ -429,17 +429,86 @@ test('NhacCuaTui live tab.js discover and each area tab', () => {
   }
 });
 
-// 6d. The app's own reader rules for home.js and every tab.
-test('home.js and tab.js output passes the app reader rules', () => {
-  const { validateHome, validateTabs } = require('./validate_source_output');
+// 6d. Offline artist.js shelf `more` + tab.js artist-albums paging
+test('artist.js attaches shelf more and tab.js pages artist-albums', () => {
+  const { checkPage, validateHome } = require('./validate_source_output');
+  validateHome('nhaccuatui-source');
+  const mockResponse = {
+    success: (d) => ({ status: 'ok', data: d }),
+    error: (m, o) => ({ status: 'scriptError', message: m, opts: o }),
+  };
+  const page1Albums = Array.from({ length: 20 }, (_, i) => ({ key: `alb1_${i}`, name: `Album 1-${i}`, artistName: 'Sơn Tùng M-TP' }));
+  const page2Albums = Array.from({ length: 4 }, (_, i) => ({ key: `alb2_${i}`, name: `Album 2-${i}`, artistName: 'Sơn Tùng M-TP' }));
+
+  const makeCtx = (code) => {
+    const ctx = vm.createContext({
+      Response: mockResponse,
+      load: () => {},
+      localConfig: { getItem: () => null },
+      cacheStorage: null,
+      localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+      fetch: (url, opts) => {
+        const q = (opts && opts.queries) || {};
+        if (url.includes('/search/artist/song/63207')) {
+          return { status: 200, ok: true, header: () => null, json: () => ({ code: 0, data: [{ key: 's1', name: 'Song 1', artistName: 'Sơn Tùng M-TP', duration: 210 }] }) };
+        }
+        if (url.includes('/search/artist/album/63207')) {
+          const idx = Number(q.pageindex || 1);
+          const list = idx === 1 ? page1Albums : page2Albums;
+          return { status: 200, ok: true, header: () => null, json: () => ({ code: 0, data: list }) };
+        }
+        return { status: 404, ok: false, header: () => null, json: () => ({ code: 224 }) };
+      },
+    });
+    vm.runInContext(commonCode, ctx);
+    vm.runInContext(code, ctx);
+    return ctx;
+  };
+
+  const artCtx = makeCtx(artistCode);
+  const artRes = artCtx.execute({ id: '63207' });
+  assert.strictEqual(artRes.status, 'ok');
+  const shelf = artRes.data.sections.find((s) => s.layout === 'shelf');
+  assert.ok(shelf && shelf.more, 'artist album shelf should have more');
+  assert.strictEqual(shelf.more.script, 'tab.js');
+  assert.strictEqual(shelf.more.input, 'artist-albums:63207');
+
+  const tabCtx = makeCtx(tabCode);
+  const problems = [];
+  const p1 = tabCtx.execute({ input: shelf.more.input });
+  assert.strictEqual(p1.status, 'ok');
+  const ids1 = checkPage(p1.data, null, 'nct artist-albums p1', problems);
+  assert.strictEqual(ids1.length, 20);
+  assert.strictEqual(p1.data.next, '2');
+
+  const p2 = tabCtx.execute({ input: shelf.more.input, next: p1.data.next });
+  assert.strictEqual(p2.status, 'ok');
+  const ids2 = checkPage(p2.data, p1.data.next, 'nct artist-albums p2', problems);
+  assert.deepStrictEqual(problems, []);
+  assert.strictEqual(ids2.length, 4);
+  assert.ok(ids2.every((id) => !ids1.includes(id)));
+  assert.strictEqual(p2.data.next, null);
+});
+
+// 6e. The app's own reader rules for home.js, every tab, and artist shelf more.
+test('home.js, tab.js, and artist.js shelf more pass the app reader rules', () => {
+  const { validateHome, validateTabs, validateDetail } = require('./validate_source_output');
   const home = validateHome('nhaccuatui-source');
   assert.deepStrictEqual(home.problems, []);
-  const tabs = validateTabs('nhaccuatui-source', home.tabs, { pages: 2 });
+  const tabs = validateTabs('nhaccuatui-source', home.tabs, { pages: 2, morePages: 2 });
   if (tabs.skipped) {
     console.log(`  SKIPPED: ${tabs.skipped}`);
     return;
   }
   assert.deepStrictEqual(tabs.problems, []);
+
+  const artist = validateDetail('nhaccuatui-source', '63207', { script: 'artist.js', pages: 2 });
+  if (artist.skipped) {
+    console.log(`  SKIPPED artist: ${artist.skipped}`);
+    return;
+  }
+  assert.deepStrictEqual(artist.problems, []);
+  for (const line of artist.summary) console.log(`  artist ${line}`);
 });
 
 // 7. resolve.js URL parser

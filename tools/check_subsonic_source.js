@@ -406,6 +406,77 @@ test('home.js returns tabs with no fetch and tab.js maps each album list type', 
   assert.strictEqual(bad.status, 'scriptError');
 });
 
+// 7a. Offline fixture test: shelf `more` paging for recent, frequent, starred
+test('tab.js shelf more: offline 2-page fixture validation for recent/frequent/starred', () => {
+  const { checkPage, validateHome } = require('./validate_source_output');
+  validateHome('subsonic');
+  const mockResponse = {
+    success: (d) => ({ status: 'ok', data: d }),
+    error: (m, o) => ({ status: 'scriptError', message: m, opts: o }),
+  };
+  const tabCtx = vm.createContext({
+    Response: mockResponse,
+    load: (f) => {
+      if (f === 'crypto.js') {
+        tabCtx.CryptoJS = {
+          MD5: (s) => ({ toString: () => require('crypto').createHash('md5').update(String(s)).digest('hex') }),
+        };
+      }
+    },
+    localConfig: { getItem: () => null },
+    cacheStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    fetch: (url) => {
+      const type = (url.match(/type=([a-z]+)/) || [])[1] || 'recent';
+      const offsetMatch = url.match(/offset=(\d+)/);
+      const offset = offsetMatch ? Number(offsetMatch[1]) : 0;
+      const count = offset === 0 ? 20 : (offset === 20 ? 6 : 0);
+      const albums = Array.from({ length: count }, (_, i) => ({
+        id: `${type}-${offset + i}`,
+        name: `Album ${type} ${offset + i}`,
+        artist: `Artist ${i}`,
+        year: 2024,
+        coverArt: `cov-${offset + i}`,
+      }));
+      return {
+        status: 200, ok: true,
+        text: () => JSON.stringify({
+          'subsonic-response': {
+            status: 'ok', version: '1.16.1',
+            albumList2: { album: albums },
+          },
+        }),
+      };
+    },
+  });
+  vm.runInContext(commonCode, tabCtx);
+  vm.runInContext(tabCode, tabCtx);
+
+  for (const which of ['recent', 'frequent', 'starred']) {
+    const tabRes = tabCtx.execute({ input: which });
+    assert.strictEqual(tabRes.status, 'ok');
+    const shelf = tabRes.data.sections[0];
+    assert.strictEqual(shelf.layout, 'shelf');
+    assert.strictEqual(shelf.more.script, 'tab.js');
+    assert.strictEqual(shelf.more.input, `more:${which}`);
+
+    const problems = [];
+    const p1 = tabCtx.execute({ input: shelf.more.input });
+    assert.strictEqual(p1.status, 'ok');
+    const ids1 = checkPage(p1.data, null, `subsonic ${which} more p1`, problems);
+    assert.strictEqual(ids1.length, 20);
+    assert.strictEqual(p1.data.next, '20');
+
+    const p2 = tabCtx.execute({ input: shelf.more.input, next: p1.data.next });
+    assert.strictEqual(p2.status, 'ok');
+    const ids2 = checkPage(p2.data, p1.data.next, `subsonic ${which} more p2`, problems);
+    assert.deepStrictEqual(problems, []);
+    assert.strictEqual(ids2.length, 6);
+    assert.ok(ids2.every((id) => !ids1.includes(id)));
+    assert.strictEqual(p2.data.next, null);
+  }
+});
+
 // 7b. Live tab.js test
 test('Live tab.js: returns albums for each tab', () => {
   for (const which of ['recent', 'frequent', 'starred']) {
