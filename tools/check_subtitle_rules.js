@@ -1,6 +1,6 @@
 'use strict';
 // Self-test of the subtitle rules in validate_source_output.js.
-const { subtitleProblem, detailCountProblem, artworkHostProblem, checkCard, checkFilters, checkGenres } = require('./validate_source_output');
+const { subtitleProblem, detailCountProblem, artistProblem, artworkHostProblem, checkCard, checkFilters, checkGenres } = require('./validate_source_output');
 
 const flagged = [
   ['Album (12 bài hát)', 'ZingMP3'],
@@ -74,6 +74,17 @@ validateHome('youtube');
 const p12 = [];
 checkCard({ id: 't12', kind: 'track', title: 'Song', artist: 'YouTube' }, 'c12', p12);
 if (!p12.some((e) => e.includes('equals source name'))) { console.error('artist == source not flagged'); bad++; }
+
+// artist must not look like a count, duration, date, or kind word
+for (const badArtist of ['212K', '1.2M', '1,4 T', '3:45', '1:02:15', '1y ago', '2mo ago', '2 năm trước', 'views', 'lượt xem', '212K views', '1,2 Tr lượt xem', 'Song', 'Video', 'Bài hát']) {
+  if (!artistProblem(badArtist, 'YouTube')) { console.error(`bad artist not flagged: ${badArtist}`); bad++; }
+  const pa = [];
+  checkCard({ id: 'ta', kind: 'track', title: 'Divide', artist: badArtist }, 'ca', pa);
+  if (!pa.length) { console.error(`checkCard did not flag bad artist: ${badArtist}`); bad++; }
+}
+for (const okArtist of ['Ed Sheeran', 'The Weeknd', '7clouds', '21 Savage', '50 Cent', 'Maroon 5', 'Sơn Tùng M-TP']) {
+  if (artistProblem(okArtist, 'YouTube')) { console.error(`valid artist wrongly flagged: ${okArtist}`); bad++; }
+}
 
 // checkFilters rules: non-empty string input, title 1-50 chars, <= 20 filters, no id-only or object input
 const f1 = [];

@@ -44,17 +44,10 @@ function parseTwoRowItem(item) {
 
     var title = getTextValue(item.title) || "Untitled";
     if (isAlbum) title = stripKindPrefix(title);
-    var rawParts = splitYtmRuns(item.subtitle);
-    var cleanParts = [];
-    for (var p = 0; p < rawParts.length; p++) {
-        if (!KIND_ONLY_PART.test(rawParts[p]) && !COUNT_ONLY_PART.test(rawParts[p])) {
-            cleanParts.push(rawParts[p]);
-        }
-    }
-    var merged = mergeArtistParts(cleanParts);
-    var artist = merged.artist;
-    if (SOURCE_ONLY_PART.test(artist)) artist = "";
-    var extra = joinExtraParts(merged.rest, artist);
+    var parsed = parseYtmSubtitleRuns(item.subtitle, isAlbum);
+    var artist = parsed.artist;
+    if (isAlbum && SOURCE_ONLY_PART.test(artist)) artist = "";
+    var extra = joinExtraParts(parsed.extraParts, artist);
     var thumbs = null;
     if (item.thumbnailRenderer && item.thumbnailRenderer.musicThumbnailRenderer) {
         var tn = item.thumbnailRenderer.musicThumbnailRenderer.thumbnail;
@@ -71,7 +64,7 @@ function parseTwoRowItem(item) {
         };
         if (artist) {
             albumCard.artist = artist;
-            albumCard.artists = [{ id: "", title: artist }];
+            albumCard.artists = [{ id: parsed.channelId || "", title: artist }];
         }
         if (extra) albumCard.subtitle = extra;
         return albumCard;
@@ -80,12 +73,18 @@ function parseTwoRowItem(item) {
         kind: "track",
         id: videoId,
         title: title,
-        artists: artist ? [{ id: "", title: artist }] : [],
+        artists: artist ? [{ id: parsed.channelId || "", title: artist }] : [],
         artworkUrl: artworkUrl,
         webUrl: YT_BASE + "/watch?v=" + videoId
     };
     if (artist) trackCard.artist = artist;
+    if (parsed.albumInfo && parsed.albumInfo.title) {
+        trackCard.album = parsed.albumInfo.title;
+        if (parsed.albumInfo.id) trackCard.albums = [{ id: parsed.albumInfo.id, title: parsed.albumInfo.title }];
+    }
+    if (parsed.plays > 0) trackCard.plays = parsed.plays;
     if (extra) trackCard.subtitle = extra;
+    if (parsed.durationMs > 0) trackCard.durationMs = parsed.durationMs;
     return trackCard;
 }
 

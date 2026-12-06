@@ -1,6 +1,6 @@
 load("common.js");
 
-function buildPageResult(items, playlists, channels, continuationToken, filter, officialArtist) {
+function buildPageResult(items, playlists, channels, continuationToken, filter, topCard) {
     var filters = [
         { title: "Songs & Videos", input: "videos" },
         { title: "Playlists", input: "playlists" },
@@ -70,17 +70,18 @@ function buildPageResult(items, playlists, channels, continuationToken, filter, 
         else otherItems.push(items[i]);
     }
 
-    if (officialArtist) {
+    if (topCard) {
         sections.push({
             title: "Top Result",
             layout: "top",
-            items: [officialArtist]
+            items: [topCard]
         });
-        if (trackItems.length > 0) {
+        var remainingTracks = trackItems.filter(function(x) { return x.id !== topCard.id; });
+        if (remainingTracks.length > 0) {
             sections.push({
                 title: "Songs & Videos",
                 layout: "list",
-                items: trackItems.slice(0, 15),
+                items: remainingTracks.slice(0, 15),
                 more: { filter: "videos" }
             });
         }
@@ -99,18 +100,21 @@ function buildPageResult(items, playlists, channels, continuationToken, filter, 
     }
 
     var allPlaylists = playlists.concat(otherItems.filter(function(x) { return x.kind === "playlist"; }));
-    if (allPlaylists.length > 0) {
+    var shelfPlaylists = topCard
+        ? allPlaylists.filter(function(x) { return x.id !== topCard.id; })
+        : allPlaylists;
+    if (shelfPlaylists.length > 0) {
         sections.push({
             title: "Playlists",
             layout: "shelf",
-            items: allPlaylists.slice(0, 10),
+            items: shelfPlaylists.slice(0, 10),
             more: { filter: "playlists" }
         });
     }
 
     var allChannels = channels.concat(otherItems.filter(function(x) { return x.kind === "artist"; }));
-    var shelfChannels = officialArtist
-        ? allChannels.filter(function(x) { return x.id !== officialArtist.id; })
+    var shelfChannels = topCard
+        ? allChannels.filter(function(x) { return x.id !== topCard.id; })
         : allChannels;
     if (shelfChannels.length > 0) {
         sections.push({
@@ -143,6 +147,16 @@ function parseAllFromInitialData(initialData) {
     var channels = [];
     var seenChannels = {};
     var officialArtist = null;
+    var musicTopCard = null;
+
+    var mRenderers = collectRenderers(initialData, "musicCardShelfRenderer");
+    for (var m = 0; m < mRenderers.length; m++) {
+        var mCard = parseMusicCardShelf(mRenderers[m]);
+        if (mCard) {
+            if (!musicTopCard) musicTopCard = mCard;
+            break;
+        }
+    }
 
     var pRenderers = collectRenderers(initialData, "playlistRenderer");
     for (var i = 0; i < pRenderers.length; i++) {
@@ -173,7 +187,7 @@ function parseAllFromInitialData(initialData) {
         items: raw.items,
         playlists: playlists,
         channels: channels,
-        officialArtist: officialArtist,
+        officialArtist: officialArtist || musicTopCard,
         next: raw.next
     };
 }

@@ -128,10 +128,34 @@ function checkId(id, where, problems) {
 }
 
 
-const KIND_WORDS = 'nghệ sĩ|album|playlist|danh sách phát|đĩa nhạc|đĩa đơn|single|ep|bài hát|track|song|artist|thể loại|genre';
+const KIND_WORDS = 'nghệ sĩ|album|playlist|danh sách phát|đĩa nhạc|đĩa đơn|single|ep|bài hát|track|song|video|artist|thể loại|genre';
 const KIND_ONLY = new RegExp(`^(${KIND_WORDS})(\\s*\\(\\d+\\s*(bài hát|bài|tracks?|songs?)\\))?$`, 'i');
 const KIND_PHRASE = new RegExp(`^(${KIND_WORDS}) (trên|của) `, 'i');
 const COUNT_ONLY = /^\d[\d.,\s]*\s*(bài hát|bài|đài phát sóng|đài phát|đài|tracks?|songs?|stations?)$/i;
+const ARTIST_DURATION = /^\d{1,2}:\d{2}(?::\d{2})?$/;
+const ARTIST_COMPACT_COUNT = /^\d[\d.,]*\s*(?:K|M|B|T|N|Tr|Tỉ)$/i;
+const ARTIST_METRIC_COUNT = /^\d[\d.,\s]*(?:K|M|B|T|N|Tr|Tỉ)?\s*(?:views?|plays?|subscribers?|subs?|watching|videos?|bài hát|bài|tracks?|songs?|stations?|lượt\s*xem|lượt\s*phát|lượt\s*nghe|người\s*đăng\s*ký|đang\s*xem)$/i;
+const ARTIST_METRIC_WORD = /^(?:no\s+views?|không\s+có\s+lượt\s+xem|views?|plays?|lượt\s*xem|lượt\s*phát|lượt\s*nghe)$/i;
+const ARTIST_RELATIVE_DATE = /^(?:(?:streamed|premiered|updated)\s+)?\d+\s*(?:s|sec|secs|second|seconds|m|min|mins|minute|minutes|h|hr|hrs|hour|hours|d|day|days|w|wk|wks|week|weeks|mo|mos|month|months|y|yr|yrs|year|years)\s*ago$|^(?:(?:phát\s+trực\s+tiếp|công\s+chiếu|cập\s+nhật)\s+)?\d+\s*(?:giây|phút|giờ|ngày|tuần|tháng|năm)\s*trước$|^(?:today|yesterday|just\s+now|hôm\s+nay|hôm\s+qua|vừa\s+xong)$/i;
+
+const ARTIST_KIND_WORD = /^(?:bài hát|track|song|video|videos|album|single|ep|playlist|danh sách phát|đĩa nhạc|đĩa đơn|thể loại|genre)$/i;
+
+/** Problem text when an artist field looks like a count, duration, date, kind word, or the source name. */
+function artistProblem(artist, sourceName) {
+  const s = String(artist || '').trim().replace(/\u00a0/g, ' ');
+  if (!s) return null;
+  const sourceLower = String(sourceName || '').trim().toLowerCase();
+  if (sourceLower && s.toLowerCase() === sourceLower) {
+    return `artist "${s}" equals source name "${sourceName}"`;
+  }
+  if (ARTIST_DURATION.test(s)) return `artist "${s}" looks like a duration`;
+  if (ARTIST_COMPACT_COUNT.test(s) || ARTIST_METRIC_COUNT.test(s) || ARTIST_METRIC_WORD.test(s) || COUNT_ONLY.test(s)) {
+    return `artist "${s}" looks like a count`;
+  }
+  if (ARTIST_RELATIVE_DATE.test(s)) return `artist "${s}" looks like a date`;
+  if (ARTIST_KIND_WORD.test(s)) return `artist "${s}" looks like a kind word`;
+  return null;
+}
 let activeSource = '';
 let activeHosts = [];
 // Plugins exempt from the artwork host rule. radio-browser covers are station favicons on arbitrary hosts;
@@ -208,12 +232,12 @@ function checkCard(card, where, problems) {
   }
   const isTrack = card.kind == null || card.kind === 'track';
   const artist = typeof card.artist === 'string' ? card.artist.trim() : '';
-  const sourceLower = String(activeSource || '').trim().toLowerCase();
   if (isTrack && !artist && !MISSING_ARTIST_OPT_OUT.has(activeSlug)) {
     problems.push(`${where}: track card missing artist`);
   }
-  if (artist && sourceLower && artist.toLowerCase() === sourceLower) {
-    problems.push(`${where}: artist "${artist}" equals source name "${activeSource}"`);
+  if (artist) {
+    const ap = artistProblem(artist, activeSource);
+    if (ap) problems.push(`${where}: ${ap}`);
   }
   if (card.subtitle != null) {
     const sub = typeof card.subtitle === 'string' ? card.subtitle.trim() : '';
@@ -896,4 +920,4 @@ function main(argv) {
 
 if (require.main === module) main(process.argv);
 
-module.exports = { sampleGenres, subtitleProblem, detailCountProblem, artworkHostProblem, checkGenres, validateGenreHome, validateGenreAnswer, validateHome, validateTabs, validateDetail, validateSearch, validateSearchFilters, resolveScript, checkCard, checkFilters, checkPage };
+module.exports = { sampleGenres, subtitleProblem, detailCountProblem, artistProblem, artworkHostProblem, checkGenres, validateGenreHome, validateGenreAnswer, validateHome, validateTabs, validateDetail, validateSearch, validateSearchFilters, resolveScript, checkCard, checkFilters, checkPage };
