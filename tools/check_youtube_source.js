@@ -174,6 +174,14 @@ test('search.js: card parsing from videoRenderer and lockupViewModel', () => {
   const card3 = ctx.parseCardFromLockup(mockSquareLockup);
   assert.strictEqual(card3.artworkUrl, 'https://lh3.googleusercontent.com/album_square.jpg', 'Square thumbnail should be prioritized');
 
+  // Square playlist art: pick 640x640 sddefault over 1200x1200 maxresdefault (>2 MiB PNG)
+  const pickedPlaylistArt = ctx.chooseArtworkUrl([
+    { url: 'https://i9.ytimg.com/s_p/RD1/mqdefault.jpg', width: 180, height: 180 },
+    { url: 'https://i9.ytimg.com/s_p/RD1/sddefault.jpg', width: 640, height: 640 },
+    { url: 'https://i9.ytimg.com/s_p/RD1/maxresdefault.jpg', width: 1200, height: 1200 },
+  ], 'RD1');
+  assert.strictEqual(pickedPlaylistArt, 'https://i9.ytimg.com/s_p/RD1/sddefault.jpg', 'Should pick 640x640 square art over 1200x1200');
+
   // Fixture: officialCardViewModel (artist card in search results)
   const mockOfficialCard = {
     header: {

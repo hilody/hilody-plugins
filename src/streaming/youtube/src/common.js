@@ -843,16 +843,25 @@ function chooseArtworkUrl(thumbnails, videoId) {
         return sanitizeArtworkUrl("", videoId);
     }
 
-    // 1. Prioritize square thumbnail (album art, artist art)
-    var squareThumb = null;
+    // 1. Prioritize square thumbnail (album art, playlist art).
+    // Prefer the largest square in [300, 800] px (e.g. 640x640 sddefault.jpg
+    // instead of 1200x1200 maxresdefault.jpg, which i9.ytimg.com serves as
+    // >2 MiB PNGs that exceed the app's cover download limit).
+    var bestSquare = null;
+    var largestSquare = null;
     for (var i = 0; i < thumbnails.length; i++) {
         var t = thumbnails[i];
         if (t && t.url && t.width && t.height && Math.abs(t.width - t.height) <= 2) {
-            if (!squareThumb || (t.width || 0) > (squareThumb.width || 0)) {
-                squareThumb = t;
+            var w = t.width || 0;
+            if (w >= 300 && w <= 800 && (!bestSquare || w > (bestSquare.width || 0))) {
+                bestSquare = t;
+            }
+            if (!largestSquare || w > (largestSquare.width || 0)) {
+                largestSquare = t;
             }
         }
     }
+    var squareThumb = bestSquare || largestSquare;
     if (squareThumb && squareThumb.url) {
         return sanitizeArtworkUrl(squareThumb.url, videoId);
     }
