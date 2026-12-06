@@ -3,12 +3,12 @@
     "apiVersion": 1,
     "type": "translate",
     "name": "Baidu Translate",
-    "version": 2,
+    "version": 3,
     "hosts": [
       "fanyi-api.baidu.com"
     ],
     "languages": ["*"],
-    "author": "kanaru313",
+    "author": "hilody",
     "description": "Translates lyrics line by line with Baidu Translate Open API (https://fanyi-api.baidu.com). Needs your own Baidu Translation App ID and Secret Key."
   },
   "script": {

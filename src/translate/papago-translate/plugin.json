@@ -3,14 +3,14 @@
     "apiVersion": 1,
     "type": "translate",
     "name": "Naver Papago Translate",
-    "version": 2,
+    "version": 3,
     "hosts": [
       "papago.apigw.ntruss.com",
       "naveropenapi.apigw.ntruss.com",
       "openapi.naver.com"
     ],
     "languages": ["*"],
-    "author": "kanaru313",
+    "author": "hilody",
     "description": "Translates lyrics line by line with Naver Papago Translation API (NAVER Cloud Platform / Naver Developers). Renowned for superior Korean and Japanese translation quality."
   },
   "script": {

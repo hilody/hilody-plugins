@@ -1,6 +1,6 @@
-// Runs a translate plugin's `execute(input)` in Node with the Kanaru host
+// Runs a translate plugin's `execute(input)` in Node with the Hilody host
 // globals stubbed: Response, load (reads src/<name>.js into the same scope),
-// localConfig, console and a fetch you pass in. Kanaru's own runtime is
+// localConfig, console and a fetch you pass in. Hilody's own runtime is
 // QuickJS; this only approximates it (no limits, no host allowlist).
 const fs = require('fs');
 const path = require('path');

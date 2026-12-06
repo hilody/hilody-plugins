@@ -1,11 +1,11 @@
 {
   "metadata": {
     "name": "Radio Browser",
-    "author": "Kanaru Contributors",
-    "version": 15,
+    "author": "Hilody Contributors",
+    "version": 16,
     "apiVersion": 1,
     "type": "streaming",
-    "description": "Global live FM/AM radio streaming source (Icecast/Shoutcast, continuous streams) for Kanaru powered by the open Radio Browser database. Supports search, trending stations, browsing by genre and country, related stations, and direct stream URL resolution.",
+    "description": "Global live FM/AM radio streaming source (Icecast/Shoutcast, continuous streams) for Hilody powered by the open Radio Browser database. Supports search, trending stations, browsing by genre and country, related stations, and direct stream URL resolution.",
     "hosts": [
       "de1.api.radio-browser.info",
       "at1.api.radio-browser.info",

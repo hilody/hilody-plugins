@@ -3,7 +3,7 @@ load("crypto.js");
 var DEFAULT_SERVER = "https://demo.navidrome.org";
 var CACHE_PREFIX = "subsonic:";
 var SUBSONIC_API_VERSION = "1.16.1";
-var CLIENT_NAME = "Kanaru";
+var CLIENT_NAME = "Hilody";
 
 var ERROR_KIND = {
     AUTH: "auth",               // Invalid username/password, expired token, or insufficient permissions
@@ -152,7 +152,7 @@ function subsonicGet(endpoint, params) {
         res = fetch(url, {
             headers: {
                 "Accept": "application/json",
-                "User-Agent": "Kanaru/1.0 (+https://github.com/hieu313/kanaru)"
+                "User-Agent": "Hilody/1.0 (+https://github.com/hilody/hilody)"
             }
         });
     } catch (e) {

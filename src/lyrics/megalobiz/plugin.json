@@ -3,12 +3,12 @@
     "apiVersion": 1,
     "type": "lyrics",
     "name": "Megalobiz",
-    "version": 1,
+    "version": 2,
     "hosts": [
       "api.megalobiz.com"
     ],
     "languages": ["*"],
-    "author": "kanaru313",
+    "author": "hilody",
     "description": "Finds synchronized (LRC) lyrics from Megalobiz (megalobiz.com) using its official public API."
   },
   "script": {

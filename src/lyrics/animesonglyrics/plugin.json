@@ -3,7 +3,7 @@
     "apiVersion": 1,
     "type": "lyrics",
     "name": "Anime Song Lyrics",
-    "version": 1,
+    "version": 2,
     "hosts": [
       "www.animesonglyrics.com",
       "animesonglyrics.com"
@@ -13,7 +13,7 @@
       "en",
       "*"
     ],
-    "author": "kanaru313",
+    "author": "hilody",
     "description": "Finds anime theme song lyrics from Anime Song Lyrics (animesonglyrics.com) featuring Romaji, Kanji, and English translations."
   },
   "script": {

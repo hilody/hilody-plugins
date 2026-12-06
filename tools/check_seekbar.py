@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check that every seekbar plugin in src/seekbar/<slug>/ follows the seekbar format v1 rules.
 
-The rules mirror what the Kanaru app enforces at install time (strict, first problem wins,
+The rules mirror what the Hilody app enforces at install time (strict, first problem wins,
 the message names the key path). Lottie rules: tools/lottie_rules.py (port of the app's lottie_rules.dart).
 
   python3 -I tools/check_seekbar.py             check every sample

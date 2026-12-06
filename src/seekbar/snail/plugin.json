@@ -5,8 +5,8 @@
     "slug": "snail",
     "name": "Ốc sên",
     "description": "Ốc sên bò để lại vệt nhầy, màu cố định không theo theme.",
-    "version": 2,
-    "author": "kanaru313",
+    "version": 3,
+    "author": "hilody",
     "license": "CC0-1.0"
   },
   "seekbar": {

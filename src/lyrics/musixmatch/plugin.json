@@ -3,10 +3,10 @@
     "apiVersion": 1,
     "type": "lyrics",
     "name": "Musixmatch",
-    "version": 4,
+    "version": 5,
     "hosts": ["apic-appmobile.musixmatch.com"],
     "languages": ["*"],
-    "author": "kanaru313",
+    "author": "hilody",
     "description": "Finds synced (LRC) lyrics at Musixmatch through its mobile API. Not affiliated with Musixmatch; it may stop working when the service changes."
   },
   "script": {

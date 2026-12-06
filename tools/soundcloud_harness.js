@@ -2,8 +2,8 @@
 /**
  * soundcloud_harness.js
  *
- * Runs Kanaru SoundCloud source plugin scripts (`search.js` or `stream.js`) in Node.js
- * with simulated Kanaru QuickJS host globals and synchronous HTTP fetch via curl.
+ * Runs Hilody SoundCloud source plugin scripts (`search.js` or `stream.js`) in Node.js
+ * with simulated Hilody QuickJS host globals and synchronous HTTP fetch via curl.
  */
 
 const fs = require('fs');

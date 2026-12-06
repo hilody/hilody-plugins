@@ -3,10 +3,10 @@
     "apiVersion": 1,
     "type": "lyrics",
     "name": "ZingMP3",
-    "version": 3,
+    "version": 4,
     "hosts": ["zingmp3.vn", "static-zmp3.zmdcdn.me"],
     "languages": ["vi"],
-    "author": "kanaru313",
+    "author": "hilody",
     "description": "Finds synced (LRC) lyrics at ZingMP3 through its unofficial web API. Not affiliated with ZingMP3; it may stop working when the service changes."
   },
   "script": {

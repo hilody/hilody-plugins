@@ -3,7 +3,7 @@
  * validate_source_output.js
  *
  * Checks a streaming plugin's `home` and `tab` output against the rules the
- * Kanaru app applies when it reads them (lib/src/online/data/contract).
+ * Hilody app applies when it reads them (lib/src/online/data/contract).
  * Runs the real scripts through source_harness.js, so everything it reports
  * is what the app would drop, on top of what the plugin itself promised.
  *

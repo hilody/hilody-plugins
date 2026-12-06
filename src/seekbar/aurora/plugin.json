@@ -5,8 +5,8 @@
     "slug": "aurora",
     "name": "Cực quang",
     "description": "Dạng sóng phản chiếu hai cực, chuyển màu xanh ngọc sang tím, phát sáng huyền ảo.",
-    "version": 1,
-    "author": "kanaru313",
+    "version": 2,
+    "author": "hilody",
     "license": "CC0-1.0"
   },
   "seekbar": {

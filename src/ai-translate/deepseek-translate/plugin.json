@@ -3,12 +3,12 @@
     "apiVersion": 1,
     "type": "ai-translate",
     "name": "DeepSeek Translate",
-    "version": 4,
+    "version": 5,
     "hosts": [
       "api.deepseek.com"
     ],
     "languages": ["*"],
-    "author": "kanaru313",
+    "author": "hilody",
     "description": "Translates lyrics line by line with the DeepSeek API, keeping the singer’s voice and the lines in sync. Needs your own API key from platform.deepseek.com; the lines, and the title, artist and lyrics when song context is on, are sent to DeepSeek."
   },
   "script": {

@@ -3,12 +3,12 @@
     "apiVersion": 1,
     "type": "translate",
     "name": "Edge Translate",
-    "version": 1,
+    "version": 2,
     "hosts": [
       "edge.microsoft.com"
     ],
     "languages": ["*"],
-    "author": "kanaru313",
+    "author": "hilody",
     "description": "Translates lyrics line by line using Microsoft Edge Translation service. Works out of the box with no API key or token required."
   },
   "script": {

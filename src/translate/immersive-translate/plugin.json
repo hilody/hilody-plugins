@@ -3,13 +3,13 @@
     "apiVersion": 1,
     "type": "translate",
     "name": "Immersive Translate",
-    "version": 3,
+    "version": 4,
     "hosts": [
       "api2.immersivetranslate.com",
       "api2.imtedge.com"
     ],
     "languages": ["*"],
-    "author": "kanaru313",
+    "author": "hilody",
     "description": "Translates lyrics line by line using Immersive Translate (supporting BabelFast, DeepL Pro, GPT, Claude, Gemini, DeepSeek models with your Immersive Translate user token)."
   },
   "script": {

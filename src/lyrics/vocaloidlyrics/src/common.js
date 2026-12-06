@@ -1,6 +1,6 @@
 // Common helpers for Vocaloid Lyrics Wiki plugin.
 var API_URL = 'https://vocaloidlyrics.miraheze.org/w/api.php';
-var USER_AGENT = 'Kanaru (https://github.com/hieu313/kanaru)';
+var USER_AGENT = 'Hilody (https://github.com/hilody/hilody)';
 
 function wikiGet(params) {
   var queryParts = ['format=json'];

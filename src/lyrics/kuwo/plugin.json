@@ -3,7 +3,7 @@
     "apiVersion": 1,
     "type": "lyrics",
     "name": "Kuwo Music",
-    "version": 2,
+    "version": 3,
     "hosts": [
       "search.kuwo.cn",
       "kuwo.cn",
@@ -13,7 +13,7 @@
       "zh",
       "*"
     ],
-    "author": "kanaru313",
+    "author": "hilody",
     "description": "Finds synced (LRC) lyrics at Kuwo Music (酷我音乐) through its public web API."
   },
   "script": {

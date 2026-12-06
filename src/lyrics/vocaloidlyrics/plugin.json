@@ -3,7 +3,7 @@
     "apiVersion": 1,
     "type": "lyrics",
     "name": "Vocaloid Lyrics Wiki",
-    "version": 1,
+    "version": 2,
     "hosts": [
       "vocaloidlyrics.miraheze.org"
     ],
@@ -12,7 +12,7 @@
       "en",
       "*"
     ],
-    "author": "kanaru313",
+    "author": "hilody",
     "description": "Finds multi-version Vocaloid, CeVIO, Utaite, and Synthesizer V lyrics from Vocaloid Lyrics Wiki (vocaloidlyrics.miraheze.org), featuring Japanese, Romaji, and English translations."
   },
   "script": {

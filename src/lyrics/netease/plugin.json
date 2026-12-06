@@ -3,10 +3,10 @@
     "apiVersion": 1,
     "type": "lyrics",
     "name": "NetEase Cloud Music",
-    "version": 5,
+    "version": 6,
     "hosts": ["music.163.com"],
     "languages": ["zh"],
-    "author": "kanaru313",
+    "author": "hilody",
     "description": "Finds synced (LRC) lyrics at NetEase Cloud Music through its unofficial web API. Not affiliated with NetEase; it may stop working when the service changes. Translations are not used."
   },
   "script": {

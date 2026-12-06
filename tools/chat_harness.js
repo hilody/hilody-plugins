@@ -2,7 +2,7 @@
 //
 //   node tools/chat_harness.js --self-test     -> prints `ok`
 //
-// The plugin runs in `vm.createContext` with ONLY the Kanaru host globals
+// The plugin runs in `vm.createContext` with ONLY the Hilody host globals
 // (Response, fetch, sleep, emit, console/Log, localConfig, localStorage, load,
 // plus JSON, Math and a Date whose clock is injectable). `TextEncoder`,
 // `Buffer`, `require`, `process`, `setTimeout`, `URL` ... are undefined, and

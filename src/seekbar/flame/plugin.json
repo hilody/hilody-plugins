@@ -5,8 +5,8 @@
     "slug": "flame",
     "name": "Ngọn lửa",
     "description": "Vạch sóng đổi màu theo độ cao từ vàng sang đỏ rực, tia lửa bập bùng bay lên.",
-    "version": 2,
-    "author": "kanaru313",
+    "version": 3,
+    "author": "hilody",
     "license": "CC0-1.0"
   },
   "seekbar": {

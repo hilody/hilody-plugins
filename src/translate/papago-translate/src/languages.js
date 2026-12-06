@@ -1,4 +1,4 @@
-// Kanaru language codes mapped to Naver Papago Translation API codes.
+// Hilody language codes mapped to Naver Papago Translation API codes.
 var PAPAGO_TARGETS = {
   ko: 'ko',
   en: 'en',

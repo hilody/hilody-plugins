@@ -1,11 +1,11 @@
 {
   "metadata": {
     "name": "Jamendo Music",
-    "author": "Kanaru Contributors",
-    "version": 10,
+    "author": "Hilody Contributors",
+    "version": 11,
     "apiVersion": 1,
     "type": "streaming",
-    "description": "Jamendo Music streaming source (api.jamendo.com - MP3 320 kbps) for Kanaru. Explore the world's largest Creative Commons independent music catalog with over 600,000 royalty-free tracks.",
+    "description": "Jamendo Music streaming source (api.jamendo.com - MP3 320 kbps) for Hilody. Explore the world's largest Creative Commons independent music catalog with over 600,000 royalty-free tracks.",
     "hosts": [
       "api.jamendo.com",
       "*.jamendo.com",

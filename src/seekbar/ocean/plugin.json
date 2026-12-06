@@ -5,8 +5,8 @@
     "slug": "ocean",
     "name": "Sóng biển",
     "description": "Con sóng đại dương chuyển sắc từ xanh thẳm lên bọt sóng sáng, tung bọt nước khi phát nhạc.",
-    "version": 1,
-    "author": "kanaru313",
+    "version": 2,
+    "author": "hilody",
     "license": "CC0-1.0"
   },
   "seekbar": {

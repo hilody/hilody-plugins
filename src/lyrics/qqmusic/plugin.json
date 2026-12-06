@@ -3,10 +3,10 @@
     "apiVersion": 1,
     "type": "lyrics",
     "name": "QQ Music",
-    "version": 3,
+    "version": 4,
     "hosts": ["c.y.qq.com", "i.y.qq.com", "u.y.qq.com"],
     "languages": ["zh"],
-    "author": "kanaru313",
+    "author": "hilody",
     "description": "Finds synced (LRC) lyrics at QQ Music (QQ音乐) through its unofficial web API. Not affiliated with QQ Music or Tencent; it may stop working when the service changes."
   },
   "script": {

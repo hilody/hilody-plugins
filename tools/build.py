@@ -10,7 +10,7 @@ import check_seekbar  # the one set of seekbar rules (also run alone: tools/chec
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC, DIST = ROOT / "src", ROOT / "dist"
-CATALOG_META = {"name": "Kanaru plugins", "author": "kanaru313"}
+CATALOG_META = {"name": "Hilody plugins", "author": "hilody"}
 
 def build_one(plugin_dir: pathlib.Path) -> dict:
     manifest = json.loads((plugin_dir / "plugin.json").read_text(encoding="utf-8"))
@@ -41,7 +41,7 @@ def build_one(plugin_dir: pathlib.Path) -> dict:
         if key in meta:
             entry[key] = meta[key]
     if meta.get("type") == "seekbar" and "lottie" in (manifest["seekbar"].get("thumb") or {}):
-        # An app that does not know Lottie counts the entry as "needs a newer Kanaru".
+        # An app that does not know Lottie counts the entry as "needs a newer Hilody".
         entry["features"] = ["seekbar.lottie"]
     if (plugin_dir / "icon.png").exists():
         (out / "icon.png").write_bytes((plugin_dir / "icon.png").read_bytes())

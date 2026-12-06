@@ -3,13 +3,13 @@
     "apiVersion": 1,
     "type": "translate",
     "name": "DeepL Translate",
-    "version": 5,
+    "version": 6,
     "hosts": [
       "api-free.deepl.com",
       "api.deepl.com"
     ],
     "languages": ["*"],
-    "author": "kanaru313",
+    "author": "hilody",
     "description": "Translates lyrics line by line with the DeepL API. Needs your own API key (a Free key ends with :fx); the lines, and the title and artist when song context is on, are sent to DeepL."
   },
   "script": {

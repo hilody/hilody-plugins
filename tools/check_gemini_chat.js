@@ -14,7 +14,7 @@ const MODEL = 'gemini-3.5-flash-lite';
 
 const user = (text) => ({ role: 'user', parts: [{ type: 'text', text }] });
 const baseInput = (over) => ({
-  v: 1, model: MODEL, system: 'You are the Kanaru assistant.', boundary: 'k7f3a9c2e1',
+  v: 1, model: MODEL, system: 'You are the Hilody assistant.', boundary: 'k7f3a9c2e1',
   messages: [user('Hi there')], tools: [], toolChoice: 'auto', options: { maxOutputTokens: null }, ...over,
 });
 const cand = (parts, finishReason, extra) => ({
@@ -64,7 +64,7 @@ t('text only', () => {
     'https://generativelanguage.googleapis.com/v1beta/models/' + MODEL + ':streamGenerateContent?alt=sse');
   const texts = r.emits.filter((e) => e.value.t === 'text').map((e) => e.value.d).join('');
   assert.strictEqual(texts, 'Hello world');
-  assert.deepStrictEqual(body(r).systemInstruction, { parts: [{ text: 'You are the Kanaru assistant.' }] });
+  assert.deepStrictEqual(body(r).systemInstruction, { parts: [{ text: 'You are the Hilody assistant.' }] });
   assert.deepStrictEqual(body(r).contents, [{ role: 'user', parts: [{ text: 'Hi there' }] }]);
   assert.deepStrictEqual(r.emits.filter((e) => e.value.t === 'status').map((e) => e.value.s), ['thinking', 'generating']);
 });

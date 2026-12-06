@@ -5,8 +5,8 @@
     "slug": "rocket",
     "name": "Tàu vũ trụ",
     "description": "Tàu thám hiểm bay lướt trên đường sóng, động cơ phụt lửa khi lướt đi.",
-    "version": 5,
-    "author": "kanaru313",
+    "version": 6,
+    "author": "hilody",
     "license": "CC0-1.0"
   },
   "seekbar": {

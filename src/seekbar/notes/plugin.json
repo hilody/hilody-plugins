@@ -5,8 +5,8 @@
     "slug": "notes",
     "name": "Nốt nhạc",
     "description": "Đường lượn theo nhạc, nốt nhạc bay ra từ đầu thanh.",
-    "version": 2,
-    "author": "kanaru313",
+    "version": 3,
+    "author": "hilody",
     "license": "CC0-1.0"
   },
   "seekbar": {

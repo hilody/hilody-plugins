@@ -5,8 +5,8 @@
     "slug": "neon",
     "name": "Neon",
     "description": "Vạch dày, hồng sang xanh, phát sáng. Không có ảnh, chỉ khai báo.",
-    "version": 1,
-    "author": "kanaru313",
+    "version": 2,
+    "author": "hilody",
     "license": "CC0-1.0"
   },
   "seekbar": {

@@ -37,7 +37,7 @@ function execute(input) {
             url: directUrl,
             headers: {
                 "Icy-MetaData": "1",
-                "User-Agent": "Kanaru/1.0 (+https://github.com/hieu313/kanaru)"
+                "User-Agent": "Hilody/1.0 (+https://github.com/hilody/hilody)"
             },
             mimeType: "audio/mpeg",
             bitrate: 128000,
@@ -58,7 +58,7 @@ function execute(input) {
     var rsp = fetch(lookupUrl, {
         headers: {
             "Accept": "application/json",
-            "User-Agent": "Kanaru/1.0 (+https://github.com/hieu313/kanaru)"
+            "User-Agent": "Hilody/1.0 (+https://github.com/hilody/hilody)"
         }
     });
 
@@ -94,7 +94,7 @@ function execute(input) {
         url: streamUrl,
         headers: {
             "Icy-MetaData": "1",
-            "User-Agent": "Kanaru/1.0 (+https://github.com/hieu313/kanaru)"
+            "User-Agent": "Hilody/1.0 (+https://github.com/hilody/hilody)"
         },
         mimeType: mimeType,
         bitrate: bitrate,

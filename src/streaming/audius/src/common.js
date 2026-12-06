@@ -1,6 +1,6 @@
 var AUDIUS_API_BASE = "https://api.audius.co";
 var AUDIUS_WEB_BASE = "https://audius.co";
-var DEFAULT_APP_NAME = "Kanaru";
+var DEFAULT_APP_NAME = "Hilody";
 var CACHE_PREFIX = "ad:";
 
 var ERROR_KIND = {

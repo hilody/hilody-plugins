@@ -1,4 +1,4 @@
-// Kanaru language codes supported by Microsoft Edge Translate.
+// Hilody language codes supported by Microsoft Edge Translate.
 var EDGE_TARGETS = {
   vi: 'vi',
   en: 'en',

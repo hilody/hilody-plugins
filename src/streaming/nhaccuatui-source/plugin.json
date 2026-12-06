@@ -1,11 +1,11 @@
 {
   "metadata": {
     "name": "NhacCuaTui",
-    "author": "Kanaru Contributors",
-    "version": 11,
+    "author": "Hilody Contributors",
+    "version": 12,
     "apiVersion": 1,
     "type": "streaming",
-    "description": "Nguồn phát âm thanh NhacCuaTui (MP3 128/320 kbps) cho Kanaru. Hỗ trợ tìm kiếm, bảng xếp hạng Top 100, thể loại, radio gợi ý, playlist, nghệ sĩ và dán link NCT.",
+    "description": "Nguồn phát âm thanh NhacCuaTui (MP3 128/320 kbps) cho Hilody. Hỗ trợ tìm kiếm, bảng xếp hạng Top 100, thể loại, radio gợi ý, playlist, nghệ sĩ và dán link NCT.",
     "hosts": [
       "graph.nhaccuatui.com",
       "www.nhaccuatui.com",

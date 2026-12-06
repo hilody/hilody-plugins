@@ -1,11 +1,11 @@
 {
   "metadata": {
     "name": "Bandcamp",
-    "author": "Kanaru Contributors",
-    "version": 9,
+    "author": "Hilody Contributors",
+    "version": 10,
     "apiVersion": 1,
     "type": "streaming",
-    "description": "Bandcamp audio source (bandcamp.com - MP3 128 kbps) for Kanaru. Discover Indie, Synthwave, Lofi, Game OST, and stream full tracks from independent artists worldwide.",
+    "description": "Bandcamp audio source (bandcamp.com - MP3 128 kbps) for Hilody. Discover Indie, Synthwave, Lofi, Game OST, and stream full tracks from independent artists worldwide.",
     "hosts": [
       "bandcamp.com",
       "*.bandcamp.com",

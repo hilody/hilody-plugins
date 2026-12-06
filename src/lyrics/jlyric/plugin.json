@@ -3,10 +3,10 @@
     "apiVersion": 1,
     "type": "lyrics",
     "name": "J-Lyric",
-    "version": 3,
+    "version": 4,
     "hosts": ["j-lyric.net"],
     "languages": ["ja"],
-    "author": "kanaru313",
+    "author": "hilody",
     "description": "Finds lyrics at J-Lyric.net (j-lyric.net) for Japanese songs (J-Pop, Anisong, Vocaloid, Enka). Licensed by JASRAC and NexTone."
   },
   "script": {

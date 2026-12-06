@@ -3,10 +3,10 @@
     "apiVersion": 1,
     "type": "lyrics",
     "name": "NhacCuaTui",
-    "version": 4,
+    "version": 5,
     "hosts": ["graph.nhaccuatui.com", "lyric.nct.vn"],
     "languages": ["vi"],
-    "author": "kanaru313",
+    "author": "hilody",
     "description": "Finds synced (LRC) lyrics at NhacCuaTui through its unofficial web API. Not affiliated with NhacCuaTui; it may stop working when the service changes."
   },
   "script": {

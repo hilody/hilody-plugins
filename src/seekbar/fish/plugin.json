@@ -5,8 +5,8 @@
     "slug": "fish",
     "name": "Cá bơi",
     "description": "Chú cá nhỏ vẫy đuôi bơi lượn trên dòng nước êm đềm theo điệu nhạc.",
-    "version": 2,
-    "author": "kanaru313",
+    "version": 3,
+    "author": "hilody",
     "license": "CC0-1.0"
   },
   "seekbar": {

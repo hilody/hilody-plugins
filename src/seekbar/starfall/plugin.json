@@ -5,8 +5,8 @@
     "slug": "starfall",
     "name": "Mưa sao băng",
     "description": "Đường sóng vàng kim cùng những ngôi sao lấp lánh bay ra khi phát nhạc.",
-    "version": 3,
-    "author": "kanaru313",
+    "version": 4,
+    "author": "hilody",
     "license": "CC0-1.0"
   },
   "seekbar": {

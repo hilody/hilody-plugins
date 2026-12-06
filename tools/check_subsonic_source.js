@@ -74,7 +74,7 @@ test('common.js: ID extraction and auth token generation', () => {
   const auth = ctx.getAuthParams();
   assert.strictEqual(auth.u, 'alice');
   assert.strictEqual(auth.v, '1.16.1');
-  assert.strictEqual(auth.c, 'Kanaru');
+  assert.strictEqual(auth.c, 'Hilody');
   assert.strictEqual(auth.f, 'json');
   assert.ok(auth.s.length >= 6);
   // Verify token matches md5(password + salt)
@@ -237,7 +237,7 @@ test('stream.js: resolves direct stream URL, maxBitRate transcode, and Subsonic 
   assert.ok(okRes.data.url.includes('/rest/stream.view'));
   assert.strictEqual(okRes.data.mimeType, 'audio/mpeg');
   assert.strictEqual(okRes.data.bitrate, 173000);
-  assert.strictEqual(okRes.data.headers['User-Agent'], 'Kanaru/1.0 (+https://github.com/hieu313/kanaru)');
+  assert.strictEqual(okRes.data.headers['User-Agent'], 'Hilody/1.0 (+https://github.com/hilody/hilody)');
 
   // 4b. Subsonic error 40 (Wrong password -> kind: auth)
   mockSubsonicResponse = {

@@ -46,7 +46,7 @@ function execute(id) {
 
   var headers = {
     'accept': 'application/json',
-    'user-agent': 'KanaruPlugin/1.0'
+    'user-agent': 'HilodyPlugin/1.0'
   };
   if (apiKey) {
     headers['authorization'] = 'Bearer ' + apiKey;

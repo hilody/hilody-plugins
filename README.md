@@ -1,6 +1,6 @@
-# kanaru-plugins
+# hilody-plugins
 
-Lyrics source, streaming, lyrics translate, and seekbar skin plugins for [Kanaru](https://github.com/hieu313/kanaru).
+Lyrics source, streaming, lyrics translate, and seekbar skin plugins for [Hilody](https://github.com/hilody/hilody).
 
 Each plugin lives in `src/<type>/<slug>/`, where `<type>` is its `metadata.type` (`lyrics`, `streaming`, `translate`, `ai-translate`, `ai-chat`, `seekbar`); `build.py` fails when they differ. The built output stays flat: `dist/<slug>/`.
 
@@ -22,14 +22,14 @@ src/translate/<slug>/
     └── translate.js execute({ lines, to, song? }) → Response.success([{ text, detected? }]), one per line
 ```
 
-The plugin API is described in Kanaru's `docs/lyrics-plugin-api.md`.
+The plugin API is described in Hilody's `docs/lyrics-plugin-api.md`.
 
 ### AI translate plugins
 
-An AI translate plugin (`metadata.type: "ai-translate"`) shares the exact same runtime layout, script contract (`script.translate` pointing to `translate.js`), and `translate` block (`languages`, `maxLines`, `maxChars`, `timeoutSec`) as a standard translate plugin. The input passed to `translate.js` is unchanged. Kanaru identifies this kind to display an "AI" badge and provide an in-app AI tuning row.
+An AI translate plugin (`metadata.type: "ai-translate"`) shares the exact same runtime layout, script contract (`script.translate` pointing to `translate.js`), and `translate` block (`languages`, `maxLines`, `maxChars`, `timeoutSec`) as a standard translate plugin. The input passed to `translate.js` is unchanged. Hilody identifies this kind to display an "AI" badge and provide an in-app AI tuning row.
 
 **Required config fields:**
-An `ai-translate` plugin **must** define the following three fields under `config` (failing to declare them or using an invalid mode causes Kanaru to refuse installation):
+An `ai-translate` plugin **must** define the following three fields under `config` (failing to declare them or using an invalid mode causes Hilody to refuse installation):
 - `model`: `mode: "select"`, single-select (not `format: "multiple"`), with at least 1 option — unless `"custom": true` is specified.
 - `style`: `mode: "select"`, single-select, with at least 1 option.
 - `customInstruction`: `mode: "input"`, text format (`format: "text"` or default; not `multiline`, `secret`, or `url`).
@@ -37,7 +37,7 @@ An `ai-translate` plugin **must** define the following three fields under `confi
 **Custom models (`"custom": true`):**
 - The `"custom": true` attribute is valid on any **single-choice `select`** field of any plugin type (lyrics, translate, ai-translate, streaming…). It is rejected on `input` fields and on `select` fields with `format: "multiple"`.
 - When `custom: true` is set, `options` may be empty (`options: []` or omitted). Mark the field `"required": true` when the plugin cannot run without a value (as the `model` field of an AI plugin): the app then asks the user to pick or add one.
-- Users can add (and remove) their own values in the app's plugin settings. Kanaru stores the user's list and supplies the selected value as a single string to the plugin script via `localConfig.getItem('<field>')` (e.g. `localConfig.getItem('model')`).
+- Users can add (and remove) their own values in the app's plugin settings. Hilody stores the user's list and supplies the selected value as a single string to the plugin script via `localConfig.getItem('<field>')` (e.g. `localConfig.getItem('model')`).
 
 **Option title & subtitle convention:**
 - Options for select fields use `{ "value": "...", "title": "...", "subtitle": "..." }` (up to 50 options; `value` 1–200 characters, unique).
@@ -47,7 +47,7 @@ An `ai-translate` plugin **must** define the following three fields under `confi
 
 **General and per-song custom instructions:**
 - `customInstruction` defines the general instruction configured in the plugin settings.
-- In addition, Kanaru provides per-song custom instructions in the song translation sheet. At runtime, Kanaru merges both into `config.customInstruction = general + "\n" + perSong` (omitting empty parts). The plugin script reads `customInstruction` as usual, but note that the combined string may exceed the manifest field's `maxLength`.
+- In addition, Hilody provides per-song custom instructions in the song translation sheet. At runtime, Hilody merges both into `config.customInstruction = general + "\n" + perSong` (omitting empty parts). The plugin script reads `customInstruction` as usual, but note that the combined string may exceed the manifest field's `maxLength`.
 
 Chi tiết tài liệu hướng dẫn phát triển và quy chuẩn viết plugin xem tại:
 👉 **[Tài liệu hướng dẫn phát triển Plugin (templates/README.md)](./templates/README.md)**
@@ -95,15 +95,15 @@ Install is strict: the first problem is reported with its key path (for example 
 
 **Assets are drawn at 3x.** `size` is in dp; draw the image at 3 times that (a `[16, 16]` particle is a 48x48 image) so it stays sharp on dense screens. A sprite is a horizontal strip: width = frame width x `frames`, and each frame is stretched into `size`. `tools/gen_seekbar_assets.py` redraws the samples this way.
 
-**Band, baseline and sizes.** The seek bar band is 72 dp high, set by Kanaru. `baseline` and `size` are relative to the band: `baseline` moves the whole track and its overlay (thumb, particles) by `translateY = (baseline - 0.5) x band height`, and a `size` height may be up to the band height. `bars`, `dots`, and `mirror` draw in a 42 dp wave area centred in the band; whatever a plugin draws is clipped at the band's edge, never clamped, so keep `baseline` low enough that the track and its thumb stay inside. `line` stands on its own baseline near the bottom and rises tall, so keep `baseline` at the default `0.5` for `line`.
+**Band, baseline and sizes.** The seek bar band is 72 dp high, set by Hilody. `baseline` and `size` are relative to the band: `baseline` moves the whole track and its overlay (thumb, particles) by `translateY = (baseline - 0.5) x band height`, and a `size` height may be up to the band height. `bars`, `dots`, and `mirror` draw in a 42 dp wave area centred in the band; whatever a plugin draws is clipped at the band's edge, never clamped, so keep `baseline` low enough that the track and its thumb stay inside. `line` stands on its own baseline near the bottom and rises tall, so keep `baseline` at the default `0.5` for `line`.
 
 **Colour roles.** A plugin has its own colours only when `colors` has at least one `#rrggbb`. With own colours (the default choice, "From plugin"), `primary` = `colors.primary`, `secondary` / `tertiary` = `colors.secondary` (else `colors.primary`), and `#hex` is fixed. A plugin without `colors`, or with role-only `colors`, follows the page's colour setting (including its fill), and `track.color` applies only with own colours. When the user picks "My colours", everything follows the page. `onSurface` / `onSurfaceVariant` always come from the app theme. Image thumbs and untinted images stay as drawn.
 
-**Catalog `features`.** `tools/build.py` writes `"features": ["seekbar.lottie"]` into the `plugins.json` entry of every seekbar plugin with `thumb.lottie`, so an app without Lottie support shows it as "needs a newer Kanaru" instead of failing the install. Seekbar entries keep `hosts: []`.
+**Catalog `features`.** `tools/build.py` writes `"features": ["seekbar.lottie"]` into the `plugins.json` entry of every seekbar plugin with `thumb.lottie`, so an app without Lottie support shows it as "needs a newer Hilody" instead of failing the install. Seekbar entries keep `hosts: []`.
 
 #### Lottie
 
-`thumb.lottie` (`assets/<name>.json`, with `size`, `anchor`, `recolor`, `paused`) needs a Kanaru release with Lottie support. The checker (`tools/lottie_rules.py`) applies the same rules as the app and refuses anything else. The first broken rule wins; its reason is named in the message.
+`thumb.lottie` (`assets/<name>.json`, with `size`, `anchor`, `recolor`, `paused`) needs a Hilody release with Lottie support. The checker (`tools/lottie_rules.py`) applies the same rules as the app and refuses anything else. The first broken rule wins; its reason is named in the message.
 
 - **File:** UTF-8 JSON object, at most 256 KiB, nested at most 32 deep, at most 20 000 values. An object must not repeat a key (the app would read it differently from other parsers).
 - **Canvas and time:** `fr` 1..60; `ip` < `op` with at most 300 frames; `w` and `h` 1..1024; `ddd` 0 or absent.
@@ -122,7 +122,7 @@ Check and build: `python3 -I tools/check_seekbar.py` (add `--selftest` to run th
 
 ### AI chat plugins
 
-An AI chat plugin (`metadata.type: "ai-chat"`) lets the app's assistant talk to a model. One run is **one model round**: the app owns the tool loop, runs the tools, and calls the plugin again with their results. `script.chat` points to `chat.js`; `execute(input)` streams text with `emit({ t: 'text', d })` and returns `Response.success({ finish, text, toolCalls?, usage?, provider? })`. The contract (input, emits, result, limits, error codes `ai:<code>`) is in the app repo (`kanaru-community`): `docs/plugin-host-api.md` § Chat scripts.
+An AI chat plugin (`metadata.type: "ai-chat"`) lets the app's assistant talk to a model. One run is **one model round**: the app owns the tool loop, runs the tools, and calls the plugin again with their results. `script.chat` points to `chat.js`; `execute(input)` streams text with `emit({ t: 'text', d })` and returns `Response.success({ finish, text, toolCalls?, usage?, provider? })`. The contract (input, emits, result, limits, error codes `ai:<code>`) is in the app repo (`hilody`): `docs/plugin-host-api.md` § Chat scripts.
 
 ```
 src/ai-chat/<slug>/
@@ -242,7 +242,7 @@ node tools/run_chat_live.js --help
 
 ### Config Schema Reference
 
-Mục `config` trong `plugin.json` hỗ trợ tối đa 20 trường. Kanaru hỗ trợ chính xác **5 mode** cấu hình (theo `lib/core/lyrics/plugins/package/plugin_config_parser.dart`):
+Mục `config` trong `plugin.json` hỗ trợ tối đa 20 trường. Hilody hỗ trợ chính xác **5 mode** cấu hình (theo `lib/core/lyrics/plugins/package/plugin_config_parser.dart`):
 
 | Mode | Format | Các thuộc tính bổ sung | Kiểu `default` | Giá trị khi đọc `localConfig.getItem(key)` |
 | :--- | :--- | :--- | :--- | :--- |
@@ -341,7 +341,7 @@ Finds synced (LRC) lyrics at Spotify (`open.spotify.com`, `spclient.wg.spotify.c
 - Search by title and primary artist (or manual search text) via the Spotify Web API.
 - Converts `LINE_SYNCED` time codes into standard synced LRC lyrics, with fallback to plain text.
 - Generates dynamic TOTP tokens against Spotify's server-time challenge using bundled and auto-updating cipher dictionaries.
-- Requires your user session cookie (`sp_dc`) configured in the plugin settings (stored as plain text in Kanaru's plugin settings on the device).
+- Requires your user session cookie (`sp_dc`) configured in the plugin settings (stored as plain text in Hilody's plugin settings on the device).
 - Hosts used: `open.spotify.com`, `api.spotify.com`, `spclient.wg.spotify.com`, and `raw.githubusercontent.com`.
 
 ### J-Lyric (`jlyric`)
@@ -424,7 +424,7 @@ Finds Vietnamese lyrics and guitar chords from Hợp Âm Chuẩn (`hopamchuan.co
 
 Translates lyrics line by line with the Google Gemini API (`generativelanguage.googleapis.com`), keeping the singer's voice and the line count.
 
-- Needs Kanaru with translate plugin support (PR #100) and your own API key from https://aistudio.google.com/app/apikey. The key is stored as plain text in Kanaru's plugin settings on the device, never in logs. Several keys can be listed; the next is used when one is refused or out of quota.
+- Needs Hilody with translate plugin support (PR #100) and your own API key from https://aistudio.google.com/app/apikey. The key is stored as plain text in Hilody's plugin settings on the device, never in logs. Several keys can be listed; the next is used when one is refused or out of quota.
 - **What is sent to Google:** the lines to translate; with *Send the song as context* on (default), also the title, artist and the full lyrics of the song. Check Google's terms and data policy for the API tier of your key.
 - Gemini detects the source language of each line; lines already in the target language are hidden by the app.
 - Model list: `gemini-3.5-flash-lite` (default), `gemini-3.6-flash`, `gemini-3.8-flash`, `gemini-4-hydrogen`, `gemini-4-argon`, `gemini-4-carbon`, Gemini 3 previews, `gemini-3.1-flash-lite`, Gemini 2.5 (older accounts; from 2026-12-01 Google routes 2.5 Flash to 3.5 Flash-Lite and 2.5 Pro to 3.8 Flash), `gemma-4-31b-it`, `gemma-4-26b-a4b-it`.
@@ -436,7 +436,7 @@ Translates lyrics line by line with the Google Gemini API (`generativelanguage.g
 
 Translates lyrics line by line with the OpenAI ChatGPT API (`api.openai.com`), keeping the singer's voice and the lines in sync.
 
-- Needs Kanaru with translate plugin support and your own OpenAI API key from https://platform.openai.com/api-keys. Multiple keys can be specified; the next key is used when one is refused or out of quota.
+- Needs Hilody with translate plugin support and your own OpenAI API key from https://platform.openai.com/api-keys. Multiple keys can be specified; the next key is used when one is refused or out of quota.
 - **What is sent to OpenAI:** the lines to translate; with *Send the song as context* on (default), also the title, artist and full lyrics of the song as context.
 - Model list: `gpt-6-luna` (default), `gpt-6.1-sol`, `gpt-6.1-terra`, `gpt-6-astra`, `gpt-5.5`, `gpt-5.4`, `gpt-5.4-mini`, `gpt-5` / `gpt-5-mini` (shut down 2026-12-11), `gpt-4.1` / `gpt-4o` and their minis (shut down 2027-01-14).
 - Options: model, reasoning effort (`auto`, `none`, `low`, `medium`, `high`), style (natural, literal, poetic, singable), temperature, max output tokens, retry of skipped lines, custom instruction, full system prompt.
@@ -446,7 +446,7 @@ Translates lyrics line by line with the OpenAI ChatGPT API (`api.openai.com`), k
 
 Translates lyrics line by line with the Anthropic Claude API (`api.anthropic.com`), keeping the singer's voice and the lines in sync.
 
-- Needs Kanaru with translate plugin support and your own Anthropic API key from https://console.anthropic.com. Multiple keys can be specified; rotates upon failure.
+- Needs Hilody with translate plugin support and your own Anthropic API key from https://console.anthropic.com. Multiple keys can be specified; rotates upon failure.
 - **What is sent to Anthropic:** the lines to translate; with *Send the song as context* on (default), also the title, artist and lyrics context.
 - Model list: `claude-opus-5-5` (default), `claude-fable-5-2`, `claude-sonnet-5-5`, `claude-haiku-5-5`, then older ones (`claude-fable-5-1`, `claude-opus-5`, `claude-sonnet-5`, `claude-haiku-4-5`, `claude-3-7-sonnet-latest`, etc.). A model already picked in the settings keeps working.
 - Options: model, style (natural, literal, poetic, singable), temperature (on models that accept temperature), max output tokens, retry of skipped lines, custom instruction, full system prompt.
@@ -456,7 +456,7 @@ Translates lyrics line by line with the Anthropic Claude API (`api.anthropic.com
 
 Translates lyrics line by line with the DeepSeek API (`api.deepseek.com`), keeping the singer's voice and the lines in sync.
 
-- Needs Kanaru with translate plugin support and your own DeepSeek API key from https://platform.deepseek.com. Multiple keys can be specified; rotates upon failure.
+- Needs Hilody with translate plugin support and your own DeepSeek API key from https://platform.deepseek.com. Multiple keys can be specified; rotates upon failure.
 - **What is sent to DeepSeek:** the lines to translate; with *Send the song as context* on (default), also the title, artist and lyrics context.
 - Model list: `deepseek-flash` (default), `deepseek-flash-thinking`, `deepseek-v4-pro`, `deepseek-v4-pro-thinking`, `deepseek-chat`, `deepseek-reasoner`.
 - Options: model, style (natural, literal, poetic, singable), temperature, max output tokens, retry of skipped lines, custom instruction, full system prompt.
@@ -466,7 +466,7 @@ Translates lyrics line by line with the DeepSeek API (`api.deepseek.com`), keepi
 
 Translates lyrics line by line with the xAI Grok API (`api.x.ai`), keeping the singer's voice and the lines in sync.
 
-- Needs Kanaru with translate plugin support and your own xAI API key from https://console.x.ai. Multiple keys can be specified; rotates upon failure.
+- Needs Hilody with translate plugin support and your own xAI API key from https://console.x.ai. Multiple keys can be specified; rotates upon failure.
 - **What is sent to xAI:** the lines to translate; with *Send the song as context* on (default), also the title, artist and lyrics context.
 - Model list: `grok-4.20-0309-non-reasoning` (default), `grok-4.20-0309-reasoning`, `grok-4.3`, `grok-4.5`, `grok-4.7`, `grok-2-latest`, `grok-beta`.
 - Options: model, reasoning effort, style (natural, literal, poetic, singable), temperature, max output tokens, retry of skipped lines, custom instruction, full system prompt.
@@ -485,10 +485,10 @@ Translates lyrics line by line with any OpenAI-compatible API (DeepSeek, OpenRou
 
 Translates lyrics line by line with the DeepL API v2 (`api-free.deepl.com` for keys ending in `:fx`, `api.deepl.com` otherwise).
 
-- Needs Kanaru with translate plugin support (PR #100) and your own DeepL API key (the Free plan works). The key is stored as plain text in Kanaru's plugin settings on the device.
+- Needs Hilody with translate plugin support (PR #100) and your own DeepL API key (the Free plan works). The key is stored as plain text in Hilody's plugin settings on the device.
 - **What is sent to DeepL:** the lines to translate; with *Send the song as context* on (default), also a short context text with the title and artist (not translated, not billed). The lyrics themselves are not sent as context.
 - Options: formality (`prefer_more` / `prefer_less`, used only where DeepL supports it), English variant (US/GB), Portuguese variant (BR/PT).
-- Languages: the 29 languages of Kanaru's table that DeepL can produce. Hindi, Persian, Malay, Welsh, Albanian, Armenian, Basque, Burmese, Georgian, Icelandic, Macedonian and Maori are not offered.
+- Languages: the 29 languages of Hilody's table that DeepL can produce. Hindi, Persian, Malay, Welsh, Albanian, Armenian, Basque, Burmese, Georgian, Icelandic, Macedonian and Maori are not offered.
 - One send per chunk of up to 50 lines. Errors: 403 is *key*, 456 *quota*, 429/529 *rate limited*, 5xx *server*.
 
 ### Google Translate (`google-translate`)
@@ -498,7 +498,7 @@ Translates lyrics line by line using Google Translate.
 - **Works out of the box without an API key** using the free web service (`translate.googleapis.com` or `translate.google.com`).
 - Optionally supports official **Google Cloud Translation API v2** keys (`translation.googleapis.com`) with automatic key rotation upon rate-limiting or quota exhaustion.
 - Options: Google Translate service domain (`translate.googleapis.com` / `translate.google.com`), optional Cloud Translation API keys, preserve empty and musical symbol lines (`♪`, `(x2)`).
-- Languages: supports all 41 languages in Kanaru's standard language table.
+- Languages: supports all 41 languages in Hilody's standard language table.
 - Automatic HTML entity decoding and source language detection mapping.
 
 ### Immersive Translate (`immersive-translate`)
@@ -555,11 +555,11 @@ When `genre.js` is called with no input, it returns **shape A**, an array of gen
 ```
 
 - `title` (required, 1–100 chars), `input` (required, non-empty string ≤ 8 KiB, unique), `group` (optional, non-empty string ≤ 100 chars, at most 30 groups), `script` (`"genre.js"` when present).
-- Do **not** include a `color` field: the Kanaru app picks genre tile colours itself from the genre name (like its local library). `color` is no longer part of the contract, the app ignores it, and `tools/validate_source_output.js` flags any genre entry that still carries `color` as an error.
+- Do **not** include a `color` field: the Hilody app picks genre tile colours itself from the genre name (like its local library). `color` is no longer part of the contract, the app ignores it, and `tools/validate_source_output.js` flags any genre entry that still carries `color` as an error.
 
 ### Audius (`audius`)
 
-> **Lưu ý:** Đây là plugin loại `streaming` (nguồn phát âm thanh). Ứng dụng Kanaru hiện tại chưa hỗ trợ loại plugin này (đang trong giai đoạn spike / phát triển nền tảng).
+> **Lưu ý:** Đây là plugin loại `streaming` (nguồn phát âm thanh). Ứng dụng Hilody hiện tại chưa hỗ trợ loại plugin này (đang trong giai đoạn spike / phát triển nền tảng).
 
 Cung cấp khả năng tìm kiếm bài hát, dán link track/album/playlist và giải mã link stream MP3 320 kbps chất lượng cao từ nền tảng Audius thông qua REST API công khai (`api.audius.co`).
 
@@ -606,7 +606,7 @@ Audius không có endpoint "track mới nhất" (search của nó chỉ xếp th
 
 ### SoundCloud (`soundcloud`)
 
-> **Lưu ý:** Đây là plugin loại `streaming` (nguồn phát âm thanh). Ứng dụng Kanaru hiện tại chưa hỗ trợ loại plugin này (đang trong giai đoạn spike / phát triển nền tảng).
+> **Lưu ý:** Đây là plugin loại `streaming` (nguồn phát âm thanh). Ứng dụng Hilody hiện tại chưa hỗ trợ loại plugin này (đang trong giai đoạn spike / phát triển nền tảng).
 
 Cung cấp khả năng tìm kiếm bài hát, dán link track/playlist và giải mã link stream HLS AAC 160 kbps (hoặc MP3) chất lượng cao từ SoundCloud thông qua API v2 nội bộ (`api-v2.soundcloud.com`). Tự động trích xuất và xoay vòng `client_id` từ web client, tự hồi phục khi token hết hạn.
 
@@ -651,7 +651,7 @@ Cung cấp khả năng tìm kiếm bài hát, dán link track/playlist và giả
 
 ### YouTube (`youtube`)
 
-> **Lưu ý:** Đây là plugin loại `streaming` (nguồn phát âm thanh). Ứng dụng Kanaru hiện tại chưa hỗ trợ loại plugin này (đang trong giai đoạn spike / phát triển nền tảng).
+> **Lưu ý:** Đây là plugin loại `streaming` (nguồn phát âm thanh). Ứng dụng Hilody hiện tại chưa hỗ trợ loại plugin này (đang trong giai đoạn spike / phát triển nền tảng).
 
 Cung cấp khả năng tìm kiếm video/playlist âm nhạc và giải mã trực tiếp URL luồng audio (Opus ~160 kbps hoặc AAC ~128 kbps) từ YouTube thông qua client Innertube `VISIONOS`.
 
@@ -704,7 +704,7 @@ Cung cấp khả năng tìm kiếm video/playlist âm nhạc và giải mã tr�
 
 ### Bilibili (`bilibili`)
 
-> **Lưu ý:** Đây là plugin loại `streaming` (nguồn phát âm thanh). Ứng dụng Kanaru hiện tại chưa hỗ trợ loại plugin này (đang trong giai đoạn spike / phát triển nền tảng).
+> **Lưu ý:** Đây là plugin loại `streaming` (nguồn phát âm thanh). Ứng dụng Hilody hiện tại chưa hỗ trợ loại plugin này (đang trong giai đoạn spike / phát triển nền tảng).
 
 Cung cấp khả năng tìm kiếm video âm nhạc, giải mã link shortlink `b23.tv`, mã `BV...`/`av...` và bóc tách luồng âm thanh DASH (`.m4a` AAC 64–192 kbps) trực tiếp từ Bilibili. Bắt buộc kèm header `Referer: https://www.bilibili.com/` khi stream.
 
@@ -731,7 +731,7 @@ Cung cấp khả năng tìm kiếm video âm nhạc, giải mã link shortlink `
   - Input: `{ id: string, fresh?: boolean }`
   - Output: `Response.success({ url, headers, mimeType, bitrate, expiresAtMs })`
     - `url`: link CDN phân phối audio DASH `.m4a` trực tiếp.
-    - `headers`: bắt buộc `{ "Referer": "https://www.bilibili.com/", "User-Agent": "Kanaru/1.0 (+https://github.com/hieu313/kanaru)" }`.
+    - `headers`: bắt buộc `{ "Referer": "https://www.bilibili.com/", "User-Agent": "Hilody/1.0 (+https://github.com/hilody/hilody)" }`.
     - `mimeType`: `audio/mp4`.
     - `bitrate`: bitrate thực tế của luồng audio tốt nhất (lên tới 192000 bps).
     - `expiresAtMs`: thời hạn token CDN (mặc định 2 giờ).
@@ -748,7 +748,7 @@ Cung cấp khả năng tìm kiếm video âm nhạc, giải mã link shortlink `
 
 ### Radio Browser (`radio-browser`)
 
-> **Lưu ý:** Đây là plugin loại `streaming` (nguồn phát âm thanh). Ứng dụng Kanaru hiện tại chưa hỗ trợ loại plugin này (đang trong giai đoạn spike / phát triển nền tảng).
+> **Lưu ý:** Đây là plugin loại `streaming` (nguồn phát âm thanh). Ứng dụng Hilody hiện tại chưa hỗ trợ loại plugin này (đang trong giai đoạn spike / phát triển nền tảng).
 
 Kết nối tới danh bạ hơn 30.000 đài phát thanh Internet cộng đồng toàn cầu (`api.radio-browser.info`) với các luồng Icecast / Shoutcast phát liên tục 24/7. Hỗ trợ truyền header `Icy-MetaData: 1` cho phép player trích xuất tiêu đề bài hát thời gian thực.
 
@@ -775,12 +775,12 @@ Kết nối tới danh bạ hơn 30.000 đài phát thanh Internet cộng đồn
 - **`stream.js`**:
   - Input: `{ id: string, fresh?: boolean }`
   - Output: `Response.success({ url, headers, mimeType, bitrate, expiresAtMs: 0 })`
-    - `headers`: `{ "Icy-MetaData": "1", "User-Agent": "Kanaru/1.0 (+https://github.com/hieu313/kanaru)" }`.
+    - `headers`: `{ "Icy-MetaData": "1", "User-Agent": "Hilody/1.0 (+https://github.com/hilody/hilody)" }`.
     - `expiresAtMs`: `0` (luồng trực tiếp không có hạn dùng token).
 
 ### ZingMP3 (`zingmp3-source`)
 
-> **Lưu ý:** Đây là plugin loại `streaming` (nguồn phát âm thanh). Ứng dụng Kanaru hiện tại chưa hỗ trợ loại plugin này (đang trong giai đoạn spike / phát triển nền tảng).
+> **Lưu ý:** Đây là plugin loại `streaming` (nguồn phát âm thanh). Ứng dụng Hilody hiện tại chưa hỗ trợ loại plugin này (đang trong giai đoạn spike / phát triển nền tảng).
 
 Cung cấp khả năng tìm kiếm bài hát nhạc Việt (V-Pop) và giải mã đường link trực tiếp CDN MP3 128 kbps từ ZingMP3. Tự động sinh chữ ký bảo mật HMAC-SHA512 + SHA-256 kèm quản lý session cookie `zmp3_rqid`.
 
@@ -819,7 +819,7 @@ Cung cấp khả năng tìm kiếm bài hát nhạc Việt (V-Pop) và giải m�
 
 ### NhacCuaTui (`nhaccuatui-source`)
 
-> **Lưu ý:** Đây là plugin loại `streaming` (nguồn phát âm thanh). Ứng dụng Kanaru hiện tại chưa hỗ trợ loại plugin này (đang trong giai đoạn spike / phát triển nền tảng).
+> **Lưu ý:** Đây là plugin loại `streaming` (nguồn phát âm thanh). Ứng dụng Hilody hiện tại chưa hỗ trợ loại plugin này (đang trong giai đoạn spike / phát triển nền tảng).
 
 Cung cấp khả năng tìm kiếm, duyệt bảng xếp hạng Top 100, thể loại, nghệ sĩ, playlist và trích xuất đường link stream MP3 128/320 kbps trực tiếp từ NhacCuaTui thông qua API chính thức `graph.nhaccuatui.com`.
 
@@ -861,9 +861,9 @@ Cung cấp khả năng tìm kiếm, duyệt bảng xếp hạng Top 100, thể l
 
 ### Kuwo Music (`kuwo-source`)
 
-> **Lưu ý:** Đây là plugin loại `streaming` (nguồn phát âm thanh). Ứng dụng Kanaru hiện tại chưa hỗ trợ loại plugin này (đang trong giai đoạn spike / phát triển nền tảng).
+> **Lưu ý:** Đây là plugin loại `streaming` (nguồn phát âm thanh). Ứng dụng Hilody hiện tại chưa hỗ trợ loại plugin này (đang trong giai đoạn spike / phát triển nền tảng).
 
-Nguồn phát âm thanh Kuwo Music (酷我音乐 - MP3 128/320 kbps) cho Kanaru. Hỗ trợ tìm kiếm kho nhạc Hoa (C-Pop), Anime/J-Pop, US-UK đồ sộ, khám phá bảng xếp hạng Kuwo Billboard, danh sách phát, album, trang cá nhân nghệ sĩ và trích xuất đường dẫn CDN trực tiếp thông qua Antiserver gateway.
+Nguồn phát âm thanh Kuwo Music (酷我音乐 - MP3 128/320 kbps) cho Hilody. Hỗ trợ tìm kiếm kho nhạc Hoa (C-Pop), Anime/J-Pop, US-UK đồ sộ, khám phá bảng xếp hạng Kuwo Billboard, danh sách phát, album, trang cá nhân nghệ sĩ và trích xuất đường dẫn CDN trực tiếp thông qua Antiserver gateway.
 
 #### Trang nguồn (tabs)
 
@@ -905,9 +905,9 @@ Cả bốn tab đều là **tìm theo từ khoá** trên `search.kuwo.cn` (khôn
 
 ### Internet Archive (`archive-source`)
 
-> **Lưu ý:** Đây là plugin loại `streaming` (nguồn phát âm thanh). Ứng dụng Kanaru hiện tại chưa hỗ trợ loại plugin này (đang trong giai đoạn spike / phát triển nền tảng).
+> **Lưu ý:** Đây là plugin loại `streaming` (nguồn phát âm thanh). Ứng dụng Hilody hiện tại chưa hỗ trợ loại plugin này (đang trong giai đoạn spike / phát triển nền tảng).
 
-Nguồn phát âm thanh Internet Archive (`archive.org`) cho Kanaru. Cho phép tìm kiếm và thưởng thức hàng triệu bản thu âm lịch sử, live concert âm thanh phòng thu (Live Music Archive), nhạc cổ điển, đĩa than 78 vòng (The Great 78 Project), podcast và sách nói cộng đồng hoàn toàn mở và miễn phí.
+Nguồn phát âm thanh Internet Archive (`archive.org`) cho Hilody. Cho phép tìm kiếm và thưởng thức hàng triệu bản thu âm lịch sử, live concert âm thanh phòng thu (Live Music Archive), nhạc cổ điển, đĩa than 78 vòng (The Great 78 Project), podcast và sách nói cộng đồng hoàn toàn mở và miễn phí.
 
 #### Trang nguồn (tabs)
 
@@ -948,9 +948,9 @@ Nguồn phát âm thanh Internet Archive (`archive.org`) cho Kanaru. Cho phép t
 
 ### Jamendo Music (`jamendo`)
 
-> **Lưu ý:** Đây là plugin loại `streaming` (nguồn phát âm thanh). Ứng dụng Kanaru hiện tại chưa hỗ trợ loại plugin này (đang trong giai đoạn spike / phát triển nền tảng).
+> **Lưu ý:** Đây là plugin loại `streaming` (nguồn phát âm thanh). Ứng dụng Hilody hiện tại chưa hỗ trợ loại plugin này (đang trong giai đoạn spike / phát triển nền tảng).
 
-Nguồn phát âm thanh Jamendo Music (`api.jamendo.com` - MP3 320 kbps / Creative Commons) cho Kanaru. Khám phá kho nhạc mở độc lập lớn nhất thế giới với hơn 600.000 bài hát chất lượng cao từ các nghệ sĩ độc lập toàn cầu. Hỗ trợ đầy đủ tìm kiếm theo tên, tag âm nhạc, duyệt album, nghệ sĩ, playlist và nghe nhạc 100% hợp pháp không lo chặn WAF/IP.
+Nguồn phát âm thanh Jamendo Music (`api.jamendo.com` - MP3 320 kbps / Creative Commons) cho Hilody. Khám phá kho nhạc mở độc lập lớn nhất thế giới với hơn 600.000 bài hát chất lượng cao từ các nghệ sĩ độc lập toàn cầu. Hỗ trợ đầy đủ tìm kiếm theo tên, tag âm nhạc, duyệt album, nghệ sĩ, playlist và nghe nhạc 100% hợp pháp không lo chặn WAF/IP.
 
 #### Trang nguồn (tabs)
 
@@ -989,9 +989,9 @@ Nguồn phát âm thanh Jamendo Music (`api.jamendo.com` - MP3 320 kbps / Creati
 
 ### Bandcamp (`bandcamp-source`)
 
-> **Lưu ý:** Đây là plugin loại `streaming` (nguồn phát âm thanh). Ứng dụng Kanaru hiện tại chưa hỗ trợ loại plugin này (đang trong giai đoạn spike / phát triển nền tảng).
+> **Lưu ý:** Đây là plugin loại `streaming` (nguồn phát âm thanh). Ứng dụng Hilody hiện tại chưa hỗ trợ loại plugin này (đang trong giai đoạn spike / phát triển nền tảng).
 
-Nguồn phát âm thanh Bandcamp (`bandcamp.com` - MP3 128 kbps) cho Kanaru. Bóc tách và phát trực tuyến hàng triệu album và track nhạc Indie, Synthwave, Lofi, Game OST và Doujin Music từ các nghệ sĩ độc lập trên toàn thế giới thông qua dữ liệu nhúng `data-tralbum` và CDN `t4.bcbits.com`.
+Nguồn phát âm thanh Bandcamp (`bandcamp.com` - MP3 128 kbps) cho Hilody. Bóc tách và phát trực tuyến hàng triệu album và track nhạc Indie, Synthwave, Lofi, Game OST và Doujin Music từ các nghệ sĩ độc lập trên toàn thế giới thông qua dữ liệu nhúng `data-tralbum` và CDN `t4.bcbits.com`.
 
 #### Trang nguồn (tabs)
 
@@ -1034,9 +1034,9 @@ Nguồn phát âm thanh Bandcamp (`bandcamp.com` - MP3 128 kbps) cho Kanaru. Bó
 
 ### NicoNico Douga (`niconico-source`)
 
-> **Lưu ý:** Đây là plugin loại `streaming` (nguồn phát âm thanh). Ứng dụng Kanaru hiện tại chưa hỗ trợ loại plugin này (đang trong giai đoạn spike / phát triển nền tảng).
+> **Lưu ý:** Đây là plugin loại `streaming` (nguồn phát âm thanh). Ứng dụng Hilody hiện tại chưa hỗ trợ loại plugin này (đang trong giai đoạn spike / phát triển nền tảng).
 
-Nguồn phát âm thanh NicoNico Douga (ニコニコ動画 - AAC 192 kbps HLS) cho Kanaru. Khám phá kho dữ liệu âm nhạc Vocaloid, Utaite (Cover), Touhou Project và Doujin music đồ sộ thông qua Snapshot Search API v2 và giao thức truyền tải đa phương tiện Dwango Domand Delivery.
+Nguồn phát âm thanh NicoNico Douga (ニコニコ動画 - AAC 192 kbps HLS) cho Hilody. Khám phá kho dữ liệu âm nhạc Vocaloid, Utaite (Cover), Touhou Project và Doujin music đồ sộ thông qua Snapshot Search API v2 và giao thức truyền tải đa phương tiện Dwango Domand Delivery.
 
 #### Trang nguồn (tabs)
 
@@ -1079,7 +1079,7 @@ Nguồn phát âm thanh NicoNico Douga (ニコニコ動画 - AAC 192 kbps HLS) c
 
 ### Subsonic / Navidrome (`subsonic`)
 
-> **Lưu ý:** Đây là plugin loại `streaming` (nguồn phát âm thanh). Ứng dụng Kanaru hiện tại chưa hỗ trợ loại plugin này (đang trong giai đoạn spike / phát triển nền tảng).
+> **Lưu ý:** Đây là plugin loại `streaming` (nguồn phát âm thanh). Ứng dụng Hilody hiện tại chưa hỗ trợ loại plugin này (đang trong giai đoạn spike / phát triển nền tảng).
 
 Nguồn phát âm thanh chuẩn Subsonic REST API (tương thích Navidrome, Airsonic, Subsonic, Gonic). Hỗ trợ xác thực token salt MD5, tìm kiếm thư viện cá nhân và stream trực tiếp / transcode đa định dạng với byte-range requests cho gapless playback mượt mà. Mặc định kết nối sẵn máy chủ demo `https://demo.navidrome.org`.
 
@@ -1177,14 +1177,14 @@ from a local server.
 
 `metadata.languages` (optional) lists the languages a plugin serves, as ISO 639 codes
 (639-1 preferred: `"vi"`, `"zh"`, `"ja"`, `"ko"`) or `"*"` for global. `tools/build.py` copies it
-into each `plugins.json` entry. Kanaru's plugin store uses it for the Language filter; a missing
+into each `plugins.json` entry. Hilody's plugin store uses it for the Language filter; a missing
 field means global. For translate plugins it describes the lyrics languages, not the
 `translate.languages` target list.
 
 ## Use
 
-- **Install one plugin locally**: Kanaru → Settings → Lyrics → Lyrics sources → Plugin store → ⋮ → Install from file… → pick `dist/<slug>/plugin.zip`.
-- **Repository (remote)**: add `https://raw.githubusercontent.com/kanaru313/kanaru-plugins/main/plugins.json`.
+- **Install one plugin locally**: Hilody → Settings → Lyrics → Lyrics sources → Plugin store → ⋮ → Install from file… → pick `dist/<slug>/plugin.zip`.
+- **Repository (remote)**: add `https://raw.githubusercontent.com/hilody/hilody-plugins/main/plugins.json`.
 - **Repository (local)**: `python3 -m http.server 8765` in this folder, then add `http://localhost:8765/plugins.json`.
 
 When you change a plugin, bump `metadata.version` in its `plugin.json` and rebuild.

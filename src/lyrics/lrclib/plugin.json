@@ -3,12 +3,12 @@
     "apiVersion": 1,
     "type": "lyrics",
     "name": "LRCLIB",
-    "version": 2,
+    "version": 3,
     "hosts": [
       "lrclib.net"
     ],
     "languages": ["*"],
-    "author": "kanaru313",
+    "author": "hilody",
     "description": "Finds synced (LRC) and plain text lyrics from LRCLIB (lrclib.net), the community-driven open lyrics database."
   },
   "script": {

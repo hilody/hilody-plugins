@@ -3,12 +3,12 @@
     "apiVersion": 1,
     "type": "ai-translate",
     "name": "ChatGPT Translate",
-    "version": 5,
+    "version": 6,
     "hosts": [
       "api.openai.com"
     ],
     "languages": ["*"],
-    "author": "kanaru313",
+    "author": "hilody",
     "description": "Translates lyrics line by line with the OpenAI ChatGPT API, keeping the singer’s voice and the lines in sync. Needs your own API key from platform.openai.com/api-keys; the lines, and the title, artist and lyrics when song context is on, are sent to OpenAI."
   },
   "script": {

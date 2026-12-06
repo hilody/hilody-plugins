@@ -3,10 +3,10 @@
     "apiVersion": 1,
     "type": "lyrics",
     "name": "Kugou Music",
-    "version": 3,
+    "version": 4,
     "hosts": ["lyrics.kugou.com"],
     "languages": ["zh"],
-    "author": "kanaru313",
+    "author": "hilody",
     "description": "Finds synced (LRC) lyrics at Kugou Music (酷狗音乐) through its official desktop lyric API. Not affiliated with Kugou or Tencent Music Entertainment."
   },
   "script": {

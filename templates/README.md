@@ -1,6 +1,6 @@
-# Kanaru Plugin Templates
+# Hilody Plugin Templates
 
-Thư mục mẫu hướng dẫn phát triển plugin cho ứng dụng Kanaru (Lyrics source & Lyrics translate).
+Thư mục mẫu hướng dẫn phát triển plugin cho ứng dụng Hilody (Lyrics source & Lyrics translate).
 
 ---
 
@@ -24,7 +24,7 @@ plugin.zip
 
 ## 2. Các loại Plugin
 
-Kanaru hỗ trợ các loại plugin (`metadata.type`):
+Hilody hỗ trợ các loại plugin (`metadata.type`):
 
 1. **`lyrics`** (Nguồn tìm kiếm lời bài hát):
    - `search.js`: Nhận thông tin bài hát (title, artist, album, duration...) hoặc từ khóa tìm kiếm thủ công, trả về danh sách các bài hát khớp (`items`).

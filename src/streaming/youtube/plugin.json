@@ -1,11 +1,11 @@
 {
   "metadata": {
     "name": "YouTube",
-    "author": "Kanaru Contributors",
-    "version": 24,
+    "author": "Hilody Contributors",
+    "version": 25,
     "apiVersion": 1,
     "type": "streaming",
-    "description": "YouTube audio-only music source for Kanaru. Supports search, discover, regional charts, genres, radio, playlists, artists, and YouTube links.",
+    "description": "YouTube audio-only music source for Hilody. Supports search, discover, regional charts, genres, radio, playlists, artists, and YouTube links.",
     "hosts": [
       "www.youtube.com",
       "*.ytimg.com",

@@ -3,10 +3,10 @@
     "apiVersion": 1,
     "type": "lyrics",
     "name": "Color Coded Lyrics",
-    "version": 3,
+    "version": 4,
     "hosts": ["colorcodedlyrics.com"],
     "languages": ["ko"],
-    "author": "kanaru313",
+    "author": "hilody",
     "description": "Finds multi-version K-Pop and Asian pop lyrics at Color Coded Lyrics (colorcodedlyrics.com) featuring Hangul/original text, Latin Romanization, and English translations with member line distribution."
   },
   "script": {

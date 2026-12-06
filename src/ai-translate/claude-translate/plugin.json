@@ -3,12 +3,12 @@
     "apiVersion": 1,
     "type": "ai-translate",
     "name": "Claude Translate",
-    "version": 5,
+    "version": 6,
     "hosts": [
       "api.anthropic.com"
     ],
     "languages": ["*"],
-    "author": "kanaru313",
+    "author": "hilody",
     "description": "Translates lyrics line by line with the Anthropic Claude API, keeping the singer’s voice and the lines in sync. Needs your own API key from console.anthropic.com; the lines, and the title, artist and lyrics when song context is on, are sent to Anthropic."
   },
   "script": {

@@ -1,4 +1,4 @@
-// Kanaru language codes mapped to Baidu Translation Open API codes.
+// Hilody language codes mapped to Baidu Translation Open API codes.
 var BAIDU_TARGETS = {
   vi: 'vie',
   en: 'en',

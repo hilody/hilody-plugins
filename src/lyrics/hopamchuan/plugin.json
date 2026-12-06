@@ -3,7 +3,7 @@
     "apiVersion": 1,
     "type": "lyrics",
     "name": "Hợp Âm Chuẩn",
-    "version": 2,
+    "version": 3,
     "hosts": [
       "hopamchuan.com"
     ],
@@ -11,7 +11,7 @@
       "vi",
       "*"
     ],
-    "author": "kanaru313",
+    "author": "hilody",
     "description": "Finds Vietnamese song lyrics with guitar chords from Hợp Âm Chuẩn (hopamchuan.com)."
   },
   "script": {

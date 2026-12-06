@@ -1,4 +1,4 @@
-// Kanaru language codes supported by Immersive Translate.
+// Hilody language codes supported by Immersive Translate.
 var IMT_TARGETS = {
   vi: 'vi',
   en: 'en',

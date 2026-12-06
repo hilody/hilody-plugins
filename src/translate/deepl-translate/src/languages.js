@@ -1,4 +1,4 @@
-// Kanaru language codes that DeepL can produce, and the DeepL `target_lang`
+// Hilody language codes that DeepL can produce, and the DeepL `target_lang`
 // each one maps to. `en` and `pt` depend on the user's variant settings, so
 // they are resolved in targetLang(); keep the keys equal to
 // `translate.languages` in plugin.json (tools/check_deepl_translate.js checks).
@@ -12,7 +12,7 @@ var DEEPL_TARGETS = {
 // DeepL names Norwegian Bokmål `NB`; the app's table calls it `no`.
 var DEEPL_SOURCE_TO_KANARU = { nb: 'no' };
 
-/** DeepL target code for Kanaru code [to], or null when DeepL cannot produce it. */
+/** DeepL target code for Hilody code [to], or null when DeepL cannot produce it. */
 function targetLang(to, settings) {
   if (!Object.prototype.hasOwnProperty.call(DEEPL_TARGETS, to)) return null;
   if (to === 'en') return settings.englishVariant === 'en-GB' ? 'EN-GB' : 'EN-US';

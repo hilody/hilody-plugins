@@ -56,7 +56,7 @@ function execute(input) {
     var result = {
         url: streamUrl,
         headers: {
-            "User-Agent": "Kanaru/1.0 (+https://github.com/hieu313/kanaru)",
+            "User-Agent": "Hilody/1.0 (+https://github.com/hilody/hilody)",
             "Accept": "*/*"
         },
         mimeType: mimeType,

@@ -69,7 +69,7 @@ function buildSongContext(song) {
 }
 
 /**
- * Maps HTTP error status codes to Kanaru error categories.
+ * Maps HTTP error status codes to Hilody error categories.
  */
 function handleTranslateError(res) {
   var status = res.status;

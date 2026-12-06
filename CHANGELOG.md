@@ -1,6 +1,6 @@
 # Changelog
 
-Tất cả các thay đổi đáng chú ý của kho plugin Kanaru (`kanaru-plugins`) sẽ được ghi nhận tại đây.
+Tất cả các thay đổi đáng chú ý của kho plugin Hilody (`hilody-plugins`) sẽ được ghi nhận tại đây.
 
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), và tuân thủ [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 

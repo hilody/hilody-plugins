@@ -5,8 +5,8 @@
     "slug": "runner",
     "name": "Người chạy",
     "description": "Một người que chạy trên thanh mảnh, đứng lại khi tạm dừng.",
-    "version": 2,
-    "author": "kanaru313",
+    "version": 3,
+    "author": "hilody",
     "license": "CC0-1.0"
   },
   "seekbar": {

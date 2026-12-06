@@ -3,7 +3,7 @@
     "apiVersion": 1,
     "type": "ai-translate",
     "name": "OpenAI-compatible Translate",
-    "version": 5,
+    "version": 6,
     "hosts": [
       "api.deepseek.com",
       "api.openai.com",
@@ -27,7 +27,7 @@
       "api.deepinfra.com"
     ],
     "languages": ["*"],
-    "author": "kanaru313",
+    "author": "hilody",
     "description": "Translates lyrics line by line with any OpenAI-compatible API (DeepSeek, OpenRouter, Groq, Together, SiliconFlow, etc.), keeping the singer’s voice and the lines in sync. Configure your Base URL, API key and Model name in settings."
   },
   "script": {

@@ -3,13 +3,13 @@
     "apiVersion": 1,
     "type": "ai-translate",
     "name": "Qwen Translate",
-    "version": 3,
+    "version": 4,
     "hosts": [
       "dashscope-intl.aliyuncs.com",
       "dashscope.aliyuncs.com"
     ],
     "languages": ["*"],
-    "author": "kanaru313",
+    "author": "hilody",
     "description": "Translates lyrics line by line with Alibaba Cloud DashScope (Qwen) API, keeping the singer’s voice and the lines in sync. Renowned for outstanding Chinese and Japanese comprehension. Needs your DashScope API key from alibabacloud.com or dashscope.console.aliyun.com."
   },
   "script": {

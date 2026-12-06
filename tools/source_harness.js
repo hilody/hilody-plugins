@@ -2,7 +2,7 @@
 /**
  * source_harness.js
  *
- * Universal runner for Kanaru audio source plugins in Node.js
+ * Universal runner for Hilody audio source plugins in Node.js
  * with simulated QuickJS host globals, storage, crypto and synchronous HTTP fetch via curl.
  */
 
@@ -16,7 +16,7 @@ const DEFAULT_STORAGE_QUOTA = 64 * 1024; // 64 KiB
 const DEFAULT_CACHE_STORAGE_QUOTA = 1024 * 1024; // 1 MiB
 const DEFAULT_MAX_SENDS = 15;
 const DEFAULT_DEADLINE_SEC = 20;
-const FORCED_UA_STRING = 'Kanaru/0.1.0 (+https://github.com/hieu313/kanaru)';
+const FORCED_UA_STRING = 'Hilody/0.1.0 (+https://github.com/hilody/hilody)';
 
 class QuotaExceededError extends Error {
   constructor(message = 'QuotaExceededError') {

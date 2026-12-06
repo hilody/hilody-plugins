@@ -3,12 +3,12 @@
     "apiVersion": 1,
     "type": "ai-translate",
     "name": "Gemini Translate",
-    "version": 7,
+    "version": 8,
     "hosts": [
       "generativelanguage.googleapis.com"
     ],
     "languages": ["*"],
-    "author": "kanaru313",
+    "author": "hilody",
     "description": "Translates lyrics line by line with the Google Gemini API, keeping the singer’s voice and the lines in sync. Needs your own API key from aistudio.google.com/app/apikey; the lines, and the title, artist and lyrics when song context is on, are sent to Google."
   },
   "script": {

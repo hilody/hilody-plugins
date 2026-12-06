@@ -67,7 +67,7 @@ function execute(input) {
 
   var headers = {
     'accept': 'application/json',
-    'user-agent': 'KanaruPlugin/1.0'
+    'user-agent': 'HilodyPlugin/1.0'
   };
   if (apiKey) {
     headers['authorization'] = 'Bearer ' + apiKey;
@@ -101,7 +101,7 @@ function execute(input) {
     return Response.success([]);
   }
 
-  // 5. Chuẩn hóa danh sách kết quả theo đúng hợp đồng của Kanaru
+  // 5. Chuẩn hóa danh sách kết quả theo đúng hợp đồng của Hilody
   var items = [];
   for (var i = 0; i < rawList.length; i++) {
     var item = rawList[i];
@@ -115,7 +115,7 @@ function execute(input) {
       durationMs: typeof item.duration === 'number' && item.duration > 0 ? Math.round(item.duration * 1000) : undefined
     });
 
-    if (items.length >= 20) break; // Kanaru giới hạn tối đa 20 kết quả
+    if (items.length >= 20) break; // Hilody giới hạn tối đa 20 kết quả
   }
 
   return Response.success(items);

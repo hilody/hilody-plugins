@@ -1,6 +1,6 @@
 // Common helpers for LRCLIB plugin.
 var LRCLIB_API_BASE = 'https://lrclib.net/api';
-var USER_AGENT = 'Kanaru (https://github.com/hieu313/kanaru)';
+var USER_AGENT = 'Hilody (https://github.com/hilody/hilody)';
 
 function lrclibGet(path) {
   var url = LRCLIB_API_BASE + path;

@@ -1,13 +1,13 @@
 {
   "metadata": {
-    "name": "Kanaru plugins",
-    "author": "kanaru313"
+    "name": "Hilody plugins",
+    "author": "hilody"
   },
   "data": [
     {
       "slug": "animesonglyrics",
       "name": "Anime Song Lyrics",
-      "version": 1,
+      "version": 2,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [
@@ -15,7 +15,7 @@
         "animesonglyrics.com"
       ],
       "path": "dist/animesonglyrics/plugin.zip",
-      "author": "kanaru313",
+      "author": "hilody",
       "description": "Finds anime theme song lyrics from Anime Song Lyrics (animesonglyrics.com) featuring Romaji, Kanji, and English translations.",
       "languages": [
         "ja",
@@ -27,7 +27,7 @@
     {
       "slug": "archive-source",
       "name": "Internet Archive",
-      "version": 10,
+      "version": 11,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -39,8 +39,8 @@
         "*.us.archive.org"
       ],
       "path": "dist/archive-source/plugin.zip",
-      "author": "Kanaru Contributors",
-      "description": "Internet Archive audio source (archive.org) for Kanaru. Search and stream millions of historical recordings, live concerts (Live Music Archive), classical music, podcasts, and free public-domain audiobooks.",
+      "author": "Hilody Contributors",
+      "description": "Internet Archive audio source (archive.org) for Hilody. Search and stream millions of historical recordings, live concerts (Live Music Archive), classical music, podcasts, and free public-domain audiobooks.",
       "languages": [
         "en",
         "vi",
@@ -55,7 +55,7 @@
     {
       "slug": "audius",
       "name": "Audius",
-      "version": 15,
+      "version": 16,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -66,43 +66,43 @@
         "validator.eeba4a6ca56a0d87af802270217c2a51.r2.cloudflarestorage.com"
       ],
       "path": "dist/audius/plugin.zip",
-      "author": "Kanaru Contributors",
-      "description": "High-quality Audius audio streaming (MP3 320 kbps) for Kanaru. Supports search, explore, genres, radio, playlists, artists, and Audius links.",
+      "author": "Hilody Contributors",
+      "description": "High-quality Audius audio streaming (MP3 320 kbps) for Hilody. Supports search, explore, genres, radio, playlists, artists, and Audius links.",
       "icon": "dist/audius/icon.png"
     },
     {
       "slug": "aurora",
       "name": "Cực quang",
-      "version": 1,
+      "version": 2,
       "apiVersion": 1,
       "type": "seekbar",
       "hosts": [],
       "path": "dist/aurora/plugin.zip",
-      "author": "kanaru313",
+      "author": "hilody",
       "description": "Dạng sóng phản chiếu hai cực, chuyển màu xanh ngọc sang tím, phát sáng huyền ảo."
     },
     {
       "slug": "autumn",
       "name": "Mùa thu lá bay",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "seekbar",
       "hosts": [],
       "path": "dist/autumn/plugin.zip",
-      "author": "kanaru313",
+      "author": "hilody",
       "description": "Thanh phát sắc màu mùa thu ấm áp cùng những chiếc lá phong khẽ chao liệng."
     },
     {
       "slug": "baidu-translate",
       "name": "Baidu Translate",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "translate",
       "hosts": [
         "fanyi-api.baidu.com"
       ],
       "path": "dist/baidu-translate/plugin.zip",
-      "author": "kanaru313",
+      "author": "hilody",
       "description": "Translates lyrics line by line with Baidu Translate Open API (https://fanyi-api.baidu.com). Needs your own Baidu Translation App ID and Secret Key.",
       "languages": [
         "*"
@@ -112,7 +112,7 @@
     {
       "slug": "bandcamp-source",
       "name": "Bandcamp",
-      "version": 9,
+      "version": 10,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -123,8 +123,8 @@
         "f4.bcbits.com"
       ],
       "path": "dist/bandcamp-source/plugin.zip",
-      "author": "Kanaru Contributors",
-      "description": "Bandcamp audio source (bandcamp.com - MP3 128 kbps) for Kanaru. Discover Indie, Synthwave, Lofi, Game OST, and stream full tracks from independent artists worldwide.",
+      "author": "Hilody Contributors",
+      "description": "Bandcamp audio source (bandcamp.com - MP3 128 kbps) for Hilody. Discover Indie, Synthwave, Lofi, Game OST, and stream full tracks from independent artists worldwide.",
       "languages": [
         "en",
         "ja",
@@ -137,7 +137,7 @@
     {
       "slug": "bilibili",
       "name": "Bilibili",
-      "version": 13,
+      "version": 14,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -149,65 +149,65 @@
         "*.hdslb.com"
       ],
       "path": "dist/bilibili/plugin.zip",
-      "author": "Kanaru Contributors",
-      "description": "Bilibili audio streaming (DASH .m4a AAC) for Kanaru. Supports search, explore, genres, radio, playlists, artists, and Bilibili links (BV/av).",
+      "author": "Hilody Contributors",
+      "description": "Bilibili audio streaming (DASH .m4a AAC) for Hilody. Supports search, explore, genres, radio, playlists, artists, and Bilibili links (BV/av).",
       "icon": "dist/bilibili/icon.png"
     },
     {
       "slug": "bubble",
       "name": "Bọt khí",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "seekbar",
       "hosts": [],
       "path": "dist/bubble/plugin.zip",
-      "author": "kanaru313",
+      "author": "hilody",
       "description": "Hàng chấm ngọc bích, bọt khí trong trẻo nổi lên từ thanh phát nhạc."
     },
     {
       "slug": "car",
       "name": "Xe dạo phố",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "seekbar",
       "hosts": [],
       "path": "dist/car/plugin.zip",
-      "author": "kanaru313",
+      "author": "hilody",
       "description": "Chiếc xe hơi cổ điển bon bon trên thanh mảnh, bánh xe quay tròn theo bài hát."
     },
     {
       "slug": "cassette",
       "name": "Băng cát-xét",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "seekbar",
       "hosts": [],
       "path": "dist/cassette/plugin.zip",
-      "author": "kanaru313",
+      "author": "hilody",
       "description": "Cuộn băng cát-xét hoài niệm quay bánh răng khi phát nhạc, đứng lại khi dừng."
     },
     {
       "slug": "cat",
       "name": "Mèo đi dạo",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "seekbar",
       "hosts": [],
       "path": "dist/cat/plugin.zip",
-      "author": "kanaru313",
+      "author": "hilody",
       "description": "Mèo con bước thong dong trên thanh mảnh, cuộn mình nằm ngủ khi tạm dừng."
     },
     {
       "slug": "chatgpt-translate",
       "name": "ChatGPT Translate",
-      "version": 5,
+      "version": 6,
       "apiVersion": 1,
       "type": "ai-translate",
       "hosts": [
         "api.openai.com"
       ],
       "path": "dist/chatgpt-translate/plugin.zip",
-      "author": "kanaru313",
+      "author": "hilody",
       "description": "Translates lyrics line by line with the OpenAI ChatGPT API, keeping the singer’s voice and the lines in sync. Needs your own API key from platform.openai.com/api-keys; the lines, and the title, artist and lyrics when song context is on, are sent to OpenAI.",
       "languages": [
         "*"
@@ -217,14 +217,14 @@
     {
       "slug": "claude-translate",
       "name": "Claude Translate",
-      "version": 5,
+      "version": 6,
       "apiVersion": 1,
       "type": "ai-translate",
       "hosts": [
         "api.anthropic.com"
       ],
       "path": "dist/claude-translate/plugin.zip",
-      "author": "kanaru313",
+      "author": "hilody",
       "description": "Translates lyrics line by line with the Anthropic Claude API, keeping the singer’s voice and the lines in sync. Needs your own API key from console.anthropic.com; the lines, and the title, artist and lyrics when song context is on, are sent to Anthropic.",
       "languages": [
         "*"
@@ -234,25 +234,25 @@
     {
       "slug": "coffee",
       "name": "Tách cà phê",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "seekbar",
       "hosts": [],
       "path": "dist/coffee/plugin.zip",
-      "author": "kanaru313",
+      "author": "hilody",
       "description": "Tách cà phê ấm áp trượt trên thanh phát, làn khói thơm dịu nhẹ toả lên."
     },
     {
       "slug": "colorcodedlyrics",
       "name": "Color Coded Lyrics",
-      "version": 3,
+      "version": 4,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [
         "colorcodedlyrics.com"
       ],
       "path": "dist/colorcodedlyrics/plugin.zip",
-      "author": "kanaru313",
+      "author": "hilody",
       "description": "Finds multi-version K-Pop and Asian pop lyrics at Color Coded Lyrics (colorcodedlyrics.com) featuring Hangul/original text, Latin Romanization, and English translations with member line distribution.",
       "languages": [
         "ko"
@@ -262,7 +262,7 @@
     {
       "slug": "deepl-translate",
       "name": "DeepL Translate",
-      "version": 5,
+      "version": 6,
       "apiVersion": 1,
       "type": "translate",
       "hosts": [
@@ -270,7 +270,7 @@
         "api.deepl.com"
       ],
       "path": "dist/deepl-translate/plugin.zip",
-      "author": "kanaru313",
+      "author": "hilody",
       "description": "Translates lyrics line by line with the DeepL API. Needs your own API key (a Free key ends with :fx); the lines, and the title and artist when song context is on, are sent to DeepL.",
       "languages": [
         "*"
@@ -280,14 +280,14 @@
     {
       "slug": "deepseek-translate",
       "name": "DeepSeek Translate",
-      "version": 4,
+      "version": 5,
       "apiVersion": 1,
       "type": "ai-translate",
       "hosts": [
         "api.deepseek.com"
       ],
       "path": "dist/deepseek-translate/plugin.zip",
-      "author": "kanaru313",
+      "author": "hilody",
       "description": "Translates lyrics line by line with the DeepSeek API, keeping the singer’s voice and the lines in sync. Needs your own API key from platform.deepseek.com; the lines, and the title, artist and lyrics when song context is on, are sent to DeepSeek.",
       "languages": [
         "*"
@@ -297,14 +297,14 @@
     {
       "slug": "edge-translate",
       "name": "Edge Translate",
-      "version": 1,
+      "version": 2,
       "apiVersion": 1,
       "type": "translate",
       "hosts": [
         "edge.microsoft.com"
       ],
       "path": "dist/edge-translate/plugin.zip",
-      "author": "kanaru313",
+      "author": "hilody",
       "description": "Translates lyrics line by line using Microsoft Edge Translation service. Works out of the box with no API key or token required.",
       "languages": [
         "*"
@@ -314,61 +314,61 @@
     {
       "slug": "firefly",
       "name": "Đom đóm",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "seekbar",
       "hosts": [],
       "path": "dist/firefly/plugin.zip",
-      "author": "kanaru313",
+      "author": "hilody",
       "description": "Hàng chấm ngọc phát sáng cùng đàn đom đóm dạ quang lập loè bay lượn."
     },
     {
       "slug": "fish",
       "name": "Cá bơi",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "seekbar",
       "hosts": [],
       "path": "dist/fish/plugin.zip",
-      "author": "kanaru313",
+      "author": "hilody",
       "description": "Chú cá nhỏ vẫy đuôi bơi lượn trên dòng nước êm đềm theo điệu nhạc."
     },
     {
       "slug": "flame",
       "name": "Ngọn lửa",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "seekbar",
       "hosts": [],
       "path": "dist/flame/plugin.zip",
-      "author": "kanaru313",
+      "author": "hilody",
       "description": "Vạch sóng đổi màu theo độ cao từ vàng sang đỏ rực, tia lửa bập bùng bay lên."
     },
     {
       "slug": "gemini-chat",
       "name": "Gemini Chat",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "ai-chat",
       "hosts": [
         "generativelanguage.googleapis.com"
       ],
       "path": "dist/gemini-chat/plugin.zip",
-      "author": "kanaru313",
+      "author": "hilody",
       "description": "Chat with the Google Gemini API, with tools. Needs your own API key from aistudio.google.com/app/apikey; the conversation, and any song data the assistant reads, are sent to Google.",
       "icon": "dist/gemini-chat/icon.png"
     },
     {
       "slug": "gemini-translate",
       "name": "Gemini Translate",
-      "version": 7,
+      "version": 8,
       "apiVersion": 1,
       "type": "ai-translate",
       "hosts": [
         "generativelanguage.googleapis.com"
       ],
       "path": "dist/gemini-translate/plugin.zip",
-      "author": "kanaru313",
+      "author": "hilody",
       "description": "Translates lyrics line by line with the Google Gemini API, keeping the singer’s voice and the lines in sync. Needs your own API key from aistudio.google.com/app/apikey; the lines, and the title, artist and lyrics when song context is on, are sent to Google.",
       "languages": [
         "*"
@@ -378,18 +378,18 @@
     {
       "slug": "ghost",
       "name": "Bóng ma nhỏ",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "seekbar",
       "hosts": [],
       "path": "dist/ghost/plugin.zip",
-      "author": "kanaru313",
+      "author": "hilody",
       "description": "Bóng ma đáng yêu nhấp nhô bay lơ lửng trên đường sóng lượn huyền bí."
     },
     {
       "slug": "google-translate",
       "name": "Google Translate",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "translate",
       "hosts": [
@@ -398,7 +398,7 @@
         "translation.googleapis.com"
       ],
       "path": "dist/google-translate/plugin.zip",
-      "author": "kanaru313",
+      "author": "hilody",
       "description": "Translates lyrics line by line using Google Translate. Works out of the box with no API key required, or with your own Google Cloud Translation API key.",
       "languages": [
         "*"
@@ -408,14 +408,14 @@
     {
       "slug": "grok-translate",
       "name": "Grok Translate",
-      "version": 4,
+      "version": 5,
       "apiVersion": 1,
       "type": "ai-translate",
       "hosts": [
         "api.x.ai"
       ],
       "path": "dist/grok-translate/plugin.zip",
-      "author": "kanaru313",
+      "author": "hilody",
       "description": "Translates lyrics line by line with the xAI Grok API, keeping the singer’s voice and the lines in sync. Needs your own API key from console.x.ai; the lines, and the title, artist and lyrics when song context is on, are sent to xAI.",
       "languages": [
         "*"
@@ -425,25 +425,25 @@
     {
       "slug": "heartbeat",
       "name": "Nhịp tim",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "seekbar",
       "hosts": [],
       "path": "dist/heartbeat/plugin.zip",
-      "author": "kanaru313",
+      "author": "hilody",
       "description": "Đường lượn nhịp nhàng theo điệu nhạc, trái tim nhỏ bay bổng."
     },
     {
       "slug": "hopamchuan",
       "name": "Hợp Âm Chuẩn",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [
         "hopamchuan.com"
       ],
       "path": "dist/hopamchuan/plugin.zip",
-      "author": "kanaru313",
+      "author": "hilody",
       "description": "Finds Vietnamese song lyrics with guitar chords from Hợp Âm Chuẩn (hopamchuan.com).",
       "languages": [
         "vi",
@@ -454,7 +454,7 @@
     {
       "slug": "immersive-translate",
       "name": "Immersive Translate",
-      "version": 3,
+      "version": 4,
       "apiVersion": 1,
       "type": "translate",
       "hosts": [
@@ -462,7 +462,7 @@
         "api2.imtedge.com"
       ],
       "path": "dist/immersive-translate/plugin.zip",
-      "author": "kanaru313",
+      "author": "hilody",
       "description": "Translates lyrics line by line using Immersive Translate (supporting BabelFast, DeepL Pro, GPT, Claude, Gemini, DeepSeek models with your Immersive Translate user token).",
       "languages": [
         "*"
@@ -472,7 +472,7 @@
     {
       "slug": "jamendo",
       "name": "Jamendo Music",
-      "version": 10,
+      "version": 11,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -484,8 +484,8 @@
         "jamen.do"
       ],
       "path": "dist/jamendo/plugin.zip",
-      "author": "Kanaru Contributors",
-      "description": "Jamendo Music streaming source (api.jamendo.com - MP3 320 kbps) for Kanaru. Explore the world's largest Creative Commons independent music catalog with over 600,000 royalty-free tracks.",
+      "author": "Hilody Contributors",
+      "description": "Jamendo Music streaming source (api.jamendo.com - MP3 320 kbps) for Hilody. Explore the world's largest Creative Commons independent music catalog with over 600,000 royalty-free tracks.",
       "languages": [
         "en",
         "fr",
@@ -499,14 +499,14 @@
     {
       "slug": "jlyric",
       "name": "J-Lyric",
-      "version": 3,
+      "version": 4,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [
         "j-lyric.net"
       ],
       "path": "dist/jlyric/plugin.zip",
-      "author": "kanaru313",
+      "author": "hilody",
       "description": "Finds lyrics at J-Lyric.net (j-lyric.net) for Japanese songs (J-Pop, Anisong, Vocaloid, Enka). Licensed by JASRAC and NexTone.",
       "languages": [
         "ja"
@@ -516,14 +516,14 @@
     {
       "slug": "kugou",
       "name": "Kugou Music",
-      "version": 3,
+      "version": 4,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [
         "lyrics.kugou.com"
       ],
       "path": "dist/kugou/plugin.zip",
-      "author": "kanaru313",
+      "author": "hilody",
       "description": "Finds synced (LRC) lyrics at Kugou Music (酷狗音乐) through its official desktop lyric API. Not affiliated with Kugou or Tencent Music Entertainment.",
       "languages": [
         "zh"
@@ -533,7 +533,7 @@
     {
       "slug": "kuwo",
       "name": "Kuwo Music",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [
@@ -542,7 +542,7 @@
         "www.kuwo.cn"
       ],
       "path": "dist/kuwo/plugin.zip",
-      "author": "kanaru313",
+      "author": "hilody",
       "description": "Finds synced (LRC) lyrics at Kuwo Music (酷我音乐) through its public web API.",
       "languages": [
         "zh",
@@ -553,7 +553,7 @@
     {
       "slug": "kuwo-source",
       "name": "Kuwo Music",
-      "version": 10,
+      "version": 11,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -570,8 +570,8 @@
         "kw-bj.kuwo.cn"
       ],
       "path": "dist/kuwo-source/plugin.zip",
-      "author": "Kanaru Contributors",
-      "description": "Kuwo Music audio source (酷我音乐 - MP3 128/320 kbps) for Kanaru. Search Chinese, Anime, and Western songs, artists, albums, trending categories, and Kuwo links.",
+      "author": "Hilody Contributors",
+      "description": "Kuwo Music audio source (酷我音乐 - MP3 128/320 kbps) for Hilody. Search Chinese, Anime, and Western songs, artists, albums, trending categories, and Kuwo links.",
       "languages": [
         "zh",
         "ja",
@@ -582,14 +582,14 @@
     {
       "slug": "lrclib",
       "name": "LRCLIB",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [
         "lrclib.net"
       ],
       "path": "dist/lrclib/plugin.zip",
-      "author": "kanaru313",
+      "author": "hilody",
       "description": "Finds synced (LRC) and plain text lyrics from LRCLIB (lrclib.net), the community-driven open lyrics database.",
       "languages": [
         "*"
@@ -599,25 +599,25 @@
     {
       "slug": "matrix",
       "name": "Ma trận xanh",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "seekbar",
       "hosts": [],
       "path": "dist/matrix/plugin.zip",
-      "author": "kanaru313",
+      "author": "hilody",
       "description": "Vạch sóng phong cách cyberpunk xanh neon rực rỡ, các khối mã số bay lên."
     },
     {
       "slug": "megalobiz",
       "name": "Megalobiz",
-      "version": 1,
+      "version": 2,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [
         "api.megalobiz.com"
       ],
       "path": "dist/megalobiz/plugin.zip",
-      "author": "kanaru313",
+      "author": "hilody",
       "description": "Finds synchronized (LRC) lyrics from Megalobiz (megalobiz.com) using its official public API.",
       "languages": [
         "*"
@@ -627,14 +627,14 @@
     {
       "slug": "musixmatch",
       "name": "Musixmatch",
-      "version": 4,
+      "version": 5,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [
         "apic-appmobile.musixmatch.com"
       ],
       "path": "dist/musixmatch/plugin.zip",
-      "author": "kanaru313",
+      "author": "hilody",
       "description": "Finds synced (LRC) lyrics at Musixmatch through its mobile API. Not affiliated with Musixmatch; it may stop working when the service changes.",
       "languages": [
         "*"
@@ -644,25 +644,25 @@
     {
       "slug": "neon",
       "name": "Neon",
-      "version": 1,
+      "version": 2,
       "apiVersion": 1,
       "type": "seekbar",
       "hosts": [],
       "path": "dist/neon/plugin.zip",
-      "author": "kanaru313",
+      "author": "hilody",
       "description": "Vạch dày, hồng sang xanh, phát sáng. Không có ảnh, chỉ khai báo."
     },
     {
       "slug": "netease",
       "name": "NetEase Cloud Music",
-      "version": 5,
+      "version": 6,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [
         "music.163.com"
       ],
       "path": "dist/netease/plugin.zip",
-      "author": "kanaru313",
+      "author": "hilody",
       "description": "Finds synced (LRC) lyrics at NetEase Cloud Music through its unofficial web API. Not affiliated with NetEase; it may stop working when the service changes. Translations are not used.",
       "languages": [
         "zh"
@@ -672,7 +672,7 @@
     {
       "slug": "nhaccuatui",
       "name": "NhacCuaTui",
-      "version": 4,
+      "version": 5,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [
@@ -680,7 +680,7 @@
         "lyric.nct.vn"
       ],
       "path": "dist/nhaccuatui/plugin.zip",
-      "author": "kanaru313",
+      "author": "hilody",
       "description": "Finds synced (LRC) lyrics at NhacCuaTui through its unofficial web API. Not affiliated with NhacCuaTui; it may stop working when the service changes.",
       "languages": [
         "vi"
@@ -690,7 +690,7 @@
     {
       "slug": "nhaccuatui-source",
       "name": "NhacCuaTui",
-      "version": 11,
+      "version": 12,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -705,8 +705,8 @@
         "avatar-nct.nixcdn.com"
       ],
       "path": "dist/nhaccuatui-source/plugin.zip",
-      "author": "Kanaru Contributors",
-      "description": "Nguồn phát âm thanh NhacCuaTui (MP3 128/320 kbps) cho Kanaru. Hỗ trợ tìm kiếm, bảng xếp hạng Top 100, thể loại, radio gợi ý, playlist, nghệ sĩ và dán link NCT.",
+      "author": "Hilody Contributors",
+      "description": "Nguồn phát âm thanh NhacCuaTui (MP3 128/320 kbps) cho Hilody. Hỗ trợ tìm kiếm, bảng xếp hạng Top 100, thể loại, radio gợi ý, playlist, nghệ sĩ và dán link NCT.",
       "languages": [
         "vi"
       ],
@@ -715,7 +715,7 @@
     {
       "slug": "niconico-source",
       "name": "NicoNico Douga",
-      "version": 11,
+      "version": 12,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -729,8 +729,8 @@
         "nicovideo.cdn.nimg.jp"
       ],
       "path": "dist/niconico-source/plugin.zip",
-      "author": "Kanaru Contributors",
-      "description": "NicoNico Douga audio source (ニコニコ動画 - AAC 192 kbps HLS) for Kanaru. Explore Vocaloid, Utaite (Cover), Touhou Project, and Doujin music via Dwango Domand Delivery.",
+      "author": "Hilody Contributors",
+      "description": "NicoNico Douga audio source (ニコニコ動画 - AAC 192 kbps HLS) for Hilody. Explore Vocaloid, Utaite (Cover), Touhou Project, and Doujin music via Dwango Domand Delivery.",
       "languages": [
         "ja",
         "en",
@@ -741,29 +741,29 @@
     {
       "slug": "notes",
       "name": "Nốt nhạc",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "seekbar",
       "hosts": [],
       "path": "dist/notes/plugin.zip",
-      "author": "kanaru313",
+      "author": "hilody",
       "description": "Đường lượn theo nhạc, nốt nhạc bay ra từ đầu thanh."
     },
     {
       "slug": "ocean",
       "name": "Sóng biển",
-      "version": 1,
+      "version": 2,
       "apiVersion": 1,
       "type": "seekbar",
       "hosts": [],
       "path": "dist/ocean/plugin.zip",
-      "author": "kanaru313",
+      "author": "hilody",
       "description": "Con sóng đại dương chuyển sắc từ xanh thẳm lên bọt sóng sáng, tung bọt nước khi phát nhạc."
     },
     {
       "slug": "openai-compatible-chat",
       "name": "OpenAI-compatible",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "ai-chat",
       "hosts": [
@@ -774,14 +774,14 @@
         "generativelanguage.googleapis.com"
       ],
       "path": "dist/openai-compatible-chat/plugin.zip",
-      "author": "kanaru313",
+      "author": "hilody",
       "description": "Chat with OpenAI, DeepSeek, OpenRouter, Groq, Gemini (OpenAI endpoint) or any other OpenAI-compatible server. Pick the provider first, then add your API key. Tool calls are supported; provider-side search and code tools are never used.",
       "icon": "dist/openai-compatible-chat/icon.png"
     },
     {
       "slug": "openai-compatible-translate",
       "name": "OpenAI-compatible Translate",
-      "version": 5,
+      "version": 6,
       "apiVersion": 1,
       "type": "ai-translate",
       "hosts": [
@@ -807,7 +807,7 @@
         "api.deepinfra.com"
       ],
       "path": "dist/openai-compatible-translate/plugin.zip",
-      "author": "kanaru313",
+      "author": "hilody",
       "description": "Translates lyrics line by line with any OpenAI-compatible API (DeepSeek, OpenRouter, Groq, Together, SiliconFlow, etc.), keeping the singer’s voice and the lines in sync. Configure your Base URL, API key and Model name in settings.",
       "languages": [
         "*"
@@ -817,7 +817,7 @@
     {
       "slug": "papago-translate",
       "name": "Naver Papago Translate",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "translate",
       "hosts": [
@@ -826,7 +826,7 @@
         "openapi.naver.com"
       ],
       "path": "dist/papago-translate/plugin.zip",
-      "author": "kanaru313",
+      "author": "hilody",
       "description": "Translates lyrics line by line with Naver Papago Translation API (NAVER Cloud Platform / Naver Developers). Renowned for superior Korean and Japanese translation quality.",
       "languages": [
         "*"
@@ -836,7 +836,7 @@
     {
       "slug": "petitlyrics",
       "name": "PetitLyrics",
-      "version": 3,
+      "version": 4,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [
@@ -844,7 +844,7 @@
         "petitlyrics.com"
       ],
       "path": "dist/petitlyrics/plugin.zip",
-      "author": "kanaru313",
+      "author": "hilody",
       "description": "Finds synced (LRC) lyrics at PetitLyrics (プチリリ) through its mobile API. Supports word-synced (WSY), line-synced (LSY), and plain text lyrics. Not affiliated with SyncPower Corporation.",
       "languages": [
         "ja"
@@ -854,7 +854,7 @@
     {
       "slug": "qqmusic",
       "name": "QQ Music",
-      "version": 3,
+      "version": 4,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [
@@ -863,7 +863,7 @@
         "u.y.qq.com"
       ],
       "path": "dist/qqmusic/plugin.zip",
-      "author": "kanaru313",
+      "author": "hilody",
       "description": "Finds synced (LRC) lyrics at QQ Music (QQ音乐) through its unofficial web API. Not affiliated with QQ Music or Tencent; it may stop working when the service changes.",
       "languages": [
         "zh"
@@ -873,7 +873,7 @@
     {
       "slug": "qwen-translate",
       "name": "Qwen Translate",
-      "version": 3,
+      "version": 4,
       "apiVersion": 1,
       "type": "ai-translate",
       "hosts": [
@@ -881,7 +881,7 @@
         "dashscope.aliyuncs.com"
       ],
       "path": "dist/qwen-translate/plugin.zip",
-      "author": "kanaru313",
+      "author": "hilody",
       "description": "Translates lyrics line by line with Alibaba Cloud DashScope (Qwen) API, keeping the singer’s voice and the lines in sync. Renowned for outstanding Chinese and Japanese comprehension. Needs your DashScope API key from alibabacloud.com or dashscope.console.aliyun.com.",
       "languages": [
         "*"
@@ -891,7 +891,7 @@
     {
       "slug": "radio-browser",
       "name": "Radio Browser",
-      "version": 15,
+      "version": 16,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -902,8 +902,8 @@
         "*.radio-browser.info"
       ],
       "path": "dist/radio-browser/plugin.zip",
-      "author": "Kanaru Contributors",
-      "description": "Global live FM/AM radio streaming source (Icecast/Shoutcast, continuous streams) for Kanaru powered by the open Radio Browser database. Supports search, trending stations, browsing by genre and country, related stations, and direct stream URL resolution.",
+      "author": "Hilody Contributors",
+      "description": "Global live FM/AM radio streaming source (Icecast/Shoutcast, continuous streams) for Hilody powered by the open Radio Browser database. Supports search, trending stations, browsing by genre and country, related stations, and direct stream URL resolution.",
       "languages": [
         "*"
       ],
@@ -912,62 +912,62 @@
     {
       "slug": "rainbow",
       "name": "Cầu vồng",
-      "version": 1,
+      "version": 2,
       "apiVersion": 1,
       "type": "seekbar",
       "hosts": [],
       "path": "dist/rainbow/plugin.zip",
-      "author": "kanaru313",
+      "author": "hilody",
       "description": "Dải sóng phản chiếu đa sắc rực rỡ, phát sáng viền neon như cầu vồng ban đêm."
     },
     {
       "slug": "rocket",
       "name": "Tàu vũ trụ",
-      "version": 5,
+      "version": 6,
       "apiVersion": 1,
       "type": "seekbar",
       "hosts": [],
       "path": "dist/rocket/plugin.zip",
-      "author": "kanaru313",
+      "author": "hilody",
       "description": "Tàu thám hiểm bay lướt trên đường sóng, động cơ phụt lửa khi lướt đi."
     },
     {
       "slug": "runner",
       "name": "Người chạy",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "seekbar",
       "hosts": [],
       "path": "dist/runner/plugin.zip",
-      "author": "kanaru313",
+      "author": "hilody",
       "description": "Một người que chạy trên thanh mảnh, đứng lại khi tạm dừng."
     },
     {
       "slug": "sakura",
       "name": "Hoa anh đào",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "seekbar",
       "hosts": [],
       "path": "dist/sakura/plugin.zip",
-      "author": "kanaru313",
+      "author": "hilody",
       "description": "Đường lượn màu hồng phấn dịu dàng, từng cánh hoa đào khẽ rơi theo gió."
     },
     {
       "slug": "snail",
       "name": "Ốc sên",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "seekbar",
       "hosts": [],
       "path": "dist/snail/plugin.zip",
-      "author": "kanaru313",
+      "author": "hilody",
       "description": "Ốc sên bò để lại vệt nhầy, màu cố định không theo theme."
     },
     {
       "slug": "soundcloud",
       "name": "SoundCloud",
-      "version": 20,
+      "version": 21,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -980,14 +980,14 @@
         "*.soundcloud.cloud"
       ],
       "path": "dist/soundcloud/plugin.zip",
-      "author": "Kanaru Contributors",
-      "description": "SoundCloud audio streaming (HLS AAC 160 kbps & Progressive MP3) for Kanaru. Supports search, explore, genres, radio, playlists, artists, and SoundCloud links.",
+      "author": "Hilody Contributors",
+      "description": "SoundCloud audio streaming (HLS AAC 160 kbps & Progressive MP3) for Hilody. Supports search, explore, genres, radio, playlists, artists, and SoundCloud links.",
       "icon": "dist/soundcloud/icon.png"
     },
     {
       "slug": "spotify",
       "name": "Spotify",
-      "version": 5,
+      "version": 6,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [
@@ -997,7 +997,7 @@
         "raw.githubusercontent.com"
       ],
       "path": "dist/spotify/plugin.zip",
-      "author": "kanaru313",
+      "author": "hilody",
       "description": "Finds synced (LRC) lyrics at Spotify (open.spotify.com) through its web player API. Requires a valid sp_dc cookie configured in plugin settings.",
       "languages": [
         "*"
@@ -1007,18 +1007,18 @@
     {
       "slug": "starfall",
       "name": "Mưa sao băng",
-      "version": 3,
+      "version": 4,
       "apiVersion": 1,
       "type": "seekbar",
       "hosts": [],
       "path": "dist/starfall/plugin.zip",
-      "author": "kanaru313",
+      "author": "hilody",
       "description": "Đường sóng vàng kim cùng những ngôi sao lấp lánh bay ra khi phát nhạc."
     },
     {
       "slug": "subsonic",
       "name": "Subsonic / Navidrome",
-      "version": 14,
+      "version": 15,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -1028,7 +1028,7 @@
         "*.airsonic.media"
       ],
       "path": "dist/subsonic/plugin.zip",
-      "author": "Kanaru Contributors",
+      "author": "Hilody Contributors",
       "description": "Subsonic REST API streaming source (supports Navidrome, Airsonic, Subsonic, Gonic). Supports search, personal library browsing, genres, radio, playlists, artists, and direct streaming / transcoding.",
       "languages": [
         "*"
@@ -1038,23 +1038,23 @@
     {
       "slug": "sunset",
       "name": "Hoàng hôn",
-      "version": 1,
+      "version": 2,
       "apiVersion": 1,
       "type": "seekbar",
       "hosts": [],
       "path": "dist/sunset/plugin.zip",
-      "author": "kanaru313",
+      "author": "hilody",
       "description": "Dãy đồi hoàng hôn rực rỡ chuyển sắc từ đỏ thẫm lên vàng nắng, tỏa ánh chiều ấm áp."
     },
     {
       "slug": "vinyl",
       "name": "Đĩa than",
-      "version": 1,
+      "version": 2,
       "apiVersion": 1,
       "type": "seekbar",
       "hosts": [],
       "path": "dist/vinyl/plugin.zip",
-      "author": "kanaru313",
+      "author": "hilody",
       "description": "Đĩa than (Lottie) quay ở đầu thanh, nhãn theo màu theme.",
       "features": [
         "seekbar.lottie"
@@ -1063,14 +1063,14 @@
     {
       "slug": "vocaloidlyrics",
       "name": "Vocaloid Lyrics Wiki",
-      "version": 1,
+      "version": 2,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [
         "vocaloidlyrics.miraheze.org"
       ],
       "path": "dist/vocaloidlyrics/plugin.zip",
-      "author": "kanaru313",
+      "author": "hilody",
       "description": "Finds multi-version Vocaloid, CeVIO, Utaite, and Synthesizer V lyrics from Vocaloid Lyrics Wiki (vocaloidlyrics.miraheze.org), featuring Japanese, Romaji, and English translations.",
       "languages": [
         "ja",
@@ -1082,7 +1082,7 @@
     {
       "slug": "youtube",
       "name": "YouTube",
-      "version": 24,
+      "version": 25,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -1093,14 +1093,14 @@
         "music.youtube.com"
       ],
       "path": "dist/youtube/plugin.zip",
-      "author": "Kanaru Contributors",
-      "description": "YouTube audio-only music source for Kanaru. Supports search, discover, regional charts, genres, radio, playlists, artists, and YouTube links.",
+      "author": "Hilody Contributors",
+      "description": "YouTube audio-only music source for Hilody. Supports search, discover, regional charts, genres, radio, playlists, artists, and YouTube links.",
       "icon": "dist/youtube/icon.png"
     },
     {
       "slug": "zingmp3",
       "name": "ZingMP3",
-      "version": 3,
+      "version": 4,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [
@@ -1108,7 +1108,7 @@
         "static-zmp3.zmdcdn.me"
       ],
       "path": "dist/zingmp3/plugin.zip",
-      "author": "kanaru313",
+      "author": "hilody",
       "description": "Finds synced (LRC) lyrics at ZingMP3 through its unofficial web API. Not affiliated with ZingMP3; it may stop working when the service changes.",
       "languages": [
         "vi"
@@ -1118,7 +1118,7 @@
     {
       "slug": "zingmp3-source",
       "name": "ZingMP3",
-      "version": 13,
+      "version": 14,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -1127,8 +1127,8 @@
         "*.zmdcdn.me"
       ],
       "path": "dist/zingmp3-source/plugin.zip",
-      "author": "Kanaru Contributors",
-      "description": "Nguồn phát âm thanh ZingMP3 (trực tiếp CDN MP3 128 kbps) cho Kanaru. Hỗ trợ tìm kiếm, khám phá, thể loại, radio, playlist, nghệ sĩ và dán link ZingMP3.",
+      "author": "Hilody Contributors",
+      "description": "Nguồn phát âm thanh ZingMP3 (trực tiếp CDN MP3 128 kbps) cho Hilody. Hỗ trợ tìm kiếm, khám phá, thể loại, radio, playlist, nghệ sĩ và dán link ZingMP3.",
       "languages": [
         "vi"
       ],

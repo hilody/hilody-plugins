@@ -176,7 +176,7 @@ function fetchApi(path) {
             var res = fetch(url, {
                 headers: {
                     "Accept": "application/json",
-                    "User-Agent": "Kanaru/1.0 (+https://github.com/hieu313/kanaru)"
+                    "User-Agent": "Hilody/1.0 (+https://github.com/hilody/hilody)"
                 }
             });
             if (res && res.ok) {

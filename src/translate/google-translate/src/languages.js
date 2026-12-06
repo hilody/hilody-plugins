@@ -1,4 +1,4 @@
-// Kanaru language codes that Google Translate can produce, and the target code
+// Hilody language codes that Google Translate can produce, and the target code
 // each one maps to. Keep the keys equal to `translate.languages` in plugin.json.
 var GOOGLE_TARGETS = {
   vi: 'vi',
@@ -44,7 +44,7 @@ var GOOGLE_TARGETS = {
   mi: 'mi',
 };
 
-// Google Translate detected language codes mapped to Kanaru language codes.
+// Google Translate detected language codes mapped to Hilody language codes.
 var GOOGLE_SOURCE_TO_KANARU = {
   'zh-cn': 'zh-Hans',
   'zh-tw': 'zh-Hant',
@@ -54,14 +54,14 @@ var GOOGLE_SOURCE_TO_KANARU = {
   'tl': 'fil',
 };
 
-/** Google Translate target code for Kanaru code [to], or null when unsupported. */
+/** Google Translate target code for Hilody code [to], or null when unsupported. */
 function targetLang(to) {
   if (!to || !Object.prototype.hasOwnProperty.call(GOOGLE_TARGETS, to)) return null;
   return GOOGLE_TARGETS[to];
 }
 
 /**
- * Maps a detected source language code from Google Translate to Kanaru's tag.
+ * Maps a detected source language code from Google Translate to Hilody's tag.
  */
 function detectedTag(code) {
   if (typeof code !== 'string' || !code) return undefined;

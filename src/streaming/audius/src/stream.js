@@ -21,7 +21,7 @@ function execute(input) {
             var resolveRsp = fetch(resolveUrl, {
                 headers: {
                     "Accept": "application/json",
-                    "User-Agent": "Kanaru/0.1.0 (+https://github.com/hieu313/kanaru)"
+                    "User-Agent": "Hilody/0.1.0 (+https://github.com/hilody/hilody)"
                 }
             });
             if (resolveRsp.ok) {
@@ -67,7 +67,7 @@ function execute(input) {
     var rsp = fetch(streamEndpoint, {
         headers: {
             "Accept": "*/*",
-            "User-Agent": "Kanaru/0.1.0 (+https://github.com/hieu313/kanaru)"
+            "User-Agent": "Hilody/0.1.0 (+https://github.com/hilody/hilody)"
         }
     });
 
@@ -96,7 +96,7 @@ function execute(input) {
         var detailRsp = fetch(trackDetailUrl, {
             headers: {
                 "Accept": "application/json",
-                "User-Agent": "Kanaru/0.1.0 (+https://github.com/hieu313/kanaru)"
+                "User-Agent": "Hilody/0.1.0 (+https://github.com/hilody/hilody)"
             }
         });
         if (detailRsp.status === 404) {
@@ -128,7 +128,7 @@ function execute(input) {
     var result = {
         url: streamUrl,
         headers: {
-            "User-Agent": "Kanaru/0.1.0 (+https://github.com/hieu313/kanaru)"
+            "User-Agent": "Hilody/0.1.0 (+https://github.com/hilody/hilody)"
         },
         mimeType: "audio/mpeg",
         bitrate: 320000,

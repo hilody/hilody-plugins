@@ -1,6 +1,6 @@
 // Common helpers for Megalobiz plugin.
 var MEGALOBIZ_API_BASE = 'https://api.megalobiz.com/api/public/v1';
-var USER_AGENT = 'Kanaru (https://github.com/hieu313/kanaru)';
+var USER_AGENT = 'Hilody (https://github.com/hilody/hilody)';
 
 function megalobizGet(path, format) {
   var url = MEGALOBIZ_API_BASE + path;
