@@ -623,6 +623,57 @@ function parseCardFromChannelRenderer(renderer) {
     return card;
 }
 
+function parseCardFromOfficialCard(vm) {
+    var header = vm && vm.header && vm.header.pageHeaderViewModel;
+    if (!header) return null;
+
+    var title = getTextValue(
+        header.title && header.title.dynamicTextViewModel
+            ? header.title.dynamicTextViewModel.text
+            : header.title
+    );
+
+    var id = "";
+    var endpoints = collectRenderers(header, "browseEndpoint");
+    for (var i = 0; i < endpoints.length; i++) {
+        var bid = endpoints[i] && endpoints[i].browseId ? trimText(endpoints[i].browseId) : "";
+        if (/^UC[A-Za-z0-9_-]{22}$/.test(bid)) {
+            id = bid;
+            break;
+        }
+    }
+    if (!id) return null;
+
+    var thumbnails = (header.image && header.image.contentPreviewImageViewModel && header.image.contentPreviewImageViewModel.image && header.image.contentPreviewImageViewModel.image.sources)
+        || (header.image && header.image.decoratedAvatarViewModel && header.image.decoratedAvatarViewModel.avatar && header.image.decoratedAvatarViewModel.avatar.avatarViewModel && header.image.decoratedAvatarViewModel.avatar.avatarViewModel.image && header.image.decoratedAvatarViewModel.avatar.avatarViewModel.image.sources)
+        || null;
+
+    var sub = "";
+    var rows = header.metadata && header.metadata.contentMetadataViewModel && header.metadata.contentMetadataViewModel.metadataRows;
+    if (rows && rows.length) {
+        for (var r = 0; r < rows.length && !sub; r++) {
+            var parts = rows[r] && rows[r].metadataParts ? rows[r].metadataParts : [];
+            for (var p = 0; p < parts.length; p++) {
+                var text = getTextValue(parts[p] && parts[p].text);
+                if (text && /subscriber|người đăng ký/i.test(text)) {
+                    sub = text;
+                    break;
+                }
+            }
+        }
+    }
+
+    var card = {
+        kind: "artist",
+        id: id,
+        title: title || "YouTube Channel",
+        artworkUrl: chooseAvatarUrl(thumbnails),
+        webUrl: YT_BASE + "/channel/" + id
+    };
+    if (sub && !isNoiseSubtitlePart(sub, title)) card.subtitle = sub;
+    return card;
+}
+
 function parseCardsFromInitialData(initialData) {
     var items = [];
     var seen = {};

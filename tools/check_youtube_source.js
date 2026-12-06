@@ -173,6 +173,81 @@ test('search.js: card parsing from videoRenderer and lockupViewModel', () => {
   };
   const card3 = ctx.parseCardFromLockup(mockSquareLockup);
   assert.strictEqual(card3.artworkUrl, 'https://lh3.googleusercontent.com/album_square.jpg', 'Square thumbnail should be prioritized');
+
+  // Fixture: officialCardViewModel (artist card in search results)
+  const mockOfficialCard = {
+    header: {
+      pageHeaderViewModel: {
+        title: {
+          dynamicTextViewModel: {
+            text: { content: 'Sơn Tùng M-TP' },
+            rendererContext: {
+              commandContext: {
+                onTap: {
+                  innertubeCommand: {
+                    browseEndpoint: { browseId: 'UClyA28-01x4z60eWQ2kiNbA' },
+                  },
+                },
+              },
+            },
+          },
+        },
+        image: {
+          contentPreviewImageViewModel: {
+            image: {
+              sources: [
+                {
+                  url: 'https://yt3.ggpht.com/sample-avatar=s176-c-k-c0x00ffffff-no-rj-mo',
+                  width: 176,
+                  height: 176,
+                },
+              ],
+            },
+          },
+        },
+        metadata: {
+          contentMetadataViewModel: {
+            metadataRows: [
+              { metadataParts: [{ text: { content: '@Sontungmtp' } }] },
+              {
+                metadataParts: [
+                  { text: { content: '11.9M subscribers' } },
+                  { text: { content: '228 videos' } },
+                ],
+              },
+            ],
+          },
+        },
+      },
+    },
+  };
+  const artistCard = ctx.parseCardFromOfficialCard(mockOfficialCard);
+  assert.strictEqual(artistCard.kind, 'artist');
+  assert.strictEqual(artistCard.id, 'UClyA28-01x4z60eWQ2kiNbA');
+  assert.strictEqual(artistCard.title, 'Sơn Tùng M-TP');
+  assert.strictEqual(artistCard.subtitle, '11.9M subscribers');
+  assert.strictEqual(artistCard.artworkUrl, 'https://yt3.googleusercontent.com/sample-avatar=s512-c');
+  assert.strictEqual(artistCard.webUrl, 'https://www.youtube.com/channel/UClyA28-01x4z60eWQ2kiNbA');
+
+  const parsedInitial = ctx.parseAllFromInitialData({
+    contents: [
+      { officialCardViewModel: mockOfficialCard },
+      { videoRenderer: mockVideoRenderer },
+    ],
+  });
+  const pageWithArtist = ctx.buildPageResult(
+    parsedInitial.items,
+    parsedInitial.playlists,
+    parsedInitial.channels,
+    parsedInitial.next,
+    '',
+    parsedInitial.officialArtist,
+  );
+  assert.strictEqual(pageWithArtist.sections[0].title, 'Top Result');
+  assert.strictEqual(pageWithArtist.sections[0].items[0].kind, 'artist');
+  assert.strictEqual(pageWithArtist.sections[0].items[0].id, 'UClyA28-01x4z60eWQ2kiNbA');
+  assert.strictEqual(pageWithArtist.sections[1].title, 'Songs & Videos');
+  assert.strictEqual(pageWithArtist.sections[1].items[0].id, 'CHw1b_1LVBA');
 });
 
 // 4. stream.js format selection tests

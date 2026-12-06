@@ -1,6 +1,6 @@
 load("common.js");
 
-function buildPageResult(items, playlists, channels, continuationToken, filter) {
+function buildPageResult(items, playlists, channels, continuationToken, filter, officialArtist) {
     var filters = [
         { title: "Songs & Videos", input: "videos" },
         { title: "Playlists", input: "playlists" },
@@ -57,7 +57,21 @@ function buildPageResult(items, playlists, channels, continuationToken, filter) 
         else otherItems.push(items[i]);
     }
 
-    if (trackItems.length > 0) {
+    if (officialArtist) {
+        sections.push({
+            title: "Top Result",
+            layout: "top",
+            items: [officialArtist]
+        });
+        if (trackItems.length > 0) {
+            sections.push({
+                title: "Songs & Videos",
+                layout: "list",
+                items: trackItems.slice(0, 15),
+                more: { filter: "videos" }
+            });
+        }
+    } else if (trackItems.length > 0) {
         sections.push({
             title: "Top Result",
             layout: "top",
@@ -82,11 +96,14 @@ function buildPageResult(items, playlists, channels, continuationToken, filter) 
     }
 
     var allChannels = channels.concat(otherItems.filter(function(x) { return x.kind === "artist"; }));
-    if (allChannels.length > 0) {
+    var shelfChannels = officialArtist
+        ? allChannels.filter(function(x) { return x.id !== officialArtist.id; })
+        : allChannels;
+    if (shelfChannels.length > 0) {
         sections.push({
             title: "Channels",
             layout: "shelf",
-            items: allChannels.slice(0, 10),
+            items: shelfChannels.slice(0, 10),
             more: { filter: "channels" }
         });
     }
@@ -111,6 +128,8 @@ function parseAllFromInitialData(initialData) {
     var raw = parseCardsFromInitialData(initialData);
     var playlists = [];
     var channels = [];
+    var seenChannels = {};
+    var officialArtist = null;
 
     var pRenderers = collectRenderers(initialData, "playlistRenderer");
     for (var i = 0; i < pRenderers.length; i++) {
@@ -118,16 +137,30 @@ function parseAllFromInitialData(initialData) {
         if (pCard) playlists.push(pCard);
     }
 
+    var oRenderers = collectRenderers(initialData, "officialCardViewModel");
+    for (var o = 0; o < oRenderers.length; o++) {
+        var oCard = parseCardFromOfficialCard(oRenderers[o]);
+        if (oCard && !seenChannels[oCard.id]) {
+            seenChannels[oCard.id] = true;
+            if (!officialArtist) officialArtist = oCard;
+            channels.push(oCard);
+        }
+    }
+
     var cRenderers = collectRenderers(initialData, "channelRenderer");
     for (var j = 0; j < cRenderers.length; j++) {
         var cCard = parseCardFromChannelRenderer(cRenderers[j]);
-        if (cCard) channels.push(cCard);
+        if (cCard && !seenChannels[cCard.id]) {
+            seenChannels[cCard.id] = true;
+            channels.push(cCard);
+        }
     }
 
     return {
         items: raw.items,
         playlists: playlists,
         channels: channels,
+        officialArtist: officialArtist,
         next: raw.next
     };
 }
@@ -227,7 +260,7 @@ function execute(input) {
     }
 
     var parsedSearch = parseAllFromInitialData(initialData);
-    var searchResult = buildPageResult(parsedSearch.items, parsedSearch.playlists, parsedSearch.channels, parsedSearch.next, filter);
+    var searchResult = buildPageResult(parsedSearch.items, parsedSearch.playlists, parsedSearch.channels, parsedSearch.next, filter, parsedSearch.officialArtist);
     cacheSet(cacheKey, searchResult, 60000);
     return Response.success(searchResult);
 }
