@@ -15,8 +15,14 @@ function execute(id) {
   var got = kuwoGet(url);
   if (got.failure) return got.failure;
 
-  var lrclist = got.data && got.data.data && Array.isArray(got.data.data.lrclist)
-    ? got.data.data.lrclist
+  var json = got.data;
+  if (!json || typeof json !== 'object' || json.code !== 200) {
+    var errMsg = (json && json.msg) ? ('Kuwo Music API error: ' + json.msg) : 'Kuwo Music returned unexpected response';
+    return Response.error(errMsg, { kind: 'invalidResponse' });
+  }
+
+  var lrclist = json.data && Array.isArray(json.data.lrclist)
+    ? json.data.lrclist
     : null;
 
   if (!lrclist || lrclist.length === 0) {
@@ -31,24 +37,36 @@ function execute(id) {
     }
   }
 
-  // Format into synced LRC lines
-  var lines = [];
-  var inStartCredits = true;
-
+  // Format into synced LRC lines and strip leading/trailing credit blocks
+  var parsed = [];
   for (var i = 0; i < lrclist.length; i++) {
     var item = lrclist[i];
     if (!item) continue;
-    var lineText = decodeHtml(item.lineLyric || '').trim();
+    var lineText = decodeHtml(String(item.lineLyric || '').replace(/^\uFEFF/, '').replace(/\r\n?/g, ' ')).trim();
     if (!lineText) continue;
+    parsed.push({ tag: formatLrcTime(item.time), text: lineText });
+  }
 
-    // Filter opening credit lines
-    if (inStartCredits && isCredit(lineText)) {
+  var start = 0;
+  for (var s = 0; s < parsed.length; s++) {
+    var c = parsed[s].text;
+    if (isCredit(c)) {
+      start = s + 1;
+    } else if (s === 0 && isTitleArtistLine(c)) {
       continue;
+    } else {
+      break;
     }
-    inStartCredits = false;
+  }
 
-    var tag = formatLrcTime(item.time);
-    lines.push(tag + ' ' + lineText);
+  var end = parsed.length;
+  while (end > start && isCredit(parsed[end - 1].text)) {
+    end--;
+  }
+
+  var lines = [];
+  for (var k = start; k < end; k++) {
+    lines.push(parsed[k].tag + ' ' + parsed[k].text);
   }
 
   if (lines.length === 0) {

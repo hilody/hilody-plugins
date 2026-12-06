@@ -564,30 +564,47 @@ test('search.js filters pass the app reader rules (unfiltered + each chip, 2 pag
   assert.deepStrictEqual(res.problems, []);
 });
 
-test('lyrics.js live: synced LRC track and no-lyrics track pass contract', () => {
+test('lyrics.js live: synced LRC, real no-lyrics track, and bogus id pass contract', () => {
   const { runScript } = require('./source_harness');
   const { validateLyrics } = require('./validate_source_output');
 
   const bad = runScript('lyrics.js', 'kM9SkAzMbTKV', { pluginSlug: 'nhaccuatui-source' });
   assert.strictEqual(bad.result.status, 'scriptError');
 
-  // Track with synced LRC lyrics (Lạc Trôi - Sơn Tùng M-TP)
+  const skipped = [];
+
+  // 1. Track with synced LRC lyrics (Lạc Trôi - Sơn Tùng M-TP)
   const synced = validateLyrics('nhaccuatui-source', 'kM9SkAzMbTKV');
   if (synced.skipped) {
-    console.log(`  SKIPPED: ${synced.skipped}`);
-    return;
+    skipped.push(`synced(kM9SkAzMbTKV): ${synced.skipped}`);
+  } else {
+    assert.deepStrictEqual(synced.problems, []);
+    assert.strictEqual(synced.shape.kind, 'lrc');
   }
-  assert.deepStrictEqual(synced.problems, []);
-  assert.strictEqual(synced.shape.kind, 'lrc');
 
-  // Track without lyrics (Someday My Prince Will Come)
+  // 2. Real track without lyrics (Someday My Prince Will Come) — verify it resolves via stream
+  const exists = runScript('stream.js', { id: 'A9lQOIqv7ccP' }, { pluginSlug: 'nhaccuatui-source', deadlineSec: 20 });
   const none = validateLyrics('nhaccuatui-source', 'A9lQOIqv7ccP');
   if (none.skipped) {
-    console.log(`  SKIPPED: ${none.skipped}`);
-    return;
+    skipped.push(`no-lyrics(A9lQOIqv7ccP): ${none.skipped}`);
+  } else {
+    assert.strictEqual(exists.result.status, 'ok', 'no-lyrics track id A9lQOIqv7ccP must exist');
+    assert.deepStrictEqual(none.problems, []);
+    assert.strictEqual(none.data, null);
   }
-  assert.deepStrictEqual(none.problems, []);
-  assert.strictEqual(none.data, null);
+
+  // 3. Made-up songKey — NCT lyric endpoint returns code 224 identically to no-lyrics -> null
+  const bogus = validateLyrics('nhaccuatui-source', 'ZZZZZZZZZZ');
+  if (bogus.skipped) {
+    skipped.push(`bogus(ZZZZZZZZZZ): ${bogus.skipped}`);
+  } else {
+    assert.deepStrictEqual(bogus.problems, []);
+    assert.strictEqual(bogus.data, null);
+  }
+
+  if (skipped.length > 0) {
+    console.log(`  SKIPPED (${skipped.length}/3): ${skipped.join('; ')}`);
+  }
 });
 
 console.log(`\nAll ${passedTests} tests passed successfully.`);

@@ -507,30 +507,47 @@ test('search.js filters pass the app reader rules (unfiltered + each chip, 2 pag
   assert.deepStrictEqual(res.problems, []);
 });
 
-test('lyrics.js live: synced LRC track and no-lyrics track pass contract', () => {
+test('lyrics.js live: synced LRC, real no-lyrics track, and bogus id pass contract', () => {
   const { validateLyrics } = require('./validate_source_output');
 
   // Invalid input (bare string instead of { id }) must fail
   const bad = runScript('lyrics.js', 'qYD31k5TVTCQ', { pluginSlug: 'zingmp3-source' });
   assert.strictEqual(bad.result.status, 'scriptError');
 
-  // Track with synced LRC lyrics (Lạc Trôi - Sơn Tùng M-TP)
+  const skipped = [];
+
+  // 1. Track with synced LRC lyrics (Lạc Trôi - Sơn Tùng M-TP)
   const synced = validateLyrics('zingmp3-source', 'qYD31k5TVTCQ');
   if (synced.skipped) {
-    console.log(`  SKIPPED: ${synced.skipped}`);
-    return;
+    skipped.push(`synced(qYD31k5TVTCQ): ${synced.skipped}`);
+  } else {
+    assert.deepStrictEqual(synced.problems, []);
+    assert.strictEqual(synced.shape.kind, 'lrc');
   }
-  assert.deepStrictEqual(synced.problems, []);
-  assert.strictEqual(synced.shape.kind, 'lrc');
 
-  // Track without lyrics (Relaxing Piano)
+  // 2. Real track without lyrics (Relaxing Piano) — verify it resolves via stream
+  const exists = runScript('stream.js', { id: 'KOI4T2UUbJd3' }, { pluginSlug: 'zingmp3-source', deadlineSec: 20 });
   const none = validateLyrics('zingmp3-source', 'KOI4T2UUbJd3');
   if (none.skipped) {
-    console.log(`  SKIPPED: ${none.skipped}`);
-    return;
+    skipped.push(`no-lyrics(KOI4T2UUbJd3): ${none.skipped}`);
+  } else {
+    assert.strictEqual(exists.result.status, 'ok', 'no-lyrics track id KOI4T2UUbJd3 must exist');
+    assert.deepStrictEqual(none.problems, []);
+    assert.strictEqual(none.data, null);
   }
-  assert.deepStrictEqual(none.problems, []);
-  assert.strictEqual(none.data, null);
+
+  // 3. Made-up song id — ZingMP3 lyric endpoint returns same empty response as no-lyrics -> null
+  const bogus = validateLyrics('zingmp3-source', 'ZZZZZZZZZZ');
+  if (bogus.skipped) {
+    skipped.push(`bogus(ZZZZZZZZZZ): ${bogus.skipped}`);
+  } else {
+    assert.deepStrictEqual(bogus.problems, []);
+    assert.strictEqual(bogus.data, null);
+  }
+
+  if (skipped.length > 0) {
+    console.log(`  SKIPPED (${skipped.length}/3): ${skipped.join('; ')}`);
+  }
 });
 
 console.log(`\nAll ${passedTests} ZingMP3 source tests passed successfully.`);

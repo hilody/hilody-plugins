@@ -955,7 +955,8 @@ function validateLyrics(slug, trackId, opts = {}) {
     });
   } catch (err) {
     problems.push(`${label}: threw ${err.message}`);
-    return { problems, result: null, data: null, skipped: err.message };
+    const isNetErr = err && err.name === 'NetworkError';
+    return { problems, result: null, data: null, skipped: isNetErr ? err.message : null };
   }
   const res = run.result;
   if (!res) {
@@ -968,7 +969,12 @@ function validateLyrics(slug, trackId, opts = {}) {
       problems.push(`${label}: unknown error kind ${JSON.stringify(kind)}`);
     }
     problems.push(`${label}: error ${res.message} (kind ${kind || 'none'})`);
-    return { problems, result: res, data: null, skipped: kind === 'network' ? res.message : null };
+    const msg = String(res.message || '');
+    const isOutage = kind === 'network' && (
+      /\bHTTP\s*0\b/i.test(msg)
+      || /NetworkError|ECONNREFUSED|ENOTFOUND|ETIMEDOUT|EAI_AGAIN|Failed to connect|Network error/i.test(msg)
+    );
+    return { problems, result: res, data: null, skipped: isOutage ? res.message : null };
   }
   const shape = checkLyricsResult(res.data, label, problems);
   return { problems, result: res, data: res.data, shape, skipped: null };

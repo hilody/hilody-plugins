@@ -15,9 +15,12 @@ function execute(input) {
     });
     if (got.failure) return got.failure;
 
-    var results = got.json && Array.isArray(got.json.results) ? got.json.results : [];
+    if (!got.json || !Array.isArray(got.json.results)) {
+        return Response.error("Jamendo returned unexpected response", { kind: ERROR_KIND.INVALID_RESPONSE });
+    }
+    var results = got.json.results;
     if (results.length === 0 || !results[0]) {
-        return Response.success(null);
+        return Response.error("Jamendo track not found", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var track = results[0];

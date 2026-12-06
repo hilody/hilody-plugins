@@ -55,9 +55,17 @@ function execute(input) {
     }
 
     // Album or track page: JSON-LD embeds per-track recordingOf.lyrics.text
-    var ldLyrics = extractJsonLdLyrics(html, targetTrackId);
-    if (ldLyrics) {
-        return Response.success({ data: ldLyrics, type: "txt" });
+    var ldInfo = inspectJsonLd(html, targetTrackId);
+    if (ldInfo.lyrics) {
+        return Response.success({ data: ldInfo.lyrics, type: "txt" });
+    }
+
+    if (!tralbum && !ldInfo.hasJsonLd) {
+        return Response.error("Bandcamp page missing track data", { kind: ERROR_KIND.INVALID_RESPONSE });
+    }
+
+    if (targetTrackId && !selectedTrack && !ldInfo.matchedTrack) {
+        return Response.error("Bandcamp track not found on album", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     // Fallback: if album track has has_lyrics: true and a title_link, fetch the track page
@@ -80,8 +88,11 @@ function execute(input) {
                 var subText = cleanLyrics(trackTralbum.current.lyrics);
                 if (subText) return Response.success({ data: subText, type: "txt" });
             }
-            var subLd = extractJsonLdLyrics(trackHtml, "");
-            if (subLd) return Response.success({ data: subLd, type: "txt" });
+            var subLdInfo = inspectJsonLd(trackHtml, "");
+            if (subLdInfo.lyrics) return Response.success({ data: subLdInfo.lyrics, type: "txt" });
+            if (!trackTralbum && !subLdInfo.hasJsonLd) {
+                return Response.error("Bandcamp track page missing track data", { kind: ERROR_KIND.INVALID_RESPONSE });
+            }
         }
     }
 
@@ -95,19 +106,24 @@ function cleanLyrics(raw) {
         .trim();
 }
 
-function extractJsonLdLyrics(html, targetTrackId) {
-    if (!html) return "";
+function inspectJsonLd(html, targetTrackId) {
+    var result = { hasJsonLd: false, matchedTrack: false, lyrics: "" };
+    if (!html) return result;
     var re = /<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
     var m;
     while ((m = re.exec(html)) !== null) {
         var ld = safeJsonParse(m[1]);
         if (!ld || typeof ld !== "object") continue;
+        result.hasJsonLd = true;
 
         if (!targetTrackId) {
             var singleText = ld.recordingOf && ld.recordingOf.lyrics && ld.recordingOf.lyrics.text;
             if (typeof singleText === "string") {
                 var cleaned = cleanLyrics(singleText);
-                if (cleaned) return cleaned;
+                if (cleaned) {
+                    result.lyrics = cleaned;
+                    return result;
+                }
             }
         }
 
@@ -125,15 +141,19 @@ function extractJsonLdLyrics(html, targetTrackId) {
                     }
                 }
                 if (matched) {
+                    result.matchedTrack = true;
                     var albumTrackText = item.recordingOf && item.recordingOf.lyrics && item.recordingOf.lyrics.text;
                     if (typeof albumTrackText === "string") {
                         var cleanedTrack = cleanLyrics(albumTrackText);
-                        if (cleanedTrack) return cleanedTrack;
+                        if (cleanedTrack) {
+                            result.lyrics = cleanedTrack;
+                            return result;
+                        }
                     }
-                    return "";
+                    return result;
                 }
             }
         }
     }
-    return "";
+    return result;
 }

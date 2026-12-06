@@ -396,40 +396,99 @@ test('home.js and tab.js output passes the app reader rules', () => {
   assert.deepStrictEqual(tabs.problems, []);
 });
 
-test('lyrics.js live: synced LRC, instrumental, and no-lyrics tracks pass contract', () => {
+test('lyrics.js offline: API code error, credit stripping after title line, HTML entity decoding', () => {
+  const { runScript } = require('./source_harness');
+
+  // Non-200 API code in HTTP 200 JSON must return invalidResponse, never null
+  const blocked = runScript('lyrics.js', { id: '26445261' }, {
+    pluginSlug: 'kuwo-source',
+    mockFetch: () => ({ status: 200, ok: true, text: () => JSON.stringify({ code: -1, msg: 'blocked', data: null }) }),
+  });
+  assert.strictEqual(blocked.result.status, 'scriptError');
+  assert.strictEqual(blocked.result.opts && blocked.result.opts.kind, 'invalidResponse');
+
+  // Credits after leading "<title> - <artist>" line + copyright notice + &nbsp; / &amp;lt;
+  const cleaned = runScript('lyrics.js', { id: '26445261' }, {
+    pluginSlug: 'kuwo-source',
+    mockFetch: () => ({
+      status: 200,
+      ok: true,
+      text: () => JSON.stringify({
+        code: 200,
+        data: {
+          lrclist: [
+            { lineLyric: '起风了 (原版) - 买辣椒也用券', time: '0.0' },
+            { lineLyric: '词：米果', time: '6.42' },
+            { lineLyric: '曲：高桥优', time: '7.92' },
+            { lineLyric: '编曲：池洼浩一', time: '10.07' },
+            { lineLyric: '（未经著作人许可，不得翻唱、翻录或使用）', time: '14.42' },
+            { lineLyric: 'real &nbsp;line &amp;lt;ok&amp;gt;', time: '28.88' },
+            { lineLyric: '制作人：测试', time: '260.0' },
+          ],
+        },
+      }),
+    }),
+  });
+  assert.strictEqual(cleaned.result.status, 'ok');
+  assert.strictEqual(cleaned.result.data.type, 'lrc');
+  assert.strictEqual(cleaned.result.data.data, '[00:28.88] real  line &lt;ok&gt;');
+});
+
+test('lyrics.js live: synced LRC, instrumental, real no-lyrics, and bogus id', () => {
   const { runScript } = require('./source_harness');
   const { validateLyrics } = require('./validate_source_output');
 
   const bad = runScript('lyrics.js', '26445261', { pluginSlug: 'kuwo-source' });
   assert.strictEqual(bad.result.status, 'scriptError');
 
-  // Track with synced LRC lyrics (起风了)
+  const skipped = [];
+
+  // 1. Track with synced LRC lyrics (起风了) — credits must be stripped
   const synced = validateLyrics('kuwo-source', '26445261');
   if (synced.skipped) {
-    console.log(`  SKIPPED: ${synced.skipped}`);
-    return;
+    skipped.push(`synced(26445261): ${synced.skipped}`);
+  } else {
+    assert.deepStrictEqual(synced.problems, []);
+    assert.strictEqual(synced.shape.kind, 'lrc');
+    assert.ok(!synced.data.data.includes('词：'), 'expected leading credit 词： stripped');
+    assert.ok(!synced.data.data.includes('曲：'), 'expected leading credit 曲： stripped');
+    assert.ok(!synced.data.data.includes('编曲：'), 'expected leading credit 编曲： stripped');
+    assert.ok(!synced.data.data.includes('未经著作人许可'), 'expected copyright notice stripped');
   }
-  assert.deepStrictEqual(synced.problems, []);
-  assert.strictEqual(synced.shape.kind, 'lrc');
 
-  // Instrumental track (Summer PIANO VER.)
+  // 2. Instrumental track (Summer PIANO VER.)
   const inst = validateLyrics('kuwo-source', '51554031');
   if (inst.skipped) {
-    console.log(`  SKIPPED: ${inst.skipped}`);
-    return;
+    skipped.push(`instrumental(51554031): ${inst.skipped}`);
+  } else {
+    assert.deepStrictEqual(inst.problems, []);
+    assert.strictEqual(inst.shape.kind, 'instrumental');
+    assert.strictEqual(inst.data.instrumental, true);
   }
-  assert.deepStrictEqual(inst.problems, []);
-  assert.strictEqual(inst.shape.kind, 'instrumental');
-  assert.strictEqual(inst.data.instrumental, true);
 
-  // Track without lyrics (Kiss the Rain)
+  // 3. Real track without lyrics (Kiss the Rain) — verify it resolves via stream
+  const exists = runScript('stream.js', { id: '38887115' }, { pluginSlug: 'kuwo-source', deadlineSec: 20 });
   const none = validateLyrics('kuwo-source', '38887115');
   if (none.skipped) {
-    console.log(`  SKIPPED: ${none.skipped}`);
-    return;
+    skipped.push(`no-lyrics(38887115): ${none.skipped}`);
+  } else {
+    assert.strictEqual(exists.result.status, 'ok', 'no-lyrics track id 38887115 must exist');
+    assert.deepStrictEqual(none.problems, []);
+    assert.strictEqual(none.data, null);
   }
-  assert.deepStrictEqual(none.problems, []);
-  assert.strictEqual(none.data, null);
+
+  // 4. Made-up track id — Kuwo getlyric returns {code:200, data:{}} identically to no-lyrics
+  const bogus = validateLyrics('kuwo-source', '999999999');
+  if (bogus.skipped) {
+    skipped.push(`bogus(999999999): ${bogus.skipped}`);
+  } else {
+    assert.deepStrictEqual(bogus.problems, []);
+    assert.strictEqual(bogus.data, null);
+  }
+
+  if (skipped.length > 0) {
+    console.log(`  SKIPPED (${skipped.length}/4): ${skipped.join('; ')}`);
+  }
 });
 
 console.log(`\nAll ${passedTests} unit tests passed for Kuwo Music!`);

@@ -381,39 +381,75 @@ test('search.js filters pass the app reader rules (unfiltered + each chip, 2 pag
   assert.deepStrictEqual(res.problems, []);
 });
 
-test('lyrics.js live: track page, album#trackId, and no-lyrics track pass contract', () => {
+test('lyrics.js offline: challenge page without track data -> invalidResponse, bogus album track -> unavailable', () => {
+  const { runScript } = require('./source_harness');
+
+  // Challenge / captcha page (HTTP 200 without data-tralbum or JSON-LD) -> invalidResponse, never null
+  const challenge = runScript('lyrics.js', { id: 'c418.bandcamp.com/track/sweden' }, {
+    pluginSlug: 'bandcamp-source',
+    mockFetch: () => ({ status: 200, ok: true, text: () => '<html><body>challenge</body></html>' }),
+  });
+  assert.strictEqual(challenge.result.status, 'scriptError');
+  assert.strictEqual(challenge.result.opts && challenge.result.opts.kind, 'invalidResponse');
+
+  // Album page with a made-up #trackId -> unavailable
+  const bogusTrack = runScript('lyrics.js', { id: 'carseatheadrest.bandcamp.com/album/twin-fantasy#9999999999' }, {
+    pluginSlug: 'bandcamp-source',
+    mockFetch: () => ({
+      status: 200,
+      ok: true,
+      text: () => '<script data-tralbum="{&quot;trackinfo&quot;:[{&quot;id&quot;:1661928256,&quot;title&quot;:&quot;My Boy&quot;}]}"></script>',
+    }),
+  });
+  assert.strictEqual(bogusTrack.result.status, 'scriptError');
+  assert.strictEqual(bogusTrack.result.opts && bogusTrack.result.opts.kind, 'unavailable');
+});
+
+test('lyrics.js live: track page, album#trackId, real no-lyrics track, and bogus id', () => {
   const { runScript } = require('./source_harness');
   const { validateLyrics } = require('./validate_source_output');
 
   const bad = runScript('lyrics.js', 'carseatheadrest.bandcamp.com/track/my-boy-twin-fantasy', { pluginSlug: 'bandcamp-source' });
   assert.strictEqual(bad.result.status, 'scriptError');
 
-  // Track page with lyrics (My Boy - Car Seat Headrest)
+  const skipped = [];
+
+  // 1. Track page with lyrics (My Boy - Car Seat Headrest)
   const track = validateLyrics('bandcamp-source', 'carseatheadrest.bandcamp.com/track/my-boy-twin-fantasy');
   if (track.skipped) {
-    console.log(`  SKIPPED: ${track.skipped}`);
-    return;
+    skipped.push(`track: ${track.skipped}`);
+  } else {
+    assert.deepStrictEqual(track.problems, []);
+    assert.strictEqual(track.shape.kind, 'txt');
   }
-  assert.deepStrictEqual(track.problems, []);
-  assert.strictEqual(track.shape.kind, 'txt');
 
-  // Album track with lyrics via JSON-LD
+  // 2. Album track with lyrics via JSON-LD
   const albumTrack = validateLyrics('bandcamp-source', 'carseatheadrest.bandcamp.com/album/twin-fantasy#1661928256');
   if (albumTrack.skipped) {
-    console.log(`  SKIPPED: ${albumTrack.skipped}`);
-    return;
+    skipped.push(`albumTrack: ${albumTrack.skipped}`);
+  } else {
+    assert.deepStrictEqual(albumTrack.problems, []);
+    assert.strictEqual(albumTrack.shape.kind, 'txt');
   }
-  assert.deepStrictEqual(albumTrack.problems, []);
-  assert.strictEqual(albumTrack.shape.kind, 'txt');
 
-  // Track without lyrics (C418 - Sweden)
+  // 3. Real track without lyrics (C418 - Sweden) — verify it resolves via stream
+  const exists = runScript('stream.js', { id: 'c418.bandcamp.com/track/sweden' }, { pluginSlug: 'bandcamp-source', deadlineSec: 20 });
   const none = validateLyrics('bandcamp-source', 'c418.bandcamp.com/track/sweden');
   if (none.skipped) {
-    console.log(`  SKIPPED: ${none.skipped}`);
-    return;
+    skipped.push(`no-lyrics: ${none.skipped}`);
+  } else {
+    assert.strictEqual(exists.result.status, 'ok', 'no-lyrics track c418.bandcamp.com/track/sweden must exist');
+    assert.deepStrictEqual(none.problems, []);
+    assert.strictEqual(none.data, null);
   }
-  assert.deepStrictEqual(none.problems, []);
-  assert.strictEqual(none.data, null);
+
+  // 4. Made-up track URL -> error (HTTP 404), never null
+  const bogus = runScript('lyrics.js', { id: 'https://c418.bandcamp.com/track/does-not-exist-zzzz999' }, { pluginSlug: 'bandcamp-source', deadlineSec: 20 });
+  assert.strictEqual(bogus.result.status, 'scriptError', 'made-up Bandcamp track URL must return error');
+
+  if (skipped.length > 0) {
+    console.log(`  SKIPPED (${skipped.length}/4): ${skipped.join('; ')}`);
+  }
 });
 
 console.log(`\nAll ${passedTests} unit tests passed for Bandcamp!`);

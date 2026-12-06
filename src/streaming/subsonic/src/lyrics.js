@@ -26,6 +26,8 @@ function execute(input) {
         if (formatted) {
             return Response.success(formatted);
         }
+        // Server supports OpenSubsonic getLyricsBySongId and returned no lyrics.
+        return Response.success(null);
     }
 
     // 2. Fallback to legacy Subsonic getLyrics?artist&title (plain text)
@@ -97,7 +99,7 @@ function formatStructuredLyrics(list) {
             if (!ln || typeof ln.start !== "number" || !isFinite(ln.start) || ln.start < 0) continue;
             var val = String(ln.value || "").replace(/^\uFEFF/, "").replace(/\r\n?/g, " ").trim();
             if (val) hasContent = true;
-            lrcLines.push(formatLrcTimestamp(ln.start + offset) + val);
+            lrcLines.push(formatLrcTimestamp(ln.start - offset) + val);
         }
         if (hasContent && lrcLines.length > 0) {
             return { data: lrcLines.join("\n"), type: "lrc" };

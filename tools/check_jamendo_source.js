@@ -466,40 +466,71 @@ test('search.js filters pass the app reader rules (unfiltered + each chip, 2 pag
   assert.deepStrictEqual(res.problems, []);
 });
 
-test('lyrics.js live: plain text, instrumental, and no-lyrics tracks pass contract', () => {
+test('lyrics.js offline: invalid response shape and missing track id -> error, never null', () => {
+  const { runScript } = require('./source_harness');
+
+  const badShape = runScript('lyrics.js', { id: '1214935' }, {
+    pluginSlug: 'jamendo',
+    mockFetch: () => ({ status: 200, ok: true, text: () => JSON.stringify({ headers: { status: 'success' } }) }),
+  });
+  assert.strictEqual(badShape.result.status, 'scriptError');
+  assert.strictEqual(badShape.result.opts && badShape.result.opts.kind, 'invalidResponse');
+
+  const missing = runScript('lyrics.js', { id: '999999999' }, {
+    pluginSlug: 'jamendo',
+    mockFetch: () => ({ status: 200, ok: true, text: () => JSON.stringify({ headers: { status: 'success' }, results: [] }) }),
+  });
+  assert.strictEqual(missing.result.status, 'scriptError');
+  assert.strictEqual(missing.result.opts && missing.result.opts.kind, 'unavailable');
+});
+
+test('lyrics.js live: plain text, instrumental, real no-lyrics track, and bogus id', () => {
   const { runScript } = require('./source_harness');
   const { validateLyrics } = require('./validate_source_output');
 
   const bad = runScript('lyrics.js', '1214935', { pluginSlug: 'jamendo' });
   assert.strictEqual(bad.result.status, 'scriptError');
 
-  // Track with plain text lyrics (Wish You Were Here)
+  const skipped = [];
+
+  // 1. Track with plain text lyrics (Wish You Were Here)
   const txt = validateLyrics('jamendo', '1214935');
   if (txt.skipped) {
-    console.log(`  SKIPPED: ${txt.skipped}`);
-    return;
+    skipped.push(`plain(1214935): ${txt.skipped}`);
+  } else {
+    assert.deepStrictEqual(txt.problems, []);
+    assert.strictEqual(txt.shape.kind, 'txt');
   }
-  assert.deepStrictEqual(txt.problems, []);
-  assert.strictEqual(txt.shape.kind, 'txt');
 
-  // Instrumental track (Energy)
+  // 2. Instrumental track (Energy)
   const inst = validateLyrics('jamendo', '1129271');
   if (inst.skipped) {
-    console.log(`  SKIPPED: ${inst.skipped}`);
-    return;
+    skipped.push(`instrumental(1129271): ${inst.skipped}`);
+  } else {
+    assert.deepStrictEqual(inst.problems, []);
+    assert.strictEqual(inst.shape.kind, 'instrumental');
+    assert.strictEqual(inst.data.instrumental, true);
   }
-  assert.deepStrictEqual(inst.problems, []);
-  assert.strictEqual(inst.shape.kind, 'instrumental');
-  assert.strictEqual(inst.data.instrumental, true);
 
-  // Vocal track without lyrics (What Is Love)
+  // 3. Real vocal track without lyrics (What Is Love) — verify it resolves via stream
+  const exists = runScript('stream.js', { id: '1204669' }, { pluginSlug: 'jamendo', deadlineSec: 20 });
   const none = validateLyrics('jamendo', '1204669');
   if (none.skipped) {
-    console.log(`  SKIPPED: ${none.skipped}`);
-    return;
+    skipped.push(`no-lyrics(1204669): ${none.skipped}`);
+  } else {
+    assert.strictEqual(exists.result.status, 'ok', 'no-lyrics track id 1204669 must exist');
+    assert.deepStrictEqual(none.problems, []);
+    assert.strictEqual(none.data, null);
   }
-  assert.deepStrictEqual(none.problems, []);
-  assert.strictEqual(none.data, null);
+
+  // 4. Made-up track id -> unavailable error, never null
+  const bogus = runScript('lyrics.js', { id: '999999999' }, { pluginSlug: 'jamendo', deadlineSec: 20 });
+  assert.strictEqual(bogus.result.status, 'scriptError', 'made-up Jamendo track id must return error');
+  assert.strictEqual(bogus.result.opts && bogus.result.opts.kind, 'unavailable');
+
+  if (skipped.length > 0) {
+    console.log(`  SKIPPED (${skipped.length}/4): ${skipped.join('; ')}`);
+  }
 });
 
 console.log(`\nAll ${passedTests} unit tests passed for Jamendo Music!`);

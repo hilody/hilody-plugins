@@ -14,11 +14,12 @@ function ytmContext() {
 }
 
 
-// POST a browse request. `params` (a see-all endpoint's) and `continuation`
-// are optional; a failure comes back as { failure } with its error kind.
-function ytmRequest(body) {
+// POST a YouTube Music innertube request (`endpoint` defaults to "browse").
+// A failure comes back as { failure } with its error kind.
+function ytmRequest(body, endpoint) {
     body.context = ytmContext();
-    var rsp = fetch(YTM_BASE + "/youtubei/v1/browse?prettyPrint=false", {
+    var ep = endpoint || "browse";
+    var rsp = fetch(YTM_BASE + "/youtubei/v1/" + ep + "?prettyPrint=false", {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
@@ -50,28 +51,7 @@ function ytmContinue(token) {
 }
 
 function ytmNext(videoId) {
-    var rsp = fetch(YTM_BASE + "/youtubei/v1/next?prettyPrint=false", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            "Origin": YTM_BASE,
-            "Referer": YTM_BASE + "/"
-        },
-        body: JSON.stringify({
-            videoId: videoId,
-            isAudioOnly: true,
-            context: ytmContext()
-        })
-    });
-    if (!rsp.ok) {
-        var kind = (rsp.status === 429 || rsp.status >= 500) ? ERROR_KIND.NETWORK : ERROR_KIND.UNAVAILABLE;
-        return { failure: Response.error("Failed to load YouTube Music next data (HTTP " + rsp.status + ")", { kind: kind }) };
-    }
-    var json = safeJsonParse(rsp.text());
-    if (!json) {
-        return { failure: Response.error("Invalid YouTube Music next response", { kind: ERROR_KIND.INVALID_RESPONSE }) };
-    }
-    return { json: json };
+    return ytmRequest({ videoId: videoId, isAudioOnly: true }, "next");
 }
 
 // The token of the next page of a list (continuation item or legacy nextContinuationData), or "".

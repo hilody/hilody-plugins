@@ -558,7 +558,7 @@ test('search.js filters pass the app reader rules (unfiltered + each chip, 2 pag
 test('lyrics.js offline: OpenSubsonic synced LRC, legacy getLyrics fallback, no-extension server, network error', () => {
   const { checkLyricsResult } = require('./validate_source_output');
 
-  // 1. OpenSubsonic synced lyrics -> LRC
+  // 1. OpenSubsonic synced lyrics with non-zero offset -> LRC (positive offset means lyrics appear sooner: start - offset)
   const synced = runScript('lyrics.js', { id: 'song-1' }, {
     pluginSlug: 'subsonic',
     mockFetch: (url) => {
@@ -571,8 +571,10 @@ test('lyrics.js offline: OpenSubsonic synced LRC, legacy getLyrics fallback, no-
             lyricsList: {
               structuredLyrics: [{
                 synced: true,
+                offset: 500,
                 line: [
-                  { start: 12340, value: 'First line' },
+                  { start: 200, value: 'Clamped line' },
+                  { start: 1000, value: 'First line' },
                   { start: 25500, value: 'Second line' },
                 ],
               }],
@@ -584,10 +586,32 @@ test('lyrics.js offline: OpenSubsonic synced LRC, legacy getLyrics fallback, no-
   });
   assert.strictEqual(synced.result.status, 'ok');
   assert.strictEqual(synced.result.data.type, 'lrc');
-  assert.strictEqual(synced.result.data.data, '[00:12.34]First line\n[00:25.50]Second line');
+  assert.strictEqual(synced.result.data.data, '[00:00.00]Clamped line\n[00:00.50]First line\n[00:25.00]Second line');
   const p1 = [];
   checkLyricsResult(synced.result.data, 'synced', p1);
   assert.deepStrictEqual(p1, []);
+
+  // 1b. OpenSubsonic empty structuredLyrics -> null in 1 request (no fallback to getSong/getLyrics)
+  let emptySends = 0;
+  const emptyOpenSubsonic = runScript('lyrics.js', { id: 'song-empty' }, {
+    pluginSlug: 'subsonic',
+    mockFetch: (url) => {
+      emptySends++;
+      assert.ok(url.includes('getLyricsBySongId.view'), 'must not call fallback when getLyricsBySongId succeeded');
+      return {
+        status: 200,
+        text: () => JSON.stringify({
+          'subsonic-response': {
+            status: 'ok',
+            lyricsList: { structuredLyrics: [] },
+          },
+        }),
+      };
+    },
+  });
+  assert.strictEqual(emptyOpenSubsonic.result.status, 'ok');
+  assert.strictEqual(emptyOpenSubsonic.result.data, null);
+  assert.strictEqual(emptySends, 1);
 
   // 2. Server without OpenSubsonic extension (HTTP 404) -> fallback to getSong + getLyrics plain text
   const fallback = runScript('lyrics.js', { id: 'song-2' }, {
@@ -650,29 +674,48 @@ test('lyrics.js offline: OpenSubsonic synced LRC, legacy getLyrics fallback, no-
   assert.strictEqual(err.result.status, 'scriptError');
 });
 
-test('lyrics.js live: demo.navidrome.org track with lyrics and track without lyrics', () => {
+test('lyrics.js live: demo.navidrome.org track with lyrics, real no-lyrics track, and bogus id', () => {
   const { validateLyrics } = require('./validate_source_output');
 
   const bad = runScript('lyrics.js', '09zL7F9lzbOdU7LK8rno3m', { pluginSlug: 'subsonic' });
   assert.strictEqual(bad.result.status, 'scriptError');
 
-  // Track with lyrics on demo.navidrome.org (Demon Seed - Nine Inch Nails)
+  const skipped = [];
+
+  // 1. Track with lyrics on demo.navidrome.org (Demon Seed - Nine Inch Nails)
   const withLyrics = validateLyrics('subsonic', '09zL7F9lzbOdU7LK8rno3m');
   if (withLyrics.skipped) {
-    console.log(`  SKIPPED: ${withLyrics.skipped}`);
-    return;
+    skipped.push(`withLyrics: ${withLyrics.skipped}`);
+  } else {
+    assert.deepStrictEqual(withLyrics.problems, []);
+    assert.ok(withLyrics.data && typeof withLyrics.data.data === 'string' && withLyrics.data.data.length > 0);
   }
-  assert.deepStrictEqual(withLyrics.problems, []);
-  assert.ok(withLyrics.data && typeof withLyrics.data.data === 'string' && withLyrics.data.data.length > 0);
 
-  // Track without lyrics on demo.navidrome.org (Love - Back On Earth)
+  // 2. Real track without lyrics on demo.navidrome.org (Love - Back On Earth) — verify exists & <= 2 sends
+  const exists = runScript('stream.js', { id: '12CyVV6UsF1YXW0YbJQiRe' }, { pluginSlug: 'subsonic', deadlineSec: 20 });
+  const noneRaw = runScript('lyrics.js', { id: '12CyVV6UsF1YXW0YbJQiRe' }, { pluginSlug: 'subsonic', deadlineSec: 20 });
   const none = validateLyrics('subsonic', '12CyVV6UsF1YXW0YbJQiRe');
   if (none.skipped) {
-    console.log(`  SKIPPED: ${none.skipped}`);
-    return;
+    skipped.push(`no-lyrics: ${none.skipped}`);
+  } else {
+    assert.strictEqual(exists.result.status, 'ok', 'no-lyrics track id 12CyVV6UsF1YXW0YbJQiRe must exist');
+    assert.ok(noneRaw.metrics.sends <= 2, `expected <= 2 requests for no-lyrics, got ${noneRaw.metrics.sends}`);
+    assert.deepStrictEqual(none.problems, []);
+    assert.strictEqual(none.data, null);
   }
-  assert.deepStrictEqual(none.problems, []);
-  assert.strictEqual(none.data, null);
+
+  // 3. Made-up song id — OpenSubsonic returns empty/code 70 -> null (acceptable for deleted song)
+  const bogus = validateLyrics('subsonic', 'nonexistent-id-999999');
+  if (bogus.skipped) {
+    skipped.push(`bogus: ${bogus.skipped}`);
+  } else {
+    assert.deepStrictEqual(bogus.problems, []);
+    assert.strictEqual(bogus.data, null);
+  }
+
+  if (skipped.length > 0) {
+    console.log(`  SKIPPED (${skipped.length}/3): ${skipped.join('; ')}`);
+  }
 });
 
 console.log(`\nAll ${passedTests} Subsonic source tests passed successfully.`);

@@ -16,7 +16,7 @@ const Response = {
 
 function loadModule(code, { fetch }) {
   const inlined = code.replace(/^\s*load\(['"]common\.js['"]\);?\s*$/gm, commonCode);
-  const factory = new Function('Response', 'fetch', inlined + '\nreturn { execute, formatLrcTime, isCredit };');
+  const factory = new Function('Response', 'fetch', inlined + '\nreturn { execute, formatLrcTime, isCredit, decodeHtml };');
   return factory(Response, fetch);
 }
 
@@ -81,12 +81,17 @@ t('search maps abslist and decodes entities', () => {
 
 t('lyrics.js converts lrclist into synced LRC and strips opening credits', () => {
   const fetch = () => mockResponse(200, {
+    code: 200,
     data: {
       lrclist: [
-        { lineLyric: '词：周杰伦', time: '0.0' },
-        { lineLyric: '曲：周杰伦', time: '2.0' },
-        { lineLyric: '故事的小黄花', time: '4.5' },
+        { lineLyric: '起风了 (原版) - 买辣椒也用券', time: '0.0' },
+        { lineLyric: '词：米果', time: '1.0' },
+        { lineLyric: '曲：高桥优', time: '2.0' },
+        { lineLyric: '编曲：池洼浩一', time: '3.0' },
+        { lineLyric: '（未经著作人许可，不得翻唱、翻录或使用）', time: '3.5' },
+        { lineLyric: '故事的小黄花 &nbsp;&amp;lt;tag&amp;gt;', time: '4.5' },
         { lineLyric: '从出生那年就飘着', time: '8.2' },
+        { lineLyric: '制作人：张三', time: '12.0' },
       ],
     },
   });
@@ -94,13 +99,19 @@ t('lyrics.js converts lrclist into synced LRC and strips opening credits', () =>
   const res = mod.execute('228908');
 
   assert.strictEqual(res.ok.type, 'lrc');
-  assert.ok(!res.ok.data.includes('词：周杰伦'));
-  assert.ok(res.ok.data.includes('[00:04.50] 故事的小黄花'));
+  assert.ok(!res.ok.data.includes('词：米果'));
+  assert.ok(!res.ok.data.includes('曲：高桥优'));
+  assert.ok(!res.ok.data.includes('编曲：'));
+  assert.ok(!res.ok.data.includes('未经著作人许可'));
+  assert.ok(!res.ok.data.includes('制作人：'));
+  assert.ok(!res.ok.data.includes('&nbsp;'));
+  assert.ok(res.ok.data.includes('[00:04.50] 故事的小黄花  &lt;tag&gt;'));
   assert.ok(res.ok.data.includes('[00:08.20] 从出生那年就飘着'));
 });
 
 t('lyrics.js detects instrumental tracks', () => {
   const fetch = () => mockResponse(200, {
+    code: 200,
     data: {
       lrclist: [
         { lineLyric: '纯音乐，请欣赏', time: '0.0' },
@@ -110,6 +121,19 @@ t('lyrics.js detects instrumental tracks', () => {
   const mod = loadModule(lyricsCode, { fetch });
   const res = mod.execute('999');
   assert.deepStrictEqual(res.ok, { instrumental: true });
+});
+
+t('lyrics.js rejects non-200 API code as invalidResponse, never null', () => {
+  const fetch = () => mockResponse(200, { code: -1, msg: 'blocked', data: null });
+  const mod = loadModule(lyricsCode, { fetch });
+  const res = mod.execute('228908');
+  assert.ok(res.error, 'expected error for code !== 200');
+  assert.strictEqual(res.kind, 'invalidResponse');
+});
+
+t('decodeHtml decodes &nbsp; and does not double-decode &amp;lt;', () => {
+  const mod = loadModule(lyricsCode, { fetch: () => {} });
+  assert.strictEqual(mod.decodeHtml('real &nbsp;line &amp;lt;x&amp;gt; &#39;ok&#39;'), "real  line &lt;x&gt; 'ok'");
 });
 
 console.log('check_kuwo_lyrics: ' + n + ' tests passed');

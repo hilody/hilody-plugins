@@ -22,7 +22,12 @@ function execute(input) {
         return Response.error("Kuwo Music sent invalid JSON", { kind: ERROR_KIND.INVALID_RESPONSE });
     }
 
-    var lrclist = json && json.data && Array.isArray(json.data.lrclist)
+    if (!json || typeof json !== "object" || json.code !== 200) {
+        var errMsg = (json && json.msg) ? ("Kuwo Music API error: " + json.msg) : "Kuwo Music returned unexpected response";
+        return Response.error(errMsg, { kind: ERROR_KIND.INVALID_RESPONSE });
+    }
+
+    var lrclist = json.data && Array.isArray(json.data.lrclist)
         ? json.data.lrclist
         : null;
 
@@ -37,28 +42,35 @@ function execute(input) {
         }
     }
 
-    var lines = [];
-    var inStartCredits = true;
-
+    var parsed = [];
     for (var i = 0; i < lrclist.length; i++) {
         var item = lrclist[i];
         if (!item) continue;
         var lineText = decodeHtml(String(item.lineLyric || "").replace(/^\uFEFF/, "").replace(/\r\n?/g, " ")).trim();
         if (!lineText) continue;
-
-        if (inStartCredits && isCredit(lineText)) {
-            continue;
-        }
-        inStartCredits = false;
-
-        var tag = formatLrcTime(item.time);
-        lines.push(tag + " " + lineText);
+        parsed.push({ tag: formatLrcTime(item.time), text: lineText });
     }
 
-    while (lines.length > 0) {
-        var tailText = lines[lines.length - 1].replace(/^\[\d{2,}:\d{2}\.\d{2}\]\s*/, "");
-        if (isCredit(tailText)) lines.pop();
-        else break;
+    var start = 0;
+    for (var s = 0; s < parsed.length; s++) {
+        var c = parsed[s].text;
+        if (isCredit(c)) {
+            start = s + 1;
+        } else if (s === 0 && isTitleArtistLine(c)) {
+            continue;
+        } else {
+            break;
+        }
+    }
+
+    var end = parsed.length;
+    while (end > start && isCredit(parsed[end - 1].text)) {
+        end--;
+    }
+
+    var lines = [];
+    for (var k = start; k < end; k++) {
+        lines.push(parsed[k].tag + " " + parsed[k].text);
     }
 
     if (lines.length === 0) {

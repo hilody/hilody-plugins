@@ -1761,6 +1761,7 @@ test('lyrics.js offline: timed LRC, plain txt, unselectable/missing tab -> null,
                 lyricsData: {
                   timedLyricsData: [
                     { lyricLine: 'Line one', cueRange: { startTimeMilliseconds: '18500' } },
+                    { lyricLine: 'Untimed line' },
                     { lyricLine: 'Line two', cueRange: { startTimeMilliseconds: '22000' } },
                   ],
                 },
@@ -1774,10 +1775,18 @@ test('lyrics.js offline: timed LRC, plain txt, unselectable/missing tab -> null,
   });
   assert.strictEqual(timed.result.status, 'ok');
   assert.strictEqual(timed.result.data.type, 'lrc');
-  assert.strictEqual(timed.result.data.data, '[00:18.50]Line one\n[00:22.00]Line two');
+  assert.strictEqual(timed.result.data.data, '[00:18.50]Line one\n[00:18.50]Untimed line\n[00:22.00]Line two');
   const p1 = [];
   checkLyricsResult(timed.result.data, 'ytm-timed', p1);
   assert.deepStrictEqual(p1, []);
+
+  // 1b. Consent/bot wall (200 JSON with zero tabRenderer) -> invalidResponse, never null
+  const noTabs = runSrc('lyrics.js', { id: 'dQw4w9WgXcQ' }, {
+    pluginSlug: 'youtube',
+    mockFetch: () => ({ status: 200, ok: true, text: () => JSON.stringify({ responseContext: {} }) }),
+  });
+  assert.strictEqual(noTabs.result.status, 'scriptError');
+  assert.strictEqual(noTabs.result.opts && noTabs.result.opts.kind, 'invalidResponse');
 
   // 2. Unselectable lyrics tab -> null without calling browse
   let browseCalled = false;
@@ -1816,30 +1825,47 @@ test('lyrics.js offline: timed LRC, plain txt, unselectable/missing tab -> null,
   assert.strictEqual(err.result.status, 'scriptError');
 });
 
-test('lyrics.js live: YouTube Music track with lyrics and track without lyrics', () => {
+test('lyrics.js live: YouTube Music track with lyrics, real no-lyrics track, and bogus id', () => {
   const { runScript: runSrc } = require('./source_harness');
   const { validateLyrics } = require('./validate_source_output');
 
   const bad = runSrc('lyrics.js', 'dQw4w9WgXcQ', { pluginSlug: 'youtube' });
   assert.strictEqual(bad.result.status, 'scriptError');
 
-  // Track with lyrics (Never Gonna Give You Up)
+  const skipped = [];
+
+  // 1. Track with lyrics (Never Gonna Give You Up)
   const withLyrics = validateLyrics('youtube', 'dQw4w9WgXcQ');
   if (withLyrics.skipped) {
-    console.log(`  SKIPPED: ${withLyrics.skipped}`);
-    return;
+    skipped.push(`withLyrics: ${withLyrics.skipped}`);
+  } else {
+    assert.deepStrictEqual(withLyrics.problems, []);
+    assert.ok(withLyrics.data && typeof withLyrics.data.data === 'string' && withLyrics.data.data.length > 0);
   }
-  assert.deepStrictEqual(withLyrics.problems, []);
-  assert.ok(withLyrics.data && typeof withLyrics.data.data === 'string' && withLyrics.data.data.length > 0);
 
-  // Track without lyrics (C418 - Sweden)
+  // 2. Real track without lyrics (C418 - Sweden) — verify it resolves via stream
+  const exists = runSrc('stream.js', { id: 'aBkTkxKDduc' }, { pluginSlug: 'youtube', deadlineSec: 20 });
   const none = validateLyrics('youtube', 'aBkTkxKDduc');
   if (none.skipped) {
-    console.log(`  SKIPPED: ${none.skipped}`);
-    return;
+    skipped.push(`no-lyrics: ${none.skipped}`);
+  } else {
+    assert.strictEqual(exists.result.status, 'ok', 'no-lyrics track id aBkTkxKDduc must exist');
+    assert.deepStrictEqual(none.problems, []);
+    assert.strictEqual(none.data, null);
   }
-  assert.deepStrictEqual(none.problems, []);
-  assert.strictEqual(none.data, null);
+
+  // 3. Made-up video id — YTM next returns watch tabs without an MPLY tab -> null
+  const bogus = validateLyrics('youtube', 'ZZZZZZZZZZZ');
+  if (bogus.skipped) {
+    skipped.push(`bogus: ${bogus.skipped}`);
+  } else {
+    assert.deepStrictEqual(bogus.problems, []);
+    assert.strictEqual(bogus.data, null);
+  }
+
+  if (skipped.length > 0) {
+    console.log(`  SKIPPED (${skipped.length}/3): ${skipped.join('; ')}`);
+  }
 });
 
 console.log(`\nAll ${passedTests} tests passed successfully.`);

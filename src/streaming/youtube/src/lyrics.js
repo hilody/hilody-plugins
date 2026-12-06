@@ -19,7 +19,11 @@ function execute(input) {
     }
     if (nextGot.failure) return nextGot.failure;
 
-    var lyricsTab = findLyricsTab(nextGot.json);
+    var tabInfo = findLyricsTab(nextGot.json);
+    if (!tabInfo.hasTabs) {
+        return Response.error("YouTube Music next response missing watch tabs", { kind: ERROR_KIND.INVALID_RESPONSE });
+    }
+    var lyricsTab = tabInfo.tab;
     if (!lyricsTab || !lyricsTab.browseId || lyricsTab.unselectable) {
         return Response.success(null);
     }
@@ -47,13 +51,16 @@ function findLyricsTab(json) {
         var browseId = ep && typeof ep.browseId === "string" ? ep.browseId : "";
         if (browseId.indexOf("MPLY") === 0) {
             return {
-                browseId: browseId,
-                params: ep.params || "",
-                unselectable: tab.unselectable === true
+                hasTabs: true,
+                tab: {
+                    browseId: browseId,
+                    params: ep.params || "",
+                    unselectable: tab.unselectable === true
+                }
             };
         }
     }
-    return null;
+    return { hasTabs: tabs.length > 0, tab: null };
 }
 
 function findFirstArrayByKey(root, targetKey) {
@@ -104,6 +111,7 @@ function extractYtmLyrics(json) {
         var lrcLines = [];
         var plainLines = [];
         var hasTimed = false;
+        var lastMs = 0;
         for (var i = 0; i < timed.length; i++) {
             var item = timed[i];
             if (!item || typeof item.lyricLine !== "string") continue;
@@ -113,7 +121,10 @@ function extractYtmLyrics(json) {
             var startMs = startRaw !== undefined && startRaw !== null && startRaw !== "" ? Number(startRaw) : NaN;
             if (!isNaN(startMs) && isFinite(startMs) && startMs >= 0) {
                 hasTimed = true;
+                lastMs = startMs;
                 lrcLines.push(formatLrcMs(startMs) + line);
+            } else {
+                lrcLines.push(formatLrcMs(lastMs) + line);
             }
         }
         if (hasTimed && lrcLines.length > 0) {

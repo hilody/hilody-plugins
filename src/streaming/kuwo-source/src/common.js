@@ -23,14 +23,15 @@ function safeJsonParse(text) {
 function decodeHtml(html) {
     if (!html || typeof html !== "string") return "";
     return html
-        .replace(/&amp;/g, "&")
+        .replace(/&nbsp;/gi, " ")
         .replace(/&lt;/g, "<")
         .replace(/&gt;/g, ">")
         .replace(/&quot;/g, '"')
-        .replace(/&#39;/g, "'")
+        .replace(/&#0?39;/g, "'")
         .replace(/&apos;/g, "'")
-        .replace(/&#(\d+);/g, function(m, dec) { return String.fromCharCode(dec); })
+        .replace(/&#(\d+);/g, function(m, dec) { return String.fromCharCode(parseInt(dec, 10)); })
         .replace(/&#x([0-9a-f]+);/gi, function(m, hex) { return String.fromCharCode(parseInt(hex, 16)); })
+        .replace(/&amp;/g, "&")
         .trim();
 }
 
@@ -182,13 +183,18 @@ function formatLrcTime(sec) {
 }
 
 var CREDIT_PREFIXES = [
-    "作词", "作曲", "词", "曲", "编曲", "制作人", "合声", "混音", "母带",
-    "吉他", "贝斯", "鼓", "键盘", "弦乐", "录音", "监制",
+    "作词", "作曲", "词", "曲", "编曲", "制作人", "合声", "和声", "混音", "母带",
+    "吉他", "贝斯", "鼓", "键盘", "弦乐", "录音", "监制", "原唱", "演唱",
     "Written by", "Composed by", "Arranged by", "Produced by"
 ];
 
+var COPYRIGHT_NOTICE_RE = /^[（(\[]?\s*(?:未经(?:著作权?人|许可|授权)|版权所有|本作品|All rights reserved)/i;
+var TITLE_ARTIST_LINE_RE = /\S\s+[-–—]\s+\S/;
+
 function isCredit(line) {
     var trimmed = String(line || "").trim();
+    if (!trimmed) return false;
+    if (COPYRIGHT_NOTICE_RE.test(trimmed)) return true;
     for (var i = 0; i < CREDIT_PREFIXES.length; i++) {
         var p = CREDIT_PREFIXES[i];
         if (trimmed.indexOf(p + "：") === 0 || trimmed.indexOf(p + ":") === 0 || trimmed.indexOf(p + " ") === 0) {
@@ -196,4 +202,8 @@ function isCredit(line) {
         }
     }
     return false;
+}
+
+function isTitleArtistLine(line) {
+    return TITLE_ARTIST_LINE_RE.test(String(line || "").trim());
 }
