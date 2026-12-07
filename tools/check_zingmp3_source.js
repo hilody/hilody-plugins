@@ -65,6 +65,30 @@ test('common.js: encodeId extraction and zingSig signature generation', () => {
   const sig = ctx.zingSig('/song/get/streaming', { id: 'ZWZB96AB', ctime: '1793950138', version: '1.22.4' }, 'acOrvUS15XRW2o9JksiK1KgQ6Vbds8ZW');
   assert.strictEqual(typeof sig, 'string');
   assert.strictEqual(sig.length, 128); // SHA-512 hex is 128 chars
+
+  // upgradeArtworkUrl (w240_r1x1_jpeg -> w1080_r1x1_jpeg, png/webp, non-matching, missing)
+  assert.strictEqual(
+    ctx.upgradeArtworkUrl('https://photo-resize-zmp3.zmdcdn.me/w240_r1x1_jpeg/cover/a/b/c.jpg'),
+    'https://photo-resize-zmp3.zmdcdn.me/w1080_r1x1_jpeg/cover/a/b/c.jpg'
+  );
+  assert.strictEqual(
+    ctx.upgradeArtworkUrl('https://photo-resize-zmp3.zmdcdn.me/w165_r1x1_png/avatars/a.png'),
+    'https://photo-resize-zmp3.zmdcdn.me/w1080_r1x1_png/avatars/a.png'
+  );
+  assert.strictEqual(
+    ctx.upgradeArtworkUrl('https://other.example.com/w240_r1x1_jpeg/a.jpg'),
+    'https://other.example.com/w240_r1x1_jpeg/a.jpg'
+  );
+  assert.strictEqual(ctx.upgradeArtworkUrl(''), '');
+  assert.strictEqual(ctx.upgradeArtworkUrl(null), '');
+  assert.strictEqual(
+    ctx.parsePlaylistCard({ encodeId: 'PL1', title: 'Top', thumbnailM: 'https://photo-resize-zmp3.zmdcdn.me/w240_r1x1_jpeg/pl.jpg' }).artworkUrl,
+    'https://photo-resize-zmp3.zmdcdn.me/w1080_r1x1_jpeg/pl.jpg'
+  );
+  assert.strictEqual(
+    ctx.parseArtistCard({ alias: 'mono', name: 'MONO', thumbnailM: 'https://photo-resize-zmp3.zmdcdn.me/w240_r1x1_jpeg/ar.jpg' }).artworkUrl,
+    'https://photo-resize-zmp3.zmdcdn.me/w1080_r1x1_jpeg/ar.jpg'
+  );
 });
 
 // 3. search.js parser & query handling

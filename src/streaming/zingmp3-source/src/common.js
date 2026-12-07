@@ -205,6 +205,15 @@ function extractEncodeId(input) {
     return "";
 }
 
+function upgradeArtworkUrl(url) {
+    if (!url) return "";
+    var str = String(url);
+    return str.replace(
+        /^https?:\/\/photo-resize-zmp3\.zmdcdn\.me\/w\d+_r1x1_([a-z0-9]+)\//i,
+        "https://photo-resize-zmp3.zmdcdn.me/w1080_r1x1_$1/"
+    );
+}
+
 function parseTrackCard(s) {
     if (!s) return null;
     var id = s.encodeId || s.id || "";
@@ -231,7 +240,7 @@ function parseTrackCard(s) {
     }
 
     var durationMs = (typeof s.duration === "number" && s.duration > 0) ? (s.duration * 1000) : 0;
-    var artworkUrl = s.thumbnailM || s.thumbnail || "";
+    var artworkUrl = upgradeArtworkUrl(s.thumbnailM || s.thumbnail || "");
     var webUrl = s.link ? ("https://zingmp3.vn" + s.link) : ("https://zingmp3.vn/bai-hat/" + id + ".html");
     var albumTitle = s.album && s.album.title ? trimText(s.album.title) : "";
     var albumId = s.album ? String(s.album.encodeId || s.album.id || "") : "";
@@ -264,7 +273,7 @@ function parsePlaylistCard(p) {
 
     var artist = trimText(p.artistsNames || (p.artists && p.artists[0] && p.artists[0].name) || "");
     if (artist.toLowerCase() === "zingmp3") artist = "";
-    var artworkUrl = p.thumbnailM || p.thumbnail || "";
+    var artworkUrl = upgradeArtworkUrl(p.thumbnailM || p.thumbnail || "");
     var webUrl = p.link ? ("https://zingmp3.vn" + p.link) : ("https://zingmp3.vn/album/" + id + ".html");
     var yearMatch = p.releaseDate ? String(p.releaseDate).match(/\b(19|20)\d{2}\b/) : null;
 
@@ -288,7 +297,7 @@ function parseArtistCard(a) {
     var name = trimText(a.name || "");
     if (!name) return null;
 
-    var artworkUrl = a.thumbnailM || a.thumbnail || "";
+    var artworkUrl = upgradeArtworkUrl(a.thumbnailM || a.thumbnail || "");
     var webUrl = a.link ? ("https://zingmp3.vn" + a.link) : ("https://zingmp3.vn/nghe-si/" + id);
 
     var card = {

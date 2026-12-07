@@ -67,13 +67,31 @@ test('common.js: duration parsing, ID extraction, artwork choosing', () => {
   assert.strictEqual(ctx.extractTrackId('soundcloud:tracks:24715050'), '24715050');
   assert.strictEqual(ctx.extractTrackId('invalid_id'), '');
 
-  // chooseArtworkUrl (-large.jpg -> -t500x500.jpg)
+  // chooseArtworkUrl (-large.<ext> / -t500x500.<ext> -> -t1080x1080.<same ext>)
   const artLarge = 'https://i1.sndcdn.com/artworks-000080856705-uztc0k-large.jpg';
-  assert.strictEqual(ctx.chooseArtworkUrl(artLarge), 'https://i1.sndcdn.com/artworks-000080856705-uztc0k-t500x500.jpg');
+  assert.strictEqual(ctx.chooseArtworkUrl(artLarge), 'https://i1.sndcdn.com/artworks-000080856705-uztc0k-t1080x1080.jpg');
+  assert.strictEqual(
+    ctx.chooseArtworkUrl('https://i1.sndcdn.com/artworks-FyZNChrD0RR5RHmw-mOVeHA-large.png'),
+    'https://i1.sndcdn.com/artworks-FyZNChrD0RR5RHmw-mOVeHA-t1080x1080.png'
+  );
+  assert.strictEqual(
+    ctx.chooseArtworkUrl('https://i1.sndcdn.com/artworks-kckNjj7XE8LiAfBT-lCpzzA-t500x500.jpg'),
+    'https://i1.sndcdn.com/artworks-kckNjj7XE8LiAfBT-lCpzzA-t1080x1080.jpg'
+  );
+  // default avatar with underscore (_large.png) and non-matching URLs stay unchanged
+  assert.strictEqual(
+    ctx.chooseArtworkUrl('https://a1.sndcdn.com/images/default_avatar_large.png'),
+    'https://a1.sndcdn.com/images/default_avatar_large.png'
+  );
+  assert.strictEqual(
+    ctx.chooseArtworkUrl('https://example.com/cover.jpg'),
+    'https://example.com/cover.jpg'
+  );
+  assert.strictEqual(ctx.chooseArtworkUrl('', null), '');
 
   // fallback to avatar url when artwork is null
   const avatarLarge = 'https://i1.sndcdn.com/avatars-2E03CZsylPtx04BH-IAcNiw-large.jpg';
-  assert.strictEqual(ctx.chooseArtworkUrl(null, avatarLarge), 'https://i1.sndcdn.com/avatars-2E03CZsylPtx04BH-IAcNiw-t500x500.jpg');
+  assert.strictEqual(ctx.chooseArtworkUrl(null, avatarLarge), 'https://i1.sndcdn.com/avatars-2E03CZsylPtx04BH-IAcNiw-t1080x1080.jpg');
 
   // parseTrackCard
   const mockTrack = {
@@ -89,7 +107,7 @@ test('common.js: duration parsing, ID extraction, artwork choosing', () => {
   assert.strictEqual(card.title, 'Cinema (Skrillex Remix)');
   assert.strictEqual(card.artist, 'Skrillex');
   assert.strictEqual(card.durationMs, 307977);
-  assert.strictEqual(card.artworkUrl, 'https://i1.sndcdn.com/artworks-000080856705-uztc0k-t500x500.jpg');
+  assert.strictEqual(card.artworkUrl, 'https://i1.sndcdn.com/artworks-000080856705-uztc0k-t1080x1080.jpg');
   assert.strictEqual(card.webUrl, 'https://soundcloud.com/skrillex/cinema');
 });
 

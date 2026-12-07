@@ -2,7 +2,7 @@
   "metadata": {
     "name": "ZingMP3",
     "author": "Hilody Contributors",
-    "version": 15,
+    "version": 16,
     "apiVersion": 1,
     "type": "streaming",
     "description": "Nguồn phát âm thanh ZingMP3 (trực tiếp CDN MP3 128 kbps) cho Hilody. Hỗ trợ tìm kiếm, khám phá, thể loại, radio, playlist, nghệ sĩ và dán link ZingMP3.",

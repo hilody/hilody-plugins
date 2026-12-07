@@ -1203,17 +1203,18 @@ function cacheRemove(key) {
     } catch (ignored) {}
 }
 
-// Artwork helpers: ensures no letterboxed 4:3 hqdefault.jpg is used
+// Artwork helpers: drop signing query on hq720.jpg so YouTube serves 1280x720
+// instead of the 720x404 crop, without turning working URLs into 404s.
 function sanitizeArtworkUrl(url, videoId) {
     var str = String(url || "");
     if (!str && videoId) {
-        return "https://i.ytimg.com/vi/" + videoId + "/hq720.jpg";
+        return "https://i.ytimg.com/vi/" + videoId + "/hqdefault.jpg";
     }
-    if (str.indexOf("hqdefault") !== -1) {
-        str = str.replace(/\/hqdefault\./g, "/hq720.");
-        if (str.indexOf("hqdefault") !== -1) {
-            str = str.replace(/hqdefault/g, "hq720");
-        }
+    // Only strip query when the API itself returned /hq720.jpg (not hq720_custom_N.jpg,
+    // whose unsigned URL is 404, and never rewrite hqdefault -> hq720 which can 404).
+    var m = /^https?:\/\/(i\.ytimg\.com\/vi\/[^\/?#]+\/hq720\.jpg)\?/i.exec(str);
+    if (m) {
+        return "https://" + m[1];
     }
     return str;
 }

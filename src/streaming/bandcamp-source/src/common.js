@@ -180,6 +180,15 @@ function extractTralbumFromHtml(html) {
     return null;
 }
 
+function upgradeBandcampArtworkUrl(url, kind) {
+    if (!url) return "";
+    var str = String(url);
+    var m = /^https?:\/\/(f\d+\.bcbits\.com\/img\/)(a?)(\d+)_(\d+)\.(jpg|jpeg|png|webp|gif)(?:[?#].*)?$/i.exec(str);
+    if (!m) return str;
+    var prefix = (kind === "artist") ? "" : "a";
+    return "https://" + m[1] + prefix + m[3] + "_10." + m[5];
+}
+
 function parseBandcampSearchItem(item) {
     if (!item) return null;
     var rawUrl = normalizeBandcampUrl(item.url || "");
@@ -192,7 +201,7 @@ function parseBandcampSearchItem(item) {
     var title = decodeHtml(item.name || "Bandcamp Track");
     var artist = decodeHtml(item.band_name || "");
     if (artist.toLowerCase() === "bandcamp") artist = "";
-    var artworkUrl = item.img || "";
+    var artworkUrl = upgradeBandcampArtworkUrl(item.img || "", kind);
 
     // The app refuses a URL as a card id, so the URL travel without its scheme.
     var id = encodeBandcampId(rawUrl);

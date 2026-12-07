@@ -101,7 +101,7 @@ function chooseArtworkUrl(artwork) {
     if (!artwork) return "";
     var url = typeof artwork === "string"
         ? artwork
-        : (artwork["480x480"] || artwork["1000x1000"] || artwork["150x150"] || "");
+        : (artwork["1000x1000"] || artwork["480x480"] || artwork["150x150"] || "");
     return url ? stableArtworkUrl(url) : "";
 }
 

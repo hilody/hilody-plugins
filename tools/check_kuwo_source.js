@@ -90,6 +90,26 @@ test('common.js: extractKuwoId and card parsers', () => {
   assert.strictEqual(track.album, '叶惠美');
   assert.strictEqual(track.durationMs, 269000);
   assert.ok(track.artworkUrl.includes('img1.kuwo.cn'));
+
+  // upgradeArtworkUrl (albumcover 120->1000, userpl _150->_700 & https, png/jpg, non-matching, missing)
+  assert.strictEqual(
+    ctx.upgradeArtworkUrl('https://img1.kuwo.cn/star/albumcover/120/s3s94/93/211513640.jpg'),
+    'https://img1.kuwo.cn/star/albumcover/1000/s3s94/93/211513640.jpg'
+  );
+  assert.strictEqual(
+    ctx.upgradeArtworkUrl('http://img2.kuwo.cn/star/albumcover/300/a/b/c.png'),
+    'https://img2.kuwo.cn/star/albumcover/1000/a/b/c.png'
+  );
+  assert.strictEqual(
+    ctx.upgradeArtworkUrl('http://img1.kwcdn.kuwo.cn/star/userpl2015/10/13/1687855674366_132026710_150.jpg'),
+    'https://img1.kuwo.cn/star/userpl2015/10/13/1687855674366_132026710_700.jpg'
+  );
+  assert.strictEqual(
+    ctx.upgradeArtworkUrl('https://other.example.com/star/albumcover/120/a.jpg'),
+    'https://other.example.com/star/albumcover/120/a.jpg'
+  );
+  assert.strictEqual(ctx.upgradeArtworkUrl(''), '');
+  assert.strictEqual(ctx.upgradeArtworkUrl(null), '');
 });
 
 // 3. stream.js anti.s parsing and expiration extraction

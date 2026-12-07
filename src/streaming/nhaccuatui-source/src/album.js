@@ -25,7 +25,7 @@ function execute(input) {
     var title = trimText(data.name || "Album");
     var artist = trimText(data.artistName || data.subName || data.singerName || "");
     var knownArtist = artist && artist.toLowerCase() !== "nhaccuatui" ? artist : "";
-    var artworkUrl = data.image || data.imageShare || "";
+    var artworkUrl = upgradeArtworkUrl(data.image || data.imageShare || "");
     var webUrl = "https://www.nhaccuatui.com/playlist/" + id;
 
     var rawSongs = Array.isArray(data.listSong) ? data.listSong : [];

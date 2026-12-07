@@ -2,7 +2,7 @@
   "metadata": {
     "name": "NicoNico Douga",
     "author": "Hilody Contributors",
-    "version": 12,
+    "version": 13,
     "apiVersion": 1,
     "type": "streaming",
     "description": "NicoNico Douga audio source (ニコニコ動画 - AAC 192 kbps HLS) for Hilody. Explore Vocaloid, Utaite (Cover), Touhou Project, and Doujin music via Dwango Domand Delivery.",
@@ -14,7 +14,8 @@
       "delivery.domand.nicovideo.jp",
       "*.nicovideo.jp",
       "*.dmc.nico",
-      "nicovideo.cdn.nimg.jp"
+      "nicovideo.cdn.nimg.jp",
+      "img.cdn.nimg.jp"
     ],
     "regexp": "^https?:\\/\\/(?:(?:www|sp)\\.)?nicovideo\\.jp\\/watch\\/(?:sm|so|nm)?\\d+",
     "languages": [

@@ -80,14 +80,27 @@ test('common.js: duration parsing, ID extraction, artwork choosing', () => {
   assert.strictEqual(ctx.extractTrackId('https://audius.co/tracks/G0wyE'), 'G0wyE');
   assert.strictEqual(ctx.extractTrackId('https://audius.co/tracks/87GrbyW?foo=bar'), '87GrbyW');
 
-  // chooseArtworkUrl
+  // chooseArtworkUrl (prefer 1000x1000 -> 480x480 -> 150x150, png/jpg, missing)
   const artwork = {
     '150x150': 'https://img.audius.co/150.jpg',
     '480x480': 'https://img.audius.co/480.jpg',
     '1000x1000': 'https://img.audius.co/1000.jpg',
   };
-  assert.strictEqual(ctx.chooseArtworkUrl(artwork), 'https://img.audius.co/480.jpg');
+  assert.strictEqual(ctx.chooseArtworkUrl(artwork), 'https://img.audius.co/1000.jpg');
+  assert.strictEqual(
+    ctx.chooseArtworkUrl({ '480x480': 'https://img.audius.co/480.png', '150x150': 'https://img.audius.co/150.png' }),
+    'https://img.audius.co/480.png'
+  );
+  assert.strictEqual(
+    ctx.chooseArtworkUrl({ '150x150': 'https://img.audius.co/150.jpg' }),
+    'https://img.audius.co/150.jpg'
+  );
+  assert.strictEqual(ctx.chooseArtworkUrl(null), '');
+  assert.strictEqual(ctx.chooseArtworkUrl({}), '');
   // Content-node artwork is rewritten to the declared stable host.
+  assert.strictEqual(
+    ctx.chooseArtworkUrl({ '1000x1000': 'https://val011.open-audio-validator.com/content/QmAbC/1000x1000.png' }),
+    'https://creatornode.audius.co/content/QmAbC/1000x1000.jpg');
   assert.strictEqual(
     ctx.chooseArtworkUrl({ '480x480': 'https://val011.open-audio-validator.com/content/QmAbC/480x480.jpg' }),
     'https://creatornode.audius.co/content/QmAbC/480x480.jpg');
@@ -107,7 +120,7 @@ test('common.js: duration parsing, ID extraction, artwork choosing', () => {
   assert.strictEqual(card.title, 'Kliptown Empyrean');
   assert.strictEqual(card.artist, 'Skrillex');
   assert.strictEqual(card.durationMs, 226000);
-  assert.strictEqual(card.artworkUrl, 'https://img.audius.co/480.jpg');
+  assert.strictEqual(card.artworkUrl, 'https://img.audius.co/1000.jpg');
   assert.strictEqual(card.webUrl, 'https://audius.co/skrillex/kliptown-empyrean-98562');
 });
 

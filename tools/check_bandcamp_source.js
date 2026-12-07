@@ -157,6 +157,30 @@ test('search.js: offline search parsing for Bandcamp autocomplete API', () => {
   assert.strictEqual(res.data.items[0].kind, 'track');
   assert.strictEqual(res.data.items[0].title, 'Lofi Beat');
   assert.strictEqual(res.data.items[1].kind, 'album');
+
+  // upgradeBandcampArtworkUrl (album/track adds a + _10, artist keeps no a + _10, png/jpg, non-matching, missing)
+  assert.strictEqual(
+    ctx.upgradeBandcampArtworkUrl('https://f4.bcbits.com/img/3774066618_3.jpg', 'album'),
+    'https://f4.bcbits.com/img/a3774066618_10.jpg'
+  );
+  assert.strictEqual(
+    ctx.upgradeBandcampArtworkUrl('https://f4.bcbits.com/img/a3774066618_16.png', 'track'),
+    'https://f4.bcbits.com/img/a3774066618_10.png'
+  );
+  assert.strictEqual(
+    ctx.upgradeBandcampArtworkUrl('https://f4.bcbits.com/img/0032977716_23.jpg', 'artist'),
+    'https://f4.bcbits.com/img/0032977716_10.jpg'
+  );
+  assert.strictEqual(
+    ctx.upgradeBandcampArtworkUrl('https://f4.bcbits.com/img/1.jpg', 'track'),
+    'https://f4.bcbits.com/img/1.jpg'
+  );
+  assert.strictEqual(
+    ctx.upgradeBandcampArtworkUrl('https://other.example.com/img/3774066618_3.jpg', 'album'),
+    'https://other.example.com/img/3774066618_3.jpg'
+  );
+  assert.strictEqual(ctx.upgradeBandcampArtworkUrl('', 'album'), '');
+  assert.strictEqual(ctx.upgradeBandcampArtworkUrl(null, 'artist'), '');
 });
 
 // 5. album.js and playlist.js parsing

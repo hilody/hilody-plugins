@@ -55,12 +55,17 @@ function jamendoGet(endpoint, params) {
     var clientId = getClientId();
     var queryParts = ["client_id=" + encodeURIComponent(clientId), "format=json"];
 
+    var hasImageSize = false;
     if (params) {
         for (var k in params) {
             if (Object.prototype.hasOwnProperty.call(params, k) && params[k] !== undefined && params[k] !== null) {
+                if (k === "imagesize") hasImageSize = true;
                 queryParts.push(encodeURIComponent(k) + "=" + encodeURIComponent(params[k]));
             }
         }
+    }
+    if (!hasImageSize) {
+        queryParts.push("imagesize=600");
     }
 
     var sep = endpoint.indexOf("?") === -1 ? "?" : "&";
@@ -169,6 +174,13 @@ function extractJamendoId(str) {
     return { type: "", id: "" };
 }
 
+function upgradeArtworkUrl(url) {
+    if (!url) return "";
+    var str = String(url);
+    if (!/^https?:\/\/usercontent\.jamendo\.com\b/i.test(str)) return str;
+    return str.replace(/^http:\/\//i, "https://").replace(/([?&])width=\d+(?=&|$)/i, "$1width=600");
+}
+
 function parseJamendoTrack(t) {
     if (!t || !t.id) return null;
     var rawId = String(t.id).trim();
@@ -179,7 +191,7 @@ function parseJamendoTrack(t) {
     if (artist.toLowerCase() === "jamendo" || artist.toLowerCase() === "jamendo music") artist = "";
     var album = decodeHtml(t.album_name || "");
     var durationSec = parseInt(t.duration || "0", 10) || 0;
-    var artworkUrl = t.album_image || t.image || "";
+    var artworkUrl = upgradeArtworkUrl(t.album_image || t.image || "");
 
     var card = {
         kind: "track",

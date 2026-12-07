@@ -42,7 +42,7 @@ function execute(input) {
     for (var i = 0; i < rawResults.length; i++) {
         var it = rawResults[i];
         if (it.type === "b" && !artworkUrl && it.img) {
-            artworkUrl = it.img;
+            artworkUrl = upgradeBandcampArtworkUrl(it.img, "artist");
             displayTitle = it.name;
         }
         var card = parseBandcampSearchItem(it);

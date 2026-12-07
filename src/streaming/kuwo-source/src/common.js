@@ -133,6 +133,20 @@ function extractKuwoId(str) {
     return "";
 }
 
+function upgradeArtworkUrl(url) {
+    if (!url) return "";
+    var str = String(url);
+    if (/^https?:\/\/img\d+\.kuwo\.cn\/star\/albumcover\/\d+\//i.test(str)) {
+        return str.replace(/^http:\/\//i, "https://").replace(/\/star\/albumcover\/\d+\//i, "/star/albumcover/1000/");
+    }
+    if (/^https?:\/\/img\d+\.(?:kwcdn\.)?kuwo\.cn\/star\/userpl\d+\/.+_\d+\.(?:jpg|jpeg|png|webp)(?:[?#].*)?$/i.test(str)) {
+        return str
+            .replace(/^https?:\/\/(img\d+)\.(?:kwcdn\.)?kuwo\.cn\//i, "https://$1.kuwo.cn/")
+            .replace(/_\d+\.(jpg|jpeg|png|webp)(?=$|[?#])/i, "_700.$1");
+    }
+    return str;
+}
+
 function parseTrackCard(item) {
     if (!item) return null;
     var rawId = String(item.DC_TARGETID || item.MUSICRID || item.id || "").replace(/^MUSIC_/, "").trim();
@@ -154,6 +168,8 @@ function parseTrackCard(item) {
     } else if (item.pic || item.cover) {
         artworkUrl = item.pic || item.cover;
     }
+
+    artworkUrl = upgradeArtworkUrl(artworkUrl);
 
     var card = {
         kind: "track",

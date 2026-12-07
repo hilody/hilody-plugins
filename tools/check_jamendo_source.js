@@ -95,6 +95,26 @@ test('common.js: extractJamendoId and parseJamendoTrack', () => {
   assert.strictEqual(trackCard.title, 'Wish You Were Here');
   assert.strictEqual(trackCard.artist, 'The.madpix.project');
   assert.strictEqual(trackCard.durationMs, 270000);
+
+  // upgradeArtworkUrl (width=300 -> width=600, non-matching, missing)
+  assert.strictEqual(
+    ctx.upgradeArtworkUrl('https://usercontent.jamendo.com?type=album&id=24&width=300&trackid=168'),
+    'https://usercontent.jamendo.com?type=album&id=24&width=600&trackid=168'
+  );
+  assert.strictEqual(
+    ctx.upgradeArtworkUrl('https://usercontent.jamendo.com?type=artist&id=5&width=300'),
+    'https://usercontent.jamendo.com?type=artist&id=5&width=600'
+  );
+  assert.strictEqual(
+    ctx.upgradeArtworkUrl('https://usercontent.jamendo.com?id=145774'),
+    'https://usercontent.jamendo.com?id=145774'
+  );
+  assert.strictEqual(
+    ctx.upgradeArtworkUrl('https://other.example.com/cover.png?width=300'),
+    'https://other.example.com/cover.png?width=300'
+  );
+  assert.strictEqual(ctx.upgradeArtworkUrl(''), '');
+  assert.strictEqual(ctx.upgradeArtworkUrl(null), '');
 });
 
 // 3. stream.js quality selection & stream URL

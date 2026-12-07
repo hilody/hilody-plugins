@@ -82,6 +82,40 @@ test('common.js: extractNicoId and snapshot card parser', () => {
   assert.strictEqual(card.title, 'Miku Song');
   assert.strictEqual(card.durationMs, 202000);
   assert.strictEqual(card.artist, 'VOCALOID');
+  // Snapshot thumbnailUrl stays unchanged (no blind .L append that 404s on older videos)
+  assert.strictEqual(card.artworkUrl, 'https://nicovideo.cdn.nimg.jp/thumb.jpg');
+
+  // chooseNicoThumbnail: prefers ogp/player/nHdUrl/largeUrl on declared hosts, skips undeclared hosts
+  assert.strictEqual(
+    ctx.chooseNicoThumbnail({
+      url: 'https://nicovideo.cdn.nimg.jp/thumbnails/31791630/31791630',
+      largeUrl: 'https://nicovideo.cdn.nimg.jp/thumbnails/31791630/31791630.L',
+      player: 'https://img.cdn.nimg.jp/s/nicovideo/thumbnails/31791630/31791630.original/a960x540l.webp?key=1',
+      ogp: 'https://img.cdn.nimg.jp/s/nicovideo/thumbnails/31791630/31791630.original/r1280x720l.webp?key=2',
+    }),
+    'https://img.cdn.nimg.jp/s/nicovideo/thumbnails/31791630/31791630.original/r1280x720l.webp?key=2'
+  );
+  assert.strictEqual(
+    ctx.chooseNicoThumbnail({
+      url: 'https://nicovideo.cdn.nimg.jp/thumbnails/9/9',
+      ogp: 'https://goptim.video.nimg.jp/thumbnail/1280x720?i=9',
+      player: 'https://img.cdn.nimg.jp/s/nicovideo/thumbnails/9/9.original/a960x540l.webp?key=1',
+    }),
+    'https://img.cdn.nimg.jp/s/nicovideo/thumbnails/9/9.original/a960x540l.webp?key=1'
+  );
+  assert.strictEqual(
+    ctx.chooseNicoThumbnail({
+      url: 'https://nicovideo.cdn.nimg.jp/thumbnails/22791352/22791352.11216391',
+      largeUrl: 'https://nicovideo.cdn.nimg.jp/thumbnails/22791352/22791352.11216391.L',
+    }),
+    'https://nicovideo.cdn.nimg.jp/thumbnails/22791352/22791352.11216391.L'
+  );
+  assert.strictEqual(
+    ctx.chooseNicoThumbnail({ url: 'https://other.example.com/thumb.png' }),
+    'https://other.example.com/thumb.png'
+  );
+  assert.strictEqual(ctx.chooseNicoThumbnail(null), '');
+  assert.strictEqual(ctx.chooseNicoThumbnail({}), '');
 });
 
 // 3. stream.js Domand access-rights HLS generation

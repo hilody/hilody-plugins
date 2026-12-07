@@ -28,7 +28,7 @@ function execute(input) {
 
     var title = trimText(json.title || "Playlist");
     var artist = trimText(json.uname || "Kuwo Music");
-    var artworkUrl = json.pic || "";
+    var artworkUrl = upgradeArtworkUrl(json.pic || "");
     var rawList = Array.isArray(json.musiclist) ? json.musiclist : [];
     var items = [];
 
@@ -46,7 +46,7 @@ function execute(input) {
             id: mId,
             title: decodeHtml(m.name || ""),
             artists: mArtist ? [{ id: "", title: mArtist }] : [],
-            artworkUrl: m.pic || artworkUrl,
+            artworkUrl: upgradeArtworkUrl(m.pic || "") || artworkUrl,
             webUrl: "https://www.kuwo.cn/play_detail/" + mId
         };
         if (mArtist) trackCard.artist = mArtist;

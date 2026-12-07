@@ -175,6 +175,15 @@ test('search.js: offline search parsing, direct song resolve, and pagination', (
   assert.strictEqual(directRes.data.items[0].title, 'Starlight');
   assert.strictEqual(directRes.data.items[0].durationMs, 240000);
   assert.ok(directRes.data.items[0].artworkUrl.includes('getCoverArt.view'));
+  assert.ok(directRes.data.items[0].artworkUrl.includes('size=1000'), 'getCoverArt should request size=1000');
+  const subAuth = { u: 'demo', t: 'tok', s: 'salt', v: '1.16.1', c: 'hilody', f: 'json' };
+  assert.strictEqual(ctx.parseTrackCard({ id: 'S_NO_ART', title: 'No Cover' }, 'https://demo.navidrome.org', subAuth).artworkUrl, '');
+  const albCard = ctx.parseAlbumCard({ id: 'A1', name: 'Alb', coverArt: 'al-1' }, 'https://demo.navidrome.org', subAuth);
+  assert.ok(albCard.artworkUrl.includes('size=1000'), 'album coverArt should request size=1000');
+  const plCard = ctx.parsePlaylistCard({ id: 'P1', name: 'Pl', coverArt: 'pl-1' }, 'https://demo.navidrome.org', subAuth);
+  assert.ok(plCard.artworkUrl.includes('size=1000'), 'playlist coverArt should request size=1000');
+  const arCard = ctx.parseArtistCard({ id: 'AR1', name: 'Ar', coverArt: 'ar-1' }, 'https://demo.navidrome.org', subAuth);
+  assert.ok(arCard.artworkUrl.includes('size=1000'), 'artist coverArt should request size=1000');
 
   // 3b. Search query with pagination
   const searchRes = ctx.execute({ query: 'muse' });

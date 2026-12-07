@@ -155,6 +155,18 @@ function compactCount(n) {
     return String(Math.floor(n));
 }
 
+function chooseNicoThumbnail(thumb) {
+    if (!thumb || typeof thumb !== "object") return "";
+    var keys = ["ogp", "player", "nHdUrl", "largeUrl", "middleUrl", "listingUrl", "url"];
+    for (var i = 0; i < keys.length; i++) {
+        var u = thumb[keys[i]];
+        if (typeof u === "string" && /^https:\/\/(?:img|nicovideo)\.cdn\.nimg\.jp\//i.test(u)) {
+            return u;
+        }
+    }
+    return typeof thumb.url === "string" ? thumb.url : "";
+}
+
 function parseNicoSnapshotItem(item) {
     if (!item || !item.contentId) return null;
     var contentId = String(item.contentId).trim();

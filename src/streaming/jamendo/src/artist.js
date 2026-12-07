@@ -33,7 +33,7 @@ function execute(input) {
         if (list.length > 0) {
             var artData = list[0];
             artistName = decodeHtml(artData.name || "Jamendo Artist");
-            artworkUrl = artData.image || "";
+            artworkUrl = upgradeArtworkUrl(artData.image || "");
             var rawTracks = Array.isArray(artData.tracks) ? artData.tracks : [];
             for (var i = 0; i < rawTracks.length; i++) {
                 var tr = rawTracks[i];

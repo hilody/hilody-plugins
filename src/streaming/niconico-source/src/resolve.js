@@ -48,7 +48,7 @@ function execute(input) {
     var title = decodeHtml(vInfo.title || ("NicoNico " + videoId));
     var artist = decodeHtml(owner.nickname || "NicoNico Producer");
     var durationSec = parseInt(vInfo.duration || "0", 10) || 0;
-    var artworkUrl = (vInfo.thumbnail && vInfo.thumbnail.url) ? vInfo.thumbnail.url : "";
+    var artworkUrl = chooseNicoThumbnail(vInfo.thumbnail);
 
     var card = {
         kind: "track",

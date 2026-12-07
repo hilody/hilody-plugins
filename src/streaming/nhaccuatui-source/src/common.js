@@ -163,6 +163,13 @@ function extractNctKey(str) {
     return "";
 }
 
+function upgradeArtworkUrl(url) {
+    if (!url) return "";
+    var str = String(url);
+    if (!/^https?:\/\/image-cdn\.nct\.vn\//i.test(str)) return str;
+    return str.replace(/^http:\/\//i, "https://").replace(/_\d+\.(jpg|jpeg|png|webp)(?=$|[?#])/i, "_720.$1");
+}
+
 function parseTrackCard(s) {
     if (!s || !s.key) return null;
     var title = trimText(s.name || s.title || "");
@@ -179,7 +186,7 @@ function parseTrackCard(s) {
     if (artist.toLowerCase() === "nhaccuatui") artist = "";
 
     var durationSec = typeof s.duration === "number" ? s.duration : 0;
-    var artworkUrl = s.image || s.imageShare || s.avatar || "";
+    var artworkUrl = upgradeArtworkUrl(s.image || s.imageShare || s.avatar || "");
     var albumName = trimText(s.albumName || "");
     var albumId = String(s.albumKey || s.albumId || "");
     var genreName = trimText(s.genreName || "");
@@ -216,7 +223,7 @@ function parsePlaylistCard(pl) {
         kind: "playlist",
         id: pl.key,
         title: title,
-        artworkUrl: pl.image || pl.avatar || "",
+        artworkUrl: upgradeArtworkUrl(pl.image || pl.avatar || ""),
         webUrl: "https://www.nhaccuatui.com/playlist/" + pl.key
     };
     if (artist) card.artist = artist;
@@ -233,7 +240,7 @@ function parseArtistCard(ar) {
         kind: "artist",
         id: id,
         title: name,
-        artworkUrl: ar.image || ar.cover || ar.avatar || "",
+        artworkUrl: upgradeArtworkUrl(ar.image || ar.cover || ar.avatar || ""),
         webUrl: "https://www.nhaccuatui.com/artist/" + id
     };
     var nat = trimText(ar.national || "");

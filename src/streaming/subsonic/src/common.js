@@ -242,7 +242,7 @@ function parseTrackCard(song, baseUrl, auth) {
         var authParams = auth || getAuthParams();
         var covParams = {
             id: song.coverArt,
-            size: 300
+            size: 1000
         };
         for (var k in authParams) covParams[k] = authParams[k];
         var root = baseUrl || getServerUrl();
@@ -281,7 +281,7 @@ function parseAlbumCard(album, baseUrl, auth) {
         var authParams = auth || getAuthParams();
         var covParams = {
             id: album.coverArt,
-            size: 300
+            size: 1000
         };
         for (var k in authParams) covParams[k] = authParams[k];
         var root = baseUrl || getServerUrl();
@@ -314,7 +314,7 @@ function parsePlaylistCard(pl, baseUrl, auth) {
         var authParams = auth || getAuthParams();
         var covParams = {
             id: pl.coverArt,
-            size: 300
+            size: 1000
         };
         for (var k in authParams) covParams[k] = authParams[k];
         var root = baseUrl || getServerUrl();
@@ -345,7 +345,7 @@ function parseArtistCard(art, baseUrl, auth) {
         var authParams = auth || getAuthParams();
         var covParams = {
             id: art.coverArt || art.artistImageUrl,
-            size: 300
+            size: 1000
         };
         for (var k in authParams) covParams[k] = authParams[k];
         var root = baseUrl || getServerUrl();

@@ -97,6 +97,26 @@ test('common.js: extractNctKey and card parsers', () => {
   assert.strictEqual(pl.kind, 'playlist');
   assert.strictEqual(pl.id, '1704876910JwGr');
   assert.strictEqual(pl.title, 'Top 100');
+
+  // upgradeArtworkUrl (_300 -> _720 on image-cdn.nct.vn, jpg/png, no-suffix & non-matching unchanged, missing)
+  assert.strictEqual(
+    ctx.upgradeArtworkUrl('https://image-cdn.nct.vn/song/2026/12/03/a_300.jpg'),
+    'https://image-cdn.nct.vn/song/2026/12/03/a_720.jpg'
+  );
+  assert.strictEqual(
+    ctx.upgradeArtworkUrl('https://image-cdn.nct.vn/singer/avatar/2026/a_300.png'),
+    'https://image-cdn.nct.vn/singer/avatar/2026/a_720.png'
+  );
+  assert.strictEqual(
+    ctx.upgradeArtworkUrl('https://image-cdn.nct.vn/song/test.jpg'),
+    'https://image-cdn.nct.vn/song/test.jpg'
+  );
+  assert.strictEqual(
+    ctx.upgradeArtworkUrl('https://other.example.com/img_300.jpg'),
+    'https://other.example.com/img_300.jpg'
+  );
+  assert.strictEqual(ctx.upgradeArtworkUrl(''), '');
+  assert.strictEqual(ctx.upgradeArtworkUrl(null), '');
 });
 
 // 3. stream.js quality selection and expiration parsing

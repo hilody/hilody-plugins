@@ -149,9 +149,31 @@ test('search.js: card parsing from videoRenderer and lockupViewModel', () => {
   assert.strictEqual(card2.title, 'Olivia Rodrigo - stupid song');
   assert.strictEqual(card2.artist, 'Olivia Rodrigo');
   assert.strictEqual(card2.durationMs, 217000);
-  // Must NOT be hqdefault (which has 4:3 letterboxing)
-  assert.ok(!card2.artworkUrl.includes('hqdefault'), 'artworkUrl must never contain hqdefault');
-  assert.strictEqual(card2.artworkUrl, 'https://i.ytimg.com/vi/Rt9tW3cMLhI/hq720.jpg');
+  // Never rewrite hqdefault -> hq720 (hq720 can 404 when the API only returned hqdefault)
+  assert.strictEqual(card2.artworkUrl, 'https://i.ytimg.com/vi/Rt9tW3cMLhI/hqdefault.jpg');
+
+  // sanitizeArtworkUrl: strip query only on /hq720.jpg, keep hq720_custom_N, hqdefault, non-matching, safe fallback
+  assert.strictEqual(
+    ctx.sanitizeArtworkUrl('https://i.ytimg.com/vi/n61ULEU7CO0/hq720.jpg?sqp=-oaymwEX&rs=AOn4CL', 'n61ULEU7CO0'),
+    'https://i.ytimg.com/vi/n61ULEU7CO0/hq720.jpg'
+  );
+  assert.strictEqual(
+    ctx.sanitizeArtworkUrl('https://i.ytimg.com/vi/ZMp18QNruDU/hq720_custom_3.jpg?sqp=abc&rs=def', 'ZMp18QNruDU'),
+    'https://i.ytimg.com/vi/ZMp18QNruDU/hq720_custom_3.jpg?sqp=abc&rs=def'
+  );
+  assert.strictEqual(
+    ctx.sanitizeArtworkUrl('https://i.ytimg.com/vi/JGwWNGJdvx8/hqdefault.jpg?sqp=abc', 'JGwWNGJdvx8'),
+    'https://i.ytimg.com/vi/JGwWNGJdvx8/hqdefault.jpg?sqp=abc'
+  );
+  assert.strictEqual(
+    ctx.sanitizeArtworkUrl('', 'jNQXAC9IVRw'),
+    'https://i.ytimg.com/vi/jNQXAC9IVRw/hqdefault.jpg'
+  );
+  assert.strictEqual(
+    ctx.sanitizeArtworkUrl('https://other.example.com/vi/x/hq720.png?foo=1', 'x'),
+    'https://other.example.com/vi/x/hq720.png?foo=1'
+  );
+  assert.strictEqual(ctx.sanitizeArtworkUrl('', ''), '');
 
   // Square artwork priority test
   const mockSquareLockup = {
@@ -790,7 +812,7 @@ test('home.js returns tabs with no fetch and tab.js parses discover/chart/new', 
   assert.strictEqual(ch.data.items[0].title, 'Như Một Người Rưng');
   assert.strictEqual(ch.data.items[0].artist, 'Osad và Hà An Huy');
   assert.strictEqual(ch.data.items[0].artists[0].id, 'UC-artist');
-  assert.ok(ch.data.items[0].artworkUrl.includes('hq720'));
+  assert.strictEqual(ch.data.items[0].artworkUrl, 'https://i.ytimg.com/vi/hGu7BVQy5G0/hqdefault.jpg?sqp=abc');
 
   const nr = tabCtx.execute({ input: 'new' });
   assert.strictEqual(nr.status, 'ok');

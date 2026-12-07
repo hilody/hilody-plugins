@@ -52,7 +52,7 @@ function execute(input) {
                 var first = rawAr[0];
                 artistId = String(first.key || id);
                 artistName = first.name || id;
-                artworkUrl = first.image || first.cover || "";
+                artworkUrl = upgradeArtworkUrl(first.image || first.cover || "");
             }
             var rawS = Array.isArray(searchRes.data.songs) ? searchRes.data.songs : [];
             for (var k = 0; k < rawS.length; k++) {

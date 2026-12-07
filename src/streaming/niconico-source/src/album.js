@@ -44,7 +44,7 @@ function execute(input) {
             title: decodeHtml(v.title || v.id),
             artist: vArtist,
             artists: [{ id: "", title: vArtist }],
-            artworkUrl: (v.thumbnail && v.thumbnail.url) ? v.thumbnail.url : artworkUrl,
+            artworkUrl: chooseNicoThumbnail(v.thumbnail) || artworkUrl,
             webUrl: "https://www.nicovideo.jp/watch/" + v.id
         };
         if (vDur > 0) card.durationMs = vDur;

@@ -46,7 +46,7 @@ function execute(input) {
             id: String(alb.id),
             title: decodeHtml(alb.name || ""),
             artist: decodeHtml(alb.artist_name || ""),
-            artworkUrl: alb.image || "",
+            artworkUrl: upgradeArtworkUrl(alb.image || ""),
             webUrl: alb.shareurl || ("https://www.jamendo.com/album/" + alb.id)
         };
         cacheSet(cacheKey, albCard, 300000);
@@ -68,7 +68,7 @@ function execute(input) {
             kind: "artist",
             id: String(art.id),
             title: decodeHtml(art.name || ""),
-            artworkUrl: art.image || "",
+            artworkUrl: upgradeArtworkUrl(art.image || ""),
             webUrl: art.shareurl || ("https://www.jamendo.com/artist/" + art.id)
         };
         cacheSet(cacheKey, artCard, 300000);

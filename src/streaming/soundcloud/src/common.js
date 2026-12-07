@@ -76,11 +76,8 @@ function chooseArtworkUrl(artworkUrl, avatarUrl) {
     var raw = artworkUrl || avatarUrl || "";
     if (!raw) return "";
     var str = String(raw);
-    // Replace -large.jpg with -t500x500.jpg for high-resolution 500x500 square artwork
-    if (str.indexOf("-large.jpg") !== -1) {
-        return str.replace("-large.jpg", "-t500x500.jpg");
-    }
-    return str;
+    // Replace -large.<ext> or -t500x500.<ext> with -t1080x1080.<same ext>
+    return str.replace(/-(?:large|t500x500)\.([a-z0-9]+)(?=$|[?#])/i, "-t1080x1080.$1");
 }
 
 function isSoundCloudUrl(str) {

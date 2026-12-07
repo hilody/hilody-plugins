@@ -32,7 +32,7 @@ function execute(input) {
 
     var title = trimText(data.name || "Danh sách phát");
     var artist = trimText(data.artistName || data.subName || "NhacCuaTui");
-    var artworkUrl = data.image || data.imageShare || "";
+    var artworkUrl = upgradeArtworkUrl(data.image || data.imageShare || "");
 
     var result = {
         id: id,

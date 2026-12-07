@@ -27,7 +27,7 @@ function execute(input) {
     var albumData = list[0];
     var albumTitle = decodeHtml(albumData.name || "Album");
     var artistName = decodeHtml(albumData.artist_name || "Jamendo Artist");
-    var artworkUrl = albumData.image || "";
+    var artworkUrl = upgradeArtworkUrl(albumData.image || "");
     var rawTracks = Array.isArray(albumData.tracks) ? albumData.tracks : [];
     var items = [];
 

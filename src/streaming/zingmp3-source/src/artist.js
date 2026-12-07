@@ -34,7 +34,7 @@ function execute(input) {
 
     var artistObj = (res.data.artists && res.data.artists.length) ? res.data.artists[0] : null;
     var name = artistObj ? trimText(artistObj.name || "") : id;
-    var artworkUrl = artistObj ? (artistObj.thumbnailM || artistObj.thumbnail || "") : "";
+    var artworkUrl = artistObj ? upgradeArtworkUrl(artistObj.thumbnailM || artistObj.thumbnail || "") : "";
     var webUrl = artistObj && artistObj.link ? ("https://zingmp3.vn" + artistObj.link) : ("https://zingmp3.vn/nghe-si/" + id);
 
     var sections = [];

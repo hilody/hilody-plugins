@@ -22,7 +22,7 @@ function execute(input) {
     var title = trimText(pl.title || "") || "Danh sách phát";
     var artist = trimText(pl.artistsNames || "");
     var knownArtist = artist && artist.toLowerCase() !== "zingmp3" ? artist : "";
-    var artworkUrl = pl.thumbnailM || pl.thumbnail || "";
+    var artworkUrl = upgradeArtworkUrl(pl.thumbnailM || pl.thumbnail || "");
     var description = trimText(pl.description || pl.sortDescription || "");
     var webUrl = pl.link ? ("https://zingmp3.vn" + pl.link) : ("https://zingmp3.vn/album/" + id + ".html");
 
