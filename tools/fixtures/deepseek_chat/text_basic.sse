@@ -1,0 +1,7 @@
+data: {"id":"ds-1","choices":[{"index":0,"delta":{"role":"assistant","content":"Xin "},"finish_reason":null}]}
+
+data: {"id":"ds-1","choices":[{"index":0,"delta":{"content":"chào!"},"finish_reason":null}]}
+
+data: {"id":"ds-1","choices":[{"index":0,"delta":{},"finish_reason":"stop"}],"usage":{"prompt_tokens":12,"completion_tokens":4}}
+
+data: [DONE]

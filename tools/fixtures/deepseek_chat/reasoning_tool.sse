@@ -1,0 +1,11 @@
+data: {"id":"ds-2","choices":[{"index":0,"delta":{"role":"assistant","reasoning_content":"Need to search "},"finish_reason":null}]}
+
+data: {"id":"ds-2","choices":[{"index":0,"delta":{"reasoning_content":"the user library."},"finish_reason":null}]}
+
+data: {"id":"ds-2","choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"id":"call_ds_1","type":"function","function":{"name":"search_library","arguments":"{\"que"}}]},"finish_reason":null}]}
+
+data: {"id":"ds-2","choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"function":{"arguments":"ry\":\"ballad\"}"}}]},"finish_reason":null}]}
+
+data: {"id":"ds-2","choices":[{"index":0,"delta":{},"finish_reason":"tool_calls"}],"usage":{"prompt_tokens":30,"completion_tokens":18}}
+
+data: [DONE]
