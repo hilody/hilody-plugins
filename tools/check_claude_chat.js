@@ -449,4 +449,266 @@ for (const b of ALL_BODIES) {
   for (const t of b.tools || []) assert.ok(typeof t.name === 'string' && !('type' in t));
 }
 
+// ------------------------------------------------ review round 1 regressions
+function testBlobGuardedOnEmptySignatureOrDroppedCalls() {
+  // 1) max_tokens cut inside thinking block (signature: '') -> no blob
+  const rCut = okRun(harness({}), input(), [{
+    sse: sse([
+      { type: 'content_block_start', index: 0, content_block: { type: 'text', text: 'partial' } },
+      { type: 'content_block_start', index: 1, content_block: { type: 'thinking', thinking: 'half thought', signature: '' } },
+      { type: 'message_delta', delta: { stop_reason: 'max_tokens' }, usage: { output_tokens: 10 } },
+      { type: 'message_stop' },
+    ]),
+  }]);
+  assert.strictEqual(rCut.output.finish, 'length');
+  assert.strictEqual(rCut.output.provider, undefined, 'no blob on max_tokens / empty signature');
+
+  // 2) stop_reason end_turn but thinking block has empty signature -> no blob
+  const rEmptySig = okRun(harness({}), input(), [{
+    sse: sse([
+      { type: 'content_block_start', index: 0, content_block: { type: 'thinking', thinking: 'hmm', signature: '' } },
+      { type: 'content_block_start', index: 1, content_block: { type: 'text', text: 'Answer' } },
+      { type: 'message_delta', delta: { stop_reason: 'end_turn' }, usage: { output_tokens: 5 } },
+      { type: 'message_stop' },
+    ]),
+  }]);
+  assert.strictEqual(rEmptySig.output.provider, undefined, 'no blob when thinking signature is empty');
+
+  // 3) refusal -> no blob
+  const rRef = okRun(harness({}), input(), [{
+    sse: sse([
+      { type: 'content_block_start', index: 0, content_block: { type: 'thinking', thinking: 't', signature: 'sig_ok' } },
+      { type: 'content_block_start', index: 1, content_block: { type: 'text', text: 'No.' } },
+      { type: 'message_delta', delta: { stop_reason: 'refusal' } },
+      { type: 'message_stop' },
+    ]),
+  }]);
+  assert.strictEqual(rRef.output.finish, 'blocked');
+  assert.strictEqual(rRef.output.provider, undefined, 'no blob on refusal');
+
+  // 4) >8 tool calls (9th dropped) -> no blob
+  const evs9 = [
+    { type: 'content_block_start', index: 0, content_block: { type: 'thinking', thinking: 't', signature: 'sig_9' } },
+  ];
+  for (let i = 1; i <= 9; i++) {
+    evs9.push({ type: 'content_block_start', index: i, content_block: { type: 'tool_use', id: 'tu_' + i, name: 'search_library', input: { query: 'q' } } });
+  }
+  evs9.push({ type: 'message_delta', delta: { stop_reason: 'tool_use' } });
+  evs9.push({ type: 'message_stop' });
+  const r9 = okRun(harness({}), input({ tools: [SEARCH_TOOL] }), [{ sse: sse(evs9) }]);
+  assert.strictEqual(r9.output.toolCalls.length, 8);
+  assert.strictEqual(r9.output.provider, undefined, 'no blob when a call was dropped (>8)');
+
+  // 5) call name > 64 chars (truncated) -> no blob
+  const longName = 'tool_' + 'y'.repeat(70);
+  const rRen = okRun(harness({}), input({ tools: [SEARCH_TOOL] }), [{
+    sse: sse([
+      { type: 'content_block_start', index: 0, content_block: { type: 'thinking', thinking: 't', signature: 'sig_ren' } },
+      { type: 'content_block_start', index: 1, content_block: { type: 'tool_use', id: 'tu_ren', name: longName, input: {} } },
+      { type: 'message_delta', delta: { stop_reason: 'tool_use' } },
+      { type: 'message_stop' },
+    ]),
+  }]);
+  assert.strictEqual(rRen.output.toolCalls[0].name.length, 64);
+  assert.strictEqual(rRen.output.provider, undefined, 'no blob when call name was truncated');
+
+  // 6) trailing thinking block -> no blob
+  const rTrail = okRun(harness({}), input(), [{
+    sse: sse([
+      { type: 'content_block_start', index: 0, content_block: { type: 'text', text: 'Done.' } },
+      { type: 'content_block_start', index: 1, content_block: { type: 'thinking', thinking: 'after', signature: 'sig_after' } },
+      { type: 'message_delta', delta: { stop_reason: 'end_turn' } },
+      { type: 'message_stop' },
+    ]),
+  }]);
+  assert.strictEqual(rTrail.output.provider, undefined, 'no blob when last entry is thinking');
+
+  // 7) untrusted blob on replay with empty signature OR trailing thinking -> rejected, fallback without thinking
+  for (const badBlob of [
+    { v: 1, seq: [{ t: 'th', thinking: 'x', signature: '' }, { t: 'tx', s: 0, e: 5 }] },
+    { v: 1, seq: [{ t: 'tx', s: 0, e: 5 }, { t: 'th', thinking: 'x', signature: 'sig_1' }] },
+  ]) {
+    const rBad = okRun(harness({}), input({
+      messages: [
+        { role: 'user', parts: [{ type: 'text', text: 'hi' }] },
+        { role: 'assistant', parts: [{ type: 'text', text: 'Hello' }], provider: badBlob },
+        { role: 'user', parts: [{ type: 'text', text: 'next' }] },
+      ],
+    }), [{ sse: fx('text_basic.sse') }]);
+    assert.deepStrictEqual(rBad.requests[0].body.messages[1].content, [{ type: 'text', text: 'Hello' }]);
+  }
+}
+
+function testInterleavedThinkingTextSlicesReplay() {
+  // [thinking 1, text A, thinking 2, text B, tool_use]
+  const r1 = okRun(harness({}), input({ tools: [SEARCH_TOOL] }), [{
+    sse: sse([
+      { type: 'message_start', message: { usage: { input_tokens: 20, output_tokens: 0 } } },
+      { type: 'content_block_start', index: 0, content_block: { type: 'thinking', thinking: '', signature: '' } },
+      { type: 'content_block_delta', index: 0, delta: { type: 'thinking_delta', thinking: 'step 1' } },
+      { type: 'content_block_delta', index: 0, delta: { type: 'signature_delta', signature: 'sig_1' } },
+      { type: 'content_block_stop', index: 0 },
+      { type: 'content_block_start', index: 1, content_block: { type: 'text', text: '' } },
+      { type: 'content_block_delta', index: 1, delta: { type: 'text_delta', text: 'Let me check.' } },
+      { type: 'content_block_stop', index: 1 },
+      { type: 'content_block_start', index: 2, content_block: { type: 'thinking', thinking: '', signature: '' } },
+      { type: 'content_block_delta', index: 2, delta: { type: 'thinking_delta', thinking: 'step 2' } },
+      { type: 'content_block_delta', index: 2, delta: { type: 'signature_delta', signature: 'sig_2' } },
+      { type: 'content_block_stop', index: 2 },
+      { type: 'content_block_start', index: 3, content_block: { type: 'text', text: '' } },
+      { type: 'content_block_delta', index: 3, delta: { type: 'text_delta', text: 'Here is the list.' } },
+      { type: 'content_block_stop', index: 3 },
+      { type: 'content_block_start', index: 4, content_block: { type: 'tool_use', id: 'toolu_1', name: 'search_library', input: {} } },
+      { type: 'content_block_delta', index: 4, delta: { type: 'input_json_delta', partial_json: '{"query":"lofi"}' } },
+      { type: 'content_block_stop', index: 4 },
+      { type: 'message_delta', delta: { stop_reason: 'tool_use' }, usage: { output_tokens: 15 } },
+      { type: 'message_stop' },
+    ]),
+  }]);
+  // R4: \n\n separator in both streamed and final text
+  assert.strictEqual(r1.output.text, 'Let me check.\n\nHere is the list.');
+  assert.strictEqual(textOf(r1), 'Let me check.\n\nHere is the list.');
+
+  // R3: exact order and slices on replay
+  const r2 = okRun(harness({}), input({
+    messages: [
+      { role: 'user', parts: [{ type: 'text', text: 'Find lofi' }] },
+      {
+        role: 'assistant',
+        parts: [
+          { type: 'text', text: r1.output.text },
+          { type: 'tool_call', id: 't1-r1-0', providerId: 'toolu_1', name: 'search_library', args: { query: 'lofi' } },
+        ],
+        provider: r1.output.provider,
+      },
+      { role: 'tool', parts: [{ type: 'tool_result', id: 't1-r1-0', providerId: 'toolu_1', name: 'search_library', isError: false, content: [{ type: 'text', text: 'ok' }] }] },
+    ],
+    tools: [SEARCH_TOOL],
+  }), [{ sse: fx('text_basic.sse') }]);
+  const blocks = r2.requests[0].body.messages[1].content;
+  assert.deepStrictEqual(blocks.map((b) => b.type), ['thinking', 'text', 'thinking', 'text', 'tool_use']);
+  assert.strictEqual(blocks[0].signature, 'sig_1');
+  assert.strictEqual(blocks[1].text, 'Let me check.');
+  assert.strictEqual(blocks[2].signature, 'sig_2');
+  assert.strictEqual(blocks[3].text, 'Here is the list.');
+
+  // Mismatched / edited text -> fallback without thinking, text preserved
+  const rBad = okRun(harness({}), input({
+    messages: [
+      { role: 'user', parts: [{ type: 'text', text: 'Find lofi' }] },
+      {
+        role: 'assistant',
+        parts: [
+          { type: 'text', text: 'Shortened' },
+          { type: 'tool_call', id: 't1-r1-0', providerId: 'toolu_1', name: 'search_library', args: { query: 'lofi' } },
+        ],
+        provider: r1.output.provider,
+      },
+      { role: 'tool', parts: [{ type: 'tool_result', id: 't1-r1-0', providerId: 'toolu_1', name: 'search_library', isError: false, content: [{ type: 'text', text: 'ok' }] }] },
+    ],
+    tools: [SEARCH_TOOL],
+  }), [{ sse: fx('text_basic.sse') }]);
+  const blocksBad = rBad.requests[0].body.messages[1].content;
+  assert.deepStrictEqual(blocksBad.map((b) => b.type), ['text', 'tool_use']);
+  assert.strictEqual(blocksBad[0].text, 'Shortened');
+}
+
+function testAdjacentTextBlocksStayJoined() {
+  const r1 = okRun(harness({}), input(), [{
+    sse: sse([
+      { type: 'content_block_start', index: 0, content_block: { type: 'thinking', thinking: 't', signature: 'sig_adj' } },
+      { type: 'content_block_stop', index: 0 },
+      { type: 'content_block_start', index: 1, content_block: { type: 'text', text: 'Hello ' } },
+      { type: 'content_block_stop', index: 1 },
+      { type: 'content_block_start', index: 2, content_block: { type: 'text', text: 'world' } },
+      { type: 'content_block_stop', index: 2 },
+      { type: 'message_delta', delta: { stop_reason: 'end_turn' } },
+      { type: 'message_stop' },
+    ]),
+  }]);
+  assert.strictEqual(r1.output.text, 'Hello world');
+  assert.strictEqual(textOf(r1), 'Hello world');
+
+  const r2 = okRun(harness({}), input({
+    messages: [
+      { role: 'user', parts: [{ type: 'text', text: 'hi' }] },
+      { role: 'assistant', parts: [{ type: 'text', text: r1.output.text }], provider: r1.output.provider },
+      { role: 'user', parts: [{ type: 'text', text: 'next' }] },
+    ],
+  }), [{ sse: fx('text_basic.sse') }]);
+  const blocks = r2.requests[0].body.messages[1].content;
+  assert.deepStrictEqual(blocks.map((b) => b.type), ['thinking', 'text', 'text']);
+  assert.strictEqual(blocks[1].text, 'Hello ');
+  assert.strictEqual(blocks[2].text, 'world');
+}
+
+function testPostTextHeartbeatOver90s() {
+  const chunks = [
+    { text: 'data: {"type":"message_start","message":{"usage":{"input_tokens":10,"output_tokens":0}}}\n\n', delayMs: 0 },
+    { text: 'data: {"type":"content_block_start","index":0,"content_block":{"type":"text","text":""}}\n\n', delayMs: 0 },
+    { text: 'data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"Working..."}}\n\n', delayMs: 0 },
+    { text: 'data: {"type":"content_block_stop","index":0}\n\n', delayMs: 0 },
+    { text: 'data: {"type":"content_block_start","index":1,"content_block":{"type":"thinking","thinking":"","signature":""}}\n\n', delayMs: 1000 },
+  ];
+  for (let i = 0; i < 10; i++) {
+    chunks.push({ text: 'data: {"type":"content_block_delta","index":1,"delta":{"type":"thinking_delta","thinking":"."}}\n\n', delayMs: 4000 });
+  }
+  chunks.push({ text: 'data: {"type":"ping"}\n\n', delayMs: 4000 });
+  chunks.push({ text: ': comment keep-alive\n\n', delayMs: 4000 });
+  chunks.push({ text: 'data: {"type":"content_block_delta","index":1,"delta":{"type":"signature_delta","signature":"sig_hb"}}\n\n', delayMs: 4000 });
+  chunks.push({ text: 'data: {"type":"content_block_stop","index":1}\n\n', delayMs: 0 });
+  chunks.push({ text: 'data: {"type":"content_block_start","index":2,"content_block":{"type":"tool_use","id":"tu_hb","name":"search_library","input":{}}}\n\n', delayMs: 1000 });
+  const parts = ['{"qu', 'ery"', ':"lo', 'ng ', 'tool ', 'args ', 'hb', '1', '2', '3', '4', '5"}'];
+  for (const p of parts) {
+    chunks.push({ text: 'data: ' + JSON.stringify({ type: 'content_block_delta', index: 2, delta: { type: 'input_json_delta', partial_json: p } }) + '\n\n', delayMs: 4000 });
+  }
+  chunks.push({ text: 'data: {"type":"message_delta","delta":{"stop_reason":"tool_use"},"usage":{"output_tokens":20}}\n\n', delayMs: 1000 });
+  chunks.push({ text: 'data: {"type":"message_stop"}\n\n', delayMs: 0 });
+
+  const r = okRun(harness({}), input({ tools: [SEARCH_TOOL] }), [{ chunks }]);
+  assert.ok(r.elapsedMs > 90000, 'elapsed should exceed 90s: ' + r.elapsedMs);
+  assert.ok(r.maxSilenceMs <= 9000, 'maxSilenceMs should stay near 5s: ' + r.maxSilenceMs);
+  const gens = r.emits.filter((e) => e.value.t === 'status' && e.value.s === 'generating');
+  assert.ok(gens.length >= 10, 'expected >= 10 generating heartbeats over >90s, got ' + gens.length);
+  for (let i = 1; i < gens.length; i++) {
+    assert.ok(gens[i].t - gens[i - 1].t >= 5000, 'generating heartbeats must be >= 5s apart');
+  }
+}
+
+function testWhitespaceOnlyTextDroppedInMessages() {
+  const r = okRun(harness({}), input({
+    messages: [
+      { role: 'user', parts: [{ type: 'text', text: 'Find songs' }] },
+      {
+        role: 'assistant',
+        parts: [
+          { type: 'text', text: '   \n\t  ' },
+          { type: 'tool_call', id: 't1-r1-0', providerId: 'toolu_ws', name: 'search_library', args: { query: 'x' } },
+        ],
+      },
+      { role: 'tool', parts: [{ type: 'tool_result', id: 't1-r1-0', providerId: 'toolu_ws', name: 'search_library', isError: false, content: [{ type: 'text', text: 'ok' }] }] },
+      { role: 'user', parts: [{ type: 'text', text: '  \t \n ' }] },
+      { role: 'assistant', parts: [{ type: 'text', text: '   ' }] },
+      { role: 'user', parts: [{ type: 'text', text: 'More?' }] },
+    ],
+    tools: [SEARCH_TOOL],
+  }), [{ sse: fx('text_basic.sse') }]);
+  const msgs = r.requests[0].body.messages;
+  assert.deepStrictEqual(msgs.map((m) => m.role), ['user', 'assistant', 'user']);
+  assert.deepStrictEqual(msgs[1].content.map((b) => b.type), ['tool_use']);
+  assert.deepStrictEqual(msgs[2].content.map((b) => b.type), ['tool_result', 'text']);
+  assert.strictEqual(msgs[2].content[1].text, 'More?');
+
+  // Only whitespace user message -> bad_request
+  errRun(harness({}), input({
+    messages: [{ role: 'user', parts: [{ type: 'text', text: '  \n\t ' }] }],
+  }), [], 'bad_request', 'invalidResponse');
+}
+
+testBlobGuardedOnEmptySignatureOrDroppedCalls();
+testInterleavedThinkingTextSlicesReplay();
+testAdjacentTextBlocksStayJoined();
+testPostTextHeartbeatOver90s();
+testWhitespaceOnlyTextDroppedInMessages();
+
 console.log('ok');
