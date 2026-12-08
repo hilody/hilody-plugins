@@ -67,7 +67,7 @@ function finishStream(st) {
   var result = { finish: finish, text: text };
   if (calls.length > 0) result.toolCalls = calls;
   if (st.usage !== null) result.usage = st.usage;
-  var blob = makeBlob(st, done.slotToOrdinal, calls.length > 0, text !== '');
+  var blob = makeBlob(st, done, finish, text !== '');
   if (blob !== undefined) result.provider = blob;
   console.log('chat: finish ' + finish + ' calls ' + calls.length);
   return Response.success(result);

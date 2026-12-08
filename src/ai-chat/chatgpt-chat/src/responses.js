@@ -17,7 +17,7 @@ var MAX_ARG_CHARS = 200000;
 var EMIT_MIN_CHARS = 256;
 var EMIT_MIN_MS = 50;
 var EMIT_SLICE_CHARS = 1024;
-var HEARTBEAT_MS = 10000;
+var HEARTBEAT_MS = 5000;
 var PROVIDER_ID_RE = /^[A-Za-z0-9_.:-]{1,64}$/;
 var DATA_SOURCE_RE = /^[a-z_]{1,32}$/;
 var BOUNDARY_RE = /^[A-Za-z0-9]{4,64}$/;
@@ -150,34 +150,47 @@ function sanitizeReasoningItem(item) {
 function appendAssistantItems(out, body, calls, blob) {
   var hasText = body !== '';
   var replayed = false;
-  if (isObject(blob) && blob.v === 1 && Array.isArray(blob.seq) && utf8Len(JSON.stringify(blob)) <= BLOB_LIMIT_BYTES) {
-    var mCount = 0, cSeen = {}, cCount = 0, valid = true;
+  if (isObject(blob) && blob.v === 1 && Array.isArray(blob.seq) && blob.seq.length > 0 &&
+      utf8Len(JSON.stringify(blob)) <= BLOB_LIMIT_BYTES) {
+    var mCount = 0, prevEnd = 0, cSeen = {}, cCount = 0, valid = true;
     for (var i = 0; i < blob.seq.length; i++) {
       var entry = blob.seq[i];
       if (!isObject(entry)) { valid = false; break; }
       if (entry.t === 'r') {
         if (!sanitizeReasoningItem(entry.item)) { valid = false; break; }
       } else if (entry.t === 'm') {
+        if (!Number.isInteger(entry.s) || !Number.isInteger(entry.e) ||
+            entry.s < 0 || entry.e <= entry.s || entry.e > body.length) { valid = false; break; }
+        if (mCount === 0) {
+          if (entry.s !== 0) { valid = false; break; }
+        } else {
+          if (entry.s < prevEnd) { valid = false; break; }
+          var gap = body.slice(prevEnd, entry.s);
+          if (gap !== '' && gap !== '\n\n') { valid = false; break; }
+        }
+        if (entry.phase !== undefined && (typeof entry.phase !== 'string' || entry.phase === '')) { valid = false; break; }
+        prevEnd = entry.e;
         mCount++;
       } else if (entry.t === 'c') {
-        if (typeof entry.i !== 'number' || entry.i < 0 || entry.i >= calls.length || cSeen[entry.i]) { valid = false; break; }
+        if (!Number.isInteger(entry.i) || entry.i < 0 || entry.i >= calls.length || cSeen[entry.i]) { valid = false; break; }
         cSeen[entry.i] = true;
         cCount++;
       } else {
         valid = false; break;
       }
     }
-    if (valid && cCount === calls.length && ((mCount > 0) === hasText)) {
-      var emittedText = false;
+    var lastEntry = blob.seq[blob.seq.length - 1];
+    var lastOk = isObject(lastEntry) && (lastEntry.t === 'm' || lastEntry.t === 'c');
+    var textOk = hasText ? (mCount > 0 && prevEnd === body.length) : (mCount === 0);
+    if (valid && lastOk && cCount === calls.length && textOk) {
       for (var j = 0; j < blob.seq.length; j++) {
         var e = blob.seq[j];
         if (e.t === 'r') {
           out.push(sanitizeReasoningItem(e.item));
         } else if (e.t === 'm') {
-          if (!emittedText && hasText) {
-            out.push({ type: 'message', role: 'assistant', status: 'completed', content: [{ type: 'output_text', text: body }] });
-            emittedText = true;
-          }
+          var msg = { type: 'message', role: 'assistant', status: 'completed', content: [{ type: 'output_text', text: body.slice(e.s, e.e) }] };
+          if (typeof e.phase === 'string' && e.phase !== '') msg.phase = e.phase;
+          out.push(msg);
         } else if (e.t === 'c') {
           var tc = calls[e.i];
           out.push({ type: 'function_call', call_id: callId(tc), name: tc.name, arguments: toolCallArguments(tc.args) });
@@ -241,7 +254,8 @@ function buildTools(input) {
       type: 'function',
       name: t.name,
       description: typeof t.description === 'string' ? t.description : '',
-      parameters: isObject(t.parameters) ? t.parameters : { type: 'object', properties: {} }
+      parameters: isObject(t.parameters) ? t.parameters : { type: 'object', properties: {} },
+      strict: false
     });
   }
   return tools;
@@ -277,7 +291,7 @@ function buildRequestBody(input, model, config) {
 
 // ----------------------------------------------------------------- emitter
 function makeEmitter() {
-  var buf = '', last = 0, lastStatus = 0, thinking = false, generating = false, emitted = false;
+  var buf = '', last = 0, lastEmit = 0, thinking = false, generating = false, emitted = false;
 
   function slice(max) {
     var cut = Math.min(max, buf.length);
@@ -296,23 +310,28 @@ function makeEmitter() {
       emit({ t: 'text', d: s });
       emitted = true;
       last = now;
+      lastEmit = now;
       if (!force && buf.length < EMIT_MIN_CHARS) break;
     }
   }
   return {
     text: function (delta) {
       if (delta === '') return;
-      if (!generating) { generating = true; emit({ t: 'status', s: 'generating' }); lastStatus = Date.now(); }
+      if (!generating) { generating = true; lastEmit = Date.now(); emit({ t: 'status', s: 'generating' }); }
       buf += delta;
       flush(false);
     },
-    thinking: function () {
-      if (emitted || generating) return;
+    heartbeat: function () {
       var now = Date.now();
-      if (!thinking || now - lastStatus >= HEARTBEAT_MS) {
-        thinking = true;
-        lastStatus = now;
-        emit({ t: 'status', s: 'thinking' });
+      if (!generating) {
+        if (!thinking || now - lastEmit >= HEARTBEAT_MS) {
+          thinking = true;
+          lastEmit = now;
+          emit({ t: 'status', s: 'thinking' });
+        }
+      } else if (now - lastEmit >= HEARTBEAT_MS) {
+        lastEmit = now;
+        emit({ t: 'status', s: 'generating' });
       }
     },
     hasEmitted: function () { return emitted; },
@@ -400,7 +419,7 @@ function readResponsesStream(res, emitter) {
     text: '', refusal: false, overflow: false,
     terminal: null, incompleteReason: null, usage: null,
     callsByKey: {}, callList: [],
-    outputSlots: {}, maxOutputIdx: -1,
+    outputSlots: {}, maxOutputIdx: -1, activeTextIdx: -1,
     streamFailure: null, malformed: 0
   };
 
@@ -416,6 +435,21 @@ function readResponsesStream(res, emitter) {
     if (piece === '') return;
     if (st.text.length + piece.length > MAX_TEXT_CHARS) { st.overflow = true; }
     else { st.text += piece; emitter.text(piece); }
+  }
+
+  function flushHeld() {
+    if (held === '') return;
+    addText('', true);
+    if (st.activeTextIdx >= 0 && st.outputSlots[st.activeTextIdx] && st.outputSlots[st.activeTextIdx].t === 'm') {
+      st.outputSlots[st.activeTextIdx].end = st.text.length;
+    }
+  }
+
+  function ensureMsgSlot(idx) {
+    if (st.outputSlots[idx] && st.outputSlots[idx].t === 'm') return st.outputSlots[idx];
+    var slot = { t: 'm', start: -1, end: -1 };
+    recordSlot(idx, slot);
+    return slot;
   }
 
   function ensureCall(itemId, outputIdx) {
@@ -459,7 +493,18 @@ function readResponsesStream(res, emitter) {
       return true;
     }
     if (t === 'response.output_text.delta') {
-      if (typeof ev.delta === 'string' && ev.delta !== '') addText(ev.delta, false);
+      if (typeof ev.delta === 'string' && ev.delta !== '') {
+        var mIdx = typeof ev.output_index === 'number' ? ev.output_index : (st.activeTextIdx >= 0 ? st.activeTextIdx : st.maxOutputIdx + 1);
+        var mSlot = ensureMsgSlot(mIdx);
+        if (st.activeTextIdx !== mIdx) {
+          flushHeld();
+          if (st.text.length > 0) addText('\n\n', true);
+          st.activeTextIdx = mIdx;
+        }
+        if (mSlot.start < 0) mSlot.start = st.text.length;
+        addText(ev.delta, false);
+        mSlot.end = st.text.length;
+      }
       return st.overflow;
     }
     if (t === 'response.refusal.delta') {
@@ -468,41 +513,45 @@ function readResponsesStream(res, emitter) {
     }
     if (t === 'response.reasoning_summary_text.delta' || t === 'response.reasoning_text.delta' ||
         t === 'response.reasoning_summary_part.added' || t === 'response.created' || t === 'response.in_progress') {
-      emitter.thinking();
+      emitter.heartbeat();
       return false;
     }
     if (t === 'response.output_item.added') {
       var item = isObject(ev.item) ? ev.item : {};
       var idx = typeof ev.output_index === 'number' ? ev.output_index : st.maxOutputIdx + 1;
       if (item.type === 'reasoning') {
-        emitter.thinking();
+        recordSlot(idx, { t: 'r', item: null });
+        emitter.heartbeat();
       } else if (item.type === 'function_call') {
         var slot = ensureCall(item.id, idx);
         if (typeof item.call_id === 'string' && item.call_id !== '') slot.callId = item.call_id;
         if (typeof item.name === 'string' && item.name !== '') slot.name = item.name;
         if (typeof item.arguments === 'string' && item.arguments !== '' && slot.args === '') slot.args = item.arguments.slice(0, MAX_ARG_CHARS);
         recordSlot(idx, { t: 'c', slot: slot });
+        emitter.heartbeat();
       } else if (item.type === 'message') {
-        recordSlot(idx, { t: 'm' });
+        var addedMsg = ensureMsgSlot(idx);
+        if (typeof item.phase === 'string' && item.phase !== '') addedMsg.phase = item.phase;
       }
       return false;
     }
     if (t === 'response.function_call_arguments.delta') {
       var cs = ensureCall(ev.item_id, ev.output_index);
       if (typeof ev.delta === 'string' && cs.args.length < MAX_ARG_CHARS) cs.args += ev.delta;
+      emitter.heartbeat();
       return false;
     }
     if (t === 'response.function_call_arguments.done') {
       var cd = ensureCall(ev.item_id, ev.output_index);
       if (typeof ev.arguments === 'string' && cd.args === '') cd.args = ev.arguments.slice(0, MAX_ARG_CHARS);
+      emitter.heartbeat();
       return false;
     }
     if (t === 'response.output_item.done') {
       var doneItem = isObject(ev.item) ? ev.item : {};
       var dIdx = typeof ev.output_index === 'number' ? ev.output_index : st.maxOutputIdx + 1;
       if (doneItem.type === 'reasoning') {
-        var clean = sanitizeReasoningItem(doneItem);
-        if (clean) recordSlot(dIdx, { t: 'r', item: clean });
+        recordSlot(dIdx, { t: 'r', item: sanitizeReasoningItem(doneItem) });
       } else if (doneItem.type === 'function_call') {
         var ds = ensureCall(doneItem.id, dIdx);
         if (typeof doneItem.call_id === 'string' && doneItem.call_id !== '') ds.callId = doneItem.call_id;
@@ -510,7 +559,9 @@ function readResponsesStream(res, emitter) {
         if (typeof doneItem.arguments === 'string' && ds.args === '') ds.args = doneItem.arguments.slice(0, MAX_ARG_CHARS);
         recordSlot(dIdx, { t: 'c', slot: ds });
       } else if (doneItem.type === 'message') {
-        recordSlot(dIdx, { t: 'm' });
+        if (st.activeTextIdx === dIdx) flushHeld();
+        var doneMsg = ensureMsgSlot(dIdx);
+        if (typeof doneItem.phase === 'string' && doneItem.phase !== '') doneMsg.phase = doneItem.phase;
       }
       return false;
     }
@@ -535,7 +586,7 @@ function readResponsesStream(res, emitter) {
       var line = res.readLine();
       if (line === null) break;
       if (line === '') continue;
-      if (line.charAt(0) === ':') { emitter.thinking(); continue; }
+      if (line.charAt(0) === ':') { emitter.heartbeat(); continue; }
       if (line.indexOf('data:') !== 0) continue;
       var payload = line.slice(5);
       if (payload.charAt(0) === ' ') payload = payload.slice(1);
@@ -549,16 +600,17 @@ function readResponsesStream(res, emitter) {
     if (e && e.aiCode) throw e;
     if (st.terminal === null) { console.log('chat: stream error ' + (e && e.name ? e.name : 'error')); aiFail('server'); }
   }
-  if (held !== '') addText('', true);
+  flushHeld();
   return st;
 }
 
 function finalizeCalls(st, complete) {
   var calls = [];
   var slotToOrdinal = {};
+  var droppedOrRenamed = false;
   for (var i = 0; i < st.callList.length; i++) {
     var s = st.callList[i];
-    if (s.name === '') continue;
+    if (s.name === '') { droppedOrRenamed = true; continue; }
     var args, parsed = true;
     if (s.args.trim() === '') args = {};
     else {
@@ -566,35 +618,48 @@ function finalizeCalls(st, complete) {
       if (parsed && !isObject(args)) parsed = false;
       if (!parsed) args = s.args;
     }
-    if (!parsed && !complete) continue;
-    if (calls.length >= MAX_TOOL_CALLS) continue;
+    if (!parsed && !complete) { droppedOrRenamed = true; continue; }
+    if (calls.length >= MAX_TOOL_CALLS) { droppedOrRenamed = true; continue; }
+    if (s.name.length > 64) droppedOrRenamed = true;
     var call = { name: s.name.slice(0, 64), args: args };
     if (PROVIDER_ID_RE.test(s.callId)) call.providerId = s.callId;
     slotToOrdinal[i] = calls.length;
     calls.push(call);
   }
-  return { calls: calls, slotToOrdinal: slotToOrdinal };
+  return { calls: calls, slotToOrdinal: slotToOrdinal, droppedOrRenamed: droppedOrRenamed };
 }
 
-function makeBlob(st, slotToOrdinal, keepCalls, hasText) {
+function makeBlob(st, done, finish, hasText) {
+  if (finish !== 'stop' && finish !== 'tool_calls') return undefined;
+  if (done.droppedOrRenamed) return undefined;
+  if (finish === 'stop' && st.callList.length > 0) return undefined;
   var seq = [];
-  var hasReasoning = false;
+  var hasBlobData = false;
   for (var idx = 0; idx <= st.maxOutputIdx; idx++) {
     var entry = st.outputSlots[idx];
     if (!entry) continue;
     if (entry.t === 'r') {
+      if (!entry.item) return undefined;
       seq.push({ t: 'r', item: entry.item });
-      hasReasoning = true;
+      hasBlobData = true;
     } else if (entry.t === 'm') {
-      if (hasText) seq.push({ t: 'm' });
-    } else if (entry.t === 'c' && keepCalls) {
-      var listIdx = st.callList.indexOf(entry.slot);
-      if (listIdx >= 0 && slotToOrdinal.hasOwnProperty(listIdx)) {
-        seq.push({ t: 'c', i: slotToOrdinal[listIdx] });
+      if (hasText && entry.start >= 0 && entry.end > entry.start) {
+        var mObj = { t: 'm', s: entry.start, e: entry.end };
+        if (typeof entry.phase === 'string' && entry.phase !== '') {
+          mObj.phase = entry.phase;
+          hasBlobData = true;
+        }
+        seq.push(mObj);
       }
+    } else if (entry.t === 'c') {
+      var listIdx = st.callList.indexOf(entry.slot);
+      if (listIdx < 0 || !done.slotToOrdinal.hasOwnProperty(listIdx)) return undefined;
+      seq.push({ t: 'c', i: done.slotToOrdinal[listIdx] });
     }
   }
-  if (!hasReasoning) return undefined;
+  if (!hasBlobData || seq.length === 0) return undefined;
+  var last = seq[seq.length - 1];
+  if (last.t !== 'm' && last.t !== 'c') return undefined;
   var blob = { v: 1, seq: seq };
   if (utf8Len(JSON.stringify(blob)) > BLOB_LIMIT_BYTES) {
     console.log('chat: reasoning blob dropped (too large)');

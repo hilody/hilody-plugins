@@ -113,7 +113,7 @@ const wellFormedStr = (s) => s.toWellFormed() === s;
   assert.strictEqual(b.tool_choice, 'none');
   assert.deepStrictEqual(b.tools, [{
     type: 'function', name: 'search_library', description: 'Search the library',
-    parameters: SEARCH_TOOL.parameters,
+    parameters: SEARCH_TOOL.parameters, strict: false,
   }]);
 }
 
@@ -353,7 +353,225 @@ for (const bad of ['gpt-5-search-api', 'gpt-4o-search-preview', 'o3-deep-researc
 for (const b of ALL_BODIES) {
   assert.strictEqual(b.store, false);
   assert.ok(!('previous_response_id' in b));
-  for (const t of b.tools || []) assert.strictEqual(t.type, 'function');
+  for (const t of b.tools || []) {
+    assert.strictEqual(t.type, 'function');
+    assert.strictEqual(t.strict, false);
+  }
 }
+
+// ------------------------------------------------ review round 1 regressions
+function testToolStrictFalse() {
+  const optTool = {
+    name: 'find_tracks',
+    description: 'Search tracks with optional limit',
+    parameters: {
+      type: 'object',
+      properties: { query: { type: 'string' }, limit: { type: 'integer' } },
+      required: ['query'],
+    },
+  };
+  const r = okRun(harness({}), input({ tools: [optTool] }), [{ sse: fx('text_basic.sse') }]);
+  assert.strictEqual(r.requests[0].body.tools[0].strict, false);
+}
+
+function testBlobGuardedOnDropOrDanglingReasoning() {
+  // 1) incomplete max_output_tokens -> no blob even with reasoning item
+  const rLen = okRun(harness({}), input({ tools: [SEARCH_TOOL] }), [{
+    sse: sse([
+      { type: 'response.output_item.done', output_index: 0, item: { id: 'rs_1', type: 'reasoning', summary: [], encrypted_content: 'enc_len' } },
+      { type: 'response.output_item.added', output_index: 1, item: { id: 'msg_1', type: 'message', role: 'assistant', content: [] } },
+      { type: 'response.output_text.delta', output_index: 1, delta: 'cut' },
+      { type: 'response.output_item.done', output_index: 1, item: { id: 'msg_1', type: 'message', role: 'assistant', content: [{ type: 'output_text', text: 'cut' }] } },
+      { type: 'response.incomplete', response: { status: 'incomplete', incomplete_details: { reason: 'max_output_tokens' } } },
+    ]),
+  }]);
+  assert.strictEqual(rLen.output.finish, 'length');
+  assert.strictEqual(rLen.output.provider, undefined, 'no blob when finish is length');
+
+  // 2) refusal -> blocked, no blob
+  const rBlk = okRun(harness({}), input(), [{
+    sse: sse([
+      { type: 'response.output_item.done', output_index: 0, item: { id: 'rs_2', type: 'reasoning', summary: [], encrypted_content: 'enc_blk' } },
+      { type: 'response.refusal.delta', output_index: 1, delta: 'No.' },
+      { type: 'response.completed', response: { status: 'completed' } },
+    ]),
+  }]);
+  assert.strictEqual(rBlk.output.finish, 'blocked');
+  assert.strictEqual(rBlk.output.provider, undefined, 'no blob when finish is blocked');
+
+  // 3) >8 tool calls (9th dropped) -> no blob
+  const evs9 = [
+    { type: 'response.output_item.done', output_index: 0, item: { id: 'rs_9', type: 'reasoning', summary: [], encrypted_content: 'enc_9' } },
+  ];
+  for (let i = 1; i <= 9; i++) {
+    evs9.push({ type: 'response.output_item.done', output_index: i, item: { id: 'fc_' + i, type: 'function_call', call_id: 'call_' + i, name: 'search_library', arguments: '{"query":"q"}' } });
+  }
+  evs9.push({ type: 'response.completed', response: { status: 'completed' } });
+  const r9 = okRun(harness({}), input({ tools: [SEARCH_TOOL] }), [{ sse: sse(evs9) }]);
+  assert.strictEqual(r9.output.toolCalls.length, 8);
+  assert.strictEqual(r9.output.provider, undefined, 'no blob when a call was dropped (>8)');
+
+  // 4) call name > 64 chars (renamed/truncated) -> no blob
+  const longName = 'tool_' + 'x'.repeat(70);
+  const rRen = okRun(harness({}), input({ tools: [SEARCH_TOOL] }), [{
+    sse: sse([
+      { type: 'response.output_item.done', output_index: 0, item: { id: 'rs_ren', type: 'reasoning', summary: [], encrypted_content: 'enc_ren' } },
+      { type: 'response.output_item.done', output_index: 1, item: { id: 'fc_ren', type: 'function_call', call_id: 'call_ren', name: longName, arguments: '{}' } },
+      { type: 'response.completed', response: { status: 'completed' } },
+    ]),
+  }]);
+  assert.strictEqual(rRen.output.toolCalls[0].name.length, 64);
+  assert.strictEqual(rRen.output.provider, undefined, 'no blob when a call name was truncated');
+
+  // 5) trailing reasoning with no following message/call -> no blob
+  const rTrail = okRun(harness({}), input(), [{
+    sse: sse([
+      { type: 'response.output_item.added', output_index: 0, item: { id: 'msg_0', type: 'message', role: 'assistant', content: [] } },
+      { type: 'response.output_text.delta', output_index: 0, delta: 'Hi' },
+      { type: 'response.output_item.done', output_index: 0, item: { id: 'msg_0', type: 'message', role: 'assistant', content: [{ type: 'output_text', text: 'Hi' }] } },
+      { type: 'response.output_item.done', output_index: 1, item: { id: 'rs_trail', type: 'reasoning', summary: [], encrypted_content: 'enc_trail' } },
+      { type: 'response.completed', response: { status: 'completed' } },
+    ]),
+  }]);
+  assert.strictEqual(rTrail.output.provider, undefined, 'no blob when last entry is reasoning');
+
+  // 6) untrusted blob on replay ending with reasoning -> rejected, fallback without reasoning
+  const rUntrusted = okRun(harness({}), input({
+    messages: [
+      { role: 'user', parts: [{ type: 'text', text: 'hi' }] },
+      {
+        role: 'assistant',
+        parts: [{ type: 'text', text: 'Hello' }],
+        provider: {
+          v: 1,
+          seq: [
+            { t: 'm', s: 0, e: 5 },
+            { t: 'r', item: { type: 'reasoning', encrypted_content: 'enc_bad', summary: [] } },
+          ],
+        },
+      },
+      { role: 'user', parts: [{ type: 'text', text: 'next' }] },
+    ],
+  }), [{ sse: fx('text_basic.sse') }]);
+  const typesU = rUntrusted.requests[0].body.input.map((it) => it.type || it.role);
+  assert.deepStrictEqual(typesU, ['user', 'message', 'user']);
+  assert.strictEqual(rUntrusted.requests[0].body.input[1].content[0].text, 'Hello');
+}
+
+function testInterleavedTextOffsetsAndPhaseReplay() {
+  // [reasoning 1, message A (commentary), reasoning 2, message B (final_answer), tool]
+  const r1 = okRun(harness({}), input({ tools: [SEARCH_TOOL] }), [{
+    sse: sse([
+      { type: 'response.output_item.done', output_index: 0, item: { id: 'rs_1', type: 'reasoning', summary: [], encrypted_content: 'enc_1' } },
+      { type: 'response.output_item.added', output_index: 1, item: { id: 'msg_1', type: 'message', role: 'assistant', phase: 'commentary', content: [] } },
+      { type: 'response.output_text.delta', output_index: 1, delta: 'Let me check.' },
+      { type: 'response.output_item.done', output_index: 1, item: { id: 'msg_1', type: 'message', role: 'assistant', phase: 'commentary', content: [{ type: 'output_text', text: 'Let me check.' }] } },
+      { type: 'response.output_item.done', output_index: 2, item: { id: 'rs_2', type: 'reasoning', summary: [], encrypted_content: 'enc_2' } },
+      { type: 'response.output_item.added', output_index: 3, item: { id: 'msg_2', type: 'message', role: 'assistant', phase: 'final_answer', content: [] } },
+      { type: 'response.output_text.delta', output_index: 3, delta: 'Here is the query.' },
+      { type: 'response.output_item.done', output_index: 3, item: { id: 'msg_2', type: 'message', role: 'assistant', phase: 'final_answer', content: [{ type: 'output_text', text: 'Here is the query.' }] } },
+      { type: 'response.output_item.done', output_index: 4, item: { id: 'fc_1', type: 'function_call', call_id: 'call_x', name: 'search_library', arguments: '{"query":"indie"}' } },
+      { type: 'response.completed', response: { status: 'completed', usage: { input_tokens: 10, output_tokens: 10 } } },
+    ]),
+  }]);
+  // R4: separator \n\n between separate message items in both streamed and final text
+  assert.strictEqual(r1.output.text, 'Let me check.\n\nHere is the query.');
+  assert.strictEqual(textOf(r1), 'Let me check.\n\nHere is the query.');
+  assert.ok(r1.output.provider && r1.output.provider.v === 1);
+
+  // R3: exact slices and phase replayed in original order
+  const r2 = okRun(harness({}), input({
+    messages: [
+      { role: 'user', parts: [{ type: 'text', text: 'Find indie' }] },
+      {
+        role: 'assistant',
+        parts: [
+          { type: 'text', text: r1.output.text },
+          { type: 'tool_call', id: 't1-r1-0', providerId: 'call_x', name: 'search_library', args: { query: 'indie' } },
+        ],
+        provider: r1.output.provider,
+      },
+      { role: 'tool', parts: [{ type: 'tool_result', id: 't1-r1-0', providerId: 'call_x', name: 'search_library', isError: false, content: [{ type: 'text', text: 'ok' }] }] },
+    ],
+    tools: [SEARCH_TOOL],
+  }), [{ sse: fx('text_basic.sse') }]);
+  const items = r2.requests[0].body.input;
+  assert.deepStrictEqual(items.map((it) => it.type || it.role), ['user', 'reasoning', 'message', 'reasoning', 'message', 'function_call', 'function_call_output']);
+  assert.strictEqual(items[2].content[0].text, 'Let me check.');
+  assert.strictEqual(items[2].phase, 'commentary');
+  assert.strictEqual(items[4].content[0].text, 'Here is the query.');
+  assert.strictEqual(items[4].phase, 'final_answer');
+
+  // Bad offsets (edited text / out-of-range) -> fallback without reasoning, text preserved
+  const rBad = okRun(harness({}), input({
+    messages: [
+      { role: 'user', parts: [{ type: 'text', text: 'Find indie' }] },
+      {
+        role: 'assistant',
+        parts: [
+          { type: 'text', text: 'Edited text' },
+          { type: 'tool_call', id: 't1-r1-0', providerId: 'call_x', name: 'search_library', args: { query: 'indie' } },
+        ],
+        provider: r1.output.provider,
+      },
+      { role: 'tool', parts: [{ type: 'tool_result', id: 't1-r1-0', providerId: 'call_x', name: 'search_library', isError: false, content: [{ type: 'text', text: 'ok' }] }] },
+    ],
+    tools: [SEARCH_TOOL],
+  }), [{ sse: fx('text_basic.sse') }]);
+  const itemsBad = rBad.requests[0].body.input;
+  assert.deepStrictEqual(itemsBad.map((it) => it.type || it.role), ['user', 'message', 'function_call', 'function_call_output']);
+  assert.strictEqual(itemsBad[1].content[0].text, 'Edited text');
+}
+
+function testAdjacentMessageItemsSeparator() {
+  // Two consecutive message items with nothing between them still get \n\n
+  const r = okRun(harness({}), input(), [{
+    sse: sse([
+      { type: 'response.output_item.added', output_index: 0, item: { id: 'm1', type: 'message', role: 'assistant', phase: 'commentary', content: [] } },
+      { type: 'response.output_text.delta', output_index: 0, delta: 'First.' },
+      { type: 'response.output_item.done', output_index: 0, item: { id: 'm1', type: 'message', role: 'assistant', phase: 'commentary', content: [{ type: 'output_text', text: 'First.' }] } },
+      { type: 'response.output_item.added', output_index: 1, item: { id: 'm2', type: 'message', role: 'assistant', phase: 'final_answer', content: [] } },
+      { type: 'response.output_text.delta', output_index: 1, delta: 'Second.' },
+      { type: 'response.output_item.done', output_index: 1, item: { id: 'm2', type: 'message', role: 'assistant', phase: 'final_answer', content: [{ type: 'output_text', text: 'Second.' }] } },
+      { type: 'response.completed', response: { status: 'completed' } },
+    ]),
+  }]);
+  assert.strictEqual(r.output.text, 'First.\n\nSecond.');
+  assert.strictEqual(textOf(r), 'First.\n\nSecond.');
+}
+
+function testPostTextHeartbeatOver90s() {
+  // Text followed by >90s of reasoning, comment lines, and tool argument deltas
+  const chunks = [
+    { text: 'data: {"type":"response.output_item.added","output_index":0,"item":{"id":"m1","type":"message","role":"assistant","content":[]}}\n\n', delayMs: 0 },
+    { text: 'data: {"type":"response.output_text.delta","output_index":0,"delta":"Starting work..."}\n\n', delayMs: 0 },
+    { text: 'data: {"type":"response.output_item.done","output_index":0,"item":{"id":"m1","type":"message","role":"assistant","content":[{"type":"output_text","text":"Starting work..."}]}}\n\n', delayMs: 0 },
+  ];
+  for (let i = 0; i < 12; i++) {
+    chunks.push({ text: 'data: {"type":"response.reasoning_summary_text.delta","output_index":1,"delta":"."}\n\n', delayMs: 4000 });
+  }
+  chunks.push({ text: ': keep-alive\n\n', delayMs: 4000 });
+  chunks.push({ text: 'data: {"type":"response.output_item.added","output_index":2,"item":{"id":"fc_1","type":"function_call","call_id":"call_hb","name":"search_library","arguments":""}}\n\n', delayMs: 1000 });
+  const argPieces = ['{"qu', 'ery"', ':"lo', 'ng ', 'tool ', 'args ', 'test', '1', '2', '3', '4', '5"}'];
+  for (const piece of argPieces) {
+    chunks.push({ text: 'data: ' + JSON.stringify({ type: 'response.function_call_arguments.delta', item_id: 'fc_1', output_index: 2, delta: piece }) + '\n\n', delayMs: 4000 });
+  }
+  chunks.push({ text: 'data: {"type":"response.completed","response":{"status":"completed"}}\n\n', delayMs: 1000 });
+
+  const r = okRun(harness({}), input({ tools: [SEARCH_TOOL] }), [{ chunks }]);
+  assert.ok(r.elapsedMs > 90000, 'elapsed should exceed 90s: ' + r.elapsedMs);
+  assert.ok(r.maxSilenceMs <= 9000, 'maxSilenceMs should stay near 5s: ' + r.maxSilenceMs);
+  const gens = r.emits.filter((e) => e.value.t === 'status' && e.value.s === 'generating');
+  assert.ok(gens.length >= 10, 'expected >= 10 generating heartbeats over >90s, got ' + gens.length);
+  for (let i = 1; i < gens.length; i++) {
+    assert.ok(gens[i].t - gens[i - 1].t >= 5000, 'generating heartbeats must be >= 5s apart');
+  }
+}
+
+testToolStrictFalse();
+testBlobGuardedOnDropOrDanglingReasoning();
+testInterleavedTextOffsetsAndPhaseReplay();
+testAdjacentMessageItemsSeparator();
+testPostTextHeartbeatOver90s();
 
 console.log('ok');
