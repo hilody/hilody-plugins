@@ -1,0 +1,7 @@
+data: {"id":"gx-1","choices":[{"index":0,"delta":{"role":"assistant","content":"Chào "},"finish_reason":null}]}
+
+data: {"id":"gx-1","choices":[{"index":0,"delta":{"content":"bạn!"},"finish_reason":null}]}
+
+data: {"id":"gx-1","choices":[{"index":0,"delta":{},"finish_reason":"stop"}],"usage":{"prompt_tokens":14,"completion_tokens":5}}
+
+data: [DONE]
