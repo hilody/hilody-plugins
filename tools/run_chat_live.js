@@ -29,7 +29,7 @@ const USAGE = `usage: node tools/run_chat_live.js --plugin <dir> --model <id> --
   --preset <name>       config.preset (OpenAI-compatible providers: openai, deepseek, ...)
   --config k=v          extra config entry (repeatable); JSON values allowed, e.g. baseUrl=https://...
   --auth-header <name>  the one header allowed to carry the key (default: authorization;
-                        use x-goog-api-key for Gemini)
+                        use x-goog-api-key for Gemini, x-api-key for Claude)
   --turns <1-3>         user turns to run (default 3)
   --idle-sec <1-90>     stream read idle timeout (default 90)
   --help                this text
