@@ -1,0 +1,201 @@
+{
+  "metadata": {
+    "apiVersion": 1,
+    "type": "ai-chat",
+    "name": "ChatGPT",
+    "version": 1,
+    "hosts": [
+      "api.openai.com"
+    ],
+    "author": "hilody",
+    "description": "Chat with the OpenAI ChatGPT API, with tools. Needs your own API key from platform.openai.com/api-keys; the conversation, and any song data the assistant reads, are sent to OpenAI."
+  },
+  "script": {
+    "chat": "chat.js"
+  },
+  "chat": {
+    "models": [
+      {
+        "id": "gpt-6-luna",
+        "title": "GPT-6 Luna",
+        "tools": true,
+        "vision": false,
+        "context": 1050000
+      },
+      {
+        "id": "gpt-6.2-sol",
+        "title": "GPT-6.2 Sol",
+        "tools": true,
+        "vision": false,
+        "context": 1050000
+      },
+      {
+        "id": "gpt-6.1-sol",
+        "title": "GPT-6.1 Sol",
+        "tools": true,
+        "vision": false,
+        "context": 1050000
+      },
+      {
+        "id": "gpt-6.1-terra",
+        "title": "GPT-6.1 Terra",
+        "tools": true,
+        "vision": false,
+        "context": 1050000
+      },
+      {
+        "id": "gpt-6.2-astra",
+        "title": "GPT-6.2 Astra",
+        "tools": true,
+        "vision": false,
+        "context": 1050000
+      },
+      {
+        "id": "gpt-6-astra",
+        "title": "GPT-6 Astra",
+        "tools": true,
+        "vision": false,
+        "context": 1050000
+      },
+      {
+        "id": "gpt-5.5",
+        "title": "GPT-5.5",
+        "tools": true,
+        "vision": false,
+        "context": 1050000
+      },
+      {
+        "id": "gpt-5.4",
+        "title": "GPT-5.4",
+        "tools": true,
+        "vision": false,
+        "context": 1050000
+      },
+      {
+        "id": "gpt-5.4-mini",
+        "title": "GPT-5.4 mini",
+        "tools": true,
+        "vision": false,
+        "context": 400000
+      },
+      {
+        "id": "gpt-5.2",
+        "title": "GPT-5.2",
+        "tools": true,
+        "vision": false,
+        "context": 400000
+      }
+    ],
+    "custom": {
+      "tools": true,
+      "vision": false,
+      "context": 32768
+    },
+    "keyField": "apiKeys",
+    "idleTimeoutSec": 90
+  },
+  "config": {
+    "apiKeys": {
+      "title": "API key",
+      "subtitle": "Một hoặc nhiều key, tối đa 20. Key bị từ chối hoặc hết hạn mức thì dùng key kế tiếp.",
+      "mode": "list",
+      "format": "text",
+      "placeholder": "sk-…",
+      "maxItems": 20,
+      "required": true
+    },
+    "model": {
+      "title": "Model mặc định",
+      "mode": "select",
+      "format": "single",
+      "custom": true,
+      "default": "gpt-6-luna",
+      "options": [
+        {
+          "value": "gpt-6-luna",
+          "title": "GPT-6 Luna",
+          "subtitle": "Nhanh, rẻ nhất dòng GPT-6"
+        },
+        {
+          "value": "gpt-6.2-sol",
+          "title": "GPT-6.2 Sol",
+          "subtitle": "Cân bằng mới nhất"
+        },
+        {
+          "value": "gpt-6.1-sol",
+          "title": "GPT-6.1 Sol",
+          "subtitle": "Cân bằng, ổn định"
+        },
+        {
+          "value": "gpt-6.1-terra",
+          "title": "GPT-6.1 Terra",
+          "subtitle": "Nhanh, giữa Luna và Sol"
+        },
+        {
+          "value": "gpt-6.2-astra",
+          "title": "GPT-6.2 Astra",
+          "subtitle": "Mạnh nhất hiện tại"
+        },
+        {
+          "value": "gpt-6-astra",
+          "title": "GPT-6 Astra",
+          "subtitle": "Suy luận sâu, chậm hơn"
+        },
+        {
+          "value": "gpt-5.5",
+          "title": "GPT-5.5",
+          "subtitle": "Dòng GPT-5 mới nhất"
+        },
+        {
+          "value": "gpt-5.4",
+          "title": "GPT-5.4",
+          "subtitle": "Chất lượng cao, ngữ cảnh 1M"
+        },
+        {
+          "value": "gpt-5.4-mini",
+          "title": "GPT-5.4 mini",
+          "subtitle": "Nhanh, rẻ dòng GPT-5"
+        },
+        {
+          "value": "gpt-5.2",
+          "title": "GPT-5.2",
+          "subtitle": "Dòng GPT-5 cũ, còn hỗ trợ"
+        }
+      ]
+    },
+    "reasoningEffort": {
+      "title": "Mức suy luận",
+      "subtitle": "Phần suy nghĩ không hiện trong chat.",
+      "mode": "select",
+      "format": "single",
+      "default": "auto",
+      "options": [
+        {
+          "value": "auto",
+          "title": "Theo model"
+        },
+        {
+          "value": "low",
+          "title": "Thấp"
+        },
+        {
+          "value": "medium",
+          "title": "Trung bình"
+        },
+        {
+          "value": "high",
+          "title": "Cao"
+        }
+      ]
+    },
+    "maxOutputTokens": {
+      "title": "Độ dài trả lời tối đa (token)",
+      "subtitle": "Để trống để theo mặc định của nhà cung cấp.",
+      "mode": "input",
+      "format": "integer",
+      "min": 256,
+      "max": 128000,
+      "step": 256
+    }
+  }
+}
