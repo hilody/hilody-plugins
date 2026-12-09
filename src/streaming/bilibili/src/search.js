@@ -18,7 +18,8 @@ function resolveBilibiliUrl(url) {
 
     var json = safeJsonParse(rsp.text());
     if (!json || json.code !== 0 || !json.data) {
-        return { error: (json && json.message) || "Invalid Bilibili video", kind: ERROR_KIND.INVALID_RESPONSE };
+        var err = biliApiError(json, "Invalid Bilibili video");
+        return { error: err.message, kind: err.kind };
     }
 
     var card = parseTrackCard(json.data);
@@ -72,15 +73,16 @@ function execute(input) {
         var uUrl = BILI_API_BASE + "/x/web-interface/search/type?search_type=bili_user&keyword=" + encodeURIComponent(query)
             + "&page=" + page + "&page_size=" + pageSize;
         var uRsp = fetchBili(uUrl);
-        if (uRsp.status >= 500) {
-            return Response.error("Bilibili server error (HTTP " + uRsp.status + ")", { kind: ERROR_KIND.NETWORK });
+        if (uRsp.status === 412 || uRsp.status === 429 || uRsp.status >= 500) {
+            return Response.error("Bilibili request blocked or server error (HTTP " + uRsp.status + ")", { kind: ERROR_KIND.NETWORK });
         }
         if (!uRsp.ok) {
             return Response.error("Failed to load Bilibili creators (HTTP " + uRsp.status + ")", { kind: ERROR_KIND.INVALID_RESPONSE });
         }
         var uJson = safeJsonParse(uRsp.text());
         if (!uJson || uJson.code !== 0 || !uJson.data) {
-            return Response.error((uJson && uJson.message) || "Invalid Bilibili creator search response", { kind: ERROR_KIND.INVALID_RESPONSE });
+            var uErr = biliApiError(uJson, "Invalid Bilibili creator search response");
+            return Response.error(uErr.message, { kind: uErr.kind });
         }
         var uItems = [];
         var uSeen = {};
@@ -108,8 +110,8 @@ function execute(input) {
         + "&page=" + page + "&page_size=" + pageSize;
     var rsp = fetchBili(searchUrl);
 
-    if (rsp.status >= 500) {
-        return Response.error("Bilibili server error (HTTP " + rsp.status + ")", { kind: ERROR_KIND.NETWORK });
+    if (rsp.status === 412 || rsp.status === 429 || rsp.status >= 500) {
+        return Response.error("Bilibili request blocked or server error (HTTP " + rsp.status + ")", { kind: ERROR_KIND.NETWORK });
     }
     if (!rsp.ok) {
         return Response.error("Failed to load Bilibili search results (HTTP " + rsp.status + ")", { kind: ERROR_KIND.INVALID_RESPONSE });
@@ -117,7 +119,8 @@ function execute(input) {
 
     var json = safeJsonParse(rsp.text());
     if (!json || json.code !== 0 || !json.data || !Array.isArray(json.data.result)) {
-        return Response.error((json && json.message) || "Invalid Bilibili search data format", { kind: ERROR_KIND.INVALID_RESPONSE });
+        var sErr = biliApiError(json, "Invalid Bilibili search data format");
+        return Response.error(sErr.message, { kind: sErr.kind });
     }
 
     var items = [];

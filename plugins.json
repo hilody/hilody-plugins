@@ -137,7 +137,7 @@
     {
       "slug": "bilibili",
       "name": "Bilibili",
-      "version": 14,
+      "version": 15,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -215,6 +215,20 @@
       "description": "Mèo con bước thong dong trên thanh mảnh, cuộn mình nằm ngủ khi tạm dừng."
     },
     {
+      "slug": "chatgpt-chat",
+      "name": "ChatGPT",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "ai-chat",
+      "hosts": [
+        "api.openai.com"
+      ],
+      "path": "dist/chatgpt-chat/plugin.zip",
+      "author": "hilody",
+      "description": "Chat with the OpenAI ChatGPT API, with tools. Needs your own API key from platform.openai.com/api-keys; the conversation, and any song data the assistant reads, are sent to OpenAI.",
+      "icon": "dist/chatgpt-chat/icon.png"
+    },
+    {
       "slug": "chatgpt-translate",
       "name": "ChatGPT Translate",
       "version": 6,
@@ -230,6 +244,20 @@
         "*"
       ],
       "icon": "dist/chatgpt-translate/icon.png"
+    },
+    {
+      "slug": "claude-chat",
+      "name": "Claude Chat",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "ai-chat",
+      "hosts": [
+        "api.anthropic.com"
+      ],
+      "path": "dist/claude-chat/plugin.zip",
+      "author": "hilody",
+      "description": "Chat with the Anthropic Claude API, with tools. Needs your own API key from platform.claude.com/settings/keys; the conversation, and any song data the assistant reads, are sent to Anthropic.",
+      "icon": "dist/claude-chat/icon.png"
     },
     {
       "slug": "claude-translate",
@@ -293,6 +321,20 @@
         "*"
       ],
       "icon": "dist/deepl-translate/icon.png"
+    },
+    {
+      "slug": "deepseek-chat",
+      "name": "DeepSeek Chat",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "ai-chat",
+      "hosts": [
+        "api.deepseek.com"
+      ],
+      "path": "dist/deepseek-chat/plugin.zip",
+      "author": "hilody",
+      "description": "Chat with the DeepSeek API, with tools. Needs your own API key from platform.deepseek.com/api_keys; the conversation, and any song data the assistant reads, are sent to DeepSeek.",
+      "icon": "dist/deepseek-chat/icon.png"
     },
     {
       "slug": "deepseek-translate",
@@ -421,6 +463,20 @@
         "*"
       ],
       "icon": "dist/google-translate/icon.png"
+    },
+    {
+      "slug": "grok-chat",
+      "name": "Grok Chat",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "ai-chat",
+      "hosts": [
+        "api.x.ai"
+      ],
+      "path": "dist/grok-chat/plugin.zip",
+      "author": "hilody",
+      "description": "Chat with the xAI Grok API, with tools. Needs your own API key from console.x.ai; the conversation, and any song data the assistant reads, are sent to xAI.",
+      "icon": "dist/grok-chat/icon.png"
     },
     {
       "slug": "grok-translate",

@@ -21,7 +21,11 @@ function execute(input) {
     }
 
     var json = safeJsonParse(rsp.text());
-    var raw = json && json.data && Array.isArray(json.data) ? json.data : [];
+    if (!json || json.code !== 0) {
+        var err = biliApiError(json, "Invalid Bilibili related videos response");
+        return Response.error(err.message, { kind: err.kind });
+    }
+    var raw = Array.isArray(json.data) ? json.data : [];
     var items = [];
     var seen = {};
 

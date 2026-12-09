@@ -1,0 +1,5 @@
+data: {"id":"gx-3","choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"id":"call_g1","type":"function","function":{"name":"search_library","arguments":"{\"query\":\"pop\"}"}},{"index":1,"id":"call_g2","type":"function","function":{"name":"get_queue","arguments":"{}"}}]},"finish_reason":null}]}
+
+data: {"id":"gx-3","choices":[{"index":0,"delta":{},"finish_reason":"tool_calls"}],"usage":{"prompt_tokens":25,"completion_tokens":18}}
+
+data: [DONE]

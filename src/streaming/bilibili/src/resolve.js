@@ -24,7 +24,8 @@ function execute(input) {
 
     var json = safeJsonParse(rsp.text());
     if (!json || json.code !== 0 || !json.data) {
-        return Response.error((json && json.message) || "Invalid Bilibili video", { kind: ERROR_KIND.INVALID_RESPONSE });
+        var err = biliApiError(json, "Invalid Bilibili video");
+        return Response.error(err.message, { kind: err.kind });
     }
 
     var card = parseTrackCard(json.data);

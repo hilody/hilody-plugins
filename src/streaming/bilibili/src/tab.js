@@ -16,15 +16,16 @@ function parseList(list, limit) {
 
 function fetchJson(url) {
     var rsp = fetchBili(url);
-    if (rsp.status === 412 || rsp.status === 429) {
-        return { failure: Response.error("Bilibili rate limit exceeded (HTTP " + rsp.status + ")", { kind: ERROR_KIND.NETWORK }) };
+    if (rsp.status === 412 || rsp.status === 429 || rsp.status >= 500) {
+        return { failure: Response.error("Bilibili request blocked or server error (HTTP " + rsp.status + ")", { kind: ERROR_KIND.NETWORK }) };
     }
     if (!rsp.ok) {
         return { failure: Response.error("Failed to load Bilibili data (HTTP " + rsp.status + ")", { kind: ERROR_KIND.INVALID_RESPONSE }) };
     }
     var json = safeJsonParse(rsp.text());
     if (!json || json.code !== 0 || !json.data) {
-        return { failure: Response.error((json && json.message) || "Invalid Bilibili data format", { kind: ERROR_KIND.INVALID_RESPONSE }) };
+        var err = biliApiError(json, "Invalid Bilibili data format");
+        return { failure: Response.error(err.message, { kind: err.kind }) };
     }
     return { json: json };
 }

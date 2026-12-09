@@ -1,0 +1,106 @@
+{
+  "metadata": {
+    "apiVersion": 1,
+    "type": "ai-chat",
+    "name": "DeepSeek Chat",
+    "version": 1,
+    "hosts": [
+      "api.deepseek.com"
+    ],
+    "author": "hilody",
+    "description": "Chat with the DeepSeek API, with tools. Needs your own API key from platform.deepseek.com/api_keys; the conversation, and any song data the assistant reads, are sent to DeepSeek."
+  },
+  "script": {
+    "chat": "chat.js"
+  },
+  "chat": {
+    "models": [
+      {
+        "id": "deepseek-flash",
+        "title": "DeepSeek Flash",
+        "tools": true,
+        "vision": false,
+        "context": 1000000
+      },
+      {
+        "id": "deepseek-v4-pro",
+        "title": "DeepSeek V4 Pro",
+        "tools": true,
+        "vision": false,
+        "context": 1000000
+      }
+    ],
+    "custom": {
+      "tools": true,
+      "vision": false,
+      "context": 32768
+    },
+    "keyField": "apiKeys",
+    "idleTimeoutSec": 90
+  },
+  "config": {
+    "apiKeys": {
+      "title": "API key",
+      "subtitle": "Một hoặc nhiều key, tối đa 20. Key bị từ chối hoặc hết hạn mức thì dùng key kế tiếp.",
+      "mode": "list",
+      "format": "text",
+      "placeholder": "sk-…",
+      "maxItems": 20,
+      "required": true
+    },
+    "model": {
+      "title": "Model mặc định",
+      "mode": "select",
+      "format": "single",
+      "custom": true,
+      "default": "deepseek-flash",
+      "options": [
+        {
+          "value": "deepseek-flash",
+          "title": "DeepSeek Flash",
+          "subtitle": "Nhanh, rẻ, hỗ trợ suy nghĩ"
+        },
+        {
+          "value": "deepseek-v4-pro",
+          "title": "DeepSeek V4 Pro",
+          "subtitle": "Mạnh nhất, suy luận sâu"
+        }
+      ]
+    },
+    "thinking": {
+      "title": "Suy nghĩ",
+      "subtitle": "Phần suy nghĩ không hiện trong chat.",
+      "mode": "select",
+      "format": "single",
+      "default": "default",
+      "options": [
+        {
+          "value": "default",
+          "title": "Theo mặc định (bật)"
+        },
+        {
+          "value": "off",
+          "title": "Tắt"
+        }
+      ]
+    },
+    "temperature": {
+      "title": "Nhiệt độ",
+      "subtitle": "Chỉ áp dụng khi tắt chế độ suy nghĩ. Để trống để theo mặc định.",
+      "mode": "input",
+      "format": "number",
+      "min": 0,
+      "max": 2,
+      "step": 0.1
+    },
+    "maxOutputTokens": {
+      "title": "Độ dài trả lời tối đa (token)",
+      "subtitle": "Để trống để theo mặc định của nhà cung cấp.",
+      "mode": "input",
+      "format": "integer",
+      "min": 256,
+      "max": 65536,
+      "step": 256
+    }
+  }
+}

@@ -1,0 +1,162 @@
+{
+  "metadata": {
+    "apiVersion": 1,
+    "type": "ai-chat",
+    "name": "Grok Chat",
+    "version": 1,
+    "hosts": [
+      "api.x.ai"
+    ],
+    "author": "hilody",
+    "description": "Chat with the xAI Grok API, with tools. Needs your own API key from console.x.ai; the conversation, and any song data the assistant reads, are sent to xAI."
+  },
+  "script": {
+    "chat": "chat.js"
+  },
+  "chat": {
+    "models": [
+      {
+        "id": "grok-4.20-0309-non-reasoning",
+        "title": "Grok 4.20",
+        "tools": true,
+        "vision": false,
+        "context": 1000000
+      },
+      {
+        "id": "grok-4.20-0309-reasoning",
+        "title": "Grok 4.20 Reasoning",
+        "tools": true,
+        "vision": false,
+        "context": 1000000
+      },
+      {
+        "id": "grok-4.3",
+        "title": "Grok 4.3",
+        "tools": true,
+        "vision": false,
+        "context": 1000000
+      },
+      {
+        "id": "grok-4.5",
+        "title": "Grok 4.5",
+        "tools": true,
+        "vision": false,
+        "context": 500000
+      },
+      {
+        "id": "grok-4.6",
+        "title": "Grok 4.6",
+        "tools": true,
+        "vision": false,
+        "context": 500000
+      },
+      {
+        "id": "grok-4.7",
+        "title": "Grok 4.7",
+        "tools": true,
+        "vision": false,
+        "context": 500000
+      }
+    ],
+    "custom": {
+      "tools": true,
+      "vision": false,
+      "context": 32768
+    },
+    "keyField": "apiKeys",
+    "idleTimeoutSec": 90
+  },
+  "config": {
+    "apiKeys": {
+      "title": "API key",
+      "subtitle": "Một hoặc nhiều key, tối đa 20. Key bị từ chối hoặc hết hạn mức thì dùng key kế tiếp.",
+      "mode": "list",
+      "format": "text",
+      "placeholder": "xai-…",
+      "maxItems": 20,
+      "required": true
+    },
+    "model": {
+      "title": "Model mặc định",
+      "mode": "select",
+      "format": "single",
+      "custom": true,
+      "default": "grok-4.20-0309-non-reasoning",
+      "options": [
+        {
+          "value": "grok-4.20-0309-non-reasoning",
+          "title": "Grok 4.20",
+          "subtitle": "Nhanh, rẻ, ngữ cảnh 1M"
+        },
+        {
+          "value": "grok-4.20-0309-reasoning",
+          "title": "Grok 4.20 Reasoning",
+          "subtitle": "Suy luận, ngữ cảnh 1M"
+        },
+        {
+          "value": "grok-4.3",
+          "title": "Grok 4.3",
+          "subtitle": "Nhanh, gọi công cụ tốt, ngữ cảnh 1M"
+        },
+        {
+          "value": "grok-4.5",
+          "title": "Grok 4.5",
+          "subtitle": "Suy luận chất lượng cao"
+        },
+        {
+          "value": "grok-4.6",
+          "title": "Grok 4.6",
+          "subtitle": "Suy luận nâng cao"
+        },
+        {
+          "value": "grok-4.7",
+          "title": "Grok 4.7",
+          "subtitle": "Mạnh nhất hiện tại"
+        }
+      ]
+    },
+    "reasoningEffort": {
+      "title": "Mức suy luận",
+      "subtitle": "Chỉ áp dụng cho Grok 4.3, 4.5, 4.6, 4.7.",
+      "mode": "select",
+      "format": "single",
+      "default": "auto",
+      "options": [
+        {
+          "value": "auto",
+          "title": "Theo model"
+        },
+        {
+          "value": "low",
+          "title": "Thấp"
+        },
+        {
+          "value": "medium",
+          "title": "Trung bình"
+        },
+        {
+          "value": "high",
+          "title": "Cao"
+        }
+      ]
+    },
+    "temperature": {
+      "title": "Nhiệt độ",
+      "subtitle": "Không áp dụng cho Grok 4.5 trở lên. Để trống để theo mặc định.",
+      "mode": "input",
+      "format": "number",
+      "min": 0,
+      "max": 2,
+      "step": 0.1
+    },
+    "maxOutputTokens": {
+      "title": "Độ dài trả lời tối đa (token)",
+      "subtitle": "Để trống để theo mặc định của nhà cung cấp.",
+      "mode": "input",
+      "format": "integer",
+      "min": 256,
+      "max": 65536,
+      "step": 256
+    }
+  }
+}

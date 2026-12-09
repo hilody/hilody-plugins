@@ -130,9 +130,9 @@ src/ai-chat/<slug>/
 └── src/chat.js      execute(input) → Response.success({ finish, text, toolCalls?, usage?, provider? })
 ```
 
-Rules both plugins follow:
+Rules all AI chat plugins follow:
 
-- Keys: the user's `apiKeys` list (≤ 20). A key goes only in a header (`authorization` / `x-goog-api-key`), never in a URL, a body, a log or an error. Errors are `Response.error('ai:<code>', { kind })` with the code only, never provider text.
+- Keys: the user's `apiKeys` list (≤ 20). A key goes only in a header (`authorization` / `x-goog-api-key` / `x-api-key`), never in a URL, a body, a log or an error. Errors are `Response.error('ai:<code>', { kind })` with the code only, never provider text.
 - No provider-side tools (web search, code execution, URL context) are ever sent. A model whose name implies one is refused before any request with `ai:model_not_found`.
 - User data inside a message is fenced as `<data-BOUNDARY source="…">…</data-BOUNDARY>`; a closing tag carrying the real boundary inside the data is neutralised. An invalid `source` is `ai:bad_request`.
 - Images are dropped (no vision). Request body ≤ 1 MiB minus 1 KiB of UTF-8, else `ai:too_large` (no key rotation).
@@ -222,6 +222,60 @@ Finish table: `blockReason` on the prompt, or `SAFETY`, `PROHIBITED_CONTENT`, `B
 
 Provider data (`{ v: 2, text?: "<sig>", calls: [[callOrdinal, "<sig>"], …] }`): the real [thought signatures](https://aistudio.google.com/docs/thought-signatures.md) of the message, stored by kind and order (not by part position): `text` goes on the merged text part, `callOrdinal` is the index among the message's tool calls. On the next request the text parts are merged into one and each signature is put back on its part, whatever order the app keeps the parts in. When Gemini 3+ (or a custom id) gave no signature for the first call of a turn, `skip_thought_signature_validator` is sent on that call only; Gemini 2.x and Gemma never get it. Unknown or older blob shapes are ignored.
 
+#### ChatGPT (`chatgpt-chat`)
+
+Config: `apiKeys`, `model` (single select, custom values allowed, default `gpt-6-luna`), `reasoningEffort` (`auto` / `low` / `medium` / `high`), `maxOutputTokens` (256–128000). No `temperature` setting (all listed models are reasoning models).
+
+Endpoint: OpenAI **Responses API** (`POST https://api.openai.com/v1/responses`, host `api.openai.com`), `stream: true`, `store: false`, `include: ["reasoning.encrypted_content"]`, never `previous_response_id`. Function tools always send `strict: false` so optional parameters remain optional. Responses API is used for the whole plugin because OpenAI docs specify that `gpt-6-luna` only supports Chat Completions function calling with `reasoning_effort: "none"`, and `gpt-6.1-sol` / `gpt-6.1-terra` require the Responses API for tool calling. Docs: [models](https://developers.openai.com/api/docs/models), [deprecations](https://developers.openai.com/api/docs/deprecations), [migrate to Responses](https://developers.openai.com/api/docs/guides/migrate-to-responses), [reasoning](https://developers.openai.com/api/docs/guides/reasoning), [streaming responses](https://developers.openai.com/api/docs/guides/streaming-responses), [error codes](https://developers.openai.com/api/docs/guides/error-codes).
+
+Models in the manifest (all `tools: true`, `vision: false`; retired/scheduled-shutdown `gpt-5`, `gpt-5-mini`, `gpt-5-nano`, `gpt-4.1*`, `gpt-4o*` excluded): `gpt-6-luna` (default), `gpt-6.2-sol`, `gpt-6.1-sol`, `gpt-6.1-terra`, `gpt-6.2-astra`, `gpt-6-astra`, `gpt-5.5`, `gpt-5.4` (`context: 1050000`), `gpt-5.4-mini`, `gpt-5.2` (`context: 400000`).
+
+Refused models (`ai:model_not_found`): names matching `(^|[/:])sonar`, `:online$`, `compound`, `-search-preview`, `-search-api`, `deep-research`, `computer-use`, `web[-_]?search`.
+
+Status table: HTTP 401 (`key`, rotates), 403 (`key`, no rotate), 402 (`quota`, rotates), 429 quota codes (`quota`, rotates) / other 429 (`rate_limit` + `Retry-After`, rotates), 404 (`model_not_found`), 413 (`too_large`), 400/422 API key (`key`) / context length (`context_length`) / other (`bad_request`), 5xx & 408 (`server`), 3xx (`config`). In-stream `error` / `response.failed` events rotate only before any output was streamed.
+
+Finish table: `response.completed` with calls → `tool_calls`, else text → `stop`, else `ai:empty`; `response.incomplete` with `max_output_tokens` (or text overflow) → `length` (calls dropped); `content_filter` or `response.refusal.delta` with no calls → `blocked`; missing terminal event → `ai:server`.
+
+Provider data (`{ v: 1, seq: [...] }`): keeps `reasoning` items (`type`, `id`, `summary`, `encrypted_content`), per-message text slice offsets (`s`, `e`) with optional `phase`, and `function_call` ordinals to replay items in exact original order. Separate message items insert `\n\n` in both streamed and final text (excluded from slice offsets). A blob is emitted only when finish is `stop` or `tool_calls`, no call was dropped or renamed, and the last entry is a message or call; the same checks plus offset coverage run on replay (all or nothing, dropped on mismatch or over 256 KiB). Reasoning events, tool argument deltas, and SSE comments emit a 5 s status heartbeat (`thinking` before text, `generating` after text).
+
+#### Claude (`claude-chat`)
+
+Config: `apiKeys`, `model` (single select, custom values allowed, default `claude-opus-5-5`), `effort` (`auto` / `low` / `medium` / `high`), `maxOutputTokens` (256–64000, default 64000). No `temperature` setting (on `anthropic-version: 2026-10-21`, `temperature`, `top_p`, and `top_k` return 400 on every model).
+
+Endpoint: Anthropic Messages API (`POST https://api.anthropic.com/v1/messages`, host `api.anthropic.com`), `stream: true`, headers `x-api-key`, `anthropic-version: 2026-10-21`, and `anthropic-beta: thinking-binding-controls-2026-08-01` for thinking models. Docs: [Messages API](https://docs.anthropic.com/en/api/messages).
+
+Models in the manifest (all `tools: true`, `vision: false`, `context: 1000000` except `claude-haiku-4-5` at `200000`): `claude-opus-5-5` (default), `claude-fable-5-2`, `claude-sonnet-5-5`, `claude-haiku-5-5`, `claude-fable-5-1`, `claude-fable-5`, `claude-opus-5`, `claude-opus-4-8`, `claude-opus-4-7`, `claude-opus-4-6`, `claude-sonnet-5`, `claude-sonnet-4-6`, `claude-haiku-4-5`.
+
+Thinking: all models except `claude-haiku-4-5` and older families (`claude-3*`, `*-4-5`, `*-4-1`, `*-4-0`) send `thinking: { type: "adaptive", block_binding: { prefix_mismatch_behavior: "drop_block" } }`, the beta header, and optional `output_config: { effort }`. Excluded models send none of these and replay no thinking blocks. Thinking events, `ping`s, tool argument deltas, and SSE comments emit a status heartbeat at most once per 5 s (`thinking` before text, `generating` after text).
+
+Tools send `eager_input_streaming: true` and `cache_control: { type: "ephemeral" }` on the last tool, with `tool_choice` `{ type: "auto" }` or `{ type: "none" }`. Messages alternate roles starting with `user` and never ending with `assistant`; tool results of a round are placed first in one `user` message; whitespace-only text is treated as empty and omitted.
+
+Status table: 401/403 (`key`, rotates), 402 or 400 credit balance too low (`quota`, rotates), 429 (`rate_limit` + `Retry-After`, rotates), 404 (`model_not_found`), 413 (`too_large`), 400 prompt too long (`context_length`), other 400 (`bad_request`), 5xx and 529 (`server`). In-stream `error` events rotate only before anything was streamed.
+
+Finish table: `end_turn` / `stop_sequence` → `stop`; `tool_use` → `tool_calls`; `max_tokens` → `length` (calls dropped); `model_context_window_exceeded` → `length` with text, else `ai:context_length`; `refusal` → `blocked` (calls dropped); no text and no calls → `ai:empty`; stream ending without `message_stop` and without `stop_reason` → `ai:server`.
+
+Provider data (`{ v: 1, seq: [...] }`): keeps `thinking` (text + non-empty signature) and `redacted_thinking` (non-empty data) blocks unchanged with per-block text slice offsets (`s`, `e`) and `tool_use` ordinals. Text blocks separated by a non-text block insert `\n\n` in both streamed and final text (excluded from slice offsets; adjacent text blocks stay joined). A blob is emitted only when finish is `stop` or `tool_calls`, no call was dropped or renamed, every thinking/redacted block has non-empty signature/data, and the last entry is text or a call; the same checks plus offset coverage run on replay (all or nothing, dropped on mismatch or over 256 KiB).
+
+#### DeepSeek (`deepseek-chat`)
+
+Config: `apiKeys`, `model` (single select, custom values allowed, default `deepseek-flash`), `thinking` (`default` / `off`), `temperature` (0–2, only when `thinking: off`), `maxOutputTokens` (256–65536).
+
+Endpoint: `POST https://api.deepseek.com/chat/completions` (host `api.deepseek.com`), sharing byte-identical `openai_core.js` with `openai-compatible-chat`. Docs: [models & pricing](https://api-docs.deepseek.com/quick_start/pricing/), [thinking mode](https://api-docs.deepseek.com/guides/thinking_mode/), [error codes](https://api-docs.deepseek.com/quick_start/error_codes/).
+
+Models in the manifest (real API ids only, `tools: true`, `vision: false`, `context: 1000000`): `deepseek-flash` (default), `deepseek-v4-pro`.
+
+Status & finish tables: same as OpenAI-compatible (401/402/429 rotate). Provider data (`{ v: 1, p: "deepseek", rc }`): echoes `reasoning_content` on later turns when thinking is on; truncated surrogate-safely to the 256 KiB blob budget.
+
+#### Grok (`grok-chat`)
+
+Config: `apiKeys`, `model` (single select, custom values allowed, default `grok-4.20-0309-non-reasoning`), `reasoningEffort` (`auto` / `low` / `medium` / `high`, sent only for `grok-4.3`, `grok-4.5`, `grok-4.6`, `grok-4.7`), `temperature` (0–2, omitted for Grok 4.5+), `maxOutputTokens` (256–65536).
+
+Endpoint: `POST https://api.x.ai/v1/chat/completions` (host `api.x.ai`), sharing byte-identical `openai_core.js` with `openai-compatible-chat`. Docs: [models](https://docs.grok.com/developers/models), [reasoning](https://docs.grok.com/developers/model-capabilities/text/reasoning), [function calling](https://docs.grok.com/developers/tools/function-calling), [debugging errors](https://docs.grok.com/developers/debugging).
+
+Models in the manifest (`tools: true`, `vision: false`): `grok-4.20-0309-non-reasoning` (default), `grok-4.20-0309-reasoning`, `grok-4.3` (`context: 1000000`), `grok-4.5`, `grok-4.6`, `grok-4.7` (`context: 500000`).
+
+Status & finish tables: same as OpenAI-compatible, plus HTTP 400 with an API key error message classifies as `key` and rotates to the next key. No provider blob is needed on Chat Completions.
+
 #### Checks and live runs
 
 Offline (no network, no keys; the harness in `tools/chat_harness.js` follows the QuickJS runtime and the host's fetch rules, and fails a run that leaks a key or breaks the contract):
@@ -230,12 +284,21 @@ Offline (no network, no keys; the harness in `tools/chat_harness.js` follows the
 node tools/chat_harness.js --self-test
 node tools/check_openai_compatible_chat.js
 node tools/check_gemini_chat.js
+node tools/check_chatgpt_chat.js
+node tools/check_claude_chat.js
+node tools/check_deepseek_chat.js
+node tools/check_grok_chat.js
+node tools/check_chat_core_copies.js
 ```
 
 Live (spends quota; a three-turn conversation with a fake `search_library` tool against the real provider). Keys come from environment variables only (a value may hold several keys separated by a comma or newline), never from arguments or files; the output holds only statuses, codes, finish reasons, tool names and sizes:
 
 ```bash
 GEMINI_API_KEY=... node tools/run_chat_live.js --plugin src/ai-chat/gemini-chat --model gemini-3.5-flash-lite --key-env GEMINI_API_KEY --auth-header x-goog-api-key
+OPENAI_API_KEY=... node tools/run_chat_live.js --plugin src/ai-chat/chatgpt-chat --model gpt-6-luna --key-env OPENAI_API_KEY
+ANTHROPIC_API_KEY=... node tools/run_chat_live.js --plugin src/ai-chat/claude-chat --model claude-opus-5-5 --key-env ANTHROPIC_API_KEY --auth-header x-api-key
+DEEPSEEK_API_KEY=... node tools/run_chat_live.js --plugin src/ai-chat/deepseek-chat --model deepseek-flash --key-env DEEPSEEK_API_KEY
+XAI_API_KEY=... node tools/run_chat_live.js --plugin src/ai-chat/grok-chat --model grok-4.20-0309-non-reasoning --key-env XAI_API_KEY
 DEEPSEEK_API_KEY=... node tools/run_chat_live.js --plugin src/ai-chat/openai-compatible-chat --preset deepseek --model deepseek-chat --key-env DEEPSEEK_API_KEY
 node tools/run_chat_live.js --help
 ```

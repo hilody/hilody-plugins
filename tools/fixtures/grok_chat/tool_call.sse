@@ -1,0 +1,7 @@
+data: {"id":"gx-2","choices":[{"index":0,"delta":{"role":"assistant","reasoning_content":"Thinking about query"},"finish_reason":null}]}
+
+data: {"id":"gx-2","choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"id":"call_gx_1","type":"function","function":{"name":"search_library","arguments":"{\"query\":\"jazz\"}"}}]},"finish_reason":null}]}
+
+data: {"id":"gx-2","choices":[{"index":0,"delta":{},"finish_reason":"tool_calls"}],"usage":{"prompt_tokens":28,"completion_tokens":16}}
+
+data: [DONE]

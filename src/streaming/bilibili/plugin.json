@@ -2,7 +2,7 @@
   "metadata": {
     "name": "Bilibili",
     "author": "Hilody Contributors",
-    "version": 14,
+    "version": 15,
     "apiVersion": 1,
     "type": "streaming",
     "description": "Bilibili audio streaming (DASH .m4a AAC) for Hilody. Supports search, explore, genres, radio, playlists, artists, and Bilibili links (BV/av).",
