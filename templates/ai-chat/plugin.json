@@ -1,0 +1,70 @@
+{
+  "metadata": {
+    "apiVersion": 1,
+    "type": "ai-chat",
+    "name": "Template AI Chat",
+    "version": 1,
+    "hosts": [
+      "api.example.com"
+    ],
+    "author": "Your Name",
+    "description": "Template AI assistant plugin with streaming text and tool calling."
+  },
+  "script": {
+    "chat": "chat.js"
+  },
+  "chat": {
+    "models": [
+      {
+        "id": "model-fast",
+        "title": "Model Fast",
+        "tools": true,
+        "vision": false,
+        "context": 128000
+      }
+    ],
+    "custom": {
+      "tools": true,
+      "vision": false,
+      "context": 32768
+    },
+    "keyField": "apiKeys",
+    "idleTimeoutSec": 90
+  },
+  "config": {
+    "apiKeys": {
+      "title": "API Keys",
+      "subtitle": "One or more keys (max 20); rotates to the next key on auth, quota, or rate-limit errors",
+      "mode": "list",
+      "format": "text",
+      "placeholder": "sk-...",
+      "maxItems": 20,
+      "required": true
+    },
+    "model": {
+      "title": "Default Model",
+      "subtitle": "Select a model or add a custom model ID",
+      "mode": "select",
+      "format": "single",
+      "custom": true,
+      "default": "model-fast",
+      "options": [
+        {
+          "value": "model-fast",
+          "title": "Model Fast",
+          "subtitle": "Default, fast and supports tool calling"
+        }
+      ]
+    },
+    "maxOutputTokens": {
+      "title": "Max Output Tokens",
+      "subtitle": "Maximum tokens generated per model round",
+      "mode": "input",
+      "format": "integer",
+      "min": 256,
+      "max": 65536,
+      "step": 256,
+      "default": 4096
+    }
+  }
+}

@@ -3,7 +3,7 @@
     "apiVersion": 1,
     "type": "seekbar",
     "name": "My Seekbar Style",
-    "description": "Mô tả ngắn gọn về kiểu thanh tua.",
+    "description": "Short description of your custom seekbar style.",
     "version": 1,
     "author": "Your Name",
     "license": "CC0-1.0"

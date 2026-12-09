@@ -1,0 +1,43 @@
+{
+  "metadata": {
+    "apiVersion": 1,
+    "type": "streaming",
+    "name": "Template Streaming Source",
+    "version": 1,
+    "hosts": [
+      "api.example.com",
+      "cdn.example.com"
+    ],
+    "regexp": "^https?:\\/\\/(?:www\\.)?example\\.com\\/",
+    "languages": ["*"],
+    "author": "Your Name",
+    "description": "Template audio streaming plugin with search, stream resolution, and browse tabs."
+  },
+  "script": {
+    "search": "search.js",
+    "stream": "stream.js",
+    "home": "home.js",
+    "tab": "tab.js"
+  },
+  "config": {
+    "quality": {
+      "title": "Audio Quality",
+      "subtitle": "Preferred bitrate when multiple streams are available",
+      "mode": "select",
+      "format": "single",
+      "default": "320",
+      "options": [
+        {
+          "value": "320",
+          "title": "High (320 kbps)",
+          "subtitle": "Best audio quality"
+        },
+        {
+          "value": "128",
+          "title": "Standard (128 kbps)",
+          "subtitle": "Uses less data"
+        }
+      ]
+    }
+  }
+}

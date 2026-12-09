@@ -1,90 +1,82 @@
+<p align="right">
+  <strong>English</strong> · <a href="README.vi.md">Tiếng Việt</a>
+</p>
+
 # Hilody Plugin Templates
 
-Thư mục mẫu hướng dẫn phát triển plugin cho ứng dụng Hilody (Lyrics source & Lyrics translate).
+Starter templates and reference guide for building plugins for [Hilody](https://github.com/hilody/hilody).
 
----
+## 1. Plugin Package Layout
 
-## 1. Cấu trúc thư mục của một Plugin
-
-Một plugin hoàn chỉnh khi đóng gói thành `.zip` phải có cấu trúc như sau:
+Each plugin lives in `src/<type>/<slug>/` (matching `metadata.type`) and is packaged into `dist/<slug>/plugin.zip`:
 
 ```text
 plugin.zip
-├── plugin.json         # (Bắt buộc) Manifest khai báo metadata, script, config
-├── icon.png            # (Tùy chọn) Kích thước ≤ 256×256 px, dung lượng ≤ 64 KB
-└── src/                # (Bắt buộc) Chứa mã nguồn JavaScript
-    ├── search.js       # (Bắt buộc với type "lyrics") Tìm kiếm bài hát
-    ├── lyrics.js       # (Bắt buộc với type "lyrics") Lấy lời bài hát
-    └── translate.js    # (Bắt buộc với type "translate") Dịch lời bài hát theo từng dòng
+├── plugin.json    # (Required) Manifest: metadata, scripts/seekbar/chat, config
+├── icon.png       # (Optional) ≤ 256×256 px, ≤ 64 KB
+└── src/           # JavaScript scripts (or assets/ for seekbar plugins — no JS allowed)
 ```
 
-> **Lưu ý**: Các file script phụ (ví dụ `common.js`, `crypto.js`) phải đặt trong `src/` và được nạp thông qua `load('common.js')`.
+Helper files (such as `common.js`) live inside `src/` and are imported with `load("common.js")`.
 
----
+## 2. Plugin Types (`metadata.type`)
 
-## 2. Các loại Plugin
+| Type | Required Scripts / Blocks | Purpose | Template |
+| :--- | :--- | :--- | :--- |
+| `lyrics` | `script.search`, `script.lyrics` | Search and fetch synced (LRC) or plain-text lyrics | [`lyrics/`](./lyrics/) |
+| `streaming` | `script.search`, `script.stream` *(optional: `home`, `tab`, `genre`, `album`, `playlist`, `artist`, `related`, `autocomplete`, `resolve`, `lyrics`)* | Audio streaming sources, discovery feeds, and URL resolution | [`streaming/`](./streaming/) |
+| `translate` | `script.translate`, `translate` block | Line-by-line lyrics translation via translation APIs | [`translate/`](./translate/) |
+| `ai-translate` | `script.translate`, `translate` block, `config.{model,style,customInstruction}` | LLM-powered lyrics translation with in-app AI tuning and per-song instructions | [`ai-translate/`](./ai-translate/) |
+| `ai-chat` | `script.chat`, `chat` block, `config.model` | Streaming AI assistant with tool calling (one model round per run) | [`ai-chat/`](./ai-chat/) |
+| `seekbar` | `seekbar` block *(declarative JSON + `assets/` PNG/WebP/Lottie only; no JS)* | Custom seekbar tracks, sprite/Lottie thumbs, and particle emitters (72 dp band) | [`seekbar/`](./seekbar/) |
 
-Hilody hỗ trợ các loại plugin (`metadata.type`):
+### Key Notes by Type
 
-1. **`lyrics`** (Nguồn tìm kiếm lời bài hát):
-   - `search.js`: Nhận thông tin bài hát (title, artist, album, duration...) hoặc từ khóa tìm kiếm thủ công, trả về danh sách các bài hát khớp (`items`).
-   - `lyrics.js`: Nhận `id` định danh từ kết quả tìm kiếm, trả về nội dung lời bài hát (LRC đồng bộ thời gian hoặc Plain text) hoặc đánh dấu bài hát không lời (`instrumental: true`).
+- **`ai-translate`**: Must declare `model` (single `select`, optionally `"custom": true`), `style` (single `select`), and `customInstruction` (`input` with `format: "text"`). At runtime, Hilody merges general and per-song custom instructions into `customInstruction`.
+- **`ai-chat`**: Runs in streaming mode with `emit({ t: "text", d })` and `fetch(url, { stream: true })`. `localStorage` is not persisted across runs. Errors must return only `ai:<code>` (never leak API keys or raw provider text).
+- **`streaming`**: Track cards must include `artist` (never duplicate it in `subtitle`). `stream.js` returns `{ url, mimeType, bitrate?, expiresAtMs?, headers? }`.
+- **`seekbar`**: Purely declarative — any `src/*.js` file is rejected. Draw image assets at 3× dp size and validate with `python3 -I tools/check_seekbar.py`.
 
-2. **`translate`** (Dịch lời bài hát):
-   - `translate.js`: Nhận mảng các dòng lời bài hát (`lines`), ngôn ngữ đích (`to`), và ngữ cảnh bài hát (`song`), trả về danh sách các câu đã dịch tương ứng từng dòng (`[{ text, detected? }]`).
+## 3. QuickJS Host Globals
 
-3. **`seekbar`** (Kiểu thanh tua tuỳ biến):
-   - Hoàn toàn khai báo (declarative JSON), **không có file code JavaScript thực thi**.
-   - Định dạng: `plugin.json` kèm `assets/` (ảnh PNG/WebP sprite hoặc Lottie `.json`).
-   - Khai báo nền thanh (`track`: `bars`, `dots`, `line`, `mirror`, `squig`, `flat`), màu sắc (`colors`), vị trí (`baseline`), toả sáng (`glow`), con trỏ ảnh/Lottie (`thumb`), hạt bay (`emitter`). Toàn bộ vẽ kẹp trong dải thanh tua cao 56 px.
+Scripts run inside an isolated QuickJS sandbox with the following globals:
 
----
-
-## 3. Host Globals & Môi trường thực thi (QuickJS Sandbox)
-
-Môi trường script chạy trong QuickJS sandbox được cô lập, cung cấp sẵn các biến toàn cục:
-
-| Global API | Mô tả & Cách sử dụng |
+| Global API | Description |
 | :--- | :--- |
-| `fetch(url, options)` | Thực hiện HTTP request. Chỉ được gọi đến các domain đã khai báo trong `metadata.hosts`.<br>Options: `method` ('GET'/'POST'...), `headers` (object), `queries` (object param query string), `body` (string), `timeout` (ms).<br>Response: `res.status`, `res.ok`, `res.text()`, `res.json()`, `res.header(name)`. |
-| `Response.success(data)` | Trả về kết quả thành công cho app. |
-| `Response.error(msg, opts)` | Báo lỗi về app.<br>`opts.kind`: `'server'`, `'network'`, `'rateLimited'`, `'quota'`, `'auth'`, `'invalidResponse'`.<br>`opts.retryAfterSec`: Số giây chờ (với rateLimited). |
-| `localConfig.getItem(key)` | Đọc giá trị cấu hình của plugin theo đúng kiểu dữ liệu (Schema v2): `string`, `number`, `boolean`, `array`, `object`, hoặc `null` nếu chưa set. |
-| `localStorage` | Bộ nhớ lưu trữ key-value cục bộ giữa các lần chạy (quota 64 KiB UTF-8).<br>`getItem(k)`, `setItem(k, v)`, `removeItem(k)`, `clear()`. |
-| `Html.parse(htmlText)` | Phân tích cú pháp HTML và truy vấn CSS selectors (dựa trên engine `scraper` trong Rust).<br>Trả về `Element` với các phương thức: `select(css)`, `selectFirst(css)`, `text()`, `attr(name)`, `html()`. |
-| `load('filename.js')` | Nạp file script nội bộ trong `src/` vào cùng phạm vi (scope) toàn cục.<br>`load('crypto.js')`: Nạp sẵn thư viện CryptoJS 4.2.0 (AES, MD5, SHA256, HMAC...). |
-| `sleep(ms)` | Tạm dừng luồng thực thi trong `ms` mili-giây (thời gian sleep tính vào deadline của script). |
-| `console.log(...)` | Ghi log vào file `<installId>.jsonl`. Không log secret, token nhạy cảm hoặc lyric text. |
+| `fetch(url, options?)` | HTTP requests restricted to domains declared in `metadata.hosts`.<br>Options: `method`, `headers`, `queries`, `body`, `timeout` (ms), and `stream: true` (`ai-chat` only).<br>Response: `status`, `ok`, `text()`, `json()`, `header(name)` (streaming mode: `readLine()`, `read()`, `text()`, `close()`). |
+| `Response.success(data)` | Return a successful result to Hilody. |
+| `Response.error(msg, opts?)` | Return a structured error.<br>`opts.kind`: `"server"`, `"network"`, `"rateLimited"`, `"quota"`, `"auth"`, `"invalidResponse"`, `"unavailable"`, `"unsupported"`.<br>`opts.retryAfterSec`: Optional backoff seconds for `"rateLimited"`. |
+| `emit(value)` | *(`ai-chat` streaming runs only)* Send a streaming event (e.g. `{ t: "text", d: "..." }`) immediately to the app. |
+| `localConfig.getItem(key)` | Read user-configured values from `plugin.json` `config` with native types (`string`, `number`, `boolean`, `Array`, `Object`, or `null`). |
+| `localStorage` | Persistent key-value storage between runs (64 KiB UTF-8 quota; disabled for `ai-chat` and `autocomplete`). Methods: `getItem`, `setItem`, `removeItem`, `clear`. |
+| `Html.parse(htmlText)` | Parse HTML and query with CSS selectors (`select`, `selectFirst`, `text`, `attr`, `html`). |
+| `load("file.js")` | Load another script from `src/` into the global scope (`load("crypto.js")` loads bundled CryptoJS 4.2.0). |
+| `sleep(ms)` | Pause execution for `ms` milliseconds (counts toward script timeout). |
+| `console.log(...)` | Write diagnostic logs. Never log API keys, cookies, or full lyrics. |
 
----
+## 4. Config Schema Reference (`plugin.json`)
 
-## 4. Config Schema v2 Reference (`plugin.json`)
+The `config` object supports up to 20 fields. Every field requires `title` (1–80 chars) and `mode`, and accepts optional `subtitle` (≤ 300 chars), `required` (boolean), and `default`.
 
-Mục `config` trong `plugin.json` hỗ trợ tối đa 20 trường. Mỗi trường có `title` (1–80 ký tự), `mode` và các thuộc tính chung:
-- `subtitle`: (Tùy chọn, ≤ 300 ký tự) Mô tả chi tiết hiển thị dưới title.
-- `required`: (Tùy chọn, boolean, mặc định `false`) Nếu `true`, người dùng bắt buộc phải nhập giá trị hợp lệ mới cho phép chạy script.
-- `default`: Giá trị mặc định (phải đúng kiểu dữ liệu của mode/format).
+Hilody supports **5 config modes**:
 
-### Bảng các Mode và Format hỗ trợ
-
-| Mode | Format | Thuộc tính bổ sung | Kiểu của `default` | Giá trị `localConfig.getItem(key)` |
+| Mode | Format | Extra Properties | `default` Type | `localConfig.getItem(key)` |
 | :--- | :--- | :--- | :--- | :--- |
-| `input` | `text` *(mặc định)* | `placeholder`, `minLength`, `maxLength` | string (≤ 2000 ký tự) | `string` hoặc `null` |
-| `input` | `multiline` | `rows` (1–10, mặc định 3), `minLength`, `maxLength` | string (≤ 2000 ký tự) | `string` hoặc `null` |
-| `input` | `number` | `min`, `max`, `step` (số thực) | finite number | `number` hoặc `null` |
-| `input` | `integer` | `min`, `max`, `step` (số nguyên) | integer | `number` hoặc `null` |
-| `input` | `secret` | `placeholder` (lưu an toàn trong OS Keyring) | *không có* (chuỗi rỗng được chấp nhận = null) | `string` hoặc `null` |
-| `input` | `url` | `placeholder` | string URL (`https://...` hợp lệ) | `string` hoặc `null` |
-| `select` | `single` *(mặc định)* | `options: [{ value, title, subtitle? }]` | string (một trong các value của options) | `string` hoặc `null` |
-| `select` | `multiple` | `options`, `minItems`, `maxItems` | string[] (danh sách các value hợp lệ) | `string[]` hoặc `null` |
-| `toggle` | *không có* | *không có* | boolean (`true` / `false`) | `boolean` hoặc `null` |
-| `list` | `text` / `number` / `integer` / `url` | `placeholder`, `minItems`, `maxItems` (≤ 50) | Array tương ứng kiểu item | `Array` hoặc `null` |
-| `map` | *không có* / `text` | `maxItems` (≤ 50, key 1–100 ký tự, value ≤ 2000) | Object key-value chuỗi | `Object` hoặc `null` |
+| `input` | `text` *(default)* | `placeholder`, `minLength`, `maxLength` | `string` | `string \| null` |
+| `input` | `multiline` | `rows` (1–10, default 3), `minLength`, `maxLength` | `string` | `string \| null` |
+| `input` | `number` | `min`, `max`, `step` (float) | finite number | `number \| null` |
+| `input` | `integer` | `min`, `max`, `step` (integer) | integer | `number \| null` |
+| `input` | `url` | `placeholder` | `https://...` string | `string \| null` |
+| `select` | `single` *(default)* | `options: [{ value, title, subtitle? }]`, `custom` (boolean) | `string` | `string \| null` |
+| `select` | `multiple` | `options`, `minItems`, `maxItems` | `string[]` | `string[] \| null` |
+| `toggle` | *(none)* | *(none)* | `boolean` | `boolean \| null` |
+| `list` | `text` / `number` / `integer` / `url` | `placeholder`, `minItems`, `maxItems` (≤ 50) | `Array` | `Array \| null` |
+| `map` | `text` *(or omitted)* | `maxItems` (≤ 50) | `Object` | `Object \| null` |
 
----
+> **Notes**:
+> - Store API keys/tokens with `mode: "input", format: "text"` (single key) or `mode: "list", format: "text"` (rotatable key list). Do not use `format: "secret"` or `mode: "textarea"`.
+> - Setting `"custom": true` on a single-choice `select` field allows users to add their own values (such as custom AI model IDs).
 
-## 5. Thư mục mẫu chi tiết
+## 5. Full API Specification
 
-1. [`templates/lyrics/`](./lyrics): Mẫu plugin tìm kiếm nguồn lời bài hát.
-2. [`templates/translate/`](./translate): Mẫu plugin dịch lời bài hát.
-3. [`templates/seekbar/`](./seekbar): Mẫu plugin kiểu thanh tua tuỳ biến.
+For detailed runtime limits, streaming/browse card schemas, and chat error codes, see [`docs/plugin-host-api.md`](https://github.com/hilody/hilody/blob/main/docs/plugin-host-api.md) in the main Hilody repository.
