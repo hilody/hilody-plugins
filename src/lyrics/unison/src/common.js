@@ -1,0 +1,411 @@
+// Common helpers and TTML/LRC parsing for Unison plugin.
+var UNISON_API_BASE = 'https://unison.betterlyrics.org';
+var USER_AGENT = 'Hilody (https://github.com/hilody/hilody)';
+
+function unisonGet(path) {
+  var url = UNISON_API_BASE + path;
+  var res = fetch(url, {
+    method: 'GET',
+    headers: {
+      'User-Agent': USER_AGENT,
+      'Accept': 'application/json',
+    },
+    timeout: 15000,
+  });
+
+  if (!res.ok) {
+    if (res.status === 404) {
+      return { notFound: true };
+    }
+    return { failure: failure(res) };
+  }
+
+  var body;
+  try {
+    body = res.json();
+  } catch (e) {
+    return { failure: Response.error('Unison sent invalid JSON', { kind: 'invalidResponse' }) };
+  }
+
+  if (!body || body.success === false || !body.data) {
+    return { notFound: true };
+  }
+
+  return { data: body.data };
+}
+
+function failure(res) {
+  var message = 'Unison HTTP ' + res.status;
+  var s = res.status;
+  if (s === 429) {
+    var retry = res.header('retry-after');
+    var retrySec = retry && /^\d+$/.test(retry) ? parseInt(retry, 10) : 2;
+    return Response.error(message, { kind: 'rateLimited', retryAfterSec: retrySec });
+  }
+  if (s === 400 || s === 422) {
+    return Response.error(message, { kind: 'invalidResponse' });
+  }
+  return Response.error(message, { kind: 'server' });
+}
+
+// Decode standard XML entities and numeric character references in a single pass.
+function decodeXmlEntities(str) {
+  if (!str || str.indexOf('&') === -1) return str || '';
+  return str.replace(/&(#x[0-9a-fA-F]+|#[0-9]+|[a-zA-Z]+);/g, function (match, ent) {
+    if (ent === 'amp') return '&';
+    if (ent === 'lt') return '<';
+    if (ent === 'gt') return '>';
+    if (ent === 'quot') return '"';
+    if (ent === 'apos') return "'";
+    if (ent === 'nbsp') return '\u00A0';
+    if (ent.charAt(0) === '#') {
+      var code = ent.charAt(1) === 'x' || ent.charAt(1) === 'X'
+        ? parseInt(ent.slice(2), 16)
+        : parseInt(ent.slice(1), 10);
+      if (isNaN(code) || code < 0 || code > 0x10FFFF) return match;
+      if (code <= 0xFFFF) return String.fromCharCode(code);
+      code -= 0x10000;
+      return String.fromCharCode(0xD800 + (code >> 10), 0xDC00 + (code & 0x3FF));
+    }
+    return match;
+  });
+}
+
+// Parse TTML clock / offset timestamps:
+// "00:01:02.345", "1:02.345", "62.345", "62.345s", "62345ms" -> integer ms or null.
+function parseTtmlTime(raw) {
+  if (typeof raw !== 'string') return null;
+  var s = raw.trim();
+  if (!s) return null;
+
+  var msMatch = /^(\d+(?:\.\d+)?)ms$/i.exec(s);
+  if (msMatch) {
+    return Math.round(parseFloat(msMatch[1]));
+  }
+  var secMatch = /^(\d+(?:\.\d+)?)s$/i.exec(s);
+  if (secMatch) {
+    return Math.round(parseFloat(secMatch[1]) * 1000);
+  }
+
+  var parts = s.split(':');
+  if (parts.length === 1) {
+    var secOnly = parseFloat(parts[0]);
+    return isNaN(secOnly) ? null : Math.round(secOnly * 1000);
+  }
+  if (parts.length === 2) {
+    var m2 = parseInt(parts[0], 10);
+    var s2 = parseFloat(parts[1]);
+    if (isNaN(m2) || isNaN(s2)) return null;
+    return Math.round((m2 * 60 + s2) * 1000);
+  }
+  if (parts.length === 3) {
+    var h3 = parseInt(parts[0], 10);
+    var m3 = parseInt(parts[1], 10);
+    var s3 = parseFloat(parts[2]);
+    if (isNaN(h3) || isNaN(m3) || isNaN(s3)) return null;
+    return Math.round((h3 * 3600 + m3 * 60 + s3) * 1000);
+  }
+  return null;
+}
+
+function formatLrcTime(ms) {
+  var clamped = ms < 0 ? 0 : ms;
+  var totalCs = Math.round(clamped / 10);
+  var cs = totalCs % 100;
+  var totalSec = Math.floor(totalCs / 100);
+  var sec = totalSec % 60;
+  var min = Math.floor(totalSec / 60);
+  var minStr = min < 10 ? '0' + min : String(min);
+  var secStr = sec < 10 ? '0' + sec : String(sec);
+  var csStr = cs < 10 ? '0' + cs : String(cs);
+  return '[' + minStr + ':' + secStr + '.' + csStr + ']';
+}
+
+function parseAttributes(attrText) {
+  var attrs = {};
+  if (!attrText) return attrs;
+  var re = /([A-Za-z_][A-Za-z0-9_.:-]*)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
+  var m;
+  while ((m = re.exec(attrText)) !== null) {
+    var val = m[2] !== undefined ? m[2] : m[3];
+    attrs[m[1]] = decodeXmlEntities(val);
+  }
+  return attrs;
+}
+
+// Extract body dur="..." in ms when present, useful as fallback durationMs.
+function extractTtmlDurationMs(ttml) {
+  if (typeof ttml !== 'string') return null;
+  var m = /<body\b([^>]*)>/i.exec(ttml);
+  if (!m) return null;
+  var attrs = parseAttributes(m[1]);
+  var ms = parseTtmlTime(attrs.dur);
+  if (ms != null && ms > 0 && ms < 86400000) return ms;
+  return null;
+}
+
+// Parse TTML into structured lines with word-level timing:
+// [{ beginMs, endMs, agent, words: [{ text, beginMs, endMs, trailingSpace }], bgWords: [...] }]
+function parseTtmlLines(ttml) {
+  if (typeof ttml !== 'string' || ttml.trim() === '') return [];
+
+  // Strip XML comments before scanning.
+  var cleaned = ttml.replace(/<!--[\s\S]*?-->/g, '');
+
+  // Scope to <body>...</body> when present so <head> metadata is ignored.
+  var bodyMatch = /<body\b[^>]*>([\s\S]*?)<\/body>/i.exec(cleaned);
+  var scope = bodyMatch ? bodyMatch[1] : cleaned;
+
+  var lines = [];
+  var pRe = /<p\b([^>]*?)(?:\/>|>([\s\S]*?)<\/p>)/gi;
+  var pm;
+
+  while ((pm = pRe.exec(scope)) !== null) {
+    var pAttrs = parseAttributes(pm[1]);
+    var inner = pm[2];
+    if (inner == null) continue; // self-closing <p .../> (instrumental gap)
+
+    var pBeginMs = parseTtmlTime(pAttrs.begin);
+    var pEndMs = parseTtmlTime(pAttrs.end);
+    var agent = pAttrs['ttm:agent'] || pAttrs.agent || null;
+
+    var parsed = parseParagraphTokens(inner);
+    var firstWordBegin = null;
+    for (var i = 0; i < parsed.words.length; i++) {
+      if (parsed.words[i].beginMs != null) {
+        firstWordBegin = parsed.words[i].beginMs;
+        break;
+      }
+    }
+
+    var beginMs = firstWordBegin != null ? firstWordBegin : pBeginMs;
+    var text = buildLineText(parsed.words);
+    if (!text) continue;
+
+    lines.push({
+      beginMs: beginMs,
+      endMs: pEndMs,
+      agent: agent,
+      words: parsed.words,
+      bgWords: parsed.bgWords,
+      text: text,
+    });
+  }
+
+  return lines;
+}
+
+function parseParagraphTokens(inner) {
+  var words = [];
+  var bgWords = [];
+  var spanStack = [];
+  var bgDepth = 0;
+  var skipDepth = 0;
+
+  // Tokenize XML tags and text nodes inside <p>.
+  var tokenRe = /(<\/?[A-Za-z_][A-Za-z0-9_.:-]*(?:\s[^<>]*?)?\/?>)|([^<]+)/g;
+  var tm;
+
+  while ((tm = tokenRe.exec(inner)) !== null) {
+    var tag = tm[1];
+    var textNode = tm[2];
+
+    if (tag) {
+      var isClose = tag.charAt(1) === '/';
+      var isSelfClose = tag.charAt(tag.length - 2) === '/';
+      var nameMatch = /^<\/?([A-Za-z_][A-Za-z0-9_.:-]*)/.exec(tag);
+      var tagName = nameMatch ? nameMatch[1].toLowerCase() : '';
+      // Strip namespace prefix for local name checks.
+      var localName = tagName.indexOf(':') !== -1 ? tagName.slice(tagName.indexOf(':') + 1) : tagName;
+
+      if (localName === 'br') {
+        if (bgDepth === 0 && skipDepth === 0 && words.length > 0) {
+          words[words.length - 1].trailingSpace = true;
+        }
+        continue;
+      }
+
+      if (localName !== 'span') {
+        continue;
+      }
+
+      if (!isClose) {
+        var attrPart = tag.slice(nameMatch[0].length, isSelfClose ? tag.length - 2 : tag.length - 1);
+        var attrs = parseAttributes(attrPart);
+        var role = (attrs['ttm:role'] || attrs.role || '').toLowerCase();
+        var isBg = role === 'x-bg';
+        var isSkip = role === 'x-translation' || role === 'x-roman';
+
+        if (!isSelfClose) {
+          var beginMs = parseTtmlTime(attrs.begin);
+          var endMs = parseTtmlTime(attrs.end);
+          if (beginMs != null && spanStack.length > 0) {
+            spanStack[spanStack.length - 1].hasChildTimed = true;
+          }
+          var frame = {
+            isBg: isBg,
+            isSkip: isSkip,
+            timed: beginMs != null,
+            hasChildTimed: false,
+            beginMs: beginMs,
+            endMs: endMs,
+            text: '',
+          };
+          spanStack.push(frame);
+          if (isBg) bgDepth++;
+          if (isSkip) skipDepth++;
+        }
+      } else {
+        if (spanStack.length > 0) {
+          var closed = spanStack.pop();
+          if (closed.isBg && bgDepth > 0) bgDepth--;
+          if (closed.isSkip && skipDepth > 0) skipDepth--;
+
+          if (closed.timed && !closed.hasChildTimed && !closed.isBg && !closed.isSkip) {
+            var wordObj = {
+              text: closed.text,
+              beginMs: closed.beginMs,
+              endMs: closed.endMs,
+              trailingSpace: false,
+            };
+            if (bgDepth > 0) {
+              bgWords.push(wordObj);
+            } else if (skipDepth === 0) {
+              words.push(wordObj);
+            }
+          }
+        }
+      }
+    } else if (textNode != null) {
+      if (skipDepth > 0) continue;
+
+      var decoded = decodeXmlEntities(textNode).replace(/[\r\n\t]+/g, ' ');
+      var activeTimed = null;
+      for (var s = spanStack.length - 1; s >= 0; s--) {
+        if (spanStack[s].timed) {
+          if (!spanStack[s].hasChildTimed) {
+            activeTimed = spanStack[s];
+          }
+          break;
+        }
+      }
+
+      if (activeTimed) {
+        activeTimed.text += decoded;
+      } else if (bgDepth === 0) {
+        if (/^\s+$/.test(decoded)) {
+          if (words.length > 0) {
+            words[words.length - 1].trailingSpace = true;
+          }
+        } else {
+          var leadingSpace = /^\s/.test(decoded);
+          var trailingSpace = /\s$/.test(decoded);
+          var trimmed = decoded.trim();
+          if (leadingSpace && words.length > 0) {
+            words[words.length - 1].trailingSpace = true;
+          }
+          if (trimmed) {
+            words.push({
+              text: trimmed,
+              beginMs: null,
+              endMs: null,
+              trailingSpace: trailingSpace,
+            });
+          }
+        }
+      }
+    }
+  }
+
+  return { words: words, bgWords: bgWords };
+}
+
+function buildLineText(words) {
+  if (!words || words.length === 0) return '';
+  var out = '';
+  for (var i = 0; i < words.length; i++) {
+    var w = words[i];
+    if (!w || !w.text) continue;
+    out += w.text;
+    if (w.trailingSpace) {
+      out += ' ';
+    }
+  }
+  return out.replace(/[ ]+/g, ' ').trim();
+}
+
+function ttmlToLyrics(ttml) {
+  var lines = parseTtmlLines(ttml);
+  if (lines.length === 0) return null;
+
+  var hasTimed = false;
+  for (var i = 0; i < lines.length; i++) {
+    if (lines[i].beginMs != null) {
+      hasTimed = true;
+      break;
+    }
+  }
+
+  var out = [];
+  for (var j = 0; j < lines.length; j++) {
+    var line = lines[j];
+    if (hasTimed && line.beginMs != null) {
+      out.push(formatLrcTime(line.beginMs) + ' ' + line.text);
+    } else if (!hasTimed) {
+      out.push(line.text);
+    }
+  }
+
+  if (out.length === 0) return null;
+  return {
+    data: out.join('\n'),
+    type: hasTimed ? 'lrc' : 'txt',
+  };
+}
+
+// Strip enhanced word-level tags like <00:12.34> or <1:02.345> from LRC.
+function cleanLrc(raw) {
+  if (typeof raw !== 'string') return '';
+  var lines = raw.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
+  var out = [];
+  for (var i = 0; i < lines.length; i++) {
+    var line = lines[i].replace(/<\d{1,3}:\d{2}(?:\.\d{1,3})?>/g, '');
+    // Collapse extra spaces left behind after stripping word tags.
+    var m = /^((?:\[\d{1,3}:\d{2}(?:\.\d{1,3})?\])+)\s*(.*)$/.exec(line);
+    if (m) {
+      var text = m[2].replace(/[ \t]+/g, ' ').trim();
+      if (text) {
+        out.push(m[1] + ' ' + text);
+      }
+    } else {
+      var trimmed = line.trim();
+      if (trimmed) {
+        out.push(trimmed);
+      }
+    }
+  }
+  return out.join('\n').trim();
+}
+
+function formatUnisonLyrics(item) {
+  if (!item || typeof item.lyrics !== 'string' || item.lyrics.trim() === '') {
+    return null;
+  }
+
+  var raw = item.lyrics;
+  var fmt = typeof item.format === 'string' ? item.format.toLowerCase().trim() : '';
+
+  if (fmt === 'ttml' || (!fmt && /^\s*<tt\b/i.test(raw))) {
+    return ttmlToLyrics(raw);
+  }
+
+  if (fmt === 'lrc') {
+    var lrc = cleanLrc(raw);
+    if (!lrc) return null;
+    return { data: lrc, type: 'lrc' };
+  }
+
+  var plain = raw.replace(/\r\n/g, '\n').replace(/\r/g, '\n').trim();
+  if (!plain) return null;
+  return { data: plain, type: 'txt' };
+}

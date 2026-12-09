@@ -154,6 +154,23 @@
       "icon": "dist/bilibili/icon.png"
     },
     {
+      "slug": "binilyrics",
+      "name": "BiniLyrics",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "lyrics",
+      "hosts": [
+        "lyricsplus.binimum.org"
+      ],
+      "path": "dist/binilyrics/plugin.zip",
+      "author": "hilody",
+      "description": "Finds synced (LRC) and plain text lyrics from BiniLyrics via the public LyricsPlus API (lyricsplus.binimum.org).",
+      "languages": [
+        "*"
+      ],
+      "icon": "dist/binilyrics/icon.png"
+    },
+    {
       "slug": "bubble",
       "name": "Bọt khí",
       "version": 3,
@@ -1046,6 +1063,23 @@
       "path": "dist/sunset/plugin.zip",
       "author": "hilody",
       "description": "Dãy đồi hoàng hôn rực rỡ chuyển sắc từ đỏ thẫm lên vàng nắng, tỏa ánh chiều ấm áp."
+    },
+    {
+      "slug": "unison",
+      "name": "Unison",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "lyrics",
+      "hosts": [
+        "unison.betterlyrics.org"
+      ],
+      "path": "dist/unison/plugin.zip",
+      "author": "hilody",
+      "description": "Finds synced (LRC) and plain text lyrics from Unison (unison.betterlyrics.org), a community-submitted lyrics database.",
+      "languages": [
+        "*"
+      ],
+      "icon": "dist/unison/icon.png"
     },
     {
       "slug": "vinyl",

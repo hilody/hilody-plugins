@@ -1,0 +1,18 @@
+{
+  "metadata": {
+    "apiVersion": 1,
+    "type": "lyrics",
+    "name": "BiniLyrics",
+    "version": 1,
+    "hosts": [
+      "lyricsplus.binimum.org"
+    ],
+    "languages": ["*"],
+    "author": "hilody",
+    "description": "Finds synced (LRC) and plain text lyrics from BiniLyrics via the public LyricsPlus API (lyricsplus.binimum.org)."
+  },
+  "script": {
+    "search": "search.js",
+    "lyrics": "lyrics.js"
+  }
+}

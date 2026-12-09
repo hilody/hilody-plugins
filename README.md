@@ -420,6 +420,22 @@ Finds Vietnamese lyrics and guitar chords from Hợp Âm Chuẩn (`hopamchuan.co
 - Configurable `showChords` setting: toggle inline chord display on (default) or off (pure lyrics without chord annotations).
 - Only the host `hopamchuan.com` is used.
 
+### Unison (`unison`)
+
+Finds synced (LRC) and plain text lyrics from Unison (`unison.betterlyrics.org`), a community-submitted lyrics database.
+
+- Search by song title, artist, album, and duration (or manual `Title - Artist` queries).
+- Parses community-submitted TTML, LRC (stripping inline word tags), and plain text lyrics into line-synced LRC or plain text; background-vocal spans (`ttm:role="x-bg"`) are excluded from the main lines.
+- Completely free with no API key, cookie, or login required; only the host `unison.betterlyrics.org` is used.
+
+### BiniLyrics (`binilyrics`)
+
+Finds synced (LRC) and plain text lyrics via the public LyricsPlus API (`lyricsplus.binimum.org`).
+
+- Search by song title and artist (or free-text manual query) via `/v1/songlist/search`, with a direct `/v2/lyrics/get` fallback when the songlist returns no hits.
+- Converts word-synced and line-synced LyricsPlus payloads into line-synced LRC (or plain text for static lyrics), excluding background-vocal spans.
+- Completely free with no API key, cookie, or login required; only the host `lyricsplus.binimum.org` is used.
+
 ### Gemini Translate (`gemini-translate`)
 
 Translates lyrics line by line with the Google Gemini API (`generativelanguage.googleapis.com`), keeping the singer's voice and the line count.

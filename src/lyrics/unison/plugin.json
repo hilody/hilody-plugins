@@ -1,0 +1,18 @@
+{
+  "metadata": {
+    "apiVersion": 1,
+    "type": "lyrics",
+    "name": "Unison",
+    "version": 1,
+    "hosts": [
+      "unison.betterlyrics.org"
+    ],
+    "languages": ["*"],
+    "author": "hilody",
+    "description": "Finds synced (LRC) and plain text lyrics from Unison (unison.betterlyrics.org), a community-submitted lyrics database."
+  },
+  "script": {
+    "search": "search.js",
+    "lyrics": "lyrics.js"
+  }
+}
