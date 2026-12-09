@@ -1,0 +1,479 @@
+// Smoke test and offline unit test for Bandcamp source plugin: `node tools/check_bandcamp_source.js`
+const fs = require('fs');
+const path = require('path');
+const assert = require('assert');
+const vm = require('vm');
+
+const pluginDir = path.join(__dirname, '..', '..', '..', 'src', 'streaming', 'bandcamp-source');
+const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'), 'utf8'));
+const commonCode = fs.readFileSync(path.join(pluginDir, 'src', 'common.js'), 'utf8');
+const searchCode = fs.readFileSync(path.join(pluginDir, 'src', 'search.js'), 'utf8');
+const streamCode = fs.readFileSync(path.join(pluginDir, 'src', 'stream.js'), 'utf8');
+const playlistCode = fs.readFileSync(path.join(pluginDir, 'src', 'playlist.js'), 'utf8');
+const albumCode = fs.readFileSync(path.join(pluginDir, 'src', 'album.js'), 'utf8');
+const artistCode = fs.readFileSync(path.join(pluginDir, 'src', 'artist.js'), 'utf8');
+const relatedCode = fs.readFileSync(path.join(pluginDir, 'src', 'related.js'), 'utf8');
+const homeCode = fs.readFileSync(path.join(pluginDir, 'src', 'home.js'), 'utf8');
+const tabCode = fs.readFileSync(path.join(pluginDir, 'src', 'tab.js'), 'utf8');
+const genreCode = fs.readFileSync(path.join(pluginDir, 'src', 'genre.js'), 'utf8');
+const resolveCode = fs.readFileSync(path.join(pluginDir, 'src', 'resolve.js'), 'utf8');
+const autocompleteCode = fs.readFileSync(path.join(pluginDir, 'src', 'autocomplete.js'), 'utf8');
+
+let passedTests = 0;
+function test(name, fn) {
+  try {
+    fn();
+    passedTests++;
+    console.log(`✓ ${name}`);
+  } catch (err) {
+    console.error(`✗ ${name}:`, err);
+    throw err;
+  }
+}
+
+// 1. Manifest structure check
+test('plugin.json structure and fields', () => {
+  assert.strictEqual(manifest.metadata.apiVersion, 1);
+  assert.strictEqual(manifest.metadata.type, 'streaming');
+  assert.strictEqual(manifest.metadata.name, 'Bandcamp');
+  assert.strictEqual(typeof manifest.metadata.version, 'number');
+  assert.ok(Array.isArray(manifest.metadata.hosts));
+  assert.ok(manifest.metadata.hosts.includes('bandcamp.com'));
+  assert.ok(manifest.metadata.hosts.includes('t4.bcbits.com'));
+  assert.strictEqual(manifest.script.search, 'search.js');
+  assert.strictEqual(manifest.script.stream, 'stream.js');
+  assert.strictEqual(manifest.script.playlist, 'playlist.js');
+  assert.strictEqual(manifest.script.album, 'album.js');
+  assert.strictEqual(manifest.script.artist, 'artist.js');
+  assert.strictEqual(manifest.script.related, 'related.js');
+  assert.strictEqual(manifest.script.home, 'home.js');
+  assert.strictEqual(manifest.script.tab, 'tab.js');
+  assert.strictEqual(manifest.script.genre, 'genre.js');
+  assert.strictEqual(manifest.script.resolve, 'resolve.js');
+  assert.strictEqual(manifest.script.autocomplete, 'autocomplete.js');
+});
+
+// 2. Unit tests for common helpers & tralbum extraction
+test('common.js: URL normalization and data-tralbum regex parser', () => {
+  const sandbox = {
+    fetch: () => {},
+    localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+  };
+  const ctx = vm.createContext(sandbox);
+  vm.runInContext(commonCode, ctx);
+
+  // URL normalization
+  assert.strictEqual(ctx.normalizeBandcampUrl('https://artist.bandcamp.comhttps://artist.bandcamp.com/album/xyz'), 'https://artist.bandcamp.com/album/xyz');
+  assert.strictEqual(ctx.normalizeBandcampUrl('https://artist.bandcamp.com/track/song'), 'https://artist.bandcamp.com/track/song');
+
+  // data-tralbum extraction
+  const mockHtml = `<html><body><div id="tralbumArt" data-tralbum="{&quot;current&quot;:{&quot;title&quot;:&quot;Morning Coffee&quot;},&quot;artist&quot;:&quot;Various Artists&quot;,&quot;trackinfo&quot;:[{&quot;id&quot;:123,&quot;title&quot;:&quot;Track 1&quot;,&quot;file&quot;:{&quot;mp3-128&quot;:&quot;https://t4.bcbits.com/stream/abc?ts=1794933433&token=1794933433_xyz&quot;}}]}"></div></body></html>`;
+  const parsed = ctx.extractTralbumFromHtml(mockHtml);
+  assert.ok(parsed);
+  assert.strictEqual(parsed.current.title, 'Morning Coffee');
+  assert.strictEqual(parsed.artist, 'Various Artists');
+  assert.strictEqual(parsed.trackinfo.length, 1);
+  assert.strictEqual(parsed.trackinfo[0].file['mp3-128'], 'https://t4.bcbits.com/stream/abc?ts=1794933433&token=1794933433_xyz');
+});
+
+// 3. stream.js extraction & token timestamp
+test('stream.js: audio stream extraction, referer and expire timestamp', () => {
+  let responseData = null;
+  const mockResponse = {
+    success: (d) => { responseData = { status: 'ok', data: d }; return responseData; },
+    error: (m, o) => { responseData = { status: 'scriptError', message: m, opts: o }; return responseData; },
+  };
+
+  const mockHtml = `<div data-tralbum="{&quot;current&quot;:{&quot;title&quot;:&quot;Song 1&quot;},&quot;artist&quot;:&quot;Indie Band&quot;,&quot;trackinfo&quot;:[{&quot;id&quot;:999,&quot;title&quot;:&quot;Song 1&quot;,&quot;file&quot;:{&quot;mp3-128&quot;:&quot;https://t4.bcbits.com/stream/hash/mp3-128/999?ts=1794933433&token=1794933433_sig&quot;}}]}"></div>`;
+
+  const sandbox = {
+    Response: mockResponse,
+    load: (f) => {
+      if (f === 'common.js') vm.runInContext(commonCode, ctx);
+    },
+    localConfig: { getItem: () => null },
+    cacheStorage: null,
+    localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    fetch: (url) => {
+      return {
+        status: 200,
+        ok: true,
+        header: () => null,
+        text: () => mockHtml
+      };
+    }
+  };
+
+  const ctx = vm.createContext(sandbox);
+  vm.runInContext(commonCode, ctx);
+  vm.runInContext(streamCode, ctx);
+
+  const res = ctx.execute({ id: 'https://artist.bandcamp.com/track/song-1' });
+  assert.strictEqual(res.status, 'ok');
+  assert.strictEqual(res.data.url, 'https://t4.bcbits.com/stream/hash/mp3-128/999?ts=1794933433&token=1794933433_sig');
+  assert.strictEqual(res.data.bitrate, 128000);
+  assert.strictEqual(res.data.expiresAtMs, 1794933433 * 1000);
+  assert.strictEqual(res.data.headers.Referer, 'https://artist.bandcamp.com/track/song-1');
+});
+
+// 4. search.js parser & filters
+test('search.js: offline search parsing for Bandcamp autocomplete API', () => {
+  let responseData = null;
+  const mockResponse = {
+    success: (d) => { responseData = { status: 'ok', data: d }; return responseData; },
+    error: (m, o) => { responseData = { status: 'scriptError', message: m, opts: o }; return responseData; },
+  };
+
+  const sandbox = {
+    Response: mockResponse,
+    load: (f) => {
+      if (f === 'common.js') vm.runInContext(commonCode, ctx);
+    },
+    localConfig: { getItem: () => null },
+    cacheStorage: null,
+    localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    fetch: (url) => {
+      return {
+        status: 200,
+        ok: true,
+        header: () => null,
+        json: () => ({
+          results: [
+            { type: 't', id: 101, name: 'Lofi Beat', band_name: 'Producer A', url: 'https://proda.bandcamp.com/track/lofi-beat', img: 'https://f4.bcbits.com/img/1.jpg' },
+            { type: 'a', id: 202, name: 'Chill Tape', band_name: 'Producer B', url: 'https://prodb.bandcamp.com/album/chill-tape', img: 'https://f4.bcbits.com/img/2.jpg' }
+          ]
+        })
+      };
+    }
+  };
+
+  const ctx = vm.createContext(sandbox);
+  vm.runInContext(commonCode, ctx);
+  vm.runInContext(searchCode, ctx);
+
+  const res = ctx.execute({ query: 'chill' });
+  assert.strictEqual(res.status, 'ok');
+  assert.strictEqual(res.data.items.length, 2);
+  assert.strictEqual(res.data.items[0].kind, 'track');
+  assert.strictEqual(res.data.items[0].title, 'Lofi Beat');
+  assert.strictEqual(res.data.items[1].kind, 'album');
+
+  // upgradeBandcampArtworkUrl (album/track adds a + _10, artist keeps no a + _10, png/jpg, non-matching, missing)
+  assert.strictEqual(
+    ctx.upgradeBandcampArtworkUrl('https://f4.bcbits.com/img/3774066618_3.jpg', 'album'),
+    'https://f4.bcbits.com/img/a3774066618_10.jpg'
+  );
+  assert.strictEqual(
+    ctx.upgradeBandcampArtworkUrl('https://f4.bcbits.com/img/a3774066618_16.png', 'track'),
+    'https://f4.bcbits.com/img/a3774066618_10.png'
+  );
+  assert.strictEqual(
+    ctx.upgradeBandcampArtworkUrl('https://f4.bcbits.com/img/0032977716_23.jpg', 'artist'),
+    'https://f4.bcbits.com/img/0032977716_10.jpg'
+  );
+  assert.strictEqual(
+    ctx.upgradeBandcampArtworkUrl('https://f4.bcbits.com/img/1.jpg', 'track'),
+    'https://f4.bcbits.com/img/1.jpg'
+  );
+  assert.strictEqual(
+    ctx.upgradeBandcampArtworkUrl('https://other.example.com/img/3774066618_3.jpg', 'album'),
+    'https://other.example.com/img/3774066618_3.jpg'
+  );
+  assert.strictEqual(ctx.upgradeBandcampArtworkUrl('', 'album'), '');
+  assert.strictEqual(ctx.upgradeBandcampArtworkUrl(null, 'artist'), '');
+});
+
+// 5. album.js and playlist.js parsing
+test('album.js & playlist.js multi-track parsing from HTML', () => {
+  let responseData = null;
+  const mockResponse = {
+    success: (d) => { responseData = { status: 'ok', data: d }; return responseData; },
+    error: (m, o) => { responseData = { status: 'scriptError', message: m, opts: o }; return responseData; },
+  };
+
+  const mockHtml = `<div data-tralbum="{&quot;current&quot;:{&quot;title&quot;:&quot;EP 2026&quot;},&quot;artist&quot;:&quot;Indie Star&quot;,&quot;art_id&quot;:5555,&quot;trackinfo&quot;:[{&quot;id&quot;:1,&quot;title&quot;:&quot;Intro&quot;,&quot;duration&quot;:120},{&quot;id&quot;:2,&quot;title&quot;:&quot;Outro&quot;,&quot;duration&quot;:180}]}"></div>`;
+
+  const sandbox = {
+    Response: mockResponse,
+    load: (f) => {
+      if (f === 'common.js') vm.runInContext(commonCode, ctx);
+    },
+    localConfig: { getItem: () => null },
+    cacheStorage: null,
+    localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    fetch: (url) => {
+      return {
+        status: 200,
+        ok: true,
+        header: () => null,
+        text: () => mockHtml
+      };
+    }
+  };
+
+  const ctx = vm.createContext(sandbox);
+  vm.runInContext(commonCode, ctx);
+  vm.runInContext(albumCode, ctx);
+
+  const res = ctx.execute({ id: 'https://star.bandcamp.com/album/ep-2026' });
+  assert.strictEqual(res.status, 'ok');
+  assert.strictEqual(res.data.title, 'EP 2026');
+  assert.strictEqual(res.data.items.length, 2);
+  assert.strictEqual(res.data.items[0].durationMs, 120000);
+});
+
+// 6. resolve.js URL routing
+test('resolve.js: detects Bandcamp URL and resolves unified metadata', () => {
+  let responseData = null;
+  const mockResponse = {
+    success: (d) => { responseData = { status: 'ok', data: d }; return responseData; },
+    error: (m, o) => { responseData = { status: 'scriptError', message: m, opts: o }; return responseData; },
+  };
+
+  const mockHtml = `<div data-tralbum="{&quot;current&quot;:{&quot;title&quot;:&quot;Solo Single&quot;},&quot;artist&quot;:&quot;Solo Artist&quot;,&quot;trackinfo&quot;:[{&quot;id&quot;:77,&quot;title&quot;:&quot;Solo Single&quot;,&quot;duration&quot;:205}]}"></div>`;
+
+  const sandbox = {
+    Response: mockResponse,
+    load: (f) => {
+      if (f === 'common.js') vm.runInContext(commonCode, ctx);
+    },
+    localConfig: { getItem: () => null },
+    cacheStorage: null,
+    localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    fetch: (url) => {
+      return {
+        status: 200,
+        ok: true,
+        header: () => null,
+        text: () => mockHtml
+      };
+    }
+  };
+
+  const ctx = vm.createContext(sandbox);
+  vm.runInContext(commonCode, ctx);
+  vm.runInContext(resolveCode, ctx);
+
+  const res = ctx.execute({ url: 'https://solo.bandcamp.com/track/solo-single' });
+  assert.strictEqual(res.status, 'ok');
+  assert.strictEqual(res.data.kind, 'track');
+  assert.strictEqual(res.data.title, 'Solo Single');
+  assert.strictEqual(res.data.durationMs, 205000);
+});
+
+// 7. Live network smoke test
+test('Bandcamp live network search & stream extraction', async () => {
+  try {
+    const fetch = global.fetch || require('node-fetch');
+    const searchUrl = 'https://bandcamp.com/api/fuzzysearch/2/app_autocomplete?q=lofi';
+    const resp = await fetch(searchUrl, { headers: { 'User-Agent': 'Mozilla/5.0' } });
+    if (!resp.ok) {
+      console.log('Bandcamp search returned HTTP', resp.status, '(skipping live test due to network)');
+      return;
+    }
+    const data = await resp.json();
+    const results = data.results || [];
+    if (results.length > 0) {
+      const album = results.find(r => r.type === 'a') || results[0];
+      const pageUrl = album.url.lastIndexOf('https://') > 0 ? album.url.substring(album.url.lastIndexOf('https://')) : album.url;
+      console.log(`Live Bandcamp item found: "${album.name}" by "${album.band_name}" (${pageUrl})`);
+
+      const pageResp = await fetch(pageUrl, { headers: { 'User-Agent': 'Mozilla/5.0' } });
+      if (pageResp.ok) {
+        const html = await pageResp.text();
+        const m = html.match(/data-tralbum="([^"]+)"/);
+        if (m) {
+          const decoded = m[1].replace(/&quot;/g, '"');
+          const tralbum = JSON.parse(decoded);
+          const tracks = tralbum.trackinfo || [];
+          const playable = tracks.find(t => t.file && t.file['mp3-128']);
+          if (playable) {
+            const streamUrl = playable.file['mp3-128'];
+            console.log(`Live audio stream: ${streamUrl}`);
+            assert.ok(streamUrl.startsWith('https://t4.bcbits.com/stream/'));
+          }
+        }
+      }
+    }
+  } catch (err) {
+    console.log('Live network test skipped/failed gracefully:', err.message);
+  }
+});
+
+// 8. Offline home.js tabs & tab.js tests
+test('home.js returns tabs with no fetch and tab.js parses each genre query', () => {
+  let fetchCalled = 0;
+  const mockResponse = {
+    success: (d) => ({ status: 'ok', data: d }),
+    error: (m, o) => ({ status: 'scriptError', message: m, opts: o }),
+  };
+  const homeCtx = vm.createContext({
+    Response: mockResponse,
+    fetch: () => { fetchCalled++; throw new Error('home.js must not fetch'); },
+  });
+  vm.runInContext(homeCode, homeCtx);
+  const homeRes = homeCtx.execute({});
+  assert.strictEqual(homeRes.status, 'ok');
+  assert.strictEqual(fetchCalled, 0);
+  assert.deepStrictEqual(Array.from(homeRes.data.map((t) => t.input)), ['lofi', 'synthwave', 'game']);
+
+  const results = [
+    { type: 'a', name: 'Lofi Album', band_name: 'Chill Beats', url: 'chillbeats.bandcamp.com/album/lofi-album', img: 'https://f4.bcbits.com/img/a1.jpg', band_id: 11 },
+    { type: 't', name: 'Lofi Loop', band_name: 'Chill Beats', url: 'chillbeats.bandcamp.com/track/lofi-loop', img: 'https://f4.bcbits.com/img/a2.jpg', band_id: 11 },
+    { type: 'b', name: 'Artist Only', band_name: 'Chill Beats', url: 'chillbeats.bandcamp.com', band_id: 11 },
+  ];
+  const requests = [];
+  const tabCtx = vm.createContext({
+    Response: mockResponse,
+    load: () => {},
+    localConfig: { getItem: () => null },
+    cacheStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    fetch: (url) => {
+      requests.push(url);
+      return { status: 200, ok: true, json: () => ({ results }) };
+    },
+  });
+  vm.runInContext(commonCode, tabCtx);
+  vm.runInContext(tabCode, tabCtx);
+
+  const lofi = tabCtx.execute({ input: 'lofi' });
+  assert.strictEqual(lofi.status, 'ok');
+  assert.strictEqual(lofi.data.items.length, 2, 'artist rows are dropped');
+  assert.ok(requests[requests.length - 1].includes('q=lofi'));
+
+  const sw = tabCtx.execute({ input: 'synthwave' });
+  assert.strictEqual(sw.status, 'ok');
+  assert.ok(requests[requests.length - 1].includes('q=synthwave'));
+
+  const gm = tabCtx.execute({ input: 'game' });
+  assert.strictEqual(gm.status, 'ok');
+  assert.ok(requests[requests.length - 1].includes('q=game%20soundtrack'));
+
+  const bad = tabCtx.execute({ input: 'nope' });
+  assert.strictEqual(bad.status, 'scriptError');
+});
+
+// 9. Live integration test for tab.js
+test('Bandcamp live tab.js lofi/synthwave/game', async () => {
+  const { runScript } = require('../../harness/source_harness.js');
+  for (const which of ['lofi', 'synthwave', 'game']) {
+    const res = runScript('tab.js', { input: which, next: null }, { pluginSlug: 'bandcamp-source' });
+    assert.strictEqual(res.result.status, 'ok', `tab ${which} failed`);
+    assert.ok(Array.isArray(res.result.data.items) && res.result.data.items.length > 0, `tab ${which} empty`);
+  }
+});
+
+
+// The app's own reader rules for home.js and every tab (ids, layouts, card
+// fields, next progress over 2-3 pages).
+test('home.js and tab.js output passes the app reader rules', () => {
+  const { validateHome, validateTabs } = require('../../harness/validate_source_output');
+  const home = validateHome('bandcamp-source');
+  assert.deepStrictEqual(home.problems, []);
+  const tabs = validateTabs('bandcamp-source', home.tabs, { pages: 3 });
+  if (tabs.skipped) {
+    console.log(`  SKIPPED: ${tabs.skipped}`);
+    return;
+  }
+  assert.deepStrictEqual(tabs.problems, []);
+});
+
+// Genre home is an array of {title, group, input, script} (shape A, no color) and one
+// genre answer passes the app reader rules, paging included.
+test('genre.js home is shape A and a genre answer passes the app reader rules', () => {
+  const { validateGenreHome, validateGenreAnswer } = require('../../harness/validate_source_output');
+  const home = validateGenreHome('bandcamp-source');
+  assert.deepStrictEqual(home.problems, []);
+  assert.ok(home.genres.every((g) => g.group), 'every genre has a group');
+  const ans = validateGenreAnswer('bandcamp-source', home.genres, { pages: 1 });
+  if (ans.skipped) {
+    console.log(`  SKIPPED: ${ans.skipped}`);
+    return;
+  }
+  assert.deepStrictEqual(ans.problems, []);
+});
+
+test('search.js filters pass the app reader rules (unfiltered + each chip, 2 pages)', () => {
+  const { validateSearchFilters } = require('../../harness/validate_source_output');
+  const res = validateSearchFilters('bandcamp-source', 'ambient', { pages: 2 });
+  if (res.skipped || (res.problems.length && res.problems.every((p) => p.includes('(kind network)')))) {
+    console.log(`  SKIPPED: ${res.skipped || res.problems.join('; ')}`);
+    return;
+  }
+  assert.ok(res.filters.length > 0, 'expected search filters');
+  assert.deepStrictEqual(res.problems, []);
+});
+
+test('lyrics.js offline: challenge page without track data -> invalidResponse, bogus album track -> unavailable', () => {
+  const { runScript } = require('../../harness/source_harness');
+
+  // Challenge / captcha page (HTTP 200 without data-tralbum or JSON-LD) -> invalidResponse, never null
+  const challenge = runScript('lyrics.js', { id: 'c418.bandcamp.com/track/sweden' }, {
+    pluginSlug: 'bandcamp-source',
+    mockFetch: () => ({ status: 200, ok: true, text: () => '<html><body>challenge</body></html>' }),
+  });
+  assert.strictEqual(challenge.result.status, 'scriptError');
+  assert.strictEqual(challenge.result.opts && challenge.result.opts.kind, 'invalidResponse');
+
+  // Album page with a made-up #trackId -> unavailable
+  const bogusTrack = runScript('lyrics.js', { id: 'carseatheadrest.bandcamp.com/album/twin-fantasy#9999999999' }, {
+    pluginSlug: 'bandcamp-source',
+    mockFetch: () => ({
+      status: 200,
+      ok: true,
+      text: () => '<script data-tralbum="{&quot;trackinfo&quot;:[{&quot;id&quot;:1661928256,&quot;title&quot;:&quot;My Boy&quot;}]}"></script>',
+    }),
+  });
+  assert.strictEqual(bogusTrack.result.status, 'scriptError');
+  assert.strictEqual(bogusTrack.result.opts && bogusTrack.result.opts.kind, 'unavailable');
+});
+
+test('lyrics.js live: track page, album#trackId, real no-lyrics track, and bogus id', () => {
+  const { runScript } = require('../../harness/source_harness');
+  const { validateLyrics } = require('../../harness/validate_source_output');
+
+  const bad = runScript('lyrics.js', 'carseatheadrest.bandcamp.com/track/my-boy-twin-fantasy', { pluginSlug: 'bandcamp-source' });
+  assert.strictEqual(bad.result.status, 'scriptError');
+
+  const skipped = [];
+
+  // 1. Track page with lyrics (My Boy - Car Seat Headrest)
+  const track = validateLyrics('bandcamp-source', 'carseatheadrest.bandcamp.com/track/my-boy-twin-fantasy');
+  if (track.skipped) {
+    skipped.push(`track: ${track.skipped}`);
+  } else {
+    assert.deepStrictEqual(track.problems, []);
+    assert.strictEqual(track.shape.kind, 'txt');
+  }
+
+  // 2. Album track with lyrics via JSON-LD
+  const albumTrack = validateLyrics('bandcamp-source', 'carseatheadrest.bandcamp.com/album/twin-fantasy#1661928256');
+  if (albumTrack.skipped) {
+    skipped.push(`albumTrack: ${albumTrack.skipped}`);
+  } else {
+    assert.deepStrictEqual(albumTrack.problems, []);
+    assert.strictEqual(albumTrack.shape.kind, 'txt');
+  }
+
+  // 3. Real track without lyrics (C418 - Sweden) — verify it resolves via stream
+  const exists = runScript('stream.js', { id: 'c418.bandcamp.com/track/sweden' }, { pluginSlug: 'bandcamp-source', deadlineSec: 20 });
+  const none = validateLyrics('bandcamp-source', 'c418.bandcamp.com/track/sweden');
+  if (none.skipped) {
+    skipped.push(`no-lyrics: ${none.skipped}`);
+  } else {
+    assert.strictEqual(exists.result.status, 'ok', 'no-lyrics track c418.bandcamp.com/track/sweden must exist');
+    assert.deepStrictEqual(none.problems, []);
+    assert.strictEqual(none.data, null);
+  }
+
+  // 4. Made-up track URL -> error (HTTP 404), never null
+  const bogus = runScript('lyrics.js', { id: 'https://c418.bandcamp.com/track/does-not-exist-zzzz999' }, { pluginSlug: 'bandcamp-source', deadlineSec: 20 });
+  assert.strictEqual(bogus.result.status, 'scriptError', 'made-up Bandcamp track URL must return error');
+
+  if (skipped.length > 0) {
+    console.log(`  SKIPPED (${skipped.length}/4): ${skipped.join('; ')}`);
+  }
+});
+
+console.log(`\nAll ${passedTests} unit tests passed for Bandcamp!`);

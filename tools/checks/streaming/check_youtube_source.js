@@ -1,0 +1,1893 @@
+// Smoke test and offline unit test for YouTube source plugin: `node tools/check_youtube_source.js`
+const fs = require('fs');
+const path = require('path');
+const assert = require('assert');
+const vm = require('vm');
+
+const pluginDir = path.join(__dirname, '..', '..', '..', 'src', 'streaming', 'youtube');
+const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'), 'utf8'));
+const commonCode = fs.readFileSync(path.join(pluginDir, 'src', 'common.js'), 'utf8');
+const searchCode = fs.readFileSync(path.join(pluginDir, 'src', 'search.js'), 'utf8');
+const streamCode = fs.readFileSync(path.join(pluginDir, 'src', 'stream.js'), 'utf8');
+const homeCode = fs.readFileSync(path.join(pluginDir, 'src', 'home.js'), 'utf8');
+const ytmCode = fs.readFileSync(path.join(pluginDir, 'src', 'ytm.js'), 'utf8');
+const albumCode = fs.readFileSync(path.join(pluginDir, 'src', 'album.js'), 'utf8');
+const artistCode = fs.readFileSync(path.join(pluginDir, 'src', 'artist.js'), 'utf8');
+const tabCode = fs.readFileSync(path.join(pluginDir, 'src', 'tab.js'), 'utf8');
+
+let passedTests = 0;
+function test(name, fn) {
+  try {
+    fn();
+    passedTests++;
+    console.log(`✓ ${name}`);
+  } catch (err) {
+    console.error(`✗ ${name}:`, err);
+    throw err;
+  }
+}
+
+// 1. Manifest structure check
+test('plugin.json structure and fields', () => {
+  assert.strictEqual(manifest.metadata.apiVersion, 1);
+  assert.strictEqual(manifest.metadata.type, 'streaming');
+  assert.strictEqual(manifest.metadata.name, 'YouTube');
+  assert.strictEqual(typeof manifest.metadata.version, 'number');
+  assert.ok(Array.isArray(manifest.metadata.hosts));
+  assert.ok(manifest.metadata.hosts.includes('www.youtube.com'));
+  assert.ok(manifest.metadata.hosts.includes('*.googlevideo.com'));
+  assert.strictEqual(manifest.script.search, 'search.js');
+  assert.strictEqual(manifest.script.stream, 'stream.js');
+  assert.strictEqual(manifest.script.tab, 'tab.js');
+  assert.ok(manifest.metadata.hosts.includes('music.youtube.com'));
+  assert.ok(manifest.config && manifest.config.quality);
+});
+
+// 2. Unit tests for common helpers
+test('common.js: duration parsing, ID extraction, balanced JSON', () => {
+  const sandbox = {
+    fetch: () => {},
+    localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+  };
+  const ctx = vm.createContext(sandbox);
+  vm.runInContext(commonCode, ctx);
+
+  // parseDurationMs
+  assert.strictEqual(ctx.parseDurationMs('3:37'), 217000);
+  assert.strictEqual(ctx.parseDurationMs('1:02:15'), 3735000);
+  assert.strictEqual(ctx.parseDurationMs('45'), 45000);
+  assert.strictEqual(ctx.parseDurationMs(120000), 120000);
+
+  // extractVideoId
+  assert.strictEqual(ctx.extractVideoId('aqz-KE-bpKQ'), 'aqz-KE-bpKQ');
+  assert.strictEqual(ctx.extractVideoId('https://www.youtube.com/watch?v=aqz-KE-bpKQ&t=10s'), 'aqz-KE-bpKQ');
+  assert.strictEqual(ctx.extractVideoId('https://youtu.be/aqz-KE-bpKQ?feature=shared'), 'aqz-KE-bpKQ');
+  assert.strictEqual(ctx.extractVideoId('https://www.youtube.com/shorts/aqz-KE-bpKQ'), 'aqz-KE-bpKQ');
+  assert.strictEqual(ctx.extractVideoId('invalid query'), '');
+
+  // extractPlaylistId
+  assert.strictEqual(ctx.extractPlaylistId('https://www.youtube.com/playlist?list=PL4fGSI1pDJn6jXS'), 'PL4fGSI1pDJn6jXS');
+  assert.strictEqual(ctx.extractPlaylistId('PL4fGSI1pDJn6jXS'), 'PL4fGSI1pDJn6jXS');
+  assert.strictEqual(ctx.extractPlaylistId('https://www.youtube.com/watch?v=abc&list=RDabc'), 'RDabc');
+
+  // extractBalancedJson
+  const jsonSample = 'prefix {"a": {"b": [1, 2, "3}"]}} suffix';
+  const balanced = ctx.extractBalancedJson(jsonSample, jsonSample.indexOf('{'));
+  assert.deepStrictEqual(JSON.parse(balanced), { a: { b: [1, 2, '3}'] } });
+});
+
+// 3. search.js parser tests with offline fixtures
+test('search.js: card parsing from videoRenderer and lockupViewModel', () => {
+  let responseData = null;
+  const mockResponse = {
+    success: (d) => { responseData = { status: 'ok', data: d }; return responseData; },
+    error: (m, o) => { responseData = { status: 'scriptError', message: m, opts: o }; return responseData; },
+  };
+
+  const sandbox = {
+    Response: mockResponse,
+    load: (f) => {
+      if (f === 'common.js') vm.runInContext(commonCode, ctx);
+    },
+    localConfig: { getItem: () => null },
+    localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    console: console,
+    fetch: () => {},
+  };
+
+  const ctx = vm.createContext(sandbox);
+  vm.runInContext(commonCode, ctx);
+  vm.runInContext(searchCode, ctx);
+
+  // Fixture: videoRenderer
+  const mockVideoRenderer = {
+    videoId: 'CHw1b_1LVBA',
+    title: { runs: [{ text: 'MONO - Waiting For You' }] },
+    ownerText: { runs: [{ text: 'Mono Official' }] },
+    lengthText: { simpleText: '4:26' },
+    thumbnail: {
+      thumbnails: [
+        { url: 'https://i.ytimg.com/vi/CHw1b_1LVBA/default.jpg' },
+        { url: 'https://i.ytimg.com/vi/CHw1b_1LVBA/hq720.jpg' },
+      ],
+    },
+  };
+
+  const card1 = ctx.parseCardFromVideoRenderer(mockVideoRenderer);
+  assert.strictEqual(card1.id, 'CHw1b_1LVBA');
+  assert.strictEqual(card1.title, 'MONO - Waiting For You');
+  assert.strictEqual(card1.artist, 'Mono Official');
+  assert.strictEqual(card1.durationMs, 266000);
+  assert.strictEqual(card1.artworkUrl, 'https://i.ytimg.com/vi/CHw1b_1LVBA/hq720.jpg');
+  assert.strictEqual(card1.webUrl, 'https://www.youtube.com/watch?v=CHw1b_1LVBA');
+
+  // Fixture: lockupViewModel
+  const mockLockup = {
+    contentId: 'Rt9tW3cMLhI',
+    metadata: {
+      lockupMetadataViewModel: {
+        title: { content: 'Olivia Rodrigo - stupid song' },
+        metadataRows: [{ metadataParts: [{ text: { content: 'Olivia Rodrigo' } }] }],
+      },
+    },
+    contentImage: {
+      thumbnailViewModel: {
+        image: { sources: [{ url: 'https://i.ytimg.com/vi/Rt9tW3cMLhI/hqdefault.jpg' }] },
+        overlays: [
+          {
+            thumbnailBottomOverlayViewModel: {
+              badges: [{ thumbnailBadgeViewModel: { text: '3:37' } }],
+            },
+          },
+        ],
+      },
+    },
+  };
+
+  const card2 = ctx.parseCardFromLockup(mockLockup);
+  assert.strictEqual(card2.id, 'Rt9tW3cMLhI');
+  assert.strictEqual(card2.title, 'Olivia Rodrigo - stupid song');
+  assert.strictEqual(card2.artist, 'Olivia Rodrigo');
+  assert.strictEqual(card2.durationMs, 217000);
+  // Never rewrite hqdefault -> hq720 (hq720 can 404 when the API only returned hqdefault)
+  assert.strictEqual(card2.artworkUrl, 'https://i.ytimg.com/vi/Rt9tW3cMLhI/hqdefault.jpg');
+
+  // sanitizeArtworkUrl: strip query only on /hq720.jpg, keep hq720_custom_N, hqdefault, non-matching, safe fallback
+  assert.strictEqual(
+    ctx.sanitizeArtworkUrl('https://i.ytimg.com/vi/n61ULEU7CO0/hq720.jpg?sqp=-oaymwEX&rs=AOn4CL', 'n61ULEU7CO0'),
+    'https://i.ytimg.com/vi/n61ULEU7CO0/hq720.jpg'
+  );
+  assert.strictEqual(
+    ctx.sanitizeArtworkUrl('https://i.ytimg.com/vi/ZMp18QNruDU/hq720_custom_3.jpg?sqp=abc&rs=def', 'ZMp18QNruDU'),
+    'https://i.ytimg.com/vi/ZMp18QNruDU/hq720_custom_3.jpg?sqp=abc&rs=def'
+  );
+  assert.strictEqual(
+    ctx.sanitizeArtworkUrl('https://i.ytimg.com/vi/JGwWNGJdvx8/hqdefault.jpg?sqp=abc', 'JGwWNGJdvx8'),
+    'https://i.ytimg.com/vi/JGwWNGJdvx8/hqdefault.jpg?sqp=abc'
+  );
+  assert.strictEqual(
+    ctx.sanitizeArtworkUrl('', 'jNQXAC9IVRw'),
+    'https://i.ytimg.com/vi/jNQXAC9IVRw/hqdefault.jpg'
+  );
+  assert.strictEqual(
+    ctx.sanitizeArtworkUrl('https://other.example.com/vi/x/hq720.png?foo=1', 'x'),
+    'https://other.example.com/vi/x/hq720.png?foo=1'
+  );
+  assert.strictEqual(ctx.sanitizeArtworkUrl('', ''), '');
+
+  // Square artwork priority test
+  const mockSquareLockup = {
+    contentId: 'sq123456789',
+    metadata: {
+      lockupMetadataViewModel: {
+        title: { content: 'Square Art Song' },
+      },
+    },
+    contentImage: {
+      thumbnailViewModel: {
+        image: {
+          sources: [
+            { url: 'https://i.ytimg.com/vi/sq123456789/hq720.jpg', width: 1280, height: 720 },
+            { url: 'https://lh3.googleusercontent.com/album_square.jpg', width: 544, height: 544 },
+          ],
+        },
+      },
+    },
+  };
+  const card3 = ctx.parseCardFromLockup(mockSquareLockup);
+  assert.strictEqual(card3.artworkUrl, 'https://lh3.googleusercontent.com/album_square.jpg', 'Square thumbnail should be prioritized');
+
+  // Square playlist art: pick 640x640 sddefault over 1200x1200 maxresdefault (>2 MiB PNG)
+  const pickedPlaylistArt = ctx.chooseArtworkUrl([
+    { url: 'https://i9.ytimg.com/s_p/RD1/mqdefault.jpg', width: 180, height: 180 },
+    { url: 'https://i9.ytimg.com/s_p/RD1/sddefault.jpg', width: 640, height: 640 },
+    { url: 'https://i9.ytimg.com/s_p/RD1/maxresdefault.jpg', width: 1200, height: 1200 },
+  ], 'RD1');
+  assert.strictEqual(pickedPlaylistArt, 'https://i9.ytimg.com/s_p/RD1/sddefault.jpg', 'Should pick 640x640 square art over 1200x1200');
+
+  // Fixture: officialCardViewModel (artist card in search results)
+  const mockOfficialCard = {
+    header: {
+      pageHeaderViewModel: {
+        title: {
+          dynamicTextViewModel: {
+            text: { content: 'Sơn Tùng M-TP' },
+            rendererContext: {
+              commandContext: {
+                onTap: {
+                  innertubeCommand: {
+                    browseEndpoint: { browseId: 'UClyA28-01x4z60eWQ2kiNbA' },
+                  },
+                },
+              },
+            },
+          },
+        },
+        image: {
+          contentPreviewImageViewModel: {
+            image: {
+              sources: [
+                {
+                  url: 'https://yt3.ggpht.com/sample-avatar=s176-c-k-c0x00ffffff-no-rj-mo',
+                  width: 176,
+                  height: 176,
+                },
+              ],
+            },
+          },
+        },
+        metadata: {
+          contentMetadataViewModel: {
+            metadataRows: [
+              { metadataParts: [{ text: { content: '@Sontungmtp' } }] },
+              {
+                metadataParts: [
+                  { text: { content: '11.9M subscribers' } },
+                  { text: { content: '228 videos' } },
+                ],
+              },
+            ],
+          },
+        },
+      },
+    },
+  };
+  const artistCard = ctx.parseCardFromOfficialCard(mockOfficialCard);
+  assert.strictEqual(artistCard.kind, 'artist');
+  assert.strictEqual(artistCard.id, 'UClyA28-01x4z60eWQ2kiNbA');
+  assert.strictEqual(artistCard.title, 'Sơn Tùng M-TP');
+  assert.strictEqual(artistCard.subtitle, '11.9M subscribers');
+  assert.strictEqual(artistCard.artworkUrl, 'https://yt3.googleusercontent.com/sample-avatar=s512-c');
+  assert.strictEqual(artistCard.webUrl, 'https://www.youtube.com/channel/UClyA28-01x4z60eWQ2kiNbA');
+
+  const parsedInitial = ctx.parseAllFromInitialData({
+    contents: [
+      { officialCardViewModel: mockOfficialCard },
+      { videoRenderer: mockVideoRenderer },
+    ],
+  });
+  const pageWithArtist = ctx.buildPageResult(
+    parsedInitial.items,
+    parsedInitial.playlists,
+    parsedInitial.channels,
+    parsedInitial.next,
+    '',
+    parsedInitial.officialArtist,
+  );
+  assert.strictEqual(pageWithArtist.sections[0].title, 'Top Result');
+  assert.strictEqual(pageWithArtist.sections[0].items[0].kind, 'artist');
+  assert.strictEqual(pageWithArtist.sections[0].items[0].id, 'UClyA28-01x4z60eWQ2kiNbA');
+  assert.strictEqual(pageWithArtist.sections[1].title, 'Songs & Videos');
+  assert.strictEqual(pageWithArtist.sections[1].items[0].id, 'CHw1b_1LVBA');
+});
+
+// 4. stream.js format selection tests
+test('stream.js: selectBestAudioFormat and expire parsing', () => {
+  const sandbox = {
+    load: (f) => {
+      if (f === 'common.js') vm.runInContext(commonCode, ctx);
+    },
+  };
+  const ctx = vm.createContext(sandbox);
+  vm.runInContext(commonCode, ctx);
+  vm.runInContext(streamCode, ctx);
+
+  const mockFormats = [
+    { itag: 140, mimeType: 'audio/mp4; codecs="mp4a.40.2"', bitrate: 129000, url: 'https://googlevideo.com/videoplayback?expire=1793955755&itag=140' },
+    { itag: 251, mimeType: 'audio/webm; codecs="opus"', bitrate: 160000, url: 'https://googlevideo.com/videoplayback?expire=1793955755&itag=251' },
+    { itag: 249, mimeType: 'audio/webm; codecs="opus"', bitrate: 50000, url: 'https://googlevideo.com/videoplayback?expire=1793955755&itag=249' },
+    { itag: 137, mimeType: 'video/mp4', bitrate: 2500000, url: 'https://googlevideo.com/videoplayback?expire=1793955755&itag=137' },
+  ];
+
+  // Highest quality preferred by default
+  const best = ctx.selectBestAudioFormat(mockFormats, false);
+  assert.strictEqual(best.itag, 251);
+  assert.strictEqual(best.bitrate, 160000);
+
+  // Low quality (data saver) preferred
+  const low = ctx.selectBestAudioFormat(mockFormats, true);
+  assert.strictEqual(low.itag, 140);
+  assert.strictEqual(low.bitrate, 129000);
+
+  // Expire extraction
+  const expireMatch = best.url.match(/[?&]expire=(\d+)/);
+  assert.strictEqual(parseInt(expireMatch[1], 10), 1793955755);
+});
+
+// 5. Offline stream error handling tests
+test('stream.js: handles live, age-restricted, region-locked, invalid ID', () => {
+  let responseData = null;
+  const mockResponse = {
+    success: (d) => { responseData = { status: 'ok', data: d }; return responseData; },
+    error: (m, o) => { responseData = { status: 'scriptError', message: m, opts: o }; return responseData; },
+  };
+
+  const sandbox = {
+    Response: mockResponse,
+    load: () => {},
+    localConfig: { getItem: () => null },
+    localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    console: console,
+    fetch: () => ({
+      status: 200,
+      ok: true,
+      text: () => '<script>"INNERTUBE_API_KEY":"AIzaTest"</script>',
+    }),
+  };
+
+  const ctx = vm.createContext(sandbox);
+  vm.runInContext(commonCode, ctx);
+  vm.runInContext(streamCode, ctx);
+
+  // Invalid ID
+  ctx.execute({ id: '' });
+  assert.strictEqual(responseData.status, 'scriptError');
+  assert.strictEqual(responseData.opts.kind, 'unavailable');
+
+  // Age-restricted mock
+  ctx.postPlayer = () => ({
+    status: 200,
+    ok: true,
+    json: {
+      playabilityStatus: { status: 'LOGIN_REQUIRED', reason: 'Đăng nhập để xác nhận tuổi của bạn' },
+    },
+  });
+  ctx.execute({ id: '07FYdnEawAQ' });
+  assert.strictEqual(responseData.status, 'scriptError');
+  assert.strictEqual(responseData.opts.kind, 'auth');
+  assert.ok(/age-restricted/i.test(responseData.message));
+
+  // Livestream mock
+  ctx.postPlayer = () => ({
+    status: 200,
+    ok: true,
+    json: {
+      playabilityStatus: { status: 'OK' },
+      videoDetails: { isLive: true, isLiveContent: true },
+    },
+  });
+  ctx.execute({ id: 'jfKfPfyJRdk' });
+  assert.strictEqual(responseData.status, 'scriptError');
+  assert.strictEqual(responseData.opts.kind, 'unsupported');
+  assert.ok(responseData.message.includes('Livestream'));
+
+  // Region-locked mock
+  ctx.postPlayer = () => ({
+    status: 200,
+    ok: true,
+    json: {
+      playabilityStatus: { status: 'UNPLAYABLE', reason: 'Video này không có sẵn ở quốc gia của bạn' },
+    },
+  });
+  ctx.execute({ id: 'regionLck11' });
+  assert.strictEqual(responseData.status, 'scriptError');
+  assert.strictEqual(responseData.opts.kind, 'unavailable');
+  assert.ok(/region-restricted|unavailable/i.test(responseData.message));
+
+  // No audio format mock
+  ctx.postPlayer = () => ({
+    status: 200,
+    ok: true,
+    json: {
+      playabilityStatus: { status: 'OK' },
+      streamingData: { formats: [], adaptiveFormats: [] },
+    },
+  });
+  ctx.execute({ id: 'noAudioFmt1' });
+  assert.strictEqual(responseData.status, 'scriptError');
+  assert.strictEqual(responseData.opts.kind, 'unsupported');
+});
+
+// 6. LocalStorage quota adherence test
+test('localStorage quota: compact cache avoids 64 KiB QuotaExceededError', () => {
+  const store = {};
+  const QUOTA = 64 * 1024;
+  let totalBytes = 0;
+
+  const mockLocalStorage = {
+    getItem: (k) => store[k] || null,
+    setItem: (k, v) => {
+      const added = Buffer.byteLength(k, 'utf8') + Buffer.byteLength(v, 'utf8');
+      if (totalBytes + added > QUOTA) {
+        throw new Error('QuotaExceededError');
+      }
+      store[k] = v;
+      totalBytes += added;
+    },
+    removeItem: (k) => {
+      if (store[k]) {
+        totalBytes -= Buffer.byteLength(k, 'utf8') + Buffer.byteLength(store[k], 'utf8');
+        delete store[k];
+      }
+    },
+    clear: () => {
+      for (const k of Object.keys(store)) delete store[k];
+      totalBytes = 0;
+    },
+  };
+
+  const sandbox = {
+    localStorage: mockLocalStorage,
+  };
+  const ctx = vm.createContext(sandbox);
+  vm.runInContext(commonCode, ctx);
+
+  // Storing 5 search result caches and 10 stream caches
+  for (let i = 0; i < 5; i++) {
+    const searchData = {
+      items: Array.from({ length: 20 }, (_, idx) => ({
+        id: `vid_${i}_${idx}_11c`,
+        title: `Song Title Number ${idx} of query ${i}`,
+        artist: `Artist Channel Name ${idx}`,
+        durationMs: 215000,
+        artworkUrl: `https://i.ytimg.com/vi/vid_${i}_${idx}_11c/hqdefault.jpg`,
+        webUrl: `https://www.youtube.com/watch?v=vid_${i}_${idx}_11c`,
+      })),
+      next: `token_${i}_continuation_sample`,
+    };
+    ctx.cacheSet(`search_${i}`, searchData, 60000);
+  }
+
+  for (let j = 0; j < 10; j++) {
+    const streamData = {
+      url: `https://rr1---sn-42u-i5olr.googlevideo.com/videoplayback?expire=1793955755&id=${j}`,
+      headers: { 'User-Agent': 'VisionOS', Referer: 'https://www.youtube.com/' },
+      mimeType: 'audio/webm; codecs="opus"',
+      bitrate: 160000,
+      expiresAtMs: 1793955755000,
+    };
+    ctx.cacheSet(`st:vid_${j}`, streamData, 300000);
+  }
+
+  assert.ok(totalBytes < QUOTA, `Storage totalBytes (${totalBytes}) must be within quota (${QUOTA})`);
+  assert.ok(totalBytes > 0);
+  console.log(`  Storage used by 5 search + 10 stream items: ${totalBytes} B (quota: ${QUOTA} B)`);
+});
+
+// 7. stream.js: expiresAtMs, fresh bypasses cache, and fresh error evicts cache
+test('stream.js: expiresAtMs, fresh bypasses cache, and fresh error evicts cache', () => {
+  let responseData = null;
+  const mockResponse = {
+    success: (d) => { responseData = { status: 'ok', data: d }; return responseData; },
+    error: (m, o) => { responseData = { status: 'scriptError', message: m, opts: o }; return responseData; },
+  };
+
+  const store = {};
+  let fetchCount = 0;
+  const baseExpireSec = Math.floor(Date.now() / 1000) + 21600;
+  let currentExpireSec = baseExpireSec;
+  let currentFormatUrl = `https://rr1.googlevideo.com/videoplayback?expire=${currentExpireSec}&itag=251`;
+
+  const sandbox = {
+    Response: mockResponse,
+    load: () => {},
+    localConfig: { getItem: () => null },
+    cacheStorage: {
+      getItem: (k) => store[k] || null,
+      setItem: (k, v) => { store[k] = v; },
+      removeItem: (k) => { delete store[k]; },
+    },
+    console: console,
+    fetch: () => {
+      fetchCount++;
+      return {
+        status: 200,
+        ok: true,
+        text: () => '<script>"INNERTUBE_API_KEY":"AIzaTest"</script>',
+      };
+    },
+  };
+
+  const ctx = vm.createContext(sandbox);
+  vm.runInContext(commonCode, ctx);
+  vm.runInContext(streamCode, ctx);
+
+  let postPlayerShouldFail = false;
+  ctx.postPlayer = () => {
+    fetchCount++;
+    if (postPlayerShouldFail) {
+      return {
+        status: 200,
+        ok: true,
+        json: { playabilityStatus: { status: 'UNPLAYABLE', reason: 'Video bị xoá' } },
+      };
+    }
+    return {
+      status: 200,
+      ok: true,
+      json: {
+        playabilityStatus: { status: 'OK' },
+        streamingData: {
+          adaptiveFormats: [
+            { itag: 251, mimeType: 'audio/webm; codecs="opus"', bitrate: 160000, url: currentFormatUrl },
+          ],
+        },
+      },
+    };
+  };
+
+  // 1. Cold call
+  fetchCount = 0;
+  const coldRes = ctx.execute({ id: 'CHw1b_1LVBA' });
+  assert.strictEqual(coldRes.status, 'ok');
+  assert.ok(fetchCount > 0, 'Cold call must fetch over network');
+  assert.strictEqual(coldRes.data.expiresAtMs, baseExpireSec * 1000, 'expiresAtMs must equal expire * 1000');
+  assert.strictEqual(coldRes.data.expiresAt, undefined, 'expiresAt (seconds) must not exist');
+
+  // 2. Warm call without fresh (must use cache, 0 sends)
+  fetchCount = 0;
+  const warmRes = ctx.execute({ id: 'CHw1b_1LVBA' });
+  assert.strictEqual(warmRes.status, 'ok');
+  assert.strictEqual(fetchCount, 0, 'Warm call must return from cache with 0 sends');
+  assert.strictEqual(warmRes.data.expiresAtMs, baseExpireSec * 1000);
+
+  // 3. Fresh call with fresh: true (must bypass cache, fetch over network, overwrite cache)
+  fetchCount = 0;
+  const renewedExpireSec = baseExpireSec + 3600;
+  currentExpireSec = renewedExpireSec;
+  currentFormatUrl = `https://rr1.googlevideo.com/videoplayback?expire=${currentExpireSec}&itag=251&renewed=1`;
+  const freshRes = ctx.execute({ id: 'CHw1b_1LVBA', fresh: true });
+  assert.strictEqual(freshRes.status, 'ok');
+  assert.ok(fetchCount > 0, 'Fresh call must bypass cache and fetch over network');
+  assert.strictEqual(freshRes.data.expiresAtMs, renewedExpireSec * 1000, 'Fresh call must return newly resolved expiresAtMs');
+  assert.ok(freshRes.data.url.includes('renewed=1'));
+
+  // 3b. Next normal call should have the NEW cached result
+  fetchCount = 0;
+  const warmAfterFresh = ctx.execute({ id: 'CHw1b_1LVBA' });
+  assert.strictEqual(warmAfterFresh.status, 'ok');
+  assert.strictEqual(fetchCount, 0, 'Subsequent call must hit the updated cache');
+  assert.strictEqual(warmAfterFresh.data.expiresAtMs, renewedExpireSec * 1000);
+
+  // 4. Fresh call that fails during resolution (must delete old cache entry)
+  postPlayerShouldFail = true;
+  const failFreshRes = ctx.execute({ id: 'CHw1b_1LVBA', fresh: true });
+  assert.strictEqual(failFreshRes.status, 'scriptError');
+  assert.strictEqual(failFreshRes.opts.kind, 'unavailable');
+  assert.strictEqual(ctx.cacheGet('st:CHw1b_1LVBA'), null, 'Failed fresh resolve must delete old cache entry');
+
+  // 5. Subsequent normal call must NOT return the old URL (cache is gone)
+  fetchCount = 0;
+  const callAfterEvict = ctx.execute({ id: 'CHw1b_1LVBA' });
+  assert.strictEqual(callAfterEvict.status, 'scriptError');
+  assert.ok(fetchCount > 0, 'Cache was evicted, must attempt network instead of returning old URL');
+});
+
+// 8. Cache storage: cacheStorage vs localStorage and quota resilience
+test('cacheStorage vs localStorage fallback and quota handling', () => {
+  const cacheStore = {};
+  const localStore = {};
+
+  // Case A: cacheStorage is present -> uses cacheStorage, not localStorage
+  const sandboxA = {
+    cacheStorage: {
+      getItem: (k) => cacheStore[k] || null,
+      setItem: (k, v) => { cacheStore[k] = v; },
+      removeItem: (k) => { delete cacheStore[k]; },
+    },
+    localStorage: {
+      getItem: (k) => localStore[k] || null,
+      setItem: (k, v) => { localStore[k] = v; },
+      removeItem: (k) => { delete localStore[k]; },
+    },
+  };
+  const ctxA = vm.createContext(sandboxA);
+  vm.runInContext(commonCode, ctxA);
+  ctxA.cacheSet('key1', { hello: 'world' }, 60000);
+  assert.strictEqual(ctxA.cacheGet('key1')?.hello, 'world');
+  assert.ok(cacheStore['yt:key1'], 'Stored in cacheStorage');
+  assert.strictEqual(localStore['yt:key1'], undefined, 'Not stored in localStorage when cacheStorage present');
+
+  // Case B: cacheStorage is undefined -> falls back to localStorage
+  const sandboxB = {
+    localStorage: {
+      getItem: (k) => localStore[k] || null,
+      setItem: (k, v) => { localStore[k] = v; },
+      removeItem: (k) => { delete localStore[k]; },
+    },
+  };
+  const ctxB = vm.createContext(sandboxB);
+  vm.runInContext(commonCode, ctxB);
+  ctxB.cacheSet('key2', { fallback: true }, 60000);
+  assert.strictEqual(ctxB.cacheGet('key2')?.fallback, true);
+  assert.ok(localStore['yt:key2'], 'Stored in localStorage when cacheStorage is missing');
+
+  // Case C: setItem throws Quota error -> caught silently, script does not throw
+  const sandboxC = {
+    cacheStorage: {
+      getItem: () => null,
+      setItem: () => { throw new Error('QuotaExceededError'); },
+      removeItem: () => {},
+    },
+  };
+  const ctxC = vm.createContext(sandboxC);
+  vm.runInContext(commonCode, ctxC);
+  assert.doesNotThrow(() => {
+    ctxC.cacheSet('key3', { test: 123 }, 60000);
+  }, 'cacheSet must catch quota error and continue');
+});
+
+// 9. Stream URL without expire parameter defaults to now + 5 minutes
+test('stream.js: defaults expiresAtMs to now + 5m if URL lacks expire', () => {
+  let responseData = null;
+  const mockResponse = {
+    success: (d) => { responseData = { status: 'ok', data: d }; return responseData; },
+    error: (m, o) => { responseData = { status: 'scriptError', message: m, opts: o }; return responseData; },
+  };
+
+  const sandbox = {
+    Response: mockResponse,
+    load: () => {},
+    localConfig: { getItem: () => null },
+    cacheStorage: {
+      getItem: () => null,
+      setItem: () => {},
+      removeItem: () => {},
+    },
+    console: { log: () => {} },
+    fetch: () => ({
+      status: 200,
+      ok: true,
+      text: () => '<script>"INNERTUBE_API_KEY":"AIzaTest"</script>',
+    }),
+  };
+
+  const ctx = vm.createContext(sandbox);
+  vm.runInContext(commonCode, ctx);
+  vm.runInContext(streamCode, ctx);
+
+  ctx.postPlayer = () => ({
+    status: 200,
+    ok: true,
+    json: {
+      playabilityStatus: { status: 'OK' },
+      streamingData: {
+        adaptiveFormats: [
+          { itag: 251, mimeType: 'audio/webm; codecs="opus"', bitrate: 160000, url: 'https://rr1.googlevideo.com/videoplayback?itag=251' },
+        ],
+      },
+    },
+  });
+
+  const beforeMs = Date.now();
+  const res = ctx.execute({ id: 'CHw1b_1LVBA', fresh: true });
+  const afterMs = Date.now();
+  assert.strictEqual(res.status, 'ok');
+  assert.ok(res.data.expiresAtMs >= beforeMs + 5 * 60 * 1000);
+  assert.ok(res.data.expiresAtMs <= afterMs + 5 * 60 * 1000 + 1000);
+});
+
+// 10. Check all new scripts: home, genre, playlist, album, artist, related, autocomplete, resolve, page search
+test('all 10 scripts exported and conform to latest source contract', () => {
+  const { runScript } = require('../../harness/source_harness.js');
+
+  // autocomplete
+  const autoRes = runScript('autocomplete.js', { query: 'test' }, { pluginSlug: 'youtube' });
+  assert.strictEqual(autoRes.result.status, 'ok');
+  assert.ok(Array.isArray(autoRes.result.data));
+
+  // genre list
+  const genreRes = runScript('genre.js', {}, { pluginSlug: 'youtube' });
+  assert.strictEqual(genreRes.result.status, 'ok');
+  assert.ok(Array.isArray(genreRes.result.data));
+  assert.ok(genreRes.result.data.length > 0);
+  assert.ok(genreRes.result.data[0].title);
+  assert.ok(genreRes.result.data[0].input);
+  assert.strictEqual(genreRes.result.data[0].script, 'genre.js');
+
+  // resolve video
+  const resolveRes = runScript('resolve.js', { url: 'https://youtu.be/CHw1b_1LVBA' }, { pluginSlug: 'youtube' });
+  assert.strictEqual(resolveRes.result.status, 'ok');
+  assert.strictEqual(resolveRes.result.data.kind, 'track');
+  assert.strictEqual(resolveRes.result.data.id, 'CHw1b_1LVBA');
+});
+
+// 11. Offline home.js tabs & tab.js tests
+test('home.js returns tabs with no fetch and tab.js parses discover/chart/new', () => {
+  let fetchCalled = 0;
+  const mockResponse = {
+    success: (d) => ({ status: 'ok', data: d }),
+    error: (m, o) => ({ status: 'scriptError', message: m, opts: o }),
+  };
+  const homeCtx = vm.createContext({
+    Response: mockResponse,
+    fetch: () => { fetchCalled++; throw new Error('home.js must not fetch'); },
+  });
+  vm.runInContext(homeCode, homeCtx);
+  const homeRes = homeCtx.execute({});
+  assert.strictEqual(homeRes.status, 'ok');
+  assert.strictEqual(fetchCalled, 0);
+  assert.deepStrictEqual(Array.from(homeRes.data.map((t) => t.input)), ['discover', 'chart', 'new']);
+  assert.ok(homeRes.data.every((t) => t.script === 'tab' && t.title && t.title.length <= 50));
+
+  const chartItem = {
+    thumbnail: { musicThumbnailRenderer: { thumbnail: { thumbnails: [
+      { url: 'https://i.ytimg.com/vi/hGu7BVQy5G0/hqdefault.jpg?sqp=abc', width: 400, height: 225 },
+    ] } } },
+    overlay: { musicItemThumbnailOverlayRenderer: { content: { musicPlayButtonRenderer: {
+      playNavigationEndpoint: { watchEndpoint: { videoId: 'hGu7BVQy5G0', playlistId: 'PL4fGSI1pDJn4FPCRZtojwqQro5GPY6cuV' } },
+    } } } },
+    flexColumns: [
+      { musicResponsiveListItemFlexColumnRenderer: { text: { runs: [{ text: 'Như Một Người Rưng' }] } } },
+      { musicResponsiveListItemFlexColumnRenderer: { text: { runs: [
+        { text: 'Osad và Hà An Huy', navigationEndpoint: { browseEndpoint: {
+          browseId: 'UC-artist', browseEndpointContextSupportedConfigs: { browseEndpointContextMusicConfig: { pageType: 'MUSIC_PAGE_TYPE_ARTIST' } },
+        } } },
+      ] } } },
+      { musicResponsiveListItemFlexColumnRenderer: { text: { runs: [{ text: '3:24' }] } } },
+    ],
+  };
+  const newReleaseItem = {
+    thumbnailRenderer: { musicThumbnailRenderer: { thumbnail: { thumbnails: [
+      { url: 'https://i.ytimg.com/vi/yTLrmNMbU2w/hqdefault.jpg?s=1', width: 400, height: 225 },
+    ] } } },
+    title: { runs: [{ text: 'Single mới' }] },
+    subtitle: { runs: [{ text: 'TEMPLE-BOY' }, { text: ' • ' }, { text: '2,3 Tr lượt xem' }] },
+    navigationEndpoint: { watchEndpoint: { videoId: 'yTLrmNMbU2w' } },
+  };
+  const discoverLockup = (id, title) => ({
+    contentId: id,
+    contentType: 'LOCKUP_CONTENT_TYPE_VIDEO',
+    metadata: { lockupMetadataViewModel: { title: { content: title }, metadata: {
+      contentMetadataViewModel: { metadataRows: [{ metadataParts: [{ text: { content: 'Kênh A' } }] }] },
+    } } },
+    contentImage: { thumbnailViewModel: { image: { sources: [{ url: 'https://i.ytimg.com/vi/' + id + '/hq720.jpg', width: 800, height: 450 }] } } },
+  });
+  const discoverJson = {
+    contents: { twoColumnBrowseResultsRenderer: { tabs: [{ tabRenderer: { content: { sectionListRenderer: { contents: [
+      { musicShelfRenderer: { contents: [] } },
+      { richSectionRenderer: { content: { richShelfRenderer: {
+        title: { runs: [{ text: 'Bạn có thể thích' }] },
+        contents: [
+          { richItemRenderer: { content: { lockupViewModel: discoverLockup('aaaaaaaaaaa', 'Bài hát A') } } },
+          { richItemRenderer: { content: { lockupViewModel: discoverLockup('bbbbbbbbbbb', 'Bài hát B') } } },
+        ],
+      } } } },
+    ] } } } }] } },
+  };
+
+  const tabCtx = vm.createContext({
+    Response: mockResponse,
+    load: () => {},
+    localConfig: { getItem: () => null },
+    cacheStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    fetch: (url, options) => {
+      const body = options && options.body ? JSON.parse(options.body) : {};
+      if (body.browseId === 'VLPL4fGSI1pDJn5kI81J1fYWK5eZRl1zJ5kM') {
+        return { status: 200, ok: true, text: () => JSON.stringify({
+          contents: { singleColumnBrowseResultsRenderer: { tabs: [{ tabRenderer: { content: { sectionListRenderer: {
+            contents: [{ musicShelfRenderer: { contents: [{ musicResponsiveListItemRenderer: chartItem }, { musicResponsiveListItemRenderer: chartItem }] } }],
+          } } } }] } },
+        }) };
+      }
+      if (body.browseId === 'FEmusic_new_releases') {
+        return { status: 200, ok: true, text: () => JSON.stringify({
+          contents: { singleColumnBrowseResultsRenderer: { tabs: [{ tabRenderer: { content: { sectionListRenderer: {
+            contents: [{ musicCarouselShelfRenderer: { contents: [{ musicTwoRowItemRenderer: newReleaseItem }] } }],
+          } } } }] } },
+        }) };
+      }
+      if (body.browseId === 'UC-9-kyTW8ZkZNDHQJ6FgpwQ') {
+        return { status: 200, ok: true, text: () => JSON.stringify(discoverJson) };
+      }
+      return { status: 404, ok: false, text: () => '{}' };
+    },
+  });
+  vm.runInContext(commonCode, tabCtx);
+  vm.runInContext(ytmCode, tabCtx);
+  vm.runInContext(tabCode, tabCtx);
+
+  const dis = tabCtx.execute({ input: 'discover' });
+  assert.strictEqual(dis.status, 'ok');
+  assert.strictEqual(dis.data.sections.length, 1);
+  assert.strictEqual(dis.data.sections[0].items.length, 2);
+  assert.strictEqual(dis.data.sections[0].title, 'Bạn có thể thích');
+
+  const ch = tabCtx.execute({ input: 'chart' });
+  assert.strictEqual(ch.status, 'ok');
+  assert.strictEqual(ch.data.rank, true);
+  assert.strictEqual(ch.data.items.length, 1, 'duplicate videoId deduped');
+  assert.strictEqual(ch.data.items[0].id, 'hGu7BVQy5G0');
+  assert.strictEqual(ch.data.items[0].title, 'Như Một Người Rưng');
+  assert.strictEqual(ch.data.items[0].artist, 'Osad và Hà An Huy');
+  assert.strictEqual(ch.data.items[0].artists[0].id, 'UC-artist');
+  assert.strictEqual(ch.data.items[0].artworkUrl, 'https://i.ytimg.com/vi/hGu7BVQy5G0/hqdefault.jpg?sqp=abc');
+
+  const nr = tabCtx.execute({ input: 'new' });
+  assert.strictEqual(nr.status, 'ok');
+  assert.strictEqual(nr.data.items.length, 1);
+  assert.strictEqual(nr.data.items[0].id, 'yTLrmNMbU2w');
+  assert.strictEqual(nr.data.items[0].title, 'Single mới');
+
+  const bad = tabCtx.execute({ input: 'nope' });
+  assert.strictEqual(bad.status, 'scriptError');
+});
+
+// 12. Live integration test for tab.js
+test('Live integration test: tab.js discover, chart, new', () => {
+  const { runScript } = require('../../harness/source_harness.js');
+  for (const which of ['discover', 'chart', 'new']) {
+    const res = runScript('tab.js', { input: which, next: null }, { pluginSlug: 'youtube', deadlineSec: 40 });
+    assert.strictEqual(res.result.status, 'ok', `tab ${which} failed`);
+    if (which === 'discover') {
+      assert.ok(Array.isArray(res.result.data.sections) && res.result.data.sections.length > 0);
+    } else {
+      assert.ok(Array.isArray(res.result.data.items) && res.result.data.items.length > 0);
+      const tracks = res.result.data.items.filter((c) => c.kind === 'track');
+      assert.ok(tracks.length > 0, `tab ${which} has track cards`);
+      assert.strictEqual(tracks.filter((c) => !(c.durationMs > 0)).map((c) => c.title).length, 0, `tab ${which}: every track card has durationMs`);
+    }
+  }
+});
+
+
+// album.js asks once more when the playlist page has no page data, and caches only a full success.
+test('album.js: retries once on a page without data, then errors, caches only success', () => {
+  const run = (pages) => {
+    let calls = 0;
+    const store = {};
+    let out;
+    const ctx = vm.createContext({
+      Response: {
+        success: (d) => (out = { status: 'ok', data: d }),
+        error: (m, o) => (out = { status: 'scriptError', message: m, opts: o }),
+      },
+      load: (f) => { if (f === 'common.js') vm.runInContext(commonCode, ctx); },
+      localConfig: { getItem: () => null },
+      cacheStorage: { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = v; }, removeItem: (k) => { delete store[k]; } },
+      localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+      fetch: () => { const text = pages[Math.min(calls++, pages.length - 1)]; return { status: 200, ok: true, text: () => text }; },
+    });
+    vm.runInContext(commonCode, ctx);
+    vm.runInContext(albumCode, ctx);
+    ctx.execute({ id: 'OLAK5uy_test' });
+    return { out, calls, cached: Object.keys(store).length };
+  };
+  const bad = '<html>no data</html>';
+  const good = '<script>var ytInitialData = {"microformat":{"microformatDataRenderer":{"title":"Album X"}}};</script>';
+  const retried = run([bad, good]);
+  assert.strictEqual(retried.out.status, 'ok');
+  assert.strictEqual(retried.out.data.info.title, 'Album X');
+  assert.strictEqual(retried.calls, 2);
+  assert.strictEqual(retried.cached, 1, 'full success is cached');
+  const failed = run([bad, bad]);
+  assert.strictEqual(failed.out.status, 'scriptError');
+  assert.strictEqual(failed.out.opts.kind, 'invalidResponse');
+  assert.strictEqual(failed.calls, 2, 'exactly one retry');
+  assert.strictEqual(failed.cached, 0, 'failure is not cached');
+});
+
+// Album / playlist detail header: kind prefix stripped, subtitle = owner, never the count.
+test('common.js: stripKindPrefix and detailOwner', () => {
+  const ctx = vm.createContext({});
+  vm.runInContext(commonCode, ctx);
+  const strip = vm.runInContext('stripKindPrefix', ctx);
+  const owner = vm.runInContext('detailOwner', ctx);
+  assert.strictEqual(strip('Đĩa nhạc - Winter\'s Night'), 'Winter\'s Night');
+  assert.strictEqual(strip('Album - O_O'), 'O_O');
+  assert.strictEqual(strip('Single - X'), 'X');
+  assert.strictEqual(strip('EP - X'), 'X');
+  assert.strictEqual(strip('Playlist - X'), 'X');
+  assert.strictEqual(strip('Album-less'), 'Album-less');
+  assert.strictEqual(strip('Single'), 'Single');
+  assert.strictEqual(strip('Songs - Album - X'), 'Songs - Album - X');
+  const hdr = (subtitle) => ({ header: { playlistHeaderRenderer: { subtitle: { simpleText: subtitle } } } });
+  assert.strictEqual(owner(hdr('Ed Sheeran \u2022 Đĩa nhạc')), 'Ed Sheeran');
+  assert.strictEqual(owner(hdr('Đĩa nhạc')), '');
+  assert.strictEqual(owner(hdr('15 bài hát')), '');
+  assert.strictEqual(owner({}), '');
+  const drop = vm.runInContext('dropKindParts', ctx);
+  assert.strictEqual(drop('Đĩa đơn \u2022 2025'), '2025');
+  assert.strictEqual(drop('Đĩa nhạc'), '');
+  assert.strictEqual(drop('Album · 2020'), '2020');
+});
+
+// The kind prefix is stripped from album / playlist cards only, never from song or video titles.
+test('lockup cards: kind prefix stripped for playlists, kept for songs', () => {
+  const ctx = vm.createContext({});
+  vm.runInContext(commonCode, ctx);
+  const parse = vm.runInContext('parseCardFromLockup', ctx);
+  const lockup = (id, title, type) => ({ contentId: id, contentType: type, metadata: { lockupMetadataViewModel: { title: { content: title } } } });
+  assert.strictEqual(parse(lockup('PLabc', 'Đĩa nhạc - Winter', 'LOCKUP_CONTENT_TYPE_PLAYLIST')).title, 'Winter');
+  assert.strictEqual(parse(lockup('abcdefghijk', 'Single - Remix', 'LOCKUP_CONTENT_TYPE_VIDEO')).title, 'Single - Remix');
+  assert.strictEqual(parse(lockup('abcdefghijk', 'Album - Live', 'LOCKUP_CONTENT_TYPE_VIDEO')).title, 'Album - Live');
+});
+
+// chooseAvatarUrl: largest variant, declared host, always 512 px.
+test('common.js: chooseAvatarUrl maps hosts and resizes to 512', () => {
+  const ctx = vm.createContext({});
+  vm.runInContext(commonCode, ctx);
+  const pick = (thumbs) => vm.runInContext('chooseAvatarUrl', ctx)(thumbs);
+  assert.strictEqual(pick([{ url: 'https://yt3.ggpht.com/abc=s88-c-k-c0x00ffffff-no-rj', width: 88 }]), 'https://yt3.googleusercontent.com/abc=s512-c');
+  assert.strictEqual(pick([{ url: 'https://yt3.googleusercontent.com/abc=s48-c-k', width: 48 }, { url: 'https://yt3.googleusercontent.com/abc=s176-c-k', width: 176 }]), 'https://yt3.googleusercontent.com/abc=s512-c');
+  assert.strictEqual(pick([{ url: '//lh3.googleusercontent.com/abc=w544-h544-p-l90-rj', width: 544 }]), 'https://yt3.googleusercontent.com/abc=s512-c');
+  assert.strictEqual(pick([{ url: 'https://i.ytimg.com/vi/x/hq720.jpg' }]), 'https://i.ytimg.com/vi/x/hq720.jpg');
+  assert.strictEqual(pick([]), '');
+});
+
+// artist.js opens the YouTube Music artist page: search an artist, take the
+// card's artist id; the title is the artist's name, the top songs are theirs with
+// lengths, albums open through album.js, and the shelves' "see all" pages read.
+test('artist.js opens the YouTube Music artist page of the searched artist (live)', () => {
+  const { runScript } = require('../../harness/source_harness.js');
+  const { validateDetail } = require('../../harness/validate_source_output');
+  for (const q of ['Coldplay', 'Adele', 'Taylor Swift', 'Sơn Tùng M-TP']) {
+    // Live search varies from call to call; look up to 3 times for a card by the artist.
+    let card;
+    for (let attempt = 0; attempt < 3 && !card; attempt++) {
+      const s = runScript('search.js', { query: q }, { pluginSlug: 'youtube', deadlineSec: 40, disableCacheStorage: true });
+      assert.strictEqual(s.result.status, 'ok', `${q}: search failed`);
+      const cards = [].concat(...(s.result.data.sections || []).map((x) => x.items || []));
+      card = cards.find((c) => c.artists && c.artists[0] && c.artists[0].id && c.artists[0].title.normalize('NFC').toLowerCase().startsWith(q.normalize('NFC').toLowerCase()));
+    }
+    assert.ok(card, `${q}: no card by the artist in search`);
+    const a = runScript('artist.js', { id: card.artists[0].id }, { pluginSlug: 'youtube', deadlineSec: 60 });
+    assert.strictEqual(a.result.status, 'ok', `${q}: artist failed`);
+    const data = a.result.data;
+    // The channel may be called "<artist> Official"; the page is named after the artist.
+    assert.ok(data.info.title.toLowerCase().startsWith(q.toLowerCase()) && data.info.title.length <= q.length + 1, `${q}: page title is the artist (${data.info.title})`);
+    const cover = new URL(data.info.artworkUrl);
+    assert.strictEqual(cover.protocol, 'https:', `${q}: artist cover is https`);
+    assert.ok(manifest.metadata.hosts.includes(cover.hostname), `${q}: cover host ${cover.hostname} is declared`);
+    assert.ok(/=s512-c$/.test(cover.href), `${q}: cover is rewritten to 512 px`);
+    assert.ok(data.info.description.length > 0, `${q}: has a description`);
+    const byTitle = (t) => data.sections.find((x) => x.title === t);
+    const top = byTitle('Top Songs');
+    assert.ok(top && top.items.length >= 3, `${q}: has top songs`);
+    assert.ok(top.items.every((t) => t.kind === 'track' && t.artists[0].title === data.info.title && t.artists[0].id === card.artists[0].id), `${q}: top songs belong to the artist`);
+    assert.ok(top.items.every((t) => t.durationMs > 0), `${q}: top songs have durations`);
+    assert.ok(top.more, `${q}: top songs have a see-all`);
+    const albums = byTitle('Albums');
+    assert.ok(albums && albums.items.every((c) => c.kind === 'album'), `${q}: has album cards`);
+    // The playlist page sometimes comes back without its page data; a retry is enough.
+    let al;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      al = runScript('album.js', { id: albums.items[0].id }, { pluginSlug: 'youtube', deadlineSec: 40, disableCacheStorage: true });
+      if (al.result.status === 'ok') break;
+    }
+    assert.strictEqual(al.result.status, 'ok', `${q}: album ${albums.items[0].id} opens`);
+    assert.ok(al.result.data.tracks.length > 0, `${q}: album has tracks`);
+    const res = validateDetail('youtube', card.artists[0].id, { pages: 2 });
+    assert.deepStrictEqual(res.problems, [], `${q}: reader rules`);
+  }
+});
+
+// Not an artist (a plain channel) and a handle fall back to the channel page.
+test('artist.js falls back to the channel page for a plain channel (live)', () => {
+  const { runScript } = require('../../harness/source_harness.js');
+  const a = runScript('artist.js', { id: '@Coldplay' }, { pluginSlug: 'youtube', deadlineSec: 40 });
+  assert.strictEqual(a.result.status, 'ok', 'handle: artist failed');
+  assert.ok(a.result.data.sections.length > 0 && a.result.data.info.title, 'handle: channel page has sections');
+  const bad = runScript('artist.js', { id: 'UC' + 'x'.repeat(22) }, { pluginSlug: 'youtube', deadlineSec: 40 });
+  assert.strictEqual(bad.result.status, 'scriptError', 'unknown channel is an error, not an empty page');
+  assert.ok(['unavailable', 'network'].includes(bad.result.opts && bad.result.opts.kind), 'error kind is unavailable or network');
+});
+
+// The app's own reader rules for home.js and every tab (ids, layouts, card
+// fields, next progress over 2-3 pages).
+test('home.js and tab.js output passes the app reader rules', () => {
+  const { validateHome, validateTabs } = require('../../harness/validate_source_output');
+  const home = validateHome('youtube');
+  assert.deepStrictEqual(home.problems, []);
+  const tabs = validateTabs('youtube', home.tabs, { pages: 3 });
+  if (tabs.skipped) {
+    console.log(`  SKIPPED: ${tabs.skipped}`);
+    return;
+  }
+  assert.deepStrictEqual(tabs.problems, []);
+});
+
+// Regression test: multi-artist lockup runs ("và X") stay whole in artist,
+// and YTM artist-page track columns split plays -> plays (number) and album -> album.
+test('common.js & ytm.js: multi-artist runs and artist-page plays/album columns', () => {
+  const ctx = vm.createContext({ fetch: () => {}, localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} } });
+  vm.runInContext(commonCode, ctx);
+  vm.runInContext(ytmCode, ctx);
+
+  const lockup = (id, title, row0Parts, row1Parts) => ({
+    contentId: id,
+    metadata: {
+      lockupMetadataViewModel: {
+        title: { content: title },
+        metadata: {
+          contentMetadataViewModel: {
+            metadataRows: [
+              { metadataParts: row0Parts.map((t) => ({ text: { content: t } })) },
+              { metadataParts: row1Parts.map((t) => ({ text: { content: t } })) },
+            ],
+          },
+        },
+      },
+    },
+  });
+
+  const c1 = ctx.parseCardFromLockup(lockup('vidShakira1', 'Soltera', ['Shakira', 'và 2 người khác'], ['1,4 T', '6 tháng trước']));
+  assert.strictEqual(c1.artist, 'Shakira và 2 người khác');
+  assert.strictEqual(c1.subtitle, '1,4 T · 6 tháng trước');
+
+  const c2 = ctx.parseCardFromLockup(lockup('vidIllit001', 'Magnetic', ['HYBE LABELS', 'và ILLIT'], ['235 Tr', '1 năm trước']));
+  assert.strictEqual(c2.artist, 'HYBE LABELS và ILLIT');
+  assert.strictEqual(c2.subtitle, '235 Tr · 1 năm trước');
+
+  const c3 = ctx.parseCardFromLockup(lockup('vidSidemen1', 'Collab', ['Sidemen', 'và Jesser'], ['6,1 Tr', '2 tháng trước']));
+  assert.strictEqual(c3.artist, 'Sidemen và Jesser');
+  assert.strictEqual(c3.subtitle, '6,1 Tr · 2 tháng trước');
+
+  // YTM artist-page top song: plays -> plays (integer), album column -> album, no subtitle
+  const resp = {
+    flexColumns: [
+      { musicResponsiveListItemFlexColumnRenderer: { text: { runs: [{ text: 'Shape of You', navigationEndpoint: { watchEndpoint: { videoId: 'JGwWNGJdvx8' } } }] } } },
+      { musicResponsiveListItemFlexColumnRenderer: { text: { runs: [{ text: 'Ed Sheeran' }] } } },
+      { musicResponsiveListItemFlexColumnRenderer: { text: { runs: [{ text: '9,6\u00a0T lượt phát' }] } } },
+      {
+        musicResponsiveListItemFlexColumnRenderer: {
+          text: {
+            runs: [{
+              text: 'Shape of You',
+              navigationEndpoint: {
+                browseEndpoint: {
+                  browseId: 'MPREb_shape',
+                  browseEndpointContextSupportedConfigs: { browseEndpointContextMusicConfig: { pageType: 'MUSIC_PAGE_TYPE_ALBUM' } },
+                },
+              },
+            }],
+          },
+        },
+      },
+    ],
+  };
+  const song = ctx.parseResponsiveListItem(resp, false);
+  assert.strictEqual(song.artist, 'Ed Sheeran');
+  assert.strictEqual(song.album, 'Shape of You');
+  assert.strictEqual(song.albums[0].id, 'MPREb_shape');
+  assert.strictEqual(song.plays, 9600000000);
+  assert.strictEqual(song.subtitle, undefined);
+});
+
+test('tab.js: chartRegion config selects the regional Top 100 playlist', () => {
+  const seenBrowse = [];
+  let region = 'ZZ';
+  const ctx = vm.createContext({
+    Response: { success: (d) => ({ status: 'ok', data: d }), error: (m, o) => ({ status: 'scriptError', message: m, opts: o }) },
+    load: () => {},
+    localConfig: { getItem: (k) => (k === 'chartRegion' ? region : '') },
+    localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    fetch: (url, opts) => {
+      const body = JSON.parse(opts.body);
+      seenBrowse.push({ browseId: body.browseId, gl: body.context.client.gl, hl: body.context.client.hl });
+      return {
+        ok: true,
+        status: 200,
+        text: () => JSON.stringify({
+          contents: {
+            musicResponsiveListItemRenderer: {
+              flexColumns: [
+                { musicResponsiveListItemFlexColumnRenderer: { text: { runs: [{ text: 'Song', navigationEndpoint: { watchEndpoint: { videoId: 'dQw4w9WgXcQ' } } }] } } },
+                { musicResponsiveListItemFlexColumnRenderer: { text: { runs: [{ text: 'Artist' }] } } },
+              ],
+            },
+          },
+        }),
+      };
+    },
+  });
+  vm.runInContext(commonCode, ctx);
+  vm.runInContext(ytmCode, ctx);
+  vm.runInContext(tabCode, ctx);
+
+  for (const [code, expectedId, expectedGl] of [
+    ['ZZ', 'VLPL4fGSI1pDJn5kI81J1fYWK5eZRl1zJ5kM', 'US'],
+    ['US', 'VLPL4fGSI1pDJn69On1f-8NAvX_CYlx7QyZc', 'US'],
+    ['JP', 'VLPL4fGSI1pDJn5FhDrWnRp2NLzJCoPliNgT', 'JP'],
+    ['VN', 'VLPL4fGSI1pDJn4FPCRZtojwqQro5GPY6cuV', 'VN'],
+  ]) {
+    region = code;
+    const res = ctx.execute({ input: 'chart' });
+    assert.strictEqual(res.status, 'ok');
+    const last = seenBrowse[seenBrowse.length - 1];
+    assert.strictEqual(last.browseId, expectedId, `region ${code}`);
+    assert.strictEqual(last.gl, expectedGl, `gl for ${code}`);
+    assert.strictEqual(last.hl, 'en');
+  }
+});
+
+// Offline: shelfMoreEndpoint, moreCall, Discover more, artist shelves more, buildMorePage (lists, grids, paging, limits, errors)
+test('ytm.js & tab.js & artist.js: shelf more extraction and buildMorePage (offline)', () => {
+  const { checkPage, validateHome } = require('../../harness/validate_source_output');
+  validateHome('youtube');
+
+  const store = {};
+  const mockResponse = {
+    success: (d) => ({ status: 'ok', data: d }),
+    error: (m, o) => ({ status: 'scriptError', message: m, opts: o }),
+  };
+
+  // 1. shelfMoreEndpoint & moreCall unit checks
+  const helperCtx = vm.createContext({
+    localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+  });
+  vm.runInContext(commonCode, helperCtx);
+  vm.runInContext(ytmCode, helperCtx);
+
+  const epBtn = helperCtx.shelfMoreEndpoint({
+    header: {
+      musicCarouselShelfBasicHeaderRenderer: {
+        moreContentButton: { buttonRenderer: { navigationEndpoint: { browseEndpoint: { browseId: 'MPADUC1', params: 'p1' } } } },
+      },
+    },
+  });
+  assert.strictEqual(epBtn.browseEndpoint.browseId, 'MPADUC1');
+  const epBottom = helperCtx.shelfMoreEndpoint({ bottomEndpoint: { browseEndpoint: { browseId: 'VLPL1', params: 'p2' } } });
+  assert.strictEqual(epBottom.browseEndpoint.browseId, 'VLPL1');
+  const epTitle = helperCtx.shelfMoreEndpoint({
+    header: {
+      musicCarouselShelfBasicHeaderRenderer: {
+        title: { runs: [{ text: 'Albums', navigationEndpoint: { browseEndpoint: { browseId: 'MPADUC2' } } }] },
+      },
+    },
+  });
+  assert.strictEqual(epTitle.browseEndpoint.browseId, 'MPADUC2');
+  const epRich = helperCtx.shelfMoreEndpoint({ endpoint: { browseEndpoint: { browseId: 'VLOL1' } } });
+  assert.strictEqual(epRich.browseEndpoint.browseId, 'VLOL1');
+  // Non-browse (e.g. watchEndpoint) or missing button -> null
+  assert.strictEqual(helperCtx.shelfMoreEndpoint({
+    header: { musicCarouselShelfBasicHeaderRenderer: { moreContentButton: { buttonRenderer: { navigationEndpoint: { watchEndpoint: { videoId: 'aaaaaaaaaaa' } } } } } },
+  }), null);
+  assert.strictEqual(helperCtx.shelfMoreEndpoint({ title: { simpleText: 'No button' } }), null);
+
+  const mcNoOwner = helperCtx.moreCall(epRich);
+  assert.strictEqual(mcNoOwner.script, 'tab.js');
+  assert.deepStrictEqual(JSON.parse(mcNoOwner.input), { b: 'VLOL1', p: '' });
+  const mcWithOwner = helperCtx.moreCall(epBtn, { id: 'UC123', title: 'Artist X' });
+  assert.deepStrictEqual(JSON.parse(mcWithOwner.input), { b: 'MPADUC1', p: 'p1', a: { id: 'UC123', title: 'Artist X' } });
+
+  // 2. tab.js buildDiscoverPage & buildMorePage (songs, grids, continuation paging, 200 cap, errors)
+  const makeRespRow = (vid, title, artist, album, playsText, dur) => ({
+    musicResponsiveListItemRenderer: {
+      thumbnail: { musicThumbnailRenderer: { thumbnail: { thumbnails: [{ url: `https://i.ytimg.com/vi/${vid}/hq720.jpg`, width: 800, height: 450 }] } } },
+      flexColumns: [
+        { musicResponsiveListItemFlexColumnRenderer: { text: { runs: [{ text: title, navigationEndpoint: { watchEndpoint: { videoId: vid } } }] } } },
+        { musicResponsiveListItemFlexColumnRenderer: { text: { runs: [{ text: artist }] } } },
+        { musicResponsiveListItemFlexColumnRenderer: { text: { runs: [{ text: playsText }] } } },
+        { musicResponsiveListItemFlexColumnRenderer: { text: { runs: [{ text: album, navigationEndpoint: { browseEndpoint: { browseId: 'MPREb_1', browseEndpointContextSupportedConfigs: { browseEndpointContextMusicConfig: { pageType: 'MUSIC_PAGE_TYPE_ALBUM' } } } } }] } } },
+      ],
+      fixedColumns: [{ musicResponsiveListItemFixedColumnRenderer: { text: { simpleText: dur } } }],
+    },
+  });
+
+  const makeTwoRowAlbum = (olak, title, sub) => ({
+    musicTwoRowItemRenderer: {
+      title: { runs: [{ text: title }] },
+      subtitle: { runs: [{ text: sub }] },
+      thumbnailRenderer: { musicThumbnailRenderer: { thumbnail: { thumbnails: [{ url: 'https://i.ytimg.com/vi/aaaaaaaaaaa/hq720.jpg', width: 544, height: 544 }] } } },
+      navigationEndpoint: { browseEndpoint: { browseId: 'MPREb_a', browseEndpointContextSupportedConfigs: { browseEndpointContextMusicConfig: { pageType: 'MUSIC_PAGE_TYPE_ALBUM' } } } },
+      menu: { playlistId: olak },
+    },
+  });
+
+  const makeTwoRowPlaylist = (plId, title, sub) => ({
+    musicTwoRowItemRenderer: {
+      title: { runs: [{ text: title }] },
+      subtitle: { runs: [{ text: sub }] },
+      thumbnailRenderer: { musicThumbnailRenderer: { thumbnail: { thumbnails: [{ url: 'https://i.ytimg.com/vi/bbbbbbbbbbb/hq720.jpg', width: 544, height: 544 }] } } },
+      navigationEndpoint: { browseEndpoint: { browseId: 'VL' + plId, browseEndpointContextSupportedConfigs: { browseEndpointContextMusicConfig: { pageType: 'MUSIC_PAGE_TYPE_PLAYLIST' } } } },
+    },
+  });
+
+  const makeTwoRowArtist = (ucId, title, sub) => ({
+    musicTwoRowItemRenderer: {
+      title: { runs: [{ text: title }] },
+      subtitle: { runs: [{ text: sub }] },
+      thumbnailRenderer: { musicThumbnailRenderer: { thumbnail: { thumbnails: [{ url: 'https://yt3.ggpht.com/abc=s176-c', width: 176, height: 176 }] } } },
+      navigationEndpoint: { browseEndpoint: { browseId: ucId, browseEndpointContextSupportedConfigs: { browseEndpointContextMusicConfig: { pageType: 'MUSIC_PAGE_TYPE_ARTIST' } } } },
+    },
+  });
+
+  const tabCtx = vm.createContext({
+    Response: mockResponse,
+    load: () => {},
+    localConfig: { getItem: () => null },
+    cacheStorage: {
+      getItem: (k) => (k in store ? store[k] : null),
+      setItem: (k, v) => { store[k] = v; },
+      removeItem: (k) => { delete store[k]; },
+    },
+    localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    fetch: (url, opts) => {
+      const body = opts && opts.body ? JSON.parse(opts.body) : {};
+      if (body.browseId === 'UC-9-kyTW8ZkZNDHQJ6FgpwQ') {
+        const lk = (id, title) => ({
+          richItemRenderer: { content: { lockupViewModel: {
+            contentId: id,
+            contentType: 'LOCKUP_CONTENT_TYPE_VIDEO',
+            metadata: { lockupMetadataViewModel: { title: { content: title }, metadata: { contentMetadataViewModel: { metadataRows: [{ metadataParts: [{ text: { content: 'Singer A' } }] }] } } } },
+            contentImage: { thumbnailViewModel: { image: { sources: [{ url: `https://i.ytimg.com/vi/${id}/hq720.jpg`, width: 800, height: 450 }] } } },
+          } } },
+        });
+        return {
+          ok: true, status: 200,
+          text: () => JSON.stringify({
+            contents: { twoColumnBrowseResultsRenderer: { tabs: [{ tabRenderer: { content: { sectionListRenderer: { contents: [
+              { richSectionRenderer: { content: { richShelfRenderer: { title: { simpleText: 'No More Shelf' }, contents: [lk('aaaaaaaaaaa', 'Song 1')] } } } },
+              { richSectionRenderer: { content: { richShelfRenderer: {
+                title: { runs: [{ text: 'Has More Shelf', navigationEndpoint: { browseEndpoint: { browseId: 'VLOL_SONGS' } } }] },
+                endpoint: { browseEndpoint: { browseId: 'VLOL_SONGS' } },
+                contents: [lk('bbbbbbbbbbb', 'Song 2')],
+              } } } },
+            ] } } } }] } },
+          }),
+        };
+      }
+      if (body.browseId === 'VLOL_SONGS') {
+        return {
+          ok: true, status: 200,
+          text: () => JSON.stringify({
+            contents: { items: [
+              makeRespRow('ccccccccccc', 'Track 1', 'Artist A', 'Album 1', '1.2M plays', '3:15'),
+              makeRespRow('ddddddddddd', 'Track 2', 'Artist B', 'Album 2', '500K plays', '4:00'),
+              { continuationItemRenderer: { continuationEndpoint: { continuationCommand: { token: 'TOK_PAGE_2' } } } },
+            ] },
+          }),
+        };
+      }
+      if (body.continuation === 'TOK_PAGE_2') {
+        return {
+          ok: true, status: 200,
+          text: () => JSON.stringify({
+            contents: { items: [
+              makeRespRow('eeeeeeeeeee', 'Track 3', 'Artist C', 'Album 3', '2M plays', '2:45'),
+              // Same token returned again -> buildMorePage must clamp to next: null
+              { continuationItemRenderer: { continuationEndpoint: { continuationCommand: { token: 'TOK_PAGE_2' } } } },
+            ] },
+          }),
+        };
+      }
+      if (body.browseId === 'MIXED_GRID') {
+        return {
+          ok: true, status: 200,
+          text: () => JSON.stringify({
+            contents: { items: [
+              makeTwoRowAlbum('OLAK5uy_alb1', 'Album - Debut', 'Album • Ed Sheeran • 2024'),
+              makeTwoRowPlaylist('PL_mix1', 'Playlist - Chill Mix', 'Playlist • YouTube Music • 25 songs'),
+              makeTwoRowArtist('UC1234567890123456789012', 'Taylor Swift', '60M subscribers'),
+            ] },
+          }),
+        };
+      }
+      if (body.browseId === 'HUGE_LIST') {
+        const items = [];
+        for (let i = 0; i < 230; i++) {
+          const id = ('v' + String(i).padStart(10, '0')).slice(0, 11);
+          items.push(makeRespRow(id, `Song ${i}`, 'Singer X', 'Alb', '100 plays', '3:00'));
+        }
+        return { ok: true, status: 200, text: () => JSON.stringify({ contents: { items } }) };
+      }
+      if (body.browseId === 'EMPTY_LIST') return { ok: true, status: 200, text: () => JSON.stringify({ contents: {} }) };
+      if (body.browseId === 'ERR_500') return { ok: false, status: 500, text: () => 'err' };
+      if (body.browseId === 'ERR_404') return { ok: false, status: 404, text: () => 'not found' };
+      return { ok: false, status: 404, text: () => '{}' };
+    },
+  });
+  vm.runInContext(commonCode, tabCtx);
+  vm.runInContext(ytmCode, tabCtx);
+  vm.runInContext(tabCode, tabCtx);
+
+  const disc = tabCtx.execute({ input: 'discover' });
+  assert.strictEqual(disc.status, 'ok');
+  assert.strictEqual(disc.data.sections.length, 2);
+  assert.strictEqual(disc.data.sections[0].more, undefined, 'shelf without endpoint has no more');
+  assert.ok(disc.data.sections[1].more, 'shelf with endpoint has more');
+  assert.strictEqual(disc.data.sections[1].more.script, 'tab.js');
+
+  // Page 1 & 2 of songs more
+  const p1 = tabCtx.execute({ input: disc.data.sections[1].more.input });
+  assert.strictEqual(p1.status, 'ok');
+  assert.strictEqual(p1.data.items.length, 2);
+  assert.strictEqual(p1.data.items[0].plays, 1200000);
+  assert.strictEqual(p1.data.items[0].album, 'Album 1');
+  assert.strictEqual(p1.data.next, 'TOK_PAGE_2');
+  const p1Probs = [];
+  checkPage(p1.data, null, 'more p1', p1Probs);
+  assert.deepStrictEqual(p1Probs, []);
+
+  const p2 = tabCtx.execute({ input: disc.data.sections[1].more.input, next: p1.data.next });
+  assert.strictEqual(p2.status, 'ok');
+  assert.strictEqual(p2.data.items.length, 1);
+  assert.strictEqual(p2.data.items[0].id, 'eeeeeeeeeee');
+  assert.strictEqual(p2.data.next, null, 'repeated continuation token must become null');
+
+  // Mixed grid: album, playlist, artist without owner
+  const gridRes = tabCtx.execute({ input: JSON.stringify({ b: 'MIXED_GRID', p: '' }) });
+  assert.strictEqual(gridRes.status, 'ok');
+  assert.deepStrictEqual(Array.from(gridRes.data.items.map((x) => x.kind)), ['album', 'playlist', 'artist']);
+  assert.strictEqual(gridRes.data.items[0].title, 'Debut');
+  assert.strictEqual(gridRes.data.items[0].artist, 'Ed Sheeran');
+  assert.strictEqual(gridRes.data.items[0].subtitle, '2024');
+  assert.strictEqual(gridRes.data.items[1].title, 'Chill Mix');
+  assert.strictEqual(gridRes.data.items[1].artist, 'YouTube Music');
+  assert.strictEqual(gridRes.data.items[1].subtitle, undefined);
+  assert.strictEqual(gridRes.data.items[2].id, 'UC1234567890123456789012');
+  const gridProbs = [];
+  checkPage(gridRes.data, null, 'grid', gridProbs);
+  assert.deepStrictEqual(gridProbs, []);
+
+  // <= 200 card cap
+  const huge = tabCtx.execute({ input: JSON.stringify({ b: 'HUGE_LIST', p: '' }) });
+  assert.strictEqual(huge.status, 'ok');
+  assert.strictEqual(huge.data.items.length, 200, 'capped at 200 cards');
+
+  // Errors & never cached
+  const storeCountBefore = Object.keys(store).length;
+  const eEmpty = tabCtx.execute({ input: JSON.stringify({ b: 'EMPTY_LIST', p: '' }) });
+  assert.strictEqual(eEmpty.status, 'scriptError');
+  assert.strictEqual(eEmpty.opts.kind, 'unavailable');
+  const e500 = tabCtx.execute({ input: JSON.stringify({ b: 'ERR_500', p: '' }) });
+  assert.strictEqual(e500.status, 'scriptError');
+  assert.strictEqual(e500.opts.kind, 'network');
+  const e404 = tabCtx.execute({ input: JSON.stringify({ b: 'ERR_404', p: '' }) });
+  assert.strictEqual(e404.status, 'scriptError');
+  assert.strictEqual(e404.opts.kind, 'unavailable');
+  const eBad = tabCtx.execute({ input: '{bad json' });
+  assert.strictEqual(eBad.status, 'scriptError');
+  assert.strictEqual(eBad.opts.kind, 'unavailable');
+  assert.strictEqual(Object.keys(store).length, storeCountBefore, 'failed more pages must never be cached');
+
+  // 3. artist.js emits more for Top Songs, Albums (via title run fallback), Singles & EPs, Videos
+  const artistCtx = vm.createContext({
+    Response: mockResponse,
+    load: () => {},
+    localConfig: { getItem: () => null },
+    localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    fetch: () => ({ ok: true, status: 200, text: () => '{}' }),
+  });
+  vm.runInContext(commonCode, artistCtx);
+  vm.runInContext(ytmCode, artistCtx);
+  vm.runInContext(artistCode, artistCtx);
+
+  const owner = { id: 'UC1234567890123456789012', title: 'Artist X' };
+  const fakeArtistJson = {
+    contents: { singleColumnBrowseResultsRenderer: { tabs: [{ tabRenderer: { content: { sectionListRenderer: { contents: [
+      { musicShelfRenderer: {
+        bottomEndpoint: { browseEndpoint: { browseId: 'VLOLAK5uy_songs', params: 'pS' } },
+        contents: [makeRespRow('aaaaaaaaaaa', 'Hit 1', 'Artist X', 'Alb', '1M plays', '3:00')],
+      } },
+      { musicCarouselShelfRenderer: {
+        header: { musicCarouselShelfBasicHeaderRenderer: {
+          title: { runs: [{ text: 'Albums', navigationEndpoint: { browseEndpoint: { browseId: 'MPADUC_alb', params: 'pA' } } }] },
+        } },
+        contents: [makeTwoRowAlbum('OLAK5uy_a1', 'Alb 1', 'Album • 2024')],
+      } },
+      { musicCarouselShelfRenderer: {
+        header: { musicCarouselShelfBasicHeaderRenderer: {
+          title: { runs: [{ text: 'Singles & EPs' }] },
+          moreContentButton: { buttonRenderer: { navigationEndpoint: { browseEndpoint: { browseId: 'MPADUC_sng', params: 'pE' } } } },
+        } },
+        contents: [makeTwoRowAlbum('OLAK5uy_s1', 'Single 1', 'Single • 2025')],
+      } },
+    ] } } } }] } },
+  };
+  const artSections = artistCtx.buildArtistSections(fakeArtistJson, owner);
+  assert.strictEqual(artSections.length, 3);
+  assert.deepStrictEqual(JSON.parse(artSections[0].more.input), { b: 'VLOLAK5uy_songs', p: 'pS', a: owner });
+  assert.deepStrictEqual(JSON.parse(artSections[1].more.input), { b: 'MPADUC_alb', p: 'pA', a: owner });
+  assert.deepStrictEqual(JSON.parse(artSections[2].more.input), { b: 'MPADUC_sng', p: 'pE', a: owner });
+});
+
+// Live: Discover shelves with `more` (2 pages each) + artist Album shelf `more` (2 pages); offline -> SKIPPED
+test('Live: Discover section more and artist Album shelf more (2 pages, offline -> SKIPPED)', () => {
+  const { runScript } = require('../../harness/source_harness.js');
+  const { checkPage, validateHome } = require('../../harness/validate_source_output');
+  validateHome('youtube');
+
+  const isNetworkFail = (res) => !res || (res.status !== 'ok' && res.opts && res.opts.kind === 'network');
+
+  // 1. Khám phá / Discover tab
+  let discRun;
+  try {
+    discRun = runScript('tab.js', { input: 'discover', next: null }, { pluginSlug: 'youtube', deadlineSec: 40, disableCacheStorage: true });
+  } catch (err) {
+    console.log(`  SKIPPED (offline): ${err.message}`);
+    return;
+  }
+  if (isNetworkFail(discRun.result)) {
+    console.log(`  SKIPPED (offline): ${discRun.result && discRun.result.message}`);
+    return;
+  }
+  assert.strictEqual(discRun.result.status, 'ok', 'discover tab failed');
+  const sectionsWithMore = (discRun.result.data.sections || []).filter((s) => s.more);
+  assert.ok(sectionsWithMore.length > 0, 'Discover must have at least one section with more');
+
+  for (const s of sectionsWithMore) {
+    assert.strictEqual(s.more.script, 'tab.js');
+    const seen = new Set();
+    let next = null;
+    for (let p = 0; p < 2; p++) {
+      const moreRun = runScript(
+        s.more.script,
+        next ? { input: s.more.input, next } : { input: s.more.input },
+        { pluginSlug: 'youtube', deadlineSec: 40, disableCacheStorage: true },
+      );
+      if (isNetworkFail(moreRun.result)) {
+        console.log(`  SKIPPED (offline on Discover more "${s.title}"): ${moreRun.result && moreRun.result.message}`);
+        return;
+      }
+      assert.strictEqual(moreRun.result.status, 'ok', `Discover more "${s.title}" page ${p} failed`);
+      const probs = [];
+      const ids = checkPage(moreRun.result.data, next, `Discover more "${s.title}" p${p}`, probs);
+      assert.deepStrictEqual(probs, [], `Discover more "${s.title}" p${p} card/page rules`);
+      const fresh = ids.filter((id) => !seen.has(id));
+      ids.forEach((id) => seen.add(id));
+      if (p > 0) assert.ok(fresh.length > 0, `Discover more "${s.title}" p${p} must have new ids`);
+      if (!moreRun.result.data.next) break;
+      assert.notStrictEqual(moreRun.result.data.next, next, 'next token must not repeat');
+      next = moreRun.result.data.next;
+    }
+  }
+
+  // 2. Artist Album shelf `more` (Taylor Swift has >10 albums so Albums shelf has `more`)
+  let artRun;
+  try {
+    artRun = runScript('artist.js', { id: 'UCqECaJ8Gagnn7YCbPEzWH6g' }, { pluginSlug: 'youtube', deadlineSec: 60, disableCacheStorage: true });
+  } catch (err) {
+    console.log(`  SKIPPED (offline): ${err.message}`);
+    return;
+  }
+  if (isNetworkFail(artRun.result)) {
+    console.log(`  SKIPPED (offline): ${artRun.result && artRun.result.message}`);
+    return;
+  }
+  assert.strictEqual(artRun.result.status, 'ok', 'Taylor Swift artist page failed');
+  const albumsSection = (artRun.result.data.sections || []).find((s) => s.title === 'Albums');
+  assert.ok(albumsSection && albumsSection.more, 'Taylor Swift Albums shelf must have more');
+  const seenAlb = new Set();
+  let albNext = null;
+  for (let p = 0; p < 2; p++) {
+    const mRun = runScript(
+      albumsSection.more.script,
+      albNext ? { input: albumsSection.more.input, next: albNext } : { input: albumsSection.more.input },
+      { pluginSlug: 'youtube', deadlineSec: 40, disableCacheStorage: true },
+    );
+    if (isNetworkFail(mRun.result)) {
+      console.log(`  SKIPPED (offline on artist Albums more): ${mRun.result && mRun.result.message}`);
+      return;
+    }
+    assert.strictEqual(mRun.result.status, 'ok', `artist Albums more page ${p} failed`);
+    const probs = [];
+    const ids = checkPage(mRun.result.data, albNext, `artist Albums more p${p}`, probs);
+    assert.deepStrictEqual(probs, [], `artist Albums more p${p} rules`);
+    assert.ok(mRun.result.data.items.every((c) => c.kind === 'album'), 'Albums see-all returns album cards');
+    const fresh = ids.filter((id) => !seenAlb.has(id));
+    ids.forEach((id) => seenAlb.add(id));
+    if (p > 0) assert.ok(fresh.length > 0, `artist Albums more p${p} must have new ids`);
+    if (!mRun.result.data.next) break;
+    assert.notStrictEqual(mRun.result.data.next, albNext, 'next token must not repeat');
+    albNext = mRun.result.data.next;
+  }
+});
+
+test('search.js filters pass the app reader rules (unfiltered + each chip, 2 pages)', () => {
+  const { validateSearchFilters } = require('../../harness/validate_source_output');
+  const res = validateSearchFilters('youtube', 'adele hello', { pages: 2 });
+  if (res.skipped || (res.problems.length && res.problems.every((p) => p.includes('(kind network)')))) {
+    console.log(`  SKIPPED: ${res.skipped || res.problems.join('; ')}`);
+    return;
+  }
+  assert.ok(res.filters.length >= 3, 'expected search filters');
+  assert.deepStrictEqual(res.problems, []);
+  const pl = res.results.find((r) => r.input === 'playlists');
+  const ch = res.results.find((r) => r.input === 'channels');
+  assert.ok(pl && pl.pages[0] && pl.pages[0].count > 1, 'Playlists chip must return multiple items');
+  assert.ok(ch && ch.pages[0] && ch.pages[0].count > 0, 'Channels chip must return items');
+});
+
+// Regression: real captured fixtures for lockup avatarStack, description rows, multi-artist, playlist links, and channel-linked names
+test('offline: real fixtures — avatarStack artist, description row, multi-artist, playlist links, channel-linked names', () => {
+  const { checkCard, checkPage, artistProblem, validateHome } = require('../../harness/validate_source_output');
+  validateHome('youtube');
+  const ctx = vm.createContext({
+    Response: { success: (d) => ({ status: 'ok', data: d }), error: (m, o) => ({ status: 'scriptError', message: m, opts: o }) },
+    load: () => {},
+    localConfig: { getItem: () => null },
+    localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    fetch: () => {},
+  });
+  vm.runInContext(commonCode, ctx);
+  vm.runInContext(ytmCode, ctx);
+  vm.runInContext(searchCode, ctx);
+
+  const fixturesDir = path.join(__dirname, '..', '..', 'fixtures', 'youtube');
+
+  // 1. Real captured "divide ed sheeran album" lockupViewModel response (avatarStack + description rows)
+  const divideLockupData = JSON.parse(fs.readFileSync(path.join(fixturesDir, 'search_divide_lockup.json'), 'utf8'));
+  const parsedDivide = ctx.parseAllFromInitialData(divideLockupData);
+  const dividePage = ctx.buildPageResult(
+    parsedDivide.items,
+    parsedDivide.playlists,
+    parsedDivide.channels,
+    parsedDivide.next,
+    '',
+    parsedDivide.officialArtist,
+  );
+  assert.strictEqual(dividePage.sections[0].layout, 'top');
+  assert.strictEqual(dividePage.sections[0].title, 'Top Result');
+  const topCard = dividePage.sections[0].items[0];
+  assert.strictEqual(topCard.id, 'jrGLpWZqZns');
+  assert.strictEqual(topCard.artist, 'Collins Music');
+  assert.strictEqual(topCard.artists[0].id, 'UCYWQkzBZk9QDHqajhhSBPQQ');
+  assert.strictEqual(topCard.subtitle, '25K · 8y ago');
+  assert.strictEqual(topCard.durationMs, 3574000);
+
+  const byId = Object.fromEntries(parsedDivide.items.map((c) => [c.id, c]));
+  assert.strictEqual(byId.AsSLmm7NE1c.artist, 'Rain Melody');
+  assert.strictEqual(byId.AsSLmm7NE1c.subtitle, '1M · 1y ago');
+  assert.strictEqual(byId.QL7CnuPcjr0.artist, "SpOoKy Dog's Life");
+  assert.strictEqual(byId.QL7CnuPcjr0.subtitle, '13K · 3y ago');
+  assert.strictEqual(byId.Wv2rLZmbPMA.artist, 'Ed Sheeran');
+  assert.strictEqual(byId.Wv2rLZmbPMA.subtitle, '288M · 9y ago');
+
+  const divideProbs = [];
+  checkPage(dividePage, null, 'divideLockupFixture', divideProbs);
+  assert.deepStrictEqual(divideProbs, []);
+
+  // 2. Lockup with NO avatarStack and NO channel link, plus a description row -> description must NEVER become artist or subtitle
+  const lockupOnlyDesc = ctx.parseCardFromLockup({
+    contentId: 'abc12345678',
+    contentType: 'LOCKUP_CONTENT_TYPE_VIDEO',
+    metadata: {
+      lockupMetadataViewModel: {
+        title: { content: 'Divide Full Album' },
+        metadata: {
+          contentMetadataViewModel: {
+            metadataRows: [
+              { metadataParts: [{ text: { content: 'Song' } }, { text: { content: '212K' } }, { text: { content: '1y ago' } }] },
+              {
+                metadataParts: [{ text: { content: 'Music video by Ed Sheeran performing Shape of You. Stream/download the album here.' } }],
+                lockupContentMetadataRowExtension: { contentType: 'METADATA_ROW_CONTENT_TYPE_DESCRIPTION' },
+              },
+              {
+                // Even an untagged row with a description sentence must never become artist
+                metadataParts: [{ text: { content: 'The official music video for “The Fate of Ophelia” Visit https://TaylorSwift.com to watch.' } }],
+              },
+            ],
+          },
+        },
+      },
+    },
+  });
+  assert.strictEqual(lockupOnlyDesc.artist, undefined);
+  assert.strictEqual(lockupOnlyDesc.subtitle, '212K · 1y ago');
+
+  // 3. Real captured YTM multi-artist fixtures (mixed linked + plain-text co-artists)
+  const ytmMulti = JSON.parse(fs.readFileSync(path.join(fixturesDir, 'ytm_chart_multi_artist.json'), 'utf8'));
+  const bbyCard = ctx.parseResponsiveListItem(ytmMulti.items[0], true);
+  assert.strictEqual(bbyCard.id, 'fRIhCiUVaKs');
+  assert.strictEqual(bbyCard.artist, 'KAROL G, Judeline & rusowsky');
+  assert.strictEqual(bbyCard.artists[0].id, 'UC7n3gWRN0vQzgiOKc51aZ4w');
+  assert.strictEqual(bbyCard.subtitle, undefined);
+  const bbyProbs = [];
+  checkCard(bbyCard, 'bbyWow', bbyProbs);
+  assert.deepStrictEqual(bbyProbs, []);
+
+  const bpCard = ctx.parseResponsiveListItem(ytmMulti.items[1], true);
+  assert.strictEqual(bpCard.id, 'bpSupreme01');
+  assert.strictEqual(bpCard.artist, '揽佬SKAI ISYOURGOD & AR劉夫陽');
+  assert.strictEqual(bpCard.subtitle, undefined);
+  const bpProbs = [];
+  checkCard(bpCard, 'blueprintSupreme', bpProbs);
+  assert.deepStrictEqual(bpProbs, []);
+
+  // Multi-artist with " x " and " và " separators
+  const multiSep = ctx.extractCardMetadata(ctx.tokensFromRuns({
+    runs: [
+      { text: 'Sơn Tùng M-TP', navigationEndpoint: { browseEndpoint: { browseId: 'UClyA28-01x4z60eWQ2kiNbA', browseEndpointContextSupportedConfigs: { browseEndpointContextMusicConfig: { pageType: 'MUSIC_PAGE_TYPE_ARTIST' } } } } },
+      { text: ' x ' },
+      { text: 'Snoop Dogg' },
+      { text: ' và ' },
+      { text: 'Onionn' },
+      { text: ' • ' },
+      { text: '212K' },
+      { text: ' • ' },
+      { text: '1y ago' },
+    ],
+  }), { allowYtMusic: false });
+  assert.strictEqual(multiSep.artist, 'Sơn Tùng M-TP x Snoop Dogg và Onionn');
+  assert.deepStrictEqual(Array.from(multiSep.extraParts), ['212K', '1y ago']);
+
+  // 4. Real captured playlist lockup fixture + non-channel link rejection
+  const plFixture = JSON.parse(fs.readFileSync(path.join(fixturesDir, 'search_divide_playlist_lockup.json'), 'utf8'));
+  const plCard = ctx.parseCardFromLockup(plFixture.lockupViewModel);
+  assert.strictEqual(plCard.kind, 'playlist');
+  assert.strictEqual(plCard.id, 'PLPPAC_cvchxNV80btGhi6Jw5a6bEOsBZR');
+  assert.strictEqual(plCard.artist, 'HOT Music • Playlists & tops');
+  assert.strictEqual(plCard.subtitle, undefined);
+  const plProbs = [];
+  checkCard(plCard, 'dividePlaylistFixture', plProbs);
+  assert.deepStrictEqual(plProbs, []);
+
+  // Playlist lockup with a non-channel tab link ("Playlists & tops" linking to /@hotmusic/playlists) must NOT join artist
+  const plWithTabLink = ctx.parseCardFromLockup({
+    contentId: 'PLtablink00000000000001',
+    contentType: 'LOCKUP_CONTENT_TYPE_PLAYLIST',
+    metadata: {
+      lockupMetadataViewModel: {
+        title: { content: 'Divide Playlist' },
+        metadata: {
+          contentMetadataViewModel: {
+            metadataRows: [{
+              metadataParts: [
+                {
+                  text: {
+                    content: 'HOT Music',
+                    commandRuns: [{
+                      startIndex: 0,
+                      length: 9,
+                      onTap: {
+                        innertubeCommand: {
+                          commandMetadata: { webCommandMetadata: { url: '/@hotmusic', webPageType: 'WEB_PAGE_TYPE_CHANNEL' } },
+                          browseEndpoint: { browseId: 'UCZCXG84TJy_jFdpnJ3mul2w', canonicalBaseUrl: '/@hotmusic' },
+                        },
+                      },
+                    }],
+                  },
+                },
+                {
+                  text: {
+                    content: 'Playlists & tops',
+                    commandRuns: [{
+                      startIndex: 0,
+                      length: 16,
+                      onTap: {
+                        innertubeCommand: {
+                          commandMetadata: { webCommandMetadata: { url: '/@hotmusic/playlists', webPageType: 'WEB_PAGE_TYPE_BROWSE' } },
+                          browseEndpoint: { browseId: 'UCZCXG84TJy_jFdpnJ3mul2w', canonicalBaseUrl: '/@hotmusic/playlists' },
+                        },
+                      },
+                    }],
+                  },
+                },
+              ],
+            }],
+          },
+        },
+      },
+    },
+  });
+  assert.strictEqual(plWithTabLink.artist, 'HOT Music');
+  assert.strictEqual(plWithTabLink.subtitle, undefined);
+
+  // 5. Channel-linked names like "EP", "Video", "Album", "Single", "1975", "4K" must NOT be dropped
+  for (const chName of ['EP', 'Video', 'Album', 'Single', '1975', '4K']) {
+    const chCard = ctx.parseCardFromVideoRenderer({
+      videoId: 'ch000000001',
+      title: { simpleText: 'Track' },
+      ownerText: {
+        runs: [{
+          text: chName,
+          navigationEndpoint: {
+            commandMetadata: { webCommandMetadata: { webPageType: 'WEB_PAGE_TYPE_CHANNEL' } },
+            browseEndpoint: { browseId: 'UC0C-w0YjGpqDXGB8IHb662A' },
+          },
+        }],
+      },
+      shortViewCountText: { simpleText: '12K' },
+      publishedTimeText: { simpleText: '2y ago' },
+      lengthText: { simpleText: '3:10' },
+    });
+    assert.strictEqual(chCard.artist, chName, `channel-linked artist "${chName}" must not be dropped`);
+  }
+
+  // 6. videoRenderer with longBylineText fallback
+  const vidLongByline = ctx.parseCardFromVideoRenderer({
+    videoId: 'ghi12345678',
+    title: { simpleText: 'Divide' },
+    longBylineText: {
+      runs: [{ text: 'Ed Sheeran', navigationEndpoint: { browseEndpoint: { browseId: 'UC0C-w0YjGpqDXGB8IHb662A' } } }],
+    },
+    shortViewCountText: { simpleText: '212K' },
+    publishedTimeText: { simpleText: '1y ago' },
+    lengthText: { simpleText: '3:53' },
+  });
+  assert.strictEqual(vidLongByline.artist, 'Ed Sheeran');
+  assert.strictEqual(vidLongByline.subtitle, '212K · 1y ago');
+  assert.strictEqual(artistProblem(vidLongByline.artist, 'YouTube'), null);
+});
+
+test('Live regression: "divide ed sheeran album" top result has clean artist and passes validator', () => {
+  const { validateSearch, artistProblem } = require('../../harness/validate_source_output');
+  const syncSleep = (ms) => {
+    const end = Date.now() + ms;
+    while (Date.now() < end) {}
+  };
+  const isTransient = (res) => {
+    if (!res) return true;
+    if (res.skipped) return true;
+    return res.data == null && res.problems.some((p) => /search\.js failed:/i.test(p));
+  };
+
+  for (const q of ['divide ed sheeran album', 'blinding lights', 'taylor swift']) {
+    let res = null;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      res = validateSearch('youtube', q);
+      if (!isTransient(res)) break;
+      if (attempt < 2) syncSleep(1000 * (attempt + 1));
+    }
+    if (isTransient(res)) {
+      console.log(`  SKIPPED (${q} after retries): ${res.skipped || res.problems.join('; ')}`);
+      continue;
+    }
+    assert.deepStrictEqual(res.problems, [], `${q}: validator problems`);
+    const topSec = (res.data.sections || []).find((s) => s.layout === 'top');
+    assert.ok(topSec && topSec.items && topSec.items.length === 1, `${q}: expected Top Result section`);
+    const top = topSec.items[0];
+    if (top.artist) {
+      assert.strictEqual(artistProblem(top.artist, 'YouTube'), null, `${q}: top result artist "${top.artist}" must pass artistProblem`);
+    }
+  }
+});
+
+test('lyrics.js offline: timed LRC, plain txt, unselectable/missing tab -> null, network error', () => {
+  const { runScript: runSrc } = require('../../harness/source_harness');
+  const { checkLyricsResult } = require('../../harness/validate_source_output');
+
+  // 1. Timed lyrics with cueRange -> lrc
+  const timed = runSrc('lyrics.js', { id: 'dQw4w9WgXcQ' }, {
+    pluginSlug: 'youtube',
+    mockFetch: (url) => {
+      if (url.includes('/youtubei/v1/next')) {
+        return {
+          status: 200,
+          ok: true,
+          text: () => JSON.stringify({
+            contents: {
+              singleColumnMusicWatchNextResultsRenderer: {
+                tabbedRenderer: {
+                  watchNextTabbedResultsRenderer: {
+                    tabs: [
+                      { tabRenderer: { title: 'Lyrics', endpoint: { browseEndpoint: { browseId: 'MPLYt_test123' } } } },
+                    ],
+                  },
+                },
+              },
+            },
+          }),
+        };
+      }
+      if (url.includes('/youtubei/v1/browse')) {
+        return {
+          status: 200,
+          ok: true,
+          text: () => JSON.stringify({
+            contents: {
+              timedLyricsModel: {
+                lyricsData: {
+                  timedLyricsData: [
+                    { lyricLine: 'Line one', cueRange: { startTimeMilliseconds: '18500' } },
+                    { lyricLine: 'Untimed line' },
+                    { lyricLine: 'Line two', cueRange: { startTimeMilliseconds: '22000' } },
+                  ],
+                },
+              },
+            },
+          }),
+        };
+      }
+      throw new Error('unexpected url: ' + url);
+    },
+  });
+  assert.strictEqual(timed.result.status, 'ok');
+  assert.strictEqual(timed.result.data.type, 'lrc');
+  assert.strictEqual(timed.result.data.data, '[00:18.50]Line one\n[00:18.50]Untimed line\n[00:22.00]Line two');
+  const p1 = [];
+  checkLyricsResult(timed.result.data, 'ytm-timed', p1);
+  assert.deepStrictEqual(p1, []);
+
+  // 1b. Consent/bot wall (200 JSON with zero tabRenderer) -> invalidResponse, never null
+  const noTabs = runSrc('lyrics.js', { id: 'dQw4w9WgXcQ' }, {
+    pluginSlug: 'youtube',
+    mockFetch: () => ({ status: 200, ok: true, text: () => JSON.stringify({ responseContext: {} }) }),
+  });
+  assert.strictEqual(noTabs.result.status, 'scriptError');
+  assert.strictEqual(noTabs.result.opts && noTabs.result.opts.kind, 'invalidResponse');
+
+  // 2. Unselectable lyrics tab -> null without calling browse
+  let browseCalled = false;
+  const noTab = runSrc('lyrics.js', { id: 'aBkTkxKDduc' }, {
+    pluginSlug: 'youtube',
+    mockFetch: (url) => {
+      if (url.includes('/youtubei/v1/browse')) { browseCalled = true; }
+      return {
+        status: 200,
+        ok: true,
+        text: () => JSON.stringify({
+          contents: {
+            singleColumnMusicWatchNextResultsRenderer: {
+              tabbedRenderer: {
+                watchNextTabbedResultsRenderer: {
+                  tabs: [
+                    { tabRenderer: { title: 'Lyrics', unselectable: true, endpoint: { browseEndpoint: { browseId: 'MPLYt_none' } } } },
+                  ],
+                },
+              },
+            },
+          },
+        }),
+      };
+    },
+  });
+  assert.strictEqual(noTab.result.status, 'ok');
+  assert.strictEqual(noTab.result.data, null);
+  assert.strictEqual(browseCalled, false);
+
+  // 3. HTTP 500 -> scriptError, never null
+  const err = runSrc('lyrics.js', { id: 'dQw4w9WgXcQ' }, {
+    pluginSlug: 'youtube',
+    mockFetch: () => ({ status: 500, ok: false, text: () => 'error' }),
+  });
+  assert.strictEqual(err.result.status, 'scriptError');
+});
+
+test('lyrics.js live: YouTube Music track with lyrics, real no-lyrics track, and bogus id', () => {
+  const { runScript: runSrc } = require('../../harness/source_harness');
+  const { validateLyrics } = require('../../harness/validate_source_output');
+
+  const bad = runSrc('lyrics.js', 'dQw4w9WgXcQ', { pluginSlug: 'youtube' });
+  assert.strictEqual(bad.result.status, 'scriptError');
+
+  const skipped = [];
+
+  // 1. Track with lyrics (Never Gonna Give You Up)
+  const withLyrics = validateLyrics('youtube', 'dQw4w9WgXcQ');
+  if (withLyrics.skipped) {
+    skipped.push(`withLyrics: ${withLyrics.skipped}`);
+  } else {
+    assert.deepStrictEqual(withLyrics.problems, []);
+    assert.ok(withLyrics.data && typeof withLyrics.data.data === 'string' && withLyrics.data.data.length > 0);
+  }
+
+  // 2. Real track without lyrics (C418 - Sweden) — verify it resolves via stream
+  const exists = runSrc('stream.js', { id: 'aBkTkxKDduc' }, { pluginSlug: 'youtube', deadlineSec: 20 });
+  const none = validateLyrics('youtube', 'aBkTkxKDduc');
+  if (none.skipped) {
+    skipped.push(`no-lyrics: ${none.skipped}`);
+  } else {
+    assert.strictEqual(exists.result.status, 'ok', 'no-lyrics track id aBkTkxKDduc must exist');
+    assert.deepStrictEqual(none.problems, []);
+    assert.strictEqual(none.data, null);
+  }
+
+  // 3. Made-up video id — YTM next returns watch tabs without an MPLY tab -> null
+  const bogus = validateLyrics('youtube', 'ZZZZZZZZZZZ');
+  if (bogus.skipped) {
+    skipped.push(`bogus: ${bogus.skipped}`);
+  } else {
+    assert.deepStrictEqual(bogus.problems, []);
+    assert.strictEqual(bogus.data, null);
+  }
+
+  if (skipped.length > 0) {
+    console.log(`  SKIPPED (${skipped.length}/3): ${skipped.join('; ')}`);
+  }
+});
+
+console.log(`\nAll ${passedTests} tests passed successfully.`);

@@ -141,6 +141,7 @@ src/<type>/<slug>/
 
 ```bash
 python3 tools/build.py             # build dist/ packages and update plugins.json
+node tools/check.js                # run offline checks (seekbar, ai-chat, translate, subtitle rules)
 python3 -I tools/check_seekbar.py  # validate all seekbar skins
 ```
 

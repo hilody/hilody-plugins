@@ -21,7 +21,7 @@ SEEKBAR_DIR = ROOT / "src" / "seekbar"
 LOTTIE_FIXTURES = ROOT / "tools" / "fixtures" / "seekbar" / "lottie"
 
 # python3 -I leaves the script folder off sys.path, so load the sibling module by path
-_spec = importlib.util.spec_from_file_location("lottie_rules", pathlib.Path(__file__).resolve().parent / "lottie_rules.py")
+_spec = importlib.util.spec_from_file_location("lottie_rules", pathlib.Path(__file__).resolve().parent / "seekbar" / "lottie_rules.py")
 lottie_rules = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(lottie_rules)
 

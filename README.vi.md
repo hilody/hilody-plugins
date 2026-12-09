@@ -141,6 +141,7 @@ src/<type>/<slug>/
 
 ```bash
 python3 tools/build.py             # đóng gói vào dist/ và cập nhật plugins.json
+node tools/check.js                # chạy bộ kiểm tra offline (seekbar, ai-chat, translate, subtitle)
 python3 -I tools/check_seekbar.py  # kiểm tra toàn bộ plugin seekbar
 ```
 

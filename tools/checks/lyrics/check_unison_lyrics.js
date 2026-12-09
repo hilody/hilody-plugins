@@ -1,0 +1,224 @@
+// Offline unit tests for src/lyrics/unison: `node tools/check_unison_lyrics.js`.
+const fs = require('fs');
+const path = require('path');
+const assert = require('assert');
+
+const DIR = path.join(__dirname, '..', '..', '..', 'src', 'lyrics', 'unison');
+const FIXTURE_DIR = path.join(__dirname, '..', '..', 'fixtures', 'unison');
+const manifest = JSON.parse(fs.readFileSync(path.join(DIR, 'plugin.json'), 'utf8'));
+const commonCode = fs.readFileSync(path.join(DIR, 'src', 'common.js'), 'utf8');
+const searchCode = fs.readFileSync(path.join(DIR, 'src', 'search.js'), 'utf8');
+const lyricsCode = fs.readFileSync(path.join(DIR, 'src', 'lyrics.js'), 'utf8');
+const blindingLightsFixture = JSON.parse(
+  fs.readFileSync(path.join(FIXTURE_DIR, 'blinding_lights.json'), 'utf8')
+);
+
+const Response = {
+  success: (data) => ({ ok: data === undefined ? null : data }),
+  error: (message, options) => ({ error: String(message), ...(options || {}) }),
+};
+
+function loadModule(code, { fetch }) {
+  const inlined = code.replace(/^\s*load\(['"]common\.js['"]\);?\s*$/gm, commonCode);
+  const factory = new Function(
+    'Response',
+    'fetch',
+    inlined + '\nreturn { execute, parseTtmlLines, ttmlToLyrics, cleanLrc, decodeXmlEntities, parseTtmlTime, formatLrcTime };'
+  );
+  return factory(Response, fetch);
+}
+
+const mockResponse = (status, body, headers = {}) => ({
+  status,
+  ok: status >= 200 && status < 300,
+  headers,
+  header: (name) => headers[name.toLowerCase()] || null,
+  json: () => (typeof body === 'string' ? JSON.parse(body) : body),
+  text: () => (typeof body === 'string' ? body : JSON.stringify(body)),
+});
+
+let n = 0;
+const t = (name, f) => {
+  try {
+    f();
+    n++;
+  } catch (e) {
+    console.error('FAIL', name);
+    throw e;
+  }
+};
+
+t('plugin manifest structure and hosts', () => {
+  assert.strictEqual(manifest.metadata.name, 'Unison');
+  assert.strictEqual(manifest.metadata.type, 'lyrics');
+  assert.strictEqual(manifest.metadata.apiVersion, 1);
+  assert.strictEqual(manifest.metadata.version, 1);
+  assert.strictEqual(manifest.metadata.author, 'hilody');
+  assert.deepStrictEqual(manifest.metadata.languages, ['*']);
+  assert.deepStrictEqual(manifest.metadata.hosts, ['unison.betterlyrics.org']);
+  assert.strictEqual(manifest.script.search, 'search.js');
+  assert.strictEqual(manifest.script.lyrics, 'lyrics.js');
+});
+
+t('search.js parses recorded Blinding Lights TTML fixture', () => {
+  const calls = [];
+  const fetch = (url) => {
+    calls.push(url);
+    return mockResponse(200, blindingLightsFixture);
+  };
+  const mod = loadModule(searchCode, { fetch });
+  const res = mod.execute({
+    title: 'Blinding Lights',
+    artist: 'The Weeknd',
+    album: 'Blinding Lights',
+    durationMs: 200000,
+  });
+
+  assert.strictEqual(calls.length, 1);
+  assert.strictEqual(
+    calls[0],
+    'https://unison.betterlyrics.org/lyrics?song=Blinding%20Lights&artist=The%20Weeknd&duration=200&album=Blinding%20Lights'
+  );
+  assert.strictEqual(res.ok.length, 1);
+  const item = res.ok[0];
+  assert.strictEqual(item.id, '19301');
+  assert.strictEqual(item.title, 'Blinding Lights');
+  assert.strictEqual(item.artist, 'The Weeknd');
+  assert.strictEqual(item.album, 'Blinding Lights');
+  assert.strictEqual(item.durationMs, 201573);
+  assert.ok(typeof item.lyrics === 'string' && item.lyrics.length > 100);
+
+  const lines = item.lyrics.split('\n');
+  assert.strictEqual(lines[0], '[00:27.44] I been tryna call');
+  assert.strictEqual(lines[1], "[00:30.23] I've been on my own for long enough");
+  assert.strictEqual(lines[2], '[00:32.92] Maybe you can show me how to love, maybe');
+});
+
+t('lyrics.js fetches by ID and returns LRC', () => {
+  const calls = [];
+  const fetch = (url) => {
+    calls.push(url);
+    return mockResponse(200, blindingLightsFixture);
+  };
+  const mod = loadModule(lyricsCode, { fetch });
+  const res = mod.execute('19301');
+
+  assert.deepStrictEqual(calls, ['https://unison.betterlyrics.org/lyrics/19301']);
+  assert.strictEqual(res.ok.type, 'lrc');
+  assert.ok(res.ok.data.startsWith('[00:27.44] I been tryna call'));
+});
+
+t('TTML edge cases: no-space spans, background vocals, entities, timestamps, instrumental gaps', () => {
+  const ttml = `
+<tt xmlns="http://www.w3.org/ns/ttml" xmlns:ttm="http://www.w3.org/ns/ttml#metadata">
+  <head><metadata><ttm:title>Edge Case &amp; Test</ttm:title></metadata></head>
+  <body dur="00:02:10.500">
+    <div begin="0:05.000" end="2:00.000">
+      <!-- instrumental gap self-closing and empty -->
+      <p begin="0:05.000" end="0:10.000"/>
+      <p begin="0:10.000" end="0:12.000">   </p>
+      <!-- words without spaces between spans + line start from first word -->
+      <p begin="0:12.000" end="0:15.000" ttm:agent="v1"><span begin="0:12.345" end="0:12.600">to</span><span begin="0:12.600" end="0:13.000">gether</span> <span begin="0:13.100" end="0:13.500">for</span><span begin="0:13.500" end="0:14.000">ever</span></p>
+      <!-- background vocals nested inside main line -->
+      <p begin="1:02.345" end="1:06.000" ttm:agent="v1"><span begin="1:02.345" end="1:03.000">Hello</span> <span ttm:role="x-bg">(<span begin="1:03.100" end="1:03.500">yeah</span> <span begin="1:03.500" end="1:04.000">oh</span>)</span> <span begin="1:04.100" end="1:05.000">world</span></p>
+      <!-- background-vocal-only line should be omitted -->
+      <p begin="1:06.500" end="1:08.000"><span ttm:role="x-bg">(<span begin="1:06.500" end="1:08.000">ooh</span>)</span></p>
+      <!-- XML entities and single-pass &amp;lt; -->
+      <p begin="62.345" end="65.000"><span begin="62.345" end="63.000">Rock &amp; Roll</span> <span begin="63.100" end="63.500">&lt;3</span> <span begin="63.600" end="64.000">&quot;It&apos;s&#x20;OK&quot;</span> <span begin="64.100" end="64.500">&amp;lt;raw&amp;gt;</span></p>
+      <!-- hh:mm:ss.fff timestamp and translation span ignored -->
+      <p begin="00:01:09.999" end="00:01:12.000"><span begin="00:01:09.999" end="00:01:11.000">Carry</span><span ttm:role="x-translation">Ignored translation</span></p>
+      <!-- line-synced p with no spans -->
+      <p begin="75.500" end="78.000">Plain line synced &amp; clean</p>
+      <!-- nested timed spans with spaces between children -->
+      <p begin="80.000" end="83.000"><span begin="80.000" end="83.000"><span begin="80.100" end="81.000">Nested</span> <span begin="81.100" end="82.000">spans</span></span></p>
+    </div>
+  </body>
+</tt>`;
+
+  const mod = loadModule(lyricsCode, {
+    fetch: () => mockResponse(200, { success: true, data: { id: 1, format: 'ttml', lyrics: ttml } }),
+  });
+
+  const parsed = mod.parseTtmlLines(ttml);
+  assert.strictEqual(parsed.length, 6);
+  assert.strictEqual(parsed[0].words.length, 4);
+  assert.strictEqual(parsed[1].bgWords.length, 2);
+
+  const res = mod.execute('1');
+  assert.strictEqual(res.ok.type, 'lrc');
+  assert.deepStrictEqual(res.ok.data.split('\n'), [
+    '[00:12.35] together forever',
+    '[01:02.35] Hello world',
+    '[01:02.35] Rock & Roll <3 "It\'s OK" &lt;raw&gt;',
+    '[01:10.00] Carry',
+    '[01:15.50] Plain line synced & clean',
+    '[01:20.10] Nested spans',
+  ]);
+});
+
+t('enhanced LRC format strips word tags', () => {
+  const enhanced = '[00:10.00] <00:10.00>Hello <00:10.50>world <00:11.00>again\n[00:15.20] <00:15.200>Second line\n[00:20.00]   \n';
+  const mod = loadModule(lyricsCode, {
+    fetch: () => mockResponse(200, { success: true, data: { id: 2, format: 'lrc', lyrics: enhanced } }),
+  });
+  const res = mod.execute('2');
+  assert.deepStrictEqual(res.ok, {
+    data: '[00:10.00] Hello world again\n[00:15.20] Second line',
+    type: 'lrc',
+  });
+});
+
+t('plain text format returns txt', () => {
+  const mod = loadModule(lyricsCode, {
+    fetch: () => mockResponse(200, { success: true, data: { id: 3, format: 'plain', lyrics: 'Line one\r\nLine two\n' } }),
+  });
+  const res = mod.execute('3');
+  assert.deepStrictEqual(res.ok, {
+    data: 'Line one\nLine two',
+    type: 'txt',
+  });
+});
+
+t('404 and empty results handled cleanly', () => {
+  const fetch404 = () => mockResponse(404, { success: false, error: 'Lyrics not found' });
+  const searchMod = loadModule(searchCode, { fetch: fetch404 });
+  assert.deepStrictEqual(searchMod.execute({ title: 'No Song', artist: 'No Artist' }).ok, []);
+
+  const lyricsMod = loadModule(lyricsCode, { fetch: fetch404 });
+  assert.strictEqual(lyricsMod.execute('999999').ok, null);
+
+  const emptyLyricsMod = loadModule(lyricsCode, {
+    fetch: () => mockResponse(200, { success: true, data: { id: 4, format: 'ttml', lyrics: '<tt><body></body></tt>' } }),
+  });
+  assert.strictEqual(emptyLyricsMod.execute('4').ok, null);
+});
+
+t('manual text search splits on dash and falls back to swapped order', () => {
+  const calls = [];
+  const fetch = (url) => {
+    calls.push(url);
+    if (url.includes('song=Blinding%20Lights&artist=The%20Weeknd')) {
+      return mockResponse(200, blindingLightsFixture);
+    }
+    return mockResponse(404, { success: false });
+  };
+  const mod = loadModule(searchCode, { fetch });
+  const res = mod.execute({ text: 'The Weeknd - Blinding Lights' });
+  assert.strictEqual(calls.length, 2);
+  assert.strictEqual(res.ok.length, 1);
+  assert.strictEqual(res.ok[0].id, '19301');
+
+  const noDash = mod.execute({ text: 'Blinding Lights' });
+  assert.deepStrictEqual(noDash.ok, []);
+});
+
+t('handles rate limit 429', () => {
+  const fetch = () => mockResponse(429, {}, { 'retry-after': '7' });
+  const mod = loadModule(lyricsCode, { fetch });
+  const res = mod.execute('19301');
+  assert.strictEqual(res.kind, 'rateLimited');
+  assert.strictEqual(res.retryAfterSec, 7);
+});
+
+console.log('check_unison_lyrics: ' + n + ' tests passed');
+console.log('ok');
