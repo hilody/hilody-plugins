@@ -21,8 +21,12 @@ function execute(input) {
     }
 
     var json = safeJsonParse(rsp.text());
+    if (!json || json.code !== 0) {
+        var err = biliApiError(json, "Invalid Bilibili artist response");
+        return Response.error(err.message, { kind: err.kind });
+    }
     var tracks = [];
-    var raw = json && json.data && Array.isArray(json.data.result) ? json.data.result : [];
+    var raw = json.data && Array.isArray(json.data.result) ? json.data.result : [];
     for (var i = 0; i < raw.length; i++) {
         var card = parseTrackCard(raw[i]);
         if (card) tracks.push(card);

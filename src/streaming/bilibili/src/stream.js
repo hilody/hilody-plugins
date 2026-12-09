@@ -53,7 +53,8 @@ function execute(input) {
 
     var viewJson = safeJsonParse(viewRsp.text());
     if (!viewJson || viewJson.code !== 0 || !viewJson.data) {
-        return fail((viewJson && viewJson.message) || "Bilibili video unavailable", ERROR_KIND.UNAVAILABLE);
+        var viewErr = biliApiError(viewJson, "Failed to load Bilibili video info");
+        return fail(viewErr.message, viewErr.kind);
     }
 
     var cid = viewJson.data.cid;
@@ -82,7 +83,8 @@ function execute(input) {
 
     var playJson = safeJsonParse(playRsp.text());
     if (!playJson || playJson.code !== 0 || !playJson.data) {
-        return fail((playJson && playJson.message) || "Failed to load Bilibili video stream", ERROR_KIND.INVALID_RESPONSE);
+        var playErr = biliApiError(playJson, "Failed to load Bilibili video stream");
+        return fail(playErr.message, playErr.kind);
     }
 
     var dash = playJson.data.dash;

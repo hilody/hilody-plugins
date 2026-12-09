@@ -6,9 +6,35 @@ var ERROR_KIND = {
     AUTH: "auth",               // Video requires VIP or login permissions
     UNAVAILABLE: "unavailable", // Video does not exist, is hidden, invalid ID, or geo-blocked
     UNSUPPORTED: "unsupported", // Video has no audio stream
-    NETWORK: "network",         // Network error or HTTP 5xx server error
+    NETWORK: "network",         // Network error, WAF/risk block, rate limit, or HTTP 5xx
     INVALID_RESPONSE: "invalidResponse" // Bilibili API response structure changed
 };
+
+// Map a failed Bilibili JSON response to { kind, message } in English.
+// Unknown codes stay INVALID_RESPONSE so callers never misclassify them as gone.
+function biliApiError(json, fallbackMessage) {
+    var fallback = fallbackMessage || "Invalid Bilibili response";
+    if (!json || typeof json.code !== "number") {
+        return { kind: ERROR_KIND.INVALID_RESPONSE, message: fallback };
+    }
+    var code = json.code;
+    if (code === -404 || code === 62002 || code === 62004 || code === 62012 || code === -10403) {
+        return {
+            kind: ERROR_KIND.UNAVAILABLE,
+            message: "Bilibili video is unavailable (code " + code + ")"
+        };
+    }
+    if (code === -352 || code === -412 || code === -799) {
+        return {
+            kind: ERROR_KIND.NETWORK,
+            message: "Bilibili request blocked or rate limited (code " + code + ")"
+        };
+    }
+    return {
+        kind: ERROR_KIND.INVALID_RESPONSE,
+        message: code !== 0 ? (fallback + " (code " + code + ")") : fallback
+    };
+}
 
 function trimText(text) {
     return String(text || "").replace(/^[\s\uFEFF\xA0]+|[\s\uFEFF\xA0]+$/g, "");

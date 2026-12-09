@@ -10,6 +10,7 @@ const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'),
 const commonCode = fs.readFileSync(path.join(pluginDir, 'src', 'common.js'), 'utf8');
 const searchCode = fs.readFileSync(path.join(pluginDir, 'src', 'search.js'), 'utf8');
 const streamCode = fs.readFileSync(path.join(pluginDir, 'src', 'stream.js'), 'utf8');
+const resolveCode = fs.readFileSync(path.join(pluginDir, 'src', 'resolve.js'), 'utf8');
 const homeCode = fs.readFileSync(path.join(pluginDir, 'src', 'home.js'), 'utf8');
 const tabCode = fs.readFileSync(path.join(pluginDir, 'src', 'tab.js'), 'utf8');
 
@@ -228,6 +229,131 @@ test('stream.js: resolves DASH audio stream URL and handles custom Referer heade
   const unavailRes = ctx.execute({ id: 'BV1oM4m1X7QB', fresh: true });
   assert.strictEqual(unavailRes.status, 'scriptError');
   assert.strictEqual(unavailRes.opts.kind, 'unavailable');
+
+  // 4c. Video hidden/denied (62002)
+  mockViewCode = 62002;
+  const hiddenRes = ctx.execute({ id: 'BV1oM4m1X7QB', fresh: true });
+  assert.strictEqual(hiddenRes.status, 'scriptError');
+  assert.strictEqual(hiddenRes.opts.kind, 'unavailable');
+
+  // 4d. Blocked/rate-limited codes must NOT report unavailable
+  for (const blockedCode of [-352, -412, -799]) {
+    mockViewCode = blockedCode;
+    const blockedRes = ctx.execute({ id: 'BV1oM4m1X7QB', fresh: true });
+    assert.strictEqual(blockedRes.status, 'scriptError');
+    assert.strictEqual(blockedRes.opts.kind, 'network', `stream view code ${blockedCode} should be network`);
+    assert.notStrictEqual(blockedRes.opts.kind, 'unavailable');
+  }
+
+  // 4e. Unknown code must report invalidResponse (not unavailable)
+  mockViewCode = -999;
+  const unknownViewRes = ctx.execute({ id: 'BV1oM4m1X7QB', fresh: true });
+  assert.strictEqual(unknownViewRes.status, 'scriptError');
+  assert.strictEqual(unknownViewRes.opts.kind, 'invalidResponse');
+
+  // 4f. playurl error code mapping
+  mockViewCode = 0;
+  mockPlayCode = -10403;
+  const geoPlayRes = ctx.execute({ id: 'BV1oM4m1X7QB', fresh: true });
+  assert.strictEqual(geoPlayRes.status, 'scriptError');
+  assert.strictEqual(geoPlayRes.opts.kind, 'unavailable');
+
+  mockPlayCode = -412;
+  const blockedPlayRes = ctx.execute({ id: 'BV1oM4m1X7QB', fresh: true });
+  assert.strictEqual(blockedPlayRes.status, 'scriptError');
+  assert.strictEqual(blockedPlayRes.opts.kind, 'network');
+
+  mockPlayCode = -999;
+  const unknownPlayRes = ctx.execute({ id: 'BV1oM4m1X7QB', fresh: true });
+  assert.strictEqual(unknownPlayRes.status, 'scriptError');
+  assert.strictEqual(unknownPlayRes.opts.kind, 'invalidResponse');
+});
+
+// 4b. resolve.js error code mapping and normal resolution
+test('resolve.js: maps unavailable, blocked, unknown codes, and resolves normal video', () => {
+  const mockResponse = {
+    success: (d) => ({ status: 'ok', data: d }),
+    error: (m, o) => ({ status: 'scriptError', message: m, opts: o }),
+  };
+
+  let mockStatus = 200;
+  let mockBody = {};
+
+  const sandbox = {
+    Response: mockResponse,
+    load: () => {},
+    localConfig: { getItem: () => null },
+    cacheStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    console: console,
+    fetch: (url) => {
+      if (url.includes('/view?')) {
+        return {
+          status: mockStatus,
+          ok: mockStatus >= 200 && mockStatus < 300,
+          text: () => JSON.stringify(mockBody),
+        };
+      }
+      return { status: 200, ok: true, headers: {}, text: () => '' };
+    },
+  };
+
+  const ctx = vm.createContext(sandbox);
+  vm.runInContext(commonCode, ctx);
+  vm.runInContext(resolveCode, ctx);
+
+  // Normal video resolves
+  mockStatus = 200;
+  mockBody = {
+    code: 0,
+    data: {
+      bvid: 'BV17VZpY1ENA',
+      title: 'Normal Video',
+      owner: { name: 'Creator', mid: 42 },
+      duration: 210,
+      pic: '//i0.hdslb.com/bfs/archive/ok.jpg',
+    },
+  };
+  const okRes = ctx.execute({ url: 'https://www.bilibili.com/video/BV17VZpY1ENA' });
+  assert.strictEqual(okRes.status, 'ok');
+  assert.strictEqual(okRes.data.kind, 'track');
+  assert.strictEqual(okRes.data.id, 'BV17VZpY1ENA');
+
+  // -404 and 62002 (and other unavailable codes) -> unavailable
+  for (const code of [-404, 62002, 62004, 62012, -10403]) {
+    mockStatus = 200;
+    mockBody = { code: code, message: '啥都木有' };
+    const r = ctx.execute({ url: 'https://www.bilibili.com/video/BV1GJ411x7h7' });
+    assert.strictEqual(r.status, 'scriptError');
+    assert.strictEqual(r.opts.kind, 'unavailable', `resolve code ${code} should be unavailable`);
+  }
+
+  // Blocked JSON codes -> network (not unavailable)
+  for (const code of [-352, -412, -799]) {
+    mockStatus = 200;
+    mockBody = { code: code, message: '请求被拦截' };
+    const r = ctx.execute({ url: 'https://www.bilibili.com/video/BV1GJ411x7h7' });
+    assert.strictEqual(r.status, 'scriptError');
+    assert.strictEqual(r.opts.kind, 'network', `resolve code ${code} should be network`);
+    assert.notStrictEqual(r.opts.kind, 'unavailable');
+  }
+
+  // Blocked HTTP statuses 412 / 429 -> network (not unavailable)
+  for (const status of [412, 429]) {
+    mockStatus = status;
+    mockBody = { code: -412, message: 'blocked' };
+    const r = ctx.execute({ url: 'https://www.bilibili.com/video/BV1GJ411x7h7' });
+    assert.strictEqual(r.status, 'scriptError');
+    assert.strictEqual(r.opts.kind, 'network', `resolve HTTP ${status} should be network`);
+    assert.notStrictEqual(r.opts.kind, 'unavailable');
+  }
+
+  // Unknown code -> invalidResponse
+  mockStatus = 200;
+  mockBody = { code: -999, message: 'unexpected' };
+  const unknownRes = ctx.execute({ url: 'https://www.bilibili.com/video/BV1GJ411x7h7' });
+  assert.strictEqual(unknownRes.status, 'scriptError');
+  assert.strictEqual(unknownRes.opts.kind, 'invalidResponse');
 });
 
 // 5. stream.js cache contract: warm hits cache, fresh bypasses, fresh failure evicts
