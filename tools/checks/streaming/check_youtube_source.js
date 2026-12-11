@@ -857,7 +857,10 @@ test('album.js: retries once on a page without data, then errors, caches only su
         success: (d) => (out = { status: 'ok', data: d }),
         error: (m, o) => (out = { status: 'scriptError', message: m, opts: o }),
       },
-      load: (f) => { if (f === 'common.js') vm.runInContext(commonCode, ctx); },
+      load: (f) => {
+        if (f === 'common.js') vm.runInContext(commonCode, ctx);
+        else if (f === 'ytm.js') vm.runInContext(ytmCode, ctx);
+      },
       localConfig: { getItem: () => null },
       cacheStorage: { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = v; }, removeItem: (k) => { delete store[k]; } },
       localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
@@ -2572,6 +2575,96 @@ test('playlist.js: RD Mix playlists use YTM next API with pagination (offline + 
   assert.strictEqual(live.result.status, 'ok', 'live RDEM mix failed');
   assert.ok(live.result.data.tracks.length >= 10, 'live RDEM mix should return tracks');
   assert.ok(live.result.data.info.title, 'live RDEM mix should have a title');
+});
+
+test('album.js: MPREb_ YTM album browseId loads tracks, artist, year, and cover (offline + live)', () => {
+  const mockResponse = {
+    success: (d) => ({ status: 'ok', data: d }),
+    error: (m, o) => ({ status: 'scriptError', message: m, opts: o }),
+  };
+  const store = {};
+  const ctx = vm.createContext({
+    Response: mockResponse,
+    load: () => {},
+    localConfig: { getItem: () => null },
+    localStorage: {
+      getItem: (k) => (Object.prototype.hasOwnProperty.call(store, k) ? store[k] : null),
+      setItem: (k, v) => { store[k] = String(v); },
+      removeItem: (k) => { delete store[k]; },
+    },
+    fetch: (url, opts) => {
+      assert.ok(url.includes('music.youtube.com/youtubei/v1/browse'), 'MPREb_ must call YTM browse');
+      const body = JSON.parse(opts.body);
+      if (body.browseId === 'MPREb_empty') {
+        return { ok: true, status: 200, text: () => JSON.stringify({ contents: {} }) };
+      }
+      return {
+        ok: true,
+        status: 200,
+        text: () => JSON.stringify({
+          microformat: { microformatDataRenderer: { urlCanonical: 'https://music.youtube.com/playlist?list=OLAK5uy_test', title: 'Đừng Làm Trái Tim Anh Đau' } },
+          contents: {
+            header: {
+              musicResponsiveHeaderRenderer: {
+                title: { runs: [{ text: 'Đừng Làm Trái Tim Anh Đau' }] },
+                subtitle: { runs: [{ text: 'Single' }, { text: ' • ' }, { text: '2024' }] },
+                straplineTextOne: { runs: [{ text: 'Sơn Tùng M-TP', navigationEndpoint: { browseEndpoint: { browseId: 'UC3muIvzjhubNpJ4Pn_0kCQw' } } }] },
+                thumbnail: { musicThumbnailRenderer: { thumbnail: { thumbnails: [{ url: 'https://yt3.googleusercontent.com/cover=w544-h544-l90-rj', width: 544, height: 544 }] } } },
+              },
+            },
+            musicShelfRenderer: {
+              contents: [{
+                musicResponsiveListItemRenderer: {
+                  flexColumns: [
+                    { musicResponsiveListItemFlexColumnRenderer: { text: { runs: [{ text: 'Đừng Làm Trái Tim Anh Đau', navigationEndpoint: { watchEndpoint: { videoId: 'abPmZCZZrFA' } } }] } } },
+                  ],
+                  fixedColumns: [
+                    { musicResponsiveListItemFixedColumnRenderer: { text: { runs: [{ text: '4:40' }] } } },
+                  ],
+                },
+              }],
+            },
+          },
+        }),
+      };
+    },
+  });
+  vm.runInContext(commonCode, ctx);
+  vm.runInContext(ytmCode, ctx);
+  vm.runInContext(albumCode, ctx);
+
+  const r = ctx.execute({ id: 'MPREb_bg9WRhcMwsj' });
+  assert.strictEqual(r.status, 'ok');
+  assert.strictEqual(r.data.info.title, 'Đừng Làm Trái Tim Anh Đau');
+  assert.strictEqual(r.data.info.subtitle, 'Sơn Tùng M-TP');
+  assert.strictEqual(r.data.info.year, 2024);
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(r.data.info.artists)), [{ id: 'UC3muIvzjhubNpJ4Pn_0kCQw', title: 'Sơn Tùng M-TP' }]);
+  assert.strictEqual(r.data.tracks.length, 1);
+  assert.strictEqual(r.data.tracks[0].id, 'abPmZCZZrFA');
+  assert.strictEqual(r.data.tracks[0].artist, 'Sơn Tùng M-TP');
+  assert.strictEqual(r.data.tracks[0].durationMs, 280000);
+  assert.strictEqual(r.data.tracks[0].artworkUrl, 'https://yt3.googleusercontent.com/cover=w544-h544-l90-rj');
+
+  const e = ctx.execute({ id: 'MPREb_empty' });
+  assert.strictEqual(e.status, 'scriptError');
+  assert.strictEqual(e.opts.kind, 'unavailable');
+
+  // Live check (offline -> SKIPPED)
+  const { runScript } = require('../../harness/source_harness.js');
+  let live;
+  try {
+    live = runScript('album.js', { id: 'MPREb_bg9WRhcMwsj' }, { pluginSlug: 'youtube', deadlineSec: 40, disableCacheStorage: true });
+  } catch (err) {
+    console.log(`  SKIPPED (offline): ${err.message}`);
+    return;
+  }
+  if (!live.result || (live.result.status !== 'ok' && live.result.opts && live.result.opts.kind === 'network')) {
+    console.log(`  SKIPPED (offline): ${live.result && live.result.message}`);
+    return;
+  }
+  assert.strictEqual(live.result.status, 'ok', 'live MPREb_ album failed');
+  assert.ok(live.result.data.tracks.length >= 1, 'live MPREb_ album should return tracks');
+  assert.strictEqual(live.result.data.info.title, 'Đừng Làm Trái Tim Anh Đau');
 });
 
 console.log(`\nAll ${passedTests} tests passed successfully.`);
