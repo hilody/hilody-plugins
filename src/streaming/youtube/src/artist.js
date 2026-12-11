@@ -53,6 +53,7 @@ function buildArtistSections(json, owner) {
     var sections = [];
     var needLength = [];
     var songsDone = false;
+    var visitorData = (json.responseContext && json.responseContext.visitorData) || getYtmVisitorData();
 
     for (var i = 0; i < rows.length; i++) {
         var row = rows[i];
@@ -72,7 +73,7 @@ function buildArtistSections(json, owner) {
             if (songs.length) {
                 needLength.push(songs);
                 var songsSection = { title: "Top Songs", layout: "list", items: songs };
-                var more = moreCall(shelfMoreEndpoint(shelf), owner);
+                var more = moreCall(shelfMoreEndpoint(shelf), owner, visitorData);
                 if (more) songsSection.more = more;
                 sections.push(songsSection);
             }
@@ -93,7 +94,7 @@ function buildArtistSections(json, owner) {
             if (kind === "video") needLength.push(cards);
             var title = kind === "album" ? "Albums" : (kind === "single" ? "Singles & EPs" : "Videos");
             var section = { title: title, layout: "shelf", items: cards };
-            var call = moreCall(shelfMoreEndpoint(carousel), owner);
+            var call = moreCall(shelfMoreEndpoint(carousel), owner, visitorData);
             if (call) section.more = call;
             sections.push(section);
         }

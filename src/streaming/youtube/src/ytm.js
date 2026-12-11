@@ -1,31 +1,58 @@
 // Shared YouTube Music (music.youtube.com) helpers. Loaded after common.js.
 var YTM_BASE = "https://music.youtube.com";
 var YTM_CLIENT_VERSION = "1.20260320.01.00";
+var YTM_VISITOR_CACHE_KEY = "ytm:vd";
+var YTM_VISITOR_TTL_MS = 6 * 60 * 60 * 1000;
+var _ytmVisitorData = "";
 
-function ytmContext() {
-    return {
-        client: {
-            clientName: "WEB_REMIX",
-            clientVersion: YTM_CLIENT_VERSION,
-            hl: YT_PREFERRED_HL,
-            gl: getYoutubeGl()
-        }
+function getYtmVisitorData(override) {
+    if (typeof override === "string" && override) return override;
+    if (_ytmVisitorData) return _ytmVisitorData;
+    var cached = cacheGet(YTM_VISITOR_CACHE_KEY);
+    if (typeof cached === "string" && cached) {
+        _ytmVisitorData = cached;
+        return cached;
+    }
+    return "";
+}
+
+function saveYtmVisitorData(json) {
+    var vd = json && json.responseContext && json.responseContext.visitorData;
+    if (typeof vd !== "string" || !vd) return;
+    // Do not overwrite/seed the session visitorData from an empty messageRenderer error page.
+    if (collectRenderers(json, "messageRenderer").length) return;
+    _ytmVisitorData = vd;
+    cacheSet(YTM_VISITOR_CACHE_KEY, vd, YTM_VISITOR_TTL_MS);
+}
+
+function ytmContext(visitorData) {
+    var client = {
+        clientName: "WEB_REMIX",
+        clientVersion: YTM_CLIENT_VERSION,
+        hl: YT_PREFERRED_HL,
+        gl: getYoutubeGl()
     };
+    var vd = getYtmVisitorData(visitorData);
+    if (vd) client.visitorData = vd;
+    return { client: client };
 }
 
 
 // POST a YouTube Music innertube request (`endpoint` defaults to "browse").
 // A failure comes back as { failure } with its error kind.
-function ytmRequest(body, endpoint) {
-    body.context = ytmContext();
+function ytmRequest(body, endpoint, visitorData) {
+    var vd = getYtmVisitorData(visitorData);
+    body.context = ytmContext(vd);
     var ep = endpoint || "browse";
+    var headers = {
+        "Content-Type": "application/json",
+        "Origin": YTM_BASE,
+        "Referer": YTM_BASE + "/"
+    };
+    if (vd) headers["X-Goog-Visitor-Id"] = vd;
     var rsp = fetch(YTM_BASE + "/youtubei/v1/" + ep + "?prettyPrint=false", {
         method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            "Origin": YTM_BASE,
-            "Referer": YTM_BASE + "/"
-        },
+        headers: headers,
         body: JSON.stringify(body)
     });
     if (!rsp.ok) {
@@ -37,17 +64,18 @@ function ytmRequest(body, endpoint) {
     if (!json) {
         return { failure: Response.error("Invalid YouTube Music response", { kind: ERROR_KIND.INVALID_RESPONSE }) };
     }
+    saveYtmVisitorData(json);
     return { json: json };
 }
 
-function ytmBrowse(browseId, params) {
+function ytmBrowse(browseId, params, visitorData) {
     var body = { browseId: browseId };
     if (params) body.params = params;
-    return ytmRequest(body);
+    return ytmRequest(body, "browse", visitorData);
 }
 
-function ytmContinue(token) {
-    return ytmRequest({ continuation: token });
+function ytmContinue(token, visitorData) {
+    return ytmRequest({ continuation: token }, "browse", visitorData);
 }
 
 function ytmNext(videoId) {
@@ -102,13 +130,16 @@ function shelfMoreEndpoint(shelf) {
 }
 
 // The "see all" call of a YouTube / YouTube Music shelf: the tab script answers it
-// (input is a JSON string: { b: browseId, p: params, a?: { id, title } }, see tab.js buildMorePage).
-function moreCall(endpoint, owner) {
+// (input is a JSON string: { b: browseId, p: params, a?: { id, title }, v?: visitorData }, see tab.js buildMorePage).
+function moreCall(endpoint, owner, visitorData) {
     var browse = endpoint && endpoint.browseEndpoint;
     if (!browse || !browse.browseId) return null;
     var payload = { b: browse.browseId, p: browse.params || "" };
     if (owner && owner.id && owner.title) {
         payload.a = { id: owner.id, title: owner.title };
+    }
+    if (typeof visitorData === "string" && visitorData && visitorData.length <= 300) {
+        payload.v = visitorData;
     }
     var input = JSON.stringify(payload);
     if (input.length > 2000) return null;

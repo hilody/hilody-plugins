@@ -302,12 +302,13 @@ function buildNewReleasePage() {
 var MAX_MORE_PAGE_CARDS = 200;
 
 // "See all" of a YouTube / YouTube Music shelf. `which` is the JSON string
-// moreCall put in the section's `more.input`: { b: browseId, p: params, a?: { id, title } }.
+// moreCall put in the section's `more.input`: { b: browseId, p: params, a?: { id, title }, v?: visitorData }.
 // `next` is the continuation token of the previous page.
 function buildMorePage(which, next) {
     var spec = safeJsonParse(which);
     if (!spec || typeof spec.b !== "string" || !spec.b || spec.b.length > 300
-        || (spec.p != null && typeof spec.p !== "string")) {
+        || (spec.p != null && typeof spec.p !== "string")
+        || (spec.v != null && (typeof spec.v !== "string" || spec.v.length > 300))) {
         return { failure: Response.error("Invalid tab", { kind: ERROR_KIND.UNAVAILABLE }) };
     }
     var owner = null;
@@ -317,7 +318,8 @@ function buildMorePage(which, next) {
         }
         owner = spec.a;
     }
-    var wrap = next ? ytmContinue(next) : ytmBrowse(spec.b, spec.p || "");
+    var visitorData = spec.v || "";
+    var wrap = next ? ytmContinue(next, visitorData) : ytmBrowse(spec.b, spec.p || "", visitorData);
     if (wrap.failure) return wrap;
 
     var items = [];

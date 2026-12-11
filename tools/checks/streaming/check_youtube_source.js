@@ -1396,6 +1396,100 @@ test('ytm.js & tab.js & artist.js: shelf more extraction and buildMorePage (offl
   assert.deepStrictEqual(JSON.parse(artSections[0].more.input), { b: 'VLOLAK5uy_songs', p: 'pS', a: owner });
   assert.deepStrictEqual(JSON.parse(artSections[1].more.input), { b: 'MPADUC_alb', p: 'pA', a: owner });
   assert.deepStrictEqual(JSON.parse(artSections[2].more.input), { b: 'MPADUC_sng', p: 'pE', a: owner });
+
+  // 4. visitorData propagation: artist.js embeds v in more.input, tab.js forwards it on browse & cache ignores messageRenderer
+  const vdStore = {};
+  const seenRequests = [];
+  const vdTabCtx = vm.createContext({
+    Response: mockResponse,
+    load: () => {},
+    localConfig: { getItem: () => null },
+    localStorage: {
+      getItem: (k) => (Object.prototype.hasOwnProperty.call(vdStore, k) ? vdStore[k] : null),
+      setItem: (k, v) => { vdStore[k] = String(v); },
+      removeItem: (k) => { delete vdStore[k]; },
+    },
+    fetch: (url, opts) => {
+      const body = JSON.parse(opts.body);
+      seenRequests.push({ url, headers: opts.headers, body });
+      if (url.includes('get_queue')) return { ok: true, status: 200, text: () => '{}' };
+      const vd = body.context && body.context.client && body.context.client.visitorData;
+      if (!vd) {
+        return {
+          ok: true,
+          status: 200,
+          text: () => JSON.stringify({
+            responseContext: { visitorData: 'BAD_MSG_VD' },
+            contents: { singleColumnBrowseResultsRenderer: { tabs: [{ tabRenderer: { content: { sectionListRenderer: { contents: [
+              { itemSectionRenderer: { contents: [{ messageRenderer: { text: { runs: [{ text: "This user doesn't have any public YouTube Music content" }] } } }] } },
+            ] } } } }] } },
+          }),
+        };
+      }
+      return {
+        ok: true,
+        status: 200,
+        text: () => JSON.stringify({
+          contents: { singleColumnBrowseResultsRenderer: { tabs: [{ tabRenderer: { content: { sectionListRenderer: { contents: [
+            { gridRenderer: { items: [{
+              musicTwoRowItemRenderer: {
+                title: { runs: [{ text: 'Creator Video 1' }] },
+                subtitle: { runs: [{ text: 'Artist X' }, { text: ' • ' }, { text: '73K views' }] },
+                thumbnailRenderer: { musicThumbnailRenderer: { thumbnail: { thumbnails: [{ url: 'https://i.ytimg.com/vi/7WWCsCKjddg/hq720.jpg', width: 800, height: 450 }] } } },
+                navigationEndpoint: { watchEndpoint: { videoId: '7WWCsCKjddg' } },
+              },
+            }] } },
+          ] } } } }] } },
+        }),
+      };
+    },
+  });
+  vm.runInContext(commonCode, vdTabCtx);
+  vm.runInContext(ytmCode, vdTabCtx);
+  vm.runInContext(tabCode, vdTabCtx);
+  vm.runInContext(artistCode, vdTabCtx);
+
+  const creatorArtistJson = {
+    responseContext: { visitorData: 'GOOD_CREATOR_VD' },
+    contents: { singleColumnBrowseResultsRenderer: { tabs: [{ tabRenderer: { content: { sectionListRenderer: { contents: [
+      { musicCarouselShelfRenderer: {
+        header: { musicCarouselShelfBasicHeaderRenderer: {
+          title: { runs: [{ text: 'Videos' }] },
+          moreContentButton: { buttonRenderer: { navigationEndpoint: { browseEndpoint: { browseId: owner.id, params: '6gPiSnapshot' } } } },
+        } },
+        contents: [{
+          musicTwoRowItemRenderer: {
+            title: { runs: [{ text: 'Creator Video 1' }] },
+            subtitle: { runs: [{ text: 'Artist X' }, { text: ' • ' }, { text: '73K views' }] },
+            thumbnailRenderer: { musicThumbnailRenderer: { thumbnail: { thumbnails: [{ url: 'https://i.ytimg.com/vi/7WWCsCKjddg/hq720.jpg', width: 800, height: 450 }] } } },
+            navigationEndpoint: { watchEndpoint: { videoId: '7WWCsCKjddg' } },
+          },
+        }],
+      } },
+    ] } } } }] } },
+  };
+  const creatorSections = vdTabCtx.buildArtistSections(creatorArtistJson, owner);
+  assert.strictEqual(creatorSections.length, 1);
+  assert.strictEqual(creatorSections[0].title, 'Videos');
+  const creatorMoreInput = JSON.parse(creatorSections[0].more.input);
+  assert.strictEqual(creatorMoreInput.v, 'GOOD_CREATOR_VD');
+
+  // Without visitorData -> Empty list AND messageRenderer's BAD_MSG_VD must not be cached
+  const noVdRes = vdTabCtx.buildMorePage(JSON.stringify({ b: owner.id, p: '6gPiSnapshot', a: owner }), '');
+  assert.ok(noVdRes.failure && noVdRes.failure.message === 'Empty list');
+  assert.strictEqual(vdTabCtx.getYtmVisitorData(), '', 'messageRenderer visitorData must not be cached');
+
+  // With spec.v -> sends visitorData in context.client.visitorData & X-Goog-Visitor-Id and returns items
+  const withVdRes = vdTabCtx.buildMorePage(creatorSections[0].more.input, '');
+  assert.ok(!withVdRes.failure && withVdRes.page && withVdRes.page.items.length === 1);
+  assert.strictEqual(withVdRes.page.items[0].id, '7WWCsCKjddg');
+  const browseReq = seenRequests.find((r) => r.url.includes('/browse') && r.body.context.client.visitorData === 'GOOD_CREATOR_VD');
+  assert.ok(browseReq, 'browse request must include context.client.visitorData');
+  assert.strictEqual(browseReq.headers['X-Goog-Visitor-Id'], 'GOOD_CREATOR_VD');
+
+  // Invalid spec.v rejected
+  const badVdRes = vdTabCtx.buildMorePage(JSON.stringify({ b: owner.id, p: 'p', v: 123 }), '');
+  assert.ok(badVdRes.failure && badVdRes.failure.opts.kind === 'unavailable');
 });
 
 // Live: Discover shelves with `more` (2 pages each) + artist Album shelf `more` (2 pages); offline -> SKIPPED
@@ -1488,6 +1582,36 @@ test('Live: Discover section more and artist Album shelf more (2 pages, offline 
     assert.notStrictEqual(mRun.result.data.next, albNext, 'next token must not repeat');
     albNext = mRun.result.data.next;
   }
+
+  // 3. Creator channel Videos shelf `more` (requires visitorData on snapshot params)
+  let creatorRun;
+  try {
+    creatorRun = runScript('artist.js', { id: 'UCiZLTDFNOGtM3s76kbudaOQ' }, { pluginSlug: 'youtube', deadlineSec: 60, disableCacheStorage: true });
+  } catch (err) {
+    console.log(`  SKIPPED (offline on creator artist): ${err.message}`);
+    return;
+  }
+  if (isNetworkFail(creatorRun.result)) {
+    console.log(`  SKIPPED (offline on creator artist): ${creatorRun.result && creatorRun.result.message}`);
+    return;
+  }
+  assert.strictEqual(creatorRun.result.status, 'ok', 'creator artist page failed');
+  const videosSection = (creatorRun.result.data.sections || []).find((s) => s.title === 'Videos');
+  assert.ok(videosSection && videosSection.more, 'creator artist Videos shelf must have more');
+  const vMoreRun = runScript(
+    videosSection.more.script,
+    { input: videosSection.more.input },
+    { pluginSlug: 'youtube', deadlineSec: 40, disableCacheStorage: true },
+  );
+  if (isNetworkFail(vMoreRun.result)) {
+    console.log(`  SKIPPED (offline on creator Videos more): ${vMoreRun.result && vMoreRun.result.message}`);
+    return;
+  }
+  assert.strictEqual(vMoreRun.result.status, 'ok', 'creator artist Videos see-all failed');
+  const vProbs = [];
+  checkPage(vMoreRun.result.data, null, 'creator artist Videos more', vProbs);
+  assert.deepStrictEqual(vProbs, [], 'creator artist Videos more rules');
+  assert.ok(vMoreRun.result.data.items.length > 10, 'creator artist Videos see-all must return full list');
 });
 
 test('search.js filters pass the app reader rules (unfiltered + each chip, 2 pages)', () => {
