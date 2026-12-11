@@ -12,67 +12,6 @@ function webNextContext() {
     };
 }
 
-function ytmRadioContinuationToken(json) {
-    var radio = collectRenderers(json, "nextRadioContinuationData");
-    for (var i = 0; i < radio.length; i++) {
-        if (radio[i] && radio[i].continuation) return radio[i].continuation;
-    }
-    return ytmContinuationToken(json) || null;
-}
-
-function parsePlaylistPanelVideo(panel) {
-    if (!panel || !panel.videoId || panel.unplayableText) return null;
-    var videoId = trimText(panel.videoId);
-    if (!videoId) return null;
-    var title = getTextValue(panel.title);
-    if (!title) return null;
-
-    var byline = panel.longBylineText || panel.shortBylineText;
-    var parsed = extractCardMetadata(tokensFromRuns(byline), {
-        allowYtMusic: false,
-        allowUnlinkedFallback: true
-    });
-    var artist = parsed.artist;
-    var channelId = parsed.channelId;
-    var durationMs = parseDurationMs(getTextValue(panel.lengthText)) || parsed.durationMs;
-    var thumbs = panel.thumbnail && panel.thumbnail.thumbnails ? panel.thumbnail.thumbnails : null;
-    var artworkUrl = chooseArtworkUrl(thumbs, videoId);
-    var extra = joinExtraParts(parsed.extraParts, artist);
-
-    var card = {
-        kind: "track",
-        id: videoId,
-        title: title,
-        artists: artist ? [{ id: channelId || "", title: artist }] : [],
-        artworkUrl: artworkUrl,
-        webUrl: YT_BASE + "/watch?v=" + videoId
-    };
-    if (artist) card.artist = artist;
-    if (parsed.albumInfo && parsed.albumInfo.title) {
-        card.album = parsed.albumInfo.title;
-        if (parsed.albumInfo.id) card.albums = [{ id: parsed.albumInfo.id, title: parsed.albumInfo.title }];
-    }
-    if (parsed.plays > 0) card.plays = parsed.plays;
-    if (extra) card.subtitle = extra;
-    if (durationMs > 0) card.durationMs = durationMs;
-    return card;
-}
-
-function parseYtmMixTracks(json, seedId) {
-    var panels = collectRenderers(json, "playlistPanelVideoRenderer");
-    var items = [];
-    var seen = {};
-    if (seedId) seen[seedId] = true;
-    for (var i = 0; i < panels.length; i++) {
-        var card = parsePlaylistPanelVideo(panels[i]);
-        if (card && !seen[card.id]) {
-            seen[card.id] = true;
-            items.push(card);
-        }
-    }
-    return items;
-}
-
 function fetchYtmMix(seedId, continuation) {
     var body = continuation
         ? { continuation: continuation, isAudioOnly: true, enablePersistentPlaylistPanel: true }

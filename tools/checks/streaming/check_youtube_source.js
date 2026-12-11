@@ -2250,6 +2250,7 @@ test('playlist.js & common.js: continuationItemViewModel paging, sibling guard, 
     },
   });
   vm.runInContext(commonCode, ctx);
+  vm.runInContext(ytmCode, ctx);
   vm.runInContext(playlistCode, ctx);
 
   // Page 1: all 3 tracks (including PL/VL/RD videoIds) kept as tracks, next = tokPage2
@@ -2462,6 +2463,115 @@ test('related.js: YTM Mix with pagination, unplayable filter, and WEB fallback w
   assert.strictEqual(w2.data.items[0].id, 'webTrack002');
   assert.strictEqual(w2.data.items[0].durationMs, 195000);
   assert.strictEqual(w2.data.next, null);
+});
+
+test('playlist.js: RD Mix playlists use YTM next API with pagination (offline + live)', () => {
+  const playlistCode = fs.readFileSync(path.join(pluginDir, 'src', 'playlist.js'), 'utf8');
+  const mockResponse = {
+    success: (d) => ({ status: 'ok', data: d }),
+    error: (m, o) => ({ status: 'scriptError', message: m, opts: o }),
+  };
+
+  const store = {};
+  const seenBodies = [];
+  const ctx = vm.createContext({
+    Response: mockResponse,
+    load: () => {},
+    localConfig: { getItem: () => null },
+    localStorage: {
+      getItem: (k) => (Object.prototype.hasOwnProperty.call(store, k) ? store[k] : null),
+      setItem: (k, v) => { store[k] = String(v); },
+      removeItem: (k) => { delete store[k]; },
+    },
+    fetch: (url, opts) => {
+      assert.ok(url.includes('music.youtube.com/youtubei/v1/next'), 'RD mix must call YTM next: ' + url);
+      const body = JSON.parse(opts.body);
+      seenBodies.push(body);
+      if (body.continuation === 'RADIO_TOK_2') {
+        return {
+          ok: true,
+          status: 200,
+          text: () => JSON.stringify({
+            contents: {
+              playlistPanelRenderer: {
+                contents: [
+                  { playlistPanelVideoRenderer: { videoId: 'mixTrack002', title: { runs: [{ text: 'Mix Song 2' }] }, shortBylineText: { runs: [{ text: 'Artist 2' }] }, lengthText: { runs: [{ text: '3:30' }] }, thumbnail: { thumbnails: [{ url: 'https://i.ytimg.com/vi/mixTrack002/hq720.jpg', width: 720, height: 404 }] } } },
+                ],
+              },
+            },
+          }),
+        };
+      }
+      if (body.playlistId === 'RDEMempty') {
+        return { ok: true, status: 200, text: () => JSON.stringify({ contents: {} }) };
+      }
+      return {
+        ok: true,
+        status: 200,
+        text: () => JSON.stringify({
+          contents: {
+            header: { musicQueueHeaderRenderer: { title: { runs: [{ text: 'Playing from' }] }, subtitle: { runs: [{ text: 'Sơn Tùng M-TP Mix' }] } } },
+            playlistPanelRenderer: {
+              contents: [
+                { playlistPanelVideoRenderer: { videoId: 'mixTrack001', title: { runs: [{ text: 'Mix Song 1' }] }, longBylineText: { runs: [{ text: 'Sơn Tùng M-TP', navigationEndpoint: { browseEndpoint: { browseId: 'UC3muIvzjhubNpJ4Pn_0kCQw' } } }] }, lengthText: { runs: [{ text: '4:05' }] }, thumbnail: { thumbnails: [{ url: 'https://yt3.googleusercontent.com/abc=w544-h544-l90-rj', width: 544, height: 544 }] } } },
+              ],
+              continuations: [{ nextRadioContinuationData: { continuation: 'RADIO_TOK_2' } }],
+            },
+          },
+        }),
+      };
+    },
+  });
+  vm.runInContext(commonCode, ctx);
+  vm.runInContext(ytmCode, ctx);
+  vm.runInContext(playlistCode, ctx);
+
+  assert.strictEqual(ctx.isMixPlaylistId('RDEMeyKnYmm7ScRhnRO9nwOSNA'), true);
+  assert.strictEqual(ctx.isMixPlaylistId('RD7zh2QCjp818'), true);
+  assert.strictEqual(ctx.isMixPlaylistId('RDAMVM7zh2QCjp818'), true);
+  assert.strictEqual(ctx.isMixPlaylistId('RDCLAK5uy_abc123'), false, 'curated RDCLAK5uy_ stays on HTML playlist');
+  assert.strictEqual(ctx.isMixPlaylistId('PL12345'), false);
+
+  const p1 = ctx.execute({ id: 'RDEMeyKnYmm7ScRhnRO9nwOSNA' });
+  assert.strictEqual(p1.status, 'ok');
+  assert.strictEqual(p1.data.info.title, 'Sơn Tùng M-TP Mix');
+  assert.strictEqual(p1.data.tracks.length, 1);
+  assert.strictEqual(p1.data.tracks[0].id, 'mixTrack001');
+  assert.strictEqual(p1.data.tracks[0].durationMs, 245000);
+  assert.strictEqual(p1.data.next, 'ytm:RADIO_TOK_2');
+
+  const p2 = ctx.execute({ id: 'RDEMeyKnYmm7ScRhnRO9nwOSNA', next: p1.data.next });
+  assert.strictEqual(p2.status, 'ok');
+  assert.strictEqual(p2.data.tracks.length, 1);
+  assert.strictEqual(p2.data.tracks[0].id, 'mixTrack002');
+  assert.strictEqual(p2.data.next, null);
+
+  // RD<videoId> also passes videoId seed
+  const pVid = ctx.execute({ id: 'RD7zh2QCjp818' });
+  assert.strictEqual(pVid.status, 'ok');
+  assert.strictEqual(seenBodies[seenBodies.length - 1].videoId, '7zh2QCjp818');
+
+  // Empty mix -> unavailable
+  const pEmpty = ctx.execute({ id: 'RDEMempty' });
+  assert.strictEqual(pEmpty.status, 'scriptError');
+  assert.strictEqual(pEmpty.opts.kind, 'unavailable');
+
+  // Live check (offline -> SKIPPED)
+  const { runScript } = require('../../harness/source_harness.js');
+  let live;
+  try {
+    live = runScript('playlist.js', { id: 'RDEMeyKnYmm7ScRhnRO9nwOSNA' }, { pluginSlug: 'youtube', deadlineSec: 40, disableCacheStorage: true });
+  } catch (err) {
+    console.log(`  SKIPPED (offline): ${err.message}`);
+    return;
+  }
+  if (!live.result || (live.result.status !== 'ok' && live.result.opts && live.result.opts.kind === 'network')) {
+    console.log(`  SKIPPED (offline): ${live.result && live.result.message}`);
+    return;
+  }
+  assert.strictEqual(live.result.status, 'ok', 'live RDEM mix failed');
+  assert.ok(live.result.data.tracks.length >= 10, 'live RDEM mix should return tracks');
+  assert.ok(live.result.data.info.title, 'live RDEM mix should have a title');
 });
 
 console.log(`\nAll ${passedTests} tests passed successfully.`);

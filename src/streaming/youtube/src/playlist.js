@@ -1,4 +1,75 @@
 load("common.js");
+load("ytm.js");
+
+// Auto-generated YouTube Mixes (RDEM..., RDMM..., RDAMVM..., RD<videoId>) are
+// unviewable on /playlist?list=... and must be loaded via YouTube Music `next`.
+// Curated YTM playlists (RDCLAK5uy_...) still work via /playlist?list=...
+function isMixPlaylistId(id) {
+    return /^RD(?!CLAK5uy_)/.test(id);
+}
+
+function extractMixTitle(json) {
+    var headers = collectRenderers(json, "musicQueueHeaderRenderer");
+    for (var i = 0; i < headers.length; i++) {
+        var sub = trimText(getTextValue(headers[i].subtitle));
+        if (sub) return stripKindPrefix(sub) || sub;
+    }
+    return "";
+}
+
+function fetchMixPlaylist(id, continuation) {
+    var body;
+    if (continuation) {
+        body = {
+            continuation: continuation,
+            isAudioOnly: true,
+            enablePersistentPlaylistPanel: true
+        };
+    } else {
+        body = {
+            playlistId: id,
+            isAudioOnly: true,
+            enablePersistentPlaylistPanel: true
+        };
+        var videoMatch = id.match(/^RD(?:AMVM)?([A-Za-z0-9_-]{11})$/);
+        if (videoMatch) body.videoId = videoMatch[1];
+    }
+    var wrap = ytmRequest(body, "next");
+    if (wrap.failure) return { failure: wrap.failure };
+
+    var tracks = parseYtmMixTracks(wrap.json, "");
+    var rawNext = ytmRadioContinuationToken(wrap.json);
+    var nextToken = rawNext && rawNext !== continuation ? ("ytm:" + rawNext) : null;
+
+    if (continuation) {
+        return {
+            page: {
+                tracks: tracks,
+                next: nextToken,
+                sections: []
+            }
+        };
+    }
+    if (!tracks.length) {
+        return { failure: Response.error("Playlist not found", { kind: ERROR_KIND.UNAVAILABLE }) };
+    }
+    var title = extractMixTitle(wrap.json) || "Mix";
+    var artworkUrl = tracks[0].artworkUrl || chooseArtworkUrl(null, tracks[0].id);
+    return {
+        page: {
+            info: {
+                title: title,
+                artworkUrl: artworkUrl,
+                description: "",
+                webUrl: YT_BASE + "/playlist?list=" + id,
+                artists: []
+            },
+            tracks: tracks,
+            next: nextToken,
+            sections: []
+        }
+    };
+}
 
 function extractPlaylistContinuation(root) {
     // On page 1 (HTML ytInitialData), the playlist items and their own continuation
@@ -73,10 +144,19 @@ function execute(input) {
     }
 
     if (next) {
-        var cont = fetchPlaylistContinuation(next);
+        var cont = next.indexOf("ytm:") === 0
+            ? fetchMixPlaylist(id, next.slice(4))
+            : fetchPlaylistContinuation(next);
         if (cont.failure) return cont.failure;
         cacheSet(cacheKey, cont.page, 120000);
         return Response.success(cont.page);
+    }
+
+    if (isMixPlaylistId(id)) {
+        var mix = fetchMixPlaylist(id, "");
+        if (mix.failure) return mix.failure;
+        cacheSet(cacheKey, mix.page, 120000);
+        return Response.success(mix.page);
     }
 
     var playlistUrl = YT_BASE + "/playlist?list=" + encodeURIComponent(id) + "&hl=" + YT_PREFERRED_HL + "&gl=" + getYoutubeGl();
