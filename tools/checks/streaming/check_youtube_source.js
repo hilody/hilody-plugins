@@ -837,6 +837,10 @@ test('Live integration test: tab.js discover, chart, new', () => {
       const tracks = res.result.data.items.filter((c) => c.kind === 'track');
       assert.ok(tracks.length > 0, `tab ${which} has track cards`);
       assert.strictEqual(tracks.filter((c) => !(c.durationMs > 0)).map((c) => c.title).length, 0, `tab ${which}: every track card has durationMs`);
+      if (which === 'chart') {
+        const withPlays = tracks.filter((c) => Number.isInteger(c.plays) && c.plays > 0);
+        assert.ok(withPlays.length >= Math.floor(tracks.length * 0.8), `tab chart: expected most tracks to have plays (got ${withPlays.length}/${tracks.length})`);
+      }
     }
   }
 });
@@ -1888,6 +1892,276 @@ test('lyrics.js live: YouTube Music track with lyrics, real no-lyrics track, and
   if (skipped.length > 0) {
     console.log(`  SKIPPED (${skipped.length}/3): ${skipped.join('; ')}`);
   }
+});
+
+test('tab.js: chart enriches plays from WEB browse lockupViewModel and falls back gracefully', () => {
+  const makeYtmRow = (vid, title, artist) => ({
+    musicResponsiveListItemRenderer: {
+      flexColumns: [
+        { musicResponsiveListItemFlexColumnRenderer: { text: { runs: [{ text: title, navigationEndpoint: { watchEndpoint: { videoId: vid } } }] } } },
+        { musicResponsiveListItemFlexColumnRenderer: { text: { runs: [{ text: artist }] } } },
+        { musicResponsiveListItemFlexColumnRenderer: { text: {} } },
+      ],
+      fixedColumns: [
+        { musicResponsiveListItemFixedColumnRenderer: { text: { runs: [{ text: '3:30' }] } } },
+      ],
+    },
+  });
+  const makeWebLockup = (vid, viewsText) => ({
+    lockupViewModel: {
+      contentId: vid,
+      metadata: {
+        lockupMetadataViewModel: {
+          metadata: {
+            contentMetadataViewModel: {
+              metadataRows: [
+                { metadataParts: [{ text: { content: 'Channel' } }] },
+                { metadataParts: [{ text: { content: viewsText } }, { text: { content: '1 month ago' } }] },
+              ],
+            },
+          },
+        },
+      },
+    },
+  });
+
+  const run = (webOk) => {
+    const ctx = vm.createContext({
+      Response: { success: (d) => ({ status: 'ok', data: d }), error: (m, o) => ({ status: 'scriptError', message: m, opts: o }) },
+      load: () => {},
+      localConfig: { getItem: () => 'ZZ' },
+      cacheStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+      localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+      fetch: (url) => {
+        if (url.indexOf('music.youtube.com') !== -1) {
+          return {
+            ok: true,
+            status: 200,
+            text: () => JSON.stringify({
+              contents: [
+                makeYtmRow('aaaaaaaaaaa', 'Song A', 'Artist A'),
+                makeYtmRow('bbbbbbbbbbb', 'Song B', 'Artist B'),
+                makeYtmRow('ccccccccccc', 'Song C', 'Artist C'),
+              ],
+            }),
+          };
+        }
+        if (!webOk) return { ok: false, status: 500, text: () => 'err' };
+        return {
+          ok: true,
+          status: 200,
+          text: () => JSON.stringify({
+            contents: [
+              makeWebLockup('aaaaaaaaaaa', '1.4B views'),
+              makeWebLockup('bbbbbbbbbbb', '2,3 Tr lượt xem'),
+              makeWebLockup('ccccccccccc', '980K views'),
+            ],
+          }),
+        };
+      },
+    });
+    vm.runInContext(commonCode, ctx);
+    vm.runInContext(ytmCode, ctx);
+    vm.runInContext(tabCode, ctx);
+    return ctx.execute({ input: 'chart' });
+  };
+
+  const ok = run(true);
+  assert.strictEqual(ok.status, 'ok');
+  assert.strictEqual(ok.data.items.length, 3);
+  assert.strictEqual(ok.data.items[0].plays, 1400000000);
+  assert.strictEqual(ok.data.items[1].plays, 2300000);
+  assert.strictEqual(ok.data.items[2].plays, 980000);
+  assert.strictEqual(ok.data.items[0].subtitle, undefined);
+
+  const fallback = run(false);
+  assert.strictEqual(fallback.status, 'ok');
+  assert.strictEqual(fallback.data.items.length, 3);
+  assert.strictEqual(fallback.data.items[0].plays, undefined);
+});
+
+test('playlist.js & common.js: continuationItemViewModel paging, sibling guard, and lockup videoId regex', () => {
+  const playlistCode = fs.readFileSync(path.join(pluginDir, 'src', 'playlist.js'), 'utf8');
+
+  const makeVideoLockup = (id, title) => ({
+    lockupViewModel: {
+      contentId: id,
+      contentType: 'LOCKUP_CONTENT_TYPE_VIDEO',
+      metadata: {
+        lockupMetadataViewModel: {
+          title: { content: title },
+          metadata: {
+            contentMetadataViewModel: {
+              metadataRows: [{ metadataParts: [{ text: { content: 'Artist Name' } }] }],
+            },
+          },
+        },
+      },
+    },
+  });
+  const makeContVm = (token) => ({
+    continuationItemViewModel: {
+      continuationCommand: {
+        innertubeCommand: {
+          continuationCommand: { token },
+        },
+      },
+    },
+  });
+
+  const tokPrefix = '4qmFsgKBARIkVkxQTE1DOUtOa0luY0t0UHpnWS01cm1odmo3ZmF4OGZkeG9q_';
+  const tokPage2 = tokPrefix + 'PAGE2_SUFFIX';
+  const tokPage3 = tokPrefix + 'PAGE3_SUFFIX';
+  const tokRecommended = 'RECOMMENDED_SIBLING_TOKEN';
+
+  const store = {};
+  const cacheStorage = {
+    getItem: (k) => (Object.prototype.hasOwnProperty.call(store, k) ? store[k] : null),
+    setItem: (k, v) => { store[k] = String(v); },
+    removeItem: (k) => { delete store[k]; },
+  };
+  let browseCalls = 0;
+  const ctx = vm.createContext({
+    Response: {
+      success: (d) => ({ status: 'ok', data: d }),
+      error: (m, o) => ({ status: 'scriptError', message: m, opts: o }),
+    },
+    load: () => {},
+    localConfig: { getItem: () => 'US' },
+    cacheStorage,
+    localStorage: cacheStorage,
+    fetch: (url, opts) => {
+      if (url.indexOf('/playlist?list=PL_MULTI') !== -1) {
+        const init = {
+          microformat: { microformatDataRenderer: { title: 'Big Mix', description: '' } },
+          contents: {
+            twoColumnBrowseResultsRenderer: {
+              tabs: [{
+                tabRenderer: {
+                  content: {
+                    sectionListRenderer: {
+                      contents: [
+                        {
+                          itemSectionRenderer: {
+                            contents: [
+                              makeVideoLockup('abcPL123456', 'Track With PL In Id'),
+                              makeVideoLockup('RD123456789', 'Track Starting With RD'),
+                              makeVideoLockup('xyzVL987654', 'Track With VL In Id'),
+                              makeContVm(tokPage2),
+                            ],
+                          },
+                        },
+                        makeContVm(tokRecommended),
+                      ],
+                    },
+                  },
+                },
+              }],
+            },
+          },
+        };
+        return { ok: true, status: 200, text: () => `<script>var ytInitialData = ${JSON.stringify(init)};</script>` };
+      }
+      if (url.indexOf('/playlist?list=PL_SINGLE') !== -1) {
+        const init = {
+          microformat: { microformatDataRenderer: { title: 'Short Mix', description: '' } },
+          contents: {
+            twoColumnBrowseResultsRenderer: {
+              tabs: [{
+                tabRenderer: {
+                  content: {
+                    sectionListRenderer: {
+                      contents: [
+                        {
+                          itemSectionRenderer: {
+                            contents: [makeVideoLockup('dQw4w9WgXcQ', 'Only Track')],
+                          },
+                        },
+                        // Sibling continuation for recommended videos must NOT be used
+                        makeContVm(tokRecommended),
+                      ],
+                    },
+                  },
+                },
+              }],
+            },
+          },
+        };
+        return { ok: true, status: 200, text: () => `<script>var ytInitialData = ${JSON.stringify(init)};</script>` };
+      }
+      if (url.indexOf('/youtubei/v1/browse') !== -1) {
+        browseCalls++;
+        const req = JSON.parse(opts.body);
+        if (req.continuation === tokPage2) {
+          return {
+            ok: true,
+            status: 200,
+            text: () => JSON.stringify({
+              onResponseReceivedActions: [{
+                appendContinuationItemsAction: {
+                  continuationItems: [
+                    makeVideoLockup('page2track1', 'Page 2 Song'),
+                    makeContVm(tokPage3),
+                  ],
+                },
+              }],
+            }),
+          };
+        }
+        if (req.continuation === tokPage3) {
+          return {
+            ok: true,
+            status: 200,
+            text: () => JSON.stringify({
+              onResponseReceivedActions: [{
+                appendContinuationItemsAction: {
+                  continuationItems: [makeVideoLockup('page3track1', 'Page 3 Song')],
+                },
+              }],
+            }),
+          };
+        }
+      }
+      throw new Error('Unexpected fetch: ' + url);
+    },
+  });
+  vm.runInContext(commonCode, ctx);
+  vm.runInContext(playlistCode, ctx);
+
+  // Page 1: all 3 tracks (including PL/VL/RD videoIds) kept as tracks, next = tokPage2
+  const p1 = ctx.execute({ id: 'PL_MULTI' });
+  assert.strictEqual(p1.status, 'ok');
+  assert.strictEqual(p1.data.tracks.length, 3);
+  assert.strictEqual(p1.data.next, tokPage2);
+
+  // Page 2: uses browse continuation, does not collide with page 1 cache
+  const p2 = ctx.execute({ id: 'PL_MULTI', next: tokPage2 });
+  assert.strictEqual(p2.status, 'ok');
+  assert.strictEqual(p2.data.tracks.length, 1);
+  assert.strictEqual(p2.data.tracks[0].id, 'page2track1');
+  assert.strictEqual(p2.data.next, tokPage3);
+
+  // Page 3: token shares >40-char prefix with tokPage2, must not collide in cache
+  const p3 = ctx.execute({ id: 'PL_MULTI', next: tokPage3 });
+  assert.strictEqual(p3.status, 'ok');
+  assert.strictEqual(p3.data.tracks.length, 1);
+  assert.strictEqual(p3.data.tracks[0].id, 'page3track1');
+  assert.strictEqual(p3.data.next, null);
+  assert.strictEqual(browseCalls, 2);
+
+  // Single-page playlist: sibling recommended continuation must be ignored (next === null)
+  const single = ctx.execute({ id: 'PL_SINGLE' });
+  assert.strictEqual(single.status, 'ok');
+  assert.strictEqual(single.data.tracks.length, 1);
+  assert.strictEqual(single.data.next, null);
+
+  // Real playlist lockup still classified as playlist
+  const plCard = ctx.parseCardFromLockup({
+    contentId: 'PL1234567890abcdef',
+    contentType: 'LOCKUP_CONTENT_TYPE_PLAYLIST',
+    metadata: { lockupMetadataViewModel: { title: { content: 'Playlist - Hits' } } },
+  });
+  assert.strictEqual(plCard.kind, 'playlist');
 });
 
 console.log(`\nAll ${passedTests} tests passed successfully.`);

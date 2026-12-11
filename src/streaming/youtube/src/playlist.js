@@ -1,16 +1,82 @@
 load("common.js");
 
+function extractPlaylistContinuation(root) {
+    // On page 1 (HTML ytInitialData), the playlist items and their own continuation
+    // sit inside itemSectionRenderer / playlistVideoListRenderer. A sibling
+    // continuationItemViewModel on sectionListRenderer loads unrelated recommendations,
+    // so never read continuations outside the playlist container.
+    var containers = collectRenderers(root, "playlistVideoListRenderer");
+    if (!containers.length) {
+        containers = collectRenderers(root, "itemSectionRenderer");
+    }
+    for (var i = 0; i < containers.length; i++) {
+        var tok = extractContinuationToken(containers[i]);
+        if (tok) return tok;
+    }
+    return null;
+}
+
+function fetchPlaylistContinuation(token) {
+    var rsp = fetch(YT_BASE + "/youtubei/v1/browse?prettyPrint=false", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "Origin": YT_BASE,
+            "Referer": YT_BASE + "/"
+        },
+        body: JSON.stringify({
+            continuation: token,
+            context: {
+                client: {
+                    clientName: "WEB",
+                    clientVersion: "2.20260320.01.00",
+                    hl: YT_PREFERRED_HL,
+                    gl: getYoutubeGl()
+                }
+            }
+        })
+    });
+    if (!rsp.ok) {
+        var kind = (rsp.status === 429 || rsp.status >= 500) ? ERROR_KIND.NETWORK : ERROR_KIND.INVALID_RESPONSE;
+        return { failure: Response.error("Failed to load more YouTube playlist tracks (" + rsp.status + ")", { kind: kind }) };
+    }
+    var json = safeJsonParse(rsp.text());
+    if (!json) {
+        return { failure: Response.error("Invalid YouTube playlist continuation response", { kind: ERROR_KIND.INVALID_RESPONSE }) };
+    }
+    var actions = collectRenderers(json, "appendContinuationItemsAction");
+    var scope = actions.length ? actions : json;
+    var cards = parseCardsFromInitialData(scope);
+    var tracks = cards.items.filter(function(x) { return x.kind === "track"; });
+    var nextToken = cards.next && cards.next !== token ? cards.next : null;
+    return {
+        page: {
+            tracks: tracks,
+            next: nextToken,
+            sections: []
+        }
+    };
+}
+
 function execute(input) {
     input = input || {};
     var id = trimText(input.id || "");
     if (!id) {
         return Response.error("Missing playlist ID", { kind: ERROR_KIND.UNAVAILABLE });
     }
+    var next = input.next ? trimText(input.next) : "";
 
-    var cacheKey = "pl:" + id;
+    var cacheKey = next ? ("pl:" + id + ":n:" + next) : ("pl:" + id);
     var cached = cacheGet(cacheKey);
     if (cached) {
         return Response.success(cached);
+    }
+
+    if (next) {
+        var cont = fetchPlaylistContinuation(next);
+        if (cont.failure) return cont.failure;
+        cacheSet(cacheKey, cont.page, 120000);
+        return Response.success(cont.page);
     }
 
     var playlistUrl = YT_BASE + "/playlist?list=" + encodeURIComponent(id) + "&hl=" + YT_PREFERRED_HL + "&gl=" + getYoutubeGl();
@@ -41,6 +107,7 @@ function execute(input) {
 
     var cards = parseCardsFromInitialData(initialData);
     var tracks = cards.items.filter(function(x) { return x.kind === "track"; });
+    var nextToken = extractPlaylistContinuation(initialData);
 
     var result = {
         info: {
@@ -51,7 +118,7 @@ function execute(input) {
             artists: []
         },
         tracks: tracks,
-        next: cards.next,
+        next: nextToken,
         sections: []
     };
     // Owner / artist only: the app shows the track count itself.

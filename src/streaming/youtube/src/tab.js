@@ -197,6 +197,82 @@ function buildDiscoverPage() {
     return { page: { sections: sections, next: null } };
 }
 
+function parseCompactViews(text) {
+    var s = trimText(text || "").replace(/\u00a0/g, " ");
+    var m = s.match(/^([\d.,]+)\s*(N|Tr|Tỉ|T|K|M|B)?\s*(?:views?|plays?|lượt\s*xem|lượt\s*phát|lượt\s*nghe)$/i);
+    if (!m) return 0;
+    var numStr = m[1];
+    var unit = (m[2] || "").toLowerCase();
+    var mult = 1;
+    if (unit === "n" || unit === "k") mult = 1e3;
+    else if (unit === "tr" || unit === "m") mult = 1e6;
+    else if (unit === "t" || unit === "tỉ" || unit === "b") mult = 1e9;
+    var normalized = mult > 1
+        ? numStr.replace(",", ".")
+        : numStr.replace(/[.,]/g, "");
+    var val = parseFloat(normalized);
+    if (!isFinite(val) || val <= 0) return 0;
+    return Math.round(val * mult);
+}
+
+// YTM's chart playlist (WEB_REMIX) returns clean titles/artists and durations,
+// but omits view counts. One WEB browse of the same playlist returns lockupViewModels
+// with view counts per videoId; a failure leaves the chart items as they are.
+function fillChartPlays(chartId, items) {
+    var need = false;
+    for (var i = 0; i < items.length; i++) {
+        if (items[i].kind === "track" && !(items[i].plays > 0)) {
+            need = true;
+            break;
+        }
+    }
+    if (!need) return;
+
+    var rsp = fetch(YT_BASE + "/youtubei/v1/browse?prettyPrint=false", {
+        method: "POST",
+        headers: buildPreferredHeaders({
+            "Content-Type": "application/json",
+            "Origin": YT_BASE
+        }),
+        body: JSON.stringify({
+            browseId: chartId,
+            context: webContext()
+        })
+    });
+    if (!rsp || !rsp.ok) return;
+    var json = safeJsonParse(rsp.text());
+    if (!json) return;
+
+    var lockups = collectRenderers(json, "lockupViewModel");
+    var byId = {};
+    for (var l = 0; l < lockups.length; l++) {
+        var lockup = lockups[l];
+        var vid = lockup && lockup.contentId;
+        if (!vid || byId[vid]) continue;
+        var vm = lockup.metadata && lockup.metadata.lockupMetadataViewModel;
+        var rows = (vm && vm.metadata && vm.metadata.contentMetadataViewModel && vm.metadata.contentMetadataViewModel.metadataRows)
+            || (vm && vm.metadataRows)
+            || [];
+        for (var r = 0; r < rows.length && !byId[vid]; r++) {
+            var parts = (rows[r] && rows[r].metadataParts) || [];
+            for (var p = 0; p < parts.length; p++) {
+                var txt = parts[p] && parts[p].text ? (parts[p].text.content || getTextValue(parts[p].text)) : "";
+                var views = parseCompactViews(txt);
+                if (views > 0) {
+                    byId[vid] = views;
+                    break;
+                }
+            }
+        }
+    }
+
+    for (var k = 0; k < items.length; k++) {
+        if (items[k].kind === "track" && !(items[k].plays > 0) && byId[items[k].id]) {
+            items[k].plays = byId[items[k].id];
+        }
+    }
+}
+
 function buildChartPage() {
     var region = getChartRegion();
     var chartId = YTM_CHART_PLAYLISTS[region] || YTM_CHART_PLAYLISTS.ZZ;
@@ -207,6 +283,7 @@ function buildChartPage() {
     if (!items.length) {
         return { failure: Response.error("YouTube Music chart has no data", { kind: ERROR_KIND.UNAVAILABLE }) };
     }
+    fillChartPlays(chartId, items);
     return { page: { items: items, rank: true, next: null } };
 }
 

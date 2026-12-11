@@ -884,7 +884,10 @@ function parseCardFromLockup(lockup) {
     if (!lockup) return null;
     var id = lockup.contentId || "";
     var isPlaylist = false;
-    if (lockup.contentType === "LOCKUP_CONTENT_TYPE_PLAYLIST" || /^RD|PL|VL/.test(id)) {
+    if (lockup.contentType === "LOCKUP_CONTENT_TYPE_PLAYLIST") {
+        isPlaylist = true;
+    } else if (lockup.contentType !== "LOCKUP_CONTENT_TYPE_VIDEO"
+        && /^(?:RD|PL|VL|OLAK5uy_)/.test(id) && id.length > 11) {
         isPlaylist = true;
     }
     if (!id && lockup.rendererContext && lockup.rendererContext.commandContext) {
@@ -1083,20 +1086,31 @@ function parseCardFromOfficialCard(vm) {
     return card;
 }
 
+function extractContinuationToken(root) {
+    var continuations = collectRenderers(root, "continuationItemRenderer");
+    for (var c = 0; c < continuations.length; c++) {
+        var cont = continuations[c];
+        var tok = cont && cont.continuationEndpoint && cont.continuationEndpoint.continuationCommand
+            && cont.continuationEndpoint.continuationCommand.token;
+        if (tok) return tok;
+    }
+    var contVms = collectRenderers(root, "continuationItemViewModel");
+    for (var v = 0; v < contVms.length; v++) {
+        var vm = contVms[v];
+        var vmTok = (vm && vm.continuationCommand && vm.continuationCommand.innertubeCommand
+            && vm.continuationCommand.innertubeCommand.continuationCommand
+            && vm.continuationCommand.innertubeCommand.continuationCommand.token)
+            || (vm && vm.continuationEndpoint && vm.continuationEndpoint.continuationCommand
+            && vm.continuationEndpoint.continuationCommand.token);
+        if (vmTok) return vmTok;
+    }
+    return null;
+}
+
 function parseCardsFromInitialData(initialData) {
     var items = [];
     var seen = {};
-    var continuationToken = null;
-
-    // Continuation token
-    var continuations = collectRenderers(initialData, "continuationItemRenderer");
-    for (var c = 0; c < continuations.length; c++) {
-        var cont = continuations[c];
-        if (cont && cont.continuationEndpoint && cont.continuationEndpoint.continuationCommand) {
-            continuationToken = cont.continuationEndpoint.continuationCommand.token || null;
-            if (continuationToken) break;
-        }
-    }
+    var continuationToken = extractContinuationToken(initialData);
 
     // Video renderers
     var videoRenderers = collectRenderers(initialData, "videoRenderer");
