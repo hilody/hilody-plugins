@@ -2164,4 +2164,180 @@ test('playlist.js & common.js: continuationItemViewModel paging, sibling guard, 
   assert.strictEqual(plCard.kind, 'playlist');
 });
 
+test('related.js: YTM Mix with pagination, unplayable filter, and WEB fallback with fillDurations', () => {
+  const relatedCode = fs.readFileSync(path.join(pluginDir, 'src', 'related.js'), 'utf8');
+
+  const makePanel = (id, title, artist, len, extra) => ({
+    playlistPanelVideoRenderer: Object.assign({
+      videoId: id,
+      title: { runs: [{ text: title }] },
+      longBylineText: {
+        runs: [{
+          text: artist,
+          navigationEndpoint: {
+            browseEndpoint: {
+              browseId: 'UC1234567890123456789012',
+              browseEndpointContextSupportedConfigs: {
+                browseEndpointContextMusicConfig: { pageType: 'MUSIC_PAGE_TYPE_ARTIST' },
+              },
+            },
+          },
+        }],
+      },
+      lengthText: { runs: [{ text: len }] },
+      thumbnail: { thumbnails: [{ url: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`, width: 480, height: 360 }] },
+    }, extra || {}),
+  });
+
+  // 1. YTM Mix page 1 + page 2 pagination
+  const store1 = {};
+  const cache1 = {
+    getItem: (k) => (Object.prototype.hasOwnProperty.call(store1, k) ? store1[k] : null),
+    setItem: (k, v) => { store1[k] = String(v); },
+    removeItem: (k) => { delete store1[k]; },
+  };
+  let ytmCalls = 0;
+  const ctx1 = vm.createContext({
+    Response: { success: (d) => ({ status: 'ok', data: d }), error: (m, o) => ({ status: 'scriptError', message: m, opts: o }) },
+    load: () => {},
+    localConfig: { getItem: () => 'US' },
+    cacheStorage: cache1,
+    localStorage: cache1,
+    fetch: (url, opts) => {
+      assert.ok(url.indexOf('music.youtube.com/youtubei/v1/next') !== -1, 'expected YTM next URL');
+      ytmCalls++;
+      const req = JSON.parse(opts.body);
+      if (!req.continuation) {
+        assert.strictEqual(req.playlistId, 'RDAMVMseed1234567');
+        return {
+          ok: true,
+          status: 200,
+          text: () => JSON.stringify({
+            contents: [
+              makePanel('seed1234567', 'Seed Track', 'Seed Artist', '3:00'),
+              makePanel('mixTrack001', 'Mix Song 1', 'Artist 1', '3:25'),
+              makePanel('badTrack001', 'Unavailable', 'Artist X', '2:00', { unplayableText: { simpleText: 'Unavailable' } }),
+              { nextRadioContinuationData: { continuation: 'YTM_TOK_2' } },
+            ],
+          }),
+        };
+      }
+      assert.strictEqual(req.continuation, 'YTM_TOK_2');
+      return {
+        ok: true,
+        status: 200,
+        text: () => JSON.stringify({
+          contents: [
+            makePanel('mixTrack002', 'Mix Song 2', 'Artist 2', '4:10'),
+          ],
+        }),
+      };
+    },
+  });
+  vm.runInContext(commonCode, ctx1);
+  vm.runInContext(ytmCode, ctx1);
+  vm.runInContext(relatedCode, ctx1);
+
+  const r1 = ctx1.execute({ id: 'seed1234567' });
+  assert.strictEqual(r1.status, 'ok');
+  assert.strictEqual(r1.data.items.length, 1);
+  assert.strictEqual(r1.data.items[0].id, 'mixTrack001');
+  assert.strictEqual(r1.data.items[0].artist, 'Artist 1');
+  assert.strictEqual(r1.data.items[0].durationMs, 205000);
+  assert.strictEqual(r1.data.next, 'ytm:YTM_TOK_2');
+
+  const r2 = ctx1.execute({ id: 'seed1234567', next: r1.data.next });
+  assert.strictEqual(r2.status, 'ok');
+  assert.strictEqual(r2.data.items.length, 1);
+  assert.strictEqual(r2.data.items[0].id, 'mixTrack002');
+  assert.strictEqual(r2.data.items[0].durationMs, 250000);
+  assert.strictEqual(r2.data.next, null);
+  assert.strictEqual(ytmCalls, 2);
+
+  // 2. Fallback to WEB next + fillDurations + web: continuation when YTM fails
+  const store2 = {};
+  const cache2 = {
+    getItem: (k) => (Object.prototype.hasOwnProperty.call(store2, k) ? store2[k] : null),
+    setItem: (k, v) => { store2[k] = String(v); },
+    removeItem: (k) => { delete store2[k]; },
+  };
+  const ctx2 = vm.createContext({
+    Response: { success: (d) => ({ status: 'ok', data: d }), error: (m, o) => ({ status: 'scriptError', message: m, opts: o }) },
+    load: () => {},
+    localConfig: { getItem: () => 'US' },
+    cacheStorage: cache2,
+    localStorage: cache2,
+    fetch: (url, opts) => {
+      if (url.indexOf('music.youtube.com/youtubei/v1/next') !== -1) {
+        return { ok: false, status: 500, text: () => 'err' };
+      }
+      if (url.indexOf('music.youtube.com/youtubei/v1/music/get_queue') !== -1) {
+        return {
+          ok: true,
+          status: 200,
+          text: () => JSON.stringify({
+            queueDatas: [{ content: { playlistPanelVideoRenderer: { videoId: 'webTrack001', lengthText: { runs: [{ text: '2:45' }] } } } }],
+          }),
+        };
+      }
+      if (url.indexOf('www.youtube.com/youtubei/v1/next') !== -1) {
+        const req = JSON.parse(opts.body);
+        if (!req.continuation) {
+          return {
+            ok: true,
+            status: 200,
+            text: () => JSON.stringify({
+              contents: [
+                {
+                  lockupViewModel: {
+                    contentId: 'webTrack001',
+                    contentType: 'LOCKUP_CONTENT_TYPE_VIDEO',
+                    metadata: {
+                      lockupMetadataViewModel: {
+                        title: { content: 'Web Fallback Song' },
+                        metadata: { contentMetadataViewModel: { metadataRows: [{ metadataParts: [{ text: { content: 'Web Artist' } }] }] } },
+                      },
+                    },
+                  },
+                },
+                {
+                  continuationItemViewModel: {
+                    continuationCommand: { innertubeCommand: { continuationCommand: { token: 'WEB_TOK_2' } } },
+                  },
+                },
+              ],
+            }),
+          };
+        }
+        assert.strictEqual(req.continuation, 'WEB_TOK_2');
+        return {
+          ok: true,
+          status: 200,
+          text: () => JSON.stringify({
+            contents: [{ compactVideoRenderer: { videoId: 'webTrack002', title: { simpleText: 'Web Page 2' }, shortBylineText: { simpleText: 'Web Artist 2' }, lengthText: { simpleText: '3:15' } } }],
+          }),
+        };
+      }
+      throw new Error('Unexpected fetch: ' + url);
+    },
+  });
+  vm.runInContext(commonCode, ctx2);
+  vm.runInContext(ytmCode, ctx2);
+  vm.runInContext(relatedCode, ctx2);
+
+  const w1 = ctx2.execute({ id: 'seed1234567' });
+  assert.strictEqual(w1.status, 'ok');
+  assert.strictEqual(w1.data.items.length, 1);
+  assert.strictEqual(w1.data.items[0].id, 'webTrack001');
+  assert.strictEqual(w1.data.items[0].durationMs, 165000);
+  assert.strictEqual(w1.data.next, 'web:WEB_TOK_2');
+
+  const w2 = ctx2.execute({ id: 'seed1234567', next: w1.data.next });
+  assert.strictEqual(w2.status, 'ok');
+  assert.strictEqual(w2.data.items.length, 1);
+  assert.strictEqual(w2.data.items[0].id, 'webTrack002');
+  assert.strictEqual(w2.data.items[0].durationMs, 195000);
+  assert.strictEqual(w2.data.next, null);
+});
+
 console.log(`\nAll ${passedTests} tests passed successfully.`);
