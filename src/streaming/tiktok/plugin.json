@@ -1,0 +1,88 @@
+{
+  "metadata": {
+    "name": "TikTok",
+    "author": "Hilody Contributors",
+    "version": 1,
+    "apiVersion": 1,
+    "type": "streaming",
+    "description": "TikTok audio streaming for Hilody. Browse Explore feeds and categories, search music/videos or paste TikTok links, and play TikTok audio tracks.",
+    "hosts": [
+      "www.tiktok.com",
+      "m.tiktok.com",
+      "vt.tiktok.com",
+      "vm.tiktok.com",
+      "*.tiktok.com",
+      "*.tiktokcdn.com",
+      "*.tiktokcdn-us.com",
+      "*.tiktokcdn-eu.com",
+      "*.ttwstatic.com"
+    ],
+    "regexp": "^https?:\\/\\/(?:(?:www|m)\\.)?tiktok\\.com\\/|^https?:\\/\\/(?:vt|vm)\\.tiktok\\.com\\/",
+    "languages": [
+      "*"
+    ]
+  },
+  "script": {
+    "home": "home.js",
+    "tab": "tab.js",
+    "genre": "genre.js",
+    "search": "search.js",
+    "stream": "stream.js",
+    "resolve": "resolve.js"
+  },
+  "config": {
+    "region": {
+      "title": "Region",
+      "subtitle": "Preferred region for TikTok Explore feeds",
+      "mode": "select",
+      "format": "single",
+      "default": "VN",
+      "options": [
+        {
+          "value": "VN",
+          "title": "Vietnam"
+        },
+        {
+          "value": "US",
+          "title": "United States"
+        },
+        {
+          "value": "JP",
+          "title": "Japan"
+        },
+        {
+          "value": "KR",
+          "title": "South Korea"
+        },
+        {
+          "value": "GB",
+          "title": "United Kingdom"
+        }
+      ]
+    },
+    "audio_source": {
+      "title": "Audio Source",
+      "subtitle": "Music track plays directly without login; video audio track requires a TikTok cookie",
+      "mode": "select",
+      "format": "single",
+      "default": "music",
+      "options": [
+        {
+          "value": "music",
+          "title": "Music Audio (Recommended)"
+        },
+        {
+          "value": "video",
+          "title": "Video Audio Track"
+        }
+      ]
+    },
+    "cookie": {
+      "title": "TikTok Cookie (Optional)",
+      "subtitle": "Optional browser cookie for direct video link resolution and video audio tracks",
+      "mode": "input",
+      "format": "text",
+      "default": ""
+    }
+  }
+}

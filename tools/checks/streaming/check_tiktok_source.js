@@ -1,0 +1,233 @@
+// Smoke test and offline unit test for TikTok source plugin: `node tools/checks/streaming/check_tiktok_source.js`
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+const assert = require('assert');
+const vm = require('vm');
+const { runScript } = require('../../harness/source_harness');
+const { validateHome, validateTabs, checkGenres } = require('../../harness/validate_source_output');
+
+const pluginDir = path.join(__dirname, '..', '..', '..', 'src', 'streaming', 'tiktok');
+const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'), 'utf8'));
+const commonCode = fs.readFileSync(path.join(pluginDir, 'src', 'common.js'), 'utf8');
+
+let passedTests = 0;
+function test(name, fn) {
+  try {
+    fn();
+    passedTests++;
+    console.log(`✓ ${name}`);
+  } catch (err) {
+    console.error(`✗ ${name}:`, err);
+    throw err;
+  }
+}
+
+const SAMPLE_ITEM = {
+  id: '7715818384637644052',
+  desc: 'Tự tin muộn nhất trend #nhacviet',
+  author: {
+    uniqueId: 'phamquynhhoaa',
+    nickname: 'Quỳnh Hoa',
+  },
+  video: {
+    duration: 12,
+    cover: 'https://p16-common-sign.tiktokcdn.com/tos-alisg-p-0037/cover.jpeg',
+    playAddr: 'https://v16-webapp-prime.tiktok.com/video/tos/alisg/v1.mp4',
+  },
+  music: {
+    id: '7352169449147943681',
+    title: 'boom clap',
+    authorName: 'DJ Mix',
+    duration: 15,
+    coverLarge: 'https://p19-common-sign.tiktokcdn.com/tos-alisg-avt-0068/music.jpeg',
+    playUrl: 'https://v77.tiktokcdn.com/f2c963a011d191a0ad85e9bee2e306fd/6b1f50ed/video/tos/useast2a/music.m4a',
+  },
+  stats: {
+    playCount: 125400,
+    diggCount: 5400,
+  },
+};
+
+test('plugin.json structure and fields', () => {
+  assert.strictEqual(manifest.metadata.apiVersion, 1);
+  assert.strictEqual(manifest.metadata.type, 'streaming');
+  assert.strictEqual(manifest.metadata.name, 'TikTok');
+  assert.strictEqual(typeof manifest.metadata.version, 'number');
+  assert.ok(Array.isArray(manifest.metadata.hosts));
+  assert.ok(manifest.metadata.hosts.includes('www.tiktok.com'));
+  assert.ok(manifest.metadata.hosts.includes('*.tiktokcdn.com'));
+  assert.strictEqual(manifest.script.home, 'home.js');
+  assert.strictEqual(manifest.script.tab, 'tab.js');
+  assert.strictEqual(manifest.script.genre, 'genre.js');
+  assert.strictEqual(manifest.script.search, 'search.js');
+  assert.strictEqual(manifest.script.stream, 'stream.js');
+  assert.strictEqual(manifest.script.resolve, 'resolve.js');
+  assert.ok(manifest.config && manifest.config.region && manifest.config.audio_source);
+});
+
+test('common.js helpers: URL parsing, MIME detection, expiry, record conversion', () => {
+  const storage = {};
+  const cache = {};
+  const ctx = vm.createContext({
+    fetch: () => {},
+    localStorage: {
+      getItem: (k) => (k in storage ? storage[k] : null),
+      setItem: (k, v) => { storage[k] = String(v); },
+      removeItem: (k) => { delete storage[k]; },
+    },
+    cacheStorage: {
+      getItem: (k) => (k in cache ? cache[k] : null),
+      setItem: (k, v) => { cache[k] = String(v); },
+      removeItem: (k) => { delete cache[k]; },
+    },
+    localConfig: { getItem: () => null },
+  });
+  vm.runInContext(commonCode, ctx);
+
+  const v1 = ctx.extractVideoInfo('https://www.tiktok.com/@phamquynhhoaa/video/7715818384637644052?is_from_webapp=1');
+  assert.strictEqual(v1.id, '7715818384637644052');
+  assert.strictEqual(v1.uniqueId, 'phamquynhhoaa');
+
+  const v2 = ctx.extractVideoInfo('7715818384637644052');
+  assert.strictEqual(v2.id, '7715818384637644052');
+
+  assert.strictEqual(ctx.isTikTokShortUrl('https://vt.tiktok.com/ZSF123abc/'), true);
+  assert.strictEqual(ctx.isTikTokShortUrl('https://www.tiktok.com/@a/video/123'), false);
+
+  assert.strictEqual(ctx.detectAudioMimeType('https://v77.tiktokcdn.com/abc/6b1f50ed/video/tos/a.m4a'), 'audio/mp4');
+  assert.strictEqual(ctx.detectAudioMimeType('https://sf16-ies-music-sg.tiktokcdn.com/obj/a.mp3'), 'audio/mpeg');
+  assert.strictEqual(ctx.parseTikTokUrlExpiryMs('https://v77.tiktokcdn.com/f2c963a011d191a0ad85e9bee2e306fd/6b1f50ed/video/tos/a'), 0x6b1f50ed * 1000);
+
+  assert.strictEqual(ctx.sanitizeArtist('TikTok', 'user123'), 'user123');
+  assert.strictEqual(ctx.sanitizeArtist('TikTok', 'TikTok'), 'Creator');
+
+  const rec = ctx.buildCompactRecord(SAMPLE_ITEM, '');
+  assert.strictEqual(rec.id, '7715818384637644052');
+  assert.strictEqual(rec.artist, 'Quỳnh Hoa');
+  assert.strictEqual(rec.durationSec, 15);
+  assert.strictEqual(rec.plays, 125400);
+  assert.ok(rec.musicUrl.includes('v77.tiktokcdn.com'));
+
+  ctx.cacheRecord(rec);
+  const readBack = ctx.readCachedRecord(rec.id);
+  assert.strictEqual(readBack.id, rec.id);
+  assert.strictEqual(readBack.musicUrl, rec.musicUrl);
+
+  const card = ctx.recordToTrackCard(rec);
+  assert.strictEqual(card.kind, 'track');
+  assert.strictEqual(card.id, '7715818384637644052');
+  assert.strictEqual(card.artist, 'Quỳnh Hoa');
+  assert.strictEqual(card.durationMs, 15000);
+  assert.strictEqual(card.plays, 125400);
+});
+
+test('offline mocked tab.js -> stream.js flow', () => {
+  const mockFetch = (url) => {
+    if (url.includes('/api/explore/item_list/')) {
+      return {
+        status: 200,
+        ok: true,
+        headers: {},
+        text: () => JSON.stringify({ itemList: [SAMPLE_ITEM], hasMore: true }),
+      };
+    }
+    return { status: 404, ok: false, headers: {}, text: () => '' };
+  };
+
+  const tabRes = runScript('tab.js', { input: '119', next: null }, {
+    pluginSlug: 'tiktok',
+    mockFetch,
+  });
+  assert.strictEqual(tabRes.result.status, 'ok');
+  assert.strictEqual(tabRes.result.data.sections.length, 1);
+  assert.strictEqual(tabRes.result.data.sections[0].items.length, 1);
+  assert.strictEqual(tabRes.result.data.next, '1');
+
+  const streamRes = runScript('stream.js', { id: SAMPLE_ITEM.id }, {
+    pluginSlug: 'tiktok',
+    initialCacheStorage: tabRes.cacheStorage,
+    mockFetch,
+  });
+  assert.strictEqual(streamRes.result.status, 'ok');
+  assert.strictEqual(streamRes.result.data.url, SAMPLE_ITEM.music.playUrl);
+  assert.strictEqual(streamRes.result.data.mimeType, 'audio/mp4');
+  assert.ok(streamRes.result.data.expiresAtMs > 0);
+});
+
+test('offline mocked search.js and resolve.js', () => {
+  const mockFetch = (url) => {
+    if (url.includes('/api/explore/item_list/')) {
+      return {
+        status: 200,
+        ok: true,
+        headers: {},
+        text: () => JSON.stringify({ itemList: [SAMPLE_ITEM], hasMore: false }),
+      };
+    }
+    if (url.includes('/oembed?')) {
+      return {
+        status: 200,
+        ok: true,
+        headers: {},
+        text: () => JSON.stringify({
+          title: 'Oembed Video Title',
+          author_name: 'Quỳnh Hoa',
+          author_unique_id: 'phamquynhhoaa',
+          thumbnail_url: 'https://p16-common-sign.tiktokcdn.com/thumb.jpeg',
+        }),
+      };
+    }
+    return { status: 403, ok: false, headers: {}, text: () => '' };
+  };
+
+  const searchRes = runScript('search.js', { query: 'boom clap' }, {
+    pluginSlug: 'tiktok',
+    mockFetch,
+  });
+  assert.strictEqual(searchRes.result.status, 'ok');
+  assert.strictEqual(searchRes.result.data.sections[0].items.length, 1);
+  assert.strictEqual(searchRes.result.data.sections[0].items[0].id, SAMPLE_ITEM.id);
+
+  const resolveRes = runScript('resolve.js', { url: 'https://www.tiktok.com/@phamquynhhoaa/video/7715818384637644052' }, {
+    pluginSlug: 'tiktok',
+    mockFetch,
+  });
+  assert.strictEqual(resolveRes.result.status, 'ok');
+  assert.strictEqual(resolveRes.result.data.id, '7715818384637644052');
+  assert.strictEqual(resolveRes.result.data.artist, 'Quỳnh Hoa');
+});
+
+test('Live integration test: home.js, tab.js, stream.js, genre.js pass app reader rules', () => {
+  const home = validateHome('tiktok');
+  assert.deepStrictEqual(home.problems, []);
+
+  const tabs = validateTabs('tiktok', home.tabs.slice(0, 2), { pages: 1 });
+  if (tabs.skipped) {
+    console.log(`  SKIPPED tabs: ${tabs.skipped}`);
+  } else {
+    assert.deepStrictEqual(tabs.problems, []);
+  }
+
+  const genreRun = runScript('genre.js', {}, { pluginSlug: 'tiktok' });
+  assert.strictEqual(genreRun.result.status, 'ok', 'genre.js failed');
+  const genreProblems = [];
+  checkGenres(genreRun.result.data, 'genre', genreProblems);
+  assert.deepStrictEqual(genreProblems, []);
+
+  // Verify live tab -> stream round-trip
+  const tabRun = runScript('tab.js', { input: '119', next: null }, { pluginSlug: 'tiktok' });
+  assert.strictEqual(tabRun.result.status, 'ok', 'live tab 119 failed');
+  const firstTrack = tabRun.result.data.sections[0].items[0];
+  assert.ok(firstTrack && firstTrack.id, 'live tab 119 returned no tracks');
+
+  const streamRun = runScript('stream.js', { id: firstTrack.id }, {
+    pluginSlug: 'tiktok',
+    initialCacheStorage: tabRun.cacheStorage,
+  });
+  assert.strictEqual(streamRun.result.status, 'ok', 'live stream failed');
+  assert.ok(streamRun.result.data.url && streamRun.result.data.url.startsWith('https://'), 'missing live stream URL');
+});
+
+console.log(`\nAll ${passedTests} TikTok tests passed successfully.`);
