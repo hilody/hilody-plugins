@@ -28,13 +28,7 @@ function execute(input) {
             }
         }
         return Response.success({
-            sections: [
-                {
-                    title: genre,
-                    layout: "list",
-                    items: songs
-                }
-            ],
+            items: songs,
             next: null
         });
     }

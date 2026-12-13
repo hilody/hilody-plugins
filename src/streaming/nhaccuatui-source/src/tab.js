@@ -78,7 +78,7 @@ function buildAreaPage(areaName) {
 
     return {
         page: {
-            sections: [{ title: area.title, layout: "shelf", items: area.items }],
+            items: area.items,
             next: null
         }
     };

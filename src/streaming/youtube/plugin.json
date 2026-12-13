@@ -2,7 +2,7 @@
   "metadata": {
     "name": "YouTube",
     "author": "Hilody Contributors",
-    "version": 32,
+    "version": 33,
     "apiVersion": 1,
     "type": "streaming",
     "description": "YouTube audio-only music source for Hilody. Supports search, discover, regional charts, genres, radio, playlists, artists, and YouTube links.",
@@ -37,23 +37,74 @@
       "format": "single",
       "default": "ZZ",
       "options": [
-        { "value": "ZZ", "title": "Global" },
-        { "value": "US", "title": "United States" },
-        { "value": "GB", "title": "United Kingdom" },
-        { "value": "JP", "title": "Japan" },
-        { "value": "KR", "title": "South Korea" },
-        { "value": "VN", "title": "Vietnam" },
-        { "value": "CA", "title": "Canada" },
-        { "value": "AU", "title": "Australia" },
-        { "value": "DE", "title": "Germany" },
-        { "value": "FR", "title": "France" },
-        { "value": "ES", "title": "Spain" },
-        { "value": "BR", "title": "Brazil" },
-        { "value": "MX", "title": "Mexico" },
-        { "value": "IN", "title": "India" },
-        { "value": "ID", "title": "Indonesia" },
-        { "value": "TH", "title": "Thailand" },
-        { "value": "TW", "title": "Taiwan" }
+        {
+          "value": "ZZ",
+          "title": "Global"
+        },
+        {
+          "value": "US",
+          "title": "United States"
+        },
+        {
+          "value": "GB",
+          "title": "United Kingdom"
+        },
+        {
+          "value": "JP",
+          "title": "Japan"
+        },
+        {
+          "value": "KR",
+          "title": "South Korea"
+        },
+        {
+          "value": "VN",
+          "title": "Vietnam"
+        },
+        {
+          "value": "CA",
+          "title": "Canada"
+        },
+        {
+          "value": "AU",
+          "title": "Australia"
+        },
+        {
+          "value": "DE",
+          "title": "Germany"
+        },
+        {
+          "value": "FR",
+          "title": "France"
+        },
+        {
+          "value": "ES",
+          "title": "Spain"
+        },
+        {
+          "value": "BR",
+          "title": "Brazil"
+        },
+        {
+          "value": "MX",
+          "title": "Mexico"
+        },
+        {
+          "value": "IN",
+          "title": "India"
+        },
+        {
+          "value": "ID",
+          "title": "Indonesia"
+        },
+        {
+          "value": "TH",
+          "title": "Thailand"
+        },
+        {
+          "value": "TW",
+          "title": "Taiwan"
+        }
       ]
     },
     "quality": {

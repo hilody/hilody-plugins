@@ -28,13 +28,7 @@ function execute(input) {
         var parsed = initialData ? parseCardsFromInitialData(initialData) : { items: [], next: null };
 
         return Response.success({
-            sections: [
-                {
-                    title: genreQuery,
-                    layout: "list",
-                    items: parsed.items
-                }
-            ],
+            items: parsed.items,
             next: parsed.next
         });
     }

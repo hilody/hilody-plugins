@@ -29,7 +29,7 @@ function execute(input) {
     }
 
     return Response.success({
-        sections: items.length > 0 ? [{ title: feed === "new" ? "New Releases" : "Trending", layout: "list", items: items }] : [],
+        items: items,
         next: json && json.hasMore ? String(page + 1) : null
     });
 }

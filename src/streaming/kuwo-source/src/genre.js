@@ -33,13 +33,7 @@ function execute(input) {
             } catch (e) {}
         }
         return Response.success({
-            sections: [
-                {
-                    title: genre,
-                    layout: "list",
-                    items: songs
-                }
-            ],
+            items: songs,
             next: null
         });
     }

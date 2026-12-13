@@ -404,7 +404,7 @@ test('home.js returns tabs with no fetch and tab.js maps each album list type', 
 
   const recent = tabCtx.execute({ input: 'recent' });
   assert.strictEqual(recent.status, 'ok');
-  assert.strictEqual(recent.data.sections[0].items[0].id, 'recent-1');
+  assert.strictEqual(recent.data.items[0].id, 'recent-1');
   assert.ok(requests[requests.length - 1].includes('type=recent'));
 
   const starred = tabCtx.execute({ input: 'starred' });
@@ -462,23 +462,16 @@ test('tab.js shelf more: offline 2-page fixture validation for recent/frequent/s
   vm.runInContext(tabCode, tabCtx);
 
   for (const which of ['recent', 'frequent', 'starred']) {
-    const tabRes = tabCtx.execute({ input: which });
-    assert.strictEqual(tabRes.status, 'ok');
-    const shelf = tabRes.data.sections[0];
-    assert.strictEqual(shelf.layout, 'shelf');
-    assert.strictEqual(shelf.more.script, 'tab.js');
-    assert.strictEqual(shelf.more.input, `more:${which}`);
-
     const problems = [];
-    const p1 = tabCtx.execute({ input: shelf.more.input });
+    const p1 = tabCtx.execute({ input: which });
     assert.strictEqual(p1.status, 'ok');
-    const ids1 = checkPage(p1.data, null, `subsonic ${which} more p1`, problems);
+    const ids1 = checkPage(p1.data, null, `subsonic ${which} p1`, problems);
     assert.strictEqual(ids1.length, 20);
     assert.strictEqual(p1.data.next, '20');
 
-    const p2 = tabCtx.execute({ input: shelf.more.input, next: p1.data.next });
+    const p2 = tabCtx.execute({ input: which, next: p1.data.next });
     assert.strictEqual(p2.status, 'ok');
-    const ids2 = checkPage(p2.data, p1.data.next, `subsonic ${which} more p2`, problems);
+    const ids2 = checkPage(p2.data, p1.data.next, `subsonic ${which} p2`, problems);
     assert.deepStrictEqual(problems, []);
     assert.strictEqual(ids2.length, 6);
     assert.ok(ids2.every((id) => !ids1.includes(id)));
@@ -491,8 +484,8 @@ test('Live tab.js: returns albums for each tab', () => {
   for (const which of ['recent', 'frequent', 'starred']) {
     const res = runScript('tab.js', { input: which, next: null }, { pluginSlug: 'subsonic' });
     assert.strictEqual(res.result.status, 'ok', `tab ${which} failed`);
-    assert.ok(Array.isArray(res.result.data.sections) && res.result.data.sections.length > 0);
-    console.log(`  ${which}: ${res.result.data.sections[0].items.length} albums`);
+    assert.ok(Array.isArray(res.result.data.items) && res.result.data.items.length > 0);
+    console.log(`  ${which}: ${res.result.data.items.length} albums`);
   }
 });
 

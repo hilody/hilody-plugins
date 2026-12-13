@@ -415,9 +415,8 @@ test('home.js returns tabs with no fetch and tab.js reads each Top 100 area from
 
   const vn = tabCtx.execute({ input: 'area:Vietnam' });
   assert.strictEqual(vn.status, 'ok');
-  assert.strictEqual(vn.data.sections.length, 1);
-  assert.ok(vn.data.sections[0].title.includes('Vietnam'));
-  assert.strictEqual(vn.data.sections[0].items[0].id, 'vn0');
+  assert.ok(Array.isArray(vn.data.items));
+  assert.strictEqual(vn.data.items[0].id, 'vn0');
 
   const us = tabCtx.execute({ input: 'area:US-UK' });
   assert.strictEqual(us.status, 'ok');
@@ -426,7 +425,7 @@ test('home.js returns tabs with no fetch and tab.js reads each Top 100 area from
 
   const missing = tabCtx.execute({ input: 'area:Lo-fi' });
   assert.strictEqual(missing.status, 'ok');
-  assert.strictEqual(missing.data.sections[0].items.length, 1);
+  assert.strictEqual(missing.data.items.length, 1);
 
   const bad = tabCtx.execute({ input: 'nope' });
   assert.strictEqual(bad.status, 'scriptError');
@@ -445,7 +444,11 @@ test('NhacCuaTui live tab.js discover and each area tab', () => {
       }
       throw new Error(`tab ${which} failed: ${res.result.message}`);
     }
-    assert.ok(Array.isArray(res.result.data.sections) && res.result.data.sections.length > 0, `tab ${which} empty`);
+    if (which === 'discover') {
+      assert.ok(Array.isArray(res.result.data.sections) && res.result.data.sections.length > 0, `tab ${which} empty`);
+    } else {
+      assert.ok(Array.isArray(res.result.data.items) && res.result.data.items.length > 0, `tab ${which} empty`);
+    }
   }
 });
 

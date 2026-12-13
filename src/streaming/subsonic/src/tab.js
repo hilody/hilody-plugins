@@ -29,20 +29,8 @@ function fetchAlbumCards(which, offset) {
     return { items: items, rawCount: albums.length };
 }
 
-function buildTabPage(which) {
-    var got = fetchAlbumCards(which, 0);
-    if (got.failure) return got;
-
-    var section = { title: TABS[which], layout: "shelf", items: got.items };
-    if (got.items.length > 0) {
-        section.more = { script: "tab.js", input: "more:" + which };
-    }
-    return {
-        page: {
-            sections: [section],
-            next: null
-        }
-    };
+function buildTabPage(which, next) {
+    return buildMorePage(which, next);
 }
 
 function buildMorePage(which, next) {
@@ -79,7 +67,7 @@ function execute(input) {
         return Response.success(cached);
     }
 
-    var built = isMore ? buildMorePage(tabKey, next) : buildTabPage(tabKey);
+    var built = isMore ? buildMorePage(tabKey, next) : buildTabPage(tabKey, next);
     if (built.failure) return built.failure;
 
     cacheSet(cacheKey, built.page, 300000);
