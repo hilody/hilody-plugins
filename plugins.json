@@ -1387,7 +1387,7 @@
     {
       "slug": "zingaudio",
       "name": "Zing Audio",
-      "version": 3,
+      "version": 4,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
