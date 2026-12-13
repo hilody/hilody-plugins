@@ -31,6 +31,7 @@ function execute(input) {
             title: cleanHtml(ch.title || ("Phần " + (i + 1))),
             artist: "Machu Studio",
             album: title,
+            albums: [{ id: slug, title: title }],
             webUrl: pageUrl
         };
         if (art && isAllowedArtwork(art)) tr.artworkUrl = art;

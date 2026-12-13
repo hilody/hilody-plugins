@@ -20,12 +20,14 @@ function execute(input) {
 
     var titleMatch = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) || html.match(/<title>([\s\S]*?)<\/title>/i);
     var title = titleMatch ? cleanHtml(titleMatch[1]).replace(/\s*[-|].*Zing Audio.*$/i, "") : slug;
+    var authorRef = extractAuthorRef(html);
     var authorMatch = html.match(/<a[^>]+itemprop=["']author["'][^>]*>([\s\S]*?)<\/a>/i);
-    var artist = sanitizeArtist(authorMatch ? authorMatch[1] : "");
+    var artist = authorRef ? authorRef.title : sanitizeArtist(authorMatch ? authorMatch[1] : "");
     var ogImg = html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i);
     var art = ogImg ? absoluteUrl(ogImg[1]) : "";
 
     var maxPart = cfg.isVip ? cfg.totalParts : (cfg.freeParts > 0 ? Math.min(cfg.totalParts, cfg.freeParts) : cfg.totalParts);
+    var albumRef = { id: slug, title: title };
     var tracks = [];
     for (var p = 1; p <= maxPart; p++) {
         var tr = {
@@ -34,8 +36,10 @@ function execute(input) {
             title: "Phần " + p,
             artist: artist,
             album: title,
+            albums: [albumRef],
             webUrl: bookUrlFromSlug(slug)
         };
+        if (authorRef) tr.artists = [authorRef];
         if (art && isAllowedArtwork(art)) tr.artworkUrl = art;
         tracks.push(tr);
     }
@@ -47,6 +51,7 @@ function execute(input) {
         webUrl: bookUrlFromSlug(slug),
         tracks: tracks
     };
+    if (authorRef) out.artists = [authorRef];
     if (art && isAllowedArtwork(art)) out.artworkUrl = art;
     return Response.success(out);
 }

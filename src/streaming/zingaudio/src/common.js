@@ -88,6 +88,13 @@ function listenPageUrl(slug) {
     return ZA_BASE + "/" + slug + ".html?act=ngheaudio&type=tkt";
 }
 
+function extractAuthorRef(html) {
+    var m = String(html || "").match(/href=["'][^"']*\/tac-gia\/([^"'\/?#]+)["'][^>]*>([\s\S]*?)<\/a>/i);
+    if (!m || !m[1]) return null;
+    var name = sanitizeArtist(m[2]);
+    return { id: trimText(m[1]), title: name };
+}
+
 function sanitizeArtist(name) {
     var s = cleanHtml(name);
     if (!s || s.toLowerCase() === "zing audio") return "Tác giả";
@@ -111,9 +118,10 @@ function parseBookCardsFromHtml(html) {
 
         var imgMatch = block.match(/<img[^>]+src=["']([^"']+)["']/i);
         var art = imgMatch ? absoluteUrl(imgMatch[1]) : "";
+        var authorRef = extractAuthorRef(block);
         var authorMatch = block.match(/<a[^>]+itemprop=["']author["'][^>]*>([\s\S]*?)<\/a>/i)
             || block.match(/class=["'][^"']*author[^"']*["'][^>]*>[\s\S]*?<a[^>]*>([\s\S]*?)<\/a>/i);
-        var artist = sanitizeArtist(authorMatch ? authorMatch[1] : "");
+        var artist = authorRef ? authorRef.title : sanitizeArtist(authorMatch ? authorMatch[1] : "");
 
         var card = {
             kind: "album",
@@ -122,6 +130,7 @@ function parseBookCardsFromHtml(html) {
             artist: artist,
             webUrl: bookUrlFromSlug(slug)
         };
+        if (authorRef) card.artists = [authorRef];
         if (art && isAllowedArtwork(art)) card.artworkUrl = art;
         items.push(card);
     }

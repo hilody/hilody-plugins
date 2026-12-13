@@ -200,7 +200,10 @@ function parseEpisodeResult(item, fallbackArtist, fallbackAlbum, fallbackArt) {
         title: title,
         artist: artist
     };
-    if (album) card.album = album;
+    if (album) {
+        card.album = album;
+        if (showId) card.albums = [{ id: showId, title: album }];
+    }
     if (item.trackTimeMillis > 0) card.durationMs = Math.round(Number(item.trackTimeMillis));
     if (art && isAllowedArtwork(art)) card.artworkUrl = art;
     if (item.trackViewUrl) card.webUrl = String(item.trackViewUrl);

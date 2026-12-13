@@ -2,7 +2,7 @@ load("common.js");
 
 var MAX_DEPTH = 3;
 
-function walkFolder(path, artistName, albumTitle, depth, out) {
+function walkFolder(path, artistName, albumTitle, albumId, depth, out) {
     var res = fsApi("list", { path: path, page: 1, per_page: 0, refresh: false });
     if (!res.ok) return;
     var content = Array.isArray(res.data.content) ? res.data.content : [];
@@ -23,12 +23,13 @@ function walkFolder(path, artistName, albumTitle, depth, out) {
             title: trimText(c.name).replace(AUDIO_EXT, ""),
             artist: artistName,
             album: albumTitle,
+            albums: [{ id: albumId, title: albumTitle }],
             webUrl: encodePathUrl(filePath)
         });
     }
     if (depth >= MAX_DEPTH) return;
     for (var j = 0; j < dirs.length && out.length < 200; j++) {
-        walkFolder(path.replace(/\/$/, "") + "/" + dirs[j], artistName, albumTitle, depth + 1, out);
+        walkFolder(path.replace(/\/$/, "") + "/" + dirs[j], artistName, albumTitle, albumId, depth + 1, out);
     }
 }
 
@@ -44,7 +45,7 @@ function execute(input) {
     var artistName = parts.length > 1 ? parts[parts.length - 2] : "VTuber Archive";
 
     var tracks = [];
-    walkFolder(path, artistName, albumTitle, 0, tracks);
+    walkFolder(path, artistName, albumTitle, path, 0, tracks);
 
     return Response.success({
         id: path,

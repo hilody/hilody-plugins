@@ -55,7 +55,7 @@
     {
       "slug": "asmrone",
       "name": "ASMR.one",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -472,7 +472,7 @@
     {
       "slug": "frostedsakura",
       "name": "Frostedsakura Stash",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -758,7 +758,7 @@
     {
       "slug": "machuteam",
       "name": "Machu Team",
-      "version": 1,
+      "version": 2,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -1044,7 +1044,7 @@
     {
       "slug": "podcasts",
       "name": "Podcasts",
-      "version": 3,
+      "version": 4,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -1387,7 +1387,7 @@
     {
       "slug": "zingaudio",
       "name": "Zing Audio",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
