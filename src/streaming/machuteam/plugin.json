@@ -1,0 +1,27 @@
+{
+  "metadata": {
+    "name": "Machu Team",
+    "author": "Hilody Contributors",
+    "version": 1,
+    "apiVersion": 1,
+    "type": "streaming",
+    "description": "Vietnamese mystery, true crime, horror & movie audio podcasts from machuteam.vn.",
+    "hosts": [
+      "machuteam.vn",
+      "www.machuteam.vn",
+      "*.machuteam.vn"
+    ],
+    "regexp": "^https?:\\/\\/(?:www\\.)?machuteam\\.vn\\/[a-z0-9-]+",
+    "languages": [
+      "vi"
+    ]
+  },
+  "script": {
+    "home": "home.js",
+    "tab": "tab.js",
+    "search": "search.js",
+    "album": "album.js",
+    "stream": "stream.js",
+    "resolve": "resolve.js"
+  }
+}

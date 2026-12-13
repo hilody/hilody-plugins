@@ -470,6 +470,25 @@
       "description": "Vạch sóng đổi màu theo độ cao từ vàng sang đỏ rực, tia lửa bập bùng bay lên."
     },
     {
+      "slug": "frostedsakura",
+      "name": "Frostedsakura Stash",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "streaming",
+      "hosts": [
+        "stash.frostedsakura.my.id"
+      ],
+      "path": "dist/frostedsakura/plugin.zip",
+      "author": "Hilody Contributors",
+      "description": "VTuber ASMR & audio stream archive from stash.frostedsakura.my.id (OpenList API).",
+      "languages": [
+        "en",
+        "ja",
+        "*"
+      ],
+      "icon": "dist/frostedsakura/icon.png"
+    },
+    {
       "slug": "gemini-chat",
       "name": "Gemini Chat",
       "version": 3,
@@ -734,6 +753,25 @@
         "*"
       ],
       "icon": "dist/lrclib/icon.png"
+    },
+    {
+      "slug": "machuteam",
+      "name": "Machu Team",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "streaming",
+      "hosts": [
+        "machuteam.vn",
+        "www.machuteam.vn",
+        "*.machuteam.vn"
+      ],
+      "path": "dist/machuteam/plugin.zip",
+      "author": "Hilody Contributors",
+      "description": "Vietnamese mystery, true crime, horror & movie audio podcasts from machuteam.vn.",
+      "languages": [
+        "vi"
+      ],
+      "icon": "dist/machuteam/icon.png"
     },
     {
       "slug": "matrix",
@@ -1318,6 +1356,25 @@
       "author": "Hilody Contributors",
       "description": "YouTube audio-only music source for Hilody. Supports search, discover, regional charts, genres, radio, playlists, artists, and YouTube links.",
       "icon": "dist/youtube/icon.png"
+    },
+    {
+      "slug": "zingaudio",
+      "name": "Zing Audio",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "streaming",
+      "hosts": [
+        "zingaudio.org",
+        "www.zingaudio.org",
+        "*.zingaudio.org"
+      ],
+      "path": "dist/zingaudio/plugin.zip",
+      "author": "Hilody Contributors",
+      "description": "Vietnamese audiobooks (truyện audio) from zingaudio.org. Browse categories, search audiobooks, and stream chapters directly.",
+      "languages": [
+        "vi"
+      ],
+      "icon": "dist/zingaudio/icon.png"
     },
     {
       "slug": "zingmp3",

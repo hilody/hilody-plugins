@@ -1,0 +1,56 @@
+load("common.js");
+
+var MAX_DEPTH = 3;
+
+function walkFolder(path, artistName, albumTitle, depth, out) {
+    var res = fsApi("list", { path: path, page: 1, per_page: 0, refresh: false });
+    if (!res.ok) return;
+    var content = Array.isArray(res.data.content) ? res.data.content : [];
+    var dirs = [];
+    for (var i = 0; i < content.length; i++) {
+        var c = content[i];
+        if (!c || !c.name) continue;
+        if (c.is_dir) {
+            dirs.push(c.name);
+            continue;
+        }
+        // OpenList types: 3 = audio, 2 = video
+        if (c.type !== 3 && c.type !== 2) continue;
+        var filePath = path.replace(/\/$/, "") + "/" + c.name;
+        out.push({
+            kind: "track",
+            id: filePath,
+            title: trimText(c.name).replace(AUDIO_EXT, ""),
+            artist: artistName,
+            album: albumTitle,
+            webUrl: encodePathUrl(filePath)
+        });
+    }
+    if (depth >= MAX_DEPTH) return;
+    for (var j = 0; j < dirs.length && out.length < 200; j++) {
+        walkFolder(path.replace(/\/$/, "") + "/" + dirs[j], artistName, albumTitle, depth + 1, out);
+    }
+}
+
+function execute(input) {
+    input = input || {};
+    var path = String(input.id || "");
+    if (!path || path.indexOf("/") !== 0) {
+        return Response.error("Invalid Frostedsakura folder path", { kind: ERROR_KIND.UNAVAILABLE });
+    }
+
+    var parts = path.split("/").filter(function (p) { return p.length > 0; });
+    var albumTitle = parts.length > 0 ? parts[parts.length - 1] : "Archive";
+    var artistName = parts.length > 1 ? parts[parts.length - 2] : "VTuber Archive";
+
+    var tracks = [];
+    walkFolder(path, artistName, albumTitle, 0, tracks);
+
+    return Response.success({
+        id: path,
+        title: albumTitle,
+        artist: artistName,
+        webUrl: encodePathUrl(path),
+        tracks: tracks
+    });
+}
