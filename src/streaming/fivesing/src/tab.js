@@ -21,7 +21,7 @@ function execute(input) {
 
     var parsed = parseListHtml(res.text());
     return Response.success({
-        sections: parsed.items.length > 0 ? [{ title: TAB_TITLES[path] || "5sing", layout: "list", items: parsed.items }] : [],
+        items: parsed.items,
         next: parsed.hasNext ? String(page + 1) : null
     });
 }

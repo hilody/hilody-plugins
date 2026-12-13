@@ -32,7 +32,7 @@ function execute(input) {
     var hasNext = Number(p.currentPage || page) * Number(p.pageSize || 20) < Number(p.totalCount || 0);
 
     return Response.success({
-        sections: items.length > 0 ? [{ title: TAB_TITLES[key] || "Works", layout: "list", items: items }] : [],
+        items: items,
         next: hasNext ? String(page + 1) : null
     });
 }

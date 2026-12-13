@@ -46,7 +46,7 @@ test('Live integration: home, tabs, genres, album -> stream, search', () => {
   // Open top VN podcast -> album -> stream first episode
   const tabRun = runScript('tab.js', { input: 'top' }, { pluginSlug: 'podcasts' });
   assert.strictEqual(tabRun.result.status, 'ok');
-  const firstShow = tabRun.result.data.sections[0].items[0];
+  const firstShow = tabRun.result.data.items[0];
   assert.ok(firstShow && firstShow.id);
 
   const albumRun = runScript('album.js', { id: firstShow.id }, { pluginSlug: 'podcasts' });

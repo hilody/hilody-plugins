@@ -13,7 +13,7 @@ function execute(input) {
 
         var parsed = parseListHtml(res.text());
         return Response.success({
-            sections: parsed.items.length > 0 ? [{ title: lang, layout: "list", items: parsed.items }] : [],
+            items: parsed.items,
             next: parsed.hasNext ? String(page + 1) : null
         });
     }

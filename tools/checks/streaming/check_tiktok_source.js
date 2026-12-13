@@ -141,8 +141,7 @@ test('offline mocked tab.js -> stream.js flow', () => {
     mockFetch,
   });
   assert.strictEqual(tabRes.result.status, 'ok');
-  assert.strictEqual(tabRes.result.data.sections.length, 1);
-  assert.strictEqual(tabRes.result.data.sections[0].items.length, 1);
+  assert.strictEqual(tabRes.result.data.items.length, 1);
   assert.strictEqual(tabRes.result.data.next, '1');
 
   const streamRes = runScript('stream.js', { id: SAMPLE_ITEM.id }, {
@@ -219,7 +218,7 @@ test('Live integration test: home.js, tab.js, stream.js, genre.js pass app reade
   // Verify live tab -> stream round-trip
   const tabRun = runScript('tab.js', { input: '119', next: null }, { pluginSlug: 'tiktok' });
   assert.strictEqual(tabRun.result.status, 'ok', 'live tab 119 failed');
-  const firstTrack = tabRun.result.data.sections[0].items[0];
+  const firstTrack = tabRun.result.data.items[0];
   assert.ok(firstTrack && firstTrack.id, 'live tab 119 returned no tracks');
 
   const streamRun = runScript('stream.js', { id: firstTrack.id }, {

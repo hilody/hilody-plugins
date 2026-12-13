@@ -46,7 +46,7 @@ test('Live integration: home, tabs, genres, album -> stream, search', () => {
   // Open popular work -> album -> stream
   const tabRun = runScript('tab.js', { input: 'dl_count' }, { pluginSlug: 'asmrone' });
   assert.strictEqual(tabRun.result.status, 'ok');
-  const work = tabRun.result.data.sections[0].items[0];
+  const work = tabRun.result.data.items[0];
   assert.ok(work && work.id);
 
   const albumRun = runScript('album.js', { id: work.id }, { pluginSlug: 'asmrone' });

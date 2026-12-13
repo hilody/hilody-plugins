@@ -2,7 +2,7 @@
   "metadata": {
     "name": "5sing Kugou",
     "author": "Hilody Contributors",
-    "version": 1,
+    "version": 2,
     "apiVersion": 1,
     "type": "streaming",
     "description": "5sing (Kugou) indie, original (原创), and cover (翻唱) music streaming for Hilody with HQ/SQ audio support.",

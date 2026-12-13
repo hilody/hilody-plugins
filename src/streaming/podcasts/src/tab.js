@@ -22,7 +22,7 @@ function execute(input) {
     }
 
     return Response.success({
-        sections: items.length > 0 ? [{ title: key === "top" ? "Top Podcasts" : getGenreTitle(key), layout: "list", items: items }] : [],
+        items: items,
         next: null
     });
 }

@@ -19,11 +19,7 @@ function execute(input) {
             return Response.error(feed.error, { kind: feed.kind });
         }
         return Response.success({
-            sections: feed.cards.length > 0 ? [{
-                title: getCategoryTitle(categoryId),
-                layout: "list",
-                items: feed.cards
-            }] : [],
+            items: feed.cards,
             next: feed.next
         });
     }

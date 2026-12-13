@@ -17,9 +17,8 @@ function execute(input) {
         return Response.error(feed.error, { kind: feed.kind });
     }
 
-    var title = getCategoryTitle(categoryId);
     return Response.success({
-        sections: feed.cards.length > 0 ? [{ title: title, layout: "list", items: feed.cards }] : [],
+        items: feed.cards,
         next: feed.next
     });
 }

@@ -17,7 +17,7 @@ function execute(input) {
             if (card) items.push(card);
         }
         return Response.success({
-            sections: items.length > 0 ? [{ title: getGenreTitle(genreId), layout: "list", items: items }] : [],
+            items: items,
             next: null
         });
     }
