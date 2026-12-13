@@ -1,0 +1,46 @@
+{
+  "metadata": {
+    "name": "ASMR.one",
+    "author": "Hilody Contributors",
+    "version": 1,
+    "apiVersion": 1,
+    "type": "streaming",
+    "description": "ASMR & Drama CD audio streaming from asmr.one with folder tracklists, tag browsing, and synced LRC/VTT subtitles.",
+    "hosts": [
+      "api.asmr.one",
+      "asmr.one",
+      "www.asmr.one",
+      "*.asmr.one"
+    ],
+    "regexp": "^https?:\\/\\/(?:www\\.)?asmr\\.one\\/work\\/[A-Z]{2}\\d+",
+    "languages": [
+      "ja",
+      "zh",
+      "en",
+      "*"
+    ]
+  },
+  "script": {
+    "home": "home.js",
+    "tab": "tab.js",
+    "genre": "genre.js",
+    "search": "search.js",
+    "album": "album.js",
+    "stream": "stream.js",
+    "lyrics": "lyrics.js",
+    "resolve": "resolve.js"
+  },
+  "config": {
+    "subtitle_only": {
+      "title": "Subtitles Filter",
+      "subtitle": "Only show works that include LRC/VTT subtitles in search",
+      "mode": "select",
+      "format": "single",
+      "default": "all",
+      "options": [
+        { "value": "all", "title": "All Works" },
+        { "value": "sub", "title": "With Subtitles Only" }
+      ]
+    }
+  }
+}

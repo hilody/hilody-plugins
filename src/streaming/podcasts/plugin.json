@@ -1,0 +1,44 @@
+{
+  "metadata": {
+    "name": "Podcasts",
+    "author": "Hilody Contributors",
+    "version": 1,
+    "apiVersion": 1,
+    "type": "streaming",
+    "description": "Global & Vietnamese podcasts powered by Apple Podcasts directory. Browse top charts, genres, search shows and episodes, and stream audio directly.",
+    "hosts": [
+      "itunes.apple.com",
+      "podcasts.apple.com",
+      "*.mzstatic.com"
+    ],
+    "regexp": "^https?:\\/\\/podcasts\\.apple\\.com\\/.*\\/id\\d+",
+    "languages": [
+      "*"
+    ]
+  },
+  "script": {
+    "home": "home.js",
+    "tab": "tab.js",
+    "genre": "genre.js",
+    "search": "search.js",
+    "album": "album.js",
+    "stream": "stream.js",
+    "resolve": "resolve.js"
+  },
+  "config": {
+    "country": {
+      "title": "Country / Region",
+      "subtitle": "Chart and search storefront country",
+      "mode": "select",
+      "format": "single",
+      "default": "vn",
+      "options": [
+        { "value": "vn", "title": "Vietnam" },
+        { "value": "us", "title": "United States" },
+        { "value": "jp", "title": "Japan" },
+        { "value": "kr", "title": "South Korea" },
+        { "value": "gb", "title": "United Kingdom" }
+      ]
+    }
+  }
+}

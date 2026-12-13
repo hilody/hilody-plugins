@@ -53,6 +53,29 @@
       "icon": "dist/archive-source/icon.png"
     },
     {
+      "slug": "asmrone",
+      "name": "ASMR.one",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "streaming",
+      "hosts": [
+        "api.asmr.one",
+        "asmr.one",
+        "www.asmr.one",
+        "*.asmr.one"
+      ],
+      "path": "dist/asmrone/plugin.zip",
+      "author": "Hilody Contributors",
+      "description": "ASMR & Drama CD audio streaming from asmr.one with folder tracklists, tag browsing, and synced LRC/VTT subtitles.",
+      "languages": [
+        "ja",
+        "zh",
+        "en",
+        "*"
+      ],
+      "icon": "dist/asmrone/icon.png"
+    },
+    {
       "slug": "audius",
       "name": "Audius",
       "version": 17,
@@ -413,6 +436,27 @@
       "path": "dist/fish/plugin.zip",
       "author": "hilody",
       "description": "Chú cá nhỏ vẫy đuôi bơi lượn trên dòng nước êm đềm theo điệu nhạc."
+    },
+    {
+      "slug": "fivesing",
+      "name": "5sing Kugou",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "streaming",
+      "hosts": [
+        "5sing.kugou.com",
+        "search.5sing.kugou.com",
+        "5sapi.kugou.com",
+        "*.kugou.com"
+      ],
+      "path": "dist/fivesing/plugin.zip",
+      "author": "Hilody Contributors",
+      "description": "5sing (Kugou) indie, original (原创), and cover (翻唱) music streaming for Hilody with HQ/SQ audio support.",
+      "languages": [
+        "zh",
+        "*"
+      ],
+      "icon": "dist/fivesing/icon.png"
     },
     {
       "slug": "flame",
@@ -957,6 +1001,24 @@
         "ja"
       ],
       "icon": "dist/petitlyrics/icon.png"
+    },
+    {
+      "slug": "podcasts",
+      "name": "Podcasts",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "streaming",
+      "hosts": [
+        "itunes.apple.com",
+        "podcasts.apple.com",
+        "*.mzstatic.com"
+      ],
+      "path": "dist/podcasts/plugin.zip",
+      "author": "Hilody Contributors",
+      "description": "Global & Vietnamese podcasts powered by Apple Podcasts directory. Browse top charts, genres, search shows and episodes, and stream audio directly.",
+      "languages": [
+        "*"
+      ]
     },
     {
       "slug": "qqmusic",

@@ -1,0 +1,66 @@
+// Smoke test and unit test for ASMR.one source plugin: `node tools/checks/streaming/check_asmrone_source.js`
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+const assert = require('assert');
+const { runScript } = require('../../harness/source_harness');
+const { validateHome, validateTabs, checkGenres } = require('../../harness/validate_source_output');
+
+const pluginDir = path.join(__dirname, '..', '..', '..', 'src', 'streaming', 'asmrone');
+const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'), 'utf8'));
+
+let passed = 0;
+function test(name, fn) {
+  try {
+    fn();
+    passed++;
+    console.log(`✓ ${name}`);
+  } catch (err) {
+    console.error(`✗ ${name}:`, err);
+    throw err;
+  }
+}
+
+test('plugin.json structure', () => {
+  assert.strictEqual(manifest.metadata.apiVersion, 1);
+  assert.strictEqual(manifest.metadata.type, 'streaming');
+  assert.strictEqual(manifest.metadata.name, 'ASMR.one');
+  assert.ok(manifest.metadata.hosts.includes('api.asmr.one'));
+  assert.strictEqual(manifest.script.lyrics, 'lyrics.js');
+});
+
+test('Live integration: home, tabs, genres, album -> stream, search', () => {
+  const home = validateHome('asmrone');
+  assert.deepStrictEqual(home.problems, []);
+
+  const tabs = validateTabs('asmrone', home.tabs.slice(0, 2), { pages: 1 });
+  if (!tabs.skipped) assert.deepStrictEqual(tabs.problems, []);
+
+  const genreRun = runScript('genre.js', {}, { pluginSlug: 'asmrone' });
+  assert.strictEqual(genreRun.result.status, 'ok');
+  const gProblems = [];
+  checkGenres(genreRun.result.data, 'genre', gProblems);
+  assert.deepStrictEqual(gProblems, []);
+
+  // Open popular work -> album -> stream
+  const tabRun = runScript('tab.js', { input: 'dl_count' }, { pluginSlug: 'asmrone' });
+  assert.strictEqual(tabRun.result.status, 'ok');
+  const work = tabRun.result.data.sections[0].items[0];
+  assert.ok(work && work.id);
+
+  const albumRun = runScript('album.js', { id: work.id }, { pluginSlug: 'asmrone' });
+  assert.strictEqual(albumRun.result.status, 'ok');
+  assert.ok(Array.isArray(albumRun.result.data.tracks) && albumRun.result.data.tracks.length > 0);
+
+  const track = albumRun.result.data.tracks[0];
+  const streamRun = runScript('stream.js', { id: track.id }, { pluginSlug: 'asmrone' });
+  assert.strictEqual(streamRun.result.status, 'ok');
+  assert.ok(streamRun.result.data.url.startsWith('https://api.asmr.one/api/media/stream/'));
+
+  const searchRun = runScript('search.js', { query: 'ASMR' }, { pluginSlug: 'asmrone' });
+  assert.strictEqual(searchRun.result.status, 'ok');
+  assert.ok(searchRun.result.data.sections.length > 0);
+});
+
+console.log(`\nAll ${passed} ASMR.one tests passed successfully.`);
