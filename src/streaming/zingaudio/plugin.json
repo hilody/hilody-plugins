@@ -2,14 +2,19 @@
   "metadata": {
     "name": "Zing Audio",
     "author": "Hilody Contributors",
-    "version": 1,
+    "version": 2,
     "apiVersion": 1,
     "type": "streaming",
     "description": "Vietnamese audiobooks (truyện audio) from zingaudio.org. Browse categories, search audiobooks, and stream chapters directly.",
     "hosts": [
       "zingaudio.org",
       "www.zingaudio.org",
-      "*.zingaudio.org"
+      "*.zingaudio.org",
+      "*.s3.sgp.io.cloud.ovh.net",
+      "*.s3.gra.io.cloud.ovh.net",
+      "*.s3.bhs.io.cloud.ovh.net",
+      "*.r2.dev",
+      "*.backblazeb2.com"
     ],
     "regexp": "^https?:\\/\\/(?:www\\.)?zingaudio\\.org\\/[a-z0-9-]+\\.html",
     "languages": [
