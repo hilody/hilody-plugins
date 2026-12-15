@@ -10,7 +10,7 @@ var TABS = {
 };
 
 // "Countries": every country as a card; each opens that country's stations
-// through the existing `artist` script (bycountry).
+// through the `playlist` script (bycountry).
 function buildCountriesPage() {
     var res = fetchApi("/json/countries?order=stationcount&reverse=true&limit=" + COUNTRY_LIMIT);
     if (!res.ok) {

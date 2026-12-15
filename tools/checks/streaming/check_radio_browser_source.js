@@ -37,7 +37,7 @@ test('plugin.json structure and fields', () => {
   assert.strictEqual(manifest.script.home, 'home.js');
   assert.strictEqual(manifest.script.tab, 'tab.js');
   assert.strictEqual(manifest.script.genre, 'genre.js');
-  assert.strictEqual(manifest.script.album, 'album.js');
+  assert.strictEqual(manifest.script.album, undefined);
   assert.strictEqual(manifest.script.playlist, 'playlist.js');
   assert.strictEqual(manifest.script.artist, 'artist.js');
   assert.strictEqual(manifest.script.related, 'related.js');
@@ -318,7 +318,7 @@ test('home.js returns tabs with no fetch and tab.js parses topvote/topclick/vn/c
   assert.strictEqual(vn.status, 'ok');
   assert.ok(requests[requests.length - 1].includes('countrycode=VN'));
 
-  // "Quốc gia": one request to /json/countries, one artist card per country.
+  // "Quốc gia": one request to /json/countries, one playlist card per country.
   const countryCtx = vm.createContext({
     Response: mockResponse,
     load: () => {},
@@ -343,9 +343,15 @@ test('home.js returns tabs with no fetch and tab.js parses topvote/topclick/vn/c
   const countries = countryCtx.execute({ input: 'countries', next: null });
   assert.strictEqual(countries.status, 'ok');
   assert.strictEqual(countries.data.items.length, 2);
-  assert.strictEqual(countries.data.items[0].kind, 'artist');
-  assert.strictEqual(countries.data.items[0].id, 'Vietnam');
+  assert.strictEqual(countries.data.items[0].kind, 'playlist');
+  assert.strictEqual(countries.data.items[0].id, 'country:Vietnam');
   assert.strictEqual(countries.data.next, null);
+
+  vm.runInContext(fs.readFileSync(path.join(pluginDir, 'src', 'playlist.js'), 'utf8'), countryCtx);
+  const page = countryCtx.execute({ id: countries.data.items[0].id, next: '25' });
+  assert.strictEqual(page.data.info.kind, 'playlist');
+  assert.ok(requests.at(-1).includes('/bycountry/Vietnam?limit=25&offset=25'));
+  assert.strictEqual(countryCtx.parseTagCard({ name: 'jazz' }).kind, 'playlist');
 
   const bad = tabCtx.execute({ input: 'nope' });
   assert.strictEqual(bad.status, 'scriptError');

@@ -13,6 +13,7 @@ function execute(input) {
         return Response.success(cached);
     }
 
+    var country = /^country:/.test(id) ? id.slice(8) : "";
     var path = "";
     var title = "Radio Stations";
 
@@ -22,6 +23,10 @@ function execute(input) {
     } else if (id === "topclick") {
         path = "/json/stations/topclick?limit=" + limit + "&offset=" + offset;
         title = "Most Played Stations";
+    } else if (country) {
+        path = "/json/stations/bycountry/" + encodeURIComponent(country)
+            + "?limit=" + limit + "&offset=" + offset + "&order=votes&reverse=true";
+        title = "Stations in " + country;
     } else {
         path = "/json/stations/bytag/" + encodeURIComponent(id)
             + "?limit=" + limit
@@ -31,7 +36,7 @@ function execute(input) {
     }
 
     var stRes = fetchApi(path);
-    if ((!stRes.ok || !Array.isArray(stRes.data) || stRes.data.length === 0) && id !== "topvote" && id !== "topclick") {
+    if ((!stRes.ok || !Array.isArray(stRes.data) || stRes.data.length === 0) && !country && id !== "topvote" && id !== "topclick") {
         path = "/json/stations/bycountry/" + encodeURIComponent(id)
             + "?limit=" + limit
             + "&offset=" + offset

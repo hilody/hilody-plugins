@@ -131,7 +131,7 @@ function fetchPlaylistContinuation(token) {
 
 function execute(input) {
     input = input || {};
-    var id = trimText(input.id || "");
+    var id = trimText(input.id || "").replace(/^VL/, "");
     if (!id) {
         return Response.error("Missing playlist ID", { kind: ERROR_KIND.UNAVAILABLE });
     }

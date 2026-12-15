@@ -454,40 +454,30 @@ function parseYtmTwoRow(item, owner) {
     var cardExtraParts = hasOwner ? subParts : parsedSub.extraParts;
     var cardExtra = joinExtraParts(cardExtraParts, cardArtist);
 
-    if (pageType === "MUSIC_PAGE_TYPE_ALBUM" || /^MPREb_/.test(browseId)) {
-        // The album's playlist id sits in the card's menu / play button.
+    // VL wraps a playlist id. Only OLAK playlists represent releases.
+    var listId = browseId.replace(/^VL/, "");
+    var isList = /^(VL|PL|OLAK5uy_)/.test(browseId);
+    if (!isList && (pageType === "MUSIC_PAGE_TYPE_ALBUM" || /^MPREb_/.test(browseId))) {
         var m = JSON.stringify(item).match(/"playlistId":"(OLAK5uy_[A-Za-z0-9_-]+)"/);
         if (!m) return null;
-        if (SOURCE_ONLY_PART.test(cardArtist)) cardArtist = "";
-        var albCard = {
-            kind: "album",
-            id: m[1],
-            title: title,
-            artworkUrl: chooseArtworkUrl(thumbs, m[1]),
-            webUrl: YT_BASE + "/playlist?list=" + m[1]
-        };
-        if (cardArtist) {
-            albCard.artist = cardArtist;
-            albCard.artists = hasOwner ? ownerArtists : [{ id: "", title: cardArtist }];
-        }
-        if (cardExtra) albCard.subtitle = cardExtra;
-        return albCard;
+        listId = m[1];
+        if (/^MPREb_/.test(browseId)) cacheSet("albumBrowse:" + listId, browseId, 300000);
+    } else if (!isList || !listId) {
+        return null;
     }
-    if (/^VL(PL|OLAK5uy_|RDCLAK5uy_)/.test(browseId) || (pageType === "MUSIC_PAGE_TYPE_PLAYLIST" && /^VL/.test(browseId))) {
-        var listId = browseId.replace(/^VL/, "");
-        var plCard = {
-            kind: "playlist",
-            id: listId,
-            title: title,
-            artworkUrl: chooseArtworkUrl(thumbs, listId),
-            webUrl: YT_BASE + "/playlist?list=" + listId
-        };
-        if (cardArtist) {
-            plCard.artist = cardArtist;
-            plCard.artists = hasOwner ? ownerArtists : [{ id: "", title: cardArtist }];
-        }
-        if (cardExtra) plCard.subtitle = cardExtra;
-        return plCard;
+    var isAlbum = /^OLAK5uy_/.test(listId);
+    if (isAlbum && SOURCE_ONLY_PART.test(cardArtist)) cardArtist = "";
+    var card = {
+        kind: isAlbum ? "album" : "playlist",
+        id: listId,
+        title: title,
+        artworkUrl: chooseArtworkUrl(thumbs, listId),
+        webUrl: YT_BASE + "/playlist?list=" + listId
+    };
+    if (cardArtist) {
+        card.artist = cardArtist;
+        card.artists = hasOwner ? ownerArtists : [{ id: parsedSub.channelId || "", title: cardArtist }];
     }
-    return null;
+    if (cardExtra) card.subtitle = cardExtra;
+    return card;
 }

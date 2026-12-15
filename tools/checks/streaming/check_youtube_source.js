@@ -798,6 +798,12 @@ test('home.js returns tabs with no fetch and tab.js parses discover/chart/new', 
   vm.runInContext(ytmCode, tabCtx);
   vm.runInContext(tabCode, tabCtx);
 
+  for (const [browseId, kind] of [['PLtest', 'playlist'], ['VLPLtest', 'playlist'],
+    ['VLRDtest', 'playlist'], ['OLAK5uy_test', 'album'], ['VLOLAK5uy_test', 'album']]) {
+    const card = tabCtx.parseTwoRowItem({ title: { simpleText: 'Test' }, navigationEndpoint: { browseEndpoint: { browseId } } });
+    assert.strictEqual(card.kind, kind);
+    assert.strictEqual(card.id, browseId.replace(/^VL/, ''));
+  }
   const dis = tabCtx.execute({ input: 'discover' });
   assert.strictEqual(dis.status, 'ok');
   assert.strictEqual(dis.data.sections.length, 1);
@@ -848,7 +854,7 @@ test('Live integration test: tab.js discover, chart, new', () => {
 
 // album.js asks once more when the playlist page has no page data, and caches only a full success.
 test('album.js: retries once on a page without data, then errors, caches only success', () => {
-  const run = (pages) => {
+  const run = (pages, id = 'OLAK5uy_test', browseId) => {
     let calls = 0;
     const store = {};
     let out;
@@ -868,14 +874,24 @@ test('album.js: retries once on a page without data, then errors, caches only su
     });
     vm.runInContext(commonCode, ctx);
     vm.runInContext(albumCode, ctx);
-    ctx.execute({ id: 'OLAK5uy_test' });
+    if (browseId) ctx.parseYtmTwoRow({
+      title: { simpleText: 'Album X' }, navigationEndpoint: { browseEndpoint: { browseId } }, menu: { playlistId: id },
+    });
+    ctx.execute({ id });
     return { out, calls, cached: Object.keys(store).length };
   };
   const bad = '<html>no data</html>';
-  const good = '<script>var ytInitialData = {"microformat":{"microformatDataRenderer":{"title":"Album X"}}};</script>';
+  const good = '<script>var ytInitialData = {"microformat":{"microformatDataRenderer":{"title":"Album X"}},"videoRenderer":{"videoId":"aaaaaaaaaaa","title":{"simpleText":"Song"}}};</script>';
   const retried = run([bad, good]);
   assert.strictEqual(retried.out.status, 'ok');
   assert.strictEqual(retried.out.data.info.title, 'Album X');
+  assert.strictEqual(retried.out.data.tracks[0].album, 'Album X');
+  assert.strictEqual(retried.out.data.tracks[0].albums[0].id, 'OLAK5uy_test');
+  const known = run([good], 'OLAK5uy_test', 'MPREb_known');
+  assert.strictEqual(known.out.data.tracks[0].albums[0].id, 'MPREb_known');
+  const rejected = run([good], 'PLtest');
+  assert.strictEqual(rejected.out.opts.kind, 'unavailable');
+  assert.strictEqual(rejected.calls, 0);
   assert.strictEqual(retried.calls, 2);
   assert.strictEqual(retried.cached, 1, 'full success is cached');
   const failed = run([bad, bad]);

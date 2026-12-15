@@ -35,40 +35,18 @@ function parseTwoRowItem(item) {
     if (!item) return null;
     var ep = item.navigationEndpoint || {};
     var videoId = ep.watchEndpoint && ep.watchEndpoint.videoId;
-    // An album (or playlist) row has no videoId: its browse endpoint names the
-    // browse id, and a "VL"-prefixed one is the playlist id album.js reads.
-    var browseId = ep.browseEndpoint && ep.browseEndpoint.browseId;
-    var isAlbum = !videoId && typeof browseId === "string" && /^(VL|PL|OLAK5uy_)/.test(browseId);
-    if (!videoId && !isAlbum) return null;
-    var playlistId = isAlbum ? browseId.replace(/^VL/, "") : "";
+    if (!videoId) return parseYtmTwoRow(item, null);
 
     var title = getTextValue(item.title) || "Untitled";
-    if (isAlbum) title = stripKindPrefix(title);
-    var parsed = extractCardMetadata(tokensFromRuns(item.subtitle), { allowYtMusic: isAlbum, allowUnlinkedFallback: true });
+    var parsed = extractCardMetadata(tokensFromRuns(item.subtitle), { allowYtMusic: false, allowUnlinkedFallback: true });
     var artist = parsed.artist;
-    if (isAlbum && SOURCE_ONLY_PART.test(artist)) artist = "";
     var extra = joinExtraParts(parsed.extraParts, artist);
     var thumbs = null;
     if (item.thumbnailRenderer && item.thumbnailRenderer.musicThumbnailRenderer) {
         var tn = item.thumbnailRenderer.musicThumbnailRenderer.thumbnail;
         thumbs = tn && tn.thumbnails ? tn.thumbnails : null;
     }
-    var artworkUrl = chooseArtworkUrl(thumbs, videoId || playlistId);
-    if (isAlbum) {
-        var albumCard = {
-            kind: "album",
-            id: playlistId,
-            title: title,
-            artworkUrl: artworkUrl,
-            webUrl: YT_BASE + "/playlist?list=" + playlistId
-        };
-        if (artist) {
-            albumCard.artist = artist;
-            albumCard.artists = [{ id: parsed.channelId || "", title: artist }];
-        }
-        if (extra) albumCard.subtitle = extra;
-        return albumCard;
-    }
+    var artworkUrl = chooseArtworkUrl(thumbs, videoId);
     var trackCard = {
         kind: "track",
         id: videoId,
@@ -362,7 +340,7 @@ function execute(input) {
         return Response.success(more.page);
     }
     var region = getChartRegion();
-    var cacheKey = "tab:" + which + ":" + region;
+    var cacheKey = "tab2:" + which + ":" + region;
     var cached = cacheGet(cacheKey);
     if (cached) {
         return Response.success(cached);

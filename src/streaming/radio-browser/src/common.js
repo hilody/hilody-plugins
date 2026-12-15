@@ -261,11 +261,11 @@ function parseTagCard(tagObj) {
 function parseCountryCard(countryObj) {
     if (!countryObj) return null;
     var name = cutTitle(trimText(countryObj.name || ""));
-    if (!name || name === "." || name === ".." || Array.from(name).length > 200) return null;
+    if (!name || name === "." || name === ".." || Array.from(name).length > 192) return null;
 
     return {
-        kind: "artist",
-        id: name,
+        kind: "playlist",
+        id: "country:" + name,
         title: name
     };
 }

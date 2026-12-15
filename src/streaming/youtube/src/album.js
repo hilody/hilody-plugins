@@ -110,7 +110,13 @@ function execute(input) {
         return Response.error("Missing album ID", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
-    var cacheKey = "alb:" + id;
+    id = id.replace(/^VLOLAK5uy_/, "OLAK5uy_");
+    if (!/^(MPREb_|OLAK5uy_)/.test(id)) {
+        return Response.error("Not a YouTube album ID", { kind: ERROR_KIND.UNAVAILABLE });
+    }
+
+    var albumId = cacheGet("albumBrowse:" + id) || id;
+    var cacheKey = "alb2:" + id + ":" + albumId;
     var cached = cacheGet(cacheKey);
     if (cached) {
         return Response.success(cached);
@@ -147,13 +153,23 @@ function execute(input) {
     }
 
     var mf = initialData.microformat && initialData.microformat.microformatDataRenderer ? initialData.microformat.microformatDataRenderer : null;
-    var title = stripKindPrefix(mf && mf.title) || "Album";
+    var metadata = initialData.metadata && initialData.metadata.playlistMetadataRenderer;
+    var title = stripKindPrefix((mf && mf.title) || (metadata && metadata.title));
+    if (!title) return Response.error("Missing album title", { kind: ERROR_KIND.INVALID_RESPONSE });
     var description = (mf && mf.description) || "";
     var thumbnails = mf && mf.thumbnail && mf.thumbnail.thumbnails ? mf.thumbnail.thumbnails : null;
     var artworkUrl = chooseArtworkUrl(thumbnails, id);
 
     var cards = parseCardsFromInitialData(initialData);
     var tracks = cards.items.filter(function(x) { return x.kind === "track"; });
+
+    for (var i = 0; i < tracks.length; i++) {
+        var track = tracks[i];
+        if (!track.album) track.album = title;
+        if (track.album === title && (!track.albums || !track.albums.length)) {
+            track.albums = [{ id: albumId, title: title }];
+        }
+    }
 
     var result = {
         info: {
