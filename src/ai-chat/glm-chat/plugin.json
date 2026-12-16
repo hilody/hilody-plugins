@@ -1,0 +1,145 @@
+{
+  "metadata": {
+    "apiVersion": 1,
+    "type": "ai-chat",
+    "name": "GLM Chat",
+    "version": 1,
+    "hosts": [
+      "api.z.ai",
+      "open.bigmodel.cn"
+    ],
+    "author": "hilody",
+    "description": "Chat with the Z.AI / Zhipu AI GLM API, with tools. Needs your own API key from z.ai or open.bigmodel.cn; the conversation, and any song data the assistant reads, are sent to Z.AI / Zhipu AI."
+  },
+  "script": {
+    "chat": "chat.js"
+  },
+  "chat": {
+    "models": [
+      {
+        "id": "glm-4.5",
+        "title": "GLM-4.5",
+        "tools": true,
+        "vision": false,
+        "context": 131072
+      },
+      {
+        "id": "glm-4.5-air",
+        "title": "GLM-4.5 Air",
+        "tools": true,
+        "vision": false,
+        "context": 131072
+      },
+      {
+        "id": "glm-4.5-flash",
+        "title": "GLM-4.5 Flash",
+        "tools": true,
+        "vision": false,
+        "context": 131072
+      },
+      {
+        "id": "glm-4-plus",
+        "title": "GLM-4 Plus",
+        "tools": true,
+        "vision": false,
+        "context": 131072
+      },
+      {
+        "id": "glm-4-flash",
+        "title": "GLM-4 Flash",
+        "tools": true,
+        "vision": false,
+        "context": 131072
+      }
+    ],
+    "custom": {
+      "tools": true,
+      "vision": false,
+      "context": 32768
+    },
+    "keyField": "apiKeys",
+    "idleTimeoutSec": 90
+  },
+  "config": {
+    "apiKeys": {
+      "title": "API key",
+      "subtitle": "Một hoặc nhiều key, tối đa 20. Key bị từ chối hoặc hết hạn mức thì dùng key kế tiếp.",
+      "mode": "list",
+      "format": "text",
+      "placeholder": "id.secret…",
+      "maxItems": 20,
+      "required": true
+    },
+    "endpointRegion": {
+      "title": "Khu vực API",
+      "subtitle": "Quốc tế (api.z.ai) hoặc Trung Quốc Đại lục (open.bigmodel.cn).",
+      "mode": "select",
+      "format": "single",
+      "default": "intl",
+      "options": [
+        {
+          "value": "intl",
+          "title": "Quốc tế (api.z.ai)",
+          "subtitle": "Z.AI — mặc định"
+        },
+        {
+          "value": "cn",
+          "title": "Trung Quốc Đại lục (open.bigmodel.cn)",
+          "subtitle": "Zhipu AI BigModel"
+        }
+      ]
+    },
+    "model": {
+      "title": "Model mặc định",
+      "mode": "select",
+      "format": "single",
+      "custom": true,
+      "default": "glm-4.5",
+      "options": [
+        {
+          "value": "glm-4.5",
+          "title": "GLM-4.5",
+          "subtitle": "Mạnh nhất, suy luận và gọi công cụ"
+        },
+        {
+          "value": "glm-4.5-air",
+          "title": "GLM-4.5 Air",
+          "subtitle": "Cân bằng tốc độ và chất lượng"
+        },
+        {
+          "value": "glm-4.5-flash",
+          "title": "GLM-4.5 Flash",
+          "subtitle": "Nhanh, tiết kiệm"
+        },
+        {
+          "value": "glm-4-plus",
+          "title": "GLM-4 Plus",
+          "subtitle": "Dòng GLM-4 chất lượng cao"
+        },
+        {
+          "value": "glm-4-flash",
+          "title": "GLM-4 Flash",
+          "subtitle": "Dòng GLM-4 siêu nhanh"
+        }
+      ]
+    },
+    "temperature": {
+      "title": "Nhiệt độ",
+      "subtitle": "Từ 0 đến 1. Để trống để theo mặc định của nhà cung cấp.",
+      "mode": "input",
+      "format": "number",
+      "min": 0,
+      "max": 1,
+      "step": 0.1
+    },
+    "maxOutputTokens": {
+      "title": "Độ dài trả lời tối đa (token)",
+      "subtitle": "Để trống để theo mặc định của nhà cung cấp.",
+      "mode": "input",
+      "format": "integer",
+      "min": 256,
+      "max": 65536,
+      "step": 256
+    }
+  }
+}

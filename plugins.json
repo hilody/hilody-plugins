@@ -551,6 +551,21 @@
       "description": "Bóng ma đáng yêu nhấp nhô bay lơ lửng trên đường sóng lượn huyền bí."
     },
     {
+      "slug": "glm-chat",
+      "name": "GLM Chat",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "ai-chat",
+      "hosts": [
+        "api.z.ai",
+        "open.bigmodel.cn"
+      ],
+      "path": "dist/glm-chat/plugin.zip",
+      "author": "hilody",
+      "description": "Chat with the Z.AI / Zhipu AI GLM API, with tools. Needs your own API key from z.ai or open.bigmodel.cn; the conversation, and any song data the assistant reads, are sent to Z.AI / Zhipu AI.",
+      "icon": "dist/glm-chat/icon.png"
+    },
+    {
       "slug": "google-translate",
       "name": "Google Translate",
       "version": 3,
