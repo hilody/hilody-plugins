@@ -1,0 +1,189 @@
+{
+  "metadata": {
+    "apiVersion": 1,
+    "type": "ai-translate",
+    "name": "Mistral Translate",
+    "version": 1,
+    "hosts": [
+      "api.mistral.ai"
+    ],
+    "languages": [
+      "*"
+    ],
+    "author": "hilody",
+    "description": "Translates lyrics line by line with the Mistral AI API, keeping the singer’s voice and the lines in sync. Strong European and multilingual quality. Needs your own API key from console.mistral.ai; the lines, and the title, artist and lyrics when song context is on, are sent to Mistral."
+  },
+  "script": {
+    "translate": "translate.js"
+  },
+  "translate": {
+    "languages": [
+      "vi",
+      "en",
+      "ja",
+      "ko",
+      "zh-Hans",
+      "zh-Hant",
+      "fr",
+      "de",
+      "es",
+      "it",
+      "ru",
+      "pt",
+      "th",
+      "id",
+      "hi",
+      "ar",
+      "nl",
+      "sv",
+      "pl",
+      "tr",
+      "uk",
+      "cs",
+      "el",
+      "fa",
+      "ro",
+      "ms",
+      "he",
+      "fi",
+      "da",
+      "no",
+      "hu",
+      "cy",
+      "sk",
+      "sq",
+      "hy",
+      "eu",
+      "my",
+      "ka",
+      "is",
+      "mk",
+      "mi"
+    ],
+    "maxLines": 60,
+    "maxChars": 6000,
+    "timeoutSec": 90
+  },
+  "config": {
+    "apiKeys": {
+      "title": "Mistral API keys",
+      "subtitle": "One or more keys; the next key is used when one is refused or out of quota",
+      "mode": "list",
+      "format": "text",
+      "placeholder": "Mistral API key…",
+      "maxItems": 20,
+      "required": true
+    },
+    "model": {
+      "title": "Model",
+      "mode": "select",
+      "format": "single",
+      "custom": true,
+      "required": true,
+      "default": "mistral-small-latest",
+      "options": [
+        {
+          "value": "mistral-small-latest",
+          "title": "Mistral Small",
+          "subtitle": "Default, fast, strong multilingual & European lyrics"
+        },
+        {
+          "value": "mistral-medium-latest",
+          "title": "Mistral Medium",
+          "subtitle": "Balanced quality and speed"
+        },
+        {
+          "value": "mistral-large-latest",
+          "title": "Mistral Large",
+          "subtitle": "Highest quality, nuanced literary translation"
+        },
+        {
+          "value": "magistral-medium-latest",
+          "title": "Magistral Medium",
+          "subtitle": "Reasoning model, thinks before translating"
+        },
+        {
+          "value": "magistral-small-latest",
+          "title": "Magistral Small",
+          "subtitle": "Faster reasoning model"
+        }
+      ]
+    },
+    "style": {
+      "title": "Translation style",
+      "mode": "select",
+      "format": "single",
+      "default": "natural",
+      "options": [
+        {
+          "value": "natural",
+          "title": "Natural",
+          "subtitle": "How a native speaker would say it, keeping the feeling"
+        },
+        {
+          "value": "literal",
+          "title": "Close to the original",
+          "subtitle": "For learners, wording matches word by word"
+        },
+        {
+          "value": "poetic",
+          "title": "Poetic",
+          "subtitle": "Rhyme and rhythm over strict wording, keep imagery"
+        },
+        {
+          "value": "singable",
+          "title": "Singable",
+          "subtitle": "Same syllables and rhythm, rhymes where the original rhymes"
+        }
+      ]
+    },
+    "useSongContext": {
+      "title": "Send the song as context",
+      "subtitle": "Sends the title, artist and lyrics when available, so pronouns and the story fit the song. Turn off for privacy or when the provider objects to explicit lyrics",
+      "mode": "toggle",
+      "default": true
+    },
+    "retryUntranslated": {
+      "title": "Retry lines left in the source language",
+      "subtitle": "When a line comes back unchanged and is not a name or sound, sends it again alone once to get it translated",
+      "mode": "toggle",
+      "default": true
+    },
+    "temperature": {
+      "title": "Temperature",
+      "subtitle": "0 is deterministic, 1.5 most varied",
+      "mode": "input",
+      "format": "number",
+      "min": 0,
+      "max": 1.5,
+      "step": 0.1,
+      "default": 0.2
+    },
+    "maxOutputTokens": {
+      "title": "Max output tokens",
+      "subtitle": "Ceiling on the answer length. 4096 fits a 60-line chunk well",
+      "mode": "input",
+      "format": "integer",
+      "min": 256,
+      "max": 8192,
+      "step": 256,
+      "default": 4096
+    },
+    "customInstruction": {
+      "title": "Extra instruction for the model",
+      "subtitle": "Appended to the prompt, e.g. \"Prefer Southern Vietnamese pronouns\"",
+      "mode": "input",
+      "format": "text",
+      "placeholder": "e.g. Prefer Southern Vietnamese pronouns",
+      "default": ""
+    },
+    "systemPrompt": {
+      "title": "System prompt",
+      "subtitle": "Full prompt sent to Mistral. Leave blank to use the default; place-holders {target_language}, {target_notes}, {style_prompt}, {song_prompt} and {custom_instruction} are filled in",
+      "mode": "input",
+      "format": "multiline",
+      "rows": 6,
+      "default": "You translate song lyrics into {target_language}. The source language is not given and may change from line to line: detect it for each line.\n\nThe user message is JSON. \"lines\" is a list of {\"i\": number, \"t\": text}: the lines to translate. \"song\", when present, describes the song and may hold its full lyrics: it is context only, never translate or return it.\n\nRules:\n- Return a JSON object with a single key \"lines\": a list of {\"i\": number, \"t\": text, \"l\": detected_language}.\n- Return exactly one item per input line, with the same \"i\". Never merge, split, drop, reorder or add lines, even when a sentence runs over several lines.\n- \"t\" is the translation of that line alone; \"l\" is the language you detected for the original line, as a BCP 47 code (\"ja\", \"en\", \"ko\"; for Chinese always \"zh-Hans\" or \"zh-Hant\"). Give \"l\" for every line.\n- A line already in {target_language}, or a line that is only a name, an ad-lib or a sound (\"oh\", \"yeah\", \"la la la\", \"na na na\"), comes back unchanged.\n- The singer's voice stays the same over all lines: who \"I\" and \"you\" are, and the tone between them.\n- Keep proper nouns and numbers. Add no notes, quotes, romanization or explanations.\n- Output ONLY valid JSON, with no preamble or trailing text.\n\n{target_notes}\n\n{style_prompt}\n\n{song_prompt}\n\n{custom_instruction}"
+    }
+  }
+}
