@@ -720,6 +720,28 @@
       "icon": "dist/jlyric/icon.png"
     },
     {
+      "slug": "koemimi",
+      "name": "Koemimi",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "streaming",
+      "hosts": [
+        "koemimi.com",
+        "www.koemimi.com",
+        "audio.koemimi.com"
+      ],
+      "path": "dist/koemimi/plugin.zip",
+      "author": "Hilody Contributors",
+      "description": "Voice & ASMR audio streaming from Koemimi (koemimi.com) with rankings, genres, tags, creator profiles, related clips, and direct M4A playback.",
+      "languages": [
+        "ja",
+        "en",
+        "zh",
+        "*"
+      ],
+      "icon": "dist/koemimi/icon.png"
+    },
+    {
       "slug": "kugou",
       "name": "Kugou Music",
       "version": 4,

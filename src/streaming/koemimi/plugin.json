@@ -1,0 +1,48 @@
+{
+  "metadata": {
+    "name": "Koemimi",
+    "author": "Hilody Contributors",
+    "version": 1,
+    "apiVersion": 1,
+    "type": "streaming",
+    "description": "Voice & ASMR audio streaming from Koemimi (koemimi.com) with rankings, genres, tags, creator profiles, related clips, and direct M4A playback.",
+    "hosts": [
+      "koemimi.com",
+      "www.koemimi.com",
+      "audio.koemimi.com"
+    ],
+    "regexp": "^https?:\\/\\/(?:www\\.)?koemimi\\.com\\/(?:(?:en|ja|ko|zh|zh-hant)\\/)?(?:c|u)\\/[A-Za-z0-9_-]+",
+    "languages": [
+      "ja",
+      "en",
+      "zh",
+      "*"
+    ]
+  },
+  "script": {
+    "home": "home.js",
+    "tab": "tab.js",
+    "genre": "genre.js",
+    "search": "search.js",
+    "artist": "artist.js",
+    "related": "related.js",
+    "stream": "stream.js",
+    "resolve": "resolve.js"
+  },
+  "config": {
+    "voice_lang": {
+      "title": "Voice Language",
+      "subtitle": "Filter home feeds, rankings, and search by voice language",
+      "mode": "select",
+      "format": "single",
+      "default": "all",
+      "options": [
+        { "value": "all", "title": "All Languages" },
+        { "value": "ja", "title": "Japanese" },
+        { "value": "zh", "title": "Chinese" },
+        { "value": "en", "title": "English" },
+        { "value": "ko", "title": "Korean" }
+      ]
+    }
+  }
+}
