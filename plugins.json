@@ -1269,6 +1269,21 @@
       "icon": "dist/qqmusic/icon.png"
     },
     {
+      "slug": "qwen-chat",
+      "name": "Qwen Chat",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "ai-chat",
+      "hosts": [
+        "dashscope-intl.aliyuncs.com",
+        "dashscope.aliyuncs.com"
+      ],
+      "path": "dist/qwen-chat/plugin.zip",
+      "author": "hilody",
+      "description": "Chat with the Alibaba Cloud DashScope (Qwen) API, with tools. Needs your own API key from modelstudio.console.alibabacloud.com or dashscope.console.aliyun.com; the conversation, and any song data the assistant reads, are sent to Alibaba Cloud.",
+      "icon": "dist/qwen-chat/icon.png"
+    },
+    {
       "slug": "qwen-translate",
       "name": "Qwen Translate",
       "version": 4,

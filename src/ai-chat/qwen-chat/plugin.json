@@ -1,0 +1,145 @@
+{
+  "metadata": {
+    "apiVersion": 1,
+    "type": "ai-chat",
+    "name": "Qwen Chat",
+    "version": 1,
+    "hosts": [
+      "dashscope-intl.aliyuncs.com",
+      "dashscope.aliyuncs.com"
+    ],
+    "author": "hilody",
+    "description": "Chat with the Alibaba Cloud DashScope (Qwen) API, with tools. Needs your own API key from modelstudio.console.alibabacloud.com or dashscope.console.aliyun.com; the conversation, and any song data the assistant reads, are sent to Alibaba Cloud."
+  },
+  "script": {
+    "chat": "chat.js"
+  },
+  "chat": {
+    "models": [
+      {
+        "id": "qwen-plus",
+        "title": "Qwen Plus",
+        "tools": true,
+        "vision": false,
+        "context": 1000000
+      },
+      {
+        "id": "qwen-max",
+        "title": "Qwen Max",
+        "tools": true,
+        "vision": false,
+        "context": 32768
+      },
+      {
+        "id": "qwen-turbo",
+        "title": "Qwen Turbo",
+        "tools": true,
+        "vision": false,
+        "context": 1000000
+      },
+      {
+        "id": "qwen3-235b-a22b",
+        "title": "Qwen3 235B A22B",
+        "tools": true,
+        "vision": false,
+        "context": 131072
+      },
+      {
+        "id": "qwq-plus",
+        "title": "QwQ Plus",
+        "tools": true,
+        "vision": false,
+        "context": 131072
+      }
+    ],
+    "custom": {
+      "tools": true,
+      "vision": false,
+      "context": 32768
+    },
+    "keyField": "apiKeys",
+    "idleTimeoutSec": 90
+  },
+  "config": {
+    "apiKeys": {
+      "title": "API key",
+      "subtitle": "Một hoặc nhiều key, tối đa 20. Key bị từ chối hoặc hết hạn mức thì dùng key kế tiếp.",
+      "mode": "list",
+      "format": "text",
+      "placeholder": "sk-…",
+      "maxItems": 20,
+      "required": true
+    },
+    "endpointRegion": {
+      "title": "Khu vực máy chủ",
+      "subtitle": "Quốc tế (Singapore) hoặc Trung Quốc đại lục (Bắc Kinh). Key phải khớp khu vực đã tạo.",
+      "mode": "select",
+      "format": "single",
+      "default": "intl",
+      "options": [
+        {
+          "value": "intl",
+          "title": "Quốc tế (Singapore)",
+          "subtitle": "dashscope-intl.aliyuncs.com — Khuyên dùng"
+        },
+        {
+          "value": "cn",
+          "title": "Trung Quốc đại lục (Bắc Kinh)",
+          "subtitle": "dashscope.aliyuncs.com"
+        }
+      ]
+    },
+    "model": {
+      "title": "Model mặc định",
+      "mode": "select",
+      "format": "single",
+      "custom": true,
+      "default": "qwen-plus",
+      "options": [
+        {
+          "value": "qwen-plus",
+          "title": "Qwen Plus",
+          "subtitle": "Mặc định, cân bằng chất lượng và chi phí, ngữ cảnh 1M"
+        },
+        {
+          "value": "qwen-max",
+          "title": "Qwen Max",
+          "subtitle": "Cao cấp nhất, chất lượng và suy luận tốt nhất"
+        },
+        {
+          "value": "qwen-turbo",
+          "title": "Qwen Turbo",
+          "subtitle": "Nhanh, tiết kiệm chi phí, ngữ cảnh 1M"
+        },
+        {
+          "value": "qwen3-235b-a22b",
+          "title": "Qwen3 235B A22B",
+          "subtitle": "Model MoE mạnh mẽ, hỗ trợ suy luận"
+        },
+        {
+          "value": "qwq-plus",
+          "title": "QwQ Plus",
+          "subtitle": "Chuyên sâu suy luận nhiều bước"
+        }
+      ]
+    },
+    "temperature": {
+      "title": "Nhiệt độ",
+      "subtitle": "Để trống để theo mặc định của nhà cung cấp.",
+      "mode": "input",
+      "format": "number",
+      "min": 0,
+      "max": 2,
+      "step": 0.1
+    },
+    "maxOutputTokens": {
+      "title": "Độ dài trả lời tối đa (token)",
+      "subtitle": "Để trống để theo mặc định của nhà cung cấp.",
+      "mode": "input",
+      "format": "integer",
+      "min": 256,
+      "max": 65536,
+      "step": 256
+    }
+  }
+}
