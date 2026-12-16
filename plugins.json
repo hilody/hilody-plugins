@@ -949,6 +949,23 @@
       "icon": "dist/musixmatch/icon.png"
     },
     {
+      "slug": "mymemory-translate",
+      "name": "MyMemory Translate",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "translate",
+      "hosts": [
+        "api.mymemory.translated.net"
+      ],
+      "path": "dist/mymemory-translate/plugin.zip",
+      "author": "Hilody Contributors",
+      "description": "Translates lyrics line by line using MyMemory Translation API. Works out of the box for free (5,000 chars/day), or enter an email address for up to 50,000 chars/day.",
+      "languages": [
+        "*"
+      ],
+      "icon": "dist/mymemory-translate/icon.png"
+    },
+    {
       "slug": "nebula-strands",
       "name": "Tinh vân",
       "version": 2,

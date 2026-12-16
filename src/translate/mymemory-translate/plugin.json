@@ -1,0 +1,150 @@
+{
+  "metadata": {
+    "apiVersion": 1,
+    "type": "translate",
+    "name": "MyMemory Translate",
+    "version": 1,
+    "hosts": [
+      "api.mymemory.translated.net"
+    ],
+    "languages": ["*"],
+    "author": "Hilody Contributors",
+    "description": "Translates lyrics line by line using MyMemory Translation API. Works out of the box for free (5,000 chars/day), or enter an email address for up to 50,000 chars/day."
+  },
+  "script": {
+    "translate": "translate.js"
+  },
+  "translate": {
+    "languages": [
+      "vi",
+      "en",
+      "ja",
+      "ko",
+      "zh-Hans",
+      "zh-Hant",
+      "fr",
+      "de",
+      "es",
+      "it",
+      "ru",
+      "pt",
+      "th",
+      "id",
+      "hi",
+      "ar",
+      "nl",
+      "sv",
+      "pl",
+      "tr",
+      "uk",
+      "cs",
+      "el",
+      "fa",
+      "ro",
+      "ms",
+      "he",
+      "fi",
+      "da",
+      "no",
+      "hu",
+      "cy",
+      "sk",
+      "sq",
+      "hy",
+      "eu",
+      "my",
+      "ka",
+      "is",
+      "mk",
+      "mi"
+    ],
+    "maxLines": 20,
+    "maxChars": 1200,
+    "timeoutSec": 45
+  },
+  "config": {
+    "email": {
+      "title": "Email address (optional)",
+      "subtitle": "Optional valid email sent as the MyMemory 'de' parameter to raise the free daily quota from 5,000 to 50,000 characters/day",
+      "mode": "input",
+      "format": "text",
+      "placeholder": "you@example.com",
+      "required": false
+    },
+    "sourceLanguage": {
+      "title": "Source language",
+      "subtitle": "Auto-detect by default; pick a language manually if MyMemory misidentifies the lyrics language",
+      "mode": "select",
+      "format": "single",
+      "default": "auto",
+      "options": [
+        {
+          "value": "auto",
+          "title": "Auto-detect"
+        },
+        {
+          "value": "en",
+          "title": "English"
+        },
+        {
+          "value": "vi",
+          "title": "Vietnamese"
+        },
+        {
+          "value": "ja",
+          "title": "Japanese"
+        },
+        {
+          "value": "ko",
+          "title": "Korean"
+        },
+        {
+          "value": "zh-Hans",
+          "title": "Chinese (Simplified)"
+        },
+        {
+          "value": "zh-Hant",
+          "title": "Chinese (Traditional)"
+        },
+        {
+          "value": "fr",
+          "title": "French"
+        },
+        {
+          "value": "de",
+          "title": "German"
+        },
+        {
+          "value": "es",
+          "title": "Spanish"
+        },
+        {
+          "value": "it",
+          "title": "Italian"
+        },
+        {
+          "value": "ru",
+          "title": "Russian"
+        },
+        {
+          "value": "pt",
+          "title": "Portuguese"
+        },
+        {
+          "value": "th",
+          "title": "Thai"
+        },
+        {
+          "value": "id",
+          "title": "Indonesian"
+        }
+      ]
+    },
+    "keepSymbols": {
+      "title": "Preserve empty and symbol lines",
+      "subtitle": "Lines without words (♪, ..., x2) are kept as-is and not sent to MyMemory",
+      "mode": "toggle",
+      "default": true
+    }
+  }
+}
