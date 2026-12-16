@@ -949,6 +949,20 @@
       "icon": "dist/megalobiz/icon.png"
     },
     {
+      "slug": "mistral-chat",
+      "name": "Mistral Chat",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "ai-chat",
+      "hosts": [
+        "api.mistral.ai"
+      ],
+      "path": "dist/mistral-chat/plugin.zip",
+      "author": "hilody",
+      "description": "Chat with the Mistral AI API, with tools. Needs your own API key from console.mistral.ai; the conversation, and any song data the assistant reads, are sent to Mistral.",
+      "icon": "dist/mistral-chat/icon.png"
+    },
+    {
       "slug": "musixmatch",
       "name": "Musixmatch",
       "version": 5,
