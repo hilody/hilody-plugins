@@ -735,6 +735,24 @@
       "icon": "dist/kimi-chat/icon.png"
     },
     {
+      "slug": "kimi-translate",
+      "name": "Kimi Translate",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "ai-translate",
+      "hosts": [
+        "api.moonshot.ai",
+        "api.moonshot.cn"
+      ],
+      "path": "dist/kimi-translate/plugin.zip",
+      "author": "hilody",
+      "description": "Translates lyrics line by line with the Moonshot AI (Kimi) API, keeping the singer’s voice and the lines in sync. Needs your own API key from platform.moonshot.ai or platform.moonshot.cn; the lines, and the title, artist and lyrics when song context is on, are sent to Moonshot AI.",
+      "languages": [
+        "*"
+      ],
+      "icon": "dist/kimi-translate/icon.png"
+    },
+    {
       "slug": "koemimi",
       "name": "Koemimi",
       "version": 1,
