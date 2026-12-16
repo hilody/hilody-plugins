@@ -1454,6 +1454,23 @@
       "icon": "dist/unison/icon.png"
     },
     {
+      "slug": "utanet",
+      "name": "Uta-Net",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "lyrics",
+      "hosts": [
+        "www.uta-net.com"
+      ],
+      "path": "dist/utanet/plugin.zip",
+      "author": "Hilody Contributors",
+      "description": "Finds lyrics at Uta-Net (www.uta-net.com), one of Japan's largest licensed lyrics databases for J-Pop, Anisong, Vocaloid, and Enka.",
+      "languages": [
+        "ja"
+      ],
+      "icon": "dist/utanet/icon.png"
+    },
+    {
       "slug": "vinyl",
       "name": "Đĩa than",
       "version": 2,

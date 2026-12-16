@@ -1,0 +1,16 @@
+{
+  "metadata": {
+    "apiVersion": 1,
+    "type": "lyrics",
+    "name": "Uta-Net",
+    "version": 1,
+    "hosts": ["www.uta-net.com"],
+    "languages": ["ja"],
+    "author": "Hilody Contributors",
+    "description": "Finds lyrics at Uta-Net (www.uta-net.com), one of Japan's largest licensed lyrics databases for J-Pop, Anisong, Vocaloid, and Enka."
+  },
+  "script": {
+    "search": "search.js",
+    "lyrics": "lyrics.js"
+  }
+}
