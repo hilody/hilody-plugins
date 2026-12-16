@@ -1,0 +1,54 @@
+{
+  "metadata": {
+    "name": "LibriVox",
+    "author": "Hilody Contributors",
+    "version": 1,
+    "apiVersion": 1,
+    "type": "streaming",
+    "description": "Free public-domain audiobooks read by volunteers from LibriVox. Browse featured classics, new releases, and genres, search by title or author, and stream chapters directly from Internet Archive.",
+    "hosts": [
+      "librivox.org",
+      "archive.org",
+      "www.archive.org",
+      "*.archive.org",
+      "*.us.archive.org",
+      "*.ca.archive.org"
+    ],
+    "regexp": "^https?:\\/\\/(?:www\\.)?librivox\\.org\\/(?:rss\\/\\d+|author\\/\\d+|[a-z0-9][a-z0-9-]+\\/?)$",
+    "languages": [
+      "en",
+      "*"
+    ]
+  },
+  "script": {
+    "home": "home.js",
+    "tab": "tab.js",
+    "genre": "genre.js",
+    "search": "search.js",
+    "album": "album.js",
+    "artist": "artist.js",
+    "stream": "stream.js",
+    "resolve": "resolve.js"
+  },
+  "config": {
+    "quality": {
+      "title": "Audio Quality",
+      "subtitle": "Preferred MP3 bitrate for audiobook chapters",
+      "mode": "select",
+      "format": "single",
+      "default": "128",
+      "options": [
+        {
+          "value": "128",
+          "title": "128 kbps (High)",
+          "subtitle": "Uses 128 kbps or original VBR MP3 when available, with automatic fallback to 64 kbps"
+        },
+        {
+          "value": "64",
+          "title": "64 kbps (Standard)",
+          "subtitle": "Lower bandwidth LibriVox standard MP3 stream"
+        }
+      ]
+    }
+  }
+}
