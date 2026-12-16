@@ -720,6 +720,21 @@
       "icon": "dist/jlyric/icon.png"
     },
     {
+      "slug": "kimi-chat",
+      "name": "Kimi Chat",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "ai-chat",
+      "hosts": [
+        "api.moonshot.ai",
+        "api.moonshot.cn"
+      ],
+      "path": "dist/kimi-chat/plugin.zip",
+      "author": "hilody",
+      "description": "Chat with the Moonshot AI (Kimi) API, with tools. Needs your own API key from platform.moonshot.ai or platform.moonshot.cn; the conversation, and any song data the assistant reads, are sent to Moonshot AI.",
+      "icon": "dist/kimi-chat/icon.png"
+    },
+    {
       "slug": "koemimi",
       "name": "Koemimi",
       "version": 1,

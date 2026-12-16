@@ -7,7 +7,7 @@ const path = require('path');
 
 const AI_CHAT_DIR = path.join(__dirname, '..', '..', '..', 'src', 'ai-chat');
 const CANONICAL = path.join(AI_CHAT_DIR, 'openai-compatible-chat', 'src', 'openai_core.js');
-const EXPECTED_COPIES = ['deepseek-chat', 'grok-chat', 'mistral-chat', 'qwen-chat'];
+const EXPECTED_COPIES = ['deepseek-chat', 'grok-chat', 'kimi-chat', 'mistral-chat', 'qwen-chat'];
 
 const canonicalBytes = fs.readFileSync(CANONICAL);
 const found = [];

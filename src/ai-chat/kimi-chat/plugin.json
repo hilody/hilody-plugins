@@ -1,0 +1,157 @@
+{
+  "metadata": {
+    "apiVersion": 1,
+    "type": "ai-chat",
+    "name": "Kimi Chat",
+    "version": 1,
+    "hosts": [
+      "api.moonshot.ai",
+      "api.moonshot.cn"
+    ],
+    "author": "hilody",
+    "description": "Chat with the Moonshot AI (Kimi) API, with tools. Needs your own API key from platform.moonshot.ai or platform.moonshot.cn; the conversation, and any song data the assistant reads, are sent to Moonshot AI."
+  },
+  "script": {
+    "chat": "chat.js"
+  },
+  "chat": {
+    "models": [
+      {
+        "id": "kimi-k2-0905-preview",
+        "title": "Kimi K2 (0905)",
+        "tools": true,
+        "vision": false,
+        "context": 262144
+      },
+      {
+        "id": "kimi-k2-turbo-preview",
+        "title": "Kimi K2 Turbo",
+        "tools": true,
+        "vision": false,
+        "context": 262144
+      },
+      {
+        "id": "kimi-k2-thinking",
+        "title": "Kimi K2 Thinking",
+        "tools": true,
+        "vision": false,
+        "context": 262144
+      },
+      {
+        "id": "moonshot-v1-128k",
+        "title": "Moonshot v1 128K",
+        "tools": true,
+        "vision": false,
+        "context": 131072
+      },
+      {
+        "id": "moonshot-v1-32k",
+        "title": "Moonshot v1 32K",
+        "tools": true,
+        "vision": false,
+        "context": 32768
+      },
+      {
+        "id": "moonshot-v1-8k",
+        "title": "Moonshot v1 8K",
+        "tools": true,
+        "vision": false,
+        "context": 8192
+      }
+    ],
+    "custom": {
+      "tools": true,
+      "vision": false,
+      "context": 32768
+    },
+    "keyField": "apiKeys",
+    "idleTimeoutSec": 90
+  },
+  "config": {
+    "apiKeys": {
+      "title": "API key",
+      "subtitle": "Một hoặc nhiều key, tối đa 20. Key bị từ chối hoặc hết hạn mức thì dùng key kế tiếp.",
+      "mode": "list",
+      "format": "text",
+      "placeholder": "sk-…",
+      "maxItems": 20,
+      "required": true
+    },
+    "endpointRegion": {
+      "title": "Khu vực máy chủ",
+      "subtitle": "Quốc tế (api.moonshot.ai) hoặc Trung Quốc đại lục (api.moonshot.cn).",
+      "mode": "select",
+      "format": "single",
+      "default": "intl",
+      "options": [
+        {
+          "value": "intl",
+          "title": "Quốc tế",
+          "subtitle": "api.moonshot.ai (Mặc định)"
+        },
+        {
+          "value": "cn",
+          "title": "Trung Quốc đại lục",
+          "subtitle": "api.moonshot.cn"
+        }
+      ]
+    },
+    "model": {
+      "title": "Model mặc định",
+      "mode": "select",
+      "format": "single",
+      "custom": true,
+      "default": "kimi-k2-0905-preview",
+      "options": [
+        {
+          "value": "kimi-k2-0905-preview",
+          "title": "Kimi K2 (0905)",
+          "subtitle": "Mặc định, gọi công cụ tốt, ngữ cảnh 256K"
+        },
+        {
+          "value": "kimi-k2-turbo-preview",
+          "title": "Kimi K2 Turbo",
+          "subtitle": "Tốc độ cao, ngữ cảnh 256K"
+        },
+        {
+          "value": "kimi-k2-thinking",
+          "title": "Kimi K2 Thinking",
+          "subtitle": "Suy luận sâu, ngữ cảnh 256K"
+        },
+        {
+          "value": "moonshot-v1-128k",
+          "title": "Moonshot v1 128K",
+          "subtitle": "Ngữ cảnh 128K"
+        },
+        {
+          "value": "moonshot-v1-32k",
+          "title": "Moonshot v1 32K",
+          "subtitle": "Ngữ cảnh 32K"
+        },
+        {
+          "value": "moonshot-v1-8k",
+          "title": "Moonshot v1 8K",
+          "subtitle": "Nhanh, ngữ cảnh 8K"
+        }
+      ]
+    },
+    "temperature": {
+      "title": "Nhiệt độ",
+      "subtitle": "Từ 0 đến 1 (Moonshot AI). Để trống để theo mặc định của nhà cung cấp.",
+      "mode": "input",
+      "format": "number",
+      "min": 0,
+      "max": 1,
+      "step": 0.1
+    },
+    "maxOutputTokens": {
+      "title": "Độ dài trả lời tối đa (token)",
+      "subtitle": "Để trống để theo mặc định của nhà cung cấp.",
+      "mode": "input",
+      "format": "integer",
+      "min": 256,
+      "max": 65536,
+      "step": 256
+    }
+  }
+}
