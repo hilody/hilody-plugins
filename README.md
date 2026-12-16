@@ -17,7 +17,7 @@ Official plugin repository for [Hilody](https://github.com/hilody/hilody) — co
 
 ## Available Plugins
 
-### Lyrics (18)
+### Lyrics (21)
 
 | Plugin | Setup | Notes |
 | :--- | :--- | :--- |
@@ -29,6 +29,8 @@ Official plugin repository for [Hilody](https://github.com/hilody/hilody) — co
 | Kugou Music | None | Synced LRC (Chinese & international) |
 | Kuwo Music | None | Synced LRC (Chinese & international) |
 | LRCLIB | None | Open community synced LRC & plain text database |
+| Lyrical Nonsense | None | Multi-version J-Pop, Anime & K-Pop lyrics (Original, Romaji, English) |
+| Lyrics.ovh | None | Global plain text lyrics via public JSON API |
 | Megalobiz | Optional API key | Synced LRC via public developer API |
 | Musixmatch | Optional token | Synced LRC & plain text |
 | NetEase Cloud Music | None | Synced LRC & plain text |
@@ -37,28 +39,42 @@ Official plugin repository for [Hilody](https://github.com/hilody/hilody) — co
 | QQ Music | None | Synced LRC & plain text |
 | Spotify | `sp_dc` cookie | Synced LRC & plain text |
 | Unison | None | Open community synced LRC & plain text |
+| Uta-Net | None | Japanese lyrics database (J-Pop, Anisong, J-Rock) |
 | Vocaloid Lyrics Wiki | None | Vocaloid / CeVIO / Utaite (Japanese, Romaji, English) |
 | ZingMP3 | None | Synced LRC (Vietnamese) |
 
-### Streaming (13)
+### Streaming (26)
 
 | Plugin | Setup | Notes |
 | :--- | :--- | :--- |
+| 5sing Kugou | None | Chinese indie, original & cover music (HQ/SQ) |
+| ASMR.one | None | ASMR & Drama CD audio archive with folder tracklists |
 | Audius | None | MP3 320 kbps, search, explore, genres |
 | Bandcamp | None | Indie & electronic discovery, MP3 128 kbps |
 | Bilibili | None | DASH AAC audio, search, explore, genres |
+| ccMixter | None | Creative Commons remixes, vocals & electronic MP3 |
+| Frostedsakura Stash | None | VTuber ASMR & audio archive (OpenList API) |
 | Internet Archive | None | Live concerts, classical, podcasts, audiobooks |
 | Jamendo Music | None | Independent Creative Commons music, MP3 320 kbps |
+| JioSaavn | None | Global, Hindi & international catalog, MP4/AAC 320 kbps & lyrics |
+| Koemimi | None | Multilingual voice & ASMR audio clips, M4A |
 | Kuwo Music | None | Chinese, Anime & Western catalog, MP3 128/320 kbps |
+| LibriVox | None | 20,000+ public domain audiobooks, MP3 64/128 kbps |
+| Machu Team | None | Vietnamese mystery, true crime & horror podcasts |
 | NhacCuaTui | None | Vietnamese catalog, charts & playlists, MP3 128/320 kbps |
 | NicoNico Douga | None | Vocaloid, Utaite & Japanese catalog, HLS AAC 192 kbps |
+| Podcasts | None | Global & Vietnamese podcasts via Apple Podcasts directory |
 | Radio Browser | None | Global live FM/AM internet radio streams |
+| Relisten | None | Live concert recordings from 200+ touring bands, MP3 |
 | SoundCloud | None | HLS AAC 160 kbps & MP3, search, explore, genres |
 | Subsonic / Navidrome | Server URL & account | Self-hosted Subsonic / Navidrome / Airsonic / Gonic |
+| TikTok | None | TikTok audio feeds, categories & search |
+| VOV Live | None | Vietnamese VOD audiobooks, stories & radio shows, MP3 |
 | YouTube | None | Audio-only streaming, search, discover, regional charts |
+| Zing Audio | None | Vietnamese audiobooks (truyện audio) |
 | ZingMP3 | None | Vietnamese catalog, charts & playlists, MP3 128 kbps |
 
-### Translate (6)
+### Translate (8)
 
 | Plugin | Setup | Notes |
 | :--- | :--- | :--- |
@@ -67,9 +83,11 @@ Official plugin repository for [Hilody](https://github.com/hilody/hilody) — co
 | Edge Translate | None | Microsoft Edge translation service |
 | Google Translate | None | Works out of the box |
 | Immersive Translate | User token | Supports multiple engines via Immersive Translate |
+| LibreTranslate | Server URL & optional key | Self-hosted or public LibreTranslate server |
+| MyMemory Translate | Optional email | Free public translation API, works out of the box |
 | Naver Papago Translate | Client ID & Secret | NAVER Cloud Platform Papago API |
 
-### AI Translate (7)
+### AI Translate (10)
 
 | Plugin | Setup | Notes |
 | :--- | :--- | :--- |
@@ -77,11 +95,14 @@ Official plugin repository for [Hilody](https://github.com/hilody/hilody) — co
 | Claude Translate | API key | Anthropic API |
 | DeepSeek Translate | API key | DeepSeek API |
 | Gemini Translate | API key | Google Gemini API |
+| GLM Translate | API key | Zhipu AI / Z.AI GLM API (Intl & China) |
 | Grok Translate | API key | xAI API |
+| Kimi Translate | API key | Moonshot AI Kimi API (Intl & China) |
+| Mistral Translate | API key | Mistral AI API |
 | OpenAI-compatible Translate | API key & model | OpenRouter, Groq, DeepSeek, or custom endpoint |
 | Qwen Translate | API key & model | Alibaba Cloud DashScope API |
 
-### AI Chat (6)
+### AI Chat (10)
 
 | Plugin | Setup | Notes |
 | :--- | :--- | :--- |
@@ -89,8 +110,12 @@ Official plugin repository for [Hilody](https://github.com/hilody/hilody) — co
 | Claude Chat | API key | Anthropic Messages API with tool support |
 | DeepSeek Chat | API key | DeepSeek API with thinking mode & tool support |
 | Gemini Chat | API key | Google Gemini & Gemma models with tool support |
+| GLM Chat | API key | Zhipu AI / Z.AI GLM API with tool support (Intl & China) |
 | Grok Chat | API key | xAI Grok API with tool support |
+| Kimi Chat | API key | Moonshot AI Kimi API with thinking & tool support (Intl & China) |
+| Mistral Chat | API key | Mistral AI API with tool support |
 | OpenAI-compatible | Preset & API key | OpenAI, DeepSeek, OpenRouter, Groq, Gemini, or custom URL |
+| Qwen Chat | API key | Alibaba Cloud DashScope Qwen API with tool support (Intl & China) |
 
 ### Seekbar Skins (24)
 

@@ -17,7 +17,7 @@ Kho plugin chính thức cho [Hilody](https://github.com/hilody/hilody) — bao 
 
 ## Danh sách Plugin
 
-### Lời bài hát — Lyrics (18)
+### Lời bài hát — Lyrics (21)
 
 | Plugin | Yêu cầu | Mô tả |
 | :--- | :--- | :--- |
@@ -29,6 +29,8 @@ Kho plugin chính thức cho [Hilody](https://github.com/hilody/hilody) — bao 
 | Kugou Music | Không | Lời đồng bộ LRC (nhạc Hoa & quốc tế) |
 | Kuwo Music | Không | Lời đồng bộ LRC (nhạc Hoa & quốc tế) |
 | LRCLIB | Không | Kho lời đồng bộ LRC & văn bản mở của cộng đồng |
+| Lyrical Nonsense | Không | Lời J-Pop, Anime & K-Pop đa phiên bản (Gốc, Romaji, tiếng Anh) |
+| Lyrics.ovh | Không | Lời bài hát quốc tế qua JSON API công khai |
 | Megalobiz | API key (tuỳ chọn) | Lời đồng bộ LRC qua API công khai |
 | Musixmatch | Token (tuỳ chọn) | Lời đồng bộ LRC & văn bản |
 | NetEase Cloud Music | Không | Lời đồng bộ LRC & văn bản |
@@ -37,28 +39,42 @@ Kho plugin chính thức cho [Hilody](https://github.com/hilody/hilody) — bao 
 | QQ Music | Không | Lời đồng bộ LRC & văn bản |
 | Spotify | Cookie `sp_dc` | Lời đồng bộ LRC & văn bản |
 | Unison | Không | Kho lời đồng bộ LRC & văn bản mở của cộng đồng |
+| Uta-Net | Không | Kho lời nhạc Nhật lớn nhất (J-Pop, Anisong, J-Rock) |
 | Vocaloid Lyrics Wiki | Không | Lời Vocaloid / CeVIO / Utaite (tiếng Nhật, Romaji, tiếng Anh) |
 | ZingMP3 | Không | Lời đồng bộ LRC (nhạc Việt) |
 
-### Phát nhạc trực tuyến — Streaming (13)
+### Phát nhạc trực tuyến — Streaming (26)
 
 | Plugin | Yêu cầu | Mô tả |
 | :--- | :--- | :--- |
+| 5sing Kugou | Không | Nhạc indie, sáng tác gốc & cover Trung Quốc (HQ/SQ) |
+| ASMR.one | Không | Kho ASMR & Drama CD kèm danh sách thư mục |
 | Audius | Không | MP3 320 kbps, tìm kiếm, khám phá, thể loại |
 | Bandcamp | Không | Khám phá nhạc Indie & điện tử, MP3 128 kbps |
 | Bilibili | Không | Âm thanh DASH AAC, tìm kiếm, khám phá, thể loại |
+| ccMixter | Không | Nhạc Creative Commons, remix & điện tử, MP3 trực tiếp |
+| Frostedsakura Stash | Không | Kho VTuber ASMR & audio (OpenList API) |
 | Internet Archive | Không | Bản thu lịch sử, hòa nhạc, nhạc cổ điển, podcast, sách nói |
 | Jamendo Music | Không | Nhạc độc lập Creative Commons, MP3 320 kbps |
+| JioSaavn | Không | Kho nhạc quốc tế, US-UK, K-Pop & Ấn Độ, MP4/AAC 320 kbps & lời bài hát |
+| Koemimi | Không | Kho audio giọng nói & ASMR đa ngôn ngữ, M4A |
 | Kuwo Music | Không | Nhạc Hoa, Anime & Âu Mỹ, MP3 128/320 kbps |
+| LibriVox | Không | Hơn 20.000 sách nói miền công cộng miễn phí, MP3 64/128 kbps |
+| Machu Team | Không | Podcast trinh thám, kinh dị & bình phim tiếng Việt |
 | NhacCuaTui | Không | Nhạc Việt, bảng xếp hạng & playlist, MP3 128/320 kbps |
 | NicoNico Douga | Không | Vocaloid, Utaite & nhạc Nhật, HLS AAC 192 kbps |
+| Podcasts | Không | Podcast toàn cầu & Việt Nam qua danh mục Apple Podcasts |
 | Radio Browser | Không | Phát trực tiếp các đài phát thanh FM/AM toàn cầu |
+| Relisten | Không | Kho thu âm hòa nhạc live của hơn 200 ban nhạc, MP3 |
 | SoundCloud | Không | HLS AAC 160 kbps & MP3, tìm kiếm, khám phá, thể loại |
 | Subsonic / Navidrome | URL server & tài khoản | Kết nối máy chủ tự host (Navidrome, Subsonic, Airsonic, Gonic) |
+| TikTok | Không | Khám phá & tìm kiếm âm thanh TikTok theo danh mục |
+| VOV Live | Không | Sách nói, Đọc truyện đêm khuya & podcast VOD của VOV, MP3 |
 | YouTube | Không | Phát âm thanh từ YouTube, tìm kiếm, khám phá, bảng xếp hạng |
+| Zing Audio | Không | Kho truyện audio & sách nói tiếng Việt |
 | ZingMP3 | Không | Nhạc Việt, bảng xếp hạng & playlist, MP3 128 kbps |
 
-### Dịch lời — Translate (6)
+### Dịch lời — Translate (8)
 
 | Plugin | Yêu cầu | Mô tả |
 | :--- | :--- | :--- |
@@ -67,9 +83,11 @@ Kho plugin chính thức cho [Hilody](https://github.com/hilody/hilody) — bao 
 | Edge Translate | Không | Dịch vụ dịch thuật của Microsoft Edge |
 | Google Translate | Không | Dùng ngay không cần cấu hình |
 | Immersive Translate | User token | Hỗ trợ nhiều engine qua Immersive Translate |
+| LibreTranslate | URL server & key (tuỳ chọn) | Máy chủ LibreTranslate tự host hoặc công khai |
+| MyMemory Translate | Email (tuỳ chọn) | API dịch công khai miễn phí, dùng ngay không cần key |
 | Naver Papago Translate | Client ID & Secret | Papago API trên NAVER Cloud Platform |
 
-### Dịch lời bằng AI — AI Translate (7)
+### Dịch lời bằng AI — AI Translate (10)
 
 | Plugin | Yêu cầu | Mô tả |
 | :--- | :--- | :--- |
@@ -77,11 +95,14 @@ Kho plugin chính thức cho [Hilody](https://github.com/hilody/hilody) — bao 
 | Claude Translate | API key | Anthropic API |
 | DeepSeek Translate | API key | DeepSeek API |
 | Gemini Translate | API key | Google Gemini API |
+| GLM Translate | API key | Zhipu AI / Z.AI GLM API (Quốc tế & Trung Quốc) |
 | Grok Translate | API key | xAI API |
+| Kimi Translate | API key | Moonshot AI Kimi API (Quốc tế & Trung Quốc) |
+| Mistral Translate | API key | Mistral AI API |
 | OpenAI-compatible Translate | API key & model | OpenRouter, Groq, DeepSeek hoặc endpoint tuỳ chỉnh |
 | Qwen Translate | API key & model | Alibaba Cloud DashScope API |
 
-### Trợ lý AI — AI Chat (6)
+### Trợ lý AI — AI Chat (10)
 
 | Plugin | Yêu cầu | Mô tả |
 | :--- | :--- | :--- |
@@ -89,8 +110,12 @@ Kho plugin chính thức cho [Hilody](https://github.com/hilody/hilody) — bao 
 | Claude Chat | API key | Anthropic Messages API, hỗ trợ gọi công cụ |
 | DeepSeek Chat | API key | DeepSeek API, hỗ trợ chế độ suy luận & gọi công cụ |
 | Gemini Chat | API key | Các mô hình Google Gemini & Gemma, hỗ trợ gọi công cụ |
+| GLM Chat | API key | Zhipu AI / Z.AI GLM API, hỗ trợ gọi công cụ (Quốc tế & Trung Quốc) |
 | Grok Chat | API key | xAI Grok API, hỗ trợ gọi công cụ |
+| Kimi Chat | API key | Moonshot AI Kimi API, hỗ trợ suy luận & gọi công cụ (Quốc tế & Trung Quốc) |
+| Mistral Chat | API key | Mistral AI API, hỗ trợ gọi công cụ |
 | OpenAI-compatible | Preset & API key | OpenAI, DeepSeek, OpenRouter, Groq, Gemini hoặc URL tuỳ chỉnh |
+| Qwen Chat | API key | Alibaba Cloud DashScope Qwen API, hỗ trợ gọi công cụ (Quốc tế & Trung Quốc) |
 
 ### Giao diện thanh phát nhạc — Seekbar (24)
 
