@@ -1226,6 +1226,33 @@
       "description": "Dải sóng phản chiếu đa sắc rực rỡ, phát sáng viền neon như cầu vồng ban đêm."
     },
     {
+      "slug": "relisten",
+      "name": "Relisten",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "streaming",
+      "hosts": [
+        "api.relisten.net",
+        "audio.relisten.net",
+        "relisten.net",
+        "archive.org",
+        "www.archive.org",
+        "*.archive.org",
+        "*.us.archive.org",
+        "*.ca.archive.org",
+        "phish.in",
+        "*.phish.in"
+      ],
+      "path": "dist/relisten/plugin.zip",
+      "author": "Hilody Contributors",
+      "description": "Stream 150,000+ live concert recordings from 200+ bands on Relisten (Grateful Dead, Phish, Billy Strings, Goose, King Gizzard, Widespread Panic, and more) backed by the Internet Archive Live Music Archive and Phish.in.",
+      "languages": [
+        "en",
+        "*"
+      ],
+      "icon": "dist/relisten/icon.png"
+    },
+    {
       "slug": "rocket",
       "name": "Tàu vũ trụ",
       "version": 6,

@@ -1,0 +1,58 @@
+{
+  "metadata": {
+    "name": "Relisten",
+    "author": "Hilody Contributors",
+    "version": 1,
+    "apiVersion": 1,
+    "type": "streaming",
+    "description": "Stream 150,000+ live concert recordings from 200+ bands on Relisten (Grateful Dead, Phish, Billy Strings, Goose, King Gizzard, Widespread Panic, and more) backed by the Internet Archive Live Music Archive and Phish.in.",
+    "hosts": [
+      "api.relisten.net",
+      "audio.relisten.net",
+      "relisten.net",
+      "archive.org",
+      "www.archive.org",
+      "*.archive.org",
+      "*.us.archive.org",
+      "*.ca.archive.org",
+      "phish.in",
+      "*.phish.in"
+    ],
+    "regexp": "^https?:\\/\\/(?:www\\.)?relisten\\.net\\/[a-zA-Z0-9_-]+",
+    "languages": [
+      "en",
+      "*"
+    ]
+  },
+  "script": {
+    "home": "home.js",
+    "tab": "tab.js",
+    "genre": "genre.js",
+    "search": "search.js",
+    "artist": "artist.js",
+    "album": "album.js",
+    "stream": "stream.js",
+    "resolve": "resolve.js"
+  },
+  "config": {
+    "sourcePreference": {
+      "title": "Recording Preference",
+      "subtitle": "How to pick the best recording when a concert has multiple sources",
+      "mode": "select",
+      "format": "single",
+      "default": "soundboard",
+      "options": [
+        {
+          "value": "soundboard",
+          "title": "Soundboard & Highest Rated (Recommended)",
+          "subtitle": "Prefer soundboard (SBD) recordings, then highest community rating"
+        },
+        {
+          "value": "highest_rated",
+          "title": "Highest Rated (Any Source)",
+          "subtitle": "Pick the highest-rated recording (audience, matrix, or soundboard)"
+        }
+      ]
+    }
+  }
+}
