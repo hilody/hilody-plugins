@@ -16,7 +16,7 @@ var PAPAGO_TARGETS = {
   pt: 'pt',
 };
 
-var PAPAGO_SOURCE_TO_KANARU = {
+var PAPAGO_SOURCE_TO_HILODY = {
   ko: 'ko',
   en: 'en',
   ja: 'ja',
@@ -42,5 +42,5 @@ function targetLang(to) {
 function detectedTag(code) {
   if (typeof code !== 'string' || !code) return undefined;
   var tag = code.trim().toLowerCase();
-  return PAPAGO_SOURCE_TO_KANARU[tag] || tag;
+  return PAPAGO_SOURCE_TO_HILODY[tag] || tag;
 }

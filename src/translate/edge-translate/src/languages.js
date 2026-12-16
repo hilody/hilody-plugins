@@ -43,7 +43,7 @@ var EDGE_TARGETS = {
   mi: 'mi',
 };
 
-var EDGE_SOURCE_TO_KANARU = {
+var EDGE_SOURCE_TO_HILODY = {
   'zh-hans': 'zh-Hans',
   'zh-hant': 'zh-Hant',
   'zh-cn': 'zh-Hans',
@@ -63,5 +63,5 @@ function targetLang(to) {
 function detectedTag(code) {
   if (typeof code !== 'string' || !code) return undefined;
   var tag = code.trim().toLowerCase();
-  return EDGE_SOURCE_TO_KANARU[tag] || tag;
+  return EDGE_SOURCE_TO_HILODY[tag] || tag;
 }

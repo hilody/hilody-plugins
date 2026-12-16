@@ -18,7 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Tooling & validation**: `tools/build.py` catalog builder, `tools/check_seekbar.py` (with Lottie validator and hostile fixtures), QuickJS-faithful chat/translate/source test harnesses, and plugin templates in `templates/`.
 
 ### Changed
-- Rebranded plugin metadata, user agents, and UI copy from Kanaru to Hilody.
+- Rebranded plugin metadata, user agents, and UI copy to use the Hilody name.
 - Organized plugin sources by type under `src/<type>/<slug>/` (`lyrics`, `streaming`, `translate`, `ai-translate`, `ai-chat`, `seekbar`) while keeping flat `dist/<slug>/` outputs.
 - Renamed the `source` plugin type to `streaming` and standardized all plugin configs to the 5 supported Hilody config modes.
 - Localized UI labels across 10 international streaming plugins to English, and delegated genre color selection to the app.

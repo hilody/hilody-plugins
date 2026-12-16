@@ -43,7 +43,7 @@ var BAIDU_TARGETS = {
   mi: 'mao',
 };
 
-var BAIDU_SOURCE_TO_KANARU = {
+var BAIDU_SOURCE_TO_HILODY = {
   zh: 'zh-Hans',
   cht: 'zh-Hant',
   vie: 'vi',
@@ -72,5 +72,5 @@ function targetLang(to) {
 function detectedTag(code) {
   if (typeof code !== 'string' || !code) return undefined;
   var tag = code.trim().toLowerCase();
-  return BAIDU_SOURCE_TO_KANARU[tag] || tag;
+  return BAIDU_SOURCE_TO_HILODY[tag] || tag;
 }
