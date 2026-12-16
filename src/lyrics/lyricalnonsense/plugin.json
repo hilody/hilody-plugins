@@ -1,0 +1,49 @@
+{
+  "metadata": {
+    "apiVersion": 1,
+    "type": "lyrics",
+    "name": "Lyrical Nonsense",
+    "version": 1,
+    "hosts": [
+      "www.utatime.com",
+      "www.lyrical-nonsense.com"
+    ],
+    "languages": [
+      "ja",
+      "ko",
+      "en"
+    ],
+    "author": "hilody",
+    "description": "Finds J-Pop, Anime, Vocaloid, K-Pop, and English lyrics from Lyrical Nonsense / UtaTime (utatime.com / lyrical-nonsense.com), featuring Original (Kanji/Hangul), Romaji, and English translations."
+  },
+  "script": {
+    "search": "search.js",
+    "lyrics": "lyrics.js"
+  },
+  "config": {
+    "preferredSection": {
+      "title": "Preferred lyrics section",
+      "subtitle": "Choose which lyrics version to display (Original, Romaji, English, or All)",
+      "mode": "select",
+      "default": "all",
+      "options": [
+        {
+          "value": "all",
+          "title": "All sections (Original, Romaji, English)"
+        },
+        {
+          "value": "original",
+          "title": "Original only (Japanese / Korean)"
+        },
+        {
+          "value": "romaji",
+          "title": "Romaji / Romanized only"
+        },
+        {
+          "value": "english",
+          "title": "English translation only"
+        }
+      ]
+    }
+  }
+}
