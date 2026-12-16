@@ -1,0 +1,35 @@
+// lyrics.js: fetch plain text lyrics from Lyrics.ovh /v1/<artist>/<title>.
+//
+// execute(id) -> Response.success({ data, type: 'txt' }) | Response.success(null)
+load('common.js');
+
+function execute(id) {
+  var parsed = decodeTrackId(id);
+  if (!parsed) {
+    return Response.error('Lyrics.ovh: invalid track ID', { kind: 'invalidResponse' });
+  }
+
+  var path = '/v1/' + encodeURIComponent(parsed.artist) + '/' + encodeURIComponent(parsed.title);
+  var res = lyricsOvhGet(path);
+  if (res.notFound) {
+    return Response.success(null);
+  }
+  if (res.failure) {
+    return res.failure;
+  }
+
+  var body = res.data;
+  if (!body || typeof body !== 'object' || typeof body.lyrics !== 'string') {
+    return Response.success(null);
+  }
+
+  var cleaned = cleanLyrics(body.lyrics);
+  if (!cleaned) {
+    return Response.success(null);
+  }
+
+  return Response.success({
+    data: cleaned,
+    type: 'txt',
+  });
+}

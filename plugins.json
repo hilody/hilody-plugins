@@ -868,6 +868,23 @@
       "icon": "dist/lyricalnonsense/icon.png"
     },
     {
+      "slug": "lyricsovh",
+      "name": "Lyrics.ovh",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "lyrics",
+      "hosts": [
+        "api.lyrics.ovh"
+      ],
+      "path": "dist/lyricsovh/plugin.zip",
+      "author": "Hilody Contributors",
+      "description": "Finds plain text song lyrics from Lyrics.ovh (api.lyrics.ovh).",
+      "languages": [
+        "*"
+      ],
+      "icon": "dist/lyricsovh/icon.png"
+    },
+    {
       "slug": "machuteam",
       "name": "Machu Team",
       "version": 2,

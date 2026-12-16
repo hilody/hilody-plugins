@@ -1,0 +1,18 @@
+{
+  "metadata": {
+    "apiVersion": 1,
+    "type": "lyrics",
+    "name": "Lyrics.ovh",
+    "version": 1,
+    "hosts": [
+      "api.lyrics.ovh"
+    ],
+    "languages": ["*"],
+    "author": "Hilody Contributors",
+    "description": "Finds plain text song lyrics from Lyrics.ovh (api.lyrics.ovh)."
+  },
+  "script": {
+    "search": "search.js",
+    "lyrics": "lyrics.js"
+  }
+}
