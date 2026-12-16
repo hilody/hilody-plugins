@@ -566,6 +566,24 @@
       "icon": "dist/glm-chat/icon.png"
     },
     {
+      "slug": "glm-translate",
+      "name": "GLM Translate",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "ai-translate",
+      "hosts": [
+        "api.z.ai",
+        "open.bigmodel.cn"
+      ],
+      "path": "dist/glm-translate/plugin.zip",
+      "author": "hilody",
+      "description": "Translates lyrics line by line with the Z.AI / Zhipu AI GLM API, keeping the singer’s voice and the lines in sync. Needs your own API key from z.ai or open.bigmodel.cn; the lines, and the title, artist and lyrics when song context is on, are sent to Z.AI / Zhipu AI.",
+      "languages": [
+        "*"
+      ],
+      "icon": "dist/glm-translate/icon.png"
+    },
+    {
       "slug": "google-translate",
       "name": "Google Translate",
       "version": 3,
