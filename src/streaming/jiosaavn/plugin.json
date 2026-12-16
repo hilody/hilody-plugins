@@ -1,0 +1,118 @@
+{
+  "metadata": {
+    "name": "JioSaavn",
+    "author": "Hilody Contributors",
+    "version": 1,
+    "apiVersion": 1,
+    "type": "streaming",
+    "description": "JioSaavn music streaming for Hilody (AAC up to 320 kbps). Supports search, charts, trending, genres, albums, playlists, artists, related tracks, lyrics, and URL resolving.",
+    "hosts": [
+      "www.jiosaavn.com",
+      "jiosaavn.com",
+      "www.saavn.com",
+      "saavn.com",
+      "c.saavncdn.com",
+      "c.sop.saavncdn.com",
+      "aac.saavncdn.com",
+      "web.saavncdn.com",
+      "static.saavncdn.com",
+      "*.saavncdn.com"
+    ],
+    "regexp": "^https?:\\/\\/(?:(?:www|m)\\.)?(?:jio)?saavn\\.com\\/(?:song|album|featured|s\\/playlist|artist)\\/",
+    "languages": [
+      "en",
+      "hi",
+      "*"
+    ]
+  },
+  "script": {
+    "home": "home.js",
+    "tab": "tab.js",
+    "genre": "genre.js",
+    "search": "search.js",
+    "autocomplete": "autocomplete.js",
+    "album": "album.js",
+    "playlist": "playlist.js",
+    "artist": "artist.js",
+    "related": "related.js",
+    "resolve": "resolve.js",
+    "stream": "stream.js",
+    "lyrics": "lyrics.js"
+  },
+  "config": {
+    "quality": {
+      "title": "Audio Quality",
+      "subtitle": "Preferred AAC bitrate (falls back automatically if unavailable)",
+      "mode": "select",
+      "format": "single",
+      "default": "320",
+      "options": [
+        {
+          "value": "320",
+          "title": "320 kbps (High Quality)"
+        },
+        {
+          "value": "160",
+          "title": "160 kbps (Balanced)"
+        },
+        {
+          "value": "96",
+          "title": "96 kbps (Data Saver)"
+        }
+      ]
+    },
+    "language": {
+      "title": "Content Language",
+      "subtitle": "Preferred music languages for home, charts, and recommendations",
+      "mode": "select",
+      "format": "single",
+      "default": "english,hindi",
+      "options": [
+        {
+          "value": "english,hindi",
+          "title": "English & Hindi (Default)"
+        },
+        {
+          "value": "english",
+          "title": "English"
+        },
+        {
+          "value": "hindi",
+          "title": "Hindi"
+        },
+        {
+          "value": "punjabi",
+          "title": "Punjabi"
+        },
+        {
+          "value": "tamil",
+          "title": "Tamil"
+        },
+        {
+          "value": "telugu",
+          "title": "Telugu"
+        },
+        {
+          "value": "malayalam",
+          "title": "Malayalam"
+        },
+        {
+          "value": "kannada",
+          "title": "Kannada"
+        },
+        {
+          "value": "marathi",
+          "title": "Marathi"
+        },
+        {
+          "value": "bengali",
+          "title": "Bengali"
+        },
+        {
+          "value": "gujarati",
+          "title": "Gujarati"
+        }
+      ]
+    }
+  }
+}

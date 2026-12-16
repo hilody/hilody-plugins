@@ -656,6 +656,34 @@
       "icon": "dist/jamendo/icon.png"
     },
     {
+      "slug": "jiosaavn",
+      "name": "JioSaavn",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "streaming",
+      "hosts": [
+        "www.jiosaavn.com",
+        "jiosaavn.com",
+        "www.saavn.com",
+        "saavn.com",
+        "c.saavncdn.com",
+        "c.sop.saavncdn.com",
+        "aac.saavncdn.com",
+        "web.saavncdn.com",
+        "static.saavncdn.com",
+        "*.saavncdn.com"
+      ],
+      "path": "dist/jiosaavn/plugin.zip",
+      "author": "Hilody Contributors",
+      "description": "JioSaavn music streaming for Hilody (AAC up to 320 kbps). Supports search, charts, trending, genres, albums, playlists, artists, related tracks, lyrics, and URL resolving.",
+      "languages": [
+        "en",
+        "hi",
+        "*"
+      ],
+      "icon": "dist/jiosaavn/icon.png"
+    },
+    {
       "slug": "jlyric",
       "name": "J-Lyric",
       "version": 4,

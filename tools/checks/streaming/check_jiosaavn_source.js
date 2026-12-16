@@ -1,0 +1,250 @@
+// Smoke test and live integration check for JioSaavn source plugin:
+// `node tools/checks/streaming/check_jiosaavn_source.js`
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+const assert = require('assert');
+const cp = require('child_process');
+const vm = require('vm');
+const { runScript } = require('../../harness/source_harness');
+const {
+  validateHome,
+  validateTabs,
+  validateGenreHome,
+  validateGenreAnswer,
+  validateSearch,
+  validateSearchFilters,
+  validateDetail,
+  validateLyrics,
+  checkCard,
+  checkPage,
+} = require('../../harness/validate_source_output');
+
+const SLUG = 'jiosaavn';
+const pluginDir = path.join(__dirname, '..', '..', '..', 'src', 'streaming', SLUG);
+const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'), 'utf8'));
+const commonCode = fs.readFileSync(path.join(pluginDir, 'src', 'common.js'), 'utf8');
+
+let passed = 0;
+function test(name, fn) {
+  try {
+    fn();
+    passed++;
+    console.log(`✓ ${name}`);
+  } catch (err) {
+    console.error(`✗ ${name}:`, err);
+    throw err;
+  }
+}
+
+function rangeCheck(url, headers = {}) {
+  const args = [
+    '-s', '-S',
+    '-o', '/dev/null',
+    '-w', '%{http_code}\n%{content_type}\n%{size_download}',
+    '-H', 'Range: bytes=0-1023',
+    '--max-time', '15',
+  ];
+  for (const [k, v] of Object.entries(headers)) {
+    args.push('-H', `${k}: ${v}`);
+  }
+  args.push(url);
+  const res = cp.spawnSync('curl', args, { encoding: 'utf8' });
+  if (res.error) throw res.error;
+  const lines = res.stdout.trim().split('\n');
+  return {
+    status: parseInt(lines[0], 10) || 0,
+    contentType: (lines[1] || '').toLowerCase(),
+    sizeDownload: parseInt(lines[2], 10) || 0,
+  };
+}
+
+test('1. Manifest, icon, config, and HTML entity decoding unit tests', () => {
+  assert.strictEqual(manifest.metadata.apiVersion, 1);
+  assert.strictEqual(manifest.metadata.type, 'streaming');
+  assert.strictEqual(manifest.metadata.name, 'JioSaavn');
+  assert.strictEqual(manifest.metadata.version, 1);
+  assert.ok(Array.isArray(manifest.metadata.hosts) && manifest.metadata.hosts.includes('aac.saavncdn.com'));
+  assert.ok(manifest.metadata.hosts.includes('c.saavncdn.com'));
+  assert.ok(manifest.metadata.hosts.includes('www.jiosaavn.com'));
+  assert.ok(manifest.config && manifest.config.quality && manifest.config.quality.mode === 'select');
+  assert.ok(manifest.config.language && manifest.config.language.mode === 'select');
+
+  const iconPath = path.join(pluginDir, 'icon.png');
+  assert.ok(fs.existsSync(iconPath), 'icon.png must exist');
+  const iconBuf = fs.readFileSync(iconPath);
+  assert.ok(iconBuf.length <= 64 * 1024, `icon.png too large: ${iconBuf.length} bytes`);
+  assert.strictEqual(iconBuf.slice(0, 8).toString('hex'), '89504e470d0a1a0a', 'icon.png must be a valid PNG');
+  const w = iconBuf.readUInt32BE(16);
+  const h = iconBuf.readUInt32BE(20);
+  assert.ok(w <= 256 && h <= 256, `icon.png dimensions ${w}x${h} exceed 256x256`);
+
+  const ctx = vm.createContext({});
+  vm.runInContext(commonCode, ctx);
+  assert.strictEqual(ctx.cleanText('Tu Mil Jaaye (From &quot;KING&quot;)'), 'Tu Mil Jaaye (From "KING")');
+  assert.strictEqual(ctx.cleanText('Rock &amp; Roll &#039;26'), "Rock & Roll '26");
+  assert.strictEqual(
+    ctx.upgradeArtworkUrl('https://c.saavncdn.com/533/Test-150x150.jpg?bch=1'),
+    'https://c.saavncdn.com/533/Test-500x500.jpg?bch=1',
+  );
+  assert.strictEqual(
+    ctx.upgradeArtworkUrl('https://c.saavncdn.com/artists/Arijit_50x50.jpg'),
+    'https://c.saavncdn.com/artists/Arijit_500x500.jpg',
+  );
+});
+
+let discoveredTrackId = null;
+let discoveredAlbumId = null;
+let discoveredPlaylistId = null;
+let discoveredArtistId = null;
+let discoveredSongUrl = null;
+let discoveredAlbumUrl = null;
+let discoveredPlaylistUrl = null;
+let discoveredArtistUrl = null;
+
+test('2. Live home.js and tab.js validation (0 problems)', () => {
+  const home = validateHome(SLUG);
+  assert.deepStrictEqual(home.problems, [], `home problems: ${home.problems.join('; ')}`);
+  assert.ok(home.tabs.length >= 4, 'expected at least 4 tabs');
+
+  const tabs = validateTabs(SLUG, home.tabs, { pages: 2, morePages: 1 });
+  assert.ok(!tabs.skipped, `tabs skipped: ${tabs.skipped}`);
+  assert.deepStrictEqual(tabs.problems, [], `tab problems: ${tabs.problems.join('; ')}`);
+  console.log('   ' + tabs.summary.join('\n   '));
+});
+
+test('3. Live genre.js list and genre pages (0 problems)', () => {
+  const gh = validateGenreHome(SLUG);
+  assert.ok(!gh.skipped, `genre home skipped: ${gh.skipped}`);
+  assert.deepStrictEqual(gh.problems, [], `genre home problems: ${gh.problems.join('; ')}`);
+  assert.ok(gh.genres.length >= 10, 'expected >= 10 genres');
+
+  const ga = validateGenreAnswer(SLUG, gh.genres, { sample: 4, pages: 1 });
+  assert.ok(!ga.skipped, `genre answer skipped: ${ga.skipped}`);
+  assert.deepStrictEqual(ga.problems, [], `genre answer problems: ${ga.problems.join('; ')}`);
+  console.log('   ' + ga.summary.join('\n   '));
+});
+
+test('4. Live search.js (default + all filters) and autocomplete.js (0 problems)', () => {
+  const sf = validateSearchFilters(SLUG, 'Arijit Singh', { pages: 2 });
+  assert.ok(!sf.skipped, `search skipped: ${sf.skipped}`);
+  assert.deepStrictEqual(sf.problems, [], `search problems: ${sf.problems.join('; ')}`);
+  assert.strictEqual(sf.filters.length, 4, 'expected 4 search filters');
+
+  // Capture live IDs and URLs for detail, related, resolve, and stream checks
+  for (const r of sf.results) {
+    const first = r.pages[0] && r.pages[0].data && r.pages[0].data.items && r.pages[0].data.items[0];
+    if (!first) continue;
+    if (r.input === 'songs') {
+      discoveredTrackId = first.id;
+      discoveredSongUrl = first.webUrl;
+    } else if (r.input === 'albums') {
+      discoveredAlbumId = first.id;
+      discoveredAlbumUrl = first.webUrl;
+    } else if (r.input === 'playlists') {
+      discoveredPlaylistId = first.id;
+      discoveredPlaylistUrl = first.webUrl;
+    } else if (r.input === 'artists') {
+      discoveredArtistId = first.id;
+      discoveredArtistUrl = first.webUrl;
+    }
+  }
+  assert.ok(discoveredTrackId && discoveredAlbumId && discoveredPlaylistId && discoveredArtistId, 'failed to collect entity IDs from search');
+
+  const autoRun = runScript('autocomplete.js', { query: 'weeknd' }, { pluginSlug: SLUG });
+  assert.strictEqual(autoRun.result.status, 'ok');
+  assert.ok(Array.isArray(autoRun.result.data) && autoRun.result.data.length > 0, 'autocomplete returned no suggestions');
+  assert.ok(autoRun.result.data.every((s) => typeof s === 'string' && s.trim().length > 0));
+  console.log(`   autocomplete("weeknd"): ${autoRun.result.data.slice(0, 5).join(', ')}`);
+});
+
+test('5. Live detail scripts: album.js, playlist.js, artist.js, related.js (0 problems)', () => {
+  const alb = validateDetail(SLUG, discoveredAlbumId, { script: 'album.js' });
+  assert.deepStrictEqual(alb.problems, [], `album problems: ${alb.problems.join('; ')}`);
+
+  const pl = validateDetail(SLUG, discoveredPlaylistId, { script: 'playlist.js' });
+  assert.deepStrictEqual(pl.problems, [], `playlist problems: ${pl.problems.join('; ')}`);
+
+  const art = validateDetail(SLUG, discoveredArtistId, { script: 'artist.js', pages: 2 });
+  assert.deepStrictEqual(art.problems, [], `artist problems: ${art.problems.join('; ')}`);
+  console.log('   artist mores: ' + (art.summary || []).join(' | '));
+
+  const relRun = runScript('related.js', { id: discoveredTrackId }, { pluginSlug: SLUG });
+  assert.strictEqual(relRun.result.status, 'ok');
+  const relProblems = [];
+  const relIds = checkPage(relRun.result.data, null, 'related.js', relProblems);
+  assert.deepStrictEqual(relProblems, [], `related problems: ${relProblems.join('; ')}`);
+  assert.ok(relIds.length > 0, 'related.js returned 0 tracks');
+  console.log(`   related(${discoveredTrackId}): ${relIds.length} tracks`);
+});
+
+test('6. Live resolve.js for song, album, playlist, and artist URLs', () => {
+  const urls = [
+    { kind: 'track', url: discoveredSongUrl },
+    { kind: 'album', url: discoveredAlbumUrl },
+    { kind: 'playlist', url: discoveredPlaylistUrl },
+    { kind: 'artist', url: discoveredArtistUrl },
+  ];
+  for (const u of urls) {
+    assert.ok(u.url, `missing webUrl for ${u.kind}`);
+    const run = runScript('resolve.js', { url: u.url }, { pluginSlug: SLUG });
+    assert.strictEqual(run.result.status, 'ok', `resolve failed for ${u.url}: ${run.result.message}`);
+    const problems = [];
+    checkCard(run.result.data, `resolve(${u.kind})`, problems);
+    assert.deepStrictEqual(problems, [], `resolve card problems: ${problems.join('; ')}`);
+    assert.strictEqual(run.result.data.kind, u.kind);
+  }
+});
+
+test('7. Live lyrics.js (song with lyrics + song without lyrics)', () => {
+  // Known Hindi track with lyrics (Tum Hi Ho: aRZbUYD7)
+  const withLyr = validateLyrics(SLUG, 'song:aRZbUYD7');
+  assert.ok(!withLyr.skipped, `lyrics skipped: ${withLyr.skipped}`);
+  assert.deepStrictEqual(withLyr.problems, [], `lyrics problems: ${withLyr.problems.join('; ')}`);
+  assert.strictEqual(withLyr.shape.kind, 'txt');
+  assert.ok(withLyr.shape.lines >= 5, 'expected multi-line lyrics');
+  console.log(`   lyrics(song:aRZbUYD7): ${withLyr.shape.lines} lines, ${withLyr.shape.bytes} bytes`);
+
+  // Known track without lyrics (Blinding Lights: CEW6mQiQ) -> null
+  const noLyr = validateLyrics(SLUG, 'song:CEW6mQiQ');
+  assert.ok(!noLyr.skipped);
+  assert.deepStrictEqual(noLyr.problems, [], `no-lyrics problems: ${noLyr.problems.join('; ')}`);
+  assert.strictEqual(noLyr.shape.kind, 'null');
+});
+
+test('8. Live stream.js (320/160/96 kbps) + real HTTP Range audio check', () => {
+  const tracksToTest = [
+    { label: 'Discovered Hindi/Search', id: discoveredTrackId, quality: '320' },
+    { label: 'English (Blinding Lights) 320', id: 'song:CEW6mQiQ', quality: '320' },
+    { label: 'English (Blinding Lights) 160', id: 'song:CEW6mQiQ', quality: '160' },
+    { label: 'English (Blinding Lights) 96', id: 'song:CEW6mQiQ', quality: '96' },
+  ];
+
+  for (const t of tracksToTest) {
+    const run = runScript('stream.js', { id: t.id, fresh: true }, {
+      pluginSlug: SLUG,
+      config: { quality: t.quality },
+      disableCacheStorage: true,
+    });
+    assert.strictEqual(run.result.status, 'ok', `stream failed for ${t.label}: ${run.result.message}`);
+    const s = run.result.data;
+    assert.ok(typeof s.url === 'string' && s.url.startsWith('https://'), `stream url must be https: ${s.url}`);
+    assert.strictEqual(s.mimeType, 'audio/mp4');
+    assert.ok(Number.isInteger(s.bitrate) && s.bitrate > 0, `invalid bitrate: ${s.bitrate}`);
+
+    const probe = rangeCheck(s.url, s.headers || {});
+    assert.ok(
+      probe.status === 200 || probe.status === 206,
+      `Range check failed for ${t.label} (${s.url}): HTTP ${probe.status}`,
+    );
+    assert.ok(
+      probe.contentType.includes('audio/mp4') || probe.contentType.includes('audio/mpeg'),
+      `Unexpected Content-Type for ${t.label}: ${probe.contentType}`,
+    );
+    assert.ok(probe.sizeDownload > 0, `Range check returned 0 bytes for ${t.label}`);
+    console.log(`   ${t.label}: HTTP ${probe.status} ${probe.contentType} (${probe.sizeDownload} B, ${s.bitrate / 1000} kbps) -> ${s.url.slice(0, 65)}...`);
+  }
+});
+
+console.log(`\nAll ${passed} JioSaavn tests passed successfully.`);
