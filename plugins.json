@@ -808,6 +808,23 @@
       "icon": "dist/kuwo-source/icon.png"
     },
     {
+      "slug": "libretranslate",
+      "name": "LibreTranslate",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "translate",
+      "hosts": [
+        "libretranslate.com"
+      ],
+      "path": "dist/libretranslate/plugin.zip",
+      "author": "Hilody Contributors",
+      "description": "Translates lyrics line by line using a LibreTranslate server (self-hosted HTTPS or libretranslate.com). Supports batch translation, language auto-detection, and optional API key rotation.",
+      "languages": [
+        "*"
+      ],
+      "icon": "dist/libretranslate/icon.png"
+    },
+    {
       "slug": "librivox",
       "name": "LibriVox",
       "version": 1,

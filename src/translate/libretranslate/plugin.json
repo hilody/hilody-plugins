@@ -1,0 +1,79 @@
+{
+  "metadata": {
+    "apiVersion": 1,
+    "type": "translate",
+    "name": "LibreTranslate",
+    "version": 1,
+    "hosts": [
+      "libretranslate.com"
+    ],
+    "languages": [
+      "*"
+    ],
+    "author": "Hilody Contributors",
+    "description": "Translates lyrics line by line using a LibreTranslate server (self-hosted HTTPS or libretranslate.com). Supports batch translation, language auto-detection, and optional API key rotation."
+  },
+  "script": {
+    "translate": "translate.js"
+  },
+  "translate": {
+    "languages": [
+      "vi",
+      "en",
+      "ja",
+      "ko",
+      "zh-Hans",
+      "zh-Hant",
+      "fr",
+      "de",
+      "es",
+      "it",
+      "ru",
+      "pt",
+      "th",
+      "id",
+      "hi",
+      "ar",
+      "nl",
+      "sv",
+      "pl",
+      "tr",
+      "uk",
+      "cs",
+      "el",
+      "fa",
+      "ro",
+      "ms",
+      "he",
+      "fi",
+      "da",
+      "no",
+      "hu",
+      "sk",
+      "sq",
+      "eu"
+    ],
+    "maxLines": 50,
+    "maxChars": 5000,
+    "timeoutSec": 45
+  },
+  "config": {
+    "serverUrl": {
+      "title": "Server URL",
+      "subtitle": "Your LibreTranslate server URL (self-hosted HTTPS or https://libretranslate.com)",
+      "mode": "input",
+      "format": "url",
+      "placeholder": "https://libretranslate.com",
+      "required": true
+    },
+    "apiKeys": {
+      "title": "API keys",
+      "subtitle": "Optional API keys if your LibreTranslate server requires one; multiple keys rotate on 401, 403 or 429",
+      "mode": "list",
+      "format": "text",
+      "placeholder": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
+      "maxItems": 20,
+      "required": false
+    }
+  }
+}
