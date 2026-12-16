@@ -1487,6 +1487,26 @@
       "icon": "dist/vocaloidlyrics/icon.png"
     },
     {
+      "slug": "vovlive",
+      "name": "VOV Live",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "streaming",
+      "hosts": [
+        "vovlive.vn",
+        "www.vovlive.vn",
+        "cdn.vovlive.vn",
+        "*.vovlive.vn"
+      ],
+      "path": "dist/vovlive/plugin.zip",
+      "author": "Hilody Contributors",
+      "description": "Đài Tiếng nói Việt Nam (vovlive.vn): Đọc truyện đêm khuya, sách nói, truyện dài kỳ, truyện cổ tích, âm nhạc và chương trình phát thanh podcast theo yêu cầu.",
+      "languages": [
+        "vi"
+      ],
+      "icon": "dist/vovlive/icon.png"
+    },
+    {
       "slug": "youtube",
       "name": "YouTube",
       "version": 34,

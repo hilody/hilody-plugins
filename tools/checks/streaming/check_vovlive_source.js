@@ -1,0 +1,264 @@
+// Smoke test, unit test, and live integration check for VOV Live source plugin:
+//   node tools/checks/streaming/check_vovlive_source.js
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+const assert = require('assert');
+const cp = require('child_process');
+const vm = require('vm');
+const { runScript } = require('../../harness/source_harness');
+const {
+  validateHome,
+  validateTabs,
+  validateGenreHome,
+  validateGenreAnswer,
+  validateSearch,
+  validateSearchFilters,
+  validateDetail,
+  checkGenres,
+  checkCard,
+} = require('../../harness/validate_source_output');
+
+const pluginDir = path.join(__dirname, '..', '..', '..', 'src', 'streaming', 'vovlive');
+const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'), 'utf8'));
+
+let passed = 0;
+function test(name, fn) {
+  try {
+    fn();
+    passed++;
+    console.log(`✓ ${name}`);
+  } catch (err) {
+    console.error(`✗ ${name}:`, err && err.stack ? err.stack : err);
+    throw err;
+  }
+}
+
+function rangeCheckAudio(url, headers) {
+  const args = ['-sS', '-L', '-D', '-', '-o', '/dev/null', '-r', '0-1023', '--max-time', '20'];
+  if (headers && typeof headers === 'object') {
+    for (const [k, v] of Object.entries(headers)) {
+      args.push('-H', `${k}: ${v}`);
+    }
+  }
+  args.push(url);
+  const res = cp.spawnSync('curl', args, { encoding: 'utf8' });
+  if (res.error) throw res.error;
+  const blocks = res.stdout.trim().split(/\r?\n\r?\n/);
+  const lastBlock = blocks[blocks.length - 1] || '';
+  const statusMatch = lastBlock.match(/^HTTP\/[\d.]+\s+(\d+)/m);
+  const ctMatch = lastBlock.match(/^content-type:\s*([^\r\n;]+)/im);
+  return {
+    status: statusMatch ? parseInt(statusMatch[1], 10) : 0,
+    contentType: ctMatch ? ctMatch[1].trim().toLowerCase() : '',
+    rawHeaders: lastBlock,
+  };
+}
+
+test('manifest, scripts, and icon.png', () => {
+  const meta = manifest.metadata || {};
+  assert.strictEqual(meta.apiVersion, 1);
+  assert.strictEqual(meta.type, 'streaming');
+  assert.strictEqual(meta.name, 'VOV Live');
+  assert.strictEqual(meta.version, 1);
+  assert.deepStrictEqual(meta.languages, ['vi']);
+  assert.ok(Array.isArray(meta.hosts));
+  for (const h of ['vovlive.vn', 'www.vovlive.vn', 'cdn.vovlive.vn', '*.vovlive.vn']) {
+    assert.ok(meta.hosts.includes(h), `missing required host: ${h}`);
+  }
+
+  assert.ok(typeof meta.regexp === 'string' && meta.regexp.length > 0);
+  const re = new RegExp(meta.regexp);
+  assert.ok(re.test('https://vovlive.vn/doc-truyen-dem-khuya-p10.html'));
+  assert.ok(re.test('https://www.vovlive.vn/giai-ma-hang-gio-f61439.html'));
+  assert.ok(!re.test('https://vovlive.vn/tin-tuc-517625.html'));
+
+  const expectedScripts = ['home', 'tab', 'genre', 'search', 'album', 'stream', 'resolve'];
+  for (const key of expectedScripts) {
+    const file = manifest.script && manifest.script[key];
+    assert.strictEqual(file, `${key}.js`);
+    assert.ok(fs.existsSync(path.join(pluginDir, 'src', file)), `missing src/${file}`);
+  }
+  assert.ok(fs.existsSync(path.join(pluginDir, 'src', 'common.js')), 'missing src/common.js');
+
+  const iconPath = path.join(pluginDir, 'icon.png');
+  assert.ok(fs.existsSync(iconPath), 'missing icon.png');
+  const iconBuf = fs.readFileSync(iconPath);
+  assert.ok(iconBuf.length > 0 && iconBuf.length <= 64 * 1024, `icon.png too large: ${iconBuf.length} bytes`);
+  assert.strictEqual(iconBuf.slice(0, 8).toString('hex'), '89504e470d0a1a0a');
+  const width = iconBuf.readUInt32BE(16);
+  const height = iconBuf.readUInt32BE(20);
+  assert.ok(width > 0 && width <= 256 && height > 0 && height <= 256, `bad icon dimensions: ${width}x${height}`);
+});
+
+test('common.js helpers: URL normalization, artist sanitization, HTML/date helpers', () => {
+  const commonCode = fs.readFileSync(path.join(pluginDir, 'src', 'common.js'), 'utf8');
+  const ctx = vm.createContext({
+    fetch: () => {},
+    localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    localConfig: { getItem: () => null },
+  });
+  vm.runInContext(commonCode, ctx);
+
+  assert.strictEqual(
+    ctx.normalizeHttpsUrl('http://cdn.vovlive.vn:443/audios/test file.mp3'),
+    'https://cdn.vovlive.vn/audios/test%20file.mp3',
+  );
+  assert.strictEqual(ctx.normalizeHttpsUrl('https://user:pass@cdn.vovlive.vn/a.mp3'), '');
+  assert.strictEqual(ctx.normalizeArtworkUrl('https://vovlive.vn/Assets/css/Pic/placeholder-image10.jpg'), '');
+  assert.strictEqual(
+    ctx.normalizeArtworkUrl('https://cdn.vovlive.vn/thumbs/360x360/2020/07/31/doc_truyen_dem_khuya_vov.png'),
+    'https://cdn.vovlive.vn/thumbs/360x360/2020/07/31/doc_truyen_dem_khuya_vov.png',
+  );
+
+  assert.strictEqual(ctx.sanitizeArtist('', 'VOV Live', ''), 'Đài Tiếng nói Việt Nam');
+  assert.strictEqual(ctx.sanitizeArtist('VOV Live', 'vov6', ''), 'VOV6');
+  assert.strictEqual(ctx.sanitizeArtist('Charlotte Bront&#235;', 'vov6', ''), 'Charlotte Brontë');
+  assert.strictEqual(ctx.formatDotNetDate('/Date(1793977201000)/'), '06/11/2026');
+  assert.strictEqual(ctx.detectMimeType('https://cdn.vovlive.vn/audios/2026/11/06/test.mp3?t=1'), 'audio/mpeg');
+  assert.strictEqual(ctx.parseNumericId('p24407', 'p'), '24407');
+  assert.strictEqual(ctx.parseNumericId('f61439', 'f'), '61439');
+
+  const desc = ctx.cleanPlainDescription('<p>Line 1 &amp; &ldquo;Quote&rdquo;<br/>Line 2</p>');
+  assert.ok(!desc.includes('<') && desc.includes('Line 1 & \u201cQuote\u201d\nLine 2'), `unexpected desc: ${desc}`);
+});
+
+test('Live: validateHome (0 network sends, 0 problems)', () => {
+  const home = validateHome('vovlive');
+  assert.deepStrictEqual(home.problems, []);
+  assert.ok(home.tabs.length >= 5, `expected >= 5 tabs, got ${home.tabs.length}`);
+});
+
+test('Live: validateTabs across all home tabs (2 pages each, 0 problems)', () => {
+  const home = validateHome('vovlive');
+  const tabs = validateTabs('vovlive', home.tabs, { pages: 2, requireFirstPage: true });
+  assert.ok(!tabs.skipped, `tabs skipped: ${tabs.skipped}`);
+  assert.deepStrictEqual(tabs.problems, []);
+  for (const line of tabs.summary) console.log(`    ${line}`);
+});
+
+test('Live: genre list (checkGenres) and sampled genre pages (0 problems)', () => {
+  const gh = validateGenreHome('vovlive');
+  assert.ok(!gh.skipped, `genre home skipped: ${gh.skipped}`);
+  assert.deepStrictEqual(gh.problems, []);
+  assert.ok(gh.genres.length >= 15, `expected >= 15 genres, got ${gh.genres.length}`);
+
+  const rawGenreRun = runScript('genre.js', {}, { pluginSlug: 'vovlive' });
+  assert.strictEqual(rawGenreRun.result.status, 'ok');
+  const gp = [];
+  checkGenres(rawGenreRun.result.data, gp);
+  assert.deepStrictEqual(gp, []);
+
+  const ans = validateGenreAnswer('vovlive', gh.genres, { sample: 5, pages: 2 });
+  assert.ok(!ans.skipped, `genre pages skipped: ${ans.skipped}`);
+  assert.deepStrictEqual(ans.problems, []);
+  for (const line of ans.summary) console.log(`    ${line}`);
+});
+
+test('Live: search.js (all 4 filters + pagination + unfiltered, 0 problems)', () => {
+  const sf = validateSearchFilters('vovlive', 'truyện', { pages: 2 });
+  assert.ok(!sf.skipped, `search skipped: ${sf.skipped}`);
+  assert.deepStrictEqual(sf.problems, []);
+  assert.strictEqual(sf.filters.length, 4);
+  assert.deepStrictEqual(sf.filters.map((f) => f.input), ['files', 'book', 'podcast', 'music']);
+
+  for (const chip of sf.results) {
+    const p0 = chip.pages[0] ? chip.pages[0].count : 0;
+    const p1 = chip.pages[1] ? chip.pages[1].count : 0;
+    console.log(`    filter [${chip.input}] (${chip.title}): page0=${p0}, page1=${p1}`);
+  }
+  const filesChip = sf.results.find((r) => r.input === 'files');
+  const bookChip = sf.results.find((r) => r.input === 'book');
+  assert.ok(filesChip && filesChip.pages[0].count > 0 && filesChip.pages[1] && filesChip.pages[1].fresh > 0, 'files search should paginate');
+  assert.ok(bookChip && bookChip.pages[0].count > 0 && bookChip.pages[1] && bookChip.pages[1].fresh > 0, 'book search should paginate');
+
+  const specific = validateSearch('vovlive', 'đêm khuya', { filter: 'files' });
+  assert.deepStrictEqual(specific.problems, []);
+  assert.ok(specific.count > 0, 'expected results for "đêm khuya"');
+});
+
+let sampleTrackId = null;
+let sampleTrackWebUrl = null;
+let sampleAlbumWebUrl = null;
+
+test('Live: album.js (Đọc truyện đêm khuya p10 + Jane Eyre p24407 + pagination, 0 problems)', () => {
+  const d10 = validateDetail('vovlive', 'p10', { script: 'album.js' });
+  assert.deepStrictEqual(d10.problems, []);
+  assert.ok(d10.data && d10.data.info && d10.data.info.title);
+  assert.ok(Array.isArray(d10.data.tracks) && d10.data.tracks.length > 0);
+  assert.ok(d10.data.next, 'expected next page token for p10');
+
+  sampleTrackId = d10.data.tracks[0].id;
+  sampleTrackWebUrl = d10.data.tracks[0].webUrl;
+  sampleAlbumWebUrl = d10.data.info.webUrl;
+  assert.ok(/^f\d+$/.test(sampleTrackId), `unexpected track ID: ${sampleTrackId}`);
+  console.log(`    p10 -> "${d10.data.info.title}" (${d10.data.tracks.length} tracks p1, first: ${sampleTrackId} "${d10.data.tracks[0].title}")`);
+
+  // Verify headerless page 2 of p10
+  const p2Run = runScript('album.js', { id: 'p10', next: d10.data.next }, { pluginSlug: 'vovlive', disableCacheStorage: true });
+  assert.strictEqual(p2Run.result.status, 'ok');
+  const p2Tracks = p2Run.result.data.tracks || [];
+  assert.ok(p2Tracks.length > 0, 'expected tracks on album page 2');
+  const p1Ids = new Set(d10.data.tracks.map((t) => t.id));
+  const overlap = p2Tracks.filter((t) => p1Ids.has(t.id));
+  assert.strictEqual(overlap.length, 0, `album page 2 repeated page 1 IDs: ${overlap.map((t) => t.id)}`);
+  console.log(`    p10 page 2 -> ${p2Tracks.length} fresh tracks (first: ${p2Tracks[0].id})`);
+
+  // Verify multi-episode audiobook with author & description
+  const dBook = validateDetail('vovlive', 'p24407', { script: 'album.js' });
+  assert.deepStrictEqual(dBook.problems, []);
+  assert.ok(dBook.data.info.description && dBook.data.info.description.length > 20);
+  assert.ok(!/<\/?[a-z][^>]*>/i.test(dBook.data.info.description));
+  console.log(`    p24407 -> "${dBook.data.info.title}" by "${dBook.data.info.artist}" (${dBook.data.tracks.length} tracks p1)`);
+});
+
+test('Live: resolve.js (album URL, episode URL, and invalid URL rejection)', () => {
+  assert.ok(sampleAlbumWebUrl && sampleTrackWebUrl);
+  // Prime validator metadata
+  validateHome('vovlive');
+
+  const albumRun = runScript('resolve.js', { url: sampleAlbumWebUrl }, { pluginSlug: 'vovlive', disableCacheStorage: true });
+  assert.strictEqual(albumRun.result.status, 'ok', `resolve album failed: ${albumRun.result.message}`);
+  const albumProblems = [];
+  checkCard(albumRun.result.data, 'resolve(album)', albumProblems);
+  assert.deepStrictEqual(albumProblems, []);
+  assert.strictEqual(albumRun.result.data.kind, 'album');
+  assert.strictEqual(albumRun.result.data.id, 'p10');
+  console.log(`    resolve ${sampleAlbumWebUrl} -> album ${albumRun.result.data.id} ("${albumRun.result.data.title}")`);
+
+  const trackRun = runScript('resolve.js', { url: sampleTrackWebUrl }, { pluginSlug: 'vovlive', disableCacheStorage: true });
+  assert.strictEqual(trackRun.result.status, 'ok', `resolve track failed: ${trackRun.result.message}`);
+  const trackProblems = [];
+  checkCard(trackRun.result.data, 'resolve(track)', trackProblems);
+  assert.deepStrictEqual(trackProblems, []);
+  assert.strictEqual(trackRun.result.data.kind, 'track');
+  assert.strictEqual(trackRun.result.data.id, sampleTrackId);
+  console.log(`    resolve ${sampleTrackWebUrl} -> track ${trackRun.result.data.id} ("${trackRun.result.data.title}")`);
+
+  const badRun = runScript('resolve.js', { url: 'https://vovlive.vn/tin-tuc-517625.html' }, { pluginSlug: 'vovlive', disableCacheStorage: true });
+  assert.strictEqual(badRun.result.status, 'scriptError');
+  assert.strictEqual(badRun.result.opts.kind, 'unsupported');
+});
+
+test('Live: stream.js + real HTTP Range 200/206 audio/mpeg check', () => {
+  assert.ok(sampleTrackId, 'sampleTrackId must be set by album test');
+
+  const run = runScript('stream.js', { id: sampleTrackId }, { pluginSlug: 'vovlive', disableCacheStorage: true });
+  assert.strictEqual(run.result.status, 'ok', `stream.js failed: ${run.result.message}`);
+  const data = run.result.data;
+  assert.ok(/^https:\/\/(?:[a-z0-9-]+\.)?vovlive\.vn\//i.test(data.url), `unexpected stream host: ${data.url}`);
+  assert.strictEqual(data.mimeType, 'audio/mpeg');
+  assert.ok(Number.isInteger(data.bitrate) && data.bitrate > 0);
+  assert.ok(!/\.m3u8(?:$|\?)/i.test(data.url), 'stream URL must not be HLS');
+
+  const probe = rangeCheckAudio(data.url, data.headers);
+  assert.ok(probe.status === 200 || probe.status === 206, `expected HTTP 200/206, got ${probe.status} for ${data.url}`);
+  assert.ok(
+    probe.contentType === 'audio/mpeg' || probe.contentType === 'audio/mp3' || probe.contentType === 'application/octet-stream',
+    `unexpected content-type "${probe.contentType}" for ${data.url}`,
+  );
+  console.log(`    stream ${sampleTrackId} -> HTTP ${probe.status} ${probe.contentType} (${data.url})`);
+});
+
+console.log(`\nAll ${passed} VOV Live tests passed successfully.`);
