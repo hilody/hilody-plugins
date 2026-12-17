@@ -8,21 +8,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-- **Lyrics plugins (18)**: NetEase Cloud Music, ZingMP3, NhacCuaTui, Musixmatch, QQ Music, PetitLyrics, Kugou Music, Spotify, J-Lyric, Color Coded Lyrics, LRCLIB, Megalobiz, Vocaloid Lyrics Wiki, Anime Song Lyrics, Kuwo Music, Hợp Âm Chuẩn, Unison, and BiniLyrics.
-- **Streaming plugins (13)**: YouTube, Audius, SoundCloud, Bilibili, Radio Browser, ZingMP3, Subsonic / Navidrome, NhacCuaTui, Kuwo Music, NicoNico Douga, Internet Archive, Jamendo Music, and Bandcamp.
-- **Translate plugins (6)**: DeepL Translate, Google Translate, Immersive Translate, Edge Translate, Baidu Translate, and Naver Papago Translate.
-- **AI Translate plugins (7)**: Gemini, ChatGPT, Claude, DeepSeek, Grok, OpenAI-compatible, and Qwen Translate with custom model support and option subtitles.
-- **AI Chat plugins (6)**: Gemini, OpenAI-compatible, DeepSeek, Grok, ChatGPT (Responses API), and Claude (Messages API) with streaming, tool calling, and key rotation.
-- **Seekbar skins (24)**: Declarative and Lottie-based custom seekbar skins (`aurora`, `autumn`, `bubble`, `car`, `cassette`, `cat`, `coffee`, `firefly`, `fish`, `flame`, `ghost`, `heartbeat`, `matrix`, `neon`, `notes`, `ocean`, `rainbow`, `rocket`, `runner`, `sakura`, `snail`, `starfall`, `sunset`, and `vinyl`).
-- **Streaming capabilities**: Per-tab home scripts, see-all shelf pages, configurable YouTube chart regions (17 regions), full YouTube Music artist pages, and optional embedded lyrics scripts across 7 streaming plugins.
+- **Lyrics plugins (21)**: Anime Song Lyrics, BiniLyrics, Color Coded Lyrics, Hợp Âm Chuẩn, J-Lyric, Kugou Music, Kuwo Music, LRCLIB, Lyrical Nonsense, Lyrics.ovh, Megalobiz, Musixmatch, NetEase Cloud Music, NhacCuaTui, PetitLyrics, QQ Music, Spotify, Unison, Uta-Net, Vocaloid Lyrics Wiki, and ZingMP3.
+- **Streaming plugins (26)**: 5sing Kugou, ASMR.one, Audius, Bandcamp, Bilibili, ccMixter, Frostedsakura Stash, Internet Archive, Jamendo Music, JioSaavn, Koemimi, Kuwo Music, LibriVox, Machu Team, NhacCuaTui, NicoNico Douga, Podcasts, Radio Browser, Relisten, SoundCloud, Subsonic / Navidrome, TikTok, VOV Live, YouTube, Zing Audio, and ZingMP3.
+- **Translate plugins (8)**: Baidu Translate, DeepL Translate, Edge Translate, Google Translate, Immersive Translate, LibreTranslate, MyMemory Translate, and Naver Papago Translate.
+- **AI Translate plugins (10)**: ChatGPT, Claude, DeepSeek, Gemini, GLM, Grok, Kimi, Mistral, OpenAI-compatible, and Qwen Translate with custom model support and option subtitles.
+- **AI Chat plugins (10)**: ChatGPT (Responses API), Claude (Messages API), DeepSeek, Gemini, GLM, Grok, Kimi, Mistral, OpenAI-compatible, and Qwen Chat with streaming, tool calling, and key rotation.
+- **Seekbar skins (28)**: Declarative and Lottie-based custom seekbar skins (`aurora`, `aurora-strands`, `autumn`, `bubble`, `car`, `cassette`, `cat`, `coffee`, `firefly`, `firefly-strands`, `fish`, `flame`, `ghost`, `heartbeat`, `matrix`, `nebula-strands`, `neon`, `notes`, `ocean`, `rainbow`, `rocket`, `runner`, `sakura`, `sakura-strands`, `snail`, `starfall`, `sunset`, and `vinyl`).
+- **Streaming capabilities**: Per-tab home scripts, see-all shelf pages, configurable YouTube chart regions (17 regions), full YouTube Music artist pages, and optional embedded lyrics scripts across 9 streaming plugins.
 - **Tooling & validation**: `tools/build.py` catalog builder, `tools/check_seekbar.py` (with Lottie validator and hostile fixtures), QuickJS-faithful chat/translate/source test harnesses, and plugin templates in `templates/`.
 
 ### Changed
-- Rebranded plugin metadata, user agents, and UI copy from Kanaru to Hilody.
+- Rebranded plugin metadata, user agents, and UI copy to Hilody.
 - Organized plugin sources by type under `src/<type>/<slug>/` (`lyrics`, `streaming`, `translate`, `ai-translate`, `ai-chat`, `seekbar`) while keeping flat `dist/<slug>/` outputs.
 - Renamed the `source` plugin type to `streaming` and standardized all plugin configs to the 5 supported Hilody config modes.
 - Localized UI labels across 10 international streaming plugins to English, and delegated genre color selection to the app.
-- Rewrote `README.md` (English) and added `README.vi.md` (Vietnamese) with a compact catalog of all 74 plugins.
+- Rewrote `README.md` (English) and added `README.vi.md` (Vietnamese) with a compact catalog of all 103 plugins.
 
 ### Fixed
 - Hardened AI Chat plugins (`claude-chat`, `chatgpt-chat`, `gemini-chat`, `openai-compatible-chat`) for provider blob replay, text separators, stream heartbeats, and error classification.

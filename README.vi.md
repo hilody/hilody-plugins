@@ -117,14 +117,15 @@ Kho plugin chính thức cho [Hilody](https://github.com/hilody/hilody) — bao 
 | OpenAI-compatible | Preset & API key | OpenAI, DeepSeek, OpenRouter, Groq, Gemini hoặc URL tuỳ chỉnh |
 | Qwen Chat | API key | Alibaba Cloud DashScope Qwen API, hỗ trợ gọi công cụ (Quốc tế & Trung Quốc) |
 
-### Giao diện thanh phát nhạc — Seekbar (24)
+### Giao diện thanh phát nhạc — Seekbar (28)
 
 <details>
-<summary>Xem toàn bộ 24 giao diện seekbar (chỉ dùng khai báo và hình ảnh, không chạy mã)</summary>
+<summary>Xem toàn bộ 28 giao diện seekbar (chỉ dùng khai báo và hình ảnh, không chạy mã)</summary>
 
 | Tên | Phong cách |
 | :--- | :--- |
 | Cực quang | Sóng phản chiếu chuyển màu xanh ngọc sang tím, phát sáng |
+| Dải cực quang | Bốn sợi sóng phát sáng chuyển màu xanh ngọc sang tím, nhún nhịp theo âm nhạc |
 | Mùa thu lá bay | Sắc thu ấm áp cùng lá phong rơi nhẹ |
 | Bọt khí | Hàng chấm ngọc bích với bọt khí nổi lên |
 | Xe dạo phố | Xe hơi cổ điển lướt trên thanh mảnh |
@@ -132,11 +133,13 @@ Kho plugin chính thức cho [Hilody](https://github.com/hilody/hilody) — bao 
 | Mèo đi dạo | Mèo con bước trên thanh, cuộn mình ngủ khi tạm dừng |
 | Tách cà phê | Tách cà phê ấm trượt trên thanh kèm làn khói nhẹ |
 | Đom đóm | Hàng chấm phát sáng cùng đom đóm bay lượn |
+| Dải đom đóm | Hai sợi ánh sáng vàng ấm gom vào điểm tròn cùng đàn đom đóm bay lên |
 | Cá bơi | Cá nhỏ bơi lượn trên dòng sóng êm |
 | Ngọn lửa | Vạch sóng đổi màu vàng sang đỏ kèm tia lửa |
 | Bóng ma nhỏ | Bóng ma nhỏ nhấp nhô trên đường sóng |
 | Nhịp tim | Đường sóng nhịp nhàng cùng trái tim bay bổng |
 | Ma trận xanh | Vạch sóng cyberpunk xanh neon kèm khối mã bay lên |
+| Tinh vân | Bốn sợi sóng đổi sắc từng sợi gom qua ngôi sao phát sáng cùng bụi sao lấp lánh |
 | Neon | Vạch dày hồng sang xanh phát sáng, thuần khai báo |
 | Nốt nhạc | Đường sóng theo nhạc kèm nốt nhạc bay ra |
 | Sóng biển | Sóng đại dương chuyển sắc xanh thẳm, tung bọt nước |
@@ -144,6 +147,7 @@ Kho plugin chính thức cho [Hilody](https://github.com/hilody/hilody) — bao 
 | Tàu vũ trụ | Tàu vũ trụ lướt trên sóng, phụt lửa động cơ |
 | Người chạy | Người que chạy trên thanh mảnh, đứng lại khi dừng |
 | Hoa anh đào | Đường sóng hồng phấn kèm cánh hoa anh đào rơi |
+| Dải anh đào | Ba sợi lụa hồng phấn trôi êm, thu gom qua cánh hoa đào cùng những cánh hoa khẽ rơi |
 | Ốc sên | Ốc sên bò để lại vệt màu cố định |
 | Mưa sao băng | Đường sóng vàng kim kèm ngôi sao lấp lánh |
 | Hoàng hôn | Dãy đồi hoàng hôn đỏ thẫm sang vàng nắng |

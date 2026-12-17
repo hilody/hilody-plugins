@@ -117,14 +117,15 @@ Official plugin repository for [Hilody](https://github.com/hilody/hilody) — co
 | OpenAI-compatible | Preset & API key | OpenAI, DeepSeek, OpenRouter, Groq, Gemini, or custom URL |
 | Qwen Chat | API key | Alibaba Cloud DashScope Qwen API with tool support (Intl & China) |
 
-### Seekbar Skins (24)
+### Seekbar Skins (28)
 
 <details>
-<summary>View all 24 seekbar skins (no code, declarative assets only)</summary>
+<summary>View all 28 seekbar skins (no code, declarative assets only)</summary>
 
 | Skin | Style |
 | :--- | :--- |
 | Aurora | Mirrored wave with teal-to-purple glow |
+| Aurora Strands | Four glowing teal-to-purple strands pulsing with the music |
 | Autumn | Warm autumn colors with drifting maple leaves |
 | Bubble | Jade dots with rising bubbles |
 | Car | Classic car cruising along a thin track |
@@ -132,11 +133,13 @@ Official plugin repository for [Hilody](https://github.com/hilody/hilody) — co
 | Cat | Walking cat that curls up to sleep when paused |
 | Coffee | Steaming coffee cup gliding across the bar |
 | Firefly | Glowing dots with floating fireflies |
+| Firefly Strands | Two warm golden strands converging with rising fireflies |
 | Fish | Swimming fish riding a gentle wave |
 | Flame | Height-colored fire bars with rising sparks |
 | Ghost | Cute floating ghost on a wavy track |
 | Heartbeat | Rhythmic wave with floating hearts |
 | Matrix | Cyberpunk neon-green bars with rising code blocks |
+| Nebula Strands | Four per-strand colored waves converging through a glowing star |
 | Neon | Pure declarative pink-to-blue glowing bars |
 | Notes | Music-reactive wave emitting musical notes |
 | Ocean | Deep-blue ocean wave with sea spray particles |
@@ -144,6 +147,7 @@ Official plugin repository for [Hilody](https://github.com/hilody/hilody) — co
 | Rocket | Spaceship flying across the wave with thruster flames |
 | Runner | Stick figure running along a thin track |
 | Sakura | Soft pink wave with falling cherry blossom petals |
+| Sakura Strands | Three soft-pink silk strands converging with falling petals |
 | Snail | Crawling snail with a fixed-color trail |
 | Starfall | Golden wave with sparkling falling stars |
 | Sunset | Red-to-gold sunset hills with warm glow |
