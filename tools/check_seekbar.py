@@ -210,6 +210,9 @@ def check_thumb(th, files: dict, used: set) -> None:
         if k not in (LOTTIE_KEYS if lottie else SPRITE_KEYS):
             bad(f"seekbar.thumb.{k}", "unknown key")
     check_size_anchor("thumb", th)
+    # The app lets the skin layer bleed 24 past the band; a thumb up to 32 wide always fits (Hilody 18/12).
+    if not (th["size"][0] <= 32 and th["size"][1] <= 32):
+        bad("seekbar.thumb.size", "thumb at most 32 x 32 (particles may be up to 64)")
     if lottie:
         src = th["lottie"]
         if not isinstance(src, str) or not LOTTIE_ASSET.match(src):
