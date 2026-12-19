@@ -4,7 +4,9 @@
 
 # hilody-plugins
 
-Official plugin repository for [Hilody](https://github.com/hilody/hilody) — covering lyrics sources, audio streaming, lyrics translation, AI chat assistants, and custom seekbar skins.
+Official plugin repository for [Hilody](https://github.com/hilody/hilody) — covering lyrics sources, audio streaming, lyrics translation, and AI chat assistants.
+
+> Seekbar skins have moved to [hilody/hilody-skins](https://github.com/hilody/hilody-skins).
 
 ## Installation
 
@@ -117,61 +119,22 @@ Official plugin repository for [Hilody](https://github.com/hilody/hilody) — co
 | OpenAI-compatible | Preset & API key | OpenAI, DeepSeek, OpenRouter, Groq, Gemini, or custom URL |
 | Qwen Chat | API key | Alibaba Cloud DashScope Qwen API with tool support (Intl & China) |
 
-### Seekbar Skins (28)
-
-<details>
-<summary>View all 28 seekbar skins (no code, declarative assets only)</summary>
-
-| Skin | Style |
-| :--- | :--- |
-| Aurora | Mirrored wave with teal-to-purple glow |
-| Aurora Strands | Four glowing teal-to-purple strands pulsing with the music |
-| Autumn | Warm autumn colors with drifting maple leaves |
-| Bubble | Jade dots with rising bubbles |
-| Car | Classic car cruising along a thin track |
-| Cassette | Retro cassette tape with spinning reels |
-| Cat | Walking cat that curls up to sleep when paused |
-| Coffee | Steaming coffee cup gliding across the bar |
-| Firefly | Glowing dots with floating fireflies |
-| Firefly Strands | Two warm golden strands converging with rising fireflies |
-| Fish | Swimming fish riding a gentle wave |
-| Flame | Height-colored fire bars with rising sparks |
-| Ghost | Cute floating ghost on a wavy track |
-| Heartbeat | Rhythmic wave with floating hearts |
-| Matrix | Cyberpunk neon-green bars with rising code blocks |
-| Nebula Strands | Four per-strand colored waves converging through a glowing star |
-| Neon | Pure declarative pink-to-blue glowing bars |
-| Notes | Music-reactive wave emitting musical notes |
-| Ocean | Deep-blue ocean wave with sea spray particles |
-| Rainbow | Multicolor mirrored wave with neon glow |
-| Rocket | Spaceship flying across the wave with thruster flames |
-| Runner | Stick figure running along a thin track |
-| Sakura | Soft pink wave with falling cherry blossom petals |
-| Sakura Strands | Three soft-pink silk strands converging with falling petals |
-| Snail | Crawling snail with a fixed-color trail |
-| Starfall | Golden wave with sparkling falling stars |
-| Sunset | Red-to-gold sunset hills with warm glow |
-| Vinyl | Spinning Lottie vinyl record tinted to your theme |
-
-</details>
-
 ## Developing Plugins
 
-Each plugin lives in `src/<type>/<slug>/`, where `<type>` matches `metadata.type` (`lyrics`, `streaming`, `translate`, `ai-translate`, `ai-chat`, `seekbar`). Built packages are output flat into `dist/<slug>/` alongside the root [`plugins.json`](./plugins.json) index.
+Each plugin lives in `src/<type>/<slug>/`, where `<type>` matches `metadata.type` (`lyrics`, `streaming`, `translate`, `ai-translate`, `ai-chat`). Built packages are output flat into `dist/<slug>/` alongside the root [`plugins.json`](./plugins.json) index.
 
 ```
 src/<type>/<slug>/
 ├── plugin.json    # metadata, scripts, and config schema
 ├── icon.png       # optional (≤ 256×256, ≤ 64 KB)
-└── src/           # plugin scripts (or assets/ for seekbar skins)
+└── src/           # plugin scripts
 ```
 
 ### Build & Validate
 
 ```bash
 python3 tools/build.py             # build dist/ packages and update plugins.json
-node tools/check.js                # run offline checks (seekbar, ai-chat, translate, subtitle rules)
-python3 -I tools/check_seekbar.py  # validate all seekbar skins
+node tools/check.js                # run offline checks (ai-chat, translate, subtitle rules)
 ```
 
 ### Documentation

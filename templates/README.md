@@ -12,9 +12,9 @@ Each plugin lives in `src/<type>/<slug>/` (matching `metadata.type`) and is pack
 
 ```text
 plugin.zip
-├── plugin.json    # (Required) Manifest: metadata, scripts/seekbar/chat, config
+├── plugin.json    # (Required) Manifest: metadata, script/chat/translate, config
 ├── icon.png       # (Optional) ≤ 256×256 px, ≤ 64 KB
-└── src/           # JavaScript scripts (or assets/ for seekbar plugins — no JS allowed)
+└── src/           # JavaScript scripts
 ```
 
 Helper files (such as `common.js`) live inside `src/` and are imported with `load("common.js")`.
@@ -28,14 +28,12 @@ Helper files (such as `common.js`) live inside `src/` and are imported with `loa
 | `translate` | `script.translate`, `translate` block | Line-by-line lyrics translation via translation APIs | [`translate/`](./translate/) |
 | `ai-translate` | `script.translate`, `translate` block, `config.{model,style,customInstruction}` | LLM-powered lyrics translation with in-app AI tuning and per-song instructions | [`ai-translate/`](./ai-translate/) |
 | `ai-chat` | `script.chat`, `chat` block, `config.model` | Streaming AI assistant with tool calling (one model round per run) | [`ai-chat/`](./ai-chat/) |
-| `seekbar` | `seekbar` block *(declarative JSON + `assets/` PNG/WebP/Lottie only; no JS)* | Custom seekbar tracks, sprite/Lottie thumbs, and particle emitters (72 dp band) | [`seekbar/`](./seekbar/) |
 
 ### Key Notes by Type
 
 - **`ai-translate`**: Must declare `model` (single `select`, optionally `"custom": true`), `style` (single `select`), and `customInstruction` (`input` with `format: "text"`). At runtime, Hilody merges general and per-song custom instructions into `customInstruction`.
 - **`ai-chat`**: Runs in streaming mode with `emit({ t: "text", d })` and `fetch(url, { stream: true })`. `localStorage` is not persisted across runs. Errors must return only `ai:<code>` (never leak API keys or raw provider text).
 - **`streaming`**: Track cards must include `artist` (never duplicate it in `subtitle`). `stream.js` returns `{ url, mimeType, bitrate?, expiresAtMs?, headers? }`.
-- **`seekbar`**: Purely declarative — any `src/*.js` file is rejected. Draw image assets at 3× dp size and validate with `python3 -I tools/check_seekbar.py`.
 
 ## 3. QuickJS Host Globals
 

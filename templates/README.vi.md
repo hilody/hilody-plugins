@@ -12,9 +12,9 @@ Mỗi plugin đặt tại `src/<type>/<slug>/` (trùng với `metadata.type`) v�
 
 ```text
 plugin.zip
-├── plugin.json    # (Bắt buộc) Manifest khai báo metadata, script/seekbar/chat, config
+├── plugin.json    # (Bắt buộc) Manifest khai báo metadata, script/chat/translate, config
 ├── icon.png       # (Tuỳ chọn) ≤ 256×256 px, ≤ 64 KB
-└── src/           # Mã nguồn JavaScript (hoặc assets/ cho seekbar — không cho phép file JS)
+└── src/           # Mã nguồn JavaScript
 ```
 
 Các file phụ (như `common.js`) đặt trong `src/` và nạp qua `load("common.js")`.
@@ -28,14 +28,12 @@ Các file phụ (như `common.js`) đặt trong `src/` và nạp qua `load("comm
 | `translate` | `script.translate`, khối `translate` | Dịch lời bài hát theo từng dòng qua API dịch thuật | [`translate/`](./translate/) |
 | `ai-translate` | `script.translate`, khối `translate`, `config.{model,style,customInstruction}` | Dịch lời bằng AI, hỗ trợ tinh chỉnh trong app & hướng dẫn theo từng bài | [`ai-translate/`](./ai-translate/) |
 | `ai-chat` | `script.chat`, khối `chat`, `config.model` | Trợ lý AI phát luồng (streaming) có gọi công cụ (mỗi lần chạy = 1 lượt model) | [`ai-chat/`](./ai-chat/) |
-| `seekbar` | khối `seekbar` *(chỉ JSON khai báo + `assets/` PNG/WebP/Lottie; không chạy JS)* | Tuỳ biến thanh phát nhạc, con trỏ sprite/Lottie và hạt bay (dải cao 72 dp) | [`seekbar/`](./seekbar/) |
 
 ### Lưu ý theo từng loại
 
 - **`ai-translate`**: Bắt buộc khai báo 3 trường `model` (`select` đơn, có thể bật `"custom": true`), `style` (`select` đơn) và `customInstruction` (`input` dạng `text`). Khi chạy, Hilody tự gộp hướng dẫn chung và hướng dẫn riêng của bài hát vào `customInstruction`.
 - **`ai-chat`**: Chạy ở chế độ streaming với `emit({ t: "text", d })` và `fetch(url, { stream: true })`. `localStorage` không lưu qua các lần chạy. Lỗi chỉ được trả mã `ai:<code>` (không rò rỉ API key hay nội dung lỗi gốc từ nhà cung cấp).
 - **`streaming`**: Thẻ bài hát (`track`) phải luôn có `artist` (không lặp lại trong `subtitle`). `stream.js` trả về `{ url, mimeType, bitrate?, expiresAtMs?, headers? }`.
-- **`seekbar`**: Thuần khai báo — mọi file `src/*.js` đều bị từ chối. Ảnh nên vẽ ở tỷ lệ 3× dp và kiểm tra bằng `python3 -I tools/check_seekbar.py`.
 
 ## 3. Biến toàn cục trong QuickJS Sandbox
 

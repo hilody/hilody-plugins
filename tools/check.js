@@ -3,8 +3,8 @@
  * Unified check runner for hilody-plugins.
  *
  * Usage:
- *   node tools/check.js              # run offline suite (seekbar, ai-chat, translate, subtitle rules)
- *   node tools/check.js ai-chat      # run a single group: seekbar | ai-chat | translate | lyrics | streaming
+ *   node tools/check.js              # run offline suite (ai-chat, translate, subtitle rules)
+ *   node tools/check.js ai-chat      # run a single group: ai-chat | translate | lyrics | streaming
  *   node tools/check.js all          # run all groups (includes live network checks in lyrics & streaming)
  */
 
@@ -32,10 +32,6 @@ function listJs(relDir) {
 }
 
 const GROUPS = {
-  seekbar: () => {
-    run('python3', ['-I', 'tools/check_seekbar.py']);
-    run('python3', ['-I', 'tools/check_seekbar.py', '--selftest']);
-  },
   'ai-chat': () => {
     run('node', ['tools/harness/chat_harness.js', '--self-test']);
     for (const f of listJs('checks/ai-chat')) run('node', [f]);
@@ -53,9 +49,9 @@ const GROUPS = {
 
 const targets = process.argv.slice(2);
 const selected = targets.length === 0
-  ? ['seekbar', 'ai-chat', 'translate']
+  ? ['ai-chat', 'translate']
   : targets.includes('all')
-    ? ['seekbar', 'ai-chat', 'translate', 'lyrics', 'streaming']
+    ? ['ai-chat', 'translate', 'lyrics', 'streaming']
     : targets;
 
 for (const name of selected) {
