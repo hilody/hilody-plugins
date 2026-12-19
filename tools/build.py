@@ -2,11 +2,7 @@
 """Zip each plugin in src/<type>/<slug>/ into a flat build folder per slug, and write plugins.json."""
 import json
 import pathlib
-import sys
 import zipfile
-
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import check_seekbar  # the one set of seekbar rules (also run alone: tools/check_seekbar.py)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC, DIST = ROOT / "src", ROOT / "dist"
@@ -16,8 +12,6 @@ def build_one(plugin_dir: pathlib.Path) -> dict:
     manifest = json.loads((plugin_dir / "plugin.json").read_text(encoding="utf-8"))
     meta = manifest["metadata"]
     slug = plugin_dir.name
-    if meta.get("type") == "seekbar":
-        check_seekbar.check_plugin(plugin_dir)
     out = DIST / slug
     out.mkdir(parents=True, exist_ok=True)
     zip_path = out / "plugin.zip"
@@ -40,9 +34,6 @@ def build_one(plugin_dir: pathlib.Path) -> dict:
     for key in ("author", "description", "languages"):
         if key in meta:
             entry[key] = meta[key]
-    if meta.get("type") == "seekbar" and "lottie" in (manifest["seekbar"].get("thumb") or {}):
-        # An app that does not know Lottie counts the entry as "needs a newer Hilody".
-        entry["features"] = ["seekbar.lottie"]
     if (plugin_dir / "icon.png").exists():
         (out / "icon.png").write_bytes((plugin_dir / "icon.png").read_bytes())
         entry["icon"] = f"dist/{slug}/icon.png"

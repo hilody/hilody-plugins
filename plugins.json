@@ -94,39 +94,6 @@
       "icon": "dist/audius/icon.png"
     },
     {
-      "slug": "aurora",
-      "name": "Cực quang",
-      "version": 2,
-      "apiVersion": 1,
-      "type": "seekbar",
-      "hosts": [],
-      "path": "dist/aurora/plugin.zip",
-      "author": "hilody",
-      "description": "Dạng sóng phản chiếu hai cực, chuyển màu xanh ngọc sang tím, phát sáng huyền ảo."
-    },
-    {
-      "slug": "aurora-strands",
-      "name": "Dải cực quang",
-      "version": 1,
-      "apiVersion": 1,
-      "type": "seekbar",
-      "hosts": [],
-      "path": "dist/aurora-strands/plugin.zip",
-      "author": "hilody",
-      "description": "Bốn sợi sóng phát sáng chuyển màu xanh ngọc sang tím, nhún nhịp theo âm nhạc."
-    },
-    {
-      "slug": "autumn",
-      "name": "Mùa thu lá bay",
-      "version": 3,
-      "apiVersion": 1,
-      "type": "seekbar",
-      "hosts": [],
-      "path": "dist/autumn/plugin.zip",
-      "author": "hilody",
-      "description": "Thanh phát sắc màu mùa thu ấm áp cùng những chiếc lá phong khẽ chao liệng."
-    },
-    {
       "slug": "baidu-translate",
       "name": "Baidu Translate",
       "version": 3,
@@ -203,50 +170,6 @@
         "*"
       ],
       "icon": "dist/binilyrics/icon.png"
-    },
-    {
-      "slug": "bubble",
-      "name": "Bọt khí",
-      "version": 3,
-      "apiVersion": 1,
-      "type": "seekbar",
-      "hosts": [],
-      "path": "dist/bubble/plugin.zip",
-      "author": "hilody",
-      "description": "Hàng chấm ngọc bích, bọt khí trong trẻo nổi lên từ thanh phát nhạc."
-    },
-    {
-      "slug": "car",
-      "name": "Xe dạo phố",
-      "version": 4,
-      "apiVersion": 1,
-      "type": "seekbar",
-      "hosts": [],
-      "path": "dist/car/plugin.zip",
-      "author": "hilody",
-      "description": "Chiếc xe hơi cổ điển bon bon trên thanh mảnh, bánh xe quay tròn theo bài hát."
-    },
-    {
-      "slug": "cassette",
-      "name": "Băng cát-xét",
-      "version": 3,
-      "apiVersion": 1,
-      "type": "seekbar",
-      "hosts": [],
-      "path": "dist/cassette/plugin.zip",
-      "author": "hilody",
-      "description": "Cuộn băng cát-xét hoài niệm quay bánh răng khi phát nhạc, đứng lại khi dừng."
-    },
-    {
-      "slug": "cat",
-      "name": "Mèo đi dạo",
-      "version": 3,
-      "apiVersion": 1,
-      "type": "seekbar",
-      "hosts": [],
-      "path": "dist/cat/plugin.zip",
-      "author": "hilody",
-      "description": "Mèo con bước thong dong trên thanh mảnh, cuộn mình nằm ngủ khi tạm dừng."
     },
     {
       "slug": "ccmixter",
@@ -328,17 +251,6 @@
         "*"
       ],
       "icon": "dist/claude-translate/icon.png"
-    },
-    {
-      "slug": "coffee",
-      "name": "Tách cà phê",
-      "version": 3,
-      "apiVersion": 1,
-      "type": "seekbar",
-      "hosts": [],
-      "path": "dist/coffee/plugin.zip",
-      "author": "hilody",
-      "description": "Tách cà phê ấm áp trượt trên thanh phát, làn khói thơm dịu nhẹ toả lên."
     },
     {
       "slug": "colorcodedlyrics",
@@ -424,39 +336,6 @@
       "icon": "dist/edge-translate/icon.png"
     },
     {
-      "slug": "firefly",
-      "name": "Đom đóm",
-      "version": 3,
-      "apiVersion": 1,
-      "type": "seekbar",
-      "hosts": [],
-      "path": "dist/firefly/plugin.zip",
-      "author": "hilody",
-      "description": "Hàng chấm ngọc phát sáng cùng đàn đom đóm dạ quang lập loè bay lượn."
-    },
-    {
-      "slug": "firefly-strands",
-      "name": "Dải đom đóm",
-      "version": 1,
-      "apiVersion": 1,
-      "type": "seekbar",
-      "hosts": [],
-      "path": "dist/firefly-strands/plugin.zip",
-      "author": "hilody",
-      "description": "Hai sợi ánh sáng vàng ấm gom vào điểm tròn nhún theo nhạc cùng đàn đom đóm bay lên."
-    },
-    {
-      "slug": "fish",
-      "name": "Cá bơi",
-      "version": 3,
-      "apiVersion": 1,
-      "type": "seekbar",
-      "hosts": [],
-      "path": "dist/fish/plugin.zip",
-      "author": "hilody",
-      "description": "Chú cá nhỏ vẫy đuôi bơi lượn trên dòng nước êm đềm theo điệu nhạc."
-    },
-    {
       "slug": "fivesing",
       "name": "5sing Kugou",
       "version": 2,
@@ -476,17 +355,6 @@
         "*"
       ],
       "icon": "dist/fivesing/icon.png"
-    },
-    {
-      "slug": "flame",
-      "name": "Ngọn lửa",
-      "version": 3,
-      "apiVersion": 1,
-      "type": "seekbar",
-      "hosts": [],
-      "path": "dist/flame/plugin.zip",
-      "author": "hilody",
-      "description": "Vạch sóng đổi màu theo độ cao từ vàng sang đỏ rực, tia lửa bập bùng bay lên."
     },
     {
       "slug": "frostedsakura",
@@ -538,17 +406,6 @@
         "*"
       ],
       "icon": "dist/gemini-translate/icon.png"
-    },
-    {
-      "slug": "ghost",
-      "name": "Bóng ma nhỏ",
-      "version": 3,
-      "apiVersion": 1,
-      "type": "seekbar",
-      "hosts": [],
-      "path": "dist/ghost/plugin.zip",
-      "author": "hilody",
-      "description": "Bóng ma đáng yêu nhấp nhô bay lơ lửng trên đường sóng lượn huyền bí."
     },
     {
       "slug": "glm-chat",
@@ -632,17 +489,6 @@
         "*"
       ],
       "icon": "dist/grok-translate/icon.png"
-    },
-    {
-      "slug": "heartbeat",
-      "name": "Nhịp tim",
-      "version": 3,
-      "apiVersion": 1,
-      "type": "seekbar",
-      "hosts": [],
-      "path": "dist/heartbeat/plugin.zip",
-      "author": "hilody",
-      "description": "Đường lượn nhịp nhàng theo điệu nhạc, trái tim nhỏ bay bổng."
     },
     {
       "slug": "hopamchuan",
@@ -987,17 +833,6 @@
       "icon": "dist/machuteam/icon.png"
     },
     {
-      "slug": "matrix",
-      "name": "Ma trận xanh",
-      "version": 3,
-      "apiVersion": 1,
-      "type": "seekbar",
-      "hosts": [],
-      "path": "dist/matrix/plugin.zip",
-      "author": "hilody",
-      "description": "Vạch sóng phong cách cyberpunk xanh neon rực rỡ, các khối mã số bay lên."
-    },
-    {
       "slug": "megalobiz",
       "name": "Megalobiz",
       "version": 2,
@@ -1078,28 +913,6 @@
         "*"
       ],
       "icon": "dist/mymemory-translate/icon.png"
-    },
-    {
-      "slug": "nebula-strands",
-      "name": "Tinh vân",
-      "version": 2,
-      "apiVersion": 1,
-      "type": "seekbar",
-      "hosts": [],
-      "path": "dist/nebula-strands/plugin.zip",
-      "author": "hilody",
-      "description": "Bốn sợi sóng đổi sắc từng sợi gom qua ngôi sao phát sáng cùng bụi sao lấp lánh."
-    },
-    {
-      "slug": "neon",
-      "name": "Neon",
-      "version": 2,
-      "apiVersion": 1,
-      "type": "seekbar",
-      "hosts": [],
-      "path": "dist/neon/plugin.zip",
-      "author": "hilody",
-      "description": "Vạch dày, hồng sang xanh, phát sáng. Không có ảnh, chỉ khai báo."
     },
     {
       "slug": "netease",
@@ -1188,28 +1001,6 @@
         "vi"
       ],
       "icon": "dist/niconico-source/icon.png"
-    },
-    {
-      "slug": "notes",
-      "name": "Nốt nhạc",
-      "version": 3,
-      "apiVersion": 1,
-      "type": "seekbar",
-      "hosts": [],
-      "path": "dist/notes/plugin.zip",
-      "author": "hilody",
-      "description": "Đường lượn theo nhạc, nốt nhạc bay ra từ đầu thanh."
-    },
-    {
-      "slug": "ocean",
-      "name": "Sóng biển",
-      "version": 2,
-      "apiVersion": 1,
-      "type": "seekbar",
-      "hosts": [],
-      "path": "dist/ocean/plugin.zip",
-      "author": "hilody",
-      "description": "Con sóng đại dương chuyển sắc từ xanh thẳm lên bọt sóng sáng, tung bọt nước khi phát nhạc."
     },
     {
       "slug": "openai-compatible-chat",
@@ -1420,17 +1211,6 @@
       "icon": "dist/radio-browser/icon.png"
     },
     {
-      "slug": "rainbow",
-      "name": "Cầu vồng",
-      "version": 2,
-      "apiVersion": 1,
-      "type": "seekbar",
-      "hosts": [],
-      "path": "dist/rainbow/plugin.zip",
-      "author": "hilody",
-      "description": "Dải sóng phản chiếu đa sắc rực rỡ, phát sáng viền neon như cầu vồng ban đêm."
-    },
-    {
       "slug": "relisten",
       "name": "Relisten",
       "version": 1,
@@ -1456,61 +1236,6 @@
         "*"
       ],
       "icon": "dist/relisten/icon.png"
-    },
-    {
-      "slug": "rocket",
-      "name": "Tàu vũ trụ",
-      "version": 6,
-      "apiVersion": 1,
-      "type": "seekbar",
-      "hosts": [],
-      "path": "dist/rocket/plugin.zip",
-      "author": "hilody",
-      "description": "Tàu thám hiểm bay lướt trên đường sóng, động cơ phụt lửa khi lướt đi."
-    },
-    {
-      "slug": "runner",
-      "name": "Người chạy",
-      "version": 3,
-      "apiVersion": 1,
-      "type": "seekbar",
-      "hosts": [],
-      "path": "dist/runner/plugin.zip",
-      "author": "hilody",
-      "description": "Một người que chạy trên thanh mảnh, đứng lại khi tạm dừng."
-    },
-    {
-      "slug": "sakura",
-      "name": "Hoa anh đào",
-      "version": 3,
-      "apiVersion": 1,
-      "type": "seekbar",
-      "hosts": [],
-      "path": "dist/sakura/plugin.zip",
-      "author": "hilody",
-      "description": "Đường lượn màu hồng phấn dịu dàng, từng cánh hoa đào khẽ rơi theo gió."
-    },
-    {
-      "slug": "sakura-strands",
-      "name": "Dải anh đào",
-      "version": 2,
-      "apiVersion": 1,
-      "type": "seekbar",
-      "hosts": [],
-      "path": "dist/sakura-strands/plugin.zip",
-      "author": "hilody",
-      "description": "Ba sợi lụa hồng phấn trôi êm, thu gom qua cánh hoa đào cùng những cánh hoa khẽ rơi."
-    },
-    {
-      "slug": "snail",
-      "name": "Ốc sên",
-      "version": 3,
-      "apiVersion": 1,
-      "type": "seekbar",
-      "hosts": [],
-      "path": "dist/snail/plugin.zip",
-      "author": "hilody",
-      "description": "Ốc sên bò để lại vệt nhầy, màu cố định không theo theme."
     },
     {
       "slug": "soundcloud",
@@ -1553,17 +1278,6 @@
       "icon": "dist/spotify/icon.png"
     },
     {
-      "slug": "starfall",
-      "name": "Mưa sao băng",
-      "version": 4,
-      "apiVersion": 1,
-      "type": "seekbar",
-      "hosts": [],
-      "path": "dist/starfall/plugin.zip",
-      "author": "hilody",
-      "description": "Đường sóng vàng kim cùng những ngôi sao lấp lánh bay ra khi phát nhạc."
-    },
-    {
       "slug": "subsonic",
       "name": "Subsonic / Navidrome",
       "version": 18,
@@ -1582,17 +1296,6 @@
         "*"
       ],
       "icon": "dist/subsonic/icon.png"
-    },
-    {
-      "slug": "sunset",
-      "name": "Hoàng hôn",
-      "version": 2,
-      "apiVersion": 1,
-      "type": "seekbar",
-      "hosts": [],
-      "path": "dist/sunset/plugin.zip",
-      "author": "hilody",
-      "description": "Dãy đồi hoàng hôn rực rỡ chuyển sắc từ đỏ thẫm lên vàng nắng, tỏa ánh chiều ấm áp."
     },
     {
       "slug": "tiktok",
@@ -1652,20 +1355,6 @@
         "ja"
       ],
       "icon": "dist/utanet/icon.png"
-    },
-    {
-      "slug": "vinyl",
-      "name": "Đĩa than",
-      "version": 2,
-      "apiVersion": 1,
-      "type": "seekbar",
-      "hosts": [],
-      "path": "dist/vinyl/plugin.zip",
-      "author": "hilody",
-      "description": "Đĩa than (Lottie) quay ở đầu thanh, nhãn theo màu theme.",
-      "features": [
-        "seekbar.lottie"
-      ]
     },
     {
       "slug": "vocaloidlyrics",

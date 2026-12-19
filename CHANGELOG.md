@@ -13,16 +13,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Translate plugins (8)**: Baidu Translate, DeepL Translate, Edge Translate, Google Translate, Immersive Translate, LibreTranslate, MyMemory Translate, and Naver Papago Translate.
 - **AI Translate plugins (10)**: ChatGPT, Claude, DeepSeek, Gemini, GLM, Grok, Kimi, Mistral, OpenAI-compatible, and Qwen Translate with custom model support and option subtitles.
 - **AI Chat plugins (10)**: ChatGPT (Responses API), Claude (Messages API), DeepSeek, Gemini, GLM, Grok, Kimi, Mistral, OpenAI-compatible, and Qwen Chat with streaming, tool calling, and key rotation.
-- **Seekbar skins (28)**: Declarative and Lottie-based custom seekbar skins (`aurora`, `aurora-strands`, `autumn`, `bubble`, `car`, `cassette`, `cat`, `coffee`, `firefly`, `firefly-strands`, `fish`, `flame`, `ghost`, `heartbeat`, `matrix`, `nebula-strands`, `neon`, `notes`, `ocean`, `rainbow`, `rocket`, `runner`, `sakura`, `sakura-strands`, `snail`, `starfall`, `sunset`, and `vinyl`).
 - **Streaming capabilities**: Per-tab home scripts, see-all shelf pages, configurable YouTube chart regions (17 regions), full YouTube Music artist pages, and optional embedded lyrics scripts across 9 streaming plugins.
-- **Tooling & validation**: `tools/build.py` catalog builder, `tools/check_seekbar.py` (with Lottie validator and hostile fixtures), QuickJS-faithful chat/translate/source test harnesses, and plugin templates in `templates/`.
+- **Tooling & validation**: `tools/build.py` catalog builder, QuickJS-faithful chat/translate/source test harnesses, and plugin templates in `templates/`.
 
 ### Changed
 - Rebranded plugin metadata, user agents, and UI copy to Hilody.
-- Organized plugin sources by type under `src/<type>/<slug>/` (`lyrics`, `streaming`, `translate`, `ai-translate`, `ai-chat`, `seekbar`) while keeping flat `dist/<slug>/` outputs.
+- Organized plugin sources by type under `src/<type>/<slug>/` (`lyrics`, `streaming`, `translate`, `ai-translate`, `ai-chat`) while keeping flat `dist/<slug>/` outputs.
 - Renamed the `source` plugin type to `streaming` and standardized all plugin configs to the 5 supported Hilody config modes.
 - Localized UI labels across 10 international streaming plugins to English, and delegated genre color selection to the app.
-- Rewrote `README.md` (English) and added `README.vi.md` (Vietnamese) with a compact catalog of all 103 plugins.
+- Rewrote `README.md` (English) and added `README.vi.md` (Vietnamese) with a compact catalog of all 75 plugins.
+
+### Removed
+- Removed `seekbar` plugins (moved to [hilody/hilody-skins](https://github.com/hilody/hilody-skins)).
 
 ### Fixed
 - Hardened AI Chat plugins (`claude-chat`, `chatgpt-chat`, `gemini-chat`, `openai-compatible-chat`) for provider blob replay, text separators, stream heartbeats, and error classification.
