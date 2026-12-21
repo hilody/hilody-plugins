@@ -3,7 +3,7 @@
     "apiVersion": 1,
     "type": "lyrics",
     "name": "Vocaloid Lyrics Wiki",
-    "version": 2,
+    "version": 3,
     "hosts": [
       "vocaloidlyrics.miraheze.org"
     ],
@@ -13,36 +13,13 @@
       "*"
     ],
     "author": "hilody",
-    "description": "Finds multi-version Vocaloid, CeVIO, Utaite, and Synthesizer V lyrics from Vocaloid Lyrics Wiki (vocaloidlyrics.miraheze.org), featuring Japanese, Romaji, and English translations."
+    "description": "Vocaloid, CeVIO and Utaite lyrics with ruby and Romaji."
   },
   "script": {
     "search": "search.js",
     "lyrics": "lyrics.js"
   },
-  "config": {
-    "preferredSection": {
-      "title": "Preferred lyrics section",
-      "subtitle": "Choose which columns to include in the lyrics display",
-      "mode": "select",
-      "default": "all",
-      "options": [
-        {
-          "value": "all",
-          "title": "All sections (Japanese, Romaji, English)"
-        },
-        {
-          "value": "romaji",
-          "title": "Romaji only"
-        },
-        {
-          "value": "japanese",
-          "title": "Original Japanese only"
-        },
-        {
-          "value": "english",
-          "title": "English translation only"
-        }
-      ]
-    }
+  "lyrics": {
+    "romanized": true
   }
 }

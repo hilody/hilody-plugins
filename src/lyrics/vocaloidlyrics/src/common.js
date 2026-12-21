@@ -24,7 +24,11 @@ function wikiGet(params) {
   }
 
   try {
-    return { data: res.json() };
+    var body = res.json();
+    if (body && body.error) {
+      return { failure: Response.error('Wiki API error', { kind: 'server' }) };
+    }
+    return { data: body };
   } catch (e) {
     return { failure: Response.error('Vocaloid Lyrics Wiki sent invalid JSON', { kind: 'invalidResponse' }) };
   }
@@ -43,7 +47,7 @@ function cleanWikitext(text) {
   return text
     .replace(/<ref[^>]*>[\s\S]*?<\/ref>/gi, '')
     .replace(/<ref[^>]*\/>/gi, '')
-    .replace(/\{\{ruby\|([^|]+)\|([^}]+)\}\}/gi, '$1 ($2)')
+    .replace(/\{\{ruby\|([^|]+)\|([^}]+)\}\}/gi, '$1')
     .replace(/\[\[(?:[^|\]]*\|)?([^\]]+)\]\]/gi, '$1')
     .replace(/<[^>]+>/g, '')
     .replace(/&amp;/g, '&')

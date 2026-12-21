@@ -1359,7 +1359,7 @@
     {
       "slug": "vocaloidlyrics",
       "name": "Vocaloid Lyrics Wiki",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [
@@ -1367,7 +1367,7 @@
       ],
       "path": "dist/vocaloidlyrics/plugin.zip",
       "author": "hilody",
-      "description": "Finds multi-version Vocaloid, CeVIO, Utaite, and Synthesizer V lyrics from Vocaloid Lyrics Wiki (vocaloidlyrics.miraheze.org), featuring Japanese, Romaji, and English translations.",
+      "description": "Vocaloid, CeVIO and Utaite lyrics with ruby and Romaji.",
       "languages": [
         "ja",
         "en",

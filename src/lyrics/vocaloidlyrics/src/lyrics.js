@@ -28,17 +28,7 @@ function execute(id) {
     return Response.success(null);
   }
 
-  var pref = localConfig.getItem('preferredSection') || 'all';
-  var formatted = formatLyrics(parsed, pref);
-
-  if (!formatted.trim()) {
-    return Response.success(null);
-  }
-
-  return Response.success({
-    data: formatted.trim(),
-    type: 'txt',
-  });
+  return Response.success(formatLyrics(parsed));
 }
 
 function parseLyricsTable(wt) {
@@ -64,10 +54,10 @@ function parseLyricsTable(wt) {
         rows.push(curRow);
         curRow = [];
       }
-    } else if (l.indexOf('|') === 0 && l.indexOf('||') !== 0) {
+    } else if (l.indexOf('|') === 0) {
       var parts = l.slice(1).split('||');
       for (var p = 0; p < parts.length; p++) {
-        curRow.push(cleanWikitext(parts[p]));
+        curRow.push(parts[p]);
       }
     }
   }
@@ -75,45 +65,59 @@ function parseLyricsTable(wt) {
   return rows;
 }
 
-function formatLyrics(rows, pref) {
-  var jp = [];
-  var rom = [];
-  var eng = [];
+function formatLyrics(rows) {
+  var original = [];
+  var latin = [];
+  var ruby = [];
+  var hasOriginal = rows.some(function (row) { return cleanWikitext(row[0]); });
+  rows.forEach(function (row) {
+    var text = cleanWikitext(row[0]);
+    var rom = cleanWikitext(row[1]);
+    if (!hasOriginal) {
+      if (rom) original.push(rom);
+      return;
+    }
+    // Never fill a missing reading from an adjacent row.
+    if (!text) return;
+    original.push(text);
+    if (rom) latin.push(rom);
 
-  for (var i = 0; i < rows.length; i++) {
-    var r = rows[i];
-    if (!r || r.length === 0) continue;
-    if (r[0]) jp.push(r[0]);
-    if (r.length > 1 && r[1]) rom.push(r[1]);
-    if (r.length > 2 && r[2]) eng.push(r[2]);
-  }
+    var segments = [];
+    var cursor = 0;
+    var re = /\{\{ruby\|([^|{}]+)\|([^|{}]+)\}\}/gi;
+    var match;
+    while ((match = re.exec(row[0]))) {
+      var base = cleanWikitext(match[1]);
+      var reading = cleanWikitext(match[2]);
+      var at = cleanWikitext(row[0].slice(0, match.index) + base).length - base.length;
+      if (!base || !reading || at < cursor || text.slice(at, at + base.length) !== base) continue;
+      if (at > cursor) segments.push({ text: text.slice(cursor, at) });
+      segments.push({ text: base, ruby: reading });
+      cursor = at + base.length;
+    }
+    if (segments.length) {
+      if (cursor < text.length) segments.push({ text: text.slice(cursor) });
+      ruby.push({ text: text, segments: segments });
+    }
+  });
+  if (!original.length) return null;
+  var result = { data: original.join('\n'), type: 'txt' };
+  if (latin.length === original.length) result.romanized = { language: 'ja-Latn', data: latin.join('\n') };
+  if (ruby.length) result.ruby = ruby;
+  if (result.romanized && !fitsReading(result.romanized)) delete result.romanized;
+  if (result.ruby && !fitsReading(result.ruby)) delete result.ruby;
+  return result;
+}
 
-  if (pref === 'romaji' && rom.length > 0) {
-    return rom.join('\n');
+// Cap each optional block independently, including JSON escaping and keys.
+function fitsReading(block) {
+  var json = JSON.stringify(block);
+  var bytes = 0;
+  for (var i = 0; i < json.length; i++) {
+    var cp = json.codePointAt(i);
+    bytes += cp < 128 ? 1 : cp < 2048 ? 2 : cp < 65536 ? 3 : 4;
+    if (bytes > 512 * 1024) return false;
+    if (cp > 65535) i++;
   }
-  if (pref === 'japanese' && jp.length > 0) {
-    return jp.join('\n');
-  }
-  if (pref === 'english' && eng.length > 0) {
-    return eng.join('\n');
-  }
-
-  // 'all' format
-  var out = [];
-  if (jp.length > 0) {
-    out.push('[Japanese]');
-    out.push(jp.join('\n'));
-    out.push('');
-  }
-  if (rom.length > 0) {
-    out.push('[Romaji]');
-    out.push(rom.join('\n'));
-    out.push('');
-  }
-  if (eng.length > 0) {
-    out.push('[English]');
-    out.push(eng.join('\n'));
-  }
-
-  return out.join('\n');
+  return true;
 }

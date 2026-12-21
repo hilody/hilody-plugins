@@ -71,40 +71,20 @@ t('search maps search results and filters non-songs', () => {
   assert.strictEqual(res.ok[1].id, '9012');
 });
 
-t('lyrics.js parses 3-column wikitext table and formats all sections', () => {
-  const sampleWikitext = `==Lyrics==
-{| class="wikitable"
-|-
-|大胆不敵にハイカラ革命
-|daitanfuteki ni haikara kakumei
-|Bold and fearless revolution<ref>test</ref>
-|-
-|{{ruby|反戦|はんせん}}国家
-|hansen kokka
-|Pacifist nation
-|}`;
-
-  const fetch = () => mockResponse(200, {
-    parse: {
-      wikitext: {
-        '*': sampleWikitext,
-      },
-    },
-  });
-
-  const modAll = loadModule(lyricsCode, { fetch, config: { preferredSection: 'all' } });
-  const resAll = modAll.execute('180528');
-  assert.ok(resAll.ok.data.includes('[Japanese]'));
-  assert.ok(resAll.ok.data.includes('大胆不敵にハイカラ革命'));
-  assert.ok(resAll.ok.data.includes('[Romaji]'));
-  assert.ok(resAll.ok.data.includes('daitanfuteki ni haikara kakumei'));
-  assert.ok(resAll.ok.data.includes('[English]'));
-  assert.ok(resAll.ok.data.includes('Bold and fearless revolution'));
-  assert.ok(!resAll.ok.data.includes('<ref>'));
-
-  const modRom = loadModule(lyricsCode, { fetch, config: { preferredSection: 'romaji' } });
-  const resRom = modRom.execute('180528');
-  assert.strictEqual(resRom.ok.data, 'daitanfuteki ni haikara kakumei\nhansen kokka');
+t('wikitext ruby and Romaji stay on their own rows', () => {
+  const read = rows => {
+    const body = { parse: { wikitext: { '*': '{|\n|-\n' + rows + '\n|}' } } };
+    return loadModule(lyricsCode, { fetch: () => mockResponse(200, body),
+      config: { preferredSection: 'romaji' } }).execute('3').ok;
+  };
+  const result = read('|紙の{{ruby|箱|はこ}}だ\n|kami no hako da\n|Box\n|-\n|窓 || mado || Window');
+  assert.strictEqual(result.data, '紙の箱だ\n窓');
+  assert.strictEqual(result.romanized.data, 'kami no hako da\nmado');
+  assert.deepStrictEqual(result.ruby, [{ text: '紙の箱だ',
+    segments: [{ text: '紙の' }, { text: '箱', ruby: 'はこ' }, { text: 'だ' }] }]);
+  assert.deepStrictEqual(read('|紙 ||\n|-\n| || hako'), { data: '紙', type: 'txt' });
+  assert.deepStrictEqual(read('| || hako'), { data: 'hako', type: 'txt' });
+  assert.deepStrictEqual(read('|<odd>紙</odd>'), { data: '紙', type: 'txt' });
 });
 
 console.log('check_vocaloidlyrics_lyrics: ' + n + ' tests passed');
