@@ -917,7 +917,7 @@
     {
       "slug": "netease",
       "name": "NetEase Cloud Music",
-      "version": 6,
+      "version": 7,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [
@@ -925,7 +925,7 @@
       ],
       "path": "dist/netease/plugin.zip",
       "author": "hilody",
-      "description": "Finds synced (LRC) lyrics at NetEase Cloud Music through its unofficial web API. Not affiliated with NetEase; it may stop working when the service changes. Translations are not used.",
+      "description": "Synced or plain lyrics with Japanese Romaji.",
       "languages": [
         "zh"
       ],

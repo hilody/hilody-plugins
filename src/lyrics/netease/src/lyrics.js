@@ -36,7 +36,7 @@ function execute(id) {
   if (!/^\d{1,20}$/.test(String(id))) {
     return invalidResponse('the id is not a NetEase song id');
   }
-  var got = neteaseGet('/api/song/lyric', { id: String(id), lv: -1, tv: -1, kv: -1 });
+  var got = neteaseGet('/api/song/lyric', { id: String(id), rv: -1, lv: -1, tv: -1, kv: -1 });
   if (got.failure) return got.failure;
 
   var json = got.json;
@@ -73,7 +73,18 @@ function execute(id) {
   text = stripCredits(text);
   var synced = /\[\d{1,3}:\d{1,2}/.test(text);
   if (synced) text = text.replace(TIME_TAG, '[$1]');
-  return Response.success({ data: text, type: synced ? 'lrc' : 'txt' });
+  var result = { data: text, type: synced ? 'lrc' : 'txt' };
+  var roma = json.romalrc && json.romalrc.lyric;
+  // NetEase also supplies non-standard Korean and Cantonese readings.
+  if (typeof roma === 'string' && /[ぁ-ゖァ-ヺｦ-ﾝ]/.test(lines.join(''))) {
+    roma = stripCredits(roma).replace(TIME_TAG, '[$1]').trim();
+    var timed = synced && /\[\d{1,3}:\d{1,2}/.test(roma);
+    if (realLines(roma).length && (timed || realLines(roma).length === lines.length)) {
+      result.romanized = { language: 'ja-Latn', data: roma };
+    }
+  }
+  if (result.romanized && !fitsReading(result.romanized)) delete result.romanized;
+  return Response.success(result);
 }
 
 // The lines of the text without time tags, metadata lines, credit lines and
@@ -111,4 +122,17 @@ function stripCredits(text) {
   }
   if (start === 0 && end === all.length) return text;
   return all.slice(start, end).join('\n');
+}
+
+// Cap each optional block independently, including JSON escaping and keys.
+function fitsReading(block) {
+  var json = JSON.stringify(block);
+  var bytes = 0;
+  for (var i = 0; i < json.length; i++) {
+    var cp = json.codePointAt(i);
+    bytes += cp < 128 ? 1 : cp < 2048 ? 2 : cp < 65536 ? 3 : 4;
+    if (bytes > 512 * 1024) return false;
+    if (cp > 65535) i++;
+  }
+  return true;
 }

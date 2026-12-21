@@ -16,7 +16,7 @@ function run(json) {
     load() {},
     Response,
     invalidResponse: (why) => Response.error(why, { kind: 'invalidResponse' }),
-    neteaseGet: () => ({ json }),
+    neteaseGet: (_, query) => { assert.strictEqual(query.rv, -1); return { json }; },
   };
   const fn = new Function(...Object.keys(g), code + '\nreturn execute;')(...Object.values(g));
   return fn('1');
@@ -103,8 +103,8 @@ t('long NetEase credit block (十年) is cut, lyrics start at the first line', (
   const head = '[00:00.00] 作曲 : 陈小霞\n[00:01.00] 编曲 : 梁翘柏\n[00:02.00] 制作人 : 陈奕迅\n' +
     '[00:03.00] 录音师 : 陈忠宏/亚祥 (HK)\n[00:04.00] 录音室 : 白金/AVON (HK)\n' +
     '[00:05.00] 混音工程师 : 王家栋\n[00:06.00] 混音录音室 : 节奏\n';
-  assert.deepStrictEqual(run(lrc(head + '[00:15.54]如果那两个字没有颤抖\n[00:20.00]我不会发现我难受')),
-    { ok: { type: 'lrc', data: '[00:15.54]如果那两个字没有颤抖\n[00:20.00]我不会发现我难受' } });
+  assert.deepStrictEqual(run(lrc(head + '[00:15.54]蓝盒子有七个角\n[00:20.00]小猫在数纸箱')),
+    { ok: { type: 'lrc', data: '[00:15.54]蓝盒子有七个角\n[00:20.00]小猫在数纸箱' } });
 });
 t('credits-only text with long roles is no lyrics', () => {
   assert.deepStrictEqual(run(lrc('[00:00.00] 录音师 : a\n[00:01.00] 混音工程师 : b\n')), { ok: null });
@@ -137,6 +137,17 @@ t('uncollected without lrc is no lyrics', () => {
 });
 t('missing lrc without flag is an error', () => {
   assert.strictEqual(run({ code: 200 }).kind, 'invalidResponse');
+});
+
+t('only Japanese readings, normalized and paired by time or position', () => {
+  const read = (text, lyric) => run(lrc(text, { romalrc: { lyric } })).ok.romanized;
+  assert.deepStrictEqual(read('[00:02]ねこ\n[00:03]はこ', '[00:03-1]hako'),
+    { language: 'ja-Latn', data: '[00:03]hako' });
+  assert.strictEqual(read('ねこ\nはこ', 'neko'), undefined);
+  assert.strictEqual(read('ねこ', {}), undefined);
+  for (const text of ['紙箱', '고양이']) assert.strictEqual(read(text, 'test'), undefined);
+  assert.strictEqual(read('ねこ', 'neko').data, 'neko');
+  assert.strictEqual(read('ねこ', 'ā'.repeat(256 * 1024)), undefined);
 });
 
 console.log(`ok: ${n} cases`);
