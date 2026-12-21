@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Tooling & validation**: `tools/build.py` catalog builder, QuickJS-faithful chat/translate/source test harnesses, and plugin templates in `templates/`.
 
 ### Changed
+- **Uta-Net v2** — Extract furigana from the lyrics DOM.
 - **Vocaloid Lyrics Wiki v3** — Pair Romaji by table row and preserve ruby templates.
 - **Anime Song Lyrics v3** — Separate Romaji from original lyrics and retire section selection.
 - **Unison v2** — Read inline and keyed Apple TTML transliterations.

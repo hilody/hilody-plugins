@@ -41,7 +41,7 @@ Kho plugin chính thức cho [Hilody](https://github.com/hilody/hilody) — bao 
 | QQ Music | Không | Lời đồng bộ LRC & văn bản |
 | Spotify | Cookie `sp_dc` | Lời đồng bộ LRC & văn bản |
 | Unison | Không | Lời cộng đồng kèm phiên âm TTML trong dòng hoặc phần đầu |
-| Uta-Net | Không | Kho lời nhạc Nhật lớn nhất (J-Pop, Anisong, J-Rock) |
+| Uta-Net | Không | Lời Nhật kèm furigana theo dòng từ Uta-Net |
 | Vocaloid Lyrics Wiki | Không | Lời Vocaloid, CeVIO và Utaite kèm furigana và Romaji |
 | ZingMP3 | Không | Lời đồng bộ LRC (nhạc Việt) |
 
