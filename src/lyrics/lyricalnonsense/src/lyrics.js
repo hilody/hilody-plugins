@@ -17,23 +17,34 @@ function execute(id) {
   if (got.notFound) return Response.success(null);
   if (got.failure) return got.failure;
 
-  var extracted = extractSectionsFromHtml(got.text || '');
-
-  var preferred = 'all';
-  if (typeof localConfig !== 'undefined' && localConfig && typeof localConfig.getItem === 'function') {
-    var cfg = localConfig.getItem('preferredSection');
-    if (typeof cfg === 'string' && cfg.trim() !== '') {
-      preferred = cfg.trim();
-    }
+  var doc = Html.parse((got.text || '').replace(
+    /<span\b[^>]*\bclass=["'][^"']*\bline-number\b[^"']*["'][^>]*>[^<]*<\/span>/gi, ''));
+  var original = doc.selectFirst('#Original .olyrictext');
+  var latin = extractLyricBlock(doc.selectFirst('#Romaji .olyrictext'));
+  if (!original && !latin && !doc.selectFirst('[id^="English"] .olyrictext')) {
+    original = doc.selectFirst('.olyrictext');
   }
-
-  var data = formatLyrics(extracted, preferred);
-  if (!data) {
-    return Response.success(null);
+  var result = original && readRuby(original, extractLyricBlock);
+  if (!result || !result.data) {
+    return Response.success(latin ? { data: latin, type: 'txt' } : null);
   }
+  if (latin && result.data.split(/\n+/).length === latin.split(/\n+/).length) {
+    result.romanized = { data: latin };
+  }
+  if (result.romanized && !fitsReading(result.romanized)) delete result.romanized;
+  if (result.ruby && !fitsReading(result.ruby)) delete result.ruby;
+  return Response.success(result);
+}
 
-  return Response.success({
-    data: data,
-    type: 'txt'
-  });
+// Cap each optional block independently, including JSON escaping and keys.
+function fitsReading(block) {
+  var json = JSON.stringify(block);
+  var bytes = 0;
+  for (var i = 0; i < json.length; i++) {
+    var cp = json.codePointAt(i);
+    bytes += cp < 128 ? 1 : cp < 2048 ? 2 : cp < 65536 ? 3 : 4;
+    if (bytes > 512 * 1024) return false;
+    if (cp > 65535) i++;
+  }
+  return true;
 }

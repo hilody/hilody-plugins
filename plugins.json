@@ -779,7 +779,7 @@
     {
       "slug": "lyricalnonsense",
       "name": "Lyrical Nonsense",
-      "version": 1,
+      "version": 2,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [
@@ -788,7 +788,7 @@
       ],
       "path": "dist/lyricalnonsense/plugin.zip",
       "author": "hilody",
-      "description": "Finds J-Pop, Anime, Vocaloid, K-Pop, and English lyrics from Lyrical Nonsense / UtaTime (utatime.com / lyrical-nonsense.com), featuring Original (Kanji/Hangul), Romaji, and English translations.",
+      "description": "Original J-Pop and K-Pop lyrics with furigana and separate Romanization.",
       "languages": [
         "ja",
         "ko",

@@ -194,15 +194,6 @@ function idToUrl(id) {
   return LN_BASE_URL + '/global/lyrics/' + slug + '/';
 }
 
-function stripRubyAndLineNumbers(html) {
-  if (typeof html !== 'string') return '';
-  return html
-    .replace(/<span\b[^>]*\bclass=["'][^"']*\brt\b[^"']*["'][^>]*>[^<]*<\/span>/gi, '')
-    .replace(/<rt\b[^>]*>[^<]*<\/rt>/gi, '')
-    .replace(/<rp\b[^>]*>[^<]*<\/rp>/gi, '')
-    .replace(/<span\b[^>]*\bclass=["'][^"']*\bline-number\b[^"']*["'][^>]*>[^<]*<\/span>/gi, '');
-}
-
 function normalizeLines(rawLines) {
   var lines = [];
   var lastEmpty = false;
@@ -268,78 +259,62 @@ function extractLyricBlock(containerEl) {
   return normalizeLines(fallbackText.split('\n'));
 }
 
-function extractSectionsFromHtml(html) {
-  if (typeof html !== 'string' || html.trim() === '') {
-    return { original: '', romaji: '', english: '', fallback: '' };
-  }
-
-  var cleaned = stripRubyAndLineNumbers(html);
-  var doc = Html.parse(cleaned);
-
-  var origEl = doc.selectFirst('#Original .olyrictext');
-  var romEl = doc.selectFirst('#Romaji .olyrictext');
-  var engEl =
-    doc.selectFirst('#English .olyrictext') ||
-    doc.selectFirst('#EnglishOff .olyrictext') ||
-    doc.selectFirst('.subcontents[id^="English"] .olyrictext');
-
-  var original = extractLyricBlock(origEl);
-  var romaji = extractLyricBlock(romEl);
-  var english = extractLyricBlock(engEl);
-
-  var fallback = '';
-  if (!original && !romaji && !english) {
-    fallback = extractLyricBlock(doc.selectFirst('.olyrictext'));
-  }
-
-  return {
-    original: original,
-    romaji: romaji,
-    english: english,
-    fallback: fallback
-  };
-}
-
-function formatLyrics(extracted, preferred) {
-  if (!extracted) return null;
-
-  var sections = [];
-  if (extracted.original) {
-    sections.push({ key: 'original', label: 'Original', text: extracted.original });
-  }
-  if (extracted.romaji) {
-    sections.push({ key: 'romaji', label: 'Romaji', text: extracted.romaji });
-  }
-  if (extracted.english) {
-    sections.push({ key: 'english', label: 'English', text: extracted.english });
-  }
-
-  if (sections.length === 0) {
-    var fb = (extracted.fallback || '').trim();
-    return fb || null;
-  }
-
-  // If only one lyrics section exists (e.g. English-original song or JP-only page),
-  // return it directly without adding a section label.
-  if (sections.length === 1) {
-    return sections[0].text.trim() || null;
-  }
-
-  var pref = typeof preferred === 'string' ? preferred.trim().toLowerCase() : 'all';
-
-  if (pref === 'original') {
-    return (extracted.original || extracted.romaji || extracted.english).trim() || null;
-  }
-  if (pref === 'romaji') {
-    return (extracted.romaji || extracted.original || extracted.english).trim() || null;
-  }
-  if (pref === 'english') {
-    return (extracted.english || extracted.romaji || extracted.original).trim() || null;
-  }
-
-  var out = [];
-  for (var i = 0; i < sections.length; i++) {
-    out.push('[' + sections[i].label + ']\n' + sections[i].text);
-  }
-  return out.join('\n\n').trim() || null;
+// The host exposes descendant selectors but no text-node iterator.
+// Mark base boundaries in serialized DOM, then render all lines in one parse.
+function readRuby(area, render) {
+  var labels = [];
+  var marker = '\uE000';
+  if (!area.selectFirst('ruby, .ruby')) return { data: render(area), type: 'txt' };
+  var html = area.html();
+  var visible = area.text();
+  while (visible.indexOf(marker) >= 0) marker += '\uE001';
+  var cursor = 0;
+  var parts = [];
+  area.select('ruby, .ruby').forEach(function (node) {
+    var outer = node.outerHtml();
+    var at = html.indexOf(outer, cursor);
+    if (at < 0) return;
+    parts.push(html.slice(cursor, at));
+    var inner = node.html();
+    var pos = 0;
+    parts.push(marker + 'start' + marker);
+    node.select('rt, rp, .rt').forEach(function (tag) {
+      var raw = tag.outerHtml();
+      var index = inner.indexOf(raw, pos);
+      if (index < 0) return;
+      parts.push(inner.slice(pos, index));
+      if (tag.tagName() !== 'rp') {
+        parts.push(marker + labels.length + marker);
+        labels.push(tag.text().trim());
+      }
+      pos = index + raw.length;
+    });
+    parts.push(inner.slice(pos), marker + 'end' + marker);
+    cursor = at + outer.length;
+  });
+  parts.push(html.slice(cursor));
+  var rendered = render(Html.parse('<div>' + parts.join('') + '</div>'));
+  var ruby = [];
+  var lines = rendered.split('\n').map(function (line) {
+    var chunks = line.split(marker);
+    var segments = [];
+    var annotated = false;
+    for (var i = 0; i < chunks.length; i += 2) {
+      var text = chunks[i];
+      if (!text) continue;
+      var segment = { text: text };
+      var label = labels[chunks[i + 1]];
+      if (label) {
+        segment.ruby = label;
+        annotated = true;
+      }
+      segments.push(segment);
+    }
+    var plain = segments.map(function (s) { return s.text; }).join('');
+    if (annotated) ruby.push({ text: plain, segments: segments });
+    return plain;
+  });
+  var result = { data: lines.join('\n'), type: 'txt' };
+  if (ruby.length) result.ruby = ruby;
+  return result;
 }

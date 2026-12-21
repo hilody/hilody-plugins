@@ -3,7 +3,7 @@
     "apiVersion": 1,
     "type": "lyrics",
     "name": "Lyrical Nonsense",
-    "version": 1,
+    "version": 2,
     "hosts": [
       "www.utatime.com",
       "www.lyrical-nonsense.com"
@@ -14,36 +14,13 @@
       "en"
     ],
     "author": "hilody",
-    "description": "Finds J-Pop, Anime, Vocaloid, K-Pop, and English lyrics from Lyrical Nonsense / UtaTime (utatime.com / lyrical-nonsense.com), featuring Original (Kanji/Hangul), Romaji, and English translations."
+    "description": "Original J-Pop and K-Pop lyrics with furigana and separate Romanization."
   },
   "script": {
     "search": "search.js",
     "lyrics": "lyrics.js"
   },
-  "config": {
-    "preferredSection": {
-      "title": "Preferred lyrics section",
-      "subtitle": "Choose which lyrics version to display (Original, Romaji, English, or All)",
-      "mode": "select",
-      "default": "all",
-      "options": [
-        {
-          "value": "all",
-          "title": "All sections (Original, Romaji, English)"
-        },
-        {
-          "value": "original",
-          "title": "Original only (Japanese / Korean)"
-        },
-        {
-          "value": "romaji",
-          "title": "Romaji / Romanized only"
-        },
-        {
-          "value": "english",
-          "title": "English translation only"
-        }
-      ]
-    }
+  "lyrics": {
+    "romanized": true
   }
 }

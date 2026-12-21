@@ -31,7 +31,7 @@ Official plugin repository for [Hilody](https://github.com/hilody/hilody) — co
 | Kugou Music | None | Synced LRC (Chinese & international) |
 | Kuwo Music | None | Synced LRC (Chinese & international) |
 | LRCLIB | None | Open community synced LRC & plain text database |
-| Lyrical Nonsense | None | Multi-version J-Pop, Anime & K-Pop lyrics (Original, Romaji, English) |
+| Lyrical Nonsense | None | Original J-Pop and K-Pop lyrics with furigana and separate Romanization |
 | Lyrics.ovh | None | Global plain text lyrics via public JSON API |
 | Megalobiz | Optional API key | Synced LRC via public developer API |
 | Musixmatch | Optional token | Synced LRC & plain text |
