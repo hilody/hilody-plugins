@@ -53,7 +53,7 @@ t('search parses song list items and extracts artist/title', () => {
     <a href="https://www.animesonglyrics.com/kimetsu-no-yaiba" class="list-group-item">Anime Series (filter)</a>
     <a href="https://www.animesonglyrics.com/kimetsu-no-yaiba/gurenge" class="list-group-item">
       Demon Slayer : LiSA - Gurenge
-      [TV Version] Tsuyoku nareru
+      [TV Version] Kami no hako
     </a>
   `;
   const fetch = () => mockResponse(200, sampleHtml);
@@ -66,23 +66,20 @@ t('search parses song list items and extracts artist/title', () => {
   assert.strictEqual(res.ok[0].artist, 'LiSA');
 });
 
-t('lyrics.js extracts Romaji, Kanji, and English sections', () => {
-  const samplePage = `
-    <div class="romajilyrics-sbs">Tsuyoku nareru riyuu wo shitta<br />Boku wo tsurete susume</div>
-    <div class="kanjilyrics-sbs">強くなれる理由を知った<br />僕を連れて進め</div>
-    <div class="englishlyrics-sbs">I have discovered why I can be strong<br />Take me along and advance</div>
-  `;
-  const fetch = () => mockResponse(200, samplePage);
-
-  const modAll = loadModule(lyricsCode, { fetch, config: { preferredSection: 'all' } });
-  const resAll = modAll.execute('kimetsu-no-yaiba/gurenge');
-  assert.ok(resAll.ok.data.includes('[Romaji]\nTsuyoku nareru riyuu wo shitta'));
-  assert.ok(resAll.ok.data.includes('[Kanji]\n強くなれる理由を知った'));
-  assert.ok(resAll.ok.data.includes('[English]\nI have discovered why I can be strong'));
-
-  const modRom = loadModule(lyricsCode, { fetch, config: { preferredSection: 'romaji' } });
-  const resRom = modRom.execute('kimetsu-no-yaiba/gurenge');
-  assert.strictEqual(resRom.ok.data, 'Tsuyoku nareru riyuu wo shitta\nBoku wo tsurete susume');
+t('original with matching Romaji, even for retired preferences', () => {
+  const read = (jp, rom, preferredSection = 'romaji') => {
+    const html = '<div class="englishlyrics-sbs">Paper</div>' +
+      '<div class="kanjilyrics-sbs">' + jp + '</div><div class="romajilyrics-sbs">' + rom + '</div>';
+    return loadModule(lyricsCode, { fetch: () => mockResponse(200, html), config: { preferredSection } }).execute('a/b').ok;
+  };
+  for (const pref of ['romaji', 'english', 'all']) {
+    assert.deepStrictEqual(read('<odd>紙</odd><br>箱', 'kami<br>hako', pref),
+      { data: '紙\n箱', type: 'txt', romanized: { language: 'ja-Latn', data: 'kami\nhako' } });
+  }
+  assert.deepStrictEqual(read('', 'kami'), { data: 'kami', type: 'txt' });
+  assert.deepStrictEqual(read('紙', ''), { data: '紙', type: 'txt' });
+  assert.strictEqual(read('紙', 'kami<br>hako').romanized, undefined);
+  assert.strictEqual(read('', ''), null);
 });
 
 console.log('check_animesonglyrics_lyrics: ' + n + ' tests passed');

@@ -7,7 +7,7 @@
     {
       "slug": "animesonglyrics",
       "name": "Anime Song Lyrics",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [
@@ -16,7 +16,7 @@
       ],
       "path": "dist/animesonglyrics/plugin.zip",
       "author": "hilody",
-      "description": "Finds anime theme song lyrics from Anime Song Lyrics (animesonglyrics.com) featuring Romaji, Kanji, and English translations.",
+      "description": "Anime themes with separate Romaji and Latin-only fallback.",
       "languages": [
         "ja",
         "en",
