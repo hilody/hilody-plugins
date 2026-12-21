@@ -23,11 +23,11 @@ Kho plugin chính thức cho [Hilody](https://github.com/hilody/hilody) — bao 
 
 | Plugin | Yêu cầu | Mô tả |
 | :--- | :--- | :--- |
-| Anime Song Lyrics | Không | Nhạc anime kèm Romaji riêng, giữ bản Latin nếu thiếu lời gốc |
+| Anime Song Lyrics | Không | Nhạc anime kèm furigana và Romaji riêng khi có |
 | BiniLyrics | Không | Lời LyricsPlus kèm phiên âm theo dòng nếu có |
 | Color Coded Lyrics | Không | Lời gốc nhạc châu Á kèm phiên âm tiếng Hàn, Nhật hoặc Trung |
 | Hợp Âm Chuẩn | Không | Lời bài hát tiếng Việt kèm hợp âm guitar |
-| J-Lyric | Không | Lời Nhật kèm furigana từ J-Lyric |
+| J-Lyric | Không | Lời Nhật từ J-Lyric, kèm furigana khi trang có |
 | Kugou Music | Không | Lời đồng bộ LRC (nhạc Hoa & quốc tế) |
 | Kuwo Music | Không | Lời đồng bộ LRC (nhạc Hoa & quốc tế) |
 | LRCLIB | Không | Kho lời đồng bộ LRC & văn bản mở của cộng đồng |
@@ -41,7 +41,7 @@ Kho plugin chính thức cho [Hilody](https://github.com/hilody/hilody) — bao 
 | QQ Music | Không | Lời đồng bộ LRC & văn bản |
 | Spotify | Cookie `sp_dc` | Lời đồng bộ LRC & văn bản |
 | Unison | Không | Lời cộng đồng kèm phiên âm TTML trong dòng hoặc phần đầu |
-| Uta-Net | Không | Lời Nhật kèm furigana theo dòng từ Uta-Net |
+| Uta-Net | Không | Lời Nhật từ Uta-Net, kèm furigana khi trang có |
 | Vocaloid Lyrics Wiki | Không | Lời Vocaloid, CeVIO và Utaite kèm furigana và Romaji |
 | ZingMP3 | Không | Lời đồng bộ LRC (nhạc Việt) |
 

@@ -102,7 +102,7 @@ t('search.js parses recorded Blinding Lights songlist fixture and builds valid I
   assert.strictEqual(remixRes.ok.type, 'lrc');
 });
 
-t('lyrics.js parses recorded Shape of You word-synced fixture into line-synced LRC', () => {
+t('lyrics.js parses the recorded word-synced shape (own words) into line-synced LRC', () => {
   const calls = [];
   const fetch = (url) => {
     calls.push(url);
@@ -122,9 +122,9 @@ t('lyrics.js parses recorded Shape of You word-synced fixture into line-synced L
   assert.strictEqual(res.ok.type, 'lrc');
 
   const lines = res.ok.data.split('\n');
-  assert.strictEqual(lines[0], "[00:09.85] The club isn't the best place to find a lover");
-  assert.strictEqual(lines[1], '[00:12.18] So the bar is where I go');
-  assert.strictEqual(lines[lines.length - 1], "[03:48.46] I'm in love with the shape of you");
+  assert.strictEqual(lines[0], '[00:09.85] Seven paper boxes wait beside the quiet window while two');
+  assert.strictEqual(lines[1], '[00:12.18] green lamps count the slow rain over');
+  assert.strictEqual(lines[lines.length - 1], '[03:48.46] an empty street and nobody hurries Seven paper');
 });
 
 t('word/syllable edge cases: no-space syllables, background vocals, instrumental gaps, line & static types', () => {

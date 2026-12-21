@@ -55,7 +55,7 @@ function parseLyricsTable(wt) {
         curRow = [];
       }
     } else if (l.indexOf('|') === 0) {
-      var parts = l.slice(1).split('||');
+      var parts = l.replace(/^\|\|?/, '').split('||');
       for (var p = 0; p < parts.length; p++) {
         curRow.push(parts[p]);
       }
@@ -102,7 +102,7 @@ function formatLyrics(rows) {
   });
   if (!original.length) return null;
   var result = { data: original.join('\n'), type: 'txt' };
-  if (latin.length === original.length) result.romanized = { language: 'ja-Latn', data: latin.join('\n') };
+  if (latin.length === original.length) result.romanized = { data: latin.join('\n') };
   if (ruby.length) result.ruby = ruby;
   if (result.romanized && !fitsReading(result.romanized)) delete result.romanized;
   if (result.ruby && !fitsReading(result.ruby)) delete result.ruby;

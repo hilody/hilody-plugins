@@ -1,6 +1,6 @@
 'use strict';
 
-// Zero-dependency Html.parse shim faithful to kanaru_plugin_runtime's Html API
+// Zero-dependency Html.parse shim faithful to hilody_plugin_runtime's Html API
 // ---------------------------------------------------------------------------
 const VOID_TAGS = new Set([
   'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input',
@@ -182,7 +182,7 @@ function serializeOuterHtml(node) {
   return `<${node.tag}${attrStr}>${serializeInnerHtml(node)}</${node.tag}>`;
 }
 
-// Faithful port of kanaru_plugin_runtime/src/host/html/text.rs
+// Faithful port of hilody_plugin_runtime/src/host/html/text.rs
 function extractNodeText(root) {
   let text = '';
   let breaks = 0;

@@ -123,7 +123,8 @@ test('lyrics use language of original section despite old preference', () => {
   assert.deepStrictEqual(read(latin), { data: 'hako', type: 'txt' });
   assert.deepStrictEqual(read('<h2>Japanese</h2>箱'), { data: '箱', type: 'txt' });
   assert.strictEqual(read('<h2>Japanese</h2>箱<br>紙' + latin).romanized, undefined);
-  assert.strictEqual(read('<h2>Translation</h2>Box'), null);
+  assert.deepStrictEqual(read('<h2>Translation</h2>Box'), { data: 'Box', type: 'txt' });
+  assert.deepStrictEqual(read('<h2>English</h2>Box<br>Paper'), { data: 'Box\nPaper', type: 'txt' });
   assert.strictEqual(read('', 404), null);
   assert.strictEqual(read('', 500).kind, 'server');
 });

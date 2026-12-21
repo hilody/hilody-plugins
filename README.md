@@ -23,11 +23,11 @@ Official plugin repository for [Hilody](https://github.com/hilody/hilody) — co
 
 | Plugin | Setup | Notes |
 | :--- | :--- | :--- |
-| Anime Song Lyrics | None | Anime themes with separate Romaji and Latin-only fallback |
+| Anime Song Lyrics | None | Anime themes with furigana and separate Romaji when available |
 | BiniLyrics | None | LyricsPlus lyrics with line readings when available |
 | Color Coded Lyrics | None | Original Asian pop lyrics with Korean, Japanese or Chinese readings |
 | Hợp Âm Chuẩn | None | Vietnamese lyrics with guitar chords |
-| J-Lyric | None | Japanese lyrics with furigana from J-Lyric |
+| J-Lyric | None | Japanese lyrics from J-Lyric, with furigana when the page has it |
 | Kugou Music | None | Synced LRC (Chinese & international) |
 | Kuwo Music | None | Synced LRC (Chinese & international) |
 | LRCLIB | None | Open community synced LRC & plain text database |
@@ -41,7 +41,7 @@ Official plugin repository for [Hilody](https://github.com/hilody/hilody) — co
 | QQ Music | None | Synced LRC & plain text |
 | Spotify | `sp_dc` cookie | Synced LRC & plain text |
 | Unison | None | Community lyrics with inline and Apple TTML readings |
-| Uta-Net | None | Japanese lyrics with line-level furigana from Uta-Net |
+| Uta-Net | None | Japanese lyrics from Uta-Net, with furigana when the page has it |
 | Vocaloid Lyrics Wiki | None | Vocaloid, CeVIO and Utaite lyrics with ruby and Romaji |
 | ZingMP3 | None | Synced LRC (Vietnamese) |
 

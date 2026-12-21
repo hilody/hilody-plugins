@@ -158,7 +158,7 @@ function parseTtmlLines(ttml) {
   // Apple stores readings separately, indexed by the body's itunes:key.
   var byKey = Object.create(null);
   var head = /<head\b[^>]*>([\s\S]*?)<\/head>/i.exec(cleaned);
-  var block = head && /<itunes:transliterations\b[^>]*>([\s\S]*?)<\/itunes:transliterations>/i.exec(head[1]);
+  var block = head && /<(?:itunes:)?transliterations\b[^>]*>([\s\S]*?)<\/(?:itunes:)?transliterations>/i.exec(head[1]);
   if (block) {
     var textRe = /<(?:itunes:)?text\b([^>]*)>([\s\S]*?)<\/(?:itunes:)?text>/gi;
     var item;

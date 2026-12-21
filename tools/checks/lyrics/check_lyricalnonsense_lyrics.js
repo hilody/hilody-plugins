@@ -221,6 +221,9 @@ test('line markup, native ruby, span ruby and retired section settings', () => {
   assert.deepStrictEqual(read('<odd>紙</odd>', ''), { data: '紙', type: 'txt' });
   assert.deepStrictEqual(read('', 'kami'), { data: 'kami', type: 'txt' });
   assert.strictEqual(read('', ''), null);
+  const english = block('EnglishOfficial', 'Paper<br>Box');
+  assert.deepStrictEqual(createRunner(lyricsCode, { fetch: () => mockRes(200, english) })
+    .execute('global:a/b').data, { data: 'Paper\nBox', type: 'txt' });
   const runner = createRunner(lyricsCode, { fetch: () => mockRes(404, '') });
   assert.strictEqual(runner.execute('global:a/b').data, null);
   assert.strictEqual(runner.execute('').data, null);

@@ -79,11 +79,13 @@ t('wikitext ruby and Romaji stay on their own rows', () => {
   };
   const result = read('|紙の{{ruby|箱|はこ}}だ\n|kami no hako da\n|Box\n|-\n|窓 || mado || Window');
   assert.strictEqual(result.data, '紙の箱だ\n窓');
-  assert.strictEqual(result.romanized.data, 'kami no hako da\nmado');
+  // No language: the app detects it, so a Pinyin table is not called Japanese.
+  assert.deepStrictEqual(result.romanized, { data: 'kami no hako da\nmado' });
   assert.deepStrictEqual(result.ruby, [{ text: '紙の箱だ',
     segments: [{ text: '紙の' }, { text: '箱', ruby: 'はこ' }, { text: 'だ' }] }]);
   assert.deepStrictEqual(read('|紙 ||\n|-\n| || hako'), { data: '紙', type: 'txt' });
   assert.deepStrictEqual(read('| || hako'), { data: 'hako', type: 'txt' });
+  assert.strictEqual(read('||紙 || kami').data, '紙');
   assert.deepStrictEqual(read('|<odd>紙</odd>'), { data: '紙', type: 'txt' });
 });
 

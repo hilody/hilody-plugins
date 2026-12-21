@@ -11,7 +11,7 @@
       "zh"
     ],
     "author": "hilody",
-    "description": "Synced or plain lyrics with Japanese Romaji."
+    "description": "Synced or plain lyrics from NetEase Cloud Music through its unofficial web API, with Japanese Romaji when available. Not affiliated with NetEase; it may stop working when the service changes."
   },
   "script": {
     "search": "search.js",

@@ -14,13 +14,15 @@ const Response = {
   error: (message, options) => ({ error: String(message), ...(options || {}) }),
 };
 
+const Html = require('./html_host');
+
 function loadModule(code, { fetch, config = {} }) {
   const inlined = code.replace(/^\s*load\(['"]common\.js['"]\);?\s*$/gm, commonCode);
   const localConfig = {
     getItem: (key) => (Object.prototype.hasOwnProperty.call(config, key) ? config[key] : null),
   };
-  const factory = new Function('Response', 'fetch', 'localConfig', inlined + '\nreturn { execute, cleanHtml };');
-  return factory(Response, fetch, localConfig);
+  const factory = new Function('Response', 'fetch', 'localConfig', 'Html', inlined + '\nreturn { execute };');
+  return factory(Response, fetch, localConfig, Html);
 }
 
 const mockResponse = (status, text) => ({
@@ -79,7 +81,11 @@ t('original with matching Romaji, even for retired preferences', () => {
   assert.deepStrictEqual(read('', 'kami'), { data: 'kami', type: 'txt' });
   assert.deepStrictEqual(read('紙', ''), { data: '紙', type: 'txt' });
   assert.strictEqual(read('紙', 'kami<br>hako').romanized, undefined);
-  assert.strictEqual(read('', ''), null);
+  assert.deepStrictEqual(read('N/A', 'Seven<br>boxes'), { data: 'Seven\nboxes', type: 'txt' });
+  assert.deepStrictEqual(read('N/A', 'N/A'), { data: 'Paper', type: 'txt' });
+  assert.deepStrictEqual(read('<ruby>紙<rp>(</rp><rt>かみ</rt><rp>)</rp></ruby>の<ruby>箱<rt>(はこ)</rt></ruby>', ''),
+    { data: '紙の箱', type: 'txt', ruby: [{ text: '紙の箱', segments: [
+      { text: '紙', ruby: 'かみ' }, { text: 'の' }, { text: '箱', ruby: 'はこ' }] }] });
 });
 
 console.log('check_animesonglyrics_lyrics: ' + n + ' tests passed');

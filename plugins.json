@@ -16,7 +16,7 @@
       ],
       "path": "dist/animesonglyrics/plugin.zip",
       "author": "hilody",
-      "description": "Anime themes with separate Romaji and Latin-only fallback.",
+      "description": "Anime theme lyrics from Anime Song Lyrics (animesonglyrics.com), with furigana and Romaji when available.",
       "languages": [
         "ja",
         "en",
@@ -592,7 +592,7 @@
       ],
       "path": "dist/jlyric/plugin.zip",
       "author": "hilody",
-      "description": "Japanese lyrics with furigana from J-Lyric.",
+      "description": "Japanese lyrics from J-Lyric.net (J-Pop, Anisong, Vocaloid, Enka), with furigana when the page has it. Licensed by JASRAC and NexTone.",
       "languages": [
         "ja"
       ],
@@ -925,7 +925,7 @@
       ],
       "path": "dist/netease/plugin.zip",
       "author": "hilody",
-      "description": "Synced or plain lyrics with Japanese Romaji.",
+      "description": "Synced or plain lyrics from NetEase Cloud Music through its unofficial web API, with Japanese Romaji when available. Not affiliated with NetEase; it may stop working when the service changes.",
       "languages": [
         "zh"
       ],
@@ -1350,7 +1350,7 @@
       ],
       "path": "dist/utanet/plugin.zip",
       "author": "Hilody Contributors",
-      "description": "Japanese lyrics with line-level furigana from Uta-Net.",
+      "description": "Japanese lyrics from Uta-Net (www.uta-net.com), with furigana when the page has it.",
       "languages": [
         "ja"
       ],

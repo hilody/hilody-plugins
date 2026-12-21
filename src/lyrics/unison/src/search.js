@@ -98,6 +98,7 @@ function mapCandidate(item, fallbackTitle, fallbackArtist, fallbackDurationMs) {
   var formatted = formatUnisonLyrics(item);
   if (formatted && formatted.data) {
     entry.lyrics = formatted.data;
+    if (formatted.romanized) entry.romanized = formatted.romanized;
   }
 
   return entry;

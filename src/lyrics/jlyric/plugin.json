@@ -11,7 +11,7 @@
       "ja"
     ],
     "author": "hilody",
-    "description": "Japanese lyrics with furigana from J-Lyric."
+    "description": "Japanese lyrics from J-Lyric.net (J-Pop, Anisong, Vocaloid, Enka), with furigana when the page has it. Licensed by JASRAC and NexTone."
   },
   "script": {
     "search": "search.js",

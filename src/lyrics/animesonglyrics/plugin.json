@@ -14,7 +14,7 @@
       "*"
     ],
     "author": "hilody",
-    "description": "Anime themes with separate Romaji and Latin-only fallback."
+    "description": "Anime theme lyrics from Anime Song Lyrics (animesonglyrics.com), with furigana and Romaji when available."
   },
   "script": {
     "search": "search.js",

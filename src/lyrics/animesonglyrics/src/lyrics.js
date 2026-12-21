@@ -14,12 +14,11 @@ function execute(id) {
   if (got.failure) return got.failure;
 
   var html = got.text || '';
-  var romMatch = /<div\s+class=["']?romajilyrics-sbs["']?[^>]*>([\s\S]*?)<\/div>/i.exec(html);
-  var kanjiMatch = /<div\s+class=["']?kanjilyrics-sbs["']?[^>]*>([\s\S]*?)<\/div>/i.exec(html);
-  var rom = romMatch ? cleanHtml(romMatch[1]) : '';
-  var kanji = kanjiMatch ? cleanHtml(kanjiMatch[1]) : '';
-  if (!kanji && !rom) return Response.success(null);
-  var result = { data: kanji || rom, type: 'txt' };
+  var rom = column(html, 'romajilyrics-sbs').data;
+  var original = column(html, 'kanjilyrics-sbs');
+  var kanji = original.data;
+  var result = kanji ? original : { data: rom || column(html, 'englishlyrics-sbs').data, type: 'txt' };
+  if (!result.data) return Response.success(null);
   function count(text) {
     return text.split('\n').filter(function (s) { return s.trim(); }).length;
   }
@@ -27,7 +26,20 @@ function execute(id) {
     result.romanized = { language: 'ja-Latn', data: rom };
   }
   if (result.romanized && !fitsReading(result.romanized)) delete result.romanized;
+  if (result.ruby && !fitsReading(result.ruby)) delete result.ruby;
   return Response.success(result);
+}
+
+// One side-by-side column; "N/A" marks a column the page has no text for.
+function column(html, name) {
+  var match = new RegExp('<div\\s+class=["\']?' + name + '["\']?[^>]*>([\\s\\S]*?)<\\/div>', 'i').exec(html);
+  if (!match) return { data: '' };
+  var area = Html.parse('<div>' + match[1].replace(/<hr\s*\/?>/gi, '<br>---<br>') + '</div>').selectFirst('div');
+  var result = readRuby(area, function (el) {
+    return el.text().split('\n').map(function (line) { return line.trim(); }).join('\n')
+      .replace(/\n{3,}/g, '\n\n').trim();
+  });
+  return /^N\/A$/i.test(result.data) ? { data: '' } : result;
 }
 
 // Cap each optional block independently, including JSON escaping and keys.

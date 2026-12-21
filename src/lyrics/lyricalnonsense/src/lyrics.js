@@ -21,9 +21,8 @@ function execute(id) {
     /<span\b[^>]*\bclass=["'][^"']*\bline-number\b[^"']*["'][^>]*>[^<]*<\/span>/gi, ''));
   var original = doc.selectFirst('#Original .olyrictext');
   var latin = extractLyricBlock(doc.selectFirst('#Romaji .olyrictext'));
-  if (!original && !latin && !doc.selectFirst('[id^="English"] .olyrictext')) {
-    original = doc.selectFirst('.olyrictext');
-  }
+  // An English song may only have the English block.
+  if (!original && !latin) original = doc.selectFirst('.olyrictext');
   var result = original && readRuby(original, extractLyricBlock);
   if (!result || !result.data) {
     return Response.success(latin ? { data: latin, type: 'txt' } : null);

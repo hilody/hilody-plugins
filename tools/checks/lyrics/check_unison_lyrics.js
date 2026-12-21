@@ -60,7 +60,7 @@ t('plugin manifest structure and hosts', () => {
   assert.strictEqual(manifest.script.lyrics, 'lyrics.js');
 });
 
-t('search.js parses recorded Blinding Lights TTML fixture', () => {
+t('search.js parses the recorded TTML shape (own words)', () => {
   const calls = [];
   const fetch = (url) => {
     calls.push(url);
@@ -89,9 +89,9 @@ t('search.js parses recorded Blinding Lights TTML fixture', () => {
   assert.ok(typeof item.lyrics === 'string' && item.lyrics.length > 100);
 
   const lines = item.lyrics.split('\n');
-  assert.strictEqual(lines[0], '[00:27.44] I been tryna call');
-  assert.strictEqual(lines[1], "[00:30.23] I've been on my own for long enough");
-  assert.strictEqual(lines[2], '[00:32.92] Maybe you can show me how to love, maybe');
+  assert.strictEqual(lines[0], '[00:27.44] Seven paper boxes wait');
+  assert.strictEqual(lines[1], '[00:30.23] beside the quiet window while two green lampscount');
+  assert.strictEqual(lines[2], '[00:32.92] the slow rain over an empty street and nobodyhurries');
 });
 
 t('lyrics.js fetches by ID and returns LRC', () => {
@@ -105,7 +105,7 @@ t('lyrics.js fetches by ID and returns LRC', () => {
 
   assert.deepStrictEqual(calls, ['https://unison.betterlyrics.org/lyrics/19301']);
   assert.strictEqual(res.ok.type, 'lrc');
-  assert.ok(res.ok.data.startsWith('[00:27.44] I been tryna call'));
+  assert.ok(res.ok.data.startsWith('[00:27.44] Seven paper boxes wait'));
 });
 
 t('TTML edge cases: no-space spans, background vocals, entities, timestamps, instrumental gaps', () => {
@@ -230,6 +230,20 @@ t('inline and keyed Apple readings inherit original times', () => {
   assert.strictEqual(result.data, '[00:01.00] 紙\n[00:02.00] 箱\n[00:03.00] 窓');
   assert.strictEqual(result.romanized.data, '[00:01.00] kami\n[00:02.00] hako');
   assert.strictEqual(mod.ttmlToLyrics(body.replace(/ begin=".*?"/g, '')).romanized, undefined);
+});
+
+t('unprefixed Apple readings reach both lyrics and inline search', () => {
+  const ttml = '<tt><head><metadata><iTunesMetadata xmlns="urn:sample">' +
+    '<translations><translation><text for="L1">Paper</text></translation></translations>' +
+    '<transliterations><transliteration><text for="L1">kami</text></transliteration></transliterations>' +
+    '</iTunesMetadata></metadata></head><body><p begin="1s" itunes:key="L1">紙</p></body></tt>';
+  const fetch = () => mockResponse(200, { success: true,
+    data: { id: 7, song: 'A', artist: 'B', format: 'ttml', lyrics: ttml } });
+  const lyrics = loadModule(lyricsCode, { fetch }).execute('7').ok;
+  assert.strictEqual(lyrics.romanized.data, '[00:01.00] kami');
+  const inline = loadModule(searchCode, { fetch }).execute({ title: 'A', artist: 'B' }).ok[0];
+  assert.strictEqual(inline.lyrics, lyrics.data);
+  assert.deepStrictEqual(inline.romanized, lyrics.romanized);
 });
 
 t('application errors are not empty results', () => {

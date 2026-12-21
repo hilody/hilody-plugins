@@ -11,7 +11,7 @@
       "ja"
     ],
     "author": "Hilody Contributors",
-    "description": "Japanese lyrics with line-level furigana from Uta-Net."
+    "description": "Japanese lyrics from Uta-Net (www.uta-net.com), with furigana when the page has it."
   },
   "script": {
     "search": "search.js",

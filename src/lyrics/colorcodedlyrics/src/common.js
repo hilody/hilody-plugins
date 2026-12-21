@@ -169,11 +169,14 @@ function formatSections(sections) {
   var original = '';
   var language;
   var latin = '';
+  var english = '';
   sections.forEach(function (section) {
     var name = section.name;
-    if (/translat|english/i.test(name)) return;
-    if (/romaniz|romaji|pinyin/i.test(name)) {
-      latin = section.text;
+    if (/translat|english/i.test(name)) {
+      // English is the original of some songs: keep it as the last resort.
+      if (!english) english = section.text;
+    } else if (/romaniz|romaji|pinyin/i.test(name)) {
+      if (!latin) latin = section.text;
     } else if (!original) {
       original = section.text;
       if (/japanese|kanji/i.test(name)) language = 'ja-Latn';
@@ -181,8 +184,9 @@ function formatSections(sections) {
       if (/hangul|korean/i.test(name)) language = 'ko-Latn';
     }
   });
-  if (!original && !latin) return null;
-  var result = { data: original || latin, type: 'txt' };
+  var data = original || latin || english;
+  if (!data) return null;
+  var result = { data: data, type: 'txt' };
   if (original && latin && original.split(/\n+/).length === latin.split(/\n+/).length) {
     result.romanized = { data: latin, language: language };
   }

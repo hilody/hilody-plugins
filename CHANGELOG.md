@@ -17,13 +17,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Tooling & validation**: `tools/build.py` catalog builder, QuickJS-faithful chat/translate/source test harnesses, and plugin templates in `templates/`.
 
 ### Changed
-- **Color Coded Lyrics v5** — Identify reading language from the original section.
-- **Lyrical Nonsense v2** — Preserve ruby and return Romaji separately from original lyrics.
-- **J-Lyric v5** — Preserve furigana in Japanese lyrics.
-- **Uta-Net v2** — Extract furigana from the lyrics DOM.
-- **Vocaloid Lyrics Wiki v3** — Pair Romaji by table row and preserve ruby templates.
-- **Anime Song Lyrics v3** — Separate Romaji from original lyrics and retire section selection.
-- **Unison v2** — Read inline and keyed Apple TTML transliterations.
+- **Color Coded Lyrics v5** — Return the original lyrics with a separate romanization; the section option and the English translation are gone. English originals still show.
+- **Lyrical Nonsense v2** — Return the original lyrics with furigana and separate Romaji; the section option and the English translation are gone.
+- **J-Lyric v5** — Read furigana when the page has it.
+- **Uta-Net v2** — Read furigana when the page has it.
+- **Vocaloid Lyrics Wiki v3** — Return the original lyrics with furigana and Romaji paired by row; the section option and the English translation are gone.
+- **Anime Song Lyrics v3** — Return the original lyrics with furigana and separate Romaji; the section option and the English translation are gone.
+- **Unison v2** — Return transliterations, also for lyrics delivered with search results.
 - **BiniLyrics v2** — Include transliterations in lyrics and inline search results.
 - **NetEase Cloud Music v7** — Request Japanese Romaji and normalize LRC timestamps.
 - Rebranded plugin metadata, user agents, and UI copy to Hilody.
