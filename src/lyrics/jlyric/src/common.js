@@ -21,35 +21,3 @@ function htmlDecode(str) {
       return String.fromCharCode(parseInt(hex, 16));
     });
 }
-
-function cleanLyrics(html) {
-  if (!html) return '';
-  // 1. Remove ruby annotation reading tags <rt>...</rt> so text is clean
-  var s = html.replace(/<rt>[\s\S]*?<\/rt>/gi, '');
-  // 2. Convert <br> or <br/> into newlines
-  s = s.replace(/<br\s*\/?>/gi, '\n');
-  // 3. Remove all other remaining HTML tags
-  s = s.replace(/<[^>]+>/g, '');
-  // 4. Decode HTML entities
-  s = htmlDecode(s);
-  // 5. Normalize newlines and trim
-  var lines = s.split('\n');
-  var cleanedLines = [];
-  var lastEmpty = false;
-  for (var i = 0; i < lines.length; i++) {
-    var line = lines[i].trim();
-    if (line === '') {
-      if (!lastEmpty && cleanedLines.length > 0) {
-        cleanedLines.push('');
-        lastEmpty = true;
-      }
-    } else {
-      cleanedLines.push(line);
-      lastEmpty = false;
-    }
-  }
-  while (cleanedLines.length > 0 && cleanedLines[cleanedLines.length - 1] === '') {
-    cleanedLines.pop();
-  }
-  return cleanedLines.join('\n');
-}

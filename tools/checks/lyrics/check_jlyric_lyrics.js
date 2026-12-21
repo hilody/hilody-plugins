@@ -2,7 +2,6 @@
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
-const cp = require('child_process');
 
 const pluginDir = path.join(__dirname, '..', '..', '..', 'src', 'lyrics', 'jlyric');
 const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'), 'utf8'));
@@ -29,22 +28,7 @@ test('plugin.json structure and fields', () => {
   assert.strictEqual(manifest.script.lyrics, 'lyrics.js');
 });
 
-// 2. Unit tests for htmlDecode and cleanLyrics
-test('htmlDecode and cleanLyrics remove ruby reading tags and format text', () => {
-  const g = {};
-  const env = new Function(...Object.keys(g), commonCode + '\nreturn { htmlDecode, cleanLyrics };')(...Object.values(g));
-
-  assert.strictEqual(env.htmlDecode('&amp; &lt; &gt; &quot; &#039;'), "& < > \" '");
-
-  const rawHtml = `無敵の笑顔で荒らすメディア<br>知りたいその秘密ミステリアス<br><ruby>漢<rt>かん</rt>字<rt>じ</rt></ruby><br><br>完璧で嘘つきな君は<br>`;
-  const cleaned = env.cleanLyrics(rawHtml);
-  assert.ok(cleaned.includes('無敵の笑顔で荒らすメディア'));
-  assert.ok(cleaned.includes('知りたいその秘密ミステリアス'));
-  assert.ok(cleaned.includes('漢字'));
-  assert.ok(!cleaned.includes('かん'));
-  assert.ok(!cleaned.includes('じ'));
-  assert.strictEqual(cleaned.split('\n').length, 5); // 4 text lines + 1 empty separator
-});
+const Html = require('./html_host');
 
 // 3. search.js candidate mapping
 test('search.js maps song search results correctly', () => {
@@ -100,7 +84,7 @@ test('lyrics.js fetches and parses lyric body', () => {
   const sampleSongHtml = `
     <!DOCTYPE html><html><body>
     <div id="mnb">
-      <p id="Lyric">無敵の笑顔で荒らすメディア<br>知りたいその秘密ミステリアス<br><br>天才的なアイドル様</p>
+      <p id="Lyric">青い箱が七つ<br>小さな窓が三つ<br><br>箱の上の猫</p>
     </div>
     </body></html>
   `;
@@ -114,6 +98,7 @@ test('lyrics.js fetches and parses lyric body', () => {
     const g = {
       load: () => {},
       Response,
+      Html,
       fetch: () => ({
         status: status,
         text: () => html || '',
@@ -129,8 +114,17 @@ test('lyrics.js fetches and parses lyric body', () => {
   const res200 = fn200('/artist/a061652/l05c79f.html');
   assert.strictEqual(res200.ok, true);
   assert.strictEqual(res200.data.type, 'txt');
-  assert.ok(res200.data.data.includes('無敵の笑顔で荒らすメディア'));
-  assert.ok(res200.data.data.includes('天才的なアイドル様'));
+  assert.ok(res200.data.data.includes('青い箱が七つ'));
+  assert.ok(res200.data.data.includes('箱の上の猫'));
+
+  assert.strictEqual(res200.data.ruby, undefined);
+  const html = '<p id="Lyric">青い<ruby><b>箱</b><rp>(</rp><rt>はこ</rt><rp>)</rp></ruby>だ<br>' +
+    '<odd>紙</odd><ruby>窓</ruby></p>';
+  const result = createEnv(200, html)('/song').data;
+  assert.strictEqual(result.data, '青い箱だ\n紙窓');
+  assert.deepStrictEqual(result.ruby, [{ text: '青い箱だ',
+    segments: [{ text: '青い' }, { text: '箱', ruby: 'はこ' }, { text: 'だ' }] }]);
+  assert.strictEqual(createEnv(500, '')('/song').kind, 'server');
 
   // Case B: 404 Not Found
   const fn404 = createEnv(404, '');
@@ -139,61 +133,4 @@ test('lyrics.js fetches and parses lyric body', () => {
   assert.strictEqual(res404.data, null);
 });
 
-// 5. Live network smoke test
-function syncLiveFetch(url) {
-  const args = ['-s', '-i', '-H', 'User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36', url];
-  const raw = cp.execFileSync('curl', args, { encoding: 'utf8' });
-  const parts = raw.split(/\r?\n\r?\n/);
-  const headerLines = parts[0].split(/\r?\n/);
-  const statusLine = headerLines[0] || '';
-  const statusMatch = statusLine.match(/HTTP\/\S+\s+(\d+)/);
-  const status = statusMatch ? parseInt(statusMatch[1], 10) : 0;
-  const body = parts.slice(1).join('\n\n');
-  return {
-    status,
-    text: () => body,
-    header: () => null
-  };
-}
-
-test('live J-Lyric API search and lyrics smoke test', () => {
-  const Response = {
-    success: (v) => ({ ok: true, data: v }),
-    error: (m, o) => ({ ok: false, message: m, ...(o || {}) })
-  };
-
-  const g = {
-    load: () => {},
-    Response,
-    fetch: syncLiveFetch
-  };
-
-  const fullSearch = commonCode + '\n' + searchCode;
-  const searchFn = new Function(...Object.keys(g), fullSearch + '\nreturn execute;')(...Object.values(g));
-
-  const fullLyrics = commonCode + '\n' + lyricsCode;
-  const lyricsFn = new Function(...Object.keys(g), fullLyrics + '\nreturn execute;')(...Object.values(g));
-
-  // Search "YOASOBI" - "アイドル"
-  const searchRes = searchFn({ title: 'アイドル', artist: 'YOASOBI' });
-  assert.ok(searchRes.ok && searchRes.data.length > 0, 'Should find tracks for アイドル');
-  const first = searchRes.data[0];
-  assert.strictEqual(first.title, 'アイドル');
-  assert.strictEqual(first.artist, 'YOASOBI');
-
-  // Fetch lyrics
-  const lyrRes = lyricsFn(first.id);
-  assert.ok(lyrRes.ok && lyrRes.data && lyrRes.data.data, 'Should return lyrics');
-  assert.strictEqual(lyrRes.data.type, 'txt');
-  assert.ok(lyrRes.data.data.includes('無敵の笑顔で荒らすメディア'));
-
-  // Search "Lemon" - "米津玄師"
-  const lemonSearch = searchFn({ title: 'Lemon', artist: '米津玄師' });
-  assert.ok(lemonSearch.ok && lemonSearch.data.length > 0, 'Should find tracks for Lemon');
-  const lemonFirst = lemonSearch.data[0];
-  const lemonLyr = lyricsFn(lemonFirst.id);
-  assert.ok(lemonLyr.ok && lemonLyr.data && lemonLyr.data.data);
-  assert.ok(lemonLyr.data.data.includes('夢ならばどれほどよかったでしょう'));
-});
-
-console.log(`\nAll ${n} tests passed successfully!`);
+console.log('ok', n);

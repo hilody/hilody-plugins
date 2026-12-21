@@ -584,7 +584,7 @@
     {
       "slug": "jlyric",
       "name": "J-Lyric",
-      "version": 4,
+      "version": 5,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [
@@ -592,7 +592,7 @@
       ],
       "path": "dist/jlyric/plugin.zip",
       "author": "hilody",
-      "description": "Finds lyrics at J-Lyric.net (j-lyric.net) for Japanese songs (J-Pop, Anisong, Vocaloid, Enka). Licensed by JASRAC and NexTone.",
+      "description": "Japanese lyrics with furigana from J-Lyric.",
       "languages": [
         "ja"
       ],
