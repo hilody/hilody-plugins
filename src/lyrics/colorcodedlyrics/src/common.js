@@ -97,7 +97,7 @@ function extractSections(html) {
     if (thMatches.length > 0) {
       var isLyricsTable = false;
       for (var k = 0; k < thMatches.length; k++) {
-        if (/romaniz|hangul|korean|translat|english|japanese|chinese|kanji/i.test(thMatches[k])) {
+        if (/romaniz|romaji|pinyin|hangul|korean|translat|english|japanese|chinese|kanji/i.test(thMatches[k])) {
           isLyricsTable = true;
           break;
         }
@@ -125,7 +125,7 @@ function extractSections(html) {
   }
 
   // 2. Gutenberg block-columns / sequential headers (modern posts)
-  var headerRegex = /(?:<strong>(?:<span[^>]*>)?|<th[^>]*>|<h[2-4][^>]*>)\s*(Romanization|Hangul|Korean|Translation|English|Japanese|Chinese|Kanji)\s*(?:<\/span><\/strong>|<\/strong>|<\/th>|<\/h[2-4]>)/gi;
+  var headerRegex = /(?:<strong>(?:<span[^>]*>)?|<th[^>]*>|<h[2-4][^>]*>)\s*(Romanization|Romaji|Pinyin|Hangul|Korean|Translation|English|Japanese|Chinese|Kanji)\s*(?:<\/span><\/strong>|<\/strong>|<\/th>|<\/h[2-4]>)/gi;
   var matches = [];
   var m;
   while ((m = headerRegex.exec(html)) !== null) {
@@ -165,31 +165,40 @@ function extractSections(html) {
   return sections;
 }
 
-function formatSections(sections, preferred) {
-  if (!sections || sections.length === 0) return null;
-  if (sections.length === 1) return sections[0].text;
-
-  preferred = (preferred || 'all').toLowerCase();
-  var i;
-
-  if (preferred === 'rom') {
-    for (i = 0; i < sections.length; i++) {
-      if (/romaniz/i.test(sections[i].name)) return sections[i].text;
+function formatSections(sections) {
+  var original = '';
+  var language;
+  var latin = '';
+  sections.forEach(function (section) {
+    var name = section.name;
+    if (/translat|english/i.test(name)) return;
+    if (/romaniz|romaji|pinyin/i.test(name)) {
+      latin = section.text;
+    } else if (!original) {
+      original = section.text;
+      if (/japanese|kanji/i.test(name)) language = 'ja-Latn';
+      if (/chinese/i.test(name)) language = 'zh-Latn';
+      if (/hangul|korean/i.test(name)) language = 'ko-Latn';
     }
-  } else if (preferred === 'original') {
-    for (i = 0; i < sections.length; i++) {
-      if (/hangul|korean|japanese|chinese|kanji/i.test(sections[i].name)) return sections[i].text;
-    }
-  } else if (preferred === 'trans') {
-    for (i = 0; i < sections.length; i++) {
-      if (/translat|english/i.test(sections[i].name)) return sections[i].text;
-    }
+  });
+  if (!original && !latin) return null;
+  var result = { data: original || latin, type: 'txt' };
+  if (original && latin && original.split(/\n+/).length === latin.split(/\n+/).length) {
+    result.romanized = { data: latin, language: language };
   }
+  if (result.romanized && !fitsReading(result.romanized)) delete result.romanized;
+  return result;
+}
 
-  // Default 'all': concatenate all sections separated by headings
-  var formatted = [];
-  for (i = 0; i < sections.length; i++) {
-    formatted.push('[' + sections[i].name + ']\n' + sections[i].text);
+// Cap each optional block independently, including JSON escaping and keys.
+function fitsReading(block) {
+  var json = JSON.stringify(block);
+  var bytes = 0;
+  for (var i = 0; i < json.length; i++) {
+    var cp = json.codePointAt(i);
+    bytes += cp < 128 ? 1 : cp < 2048 ? 2 : cp < 65536 ? 3 : 4;
+    if (bytes > 512 * 1024) return false;
+    if (cp > 65535) i++;
   }
-  return formatted.join('\n\n');
+  return true;
 }

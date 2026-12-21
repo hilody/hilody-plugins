@@ -46,21 +46,5 @@ function execute(id) {
     return Response.success(null);
   }
 
-  var preferred = 'all';
-  if (typeof localConfig !== 'undefined' && localConfig && typeof localConfig.getItem === 'function') {
-    var cfg = localConfig.getItem('preferredSection');
-    if (typeof cfg === 'string' && cfg.trim().length > 0) {
-      preferred = cfg.trim();
-    }
-  }
-
-  var lyricsText = formatSections(sections, preferred);
-  if (!lyricsText || lyricsText.trim().length === 0) {
-    return Response.success(null);
-  }
-
-  return Response.success({
-    data: lyricsText,
-    type: 'txt'
-  });
+  return Response.success(formatSections(sections));
 }

@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Tooling & validation**: `tools/build.py` catalog builder, QuickJS-faithful chat/translate/source test harnesses, and plugin templates in `templates/`.
 
 ### Changed
+- **Color Coded Lyrics v5** — Identify reading language from the original section.
 - **Lyrical Nonsense v2** — Preserve ruby and return Romaji separately from original lyrics.
 - **J-Lyric v5** — Preserve furigana in Japanese lyrics.
 - **Uta-Net v2** — Extract furigana from the lyrics DOM.

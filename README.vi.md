@@ -25,7 +25,7 @@ Kho plugin chính thức cho [Hilody](https://github.com/hilody/hilody) — bao 
 | :--- | :--- | :--- |
 | Anime Song Lyrics | Không | Nhạc anime kèm Romaji riêng, giữ bản Latin nếu thiếu lời gốc |
 | BiniLyrics | Không | Lời LyricsPlus kèm phiên âm theo dòng nếu có |
-| Color Coded Lyrics | Không | Lời K-Pop & nhạc châu Á (Gốc, phiên âm, tiếng Anh) |
+| Color Coded Lyrics | Không | Lời gốc nhạc châu Á kèm phiên âm tiếng Hàn, Nhật hoặc Trung |
 | Hợp Âm Chuẩn | Không | Lời bài hát tiếng Việt kèm hợp âm guitar |
 | J-Lyric | Không | Lời Nhật kèm furigana từ J-Lyric |
 | Kugou Music | Không | Lời đồng bộ LRC (nhạc Hoa & quốc tế) |
