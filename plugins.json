@@ -1325,7 +1325,7 @@
     {
       "slug": "unison",
       "name": "Unison",
-      "version": 1,
+      "version": 2,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [
@@ -1333,7 +1333,7 @@
       ],
       "path": "dist/unison/plugin.zip",
       "author": "hilody",
-      "description": "Finds synced (LRC) and plain text lyrics from Unison (unison.betterlyrics.org), a community-submitted lyrics database.",
+      "description": "Community lyrics with inline and Apple TTML readings.",
       "languages": [
         "*"
       ],

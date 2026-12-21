@@ -40,7 +40,7 @@ Official plugin repository for [Hilody](https://github.com/hilody/hilody) — co
 | PetitLyrics | None | Word-synced & line-synced Japanese LRC |
 | QQ Music | None | Synced LRC & plain text |
 | Spotify | `sp_dc` cookie | Synced LRC & plain text |
-| Unison | None | Open community synced LRC & plain text |
+| Unison | None | Community lyrics with inline and Apple TTML readings |
 | Uta-Net | None | Japanese lyrics database (J-Pop, Anisong, J-Rock) |
 | Vocaloid Lyrics Wiki | None | Vocaloid / CeVIO / Utaite (Japanese, Romaji, English) |
 | ZingMP3 | None | Synced LRC (Vietnamese) |

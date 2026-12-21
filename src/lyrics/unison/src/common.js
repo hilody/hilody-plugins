@@ -27,8 +27,11 @@ function unisonGet(path) {
     return { failure: Response.error('Unison sent invalid JSON', { kind: 'invalidResponse' }) };
   }
 
-  if (!body || body.success === false || !body.data) {
-    return { notFound: true };
+  if (body && body.success === false) {
+    return { failure: Response.error('Unison reported an error', { kind: 'server' }) };
+  }
+  if (!body || !body.data) {
+    return { failure: Response.error('Missing Unison data', { kind: 'invalidResponse' }) };
   }
 
   return { data: body.data };
@@ -152,6 +155,19 @@ function parseTtmlLines(ttml) {
   // Strip XML comments before scanning.
   var cleaned = ttml.replace(/<!--[\s\S]*?-->/g, '');
 
+  // Apple stores readings separately, indexed by the body's itunes:key.
+  var byKey = Object.create(null);
+  var head = /<head\b[^>]*>([\s\S]*?)<\/head>/i.exec(cleaned);
+  var block = head && /<itunes:transliterations\b[^>]*>([\s\S]*?)<\/itunes:transliterations>/i.exec(head[1]);
+  if (block) {
+    var textRe = /<(?:itunes:)?text\b([^>]*)>([\s\S]*?)<\/(?:itunes:)?text>/gi;
+    var item;
+    while ((item = textRe.exec(block[1]))) {
+      var key = parseAttributes(item[1])['for'];
+      if (key && !byKey[key]) byKey[key] = buildLineText(parseParagraphTokens(item[2]).words);
+    }
+  }
+
   // Scope to <body>...</body> when present so <head> metadata is ignored.
   var bodyMatch = /<body\b[^>]*>([\s\S]*?)<\/body>/i.exec(cleaned);
   var scope = bodyMatch ? bodyMatch[1] : cleaned;
@@ -186,6 +202,7 @@ function parseTtmlLines(ttml) {
       beginMs: beginMs,
       endMs: pEndMs,
       agent: agent,
+      reading: parsed.reading || byKey[pAttrs['itunes:key'] || pAttrs['xml:id']] || '',
       words: parsed.words,
       bgWords: parsed.bgWords,
       text: text,
@@ -201,6 +218,8 @@ function parseParagraphTokens(inner) {
   var spanStack = [];
   var bgDepth = 0;
   var skipDepth = 0;
+  var romanDepth = 0;
+  var reading = '';
 
   // Tokenize XML tags and text nodes inside <p>.
   var tokenRe = /(<\/?[A-Za-z_][A-Za-z0-9_.:-]*(?:\s[^<>]*?)?\/?>)|([^<]+)/g;
@@ -245,6 +264,7 @@ function parseParagraphTokens(inner) {
           var frame = {
             isBg: isBg,
             isSkip: isSkip,
+            roman: role === 'x-roman',
             timed: beginMs != null,
             hasChildTimed: false,
             beginMs: beginMs,
@@ -254,10 +274,12 @@ function parseParagraphTokens(inner) {
           spanStack.push(frame);
           if (isBg) bgDepth++;
           if (isSkip) skipDepth++;
+          if (frame.roman) romanDepth++;
         }
       } else {
         if (spanStack.length > 0) {
           var closed = spanStack.pop();
+          if (closed.roman) romanDepth--;
           if (closed.isBg && bgDepth > 0) bgDepth--;
           if (closed.isSkip && skipDepth > 0) skipDepth--;
 
@@ -277,6 +299,7 @@ function parseParagraphTokens(inner) {
         }
       }
     } else if (textNode != null) {
+      if (romanDepth && !bgDepth && skipDepth === romanDepth) reading += decodeXmlEntities(textNode);
       if (skipDepth > 0) continue;
 
       var decoded = decodeXmlEntities(textNode).replace(/[\r\n\t]+/g, ' ');
@@ -317,7 +340,7 @@ function parseParagraphTokens(inner) {
     }
   }
 
-  return { words: words, bgWords: bgWords };
+  return { words: words, bgWords: bgWords, reading: reading.replace(/\s+/g, ' ').trim() };
 }
 
 function buildLineText(words) {
@@ -347,20 +370,23 @@ function ttmlToLyrics(ttml) {
   }
 
   var out = [];
+  var readings = [];
   for (var j = 0; j < lines.length; j++) {
     var line = lines[j];
-    if (hasTimed && line.beginMs != null) {
-      out.push(formatLrcTime(line.beginMs) + ' ' + line.text);
-    } else if (!hasTimed) {
-      out.push(line.text);
-    }
+    if (hasTimed && line.beginMs == null) continue;
+    var prefix = hasTimed ? formatLrcTime(line.beginMs) + ' ' : '';
+    out.push(prefix + line.text);
+    if (line.reading) readings.push(prefix + line.reading);
   }
 
-  if (out.length === 0) return null;
-  return {
-    data: out.join('\n'),
-    type: hasTimed ? 'lrc' : 'txt',
-  };
+  if (!out.length) return null;
+  var result = { data: out.join('\n'), type: hasTimed ? 'lrc' : 'txt' };
+  // Sparse readings are safe only with timestamps.
+  if (readings.length && (hasTimed || readings.length === out.length)) {
+    result.romanized = { data: readings.join('\n') };
+  }
+  if (result.romanized && !fitsReading(result.romanized)) delete result.romanized;
+  return result;
 }
 
 // Strip enhanced word-level tags like <00:12.34> or <1:02.345> from LRC.
@@ -408,4 +434,17 @@ function formatUnisonLyrics(item) {
   var plain = raw.replace(/\r\n/g, '\n').replace(/\r/g, '\n').trim();
   if (!plain) return null;
   return { data: plain, type: 'txt' };
+}
+
+// Cap each optional block independently, including JSON escaping and keys.
+function fitsReading(block) {
+  var json = JSON.stringify(block);
+  var bytes = 0;
+  for (var i = 0; i < json.length; i++) {
+    var cp = json.codePointAt(i);
+    bytes += cp < 128 ? 1 : cp < 2048 ? 2 : cp < 65536 ? 3 : 4;
+    if (bytes > 512 * 1024) return false;
+    if (cp > 65535) i++;
+  }
+  return true;
 }

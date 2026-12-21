@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Tooling & validation**: `tools/build.py` catalog builder, QuickJS-faithful chat/translate/source test harnesses, and plugin templates in `templates/`.
 
 ### Changed
+- **Unison v2** — Read inline and keyed Apple TTML transliterations.
 - **BiniLyrics v2** — Include transliterations in lyrics and inline search results.
 - **NetEase Cloud Music v7** — Request Japanese Romaji and normalize LRC timestamps.
 - Rebranded plugin metadata, user agents, and UI copy to Hilody.

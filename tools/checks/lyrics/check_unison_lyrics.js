@@ -52,7 +52,7 @@ t('plugin manifest structure and hosts', () => {
   assert.strictEqual(manifest.metadata.name, 'Unison');
   assert.strictEqual(manifest.metadata.type, 'lyrics');
   assert.strictEqual(manifest.metadata.apiVersion, 1);
-  assert.strictEqual(manifest.metadata.version, 1);
+  assert.strictEqual(manifest.metadata.version, 2);
   assert.strictEqual(manifest.metadata.author, 'hilody');
   assert.deepStrictEqual(manifest.metadata.languages, ['*']);
   assert.deepStrictEqual(manifest.metadata.hosts, ['unison.betterlyrics.org']);
@@ -218,6 +218,23 @@ t('handles rate limit 429', () => {
   const res = mod.execute('19301');
   assert.strictEqual(res.kind, 'rateLimited');
   assert.strictEqual(res.retryAfterSec, 7);
+});
+
+t('inline and keyed Apple readings inherit original times', () => {
+  const mod = loadModule(lyricsCode, {});
+  const head = '<head><itunes:transliterations><transliteration><text for="L2"><span>ha</span>ko</text>' +
+    '<text for="L9">ignore</text></transliteration></itunes:transliterations></head>';
+  const body = '<p begin="1s">紙<span ttm:role="x-roman"><span>kami</span></span></p>' +
+    '<p begin="2s" itunes:key="L2">箱</p><p begin="3s"><odd>窓</odd></p>';
+  const result = mod.ttmlToLyrics('<tt>' + head + '<body>' + body + '</body></tt>');
+  assert.strictEqual(result.data, '[00:01.00] 紙\n[00:02.00] 箱\n[00:03.00] 窓');
+  assert.strictEqual(result.romanized.data, '[00:01.00] kami\n[00:02.00] hako');
+  assert.strictEqual(mod.ttmlToLyrics(body.replace(/ begin=".*?"/g, '')).romanized, undefined);
+});
+
+t('application errors are not empty results', () => {
+  const fetch = () => mockResponse(200, { success: false, error: { status: 500 } });
+  assert.strictEqual(loadModule(lyricsCode, { fetch }).execute('1').kind, 'server');
 });
 
 console.log('check_unison_lyrics: ' + n + ' tests passed');
