@@ -62,6 +62,7 @@ function execute(input) {
             artist: artist,
             lyrics: formatted.data,
           };
+          if (formatted.romanized) directEntry.romanized = formatted.romanized;
           if (album) directEntry.album = album;
           if (durationMs != null) directEntry.durationMs = durationMs;
           return Response.success([directEntry]);

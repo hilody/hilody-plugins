@@ -32,6 +32,9 @@ function lyricsPlusGet(path) {
     return { notFound: true };
   }
 
+  if (body && body.error) {
+    return { failure: Response.error('BiniLyrics reported an error', { kind: 'server' }) };
+  }
   return { data: body };
 }
 
@@ -209,7 +212,10 @@ function parseLyricsPlusLines(payload) {
 
     if (!text) continue;
 
+    var tr = entry.transliteration;
+    var reading = typeof tr === 'string' ? tr : tr && tr.text;
     lines.push({
+      reading: typeof reading === 'string' ? reading.replace(/\s+/g, ' ').trim() : '',
       beginMs: beginMs,
       endMs: lineEnd,
       words: words,
@@ -238,18 +244,34 @@ function formatLyricsPlus(payload) {
   }
 
   var out = [];
+  var readings = [];
   for (var j = 0; j < lines.length; j++) {
     var line = lines[j];
-    if (hasTimed && line.beginMs != null) {
-      out.push(formatLrcTime(line.beginMs) + ' ' + line.text);
-    } else if (!hasTimed) {
-      out.push(line.text);
-    }
+    if (hasTimed && line.beginMs == null) continue;
+    var prefix = hasTimed ? formatLrcTime(line.beginMs) + ' ' : '';
+    out.push(prefix + line.text);
+    if (line.reading) readings.push(prefix + line.reading);
   }
 
-  if (out.length === 0) return null;
-  return {
-    data: out.join('\n'),
-    type: hasTimed ? 'lrc' : 'txt',
-  };
+  if (!out.length) return null;
+  var result = { data: out.join('\n'), type: hasTimed ? 'lrc' : 'txt' };
+  // Sparse readings are safe only with timestamps.
+  if (readings.length && (hasTimed || readings.length === out.length)) {
+    result.romanized = { data: readings.join('\n') };
+  }
+  if (result.romanized && !fitsReading(result.romanized)) delete result.romanized;
+  return result;
+}
+
+// Cap each optional block independently, including JSON escaping and keys.
+function fitsReading(block) {
+  var json = JSON.stringify(block);
+  var bytes = 0;
+  for (var i = 0; i < json.length; i++) {
+    var cp = json.codePointAt(i);
+    bytes += cp < 128 ? 1 : cp < 2048 ? 2 : cp < 65536 ? 3 : 4;
+    if (bytes > 512 * 1024) return false;
+    if (cp > 65535) i++;
+  }
+  return true;
 }

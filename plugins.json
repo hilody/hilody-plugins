@@ -157,7 +157,7 @@
     {
       "slug": "binilyrics",
       "name": "BiniLyrics",
-      "version": 1,
+      "version": 2,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [
@@ -165,7 +165,7 @@
       ],
       "path": "dist/binilyrics/plugin.zip",
       "author": "hilody",
-      "description": "Finds synced (LRC) and plain text lyrics from BiniLyrics via the public LyricsPlus API (lyricsplus.binimum.org).",
+      "description": "LyricsPlus lyrics with line readings when available.",
       "languages": [
         "*"
       ],

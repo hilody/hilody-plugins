@@ -24,7 +24,7 @@ Official plugin repository for [Hilody](https://github.com/hilody/hilody) — co
 | Plugin | Setup | Notes |
 | :--- | :--- | :--- |
 | Anime Song Lyrics | None | Anime OP/ED (Romaji, Kanji, English) |
-| BiniLyrics | None | Synced LRC & plain text via LyricsPlus |
+| BiniLyrics | None | LyricsPlus lyrics with line readings when available |
 | Color Coded Lyrics | None | K-Pop & Asian pop (Original, Romanization, English) |
 | Hợp Âm Chuẩn | None | Vietnamese lyrics with guitar chords |
 | J-Lyric | None | Japanese lyrics (J-Pop, Anisong, Vocaloid) |

@@ -55,7 +55,7 @@ t('plugin manifest structure and hosts', () => {
   assert.strictEqual(manifest.metadata.name, 'BiniLyrics');
   assert.strictEqual(manifest.metadata.type, 'lyrics');
   assert.strictEqual(manifest.metadata.apiVersion, 1);
-  assert.strictEqual(manifest.metadata.version, 1);
+  assert.strictEqual(manifest.metadata.version, 2);
   assert.strictEqual(manifest.metadata.author, 'hilody');
   assert.deepStrictEqual(manifest.metadata.languages, ['*']);
   assert.deepStrictEqual(manifest.metadata.hosts, ['lyricsplus.binimum.org']);
@@ -278,6 +278,30 @@ t('handles rate limit 429', () => {
   const res = mod.execute('title=Test&artist=Test');
   assert.strictEqual(res.kind, 'rateLimited');
   assert.strictEqual(res.retryAfterSec, 5);
+});
+
+t('transliteration follows each delivered line including search fallback', () => {
+  const payload = { type: 'line', lyrics: [
+    { time: 1000, text: '箱', transliteration: { text: 'hako', lang: 'ja-Latn' } },
+    { time: 2000, text: '紙', transliteration: { bad: 'kami' } }
+  ] };
+  const fetch = url => mockResponse(200, url.includes('songlist') ? [] : payload);
+  const mod = loadModule(lyricsCode, { fetch });
+  const result = mod.execute('title=A').ok;
+  assert.strictEqual(result.data, '[00:01.00] 箱\n[00:02.00] 紙');
+  assert.deepStrictEqual(result.romanized, { data: '[00:01.00] hako' });
+  const inline = loadModule(searchCode, { fetch }).execute({ title: 'A', artist: 'B' }).ok[0];
+  assert.strictEqual(inline.lyrics, result.data);
+  assert.deepStrictEqual(inline.romanized, result.romanized);
+  payload.type = 'static';
+  assert.strictEqual(mod.formatLyricsPlus(payload).romanized, undefined);
+  payload.lyrics[1].transliteration = { text: 'kami' };
+  assert.strictEqual(mod.formatLyricsPlus(payload).romanized.data, 'hako\nkami');
+});
+
+t('application errors are not empty results', () => {
+  const fetch = () => mockResponse(200, { success: false, error: { status: 500 } });
+  assert.strictEqual(loadModule(lyricsCode, { fetch }).execute('title=A').kind, 'server');
 });
 
 console.log('check_binilyrics_lyrics: ' + n + ' tests passed');
