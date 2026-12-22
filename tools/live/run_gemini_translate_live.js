@@ -1,5 +1,6 @@
 // Live run of src/ai-translate/gemini-translate/ against the real API:
-//   GEMINI_API_KEY=... node tools/run_gemini_translate_live.js [to] [model] [style]
+//   GEMINI_API_KEY=... node tools/live/run_gemini_translate_live.js [to] [model] [style]
+// `to` = `romanize` runs romanize.js on the same sample instead.
 // fetch is made synchronous with curl, like the host's blocking fetch. The
 // sample is "Sakura Sakura" (Japanese folk song, public domain).
 const { execFileSync } = require('child_process');
@@ -36,13 +37,12 @@ function fetch(url, options = {}) {
 const plugin = loadPlugin(path.join(__dirname, '..', '..', 'src', 'ai-translate', 'gemini-translate'), {
   fetch,
   config: { apiKeys: key, model, style },
+  script: to === 'romanize' ? 'romanize' : 'translate',
 });
 const started = Date.now();
-const result = plugin.execute({
-  lines: lyrics,
-  to,
-  song: { title: 'Sakura Sakura', artist: 'Traditional', lyrics: lyrics.join('\n') },
-});
+const result = plugin.execute(to === 'romanize'
+  ? { lines: lyrics, from: 'ja', ruby: true }
+  : { lines: lyrics, to, song: { title: 'Sakura Sakura', artist: 'Traditional', lyrics: lyrics.join('\n') } });
 const ms = Date.now() - started;
 
 if (result.error) {
@@ -50,6 +50,7 @@ if (result.error) {
   process.exit(1);
 }
 result.ok.forEach((item, i) => {
-  console.log(`${lyrics[i].padEnd(10, '　')} → ${item.text}${item.detected ? `  [${item.detected}]` : ''}`);
+  const marks = item.detected || (item.segments && item.segments.map((s) => (s.ruby ? `${s.text}|${s.ruby}` : s.text)).join(' '));
+  console.log(`${lyrics[i].padEnd(10, '　')} → ${item.text}${marks ? `  [${marks}]` : ''}`);
 });
 console.log(`\n${model}, ${style}, ${ms} ms`);

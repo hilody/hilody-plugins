@@ -44,7 +44,7 @@ t('manifest integrity, required fields, hosts, and icon', () => {
   assert.strictEqual(manifest.metadata.type, 'ai-translate');
   assert.strictEqual(manifest.metadata.apiVersion, 1);
   assert.strictEqual(manifest.metadata.name, 'GLM Translate');
-  assert.strictEqual(manifest.metadata.version, 1);
+  assert.strictEqual(manifest.metadata.version, 2);
   assert.strictEqual(manifest.metadata.author, 'hilody');
   assert.deepStrictEqual(manifest.metadata.hosts, ['api.z.ai', 'open.bigmodel.cn']);
   for (const h of manifest.metadata.hosts) assert.ok(!h.includes('*'), 'no wildcard host');

@@ -39,7 +39,7 @@ const defaultCryptoJS = {
  * Builds the whole plugin as one script (load() calls are inlined, each file
  * once, like the runtime's single global scope) and returns its execute.
  */
-function loadPlugin(pluginDir, { fetch, config = {}, logs = [] }) {
+function loadPlugin(pluginDir, { fetch, config = {}, logs = [], script = 'translate' }) {
   const srcDir = path.join(pluginDir, 'src');
   const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'), 'utf8'));
   const loaded = new Set();
@@ -50,7 +50,7 @@ function loadPlugin(pluginDir, { fetch, config = {}, logs = [] }) {
     const code = fs.readFileSync(path.join(srcDir, name), 'utf8');
     return code.replace(/^\s*load\(['"]([^'"]+)['"]\);?\s*$/gm, (_, dep) => inline(dep));
   };
-  const code = inline(manifest.script.translate);
+  const code = inline(manifest.script[script]);
   const localConfig = {
     getItem: (key) => (Object.prototype.hasOwnProperty.call(config, key) ? config[key] : null),
   };
