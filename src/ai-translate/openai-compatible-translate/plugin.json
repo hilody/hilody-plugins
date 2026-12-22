@@ -3,7 +3,7 @@
     "apiVersion": 1,
     "type": "ai-translate",
     "name": "OpenAI-compatible Translate",
-    "version": 6,
+    "version": 7,
     "hosts": [
       "api.deepseek.com",
       "api.openai.com",
@@ -28,10 +28,18 @@
     ],
     "languages": ["*"],
     "author": "hilody",
-    "description": "Translates lyrics line by line with any OpenAI-compatible API (DeepSeek, OpenRouter, Groq, Together, SiliconFlow, etc.), keeping the singer’s voice and the lines in sync. Configure your Base URL, API key and Model name in settings."
+    "description": "Translates lyrics line by line with any OpenAI-compatible API (DeepSeek, OpenRouter, Groq, Together, SiliconFlow, etc.), keeping the singer’s voice and the lines in sync. Configure your Base URL, API key and Model name in settings. Also transliterates Japanese, Chinese and Korean lyrics."
   },
   "script": {
-    "translate": "translate.js"
+    "translate": "translate.js",
+    "romanize": "romanize.js"
+  },
+  "romanize": {
+    "languages": ["ja", "zh", "ko"],
+    "ruby": true,
+    "maxLines": 30,
+    "maxChars": 1500,
+    "timeoutSec": 90
   },
   "translate": {
     "languages": [

@@ -3,7 +3,7 @@
     "apiVersion": 1,
     "type": "ai-translate",
     "name": "Mistral Translate",
-    "version": 1,
+    "version": 2,
     "hosts": [
       "api.mistral.ai"
     ],
@@ -11,10 +11,18 @@
       "*"
     ],
     "author": "hilody",
-    "description": "Translates lyrics line by line with the Mistral AI API, keeping the singer’s voice and the lines in sync. Strong European and multilingual quality. Needs your own API key from console.mistral.ai; the lines, and the title, artist and lyrics when song context is on, are sent to Mistral."
+    "description": "Translates lyrics line by line with the Mistral AI API, keeping the singer’s voice and the lines in sync. Strong European and multilingual quality. Needs your own API key from console.mistral.ai; the lines, and the title, artist and lyrics when song context is on, are sent to Mistral. Also transliterates Japanese, Chinese and Korean lyrics."
   },
   "script": {
-    "translate": "translate.js"
+    "translate": "translate.js",
+    "romanize": "romanize.js"
+  },
+  "romanize": {
+    "languages": ["ja", "zh", "ko"],
+    "ruby": true,
+    "maxLines": 30,
+    "maxChars": 1500,
+    "timeoutSec": 90
   },
   "translate": {
     "languages": [
