@@ -104,6 +104,8 @@ Official plugin repository for [Hilody](https://github.com/hilody/hilody) — co
 | OpenAI-compatible Translate | API key & model | OpenRouter, Groq, DeepSeek, or custom endpoint |
 | Qwen Translate | API key & model | Alibaba Cloud DashScope API |
 
+All ten also transliterate Japanese, Chinese and Korean lyrics (romaji with furigana, pinyin, Revised Romanization), in apps that support AI transliteration.
+
 ### AI Chat (10)
 
 | Plugin | Setup | Notes |

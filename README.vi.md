@@ -104,6 +104,8 @@ Kho plugin chính thức cho [Hilody](https://github.com/hilody/hilody) — bao 
 | OpenAI-compatible Translate | API key & model | OpenRouter, Groq, DeepSeek hoặc endpoint tuỳ chỉnh |
 | Qwen Translate | API key & model | Alibaba Cloud DashScope API |
 
+Cả mười plugin còn phiên âm được lời tiếng Nhật, Trung, Hàn (romaji kèm furigana, pinyin, Revised Romanization), trên bản app có hỗ trợ phiên âm bằng AI.
+
 ### Trợ lý AI — AI Chat (10)
 
 | Plugin | Yêu cầu | Mô tả |
