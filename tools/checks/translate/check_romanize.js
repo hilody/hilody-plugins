@@ -4,6 +4,7 @@
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
+const vm = require('vm');
 const { loadPlugin, makeResponse } = require('../../harness/translate_harness');
 
 const ROOT = path.join(__dirname, '..', '..', '..', 'src', 'ai-translate');
@@ -106,11 +107,103 @@ for (slug of SLUGS) {
     assert.deepStrictEqual(result.ok[1].segments, [{ text: '里', ruby: 'さと' }, { text: '〜 さと？' }]);
   });
 
-  t('counter and iteration marks take ruby', () => {
-    const lines = ['一ヶ月', '時々', '𠮟る'];
-    const { result } = run(slug, ja(lines), {
-      replies: [model({ '一ヶ月': '[一ヶ月|いっかげつ]', '時々': '[時々|ときどき]', '𠮟る': '[𠮟|しか]る' })],
+  t('the model may change quotes, width, composition or compatibility forms', () => {
+    const pairs = [
+      ['Don’t 夜', "Don't 夜"], ['“夜”', '"夜"'], ['‘夜’', "'夜'"],
+      ['花・里', '花･里'], ['「花」', '｢花｣'], ['花。', '花｡'], ['夜、', '夜､'],
+      ['光がさす', '光がさす'.normalize('NFD')], ['花\t里', '花 里'], ['\ufa19の夜', '\u795eの夜'],
+    ];
+    for (const [a, b] of pairs) {
+      for (const [line, l] of [[a, b], [b, a]]) {
+        const marked = l.replace(/\p{Script=Han}/gu, '[$&|x]');
+        const { result, calls } = run(slug, ja([line]), { replies: [model({ [line]: marked })] });
+        assert.strictEqual(calls.length, 1, line);
+        assert.strictEqual(result.ok[0].segments.map((s) => s.text).join(''), line);
+      }
+    }
+    // Cuts count characters with their marks, on both sides.
+    const nfd = run(slug, ja(['が花'.normalize('NFD')]), { replies: [model({ ['が花'.normalize('NFD')]: 'が[花|はな]' })] });
+    assert.deepStrictEqual(nfd.result.ok[0].segments, [{ text: 'が'.normalize('NFD') }, { text: '花', ruby: 'はな' }]);
+    // The model may keep the decomposed form too.
+    const kept = run(slug, ja(['が花'.normalize('NFD')]), {
+      replies: [model({ ['が花'.normalize('NFD')]: 'が'.normalize('NFD') + '[花|はな]' })] });
+    assert.deepStrictEqual(kept.result.ok, nfd.result.ok);
+    const other = run(slug, ja(['花']), { replies: [model({ '花': '[里|さと]' }), model({ '花': '里' })] });
+    assert.deepStrictEqual(other.result.ok, [{ text: '' }]);
+  });
+
+  t('a mark torn from its character gives no segments', () => {
+    const { result } = run(slug, ja(['花\ufe00']), { replies: [model({ '花\ufe00': '[花|はな]\ufe00' })] });
+    assert.deepStrictEqual(result.ok, [{ text: 'r0' }]);
+  });
+
+  t('without segments, NFD Hangul and curly quotes are the same line', () => {
+    const line = 'I’m 빛나는 별';
+    for (const [a, b] of [[line, line.normalize('NFD').replace('’', "'")], [line.normalize('NFD'), line]]) {
+      const { result, calls } = run(slug, { lines: [a], from: 'ko' }, { replies: [model({ [a]: b })] });
+      assert.strictEqual(calls.length, 1);
+      assert.deepStrictEqual(result.ok, [{ text: 'r0' }]);
+    }
+  });
+
+  t('a refused raised token limit is sent again once with the user limit', () => {
+    const refused = makeResponse(400, { error: { message: 'max_tokens is too large' } });
+    const config = { maxOutputTokens: 4096 };
+    const custom = slug === 'openai-compatible-translate';
+    const { result, calls } = run(slug, ja(SAKURA), { config, replies: [refused, model()] });
+    assert.deepStrictEqual(calls.map((c) => c.maxTokens), custom ? [4096] : [8192, 4096]);
+    assert.strictEqual(custom ? result.kind : result.ok[0].text, custom ? 'invalidResponse' : 'r0');
+    for (const options of [
+      { config: { maxOutputTokens: 8192 }, replies: [refused] },
+      { config, replies: [refused], clock: [0, 30001] },
+      { config, replies: [makeResponse(500, {})] },
+    ]) {
+      assert.strictEqual(run(slug, ja(SAKURA), options).calls.length, 1);
+    }
+    if (!custom) assert.strictEqual(run(slug, ja(SAKURA), { config, replies: [refused, refused] }).result.kind, 'invalidResponse');
+  });
+
+  t('never more than ten sends', () => {
+    const keys = Array.from({ length: 11 }, (_, i) => 'k' + i).join(',');
+    const { result, calls } = run(slug, ja(SAKURA), {
+      config: { apiKeys: keys }, replies: Array(10).fill(makeResponse(401, {})) });
+    assert.strictEqual(calls.length, 10);
+    assert.strictEqual(result.kind, 'auth');
+  });
+
+  t('nothing to read: no call', () => {
+    const { result, calls } = run(slug, ja(['', '♪']), { replies: [] });
+    assert.strictEqual(calls.length, 0);
+    assert.deepStrictEqual(result.ok, [{ text: '' }, { text: '' }]);
+  });
+
+  t('with the real load(), execute is the romanize one', () => {
+    const api = APIS[slug] || openAi;
+    const context = vm.createContext({
+      Response: { success: (data) => ({ data }), error: (error) => ({ error }) },
+      localConfig: { getItem: (key) => (key === 'apiKeys' ? 'k1' : null) },
+      fetch: (url, options) => api.reply(JSON.stringify({ lines: model()(JSON.parse(api.read(JSON.parse(options.body)).user)) })),
+      console,
     });
+    const loaded = new Set();
+    context.load = (name) => {
+      if (loaded.has(name)) return;
+      loaded.add(name);
+      vm.runInContext(fs.readFileSync(path.join(ROOT, slug, 'src', name), 'utf8'), context);
+    };
+    context.load('romanize.js');
+    const result = context.execute(ja(['花']));
+    assert.strictEqual(JSON.stringify(result), '{"data":[{"text":"r0"}]}');
+  });
+
+  t('counter and iteration marks take ruby', () => {
+    const lines = ['一ヶ月', '時々', '𠮟る', '一ヵ所', '〆切', '1人'];
+    const { result } = run(slug, ja(lines), {
+      replies: [model({ '一ヶ月': '[一ヶ月|いっかげつ]', '時々': '[時々|ときどき]', '𠮟る': '[𠮟|しか]る',
+        '一ヵ所': '[一ヵ所|いっかしょ]', '〆切': '[〆切|しめきり]', '1人': '[1人|ひとり]' })],
+    });
+    assert.deepStrictEqual(result.ok.slice(3).map((x) => x.segments), [
+      [{ text: '一ヵ所', ruby: 'いっかしょ' }], [{ text: '〆切', ruby: 'しめきり' }], [{ text: '1人', ruby: 'ひとり' }]]);
     assert.deepStrictEqual(result.ok[0].segments, [{ text: '一ヶ月', ruby: 'いっかげつ' }]);
     assert.deepStrictEqual(result.ok[1].segments, [{ text: '時々', ruby: 'ときどき' }]);
     assert.deepStrictEqual(result.ok[2].segments, [{ text: '𠮟', ruby: 'しか' }, { text: 'る' }]);
@@ -163,6 +256,10 @@ for (slug of SLUGS) {
     const none = () => [];
     assert.deepStrictEqual(run(slug, ja(SAKURA.slice(0, 3)), { replies: [none, none] }).result.ok,
       [{ text: '' }, { text: '' }, { text: '' }]);
+    // The chunk counts, not the lines sent.
+    assert.strictEqual(run(slug, ja(['花', '夜', '里', '♪']), { replies: [none, none] }).result.kind, 'invalidResponse');
+    const two = model({ '夜': null, '里': null });
+    assert.strictEqual(run(slug, ja(['花', '夜', '里', '♪']), { replies: [two, two] }).result.ok.length, 4);
   });
 
   t('429 and 401 keep their kind', () => {
@@ -211,6 +308,7 @@ for (slug of SLUGS) {
     assert.strictEqual(calls[0].maxTokens, slug === 'openai-compatible-translate' ? 256 : 8192);
     assert.ok(!/ZZ|STYLE:/.test(calls[0].system + calls[0].user));
     assert.match(calls[0].system, /Mark every kanji/);
+    assert.match(calls[0].system, /Hepburn/);
     assert.deepStrictEqual(calls[0].sent.song, { lyrics });
     assert.strictEqual(run(slug, ja(SAKURA, { song: { lyrics: SAKURA.join('\n') } })).calls[0].sent.song, undefined);
     assert.strictEqual(run(slug, ja(SAKURA, { song: { lyrics } }), { config: { useSongContext: 'false' } }).calls[0].sent.song, undefined);
@@ -218,6 +316,9 @@ for (slug of SLUGS) {
 }
 
 slug = 'gemini-translate';
+t('a user limit above the floor is kept', () => {
+  assert.strictEqual(run(slug, ja(['花']), { config: { maxOutputTokens: 16384 } }).calls[0].maxTokens, 16384);
+});
 t('gemma is not told that "l" is a language', () => {
   const { calls } = run(slug, ja(['花']), { config: { model: 'gemma-4-31b-it' } });
   assert.ok(!calls[0].system.includes('"l": language'));

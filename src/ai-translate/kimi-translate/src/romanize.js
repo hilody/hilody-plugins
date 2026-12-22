@@ -46,15 +46,15 @@ function romanizePrompt(from, wantMarks) {
   ].join('\n');
 }
 
-/** One code point of a line as compared: any space, full or half width punctuation. */
-function foldChar(c) {
-  if (/\s/.test(c)) return ' ';
-  var code = c.charCodeAt(0);
-  if (code >= 0xff01 && code <= 0xff5e) return String.fromCharCode(code - 0xfee0);
-  if (c === '〜') return '~';
-  if (c === '｡') return '。';
-  if (c === '､') return '、';
-  return c;
+/** Text as compared: any space, width, composition or quote style. */
+function fold(text) {
+  return text.normalize('NFKC').replace(/\s/g, ' ').replace(/〜/g, '~')
+    .replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
+}
+
+/** Characters with their combining marks, so NFD and NFC lines count alike. */
+function chars(text) {
+  return text.match(/\P{M}\p{M}*|\p{M}/gu) || [];
 }
 
 /**
@@ -73,16 +73,21 @@ function romanizedItem(line, answer, wantMarks) {
     if (parts[p]) pieces.push({ base: parts[p] });
     if (p + 2 < parts.length) pieces.push({ base: parts[p + 1], ruby: parts[p + 2] });
   }
-  var marked = Array.from(pieces.map(function (piece) { return piece.base; }).join(''));
-  var original = Array.from(line);
+  var bases = pieces.map(function (piece) { return piece.base; }).join('');
+  // Without segments the whole line is enough (NFD Hangul has no marks to group by).
+  if (!wantMarks) return fold(bases) === fold(line) ? { text: answer.text } : null;
+  var marked = chars(bases);
+  var original = chars(line);
   if (marked.length !== original.length) return null;
   for (var i = 0; i < original.length; i++) {
-    if (foldChar(marked[i]) !== foldChar(original[i])) return null;
+    if (fold(marked[i]) !== fold(original[i])) return null;
   }
-  if (!wantMarks || parts.length === 1) return { text: answer.text };
+  if (parts.length === 1) return { text: answer.text };
 
   // Ruby only when every mark sits on Han characters and no Han is left bare.
   var complete = pieces.every(function (piece) {
+    // A mark torn from its character would shift the cuts.
+    if (/^\p{M}/u.test(piece.base)) return false;
     if (piece.ruby === undefined) return !/\p{Script=Han}/u.test(piece.base);
     return piece.ruby !== '' && /^[\p{Script=Han}々〇〆ヶヵ\p{Nd}]+$/u.test(piece.base) &&
       /[\p{Script=Han}〇〆]/u.test(piece.base);
@@ -92,7 +97,7 @@ function romanizedItem(line, answer, wantMarks) {
   return {
     text: answer.text,
     segments: pieces.map(function (piece) {
-      var length = Array.from(piece.base).length;
+      var length = chars(piece.base).length;
       var segment = { text: original.slice(at, at + length).join('') };
       at += length;
       if (piece.ruby !== undefined) segment.ruby = piece.ruby;
@@ -118,6 +123,7 @@ execute = function (input) {
     return Response.error('Add an API key in the plugin settings', { kind: 'auth' });
   }
   // A custom server (baseUrl) may refuse a larger limit than the user set.
+  var userTokens = settings.maxOutputTokens;
   if (!settings.baseUrl) settings.maxOutputTokens = Math.max(settings.maxOutputTokens, 8192);
 
   var out = lines.map(function () { return { text: '' }; });
@@ -142,6 +148,12 @@ execute = function (input) {
   }
 
   var first = translateLines(lines, todo, system, settings, song, budget);
+  // A small model (moonshot-v1-8k) refuses the raised limit: once more with the user's.
+  if (first.error && first.kind === 'invalidResponse' && settings.maxOutputTokens > userTokens &&
+      budget.left > 0 && Date.now() - started <= 30000) {
+    settings.maxOutputTokens = userTokens;
+    first = translateLines(lines, todo, system, settings, song, budget);
+  }
   if (first.error) return Response.error(first.error, errorOptions(first));
   take(first);
 
@@ -156,8 +168,9 @@ execute = function (input) {
   }
 
   // Short chunks (a song's last lines) would fail for one bad line, forever.
-  if (todo.length >= 4 && failed.length * 2 > todo.length) {
-    return Response.error('The model returned no usable transliteration for ' + failed.length + ' of ' + todo.length + ' lines',
+  // Counted on the whole chunk, as the app does.
+  if (lines.length >= 4 && failed.length * 2 > lines.length) {
+    return Response.error('The model returned no usable transliteration for ' + failed.length + ' of ' + lines.length + ' lines',
       { kind: 'invalidResponse' });
   }
   return Response.success(out);
