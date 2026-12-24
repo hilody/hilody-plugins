@@ -706,6 +706,49 @@ function lex(source) {
   return { code: code.join(''), bare: bare.join(''), strings };
 }
 
+// Names a script may expect from a browser or Node which the app's engine lacks.
+const MISSING = /(?<![.\w$])(require|setTimeout|setInterval|XMLHttpRequest|WebSocket|eval|Function|URL|URLSearchParams|TextEncoder|TextDecoder|Intl|Buffer|process|structuredClone|cacheStorage|Headers|AbortController)(?![\w$])/g;
+
+/** Whether the code declares `word` itself (or asks with typeof before it uses it). */
+function declares(bare, word) {
+  const w = `${word}(?![\\w$])`;
+  return new RegExp([
+    `typeof\\s+${w}`,
+    `(?<![\\w$])(function|var|let|const|class)\\s+${w}`,
+    `(?<![\\w$])function\\b[^()]*\\([^()]*(?<![.\\w$])${w}[^()]*\\)`,
+    `\\([^()]*(?<![.\\w$])${w}[^()]*\\)\\s*=>|(?<![.\\w$])${w}\\s*=>`,
+    `catch\\s*\\(\\s*${w}`,
+    `(?<![.\\w$])${w}\\s*\\([^()]*\\)\\s*\\{`, // a method
+    `(?<![.\\w$])${w}\\s*(:|=(?!=))`,
+  ].join('|')).test(bare);
+}
+
+/** How a file defines `execute`: only a property of the global object is found by the app. */
+function executeIn(bare) {
+  const depth = [];
+  let open = 0;
+  for (let i = 0; i < bare.length; i++) {
+    if ('})]'.includes(bare[i])) open--;
+    depth[i] = open;
+    if ('{(['.includes(bare[i])) open++;
+  }
+  const found = { global: false };
+  const pattern = /(?<![.\w$])(?:(function)\s+execute(?![\w$])|(const|let)\s+execute(?![\w$])|(var\s+)?(globalThis\s*\.\s*)?execute\s*=(?![=>]))/g;
+  for (const m of bare.matchAll(pattern)) {
+    const [, fn, lexical, declared, explicit] = m;
+    if (depth[m.index] === 0) {
+      if (lexical) found.lexical = m.index;
+      else found.global = true;
+    } else if (!fn && !lexical && !declared) {
+      // "execute = ..." or "globalThis.execute = ..." inside a block still makes a global.
+      found.assigned = m.index;
+    } else if (explicit) {
+      found.assigned = m.index;
+    }
+  }
+  return found;
+}
+
 function checkScripts({ manifest, scripts }, error, warn) {
   const lexed = new Map();
   for (const [name, source] of scripts) {
@@ -720,18 +763,47 @@ function checkScripts({ manifest, scripts }, error, warn) {
   }
   const at = (name, text, index) => `src/${name}:${text.slice(0, index).split('\n').length}`;
   const loadsOf = new Map();
+  const dynamicLoad = new Set();
   const read = new Set();
   let dynamicRead = false;
   const literals = new Set();
   const config = manifest.config.map((f) => f.key);
+  const allBare = [...lexed.values()].map((f) => f.bare).join('\n');
+  const checkUrl = (literal, name, file) => {
+    const found = /^(https?):\/\/([^/?#\s]*)/i.exec(literal.value);
+    if (!found || !found[2] || found[2].includes('${')) return;
+    let url;
+    try {
+      url = new URL(`https://${found[2]}`);
+    } catch (e) {
+      return;
+    }
+    const before = file.code.slice(Math.max(0, literal.at - 40), literal.at);
+    // A Referer or Origin header names a site, it requests nothing from it.
+    if (/(?<![\w$])(referer|origin)(['"]?\s*:|['"]\s*\]\s*=)\s*$/i.test(before)) return;
+    // Only a URL written straight into fetch() is certain to be requested.
+    const fetched = /(?<![\w$])fetch\s*\(\s*$/.test(before);
+    const report = fetched ? error : warn;
+    const where = at(name, file.code, literal.at);
+    const host = url.hostname.toLowerCase();
+    if (found[1].toLowerCase() === 'http' && fetched) error(where, 'fetch() only reaches https URLs');
+    if (url.username || url.password) report(where, 'a URL with a user or password is blocked');
+    // A written port is refused, ":443" included.
+    if (/(\]|^[^[\]]*):\d+$/.test(found[2])) report(where, 'a URL with a port is blocked (only a "url" setting of the user may have one)');
+    if (net.isIP(host.replace(/^\[|\]$/g, ''))) report(where, `the app never requests an IP address ("${host}")`);
+    else if (/^[a-z0-9.-]+$/.test(host) && !hostAllowed(host, manifest.hosts)) report(where, `the host "${host}" is not in metadata.hosts; a request to it is blocked`);
+  };
   for (const [name, file] of lexed) {
     loadsOf.set(name, []);
-    for (const m of file.code.matchAll(/(?<![.\w$])load\s*\(\s*(['"])(.*?)\1\s*\)/g)) {
-      if (m[2] === 'crypto.js') continue;
-      if (scripts.has(m[2])) loadsOf.get(name).push(m[2]);
+    // A match inside a string or a comment is not code.
+    const calls = (regexp) => [...file.code.matchAll(regexp)].filter((m) => file.bare[m.index] !== ' ');
+    for (const m of calls(/(?<![.\w$])load\s*\(\s*(?:(['"])([^'"\\]*)\1\s*\))?/g)) {
+      if (m[2] === undefined) dynamicLoad.add(name);
+      else if (m[2] === 'crypto.js') continue;
+      else if (scripts.has(m[2])) loadsOf.get(name).push(m[2]);
       else error(at(name, file.code, m.index), `load("${m[2]}"): there is no src/${m[2]}`);
     }
-    for (const m of file.code.matchAll(/localConfig\s*\.\s*getItem\s*\(\s*(?:(['"])(.*?)\1\s*\))?/g)) {
+    for (const m of calls(/localConfig\s*\.\s*getItem\s*\(\s*(?:(['"])([^'"\\]*)\1\s*\))?/g)) {
       if (m[2] === undefined) {
         dynamicRead = true;
       } else {
@@ -741,28 +813,35 @@ function checkScripts({ manifest, scripts }, error, warn) {
     }
     for (const literal of file.strings) {
       literals.add(literal.value);
-      const url = /^(https?):\/\/([A-Za-z0-9.-]+)(?=[:/?#]|$)/.exec(literal.value);
-      if (!url) continue;
-      const host = url[2].toLowerCase();
-      // Only a URL written straight into fetch() is certain to be requested.
-      const fetched = /(?<![\w$])fetch\s*\(\s*$/.test(file.code.slice(Math.max(0, literal.at - 40), literal.at));
-      const report = fetched ? error : warn;
-      const where = at(name, file.code, literal.at);
-      if (url[1] === 'http' && fetched) error(where, 'fetch() only reaches https URLs');
-      if (!hostAllowed(host, manifest.hosts)) report(where, `the host "${host}" is not in metadata.hosts; a request to it is blocked`);
+      checkUrl(literal, name, file);
     }
-    for (const m of file.bare.matchAll(/(?<![.\w$])(require|setTimeout|setInterval|XMLHttpRequest|WebSocket|eval|Function)\s*\(/g)) {
-      const own = new RegExp(`function\\s+${m[1]}\\b|\\b(var|let|const)\\s+${m[1]}\\b`).test(file.bare);
-      if (!own) error(at(name, file.bare, m.index), `${m[1]} does not exist in the app's script engine`);
+    for (const m of file.bare.matchAll(MISSING)) {
+      const word = m[1];
+      const after = file.bare.slice(m.index + m[0].length);
+      const called = /^\s*\(/.test(after);
+      const member = /^\s*\./.test(after);
+      const constructed = /(?<![\w$])new\s+$/.test(file.bare.slice(Math.max(0, m.index - 20), m.index));
+      if (!(called || member || constructed) || declares(allBare, word)) continue;
+      error(at(name, file.bare, m.index), `${word} does not exist in the app's script engine`);
     }
-    const asyncExecute = /async\s+function\s+execute\b/.exec(file.bare);
+    const asyncExecute = /async\s+function\s+execute\b|(?<![.\w$])(?:globalThis\s*\.\s*)?execute\s*=\s*async\b/.exec(file.bare);
     if (asyncExecute) error(at(name, file.bare, asyncExecute.index), 'execute must not be async: a promise is not a result');
   }
   for (const [key, entry] of Object.entries(manifest.scripts)) {
     if (!lexed.has(entry)) continue;
     const reached = new Set([entry]);
     for (const name of reached) for (const next of loadsOf.get(name) || []) reached.add(next);
-    if (![...reached].some((n) => lexed.has(n) && /function\s+execute\s*\(|(?<![.\w$])execute\s*=[^=]/.test(lexed.get(n).bare))) {
+    const found = [...reached].filter((n) => lexed.has(n)).map((n) => ({ name: n, ...executeIn(lexed.get(n).bare) }));
+    if (found.some((f) => f.global)) continue;
+    const lexical = found.find((f) => f.lexical !== undefined);
+    const nested = found.find((f) => f.assigned !== undefined);
+    if (lexical) {
+      error(at(lexical.name, lexed.get(lexical.name).bare, lexical.lexical), 'a const or let "execute" is not a global: declare it with "function execute(input)"');
+    } else if (nested) {
+      warn(`script.${key}`, 'not checked here: "execute" is only assigned inside a block; it must have run by the time the app calls it');
+    } else if ([...reached].some((n) => dynamicLoad.has(n))) {
+      warn(`script.${key}`, 'not checked here: no "execute" in the files loaded by a literal name');
+    } else {
       error(`script.${key}`, `src/${entry} defines no global function execute(input)`);
     }
   }
