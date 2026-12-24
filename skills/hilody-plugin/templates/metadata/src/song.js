@@ -30,12 +30,13 @@ function execute(input) {
   } catch (e) {}
   if (!Array.isArray(songs)) return Response.error('Reply has no song list', { kind: 'invalidResponse' });
 
-  return Response.success(songs.slice(0, 10).map(function (song) {
+  var known = songs.filter(function (song) { return song && song.id && song.title; });
+  return Response.success(known.slice(0, 10).map(function (song) {
     return {
       id: String(song.id),
       title: song.title,
       artists: song.artists,
-      durationMs: song.durationMs,
+      durationMs: song.durationMs > 0 ? Math.round(song.durationMs) : undefined,
       // Pictures are shown only from a host in metadata.hosts.
       releases: song.album ? [{ album: song.album, date: song.date, artworkUrl: song.cover }] : []
     };
