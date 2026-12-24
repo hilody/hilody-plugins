@@ -1,0 +1,24 @@
+{
+ "err": 0,
+ "data": {
+  "total": 1,
+  "items": [
+   {
+    "encodeId": "LPmdYJOS0Pd3",
+    "title": "shape of you ed sheeran",
+    "duration": 162,
+    "thumbnail": "https://photo-resize-zmp3.zmdcdn.me/w94_r1x1_jpeg/cover/1/b/c/3/1bc3a5ddaaa3872fd439a90de272c0d1.jpg",
+    "thumbnailM": "https://photo-resize-zmp3.zmdcdn.me/w240_r1x1_jpeg/cover/1/b/c/3/1bc3a5ddaaa3872fd439a90de272c0d1.jpg",
+    "artists": [
+     {
+      "name": "Ambient Aura"
+     }
+    ],
+    "album": {
+     "title": "impossible riize",
+     "thumbnail": "https://photo-resize-zmp3.zmdcdn.me/w165_r1x1_jpeg/cover/1/b/c/3/1bc3a5ddaaa3872fd439a90de272c0d1.jpg"
+    }
+   }
+  ]
+ }
+}

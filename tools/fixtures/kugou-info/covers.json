@@ -1,0 +1,19 @@
+{
+ "status": 1,
+ "errcode": 0,
+ "data": {
+  "total": 1,
+  "info": [
+   {
+    "album_audio_id": 665150397,
+    "songname": "Shape Of You Ed Sheeran",
+    "singername": "Heavenly Harmony",
+    "album_name": "Garden Of Banban",
+    "duration": 234,
+    "trans_param": {
+     "union_cover": "http://imge.kugou.com/stdmusic/{size}/20240814/20240814225313817897.jpg"
+    }
+   }
+  ]
+ }
+}

@@ -1,0 +1,27 @@
+{
+ "items": [
+  {
+   "id": 1052,
+   "name": "千本桜",
+   "artistString": "Giga feat. kradness",
+   "songType": "Remix",
+   "lengthSeconds": 210,
+   "thumbUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/21819505/21819505",
+   "albums": [
+    {
+     "id": 1104,
+     "name": "KRAD VORTEX",
+     "discType": "Album",
+     "artistString": "kradness",
+     "releaseDate": {
+      "day": 4,
+      "isEmpty": false,
+      "month": 12,
+      "year": 2013
+     },
+     "coverPictureMime": "image/jpeg"
+    }
+   ]
+  }
+ ]
+}

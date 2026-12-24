@@ -1,0 +1,72 @@
+{
+ "err": 0,
+ "msg": "Success",
+ "data": {
+  "items": [
+   {
+    "encodeId": "19jDNpwpsosL",
+    "title": "You Belong With Me (Taylor’s Version)",
+    "artistsNames": "Taylor Swift",
+    "duration": 231,
+    "releaseDate": 1617840000,
+    "artists": [
+     {
+      "name": "Taylor Swift"
+     }
+    ],
+    "album": {
+     "title": "Fearless (Taylor's Version)",
+     "releaseDate": "09/04/2021",
+     "artists": [
+      {
+       "name": "Taylor Swift"
+      }
+     ]
+    }
+   },
+   {
+    "encodeId": "M1Hs1fY0xjFE",
+    "title": "You Belong With Me",
+    "artistsNames": "Taylor Swift",
+    "duration": 231,
+    "releaseDate": 1271610000,
+    "artists": [
+     {
+      "name": "Taylor Swift"
+     }
+    ],
+    "album": {
+     "title": "Fearless (Karaoke Version)",
+     "releaseDate": "01/01/2009",
+     "artists": [
+      {
+       "name": "Taylor Swift"
+      }
+     ]
+    }
+   },
+   {
+    "encodeId": "U6mG80FJ0PwI",
+    "title": "You Belong With Me (Radio Mix)",
+    "artistsNames": "Taylor Swift",
+    "duration": 231,
+    "releaseDate": 1247443200,
+    "artists": [
+     {
+      "name": "Taylor Swift"
+     }
+    ],
+    "album": {
+     "title": "You Belong With Me - Radio Mix (Single)",
+     "releaseDate": "01/01/2009",
+     "artists": [
+      {
+       "name": "Taylor Swift"
+      }
+     ]
+    }
+   }
+  ],
+  "total": 3
+ }
+}

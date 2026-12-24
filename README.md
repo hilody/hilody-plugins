@@ -4,7 +4,7 @@
 
 # hilody-plugins
 
-Official plugin repository for [Hilody](https://github.com/hilody/hilody) — covering lyrics sources, audio streaming, lyrics translation, and AI chat assistants.
+Official plugin repository for [Hilody](https://github.com/hilody/hilody) — covering lyrics sources, audio streaming, lyrics translation, AI chat assistants, and song metadata.
 
 > Seekbar skins have moved to [hilody/hilody-skins](https://github.com/hilody/hilody-skins).
 
@@ -121,9 +121,24 @@ All ten also transliterate Japanese, Chinese and Korean lyrics (romaji with furi
 | OpenAI-compatible | Preset & API key | OpenAI, DeepSeek, OpenRouter, Groq, Gemini, or custom URL |
 | Qwen Chat | API key | Alibaba Cloud DashScope Qwen API with tool support (Intl & China) |
 
+### Metadata (10)
+
+| Plugin | Setup | Notes |
+| :--- | :--- | :--- |
+| Bugs | None | Korean catalog; unofficial API |
+| iTunes | None | Apple's iTunes Search API: album, date, track numbers |
+| KuGou | None | Chinese catalog; unofficial API, no dates or track numbers |
+| MusicBrainz | None | Open music database: album, date, track numbers |
+| NetEase Cloud Music | None | Unofficial web API: album, date, track numbers |
+| TheAudioDB | None | Needs the artist; album, disc and track numbers |
+| TouhouDB | None | Touhou arrangements |
+| UtaiteDB | None | Utaite covers |
+| VocaDB | None | Vocaloid songs |
+| ZingMP3 | None | Vietnamese catalog; unofficial web API |
+
 ## Developing Plugins
 
-Each plugin lives in `src/<type>/<slug>/`, where `<type>` matches `metadata.type` (`lyrics`, `streaming`, `translate`, `ai-translate`, `ai-chat`). Built packages are output flat into `dist/<slug>/` alongside the root [`plugins.json`](./plugins.json) index.
+Each plugin lives in `src/<type>/<slug>/`, where `<type>` matches `metadata.type` (`lyrics`, `streaming`, `translate`, `ai-translate`, `ai-chat`, `metadata`). Built packages are output flat into `dist/<slug>/` alongside the root [`plugins.json`](./plugins.json) index.
 
 ```
 src/<type>/<slug>/

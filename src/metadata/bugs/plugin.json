@@ -1,0 +1,18 @@
+{
+  "metadata": {
+    "apiVersion": 1,
+    "type": "metadata",
+    "name": "Bugs",
+    "version": 1,
+    "hosts": [
+      "m.bugs.co.kr",
+      "image.bugsm.co.kr"
+    ],
+    "languages": ["*"],
+    "author": "hilody",
+    "description": "Looks up song title, artists, album, date, disc and track numbers in the Korean service Bugs (m.bugs.co.kr) through its unofficial mobile API. Not affiliated with Bugs; it may stop working when the service changes."
+  },
+  "script": {
+    "song": "song.js"
+  }
+}

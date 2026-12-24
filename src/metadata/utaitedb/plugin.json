@@ -1,0 +1,25 @@
+{
+  "metadata": {
+    "apiVersion": 1,
+    "type": "metadata",
+    "name": "UtaiteDB",
+    "version": 1,
+    "hosts": [
+      "utaitedb.net",
+      "nicovideo.cdn.nimg.jp",
+      "i.ytimg.com",
+      "i1.ytimg.com",
+      "i0.hdslb.com",
+      "i1.hdslb.com",
+      "i2.hdslb.com",
+      "i1.sndcdn.com",
+      "f4.bcbits.com"
+    ],
+    "languages": ["*"],
+    "author": "hilody",
+    "description": "Looks up utaite covers: title, artists, albums and dates in UtaiteDB (utaitedb.net)."
+  },
+  "script": {
+    "song": "song.js"
+  }
+}

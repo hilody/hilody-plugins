@@ -51,6 +51,9 @@ def plugin_dirs() -> list[pathlib.Path]:
                 meta = json.loads((plugin_dir / "plugin.json").read_text(encoding="utf-8"))["metadata"]
                 if meta["type"] != type_dir.name:
                     raise SystemExit(f"{plugin_dir}: type {meta['type']!r} is not its folder {type_dir.name!r}")
+                # The build folder and the app's install id come from the slug alone.
+                if any(p.name == plugin_dir.name for p in found):
+                    raise SystemExit(f"{plugin_dir}: another plugin type already has the slug {plugin_dir.name!r}")
                 found.append(plugin_dir)
     return sorted(found, key=lambda p: p.name)  # catalog order stays by slug
 

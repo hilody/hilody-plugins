@@ -1,0 +1,27 @@
+{
+ "items": [
+  {
+   "id": 1041,
+   "name": "Bad Apple!! feat.nomico",
+   "artistString": "Masayoshi Minoshima feat. nomico",
+   "songType": "Arrangement",
+   "lengthSeconds": 317,
+   "thumbUrl": "https://i.ytimg.com/vi/_aTq73Oz2hU/default.jpg",
+   "albums": [
+    {
+     "id": 82,
+     "name": "Lovelight",
+     "discType": "Fanmade",
+     "artistString": "Masayoshi Minoshima, Ryo Ohnuki, Alstroemeria Records feat. nomico",
+     "releaseDate": {
+      "day": 20,
+      "isEmpty": false,
+      "month": 5,
+      "year": 2007
+     },
+     "coverPictureMime": "image/png"
+    }
+   ]
+  }
+ ]
+}

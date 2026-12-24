@@ -1,0 +1,87 @@
+{
+ "items": [
+  {
+   "id": 1052,
+   "name": "千本桜",
+   "artistString": "Giga feat. kradness",
+   "songType": "Remix",
+   "lengthSeconds": 210,
+   "publishDate": "2013-09-13T00:00:00Z",
+   "albums": [
+    {
+     "name": "KRAD VORTEX",
+     "discType": "Album",
+     "artistString": "kradness",
+     "releaseDate": {
+      "day": 4,
+      "isEmpty": false,
+      "month": 12,
+      "year": 2013
+     }
+    },
+    {
+     "name": "KRAD VORTEX（初回限定盤）",
+     "discType": "Album",
+     "artistString": "kradness",
+     "releaseDate": {
+      "day": 4,
+      "isEmpty": false,
+      "month": 12,
+      "year": 2013
+     }
+    }
+   ]
+  },
+  {
+   "id": 39,
+   "name": "千本桜",
+   "artistString": "黒うさP feat. 初音ミク",
+   "songType": "Original",
+   "lengthSeconds": 244,
+   "publishDate": "2011-09-17T00:00:00Z",
+   "albums": []
+  },
+  {
+   "id": 23531,
+   "name": "千本桜",
+   "artistString": "黒うさP feat. 花たん",
+   "songType": "Cover",
+   "lengthSeconds": 244,
+   "publishDate": "2015-10-12T00:00:00Z",
+   "albums": [
+    {
+     "name": "百狐千樂",
+     "discType": "EP",
+     "artistString": "cordelia feat. 花たん",
+     "releaseDate": {
+      "day": 31,
+      "isEmpty": false,
+      "month": 12,
+      "year": 2012
+     }
+    }
+   ]
+  },
+  {
+   "id": 55036,
+   "name": "千本桜",
+   "artistString": "てにをは feat. Ado",
+   "songType": "Remix",
+   "lengthSeconds": 239,
+   "publishDate": "2021-12-29T00:00:00Z",
+   "albums": [
+    {
+     "name": "千本桜",
+     "discType": "Single",
+     "artistString": "Ado",
+     "releaseDate": {
+      "day": 29,
+      "isEmpty": false,
+      "month": 12,
+      "year": 2021
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,59 @@
+{
+ "status": 1,
+ "errcode": 0,
+ "data": {
+  "total": 480,
+  "info": [
+   {
+    "songname": "晴天",
+    "singername": "周杰伦",
+    "album_name": "叶惠美",
+    "duration": 269,
+    "album_audio_id": 32100650,
+    "hash": "b3a52a7a958bf0aed0ebfba2e9a818b7"
+   },
+   {
+    "songname": "晴天",
+    "singername": "蓝心羽",
+    "album_name": "网瘾少女叽",
+    "duration": 176,
+    "album_audio_id": 130783548,
+    "hash": "48c685f679ffc7cf08b8a8341ca9db44"
+   },
+   {
+    "songname": "晴天 (温柔女声版)",
+    "singername": "吉拉朵",
+    "album_name": "晴天 (温柔女声版)",
+    "duration": 130,
+    "album_audio_id": 464881361,
+    "hash": "91a662a6dd6f74a96b0a7609eaefdf3a"
+   },
+   {
+    "songname": "晴天 (Live)",
+    "singername": "周杰伦",
+    "album_name": "周杰伦 2004 无与伦比 演唱会 Live CD",
+    "duration": 299,
+    "album_audio_id": 68426443,
+    "hash": "eb2cd30dd7258994f008e6dbdce79024"
+   },
+   {
+    "songname": "晴天",
+    "singername": "欧阳耀莹",
+    "album_name": "欧阳耀莹 Cover合辑",
+    "duration": 144,
+    "album_audio_id": 143059440,
+    "hash": "25401378af7f84258a60d2a3fb3463d3",
+    "group": [
+     {
+      "songname": "晴天",
+      "singername": "欧阳耀莹",
+      "album_name": "欧阳耀莹 Cover合辑",
+      "duration": 147,
+      "album_audio_id": 419212778,
+      "hash": "fe73d945ae698b52ab433c308f8e81d2"
+     }
+    ]
+   }
+  ]
+ }
+}

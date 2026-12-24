@@ -1,0 +1,116 @@
+{
+ "code": 200,
+ "result": {
+  "songs": [
+   {
+    "id": 1357116203,
+    "name": "Kill This Love",
+    "cd": "01",
+    "no": 1,
+    "dt": 189052,
+    "publishTime": 1554393600000,
+    "alia": [],
+    "ar": [
+     {
+      "name": "BLACKPINK"
+     }
+    ],
+    "al": {
+     "name": "KILL THIS LOVE",
+     "id": 78356262
+    }
+   },
+   {
+    "id": 1849410076,
+    "name": "Kill This Love (Live)",
+    "cd": "01",
+    "no": 1,
+    "dt": 191820,
+    "publishTime": 1622476800000,
+    "alia": [],
+    "ar": [
+     {
+      "name": "BLACKPINK"
+     }
+    ],
+    "al": {
+     "name": "BLACKPINK 2021 'THE SHOW' LIVE",
+     "id": 128240387
+    }
+   },
+   {
+    "id": 2677328051,
+    "name": "KILL THIS LOVE (ROCK VERSION)",
+    "cd": "01",
+    "no": 0,
+    "dt": 203337,
+    "publishTime": 0,
+    "alia": [],
+    "ar": [
+     {
+      "name": "BLACKPINK"
+     }
+    ],
+    "al": {
+     "name": "",
+     "id": 0
+    }
+   },
+   {
+    "id": 2668397359,
+    "name": "晴天 (原唱 周杰伦)",
+    "cd": "01",
+    "no": 1,
+    "dt": 270738,
+    "publishTime": 1738684800000,
+    "alia": [],
+    "ar": [
+     {
+      "name": "RyaVocal"
+     }
+    ],
+    "al": {
+     "name": "晴天",
+     "id": 260499608
+    }
+   },
+   {
+    "id": 1945894789,
+    "name": "晴天 (钢琴版) [原唱: 周杰伦]",
+    "cd": "01",
+    "no": 4,
+    "dt": 238098,
+    "publishTime": 1652198400000,
+    "alia": [],
+    "ar": [
+     {
+      "name": "纪钧瀚 (Bryan Chi)"
+     }
+    ],
+    "al": {
+     "name": "钢琴放松轻听 流行轻音乐 华语经典",
+     "id": 144681328
+    }
+   },
+   {
+    "id": 254191,
+    "name": "可惜不是你",
+    "cd": "1",
+    "no": 6,
+    "dt": 285827,
+    "publishTime": 1125504000000,
+    "alia": [],
+    "ar": [
+     {
+      "name": "梁静茹"
+     }
+    ],
+    "al": {
+     "name": "丝路",
+     "id": 25394
+    }
+   }
+  ],
+  "songCount": 6
+ }
+}

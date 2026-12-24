@@ -3,8 +3,8 @@
  * Unified check runner for hilody-plugins.
  *
  * Usage:
- *   node tools/check.js              # run offline suite (ai-chat, translate, subtitle rules)
- *   node tools/check.js ai-chat      # run a single group: ai-chat | translate | lyrics | streaming
+ *   node tools/check.js              # run offline suite (ai-chat, translate, metadata, subtitle rules)
+ *   node tools/check.js ai-chat      # run a single group: ai-chat | translate | metadata | lyrics | streaming
  *   node tools/check.js all          # run all groups (includes live network checks in lyrics & streaming)
  */
 
@@ -36,6 +36,9 @@ const GROUPS = {
     run('node', ['tools/harness/chat_harness.js', '--self-test']);
     for (const f of listJs('checks/ai-chat')) run('node', [f]);
   },
+  metadata: () => {
+    for (const f of listJs('checks/metadata')) run('node', [f]);
+  },
   translate: () => {
     for (const f of listJs('checks/translate')) run('node', [f]);
   },
@@ -49,9 +52,9 @@ const GROUPS = {
 
 const targets = process.argv.slice(2);
 const selected = targets.length === 0
-  ? ['ai-chat', 'translate']
+  ? ['ai-chat', 'translate', 'metadata']
   : targets.includes('all')
-    ? ['ai-chat', 'translate', 'lyrics', 'streaming']
+    ? ['ai-chat', 'translate', 'metadata', 'lyrics', 'streaming']
     : targets;
 
 for (const name of selected) {

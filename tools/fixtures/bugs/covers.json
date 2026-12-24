@@ -1,0 +1,23 @@
+{
+ "ret_code": 0,
+ "list": [
+  {
+   "track_id": 4840292,
+   "track_title": "Shape of You",
+   "len": "03:53",
+   "artists": [
+    {
+     "artist_nm": "Ed Sheeran(에드 시런)"
+    }
+   ],
+   "album": {
+    "title": "÷ [Deluxe]",
+    "image": {
+     "path": "/6118/611813.jpg",
+     "color": "52C0E1",
+     "ratio": 1.0
+    }
+   }
+  }
+ ]
+}

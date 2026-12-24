@@ -1,0 +1,97 @@
+{
+ "items": [
+  {
+   "id": 6579,
+   "name": "Bad Apple!!",
+   "artistString": "あにら feat. nomico",
+   "songType": "MusicPV",
+   "lengthSeconds": 219,
+   "publishDate": "2009-10-27T00:00:00Z",
+   "albums": []
+  },
+  {
+   "id": 1041,
+   "name": "Bad Apple!! feat.nomico",
+   "artistString": "Masayoshi Minoshima feat. nomico",
+   "songType": "Arrangement",
+   "lengthSeconds": 317,
+   "publishDate": "2007-05-20T00:00:00Z",
+   "albums": [
+    {
+     "name": "Lovelight",
+     "discType": "Fanmade",
+     "artistString": "Masayoshi Minoshima, Ryo Ohnuki, Alstroemeria Records feat. nomico",
+     "releaseDate": {
+      "day": 20,
+      "isEmpty": false,
+      "month": 5,
+      "year": 2007
+     }
+    },
+    {
+     "name": "10th Anniversary Bad Apple!!",
+     "discType": "Fanmade",
+     "artistString": "Masayoshi Minoshima, Alstroemeria Records feat. nomico",
+     "releaseDate": {
+      "day": 7,
+      "isEmpty": false,
+      "month": 5,
+      "year": 2017
+     }
+    },
+    {
+     "name": "EXSERENS",
+     "discType": "Fanmade",
+     "artistString": "Masayoshi Minoshima, Alstroemeria Records feat. various",
+     "releaseDate": {
+      "day": 25,
+      "isEmpty": false,
+      "month": 5,
+      "year": 2008
+     }
+    },
+    {
+     "name": "Bad Apple!! 10th Anniversary PHASE 2",
+     "discType": "Fanmade",
+     "artistString": "Various artists",
+     "releaseDate": {
+      "day": 29,
+      "isEmpty": false,
+      "month": 12,
+      "year": 2017
+     }
+    }
+   ]
+  },
+  {
+   "id": 289,
+   "name": "Bad Apple!!",
+   "artistString": "ZUN",
+   "songType": "Original",
+   "lengthSeconds": 82,
+   "publishDate": "1998-08-14T00:00:00Z",
+   "albums": [
+    {
+     "name": "東方幻想郷　～ Lotus Land Story",
+     "discType": "Game",
+     "artistString": "ZUN, Amusement Makers",
+     "releaseDate": {
+      "day": 14,
+      "isEmpty": false,
+      "month": 8,
+      "year": 1998
+     }
+    }
+   ]
+  },
+  {
+   "id": 45760,
+   "name": "Bad Apple!!",
+   "artistString": "ゆよゆっぺ feat. めらみぽっぷ",
+   "songType": "Rearrangement",
+   "lengthSeconds": 311,
+   "publishDate": "2010-07-12T00:00:00Z",
+   "albums": []
+  }
+ ]
+}

@@ -4,7 +4,7 @@
 
 # hilody-plugins
 
-Kho plugin chính thức cho [Hilody](https://github.com/hilody/hilody) — bao gồm nguồn lời bài hát, phát nhạc trực tuyến, dịch lời và trợ lý AI.
+Kho plugin chính thức cho [Hilody](https://github.com/hilody/hilody) — bao gồm nguồn lời bài hát, phát nhạc trực tuyến, dịch lời, trợ lý AI và thông tin bài hát.
 
 > Skin thanh tua (seekbar) giờ nằm ở [hilody/hilody-skins](https://github.com/hilody/hilody-skins).
 
@@ -121,9 +121,24 @@ Cả mười plugin còn phiên âm được lời tiếng Nhật, Trung, Hàn (
 | OpenAI-compatible | Preset & API key | OpenAI, DeepSeek, OpenRouter, Groq, Gemini hoặc URL tuỳ chỉnh |
 | Qwen Chat | API key | Alibaba Cloud DashScope Qwen API, hỗ trợ gọi công cụ (Quốc tế & Trung Quốc) |
 
+### Thông tin bài hát — Metadata (10)
+
+| Plugin | Yêu cầu | Mô tả |
+| :--- | :--- | :--- |
+| Bugs | Không | Kho nhạc Hàn; API không chính thức |
+| iTunes | Không | iTunes Search API của Apple: album, ngày, số bài |
+| KuGou | Không | Kho nhạc Hoa; API không chính thức, không có ngày và số bài |
+| MusicBrainz | Không | Cơ sở dữ liệu nhạc mở: album, ngày, số bài |
+| NetEase Cloud Music | Không | API web không chính thức: album, ngày, số bài |
+| TheAudioDB | Không | Cần tên nghệ sĩ; album, số đĩa và số bài |
+| TouhouDB | Không | Bản phối Touhou |
+| UtaiteDB | Không | Bản hát lại của utaite |
+| VocaDB | Không | Bài hát Vocaloid |
+| ZingMP3 | Không | Kho nhạc Việt; API web không chính thức |
+
 ## Phát triển Plugin
 
-Mỗi plugin nằm trong `src/<type>/<slug>/`, trong đó `<type>` trùng với `metadata.type` (`lyrics`, `streaming`, `translate`, `ai-translate`, `ai-chat`). Gói sau khi build được xuất phẳng vào `dist/<slug>/` cùng tệp chỉ mục [`plugins.json`](./plugins.json).
+Mỗi plugin nằm trong `src/<type>/<slug>/`, trong đó `<type>` trùng với `metadata.type` (`lyrics`, `streaming`, `translate`, `ai-translate`, `ai-chat`, `metadata`). Gói sau khi build được xuất phẳng vào `dist/<slug>/` cùng tệp chỉ mục [`plugins.json`](./plugins.json).
 
 ```
 src/<type>/<slug>/

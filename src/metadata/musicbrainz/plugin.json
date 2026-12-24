@@ -1,0 +1,18 @@
+{
+  "metadata": {
+    "apiVersion": 1,
+    "type": "metadata",
+    "name": "MusicBrainz",
+    "version": 1,
+    "hosts": [
+      "musicbrainz.org",
+      "coverartarchive.org"
+    ],
+    "languages": ["*"],
+    "author": "hilody",
+    "description": "Looks up song title, artists, album, date and track numbers in MusicBrainz (musicbrainz.org)."
+  },
+  "script": {
+    "song": "song.js"
+  }
+}

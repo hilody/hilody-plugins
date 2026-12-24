@@ -1,0 +1,25 @@
+{
+  "metadata": {
+    "apiVersion": 1,
+    "type": "metadata",
+    "name": "TouhouDB",
+    "version": 1,
+    "hosts": [
+      "touhoudb.com",
+      "nicovideo.cdn.nimg.jp",
+      "i.ytimg.com",
+      "i1.ytimg.com",
+      "i0.hdslb.com",
+      "i1.hdslb.com",
+      "i2.hdslb.com",
+      "i1.sndcdn.com",
+      "f4.bcbits.com"
+    ],
+    "languages": ["*"],
+    "author": "hilody",
+    "description": "Looks up Touhou arrangements: title, artists, albums and dates in TouhouDB (touhoudb.com)."
+  },
+  "script": {
+    "song": "song.js"
+  }
+}

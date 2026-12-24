@@ -1,0 +1,108 @@
+{
+ "items": [
+  {
+   "id": 8394,
+   "name": "千本桜",
+   "artistString": "黒うさP feat. 初音ミク",
+   "songType": "Original",
+   "lengthSeconds": 246,
+   "publishDate": "2011-09-17T00:00:00Z",
+   "albums": [
+    {
+     "name": "EXIT TUNES PRESENTS Vocalodream feat. 初音ミク",
+     "discType": "Compilation",
+     "artistString": "Various artists",
+     "releaseDate": {
+      "day": 18,
+      "isEmpty": false,
+      "month": 1,
+      "year": 2012
+     }
+    },
+    {
+     "name": "V♥25 -Brave Heart-",
+     "discType": "Compilation",
+     "artistString": "Various artists",
+     "releaseDate": {
+      "day": 14,
+      "isEmpty": false,
+      "month": 3,
+      "year": 2012
+     }
+    },
+    {
+     "name": "初音ミク 5th バースデーベスト ～impacts～",
+     "discType": "Compilation",
+     "artistString": "Various artists",
+     "releaseDate": {
+      "day": 1,
+      "isEmpty": false,
+      "month": 8,
+      "year": 2012
+     }
+    },
+    {
+     "name": "Kurousa Works feat.初音ミク -黒うさP作品集-",
+     "discType": "Video",
+     "artistString": "三重の人, 黒うさP feat. various",
+     "releaseDate": {
+      "day": 20,
+      "isEmpty": false,
+      "month": 7,
+      "year": 2012
+     }
+    }
+   ]
+  },
+  {
+   "id": 117452,
+   "name": "千本桜",
+   "artistString": "MASA WORKS DESIGN feat. GUMI, 初音ミク",
+   "songType": "Remix",
+   "lengthSeconds": 242,
+   "publishDate": "2013-03-19T00:00:00Z",
+   "albums": []
+  },
+  {
+   "id": 125407,
+   "name": "千本桜 (かめりあ's \"KAIKASENGEN\" Remix)",
+   "artistString": "かめりあ feat. 初音ミク",
+   "songType": "Remix",
+   "lengthSeconds": 251,
+   "publishDate": "2016-08-03T00:00:00Z",
+   "albums": [
+    {
+     "name": "EXIT TUNES PRESENTS Entrance Dream Music3",
+     "discType": "Compilation",
+     "artistString": "Various artists",
+     "releaseDate": {
+      "day": 3,
+      "isEmpty": false,
+      "month": 8,
+      "year": 2016
+     }
+    },
+    {
+     "name": "Camellia \"Remixes\" Summary & VIPs 02",
+     "discType": "Album",
+     "artistString": "かめりあ, かめるかめりあ feat. 初音ミク",
+     "releaseDate": {
+      "day": 10,
+      "isEmpty": false,
+      "month": 8,
+      "year": 2018
+     }
+    }
+   ]
+  },
+  {
+   "id": 862198,
+   "name": "千本桜",
+   "artistString": "vivallise feat. SAKURA",
+   "songType": "Cover",
+   "lengthSeconds": 243,
+   "publishDate": "2025-11-06T00:00:00Z",
+   "albums": []
+  }
+ ]
+}

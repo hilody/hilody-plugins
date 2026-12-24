@@ -1,0 +1,29 @@
+{
+ "recordings": [
+  {
+   "id": "5c2bf1bd-d066-4694-b5ac-19d5e9c07dfb",
+   "title": "Muộn Màng Là Từ Lúc",
+   "length": 237080,
+   "artist-credit": [
+    {
+     "name": "Mỹ Tâm",
+     "artist": {
+      "id": "74ba5f84-eec4-48f2-b84a-d0dcc8abf36d",
+      "name": "Mỹ Tâm"
+     }
+    }
+   ],
+   "releases": [
+    {
+     "title": "Melodies Of Love",
+     "date": "2017",
+     "status": "Official",
+     "release-group": {
+      "id": "27c4d5bf-1901-4a17-806c-d1db1ab9091f",
+      "primary-type": "Album"
+     }
+    }
+   ]
+  }
+ ]
+}

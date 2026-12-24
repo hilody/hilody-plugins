@@ -172,6 +172,24 @@
       "icon": "dist/binilyrics/icon.png"
     },
     {
+      "slug": "bugs",
+      "name": "Bugs",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "metadata",
+      "hosts": [
+        "m.bugs.co.kr",
+        "image.bugsm.co.kr"
+      ],
+      "path": "dist/bugs/plugin.zip",
+      "author": "hilody",
+      "description": "Looks up song title, artists, album, date, disc and track numbers in the Korean service Bugs (m.bugs.co.kr) through its unofficial mobile API. Not affiliated with Bugs; it may stop working when the service changes.",
+      "languages": [
+        "*"
+      ],
+      "icon": "dist/bugs/icon.png"
+    },
+    {
       "slug": "ccmixter",
       "name": "ccMixter",
       "version": 1,
@@ -527,6 +545,28 @@
       "icon": "dist/immersive-translate/icon.png"
     },
     {
+      "slug": "itunes",
+      "name": "iTunes",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "metadata",
+      "hosts": [
+        "itunes.apple.com",
+        "is1-ssl.mzstatic.com",
+        "is2-ssl.mzstatic.com",
+        "is3-ssl.mzstatic.com",
+        "is4-ssl.mzstatic.com",
+        "is5-ssl.mzstatic.com"
+      ],
+      "path": "dist/itunes/plugin.zip",
+      "author": "hilody",
+      "description": "Looks up song title, artists, album, date and track numbers in Apple's iTunes Search API (itunes.apple.com).",
+      "languages": [
+        "*"
+      ],
+      "icon": "dist/itunes/icon.png"
+    },
+    {
       "slug": "jamendo",
       "name": "Jamendo Music",
       "version": 13,
@@ -669,6 +709,24 @@
         "zh"
       ],
       "icon": "dist/kugou/icon.png"
+    },
+    {
+      "slug": "kugou-info",
+      "name": "KuGou",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "metadata",
+      "hosts": [
+        "mobiles.kugou.com",
+        "imge.kugou.com"
+      ],
+      "path": "dist/kugou-info/plugin.zip",
+      "author": "hilody",
+      "description": "Looks up song title, artists and album in KuGou's mobile search API (mobiles.kugou.com). No dates or track numbers. Unofficial and not affiliated with KuGou; it may stop working when the service changes.",
+      "languages": [
+        "*"
+      ],
+      "icon": "dist/kugou-info/icon.png"
     },
     {
       "slug": "kuwo",
@@ -881,6 +939,24 @@
       "icon": "dist/mistral-translate/icon.png"
     },
     {
+      "slug": "musicbrainz",
+      "name": "MusicBrainz",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "metadata",
+      "hosts": [
+        "musicbrainz.org",
+        "coverartarchive.org"
+      ],
+      "path": "dist/musicbrainz/plugin.zip",
+      "author": "hilody",
+      "description": "Looks up song title, artists, album, date and track numbers in MusicBrainz (musicbrainz.org).",
+      "languages": [
+        "*"
+      ],
+      "icon": "dist/musicbrainz/icon.png"
+    },
+    {
       "slug": "musixmatch",
       "name": "Musixmatch",
       "version": 5,
@@ -930,6 +1006,27 @@
         "zh"
       ],
       "icon": "dist/netease/icon.png"
+    },
+    {
+      "slug": "netease-info",
+      "name": "NetEase Cloud Music",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "metadata",
+      "hosts": [
+        "music.163.com",
+        "p1.music.126.net",
+        "p2.music.126.net",
+        "p3.music.126.net",
+        "p4.music.126.net"
+      ],
+      "path": "dist/netease-info/plugin.zip",
+      "author": "hilody",
+      "description": "Looks up song title, artists, album, date and track numbers in NetEase Cloud Music through its unofficial web API. Not affiliated with NetEase; it may stop working when the service changes.",
+      "languages": [
+        "*"
+      ],
+      "icon": "dist/netease-info/icon.png"
     },
     {
       "slug": "nhaccuatui",
@@ -1298,6 +1395,24 @@
       "icon": "dist/subsonic/icon.png"
     },
     {
+      "slug": "theaudiodb",
+      "name": "TheAudioDB",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "metadata",
+      "hosts": [
+        "www.theaudiodb.com",
+        "r2.theaudiodb.com"
+      ],
+      "path": "dist/theaudiodb/plugin.zip",
+      "author": "hilody",
+      "description": "Looks up song title, artist, album, disc and track numbers in TheAudioDB (theaudiodb.com). Needs the artist.",
+      "languages": [
+        "*"
+      ],
+      "icon": "dist/theaudiodb/icon.png"
+    },
+    {
       "slug": "tiktok",
       "name": "TikTok",
       "version": 2,
@@ -1323,6 +1438,31 @@
       "icon": "dist/tiktok/icon.png"
     },
     {
+      "slug": "touhoudb",
+      "name": "TouhouDB",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "metadata",
+      "hosts": [
+        "touhoudb.com",
+        "nicovideo.cdn.nimg.jp",
+        "i.ytimg.com",
+        "i1.ytimg.com",
+        "i0.hdslb.com",
+        "i1.hdslb.com",
+        "i2.hdslb.com",
+        "i1.sndcdn.com",
+        "f4.bcbits.com"
+      ],
+      "path": "dist/touhoudb/plugin.zip",
+      "author": "hilody",
+      "description": "Looks up Touhou arrangements: title, artists, albums and dates in TouhouDB (touhoudb.com).",
+      "languages": [
+        "*"
+      ],
+      "icon": "dist/touhoudb/icon.png"
+    },
+    {
       "slug": "unison",
       "name": "Unison",
       "version": 3,
@@ -1340,6 +1480,31 @@
       "icon": "dist/unison/icon.png"
     },
     {
+      "slug": "utaitedb",
+      "name": "UtaiteDB",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "metadata",
+      "hosts": [
+        "utaitedb.net",
+        "nicovideo.cdn.nimg.jp",
+        "i.ytimg.com",
+        "i1.ytimg.com",
+        "i0.hdslb.com",
+        "i1.hdslb.com",
+        "i2.hdslb.com",
+        "i1.sndcdn.com",
+        "f4.bcbits.com"
+      ],
+      "path": "dist/utaitedb/plugin.zip",
+      "author": "hilody",
+      "description": "Looks up utaite covers: title, artists, albums and dates in UtaiteDB (utaitedb.net).",
+      "languages": [
+        "*"
+      ],
+      "icon": "dist/utaitedb/icon.png"
+    },
+    {
       "slug": "utanet",
       "name": "Uta-Net",
       "version": 2,
@@ -1355,6 +1520,31 @@
         "ja"
       ],
       "icon": "dist/utanet/icon.png"
+    },
+    {
+      "slug": "vocadb",
+      "name": "VocaDB",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "metadata",
+      "hosts": [
+        "vocadb.net",
+        "nicovideo.cdn.nimg.jp",
+        "i.ytimg.com",
+        "i1.ytimg.com",
+        "i0.hdslb.com",
+        "i1.hdslb.com",
+        "i2.hdslb.com",
+        "i1.sndcdn.com",
+        "f4.bcbits.com"
+      ],
+      "path": "dist/vocadb/plugin.zip",
+      "author": "hilody",
+      "description": "Looks up Vocaloid songs: title, artists, albums and dates in VocaDB (vocadb.net).",
+      "languages": [
+        "*"
+      ],
+      "icon": "dist/vocadb/icon.png"
     },
     {
       "slug": "vocaloidlyrics",
@@ -1454,6 +1644,24 @@
         "vi"
       ],
       "icon": "dist/zingmp3/icon.png"
+    },
+    {
+      "slug": "zingmp3-info",
+      "name": "ZingMP3",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "metadata",
+      "hosts": [
+        "zingmp3.vn",
+        "photo-resize-zmp3.zmdcdn.me"
+      ],
+      "path": "dist/zingmp3-info/plugin.zip",
+      "author": "hilody",
+      "description": "Looks up song title, artists, album, date in ZingMP3 through its unofficial web API. Not affiliated with ZingMP3; it may stop working when the service changes.",
+      "languages": [
+        "*"
+      ],
+      "icon": "dist/zingmp3-info/icon.png"
     },
     {
       "slug": "zingmp3-source",
