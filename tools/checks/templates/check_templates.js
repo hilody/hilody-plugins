@@ -274,8 +274,10 @@ function retries(name, script, input, config) {
   const gone = [[reply('', 404), 'unavailable'], [reply('', 410), 'unavailable']];
   errors('streaming', 'search', { query: 'q' }, {}, COMMON.concat([notList]));
   errors('streaming', 'tab', { input: 'new' }, {}, COMMON.concat(gone, [notList]));
-  errors('streaming', 'stream', { id: 't1' }, {}, COMMON.concat(gone, [notList]));
-  errors('streaming', 'resolve', { url: link }, {}, COMMON.concat(gone, [notList]));
+  // A 403 for one track is that track, not the whole source.
+  const one = COMMON.map((c) => (c[0][0].status === 403 ? [c[0], 'unavailable'] : c)).concat(gone, [notList]);
+  errors('streaming', 'stream', { id: 't1' }, {}, one);
+  errors('streaming', 'resolve', { url: link }, {}, one);
   retries('streaming', 'search', { query: 'q' });
 }
 

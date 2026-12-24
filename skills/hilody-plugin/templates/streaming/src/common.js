@@ -15,13 +15,17 @@ function apiError(res) {
 }
 
 // Returns { data } or { error }.
-function apiGet(path, queries) {
+// `one` is set for a single track: there a 403 means that track is locked.
+function apiGet(path, queries, one) {
   var res;
   try {
     res = fetch(API + path, { queries: queries, timeout: 15000 });
   } catch (e) {
     // An uncaught fetch error would be reported as a broken plugin.
     return { error: Response.error('Could not reach api.example.com', { kind: 'network' }) };
+  }
+  if (one && res.status === 403) {
+    return { error: Response.error('This track is not available', { kind: 'unavailable' }) };
   }
   if (!res.ok) return { error: apiError(res) };
   try {
