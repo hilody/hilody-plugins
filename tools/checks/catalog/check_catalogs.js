@@ -1,5 +1,9 @@
 #!/usr/bin/env node
-/** The two partial catalogues must split plugins.json: no overlap, nothing lost, packages present. */
+/**
+ * The two partial catalogues must split plugins.json: no overlap, nothing lost, packages present.
+ * No built package may sit inside src/: the packer would have to skip it, and a copy that slips
+ * through doubles the size of the plugin's package.
+ */
 
 'use strict';
 
@@ -37,7 +41,26 @@ function problems(all, basic, streaming, exists) {
   return [...new Set(found)];
 }
 
+/** Every file under [dir], as paths relative to the repository root. */
+function filesUnder(dir) {
+  const out = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...filesUnder(full));
+    else out.push(path.relative(ROOT, full));
+  }
+  return out;
+}
+
+function builtPackagesIn(files) {
+  return files
+    .filter((f) => path.basename(f) === 'plugin.zip')
+    .map((f) => `${f}: a built package inside src/ (delete it)`);
+}
+
 function selfTest() {
+  assert.deepStrictEqual(builtPackagesIn(['src/lyrics/a/plugin.json', 'src/lyrics/a/src/main.js']), []);
+  assert.deepStrictEqual(builtPackagesIn(['src/lyrics/a/plugin.zip']), ['src/lyrics/a/plugin.zip: a built package inside src/ (delete it)']);
   const a = { slug: 'a', type: 'lyrics', path: 'a.zip' };
   const b = { slug: 'b', type: 'streaming', path: 'b.zip' };
   const yes = () => true;
@@ -58,7 +81,10 @@ function selfTest() {
 
 selfTest();
 const [all, basic, streaming] = FILES.map((f) => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8')).data);
-const found = problems(all, basic, streaming, (p) => fs.existsSync(path.join(ROOT, p)));
+const found = [
+  ...problems(all, basic, streaming, (p) => fs.existsSync(path.join(ROOT, p))),
+  ...builtPackagesIn(filesUnder(path.join(ROOT, 'src'))),
+];
 if (found.length) {
   console.error(`Catalogue check failed (run python3 tools/build.py):\n  ${found.join('\n  ')}`);
   process.exit(1);
