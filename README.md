@@ -69,7 +69,7 @@ Official plugin repository for [Hilody](https://github.com/hilody/hilody) — co
 | Jamendo Music | None | Independent Creative Commons music, MP3 320 kbps |
 | JioSaavn | None | Global, Hindi & international catalog, MP4/AAC 320 kbps & lyrics |
 | Koemimi | None | Multilingual voice & ASMR audio clips, M4A |
-| Kuwo Music | None | Chinese, Anime & Western catalog, MP3 128/320 kbps |
+| Kuwo Music | None | Chinese, Anime & Western catalog, MP3 320 kbps |
 | LibriVox | None | 20,000+ public domain audiobooks, MP3 64/128 kbps |
 | Machu Team | None | Vietnamese mystery, true crime & horror podcasts |
 | NhacCuaTui | None | Vietnamese catalog, charts & playlists, MP3 128/320 kbps |

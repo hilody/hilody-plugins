@@ -69,7 +69,7 @@ Kho plugin chính thức cho [Hilody](https://github.com/hilody/hilody) — bao 
 | Jamendo Music | Không | Nhạc độc lập Creative Commons, MP3 320 kbps |
 | JioSaavn | Không | Kho nhạc quốc tế, US-UK, K-Pop & Ấn Độ, MP4/AAC 320 kbps & lời bài hát |
 | Koemimi | Không | Kho audio giọng nói & ASMR đa ngôn ngữ, M4A |
-| Kuwo Music | Không | Nhạc Hoa, Anime & Âu Mỹ, MP3 128/320 kbps |
+| Kuwo Music | Không | Nhạc Hoa, Anime & Âu Mỹ, MP3 320 kbps |
 | LibriVox | Không | Hơn 20.000 sách nói miền công cộng miễn phí, MP3 64/128 kbps |
 | Machu Team | Không | Podcast trinh thám, kinh dị & bình phim tiếng Việt |
 | NhacCuaTui | Không | Nhạc Việt, bảng xếp hạng & playlist, MP3 128/320 kbps |

@@ -39,7 +39,7 @@ test('plugin.json structure and fields', () => {
   assert.strictEqual(manifest.script.search, 'search.js');
   assert.strictEqual(manifest.script.stream, 'stream.js');
   assert.strictEqual(manifest.script.tab, 'tab.js');
-  assert.ok(manifest.config && manifest.config.quality);
+  assert.ok(!(manifest.config && manifest.config.quality));
 });
 
 // 2. Unit tests for common helpers
