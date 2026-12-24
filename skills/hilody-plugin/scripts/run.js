@@ -56,19 +56,26 @@ process.stdin.on('data', (c) => chunks.push(c)).on('end', async () => {
     const net = require('net');
     const blocked = new net.BlockList();
     for (const [a, p] of [['0.0.0.0', 8], ['10.0.0.0', 8], ['100.64.0.0', 10], ['127.0.0.0', 8], ['169.254.0.0', 16], ['172.16.0.0', 12], ['192.168.0.0', 16], ['224.0.0.0', 3]]) blocked.addSubnet(a, p, 'ipv4');
-    for (const [a, p] of [['::', 8], ['64:ff9b::', 96], ['2002::', 16], ['fc00::', 7], ['fe80::', 9], ['ff00::', 8]]) blocked.addSubnet(a, p, 'ipv6');
+    for (const [a, p] of [['::', 96], ['64:ff9b::', 96], ['2002::', 16], ['fc00::', 7], ['fe80::', 9], ['ff00::', 8]]) blocked.addSubnet(a, p, 'ipv6');
     if (found.some((f) => blocked.check(f.address, f.family === 6 ? 'ipv6' : 'ipv4'))) return out({ error: 'BlockedHostError' });
-    const res = await fetch(q.url, { method: q.method, headers: q.headers, body: q.body || undefined, redirect: 'manual', signal: AbortSignal.timeout(q.timeout) });
+    const pinned = (host, options, done) => (options.all ? done(null, found) : done(null, found[0].address, found[0].family));
+    const req = require('https').request(q.url, { method: q.method, headers: q.headers, lookup: pinned, agent: false, signal: AbortSignal.timeout(q.timeout) });
+    if (q.body) req.setHeader('content-length', Buffer.byteLength(q.body));
+    req.end(q.body || undefined);
+    const res = await new Promise((resolve, reject) => req.on('response', resolve).on('error', reject));
     const parts = [];
     let size = 0;
-    for await (const part of res.body || []) {
+    for await (const part of res) {
       size += part.length;
-      if (size > ${MAX_RESPONSE}) return out({ error: 'InvalidResponseError' });
+      if (size > ${MAX_RESPONSE}) {
+        req.destroy();
+        return out({ error: 'InvalidResponseError' });
+      }
       parts.push(part);
     }
     const headers = {};
-    res.headers.forEach((v, k) => { headers[k] = k in headers ? headers[k] + ', ' + v : v; });
-    out({ status: res.status, headers, body: Buffer.concat(parts).toString('base64') });
+    for (const [k, v] of Object.entries(res.headers)) headers[k] = [].concat(v).join(', ');
+    out({ status: res.statusCode, headers, body: Buffer.concat(parts).toString('base64') });
   } catch (e) {
     out({ error: 'NetworkError' });
   }
@@ -1027,7 +1034,7 @@ function main(argv) {
     for (const e of out.emits) console.log(`emit: ${JSON.stringify(e)}`);
     for (const note of out.notes) console.log(`note: ${note}`);
     if (out.outcome === 'error') console.log(`result: error kind=${out.error.kind} message=${JSON.stringify(out.error.message)}`);
-    if (out.data !== undefined) console.log(`result: success ${JSON.stringify(out.data, null, 2)}`);
+    if (out.data !== undefined) console.log(`${out.outcome === 'success' ? 'result: success' : 'returned:'} ${JSON.stringify(out.data, null, 2)}`);
     for (const d of out.dropped) console.log(`dropped by the app: ${d}`);
     for (const r of out.refused) console.log(`refused: ${r}`);
     console.log(NOT_CHECKED);
