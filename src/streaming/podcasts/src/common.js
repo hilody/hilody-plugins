@@ -30,6 +30,40 @@ var PODCAST_GENRES = [
     { id: "1489", title: "News", group: "Knowledge" }
 ];
 
+// The app plays an episode only when the first host of its URL is in
+// metadata.hosts (redirects are free). A script cannot read the manifest, so
+// the list is repeated here.
+var STREAM_HOSTS = [
+    "itunes.apple.com",
+    "*.mzstatic.com",
+    "anchor.fm",
+    "*.podtrac.com",
+    "pdst.fm",
+    "mgln.ai",
+    "traffic.megaphone.fm",
+    "pscrb.fm",
+    "prfx.byspotify.com",
+    "podtrac.com",
+    "rss.art19.com",
+    "tracking.swap.fm",
+    "feeds.soundcloud.com",
+    "sphinx.acast.com",
+    "jt.ximalaya.com",
+    "audio.vnecdn.net",
+    "clrtpod.com",
+    "pdrl.fm",
+    "media.blubrry.com",
+    "c10.patreonusercontent.com"
+];
+
+function playable(url) {
+    var m = /^https:\/\/([A-Za-z0-9.-]+)(?=[\/?#]|$)/.exec(String(url || ""));
+    if (!m) return false;
+    var host = m[1].toLowerCase();
+    var parent = "*" + host.slice(host.indexOf("."));
+    return STREAM_HOSTS.indexOf(host) >= 0 || STREAM_HOSTS.indexOf(parent) >= 0;
+}
+
 function trimText(v) {
     if (v == null) return "";
     return String(v).replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
@@ -177,7 +211,7 @@ function parsePodcastShowResult(item) {
 }
 
 function parseEpisodeResult(item, fallbackArtist, fallbackAlbum, fallbackArt) {
-    if (!item || !item.trackId || !item.episodeUrl) return null;
+    if (!item || !item.trackId || !playable(item.episodeUrl)) return null;
     var title = trimText(item.trackName);
     if (!title) return null;
     var showId = String(item.collectionId || "");

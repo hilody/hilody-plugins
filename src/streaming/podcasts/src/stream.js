@@ -34,6 +34,10 @@ function execute(input) {
         return Response.error("Podcast episode audio URL not found", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
+    if (!playable(rec.url)) {
+        return Response.error("This episode is on a server the plugin may not reach", { kind: ERROR_KIND.UNAVAILABLE });
+    }
+
     return Response.success({
         url: String(rec.url),
         mimeType: String(rec.mimeType || "audio/mpeg"),
