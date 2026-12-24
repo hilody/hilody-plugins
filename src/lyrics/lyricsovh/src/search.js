@@ -34,16 +34,15 @@ function execute(input) {
   }
 
   var inputAlbum = typeof input.album === 'string' ? sanitizeText(input.album) : '';
-  var inputDurationMs = normalizeDurationMs(input.durationMs);
 
   // Build prioritized direct candidate(s) when both artist and title are known.
   var directCandidates = [];
   if (artist) {
-    var primary = buildCandidate(artist, title, inputAlbum, inputDurationMs);
+    var primary = buildCandidate(artist, title, inputAlbum, null);
     if (primary) directCandidates.push(primary);
 
     if (firstListedArtist && firstListedArtist.toLowerCase() !== artist.toLowerCase()) {
-      var secondary = buildCandidate(firstListedArtist, title, inputAlbum, inputDurationMs);
+      var secondary = buildCandidate(firstListedArtist, title, inputAlbum, null);
       if (secondary) directCandidates.push(secondary);
     }
   }

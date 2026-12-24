@@ -120,7 +120,7 @@ t('plugin manifest structure and metadata', () => {
   assert.strictEqual(manifest.metadata.apiVersion, 1);
   assert.strictEqual(manifest.metadata.type, 'lyrics');
   assert.strictEqual(manifest.metadata.name, 'Lyrics.ovh');
-  assert.strictEqual(manifest.metadata.version, 1);
+  assert.strictEqual(manifest.metadata.version, 2);
   assert.deepStrictEqual(manifest.metadata.hosts, ['api.lyrics.ovh']);
   assert.deepStrictEqual(manifest.metadata.languages, ['*']);
   assert.strictEqual(manifest.metadata.author, 'Hilody Contributors');
@@ -320,7 +320,6 @@ t('search.js auto-lookup keeps direct candidate when suggest returns empty', () 
       title: 'Rare Track',
       artist: 'Indie Artist',
       album: 'Demo EP',
-      durationMs: 185000,
     },
   ]);
 });
