@@ -113,7 +113,7 @@ function retries(name, script, input, config) {
   const input = { title: 'T', artist: 'A' };
   let out = ok('lyrics', 'search', input, reply(song));
   assert.strictEqual(out.data[0].id, 'a1');
-  assert.strictEqual(out.requests[0].url, 'https://api.example.com/v1/search?q=T+A&limit=10');
+  assert.strictEqual(out.requests[0].url, 'https://api.example.com/v1/search?q=T%20A&limit=10');
   assert.strictEqual(out.requests[0].headers.authorization, undefined);
   out = ok('lyrics', 'search', { text: 'x' }, reply(song), { apiKey: 'sk', resultLimit: 3 });
   assert.match(out.requests[0].url, /q=x&limit=3$/);

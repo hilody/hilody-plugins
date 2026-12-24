@@ -26,7 +26,7 @@ const fs = require('fs');
 const vm = require('vm');
 const { execFileSync } = require('child_process');
 const {
-  readPackage, valueFits, hostAllowed, urlFits, cleanText, Refused,
+  readPackage, valueFits, hostAllowed, publicHostProblem, urlFits, cleanText, Refused,
 } = require('./check.js');
 
 const MIB = 1024 * 1024;
@@ -56,7 +56,7 @@ process.stdin.on('data', (c) => chunks.push(c)).on('end', async () => {
     const net = require('net');
     const blocked = new net.BlockList();
     for (const [a, p] of [['0.0.0.0', 8], ['10.0.0.0', 8], ['100.64.0.0', 10], ['127.0.0.0', 8], ['169.254.0.0', 16], ['172.16.0.0', 12], ['192.168.0.0', 16], ['224.0.0.0', 3]]) blocked.addSubnet(a, p, 'ipv4');
-    for (const [a, p] of [['::', 127], ['fc00::', 7], ['fe80::', 10], ['ff00::', 8]]) blocked.addSubnet(a, p, 'ipv6');
+    for (const [a, p] of [['::', 8], ['64:ff9b::', 96], ['2002::', 16], ['fc00::', 7], ['fe80::', 9], ['ff00::', 8]]) blocked.addSubnet(a, p, 'ipv6');
     if (found.some((f) => blocked.check(f.address, f.family === 6 ? 'ipv6' : 'ipv4'))) return out({ error: 'BlockedHostError' });
     const res = await fetch(q.url, { method: q.method, headers: q.headers, body: q.body || undefined, redirect: 'manual', signal: AbortSignal.timeout(q.timeout) });
     const parts = [];
@@ -82,10 +82,15 @@ const MESSAGES = {
   TooManyRequestsError: 'too many requests in one run',
 };
 
+/** A public host name: at least two plain labels and not a local-looking one. */
+function publicName(host) {
+  return /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/.test(host) && publicHostProblem(host) !== 'local name';
+}
+
 function makeFetch(host) {
   const fail = (name) => ({ error: name, message: MESSAGES[name] });
   return function send(url, options) {
-    const method = String(options.method || 'GET').toUpperCase();
+    const method = String(options.method === null || options.method === undefined ? 'GET' : options.method).toUpperCase();
     if (method !== 'GET' && method !== 'POST') return { error: 'TypeError', message: 'method must be GET or POST' };
     const headers = {};
     const names = {};
@@ -103,18 +108,25 @@ function makeFetch(host) {
     if (body !== null && Buffer.byteLength(body) > MAX_REQUEST_BODY) return fail('InvalidRequestError');
     let parsed;
     try {
+      // The app reads no spaces, controls or full-width text as a URL.
+      if (!/^https?:\/\//i.test(url) || /[\x00-\x20\x7f]|[\uff00-\uffef]/.test(url)) throw new Error('not a URL');
       parsed = new URL(url);
     } catch (e) {
       return fail('InvalidRequestError');
     }
-    for (const [name, value] of options.queries) parsed.searchParams.append(name, value);
+    if (options.queries.length) {
+      // Percent-encoded as the app does: a space is %20, never +.
+      const encode = (t) => encodeURIComponent(t.toWellFormed()).replace(/[!'()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
+      const query = options.queries.map(([k, v]) => `${encode(k)}=${encode(v)}`).join('&');
+      parsed.search = parsed.search ? `${parsed.search.slice(1)}&${query}` : query;
+    }
     if (host.sends >= MAX_SENDS) return fail('TooManyRequestsError');
     host.sends++;
     const name = parsed.hostname;
     const port = parsed.port || '443';
     const userUrl = host.userUrls.some((u) => u.hostname === name && (u.port || '443') === port);
     const ip = /^\[|^\d+\.\d+\.\d+\.\d+$/.test(name);
-    if (parsed.protocol !== 'https:' || parsed.username || parsed.password || ip
+    if (parsed.protocol !== 'https:' || parsed.username || parsed.password || ip || !publicName(name)
       || !(userUrl || (!parsed.port && hostAllowed(name, host.hosts)))) {
       host.requests.push({ method, url: parsed.href, headers, body, blocked: true });
       host.notes.push(`blocked: ${parsed.protocol}//${parsed.host} is not allowed (https, a host in metadata.hosts, no port)`);
@@ -154,6 +166,16 @@ function makeFetch(host) {
   };
 }
 
+// Printed after every run: where this tool is kinder than the app.
+const NOT_CHECKED = `not checked here:
+  - the engine is Node, not QuickJS: syntax or built-ins only one of them has
+  - memory (the app gives a script 32 MiB) and stack
+  - streams: the whole body is read first; the app allows 2 open streams, 16 MiB
+    of a stream (here 4 MiB) and stops a stream that goes quiet
+  - the pause after a 429, the spacing of requests, retries and the user's consent
+  - the addresses a name resolves to, with --fake
+  - romanize letters, digits and ruby; lyrics text that parses to no line`;
+
 // ------------------------------------------------------------- the globals
 
 // Evaluated inside the sandbox; `n` are the functions of this process. They
@@ -175,6 +197,7 @@ const PRELUDE = `(function (n, streaming) {
     Object.defineProperty(globalThis, name, { value: value, writable: true, configurable: true, enumerable: false });
   }
   function pairs(object) {
+    if (object !== undefined && object !== null && typeof object !== 'object') throw new TypeError('fetch: headers and queries must be objects');
     var out = [];
     for (var key in object || {}) {
       if (object[key] !== null && object[key] !== undefined) out.push([key, String(object[key])]);
@@ -185,6 +208,7 @@ const PRELUDE = `(function (n, streaming) {
     options = options || {};
     var body = options.body === undefined || options.body === null ? null : options.body;
     var isObject = body !== null && typeof body === 'object';
+    if (body !== null && !isObject && typeof body !== 'string') throw new TypeError('fetch: body must be a string or an object');
     var r = call(n.fetch(String(url), stringify({
       method: options.method, headers: pairs(options.headers), queries: pairs(options.queries),
       body: body === null ? null : isObject ? stringify(body) : String(body), bodyIsJson: isObject,
@@ -233,6 +257,8 @@ const PRELUDE = `(function (n, streaming) {
     }
     return Object.freeze(common);
   });
+  define('atob', function atob(text) { return call(n.atob(String(text))); });
+  define('btoa', function btoa(text) { return call(n.btoa(String(text))); });
   define('sleep', function sleep(ms) { n.sleep(Number(ms)); });
   define('load', function load(name) { n.load(String(name)); });
   define('localConfig', Object.freeze({
@@ -802,8 +828,10 @@ function run(target, key, input, { config = {}, fake = null } = {}) {
   try {
     pkg = readPackage(target);
   } catch (e) {
-    if (!(e instanceof Refused)) throw e;
-    out.refused.push(`the app refuses this package: ${e.place}: ${e.message}`);
+    if (e.code === 'ENOENT') out.refused.push(`${target}: no such folder or file`);
+    else if (e instanceof Refused) out.refused.push(`the app refuses this package: ${e.place}: ${e.message}`);
+    else if (e instanceof RangeError) out.refused.push('the app refuses this package: zip: truncated record');
+    else throw e;
     return out;
   }
   const { manifest, scripts } = pkg;
@@ -824,6 +852,8 @@ function run(target, key, input, { config = {}, fake = null } = {}) {
     deadline: Date.now() + wallTime(manifest, key),
   };
   const context = vm.createContext({}, { codeGeneration: { strings: false, wasm: false } });
+  // Node has these, the app's engine does not.
+  new vm.Script('delete globalThis.Intl; delete globalThis.WebAssembly;').runInContext(context);
   const cannot = new Set();
   const value = (v) => JSON.stringify({ value: v === undefined ? null : v });
   const thrown = (name, message) => JSON.stringify({ throws: name, message });
@@ -835,9 +865,28 @@ function run(target, key, input, { config = {}, fake = null } = {}) {
   });
   const send = makeFetch(host);
   const natives = {
+    atob: (text) => {
+      try {
+        return value(atob(text));
+      } catch (e) {
+        return thrown('InvalidCharacterError', 'atob: not base64');
+      }
+    },
+    btoa: (text) => {
+      try {
+        return value(btoa(text));
+      } catch (e) {
+        return thrown('InvalidCharacterError', 'btoa: a character is above U+00FF');
+      }
+    },
     fetch: (url, options) => {
       const r = send(url, JSON.parse(options));
-      return r.error ? thrown(r.error, r.message) : value(r);
+      if (r.error) {
+        if (r.error !== 'TypeError') host.failed = host.failed || r.error;
+        return thrown(r.error, r.message);
+      }
+      if (r.status === 429 || r.status === 503) host.rateSeen = r.status;
+      return value(r);
     },
     body: (id, charset) => {
       const request = host.bodies[id];
@@ -925,24 +974,36 @@ function run(target, key, input, { config = {}, fake = null } = {}) {
     return out;
   }
   out.data = JSON.parse(answer.json);
-  validate(manifest, key, { manifest, input, host, out }, out.data, answer.json);
+  const ctx = { manifest, input, host, out, empty: false };
+  validate(manifest, key, ctx, out.data, answer.json);
+  // An empty answer with a failed request behind it is that failure. The
+  // metadata reader takes no notice of a 429 or 503 answer.
+  const sticky = host.failed || (host.rateSeen && manifest.kind !== 'metadata' ? `HTTP ${host.rateSeen}` : null);
+  if (ctx.empty && sticky && !out.refused.length) out.refused.push(`the app reports the failed request (${sticky}), not an empty result`);
   out.outcome = out.refused.length ? 'failed' : 'success';
   return out;
 }
 
 module.exports = { run, validate };
 
+const USAGE = 'usage: node run.js <folder> <script> [input JSON] [--config file.json] [--fake replies.json] [--json]';
+
 function main(argv) {
   const positional = [];
   const flags = {};
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--json') flags.json = true;
+    else if (argv[i] === '--help' || argv[i] === '-h') flags.help = true;
     else if (argv[i] === '--config' || argv[i] === '--fake') flags[argv[i].slice(2)] = argv[++i];
     else positional.push(argv[i]);
   }
   const [target, key, rawInput = '{}'] = positional;
+  if (flags.help) {
+    console.log(`${USAGE}\n${NOT_CHECKED}`);
+    return 0;
+  }
   if (!target || !key || positional.length > 3) {
-    console.error('usage: node run.js <folder> <script> [input JSON] [--config file.json] [--fake replies.json] [--json]');
+    console.error(USAGE);
     return 2;
   }
   let input;
@@ -969,6 +1030,7 @@ function main(argv) {
     if (out.data !== undefined) console.log(`result: success ${JSON.stringify(out.data, null, 2)}`);
     for (const d of out.dropped) console.log(`dropped by the app: ${d}`);
     for (const r of out.refused) console.log(`refused: ${r}`);
+    console.log(NOT_CHECKED);
   }
   return out.outcome === 'cannot' ? 3 : out.outcome === 'failed' ? 1 : 0;
 }
