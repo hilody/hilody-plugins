@@ -65,7 +65,8 @@ function readStream(res) {
   var pending = '';
   var sentAt = Date.now();
   var calls = [];
-  var finish = 'stop';
+  // Empty until the model says it is done: a connection that just closes is not.
+  var finish = '';
   function flush() {
     if (pending) emit({ t: 'text', d: pending });
     pending = '';
@@ -75,8 +76,13 @@ function readStream(res) {
   while ((line = res.readLine()) !== null) {
     if (line.indexOf('data:') !== 0) continue;
     var data = line.slice(5).trim();
-    if (data === '[DONE]') break;
-    var choice = (JSON.parse(data).choices || [])[0];
+    if (data === '[DONE]') {
+      finish = finish || 'stop';
+      break;
+    }
+    var event = JSON.parse(data);
+    if (event.error) return error('server', 'server');
+    var choice = (event.choices || [])[0];
     if (!choice) continue;
     var delta = choice.delta || {};
     if (delta.content) {
@@ -85,16 +91,19 @@ function readStream(res) {
       if (pending.length >= 256 || Date.now() - sentAt >= 50) flush();
     }
     (delta.tool_calls || []).forEach(function (piece) {
-      var call = calls[piece.index] || (calls[piece.index] = { id: '', name: '', args: '' });
+      // Some services send no index: a new id starts a new call.
+      var at = typeof piece.index === 'number' ? piece.index : piece.id ? calls.length : Math.max(0, calls.length - 1);
+      var call = calls[at] || (calls[at] = { id: '', name: '', args: '' });
       if (piece.id) call.id = piece.id;
       var fn = piece['function'] || {};
       if (fn.name) call.name = fn.name;
       if (fn.arguments) call.args += fn.arguments;
     });
-    if (choice.finish_reason === 'length') finish = 'length';
-    if (choice.finish_reason === 'content_filter') finish = 'blocked';
+    var reason = choice.finish_reason;
+    if (reason) finish = reason === 'length' ? 'length' : reason === 'content_filter' ? 'blocked' : 'stop';
   }
   flush();
+  if (!finish) return error('server', 'server');
 
   var toolCalls = calls.filter(Boolean).map(function (call) {
     var args = call.args || '{}';
