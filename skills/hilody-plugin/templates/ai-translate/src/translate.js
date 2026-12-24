@@ -5,7 +5,10 @@ function fail(res) {
   var message = 'api.example.com answered HTTP ' + status;
   if (status === 401 || status === 403) return { kind: 'auth', message: message };
   if (status === 402) return { kind: 'quota', message: message };
-  if (status === 429) return { kind: 'rateLimited', message: message };
+  if (status === 429) {
+    var wait = parseInt(res.header('retry-after'), 10);
+    return { kind: 'rateLimited', message: message, wait: wait >= 0 ? wait : undefined };
+  }
   if (status >= 500) return { kind: 'server', message: message };
   return { kind: 'invalidResponse', message: message };
 }
@@ -47,7 +50,7 @@ function execute(input) {
     // Another key can only help with these.
     if (failure.kind !== 'auth' && failure.kind !== 'quota' && failure.kind !== 'rateLimited') break;
   }
-  return Response.error(failure.message, { kind: failure.kind });
+  return Response.error(failure.message, { kind: failure.kind, retryAfterSec: failure.wait });
 }
 
 function read(res, count) {
@@ -55,7 +58,7 @@ function read(res, count) {
   var found = 0;
   try {
     JSON.parse(res.json().choices[0].message.content).lines.forEach(function (item) {
-      if (item.i >= 0 && item.i < count && typeof item.t === 'string' && !byIndex[item.i]) {
+      if (Number.isInteger(item.i) && item.i >= 0 && item.i < count && typeof item.t === 'string' && !byIndex[item.i]) {
         byIndex[item.i] = item;
         found++;
       }

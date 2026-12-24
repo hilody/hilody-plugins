@@ -51,7 +51,7 @@
     },
     "customInstruction": {
       "title": "Extra instruction",
-      "subtitle": "Added to the prompt, with the note of the song",
+      "subtitle": "Added to the prompt for every song",
       "mode": "input",
       "format": "text",
       "placeholder": "Keep English slang untouched"
