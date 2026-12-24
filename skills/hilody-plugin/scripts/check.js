@@ -491,6 +491,7 @@ function zipEntries(bytes) {
     }
   }
   if (end < 0) bad('no end record');
+  if (end >= 20 && bytes.readUInt32LE(end - 20) === 0x07064b50) bad('zip64');
   const total = bytes.readUInt16LE(end + 10);
   const size = bytes.readUInt32LE(end + 12);
   let at = bytes.readUInt32LE(end + 16);
@@ -514,10 +515,18 @@ function zipEntries(bytes) {
     const comment = bytes.readUInt16LE(at + 32);
     const mode = bytes.readUInt32LE(at + 38) >>> 16;
     const local = bytes.readUInt32LE(at + 42);
-    const name = bytes.subarray(at + 46, at + 46 + nameLength).toString('utf8');
+    const rawName = bytes.subarray(at + 46, at + 46 + nameLength);
+    let name;
+    try {
+      name = new TextDecoder('utf-8', { fatal: true }).decode(rawName);
+    } catch (e) {
+      name = rawName.toString('latin1'); // two different names stay different
+    }
     if (nameLength > 1024 || extra > 1024 || comment > 1024) bad('over-long record field');
     if (local + 30 > directory || bytes.readUInt32LE(local) !== 0x04034b50) bad('bad local header');
+    if (compressed === 0xffffffff || declared === 0xffffffff || local === 0xffffffff) bad('zip64');
     const localName = bytes.readUInt16LE(local + 26);
+    if (bytes.readUInt16LE(local + 28) > 1024) bad('over-long record field');
     const start = local + 30 + localName + bytes.readUInt16LE(local + 28);
     if (localName !== nameLength || (bytes.readUInt16LE(local + 6) & ~8) !== (flags & ~8)
       || bytes.readUInt16LE(local + 8) !== method
@@ -600,11 +609,9 @@ function readPackage(target, warnings = []) {
   const names = entries.map((e) => e.name);
   let prefix = '';
   if (!names.includes('plugin.json')) {
-    const top = names.find((n) => /^[^/]+\/plugin\.json$/.test(n));
-    if (top) {
-      const dir = top.slice(0, top.indexOf('/') + 1);
-      if (names.every((n) => finder(n) || n.startsWith(dir))) prefix = dir;
-    }
+    prefix = names.filter((n) => /^[^/]+\/plugin\.json$/.test(n))
+      .map((n) => n.slice(0, n.indexOf('/') + 1))
+      .find((dir) => names.every((n) => finder(n) || n.startsWith(dir))) || '';
   }
   let manifestBytes = null;
   const files = new Map();
@@ -613,7 +620,14 @@ function readPackage(target, warnings = []) {
     const name = e.name.slice(prefix.length);
     const script = /^src\/([A-Za-z0-9_.-]+\.js)$/.exec(name);
     if (name === 'icon.png') {
-      const problem = e.size > LIMITS.icon ? 'is over 64 KiB' : iconProblem(e.read());
+      let problem;
+      try {
+        problem = e.size > LIMITS.icon ? 'is over 64 KiB' : iconProblem(e.read());
+      } catch (error) {
+        // A broken icon is dropped like any bad one.
+        if (!(error instanceof Refused)) throw error;
+        problem = 'cannot be read';
+      }
       if (problem) warnings.push(['icon.png', `${problem}; the app drops it`]);
     } else if (name === 'plugin.json') {
       if (e.size > LIMITS.manifest) refuse(name, 'is over 64 KiB');
