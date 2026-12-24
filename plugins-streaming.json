@@ -1,0 +1,620 @@
+{
+  "metadata": {
+    "name": "Hilody music sources",
+    "author": "hilody"
+  },
+  "data": [
+    {
+      "slug": "archive-source",
+      "name": "Internet Archive",
+      "version": 11,
+      "apiVersion": 1,
+      "type": "streaming",
+      "hosts": [
+        "archive.org",
+        "*.archive.org",
+        "ia600000.us.archive.org",
+        "ia800000.us.archive.org",
+        "*.ca.archive.org",
+        "*.us.archive.org"
+      ],
+      "path": "dist/archive-source/plugin.zip",
+      "author": "Hilody Contributors",
+      "description": "Internet Archive audio source (archive.org) for Hilody. Search and stream millions of historical recordings, live concerts (Live Music Archive), classical music, podcasts, and free public-domain audiobooks.",
+      "languages": [
+        "en",
+        "vi",
+        "fr",
+        "de",
+        "es",
+        "ja",
+        "zh"
+      ],
+      "icon": "dist/archive-source/icon.png"
+    },
+    {
+      "slug": "asmrone",
+      "name": "ASMR.one",
+      "version": 3,
+      "apiVersion": 1,
+      "type": "streaming",
+      "hosts": [
+        "api.asmr.one",
+        "asmr.one",
+        "www.asmr.one",
+        "*.asmr.one"
+      ],
+      "path": "dist/asmrone/plugin.zip",
+      "author": "Hilody Contributors",
+      "description": "ASMR & Drama CD audio streaming from asmr.one with folder tracklists, tag browsing, and synced LRC/VTT subtitles.",
+      "languages": [
+        "ja",
+        "zh",
+        "en",
+        "*"
+      ],
+      "icon": "dist/asmrone/icon.png"
+    },
+    {
+      "slug": "audius",
+      "name": "Audius",
+      "version": 18,
+      "apiVersion": 1,
+      "type": "streaming",
+      "hosts": [
+        "api.audius.co",
+        "audius.co",
+        "*.audius.co",
+        "*.eeba4a6ca56a0d87af802270217c2a51.r2.cloudflarestorage.com",
+        "validator.eeba4a6ca56a0d87af802270217c2a51.r2.cloudflarestorage.com"
+      ],
+      "path": "dist/audius/plugin.zip",
+      "author": "Hilody Contributors",
+      "description": "High-quality Audius audio streaming (MP3 320 kbps) for Hilody. Supports search, explore, genres, radio, playlists, artists, and Audius links.",
+      "icon": "dist/audius/icon.png"
+    },
+    {
+      "slug": "bandcamp-source",
+      "name": "Bandcamp",
+      "version": 12,
+      "apiVersion": 1,
+      "type": "streaming",
+      "hosts": [
+        "bandcamp.com",
+        "*.bandcamp.com",
+        "*.bcbits.com",
+        "t4.bcbits.com",
+        "f4.bcbits.com"
+      ],
+      "path": "dist/bandcamp-source/plugin.zip",
+      "author": "Hilody Contributors",
+      "description": "Bandcamp audio source (bandcamp.com - MP3 128 kbps) for Hilody. Discover Indie, Synthwave, Lofi, Game OST, and stream full tracks from independent artists worldwide.",
+      "languages": [
+        "en",
+        "ja",
+        "de",
+        "fr",
+        "vi"
+      ],
+      "icon": "dist/bandcamp-source/icon.png"
+    },
+    {
+      "slug": "bilibili",
+      "name": "Bilibili",
+      "version": 16,
+      "apiVersion": 1,
+      "type": "streaming",
+      "hosts": [
+        "api.bilibili.com",
+        "www.bilibili.com",
+        "*.akamaized.net",
+        "*.bilivideo.com",
+        "*.bilivideo.cn",
+        "*.hdslb.com"
+      ],
+      "path": "dist/bilibili/plugin.zip",
+      "author": "Hilody Contributors",
+      "description": "Bilibili audio streaming (DASH .m4a AAC) for Hilody. Supports search, explore, genres, radio, playlists, artists, and Bilibili links (BV/av).",
+      "icon": "dist/bilibili/icon.png"
+    },
+    {
+      "slug": "ccmixter",
+      "name": "ccMixter",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "streaming",
+      "hosts": [
+        "ccmixter.org",
+        "dig.ccmixter.org"
+      ],
+      "path": "dist/ccmixter/plugin.zip",
+      "author": "Hilody Contributors",
+      "description": "ccMixter Creative Commons remix, instrumental, acapella, and sample music catalog for Hilody. Stream open-licensed tracks directly from ccmixter.org.",
+      "languages": [
+        "en",
+        "*"
+      ],
+      "icon": "dist/ccmixter/icon.png"
+    },
+    {
+      "slug": "fivesing",
+      "name": "5sing Kugou",
+      "version": 2,
+      "apiVersion": 1,
+      "type": "streaming",
+      "hosts": [
+        "5sing.kugou.com",
+        "search.5sing.kugou.com",
+        "5sapi.kugou.com",
+        "*.kugou.com"
+      ],
+      "path": "dist/fivesing/plugin.zip",
+      "author": "Hilody Contributors",
+      "description": "5sing (Kugou) indie, original (原创), and cover (翻唱) music streaming for Hilody with HQ/SQ audio support.",
+      "languages": [
+        "zh",
+        "*"
+      ],
+      "icon": "dist/fivesing/icon.png"
+    },
+    {
+      "slug": "frostedsakura",
+      "name": "Frostedsakura Stash",
+      "version": 3,
+      "apiVersion": 1,
+      "type": "streaming",
+      "hosts": [
+        "stash.frostedsakura.my.id",
+        "*.frostedsakura.my.id"
+      ],
+      "path": "dist/frostedsakura/plugin.zip",
+      "author": "Hilody Contributors",
+      "description": "VTuber ASMR & audio stream archive from stash.frostedsakura.my.id (OpenList API).",
+      "languages": [
+        "en",
+        "ja",
+        "*"
+      ],
+      "icon": "dist/frostedsakura/icon.png"
+    },
+    {
+      "slug": "jamendo",
+      "name": "Jamendo Music",
+      "version": 13,
+      "apiVersion": 1,
+      "type": "streaming",
+      "hosts": [
+        "api.jamendo.com",
+        "*.jamendo.com",
+        "prod-1.storage.jamendo.com",
+        "usercontent.jamendo.com",
+        "mp3d.jamendo.com",
+        "jamen.do"
+      ],
+      "path": "dist/jamendo/plugin.zip",
+      "author": "Hilody Contributors",
+      "description": "Jamendo Music streaming source (api.jamendo.com - MP3 320 kbps) for Hilody. Explore the world's largest Creative Commons independent music catalog with over 600,000 royalty-free tracks.",
+      "languages": [
+        "en",
+        "fr",
+        "de",
+        "es",
+        "it",
+        "vi"
+      ],
+      "icon": "dist/jamendo/icon.png"
+    },
+    {
+      "slug": "jiosaavn",
+      "name": "JioSaavn",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "streaming",
+      "hosts": [
+        "www.jiosaavn.com",
+        "jiosaavn.com",
+        "www.saavn.com",
+        "saavn.com",
+        "c.saavncdn.com",
+        "c.sop.saavncdn.com",
+        "aac.saavncdn.com",
+        "web.saavncdn.com",
+        "static.saavncdn.com",
+        "*.saavncdn.com"
+      ],
+      "path": "dist/jiosaavn/plugin.zip",
+      "author": "Hilody Contributors",
+      "description": "JioSaavn music streaming for Hilody (AAC up to 320 kbps). Supports search, charts, trending, genres, albums, playlists, artists, related tracks, lyrics, and URL resolving.",
+      "languages": [
+        "en",
+        "hi",
+        "*"
+      ],
+      "icon": "dist/jiosaavn/icon.png"
+    },
+    {
+      "slug": "koemimi",
+      "name": "Koemimi",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "streaming",
+      "hosts": [
+        "koemimi.com",
+        "www.koemimi.com",
+        "audio.koemimi.com"
+      ],
+      "path": "dist/koemimi/plugin.zip",
+      "author": "Hilody Contributors",
+      "description": "Voice & ASMR audio streaming from Koemimi (koemimi.com) with rankings, genres, tags, creator profiles, related clips, and direct M4A playback.",
+      "languages": [
+        "ja",
+        "en",
+        "zh",
+        "*"
+      ],
+      "icon": "dist/koemimi/icon.png"
+    },
+    {
+      "slug": "kuwo-source",
+      "name": "Kuwo Music",
+      "version": 14,
+      "apiVersion": 1,
+      "type": "streaming",
+      "hosts": [
+        "kuwo.cn",
+        "search.kuwo.cn",
+        "antiserver.kuwo.cn",
+        "www.kuwo.cn",
+        "*.kuwo.cn",
+        "*.kwcdn.kuwo.cn",
+        "img1.kuwo.cn",
+        "img2.kuwo.cn",
+        "img3.kuwo.cn",
+        "img4.kuwo.cn",
+        "kw-bj.kuwo.cn"
+      ],
+      "path": "dist/kuwo-source/plugin.zip",
+      "author": "Hilody Contributors",
+      "description": "Kuwo Music audio source (酷我音乐 - MP3 128/320 kbps) for Hilody. Search Chinese, Anime, and Western songs, artists, albums, trending categories, and Kuwo links.",
+      "languages": [
+        "zh",
+        "ja",
+        "en"
+      ],
+      "icon": "dist/kuwo-source/icon.png"
+    },
+    {
+      "slug": "librivox",
+      "name": "LibriVox",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "streaming",
+      "hosts": [
+        "librivox.org",
+        "archive.org",
+        "www.archive.org",
+        "*.archive.org",
+        "*.us.archive.org",
+        "*.ca.archive.org"
+      ],
+      "path": "dist/librivox/plugin.zip",
+      "author": "Hilody Contributors",
+      "description": "Free public-domain audiobooks read by volunteers from LibriVox. Browse featured classics, new releases, and genres, search by title or author, and stream chapters directly from Internet Archive.",
+      "languages": [
+        "en",
+        "*"
+      ],
+      "icon": "dist/librivox/icon.png"
+    },
+    {
+      "slug": "machuteam",
+      "name": "Machu Team",
+      "version": 2,
+      "apiVersion": 1,
+      "type": "streaming",
+      "hosts": [
+        "machuteam.vn",
+        "www.machuteam.vn",
+        "*.machuteam.vn"
+      ],
+      "path": "dist/machuteam/plugin.zip",
+      "author": "Hilody Contributors",
+      "description": "Vietnamese mystery, true crime, horror & movie audio podcasts from machuteam.vn.",
+      "languages": [
+        "vi"
+      ],
+      "icon": "dist/machuteam/icon.png"
+    },
+    {
+      "slug": "nhaccuatui-source",
+      "name": "NhacCuaTui",
+      "version": 15,
+      "apiVersion": 1,
+      "type": "streaming",
+      "hosts": [
+        "graph.nhaccuatui.com",
+        "www.nhaccuatui.com",
+        "nhaccuatui.com",
+        "*.nct.vn",
+        "stream.nct.vn",
+        "a01.nct.vn",
+        "image-cdn.nct.vn",
+        "avatar-ex-swe.nixcdn.com",
+        "avatar-nct.nixcdn.com"
+      ],
+      "path": "dist/nhaccuatui-source/plugin.zip",
+      "author": "Hilody Contributors",
+      "description": "Nguồn phát âm thanh NhacCuaTui (MP3 128/320 kbps) cho Hilody. Hỗ trợ tìm kiếm, bảng xếp hạng Top 100, thể loại, radio gợi ý, playlist, nghệ sĩ và dán link NCT.",
+      "languages": [
+        "vi"
+      ],
+      "icon": "dist/nhaccuatui-source/icon.png"
+    },
+    {
+      "slug": "niconico-source",
+      "name": "NicoNico Douga",
+      "version": 14,
+      "apiVersion": 1,
+      "type": "streaming",
+      "hosts": [
+        "snapshot.search.nicovideo.jp",
+        "sug.search.nicovideo.jp",
+        "www.nicovideo.jp",
+        "nvapi.nicovideo.jp",
+        "delivery.domand.nicovideo.jp",
+        "asset.domand.nicovideo.jp",
+        "*.nicovideo.jp",
+        "*.dmc.nico",
+        "nicovideo.cdn.nimg.jp",
+        "img.cdn.nimg.jp"
+      ],
+      "path": "dist/niconico-source/plugin.zip",
+      "author": "Hilody Contributors",
+      "description": "NicoNico Douga audio source (ニコニコ動画 - AAC 192 kbps HLS) for Hilody. Explore Vocaloid, Utaite (Cover), Touhou Project, and Doujin music via Dwango Domand Delivery.",
+      "languages": [
+        "ja",
+        "en",
+        "vi"
+      ],
+      "icon": "dist/niconico-source/icon.png"
+    },
+    {
+      "slug": "podcasts",
+      "name": "Podcasts",
+      "version": 4,
+      "apiVersion": 1,
+      "type": "streaming",
+      "hosts": [
+        "itunes.apple.com",
+        "podcasts.apple.com",
+        "*.mzstatic.com",
+        "feeds.soundcloud.com",
+        "*.soundcloud.com",
+        "anchor.fm",
+        "*.anchor.fm",
+        "*.cloudfront.net",
+        "*.megaphone.fm",
+        "*.simplecast.com",
+        "*.simplecastaudio.com",
+        "*.libsyn.com",
+        "*.podtrac.com",
+        "*.pdst.fm",
+        "*.chrt.fm",
+        "*.buzzsprout.com",
+        "*.omny.fm",
+        "*.omnycontent.com",
+        "*.podbean.com",
+        "*.transistor.fm",
+        "*.spreaker.com",
+        "*.acast.com",
+        "*.captivate.fm",
+        "*.redcircle.com",
+        "*.audioboom.com",
+        "*.substackcdn.com",
+        "*.art19.com",
+        "*.prxu.org",
+        "*.fireside.fm"
+      ],
+      "path": "dist/podcasts/plugin.zip",
+      "author": "Hilody Contributors",
+      "description": "Global & Vietnamese podcasts powered by Apple Podcasts directory. Browse top charts, genres, search shows and episodes, and stream audio directly.",
+      "languages": [
+        "*"
+      ]
+    },
+    {
+      "slug": "radio-browser",
+      "name": "Radio Browser",
+      "version": 17,
+      "apiVersion": 1,
+      "type": "streaming",
+      "hosts": [
+        "de1.api.radio-browser.info",
+        "at1.api.radio-browser.info",
+        "nl1.api.radio-browser.info",
+        "*.api.radio-browser.info",
+        "*.radio-browser.info"
+      ],
+      "path": "dist/radio-browser/plugin.zip",
+      "author": "Hilody Contributors",
+      "description": "Global live FM/AM radio streaming source (Icecast/Shoutcast, continuous streams) for Hilody powered by the open Radio Browser database. Supports search, trending stations, browsing by genre and country, related stations, and direct stream URL resolution.",
+      "languages": [
+        "*"
+      ],
+      "icon": "dist/radio-browser/icon.png"
+    },
+    {
+      "slug": "relisten",
+      "name": "Relisten",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "streaming",
+      "hosts": [
+        "api.relisten.net",
+        "audio.relisten.net",
+        "relisten.net",
+        "archive.org",
+        "www.archive.org",
+        "*.archive.org",
+        "*.us.archive.org",
+        "*.ca.archive.org",
+        "phish.in",
+        "*.phish.in"
+      ],
+      "path": "dist/relisten/plugin.zip",
+      "author": "Hilody Contributors",
+      "description": "Stream 150,000+ live concert recordings from 200+ bands on Relisten (Grateful Dead, Phish, Billy Strings, Goose, King Gizzard, Widespread Panic, and more) backed by the Internet Archive Live Music Archive and Phish.in.",
+      "languages": [
+        "en",
+        "*"
+      ],
+      "icon": "dist/relisten/icon.png"
+    },
+    {
+      "slug": "soundcloud",
+      "name": "SoundCloud",
+      "version": 23,
+      "apiVersion": 1,
+      "type": "streaming",
+      "hosts": [
+        "soundcloud.com",
+        "*.soundcloud.com",
+        "api-v2.soundcloud.com",
+        "api.soundcloud.com",
+        "*.sndcdn.com",
+        "*.media-streaming.soundcloud.cloud",
+        "*.soundcloud.cloud"
+      ],
+      "path": "dist/soundcloud/plugin.zip",
+      "author": "Hilody Contributors",
+      "description": "SoundCloud audio streaming (HLS AAC 160 kbps & Progressive MP3) for Hilody. Supports search, explore, genres, radio, playlists, artists, and SoundCloud links.",
+      "icon": "dist/soundcloud/icon.png"
+    },
+    {
+      "slug": "subsonic",
+      "name": "Subsonic / Navidrome",
+      "version": 18,
+      "apiVersion": 1,
+      "type": "streaming",
+      "hosts": [
+        "demo.navidrome.org",
+        "*.navidrome.org",
+        "*.subsonic.org",
+        "*.airsonic.media"
+      ],
+      "path": "dist/subsonic/plugin.zip",
+      "author": "Hilody Contributors",
+      "description": "Subsonic REST API streaming source (supports Navidrome, Airsonic, Subsonic, Gonic). Supports search, personal library browsing, genres, radio, playlists, artists, and direct streaming / transcoding.",
+      "languages": [
+        "*"
+      ],
+      "icon": "dist/subsonic/icon.png"
+    },
+    {
+      "slug": "tiktok",
+      "name": "TikTok",
+      "version": 2,
+      "apiVersion": 1,
+      "type": "streaming",
+      "hosts": [
+        "www.tiktok.com",
+        "m.tiktok.com",
+        "vt.tiktok.com",
+        "vm.tiktok.com",
+        "*.tiktok.com",
+        "*.tiktokcdn.com",
+        "*.tiktokcdn-us.com",
+        "*.tiktokcdn-eu.com",
+        "*.ttwstatic.com"
+      ],
+      "path": "dist/tiktok/plugin.zip",
+      "author": "Hilody Contributors",
+      "description": "TikTok audio streaming for Hilody. Browse Explore feeds and categories, search music/videos or paste TikTok links, and play TikTok audio tracks.",
+      "languages": [
+        "*"
+      ],
+      "icon": "dist/tiktok/icon.png"
+    },
+    {
+      "slug": "vovlive",
+      "name": "VOV Live",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "streaming",
+      "hosts": [
+        "vovlive.vn",
+        "www.vovlive.vn",
+        "cdn.vovlive.vn",
+        "*.vovlive.vn"
+      ],
+      "path": "dist/vovlive/plugin.zip",
+      "author": "Hilody Contributors",
+      "description": "Đài Tiếng nói Việt Nam (vovlive.vn): Đọc truyện đêm khuya, sách nói, truyện dài kỳ, truyện cổ tích, âm nhạc và chương trình phát thanh podcast theo yêu cầu.",
+      "languages": [
+        "vi"
+      ],
+      "icon": "dist/vovlive/icon.png"
+    },
+    {
+      "slug": "youtube",
+      "name": "YouTube",
+      "version": 34,
+      "apiVersion": 1,
+      "type": "streaming",
+      "hosts": [
+        "www.youtube.com",
+        "*.ytimg.com",
+        "yt3.googleusercontent.com",
+        "*.googlevideo.com",
+        "music.youtube.com"
+      ],
+      "path": "dist/youtube/plugin.zip",
+      "author": "Hilody Contributors",
+      "description": "YouTube audio-only music source for Hilody. Supports search, discover, regional charts, genres, radio, playlists, artists, and YouTube links.",
+      "icon": "dist/youtube/icon.png"
+    },
+    {
+      "slug": "zingaudio",
+      "name": "Zing Audio",
+      "version": 4,
+      "apiVersion": 1,
+      "type": "streaming",
+      "hosts": [
+        "zingaudio.org",
+        "www.zingaudio.org",
+        "*.zingaudio.org",
+        "*.s3.sgp.io.cloud.ovh.net",
+        "*.s3.gra.io.cloud.ovh.net",
+        "*.s3.bhs.io.cloud.ovh.net",
+        "*.r2.dev",
+        "*.backblazeb2.com"
+      ],
+      "path": "dist/zingaudio/plugin.zip",
+      "author": "Hilody Contributors",
+      "description": "Vietnamese audiobooks (truyện audio) from zingaudio.org. Browse categories, search audiobooks, and stream chapters directly.",
+      "languages": [
+        "vi"
+      ],
+      "icon": "dist/zingaudio/icon.png"
+    },
+    {
+      "slug": "zingmp3-source",
+      "name": "ZingMP3",
+      "version": 17,
+      "apiVersion": 1,
+      "type": "streaming",
+      "hosts": [
+        "zingmp3.vn",
+        "*.zingmp3.vn",
+        "*.zmdcdn.me"
+      ],
+      "path": "dist/zingmp3-source/plugin.zip",
+      "author": "Hilody Contributors",
+      "description": "Nguồn phát âm thanh ZingMP3 (trực tiếp CDN MP3 128 kbps) cho Hilody. Hỗ trợ tìm kiếm, khám phá, thể loại, radio, playlist, nghệ sĩ và dán link ZingMP3.",
+      "languages": [
+        "vi"
+      ],
+      "icon": "dist/zingmp3-source/icon.png"
+    }
+  ]
+}

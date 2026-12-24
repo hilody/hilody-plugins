@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Two more catalogues** — `plugins-basic.json` (everything but music sources) and `plugins-streaming.json` (music sources only); `plugins.json` stays as it was.
 - **AI transliteration**: all 10 AI Translate plugins add a `romanize` script for Japanese (romaji and furigana), Chinese (pinyin) and Korean lyrics.
 - **Lyrics plugins (21)**: Anime Song Lyrics, BiniLyrics, Color Coded Lyrics, Hợp Âm Chuẩn, J-Lyric, Kugou Music, Kuwo Music, LRCLIB, Lyrical Nonsense, Lyrics.ovh, Megalobiz, Musixmatch, NetEase Cloud Music, NhacCuaTui, PetitLyrics, QQ Music, Spotify, Unison, Uta-Net, Vocaloid Lyrics Wiki, and ZingMP3.
 - **Streaming plugins (26)**: 5sing Kugou, ASMR.one, Audius, Bandcamp, Bilibili, ccMixter, Frostedsakura Stash, Internet Archive, Jamendo Music, JioSaavn, Koemimi, Kuwo Music, LibriVox, Machu Team, NhacCuaTui, NicoNico Douga, Podcasts, Radio Browser, Relisten, SoundCloud, Subsonic / Navidrome, TikTok, VOV Live, YouTube, Zing Audio, and ZingMP3.
@@ -37,6 +38,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Removed `seekbar` plugins (moved to [hilody/hilody-skins](https://github.com/hilody/hilody-skins)).
 
 ### Fixed
+- **LRCLIB, Megalobiz, Naver Papago Translate** — Packages no longer carry an old copy of themselves inside; each version goes up by one.
 - **BiniLyrics v3, Lyrics.ovh v2, Unison v3** — Never report the song's own duration as the length of the found lyrics; it is left out when the source does not give one. BiniLyrics direct lookups also return the title and artist the service gave.
 - Hardened AI Chat plugins (`claude-chat`, `chatgpt-chat`, `gemini-chat`, `openai-compatible-chat`) for provider blob replay, text separators, stream heartbeats, and error classification.
 - Improved streaming metadata quality: cleaner card subtitles, multi-artist handling, sharper cover art selection, and declared artwork host validation.

@@ -3,7 +3,7 @@
     "apiVersion": 1,
     "type": "lyrics",
     "name": "Megalobiz",
-    "version": 2,
+    "version": 3,
     "hosts": [
       "api.megalobiz.com"
     ],
