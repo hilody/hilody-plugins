@@ -157,7 +157,7 @@
     {
       "slug": "binilyrics",
       "name": "BiniLyrics",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [
@@ -799,7 +799,7 @@
     {
       "slug": "lyricsovh",
       "name": "Lyrics.ovh",
-      "version": 1,
+      "version": 2,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [
@@ -1325,7 +1325,7 @@
     {
       "slug": "unison",
       "name": "Unison",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [
