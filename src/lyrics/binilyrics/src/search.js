@@ -62,8 +62,8 @@ function execute(input) {
           var picked = (directRes.data.processingTime || {}).selectedSongMetadata || {};
           var directEntry = {
             id: directId,
-            title: meta.title || picked.title || title,
-            artist: meta.artist || picked.artist || artist,
+            title: String(meta.title || picked.title || title),
+            artist: String(meta.artist || picked.artist || artist),
             lyrics: formatted.data,
           };
           if (formatted.romanized) directEntry.romanized = formatted.romanized;

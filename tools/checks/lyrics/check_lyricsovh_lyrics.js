@@ -285,13 +285,13 @@ t('search.js auto-lookup prioritizes exact candidate and enriches metadata', () 
 
   assert.strictEqual(calls.length, 1);
   assert.strictEqual(res.ok.length, 2);
-  // Direct exact candidate is prioritized first and enriched with album & durationMs
+  // The direct candidate comes first and takes the album, but not the length:
+  // the lyrics are found by name only and a namesake may be another recording.
   assert.deepStrictEqual(res.ok[0], {
     id: 'v1|Coldplay|Adventure of a Lifetime',
     title: 'Adventure of a Lifetime',
     artist: 'Coldplay',
     album: 'A Head Full of Dreams',
-    durationMs: 263000,
   });
   assert.strictEqual(res.ok[1].title, 'Other Song');
 });

@@ -146,10 +146,10 @@ function mergeCandidates(directCandidates, suggestItems) {
 
     var key = candidateKey(itemArtist, itemTitle);
     if (byKey[key]) {
-      // Enrich an existing direct candidate with album/duration if missing.
+      // The lyrics are looked up by name only, so a namesake's length says
+      // nothing about a direct candidate: only the album is filled in.
       var existing = byKey[key];
       if (!existing.album && itemAlbum) existing.album = itemAlbum;
-      if (existing.durationMs == null && itemDurationMs !== null) existing.durationMs = itemDurationMs;
       continue;
     }
 
