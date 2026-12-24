@@ -475,9 +475,11 @@ const errorsOf = (target) => check(target).filter((p) => p.level === 'error').ma
   refused('wrong checksum', zip([good[0], ['src/song.js', script, { crc: 1 }]]), /checksum/);
   refused('encrypted', zip([good[0], ['src/song.js', script, { flags: 1 }]]), /encrypted/);
   refused('unknown compression', zip([good[0], ['src/song.js', script, { method: 12 }]]), /compression/);
-  refused('51 entries', zip(good.concat(Array.from({ length: 49 }, (_, i) => [`f${i}`, '']))), /over 50/);
+  refused('51 entries', zip(good.concat(Array.from({ length: 49 }, (_, i) => [`f${i}`, '']))), /^zip: over 50/);
   refused('5 MiB unpacked', zip(good.concat([['big', Buffer.alloc(5 * 1024 * 1024)]])), /over 5 MiB/);
-  refused('5 MiB zipped', zip(good.concat([['big', Buffer.alloc(5 * 1024 * 1024), { method: 0 }]])), /package is over 5 MiB/);
+  // Under 5 MiB unpacked, over it with the records of long names.
+  const long = Array.from({ length: 40 }, (_, i) => [`${i}${'n'.repeat(1000)}`, '']);
+  refused('5 MiB zipped', zip(good.concat(long, [['big', Buffer.alloc(5 * 1024 * 1024 - 2000), { method: 0 }]])), /package is over 5 MiB/);
   refused('a path that leaves', zip(good.concat([['../x', '']])), /unsafe entry/);
   refused('a symlink', zip(good.concat([['link', 'x', { mode: 0xa1ff }]])), /unsafe entry/);
   refused('two names in two cases', zip(good.concat([['SRC/Song.js', '']])), /same name/);
