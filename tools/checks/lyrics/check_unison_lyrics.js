@@ -52,7 +52,7 @@ t('plugin manifest structure and hosts', () => {
   assert.strictEqual(manifest.metadata.name, 'Unison');
   assert.strictEqual(manifest.metadata.type, 'lyrics');
   assert.strictEqual(manifest.metadata.apiVersion, 1);
-  assert.strictEqual(manifest.metadata.version, 2);
+  assert.strictEqual(manifest.metadata.version, 3);
   assert.strictEqual(manifest.metadata.author, 'hilody');
   assert.deepStrictEqual(manifest.metadata.languages, ['*']);
   assert.deepStrictEqual(manifest.metadata.hosts, ['unison.betterlyrics.org']);
@@ -249,6 +249,14 @@ t('unprefixed Apple readings reach both lyrics and inline search', () => {
 t('application errors are not empty results', () => {
   const fetch = () => mockResponse(200, { success: false, error: { status: 500 } });
   assert.strictEqual(loadModule(lyricsCode, { fetch }).execute('1').kind, 'server');
+});
+
+t('search.js never echoes the input duration', () => {
+  const data = { id: 1, song: 'Source Song', artist: 'Source Artist', format: 'lrc', lyrics: '[00:01.00] a' };
+  const mod = loadModule(searchCode, { fetch: () => mockResponse(200, { success: true, data }) });
+  const res = mod.execute({ title: 'A', artist: 'B', durationMs: 200000 });
+  assert.strictEqual(res.ok[0].title, 'Source Song');
+  assert.ok(!('durationMs' in res.ok[0]));
 });
 
 console.log('check_unison_lyrics: ' + n + ' tests passed');
