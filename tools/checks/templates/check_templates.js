@@ -16,7 +16,7 @@ const path = require('path');
 
 const SKILL = path.join(__dirname, '..', '..', '..', 'skills', 'hilody-plugin');
 const { check, parseManifest } = require(path.join(SKILL, 'scripts', 'check.js'));
-const { run } = require(path.join(SKILL, 'scripts', 'run.js'));
+const { run, validate } = require(path.join(SKILL, 'scripts', 'run.js'));
 const TEMPLATES = path.join(SKILL, 'templates');
 
 const template = (name) => path.join(TEMPLATES, name);
@@ -34,6 +34,27 @@ const wrong = verdicts.cases.filter((c) => {
   return accept !== c.accept;
 });
 assert.deepStrictEqual(wrong.map((c) => c.name), [], 'check.js disagrees with the app');
+
+// result_verdicts.json: script outputs with the verdict of the app's own reader
+// ("accept", and "drops" when it left a part out).
+const results = require('./result_verdicts.json');
+const expand = (v) => {
+  if (Array.isArray(v)) return v.map(expand);
+  if (!v || typeof v !== 'object') return v;
+  if (v.$r) return v.$r[0].repeat(v.$r[1]);
+  return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, expand(x)]));
+};
+const KIND_OF = { lyrics: 'lyrics', lyricsSearch: 'lyrics', translate: 'ai-translate', romanize: 'ai-translate', song: 'metadata', chat: 'ai-chat' };
+const disagree = results.cases.filter((c) => {
+  const out = { refused: [], dropped: [], notes: [] };
+  const data = expand(c.output);
+  const manifest = { kind: KIND_OF[c.reader] || 'streaming', hosts: results.hosts, scripts: results.scripts };
+  validate(manifest, c.reader === 'lyricsSearch' ? 'search' : c.reader,
+    { manifest, input: c.input || {}, host: manifest, out }, data, JSON.stringify(data));
+  const accept = !out.refused.length;
+  return accept !== c.accept || (c.drops && !out.dropped.length);
+});
+assert.deepStrictEqual(disagree.map((c) => `${c.reader}: ${c.name}`), [], 'run.js disagrees with the app');
 
 // --- every template is clean --------------------------------------------------
 
@@ -313,4 +334,4 @@ function retries(name, script, input, config) {
   fs.rmSync(dir, { recursive: true, force: true });
 }
 
-console.log(`ok templates (${verdicts.cases.length} manifest verdicts of the app at ${verdicts.appCommit})`);
+console.log(`ok templates (${verdicts.cases.length} manifest and ${results.cases.length} result verdicts of the app at ${verdicts.appCommit})`);

@@ -306,7 +306,9 @@ function settings(manifest, saved, notes) {
     const own = Object.prototype.hasOwnProperty.call(saved, field.key) && saved[field.key] !== null;
     let value = own ? saved[field.key] : manifest.root.config[field.key].default;
     if (value === undefined) value = null;
-    if (own && !valueFits(field, value)) {
+    // A custom select takes what the user typed next to its options.
+    const typed = field.mode === 'select' && field.custom && typeof value === 'string' && within(value, 1, 200);
+    if (own && !typed && !valueFits(field, value)) {
       notes.push(`config: "${field.key}" does not fit its field, the script reads null`);
       value = null;
     }
@@ -326,13 +328,19 @@ function settings(manifest, saved, notes) {
 }
 
 // ----------------------------------------------------- what the app accepts
+// These mirror the app's Dart readers (online/data/contract, lyrics, song
+// lookup and chat). tools/checks/templates/result_verdicts.json holds cases
+// with the app's own verdict.
 
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+const isSet = (v) => v !== undefined && v !== null;
 const runes = (s) => [...s].length;
 const clean = (v) => (typeof v === 'string' ? cleanText(v) : '');
 const within = (s, min, max) => runes(s) >= min && runes(s) <= max;
 const isWhole = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
+const isToken = (v) => typeof v === 'string' && v !== '' && Buffer.byteLength(v) <= 8192;
 
+/** A link a card may carry: https, printable ASCII, no user, no written port. */
 function webLink(value, max) {
   if (typeof value !== 'string' || value.length > max || !/^[\x21-\x7e]+$/.test(value) || !urlFits(value)) return null;
   // A written port is refused, ":443" included.
@@ -340,26 +348,30 @@ function webLink(value, max) {
   return new URL(value);
 }
 
-function checkCard(card, where, host, out) {
-  const drop = (why) => out.dropped.push(`${where}: ${why}`);
-  if (!isObject(card)) return drop('a card must be an object');
-  const kind = card.kind === undefined || card.kind === null ? 'track' : card.kind;
-  if (!['track', 'album', 'playlist', 'artist'].includes(kind)) return drop(`unknown kind "${kind}"`);
+/** Why the app drops this card, or null. */
+function cardProblem(card) {
+  if (!isObject(card)) return 'a card must be an object';
+  if (isSet(card.kind) && !['track', 'album', 'playlist', 'artist'].includes(card.kind)) return `unknown kind "${card.kind}"`;
   const id = card.id;
-  if (typeof id !== 'string' || !within(id, 1, 200) || /[\x00-\x1f\x7f]/.test(id) || id === '.' || id === '..'
-    || id.includes('://') || id.startsWith('//') || !id.isWellFormed()) return drop('bad "id" (1 to 200 characters, not a URL)');
-  if (!within(clean(card.title), 1, 300)) return drop('"title" must be 1 to 300 characters');
+  if (typeof id !== 'string' || !within(id, 1, 200) || /\p{Cc}/u.test(id) || id === '.' || id === '..'
+    || id.includes('://') || id.startsWith('//') || !id.isWellFormed()) return 'bad "id" (1 to 200 characters, not a URL)';
+  if (!within(clean(card.title), 1, 300)) return '"title" must be 1 to 300 characters';
+  return null;
+}
+
+/** Notes the optional fields the app reads as absent. */
+function cardFields(card, where, host, out) {
+  const drop = (why) => out.dropped.push(`${where}: ${why}`);
   for (const [name, max] of [['subtitle', 300], ['artist', 200]]) {
-    if (card[name] !== undefined && card[name] !== null && !within(clean(card[name]), 0, max)) drop(`"${name}" is ignored (not a string of at most ${max})`);
+    if (isSet(card[name]) && (typeof card[name] !== 'string' || runes(clean(card[name])) > max)) drop(`"${name}" is ignored (not a string of at most ${max})`);
   }
-  if (card.durationMs !== undefined && card.durationMs !== null && !isWhole(card.durationMs, 1, 86400000)) drop('"durationMs" is ignored (whole milliseconds, 24 h at most)');
+  if (isSet(card.durationMs) && !isWhole(card.durationMs, 1, 86400000)) drop('"durationMs" is ignored (whole milliseconds, 24 h at most)');
   for (const name of ['artworkUrl', 'webUrl']) {
-    if (!card[name]) continue;
+    if (!isSet(card[name]) || card[name] === '') continue;
     const url = webLink(card[name], 2000);
     if (!url) drop(`"${name}" is ignored (https, no port, printable ASCII)`);
     else if (name === 'artworkUrl' && !hostAllowed(url.hostname, host.hosts)) drop(`"artworkUrl" is ignored: ${url.hostname} is not in metadata.hosts`);
   }
-  return true;
 }
 
 function scriptRef(manifest, name) {
@@ -374,48 +386,75 @@ function scriptRef(manifest, name) {
   return !FIXED_SCRIPTS.includes(key) && !FIXED_SCRIPTS.some((k) => scripts[k] === scripts[key]);
 }
 
-function checkList(list, where, ctx, max) {
-  if (list.length > max) ctx.out.dropped.push(`${where}: only the first ${max} are read`);
+/** A `{script, input?}` call the app can run. */
+function isCall(manifest, raw) {
+  const input = isSet(raw.input) ? raw.input : '';
+  return scriptRef(manifest, raw.script) && typeof input === 'string' && Buffer.byteLength(input) <= 8192;
+}
+
+/** The cards of a list; returns how many the app keeps. */
+function checkList(list, where, ctx, { max = 200, tracksOnly = false } = {}) {
   const seen = new Set();
-  list.slice(0, max).forEach((card, i) => {
-    if (checkCard(card, `${where} card #${i + 1}`, ctx.host, ctx.out)) {
-      if (seen.has(card.id)) ctx.out.dropped.push(`${where} card #${i + 1}: repeated id`);
-      seen.add(card.id);
-    }
+  list.forEach((card, i) => {
+    const at = `${where} card #${i + 1}`;
+    const problem = cardProblem(card)
+      || (tracksOnly && isSet(card.kind) && card.kind !== 'track' ? 'not a track' : null)
+      || (seen.has(card.id) ? 'repeated id' : null);
+    if (problem) return ctx.out.dropped.push(`${at}: ${problem}`);
+    seen.add(card.id);
+    if (seen.size <= max) cardFields(card, at, ctx.host, ctx.out);
+    return undefined;
   });
+  if (seen.size > max) ctx.out.dropped.push(`${where}: only ${max} cards are kept`);
+  return Math.min(seen.size, max);
+}
+
+/** The sections of a page; returns how many the app keeps. */
+function checkSections(sections, ctx, lazy) {
+  if (sections.length > 20) ctx.out.dropped.push('only the first 20 sections are read');
+  let kept = 0;
+  sections.slice(0, 20).forEach((section, i) => {
+    const where = `section #${i + 1}`;
+    if (!isObject(section)) return ctx.out.dropped.push(`${where}: not an object`);
+    if (!Array.isArray(section.items)) {
+      if (lazy && isCall(ctx.manifest, section)) kept++;
+      else ctx.out.dropped.push(`${where}: no "items"${lazy ? ' and no usable "script" with a string "input"' : ''}`);
+    } else if (checkList(section.items, where, ctx)) {
+      kept++;
+    } else {
+      ctx.out.dropped.push(`${where}: no valid card`);
+    }
+    return undefined;
+  });
+  return kept;
+}
+
+/** "next": returns false for a type the app refuses. */
+function checkNext(data, ctx) {
+  const { out, input } = ctx;
+  if (!isSet(data.next)) return true;
+  if (typeof data.next !== 'string') {
+    out.refused.push('"next" must be a string or null');
+    return false;
+  }
+  if (!isToken(data.next) || (input && data.next === input.next)) out.dropped.push('"next" is ignored (empty, too long or the same as before)');
+  return true;
 }
 
 function checkPage(data, ctx, search) {
-  const { out, manifest, input } = ctx;
+  const { out } = ctx;
   if (!isObject(data)) return out.refused.push('the output must be a page object {sections?, items?, next?}');
   for (const name of ['sections', 'items']) {
-    if (data[name] !== undefined && data[name] !== null && !Array.isArray(data[name])) return out.refused.push(`"${name}" must be an array`);
+    if (isSet(data[name]) && !Array.isArray(data[name])) return out.refused.push(`"${name}" must be an array`);
   }
-  if (!(data.sections && data.sections.length) && !data.items) return out.refused.push('a page needs non-empty "sections" or an "items" array');
-  if (data.next !== undefined && data.next !== null) {
-    if (typeof data.next !== 'string') return out.refused.push('"next" must be a string or null');
-    if (!data.next || Buffer.byteLength(data.next) > 8192 || (input && data.next === input.next)) out.dropped.push('"next" is ignored (empty, too long or the same as before)');
-  }
-  if (data.sections && data.sections.length) {
-    if (data.sections.length > 20) out.dropped.push('only the first 20 sections are read');
-    data.sections.slice(0, 20).forEach((section, i) => {
-      const where = `section #${i + 1}`;
-      if (!isObject(section)) return out.dropped.push(`${where}: not an object`);
-      if (section.items === undefined || section.items === null) {
-        if (search || !scriptRef(manifest, section.script)) out.dropped.push(`${where}: no "items"${search ? '' : ' and no usable "script"'}`);
-      } else if (!Array.isArray(section.items) || (search && !section.items.length)) {
-        out.dropped.push(`${where}: "items" is empty or not an array`);
-      } else {
-        checkList(section.items, where, ctx, 200);
-      }
-      return undefined;
-    });
-  } else {
-    checkList(data.items, 'items', ctx, 200);
-  }
+  const sections = data.sections && data.sections.length;
+  if (!sections && !data.items) return out.refused.push('a page needs non-empty "sections" or an "items" array');
+  if (!checkNext(data, ctx)) return undefined;
+  const kept = sections ? checkSections(data.sections, ctx, !search) : checkList(data.items, 'items', ctx);
+  if (!kept) ctx.empty = true;
   if (search && Array.isArray(data.filters)) {
     data.filters.forEach((f, i) => {
-      if (i >= 20 || !isObject(f) || !within(clean(f.title), 1, 50) || typeof f.input !== 'string' || !f.input) out.dropped.push(`filter #${i + 1}: needs "title" (1-50) and "input"; 20 at most`);
+      if (i >= 20 || !isObject(f) || !within(clean(f.title), 1, 50) || !isToken(f.input)) out.dropped.push(`filter #${i + 1}: needs "title" (1-50) and "input"; 20 at most`);
     });
   }
   return undefined;
@@ -423,38 +462,54 @@ function checkPage(data, ctx, search) {
 
 function checkLyrics(data, ctx) {
   const { out } = ctx;
-  if (data === null) return;
+  if (data === null) return void (ctx.empty = true);
   if (!isObject(data)) return void out.refused.push('lyrics output must be an object or null');
-  if (data.instrumental !== undefined && data.instrumental !== null && typeof data.instrumental !== 'boolean') return void out.refused.push('"instrumental" must be a boolean');
+  if (isSet(data.instrumental) && typeof data.instrumental !== 'boolean') return void out.refused.push('"instrumental" must be a boolean');
   if (data.instrumental === true) return;
   if (typeof data.data !== 'string') return void out.refused.push('"data" must be a string');
-  if (data.type !== undefined && data.type !== null && typeof data.type !== 'string') return void out.refused.push('"type" must be a string');
+  if (isSet(data.type) && typeof data.type !== 'string') return void out.refused.push('"type" must be a string');
   if (Buffer.byteLength(data.data) > MIB) return void out.refused.push('"data" is larger than 1 MiB');
-  if (!data.data.trim()) out.dropped.push('"data" is blank: read as no lyrics');
+  if (!data.data.trim()) {
+    ctx.empty = true;
+    out.dropped.push('"data" is blank: read as no lyrics');
+  }
   for (const name of ['romanized', 'ruby']) {
     if (data[name] !== undefined && Buffer.byteLength(JSON.stringify(data[name])) > MIB / 2) out.dropped.push(`"${name}" is over 512 KiB`);
   }
 }
 
+const LYRICS_CONTROLS = /[\x00-\x08\x0b-\x1f\x7f\u202a-\u202e\u2066-\u2069]/g;
+
 function checkLyricsSearch(data, ctx) {
   const { out } = ctx;
   if (!Array.isArray(data)) return void out.refused.push('search output must be an array');
-  if (data.length > 20) out.dropped.push('results past the 20th are ignored');
+  const label = (v) => (typeof v === 'string' ? v.replace(LYRICS_CONTROLS, '').replace(/\s+/g, ' ').trim() : '');
   const seen = new Set();
-  data.slice(0, 20).forEach((item, i) => {
-    const drop = (why) => out.dropped.push(`result #${i + 1}: ${why}`);
-    if (!isObject(item)) return drop('must be an object');
-    const id = item.id;
-    if (typeof id !== 'string' || !id.trim() || runes(id) > 256 || /[\x00-\x1f\x7f]/.test(id)) return drop('"id" must be a string of 1 to 256 characters');
-    for (const name of ['title', 'artist']) {
-      if (!within(clean(item[name]), 1, 512)) return drop(`"${name}" must be 1 to 512 characters`);
+  for (let i = 0; i < data.length; i++) {
+    if (seen.size >= 20) {
+      out.dropped.push('results past the 20th are ignored');
+      break;
     }
-    if (item.album !== undefined && item.album !== null && typeof item.album !== 'string') return drop('"album" must be a string');
-    if (seen.has(id)) return drop('"id" repeats an earlier result');
-    seen.add(id);
-    return undefined;
-  });
-  if (data.length && !seen.size) out.refused.push('no result is valid');
+    const item = data[i];
+    const drop = (why) => out.dropped.push(`result #${i + 1}: ${why}`);
+    if (!isObject(item)) {
+      drop('must be an object');
+      continue;
+    }
+    const id = item.id;
+    let problem = null;
+    if (typeof id !== 'string' || !id.trim() || runes(id) > 256 || /[\x00-\x1f\x7f]/.test(id)) problem = '"id" must be a string of 1 to 256 characters';
+    else if (!within(label(item.title), 1, 512)) problem = '"title" must be 1 to 512 characters';
+    else if (!within(label(item.artist), 1, 512)) problem = '"artist" must be 1 to 512 characters';
+    else if (isSet(item.album) && typeof item.album !== 'string') problem = '"album" must be a string';
+    else if (isSet(item.durationMs) && !(Number.isInteger(item.durationMs) && item.durationMs > 0)) problem = '"durationMs" must be a whole number above 0';
+    else if (isSet(item.lyrics) && (typeof item.lyrics !== 'string' || Buffer.byteLength(item.lyrics) > MIB)) problem = '"lyrics" must be a string of at most 1 MiB';
+    else if (seen.has(id)) problem = '"id" repeats an earlier result';
+    if (problem) drop(problem);
+    else seen.add(id);
+  }
+  if (!data.length) ctx.empty = true;
+  else if (!seen.size) out.refused.push('no result is valid');
 }
 
 function checkTranslate(data, ctx) {
@@ -464,48 +519,79 @@ function checkTranslate(data, ctx) {
   if (data.length !== lines.length) return void out.refused.push(`${data.length} items for ${lines.length} lines`);
   let empty = 0;
   let full = 0;
-  data.forEach((item, i) => {
-    if (!isObject(item) || typeof item.text !== 'string') return out.refused.push(`item #${i + 1} has no string "text"`);
-    const text = cleanText(item.text.replace(/[\r\n\t\u0085\u2028\u2029]+/g, ' '));
-    if (text.length > 4 * String(lines[i]).length + 200) out.refused.push(`item #${i + 1}: "text" is too long`);
-    if (String(lines[i]).trim()) {
+  let echo = lines.length > 0;
+  for (let i = 0; i < data.length; i++) {
+    const item = data[i];
+    if (!isObject(item) || typeof item.text !== 'string') return void out.refused.push(`item #${i + 1} has no string "text"`);
+    const text = cleanText(item.text.replace(/[\r\n\u0085\u2028\u2029]+/g, ' ').replace(/\t+/g, ' '));
+    const source = String(lines[i]);
+    if (text.length > 4 * source.length + 200) return void out.refused.push(`item #${i + 1}: "text" is too long`);
+    if (source.trim()) {
       full++;
       if (!text) empty++;
     }
-    return undefined;
-  });
+    if (text !== source.trim()) echo = false;
+  }
   if (empty * 2 > full) out.refused.push('more than half of the lines came back empty');
+  // Lines handed back unchanged after a failed request are that failure.
+  if (echo) ctx.empty = true;
+}
+
+/** A romanized line: a Latin letter, and no letter or digit the source does not hold. */
+function latinReading(item, source) {
+  if (!isObject(item) || typeof item.text !== 'string' || !item.text.isWellFormed()) return false;
+  const text = item.text.replace(/[\r\n\t\u0085\u2028\u2029]+/g, ' ')
+    .replace(/[\p{Cc}\u061c\u200e\u200f\u2028\u2029\u202a-\u202e\u2066-\u2069]/gu, '').trim();
+  return text.length <= 8 * source.length + 200 && /\p{Script=Latin}/u.test(text);
 }
 
 function checkRomanize(data, ctx) {
   const { out, input } = ctx;
   const lines = (input && input.lines) || [];
   if (!Array.isArray(data) || data.length !== lines.length) return void out.refused.push(`romanize output must be an array of ${lines.length} items`);
+  let bad = 0;
   data.forEach((item, i) => {
-    if (!isObject(item) || typeof item.text !== 'string' || !/\p{Script=Latin}/u.test(item.text)) out.dropped.push(`item #${i + 1}: "text" needs Latin letters`);
-    else if (item.segments && (!Array.isArray(item.segments) || item.segments.map((s) => s && s.text).join('') !== lines[i])) out.dropped.push(`item #${i + 1}: "segments" do not join back to the line`);
+    let why = latinReading(item, String(lines[i])) ? null : '"text" needs Latin letters';
+    const segments = why || (input && input.from === 'ko') ? null : item.segments;
+    if (isSet(segments) && (!Array.isArray(segments)
+      || segments.some((s) => !isObject(s) || typeof s.text !== 'string' || (isSet(s.ruby) && typeof s.ruby !== 'string'))
+      || segments.map((s) => s.text).join('') !== lines[i])) why = '"segments" do not join back to the line';
+    if (why) {
+      bad++;
+      out.dropped.push(`item #${i + 1}: ${why}`);
+    }
   });
+  // A short chunk is never refused for its bad lines.
+  if (lines.length >= 4 && bad * 2 > lines.length) out.refused.push('more than half of the lines are unusable');
+  if (lines.length && bad === lines.length) ctx.empty = true;
   out.notes.push('romanize: only the shape is checked here, the app also checks letters, digits and ruby');
 }
 
 function checkDetail(data, ctx) {
   const { out, input } = ctx;
   if (!isObject(data)) return void out.refused.push('the output must be an object');
-  if (data.next !== undefined && data.next !== null && typeof data.next !== 'string') return void out.refused.push('"next" must be a string or null');
-  const info = isObject(data.info) ? data.info : data;
-  if (!(input && input.next) && !within(clean(info.title), 1, 300)) out.refused.push('"title" (1 to 300) is required on the first page');
-  const tracks = data.tracks || data.items;
-  if (Array.isArray(tracks)) checkList(tracks, 'tracks', ctx, 500);
-  if (Array.isArray(data.sections)) data.sections.forEach((s, i) => Array.isArray(s && s.items) && checkList(s.items, `section #${i + 1}`, ctx, 200));
+  const first = !(input && isSet(input.next));
+  if (first) {
+    if (isSet(data.info) && !isObject(data.info)) return void out.refused.push('"info" must be an object');
+    if (!within(clean((data.info || data).title), 1, 300)) return void out.refused.push('"title" (1 to 300) is required on the first page');
+  }
+  const tracks = isSet(data.tracks) ? data.tracks : data.items;
+  if (isSet(tracks) && !Array.isArray(tracks)) return void out.refused.push('"tracks" must be an array');
+  if (isSet(data.sections) && !Array.isArray(data.sections)) return void out.refused.push('"sections" must be an array');
+  if (!checkNext(data, ctx)) return;
+  const kept = tracks ? checkList(tracks, 'tracks', ctx, { max: 500, tracksOnly: true }) : 0;
+  const sections = data.sections ? checkSections(data.sections, ctx, true) : 0;
+  if (!kept && !sections) ctx.empty = true;
 }
 
 function checkHome(data, ctx) {
   const { out, manifest } = ctx;
-  if (!Array.isArray(data)) return void checkPage(data, ctx, false);
+  if (isObject(data)) return void checkPage(data, ctx, false);
+  if (!Array.isArray(data)) return void out.refused.push('home output must be an object or an array');
   let good = 0;
   data.forEach((tab, i) => {
-    if (i < 20 && isObject(tab) && within(clean(tab.title), 1, 50) && scriptRef(manifest, tab.script)) good++;
-    else out.dropped.push(`tab #${i + 1}: needs "title" (1-50) and "script" naming a script of your own; 20 at most`);
+    if (good < 20 && isObject(tab) && within(clean(tab.title), 1, 50) && isCall(manifest, tab)) good++;
+    else out.dropped.push(`tab #${i + 1}: needs "title" (1-50), "script" naming a script of your own and a string "input"; 20 at most`);
   });
   if (!good) out.refused.push('home has no usable tab');
 }
@@ -515,100 +601,170 @@ function checkGenre(data, ctx) {
   if (input && input.input !== undefined) return void checkPage(data, ctx, false);
   if (!Array.isArray(data)) return void out.refused.push('the genre list must be an array');
   let good = 0;
-  data.slice(0, 200).forEach((g, i) => {
-    if (isObject(g) && within(clean(g.title), 1, 100) && typeof g.input === 'string' && g.input) good++;
-    else out.dropped.push(`genre #${i + 1}: needs "title" (1-100) and "input"`);
+  data.forEach((g, i) => {
+    if (good < 200 && isObject(g) && within(clean(g.title), 1, 100) && isToken(g.input)) good++;
+    else out.dropped.push(`genre #${i + 1}: needs "title" (1-100) and "input"; 200 at most`);
   });
   if (!good) out.refused.push('no genre is valid');
 }
 
+/** The URL of `stream`: absolute https, no user or written port; spaces and non-ASCII pass. */
+function streamUrl(value) {
+  if (!isToken(value) || !/^https:\/\//i.test(value) || /^https:\/\/(\[[^\]]*\]|[^/?#:]*):/i.test(value)) return null;
+  try {
+    const url = new URL(value);
+    return url.username || url.password || url.port ? null : url;
+  } catch (e) {
+    return null;
+  }
+}
+
+const HEADER_NAME = /^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/;
+const HEADER_VALUE = /^[\t\x20-\x7e]*$/;
+
 function checkStream(data, ctx) {
   const { out, host } = ctx;
   if (!isObject(data)) return void out.refused.push('stream output must be an object');
-  const url = webLink(data.url, 8192);
+  const url = streamUrl(data.url);
   if (!url) out.refused.push('"url" must be an absolute https URL without a port or user');
   else if (!hostAllowed(url.hostname, host.hosts)) out.refused.push(`"url": ${url.hostname} is not in metadata.hosts`);
-  if (data.headers !== undefined && data.headers !== null) {
+  if (isSet(data.headers)) {
     const entries = isObject(data.headers) ? Object.entries(data.headers) : null;
-    if (!entries || entries.length > 20 || entries.some(([, v]) => typeof v !== 'string')) out.refused.push('"headers" must be at most 20 string pairs');
+    if (!entries || entries.length > 20 || entries.some(([k, v]) => typeof v !== 'string' || !HEADER_NAME.test(k) || !HEADER_VALUE.test(v))) {
+      out.refused.push('"headers" must be at most 20 pairs of a header name and a printable ASCII string');
+    }
   }
-  const mime = typeof data.mimeType === 'string' && data.mimeType.length <= 200 ? data.mimeType.split(';')[0].trim().toLowerCase() : '';
+  const mime = typeof data.mimeType === 'string' && data.mimeType.length <= 200 && !/\p{Cc}/u.test(data.mimeType)
+    ? data.mimeType.split(';')[0].trim().toLowerCase() : '';
   if (!/^(audio|video|application)\/[a-z0-9!#$&^_.+-]+$/.test(mime)) out.refused.push('"mimeType" is missing or malformed');
   else if (!PLAYABLE.includes(mime)) out.refused.push(`"${mime}" is a type the app cannot play`);
-  if (data.bitrate !== undefined && data.bitrate !== null && !isWhole(data.bitrate, 1, Number.MAX_SAFE_INTEGER)) out.dropped.push('"bitrate" is ignored (positive whole number)');
-  if (data.expiresAtMs !== undefined && data.expiresAtMs !== null && !isWhole(data.expiresAtMs, 1, 8640000000000000)) out.dropped.push('"expiresAtMs" is ignored (UTC milliseconds)');
+  if (isSet(data.bitrate) && !isWhole(data.bitrate, 1, Number.MAX_SAFE_INTEGER)) out.dropped.push('"bitrate" is ignored (positive whole number)');
+  if (isSet(data.expiresAtMs) && !isWhole(data.expiresAtMs, 1, 8640000000000000)) out.dropped.push('"expiresAtMs" is ignored (UTC milliseconds)');
 }
 
 function checkSuggestions(data, ctx) {
   if (!Array.isArray(data)) return void ctx.out.refused.push('autocomplete output must be an array of strings');
+  const seen = new Set();
   data.forEach((s, i) => {
-    if (i >= 10 || !within(clean(s), 1, 200)) ctx.out.dropped.push(`suggestion #${i + 1}: 1 to 200 characters, 10 are kept`);
+    const text = clean(s);
+    if (seen.size < 10 && within(text, 1, 200) && !seen.has(text)) seen.add(text);
+    else ctx.out.dropped.push(`suggestion #${i + 1}: 1 to 200 characters, no repeats, 10 are kept`);
   });
+  if (!seen.size) ctx.empty = true;
+}
+
+const SONG_BREAKS = /[\t\n\v\f\r\u0085\u2028\u2029]/g;
+const SONG_BLANKS = /[\u034f\u115f\u1160\u2800\u3164\uffa0]/g;
+
+function songClean(raw) {
+  const text = raw.replace(SONG_BREAKS, ' ').replace(/[\p{Cc}\p{Cf}\u2028\u2029]/gu, '')
+    .replace(SONG_BLANKS, '').replace(/\s+/g, ' ').trim();
+  return /^[\ufe00-\ufe0f\u{e0100}-\u{e01ef} ]+$/u.test(text) ? '' : text;
+}
+
+function releaseDate(value) {
+  const m = typeof value === 'string' && /^(\d{4})(-(\d\d)(-(\d\d))?)?$/.exec(value);
+  if (!m || m[1] < 1000 || m[1] > 2100) return false;
+  const date = new Date(Date.UTC(m[1], (m[3] || 1) - 1, m[5] || 1));
+  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
 }
 
 function checkSongs(data, ctx, json) {
   const { out, host } = ctx;
-  if (!Array.isArray(data) || Buffer.byteLength(json) > 256 * 1024) return void out.refused.push('song output must be an array of at most 256 KiB');
-  const text = (v) => (typeof v === 'string' ? cleanText(v).replace(/\s+/g, ' ') : '');
+  if (Buffer.byteLength(json) > 256 * 1024) return void out.refused.push('song output is over 256 KiB');
+  if (!Array.isArray(data)) return void out.refused.push('song output must be an array');
+  const text = (v) => (typeof v === 'string' && v.isWellFormed() ? songClean(v) : '');
   const names = (v) => Array.isArray(v) && v.length >= 1 && v.length <= 20 && v.every((a) => within(text(a), 1, 300));
-  const absent = (v) => v === undefined || v === null;
-  if (data.length > 10) out.dropped.push('candidates after the 10th are dropped');
+  const tooLong = (name, artists) => Buffer.byteLength(name) + Buffer.byteLength(artists.map(text).join('; ')) > 2048;
   const seen = new Set();
-  data.slice(0, 10).forEach((song, i) => {
+  let kept = 0;
+  for (let i = 0; i < data.length; i++) {
+    if (kept >= 10) {
+      out.dropped.push('candidates after the 10th are dropped');
+      break;
+    }
+    const song = data[i];
     const where = `candidate #${i + 1}`;
     const drop = (why) => out.dropped.push(`${where}: ${why}`);
-    if (!isObject(song)) return drop('not an object');
-    if (typeof song.id !== 'string' || !within(song.id, 1, 256) || /\p{Cc}/u.test(song.id)) return drop('"id" must be 1 to 256 characters');
-    if (!within(text(song.title), 1, 300) || !names(song.artists)) return drop('needs "title" and 1 to 20 "artists" of 1 to 300 characters');
-    if (Buffer.byteLength(text(song.title) + song.artists.map(text).join('')) > 2048) return drop('title and artists are over 2 KiB');
-    if (!absent(song.version) && (typeof song.version !== 'string' || runes(text(song.version)) > 200)) return drop('"version" must be a string of at most 200');
-    if (seen.has(song.id)) return drop('repeated "id"');
-    seen.add(song.id);
-    if (!absent(song.durationMs) && !isWhole(song.durationMs, 1, 86399999)) drop('"durationMs" is ignored');
-    const picture = (url, name) => {
-      if (absent(url)) return;
-      const parsed = typeof url === 'string' && url.length <= 2048 && urlFits(url) ? new URL(url) : null;
-      if (!parsed || parsed.port || !hostAllowed(parsed.hostname, host.hosts)) drop(`${name} is not shown (https on a host in metadata.hosts)`);
-    };
-    picture(song.artworkUrl, '"artworkUrl"');
-    const releases = absent(song.releases) ? [] : Array.isArray(song.releases) ? song.releases : null;
-    if (!releases) return drop('"releases" must be an array');
-    releases.slice(0, 50).forEach((r, k) => {
-      const at = `release #${k + 1}`;
-      if (!isObject(r) || !within(text(r.album), 1, 300)) return drop(`${at}: "album" (1-300) is required`);
-      if (!absent(r.albumArtists) && !names(r.albumArtists)) drop(`${at}: bad "albumArtists"`);
-      if (!absent(r.date)) {
-        const m = /^(\d{4})(-(\d\d)(-(\d\d))?)?$/.exec(r.date);
-        const real = m && m[1] >= 1000 && m[1] <= 2100 && new Date(Date.UTC(m[1], (m[3] || 1) - 1, m[5] || 1)).toISOString().startsWith(r.date);
-        if (!real) drop(`${at}: "date" must be YYYY, YYYY-MM or YYYY-MM-DD`);
+    if (!isObject(song)) {
+      drop('not an object');
+    } else if (typeof song.id !== 'string' || !within(song.id, 1, 256) || /[\p{Cc}\p{Cf}\u2028\u2029]/u.test(song.id) || !song.id.isWellFormed()) {
+      drop('"id" must be 1 to 256 visible characters');
+    } else if (!within(text(song.title), 1, 300) || !names(song.artists)) {
+      drop('needs "title" and 1 to 20 "artists" of 1 to 300 characters');
+    } else if (tooLong(text(song.title), song.artists)) {
+      drop('title and artists are over 2 KiB');
+    } else if (isSet(song.version) && (typeof song.version !== 'string' || !song.version.isWellFormed()
+      || runes(songClean(song.version)) > 200 || (!songClean(song.version) && song.version.trim()))) {
+      drop('"version" must be a string of at most 200 visible characters');
+    } else if (seen.has(song.id)) {
+      drop('repeated "id"');
+    } else {
+      seen.add(song.id);
+      kept++;
+      songExtras(song, where, host, out, { text, names, tooLong });
+    }
+  }
+  if (!data.length) ctx.empty = true;
+  else if (!kept) out.refused.push('no candidate is valid');
+}
+
+/** The parts of a kept candidate the app drops one by one. */
+function songExtras(song, where, host, out, { text, names, tooLong }) {
+  const drop = (why) => out.dropped.push(`${where}: ${why}`);
+  if (isSet(song.durationMs) && !isWhole(song.durationMs, 1, 86399999)) drop('"durationMs" is ignored');
+  const picture = (url, name) => {
+    if (!isSet(url)) return;
+    let parsed = null;
+    if (typeof url === 'string' && url.length <= 2048) {
+      try {
+        parsed = new URL(url);
+      } catch (e) {
+        parsed = null;
       }
-      for (const [no, total] of [['trackNo', 'trackTotal'], ['discNo', 'discTotal']]) {
-        const bad = [r[no], r[total]].some((v) => !absent(v) && !isWhole(v, 1, 999))
-          || (!absent(r[total]) && (absent(r[no]) || r[no] > r[total]));
-        if (bad) drop(`${at}: bad "${no}" / "${total}"`);
-      }
-      picture(r.artworkUrl, `${at}: "artworkUrl"`);
-      return undefined;
-    });
+    }
+    if (!parsed || parsed.protocol !== 'https:' || parsed.username || parsed.password || parsed.port || !hostAllowed(parsed.hostname, host.hosts)) {
+      drop(`${name} is not shown (https on a host in metadata.hosts)`);
+    }
+  };
+  picture(song.artworkUrl, '"artworkUrl"');
+  if (isSet(song.releases) && !Array.isArray(song.releases)) return void drop('"releases" must be an array');
+  (song.releases || []).forEach((r, k) => {
+    const at = `release #${k + 1}`;
+    if (k >= 50) return k === 50 && drop('releases past the 50th are ignored');
+    if (!isObject(r) || !within(text(r.album), 1, 300)) return drop(`${at}: "album" (1-300) is required`);
+    const artists = isSet(r.albumArtists) && names(r.albumArtists) ? r.albumArtists : [];
+    if (isSet(r.albumArtists) && !artists.length) drop(`${at}: bad "albumArtists"`);
+    if (tooLong(text(r.album), artists)) return drop(`${at}: album and album artists are over 2 KiB`);
+    if (isSet(r.date) && !releaseDate(r.date)) drop(`${at}: "date" must be YYYY, YYYY-MM or YYYY-MM-DD`);
+    for (const [no, total] of [['trackNo', 'trackTotal'], ['discNo', 'discTotal']]) {
+      if (!isSet(r[no]) && !isSet(r[total])) continue;
+      if (!isWhole(r[no], 1, 999) || (isSet(r[total]) && (!isWhole(r[total], 1, 999) || r[no] > r[total]))) drop(`${at}: bad "${no}" / "${total}"`);
+    }
+    picture(r.artworkUrl, `${at}: "artworkUrl"`);
     return undefined;
   });
-  if (data.length && !seen.size) out.refused.push('no candidate is valid');
 }
 
 function checkChat(data, ctx) {
   const { out, input } = ctx;
   if (!isObject(data)) return void out.refused.push('chat output must be an object');
-  if (!['stop', 'tool_calls', 'length', 'blocked'].includes(data.finish)) out.refused.push('"finish" must be stop, tool_calls, length or blocked');
+  const finish = ['stop', 'tool_calls', 'length', 'blocked'].includes(data.finish);
+  if (!finish) out.refused.push('"finish" must be stop, tool_calls, length or blocked');
   if (typeof data.text !== 'string') out.refused.push('"text" must be a string');
-  const calls = data.toolCalls === undefined || data.toolCalls === null ? [] : data.toolCalls;
+  const calls = isSet(data.toolCalls) ? data.toolCalls : [];
   if (!Array.isArray(calls) || calls.length > 8) return void out.refused.push('"toolCalls" must be an array of at most 8');
-  if (typeof data.text === 'string' && !data.text.trim() && !calls.length && data.finish !== 'blocked') out.refused.push('empty reply');
+  // Hidden characters are not text.
+  // The app's sanitizeText: these show nothing, so they are not text.
+  const hidden = /[\x00-\x08\x0b-\x1f\x7f-\x9f\xad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180e\u200b-\u200f\u202a-\u202e\u2060-\u206f\u3164\ufeff\uffa0\ufff0-\ufffb\u{1bca0}-\u{1bca3}\u{1d173}-\u{1d17a}\u{e0000}-\u{e00ff}\u{e01f0}-\u{e0fff}]/gu;
+  if (typeof data.text === 'string' && !data.text.replace(hidden, '').trim()
+    && !calls.length && data.finish !== 'blocked') out.refused.push('empty reply');
   const offered = ((input && input.tools) || []).map((t) => t.name);
   calls.forEach((c, i) => {
     if (!isObject(c) || typeof c.name !== 'string') return out.refused.push(`tool call #${i + 1} has no name`);
-    if (!offered.includes(c.name)) out.dropped.push(`tool call #${i + 1}: "${c.name}" was not offered`);
+    if (!offered.includes(c.name) || c.name.length > 64) out.dropped.push(`tool call #${i + 1}: "${c.name}" was not offered`);
     else if (input.toolChoice === 'none') out.dropped.push(`tool call #${i + 1}: no tools in this round`);
-    else if (c.args !== undefined && c.args !== null && !isObject(c.args)) out.dropped.push(`tool call #${i + 1}: "args" is not an object`);
+    else if (isSet(c.args) && !isObject(c.args)) out.dropped.push(`tool call #${i + 1}: "args" is not an object`);
     return undefined;
   });
 }
@@ -629,7 +785,11 @@ function validate(manifest, key, ctx, data, json) {
     album: () => checkDetail(data, ctx),
     playlist: () => checkDetail(data, ctx),
     artist: () => checkDetail(data, ctx),
-    resolve: () => checkCard(data, 'resolve', ctx.host, { dropped: ctx.out.refused }),
+    resolve: () => {
+      const problem = cardProblem(data);
+      if (problem) ctx.out.refused.push(`resolve: ${problem}`);
+      else cardFields(data, 'resolve', ctx.host, ctx.out);
+    },
   };
   return (readers[key] || (() => checkPage(data, ctx, false)))();
 }
@@ -770,7 +930,7 @@ function run(target, key, input, { config = {}, fake = null } = {}) {
   return out;
 }
 
-module.exports = { run };
+module.exports = { run, validate };
 
 function main(argv) {
   const positional = [];
