@@ -1,0 +1,15 @@
+{
+  "metadata": {
+    "apiVersion": 1,
+    "type": "metadata",
+    "name": "Template Song Info",
+    "version": 1,
+    "hosts": ["api.example.com", "cdn.example.com"],
+    "languages": ["*"],
+    "author": "Your Name",
+    "description": "Looks up a song on api.example.com by title and artist to fill in its tags."
+  },
+  "script": {
+    "song": "song.js"
+  }
+}

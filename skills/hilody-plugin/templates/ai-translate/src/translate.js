@@ -1,136 +1,70 @@
-/**
- * AI Translate script template.
- *
- * Input:  { lines: string[], to: string, song?: { title?, artist?, album? } }
- * Output: Response.success([{ text: string, detected?: string }, ...])
- *         Must return exactly one item per input line, in the same order.
- */
+var API = 'https://api.example.com/v1/chat/completions';
 
-var API_URL = "https://api.example.com/v1/chat/completions";
-
-function getKeys() {
-    var raw = localConfig.getItem("apiKeys");
-    if (!Array.isArray(raw)) return [];
-    var keys = [];
-    for (var i = 0; i < raw.length; i++) {
-        var k = typeof raw[i] === "string" ? raw[i].trim() : "";
-        if (k) keys.push(k);
-    }
-    return keys;
+function fail(res) {
+  var status = res.status;
+  var message = 'api.example.com answered HTTP ' + status;
+  if (status === 401 || status === 403) return { kind: 'auth', message: message };
+  if (status === 402) return { kind: 'quota', message: message };
+  if (status === 429) return { kind: 'rateLimited', message: message };
+  if (status >= 500) return { kind: 'server', message: message };
+  return { kind: 'invalidResponse', message: message };
 }
 
-function buildPrompt(input, style, customInstruction) {
-    var parts = [
-        "Translate each lyric line into " + input.to + ".",
-        "Style: " + style + ".",
-        "Return a JSON object: {\"lines\": [{\"i\": 0, \"t\": \"translated line\", \"l\": \"detected_lang_code\"}]}.",
-        "Preserve the exact line count and index order."
-    ];
-    if (customInstruction) {
-        parts.push("Additional instructions:\n" + customInstruction);
-    }
-    return parts.join("\n");
+function prompt(to) {
+  var text = 'Translate each lyric line into ' + to + '. Style: ' + localConfig.getItem('style') + '.\n' +
+    'Answer with JSON {"lines":[{"i":0,"t":"translation","l":"source language code"}]}, ' +
+    'one item for every input item, with the same i.';
+  var extra = localConfig.getItem('customInstruction');
+  return extra ? text + '\n' + extra : text;
 }
 
+// input: { lines, to, song }. The answer has one item per line, in order.
 function execute(input) {
-    var lines = (input && Array.isArray(input.lines)) ? input.lines : [];
-    if (lines.length === 0) return Response.success([]);
+  var user = { lines: input.lines.map(function (line, i) { return { i: i, t: line }; }) };
+  if (localConfig.getItem('useSongContext') && input.song) {
+    user.song = { title: input.song.title, artist: input.song.artist };
+  }
+  var body = {
+    model: localConfig.getItem('model'),
+    response_format: { type: 'json_object' },
+    messages: [
+      { role: 'system', content: prompt(input.to) },
+      { role: 'user', content: JSON.stringify(user) }
+    ]
+  };
 
-    var keys = getKeys();
-    if (keys.length === 0) {
-        return Response.error("Missing API key", { kind: "auth" });
+  var keys = localConfig.getItem('apiKeys') || [];
+  var failure = { kind: 'auth', message: 'No API key' };
+  var res;
+  for (var k = 0; k < keys.length; k++) {
+    try {
+      res = fetch(API, { method: 'POST', headers: { authorization: 'Bearer ' + keys[k] }, body: body, timeout: 80000 });
+    } catch (e) {
+      return Response.error('Could not reach api.example.com', { kind: 'network' });
     }
+    if (res.ok) return read(res, input.lines.length);
+    failure = fail(res);
+    // Another key can only help with these.
+    if (failure.kind !== 'auth' && failure.kind !== 'quota' && failure.kind !== 'rateLimited') break;
+  }
+  return Response.error(failure.message, { kind: failure.kind });
+}
 
-    var model = localConfig.getItem("model") || "model-fast";
-    var style = localConfig.getItem("style") || "natural";
-    var customInstruction = localConfig.getItem("customInstruction") || "";
-    var useSongContext = localConfig.getItem("useSongContext") !== false;
-
-    var payloadLines = [];
-    for (var i = 0; i < lines.length; i++) {
-        payloadLines.push({ i: i, t: String(lines[i] || "") });
-    }
-
-    var userPayload = { lines: payloadLines };
-    if (useSongContext && input.song) {
-        userPayload.song = {
-            title: input.song.title || "",
-            artist: input.song.artist || ""
-        };
-    }
-
-    var body = JSON.stringify({
-        model: model,
-        response_format: { type: "json_object" },
-        messages: [
-            { role: "system", content: buildPrompt(input, style, customInstruction) },
-            { role: "user", content: JSON.stringify(userPayload) }
-        ]
+function read(res, count) {
+  var byIndex = {};
+  var found = 0;
+  try {
+    JSON.parse(res.json().choices[0].message.content).lines.forEach(function (item) {
+      if (item.i >= 0 && item.i < count && typeof item.t === 'string' && !byIndex[item.i]) {
+        byIndex[item.i] = item;
+        found++;
+      }
     });
-
-    var lastErr = null;
-    for (var k = 0; k < keys.length; k++) {
-        var res = fetch(API_URL, {
-            method: "POST",
-            headers: {
-                "Authorization": "Bearer " + keys[k],
-                "Content-Type": "application/json"
-            },
-            body: body,
-            timeout: 80000
-        });
-
-        if (res.status === 401 || res.status === 403) {
-            lastErr = { msg: "Invalid API key", kind: "auth" };
-            continue;
-        }
-        if (res.status === 402) {
-            lastErr = { msg: "Quota exceeded", kind: "quota" };
-            continue;
-        }
-        if (res.status === 429) {
-            lastErr = { msg: "Rate limited", kind: "rateLimited" };
-            continue;
-        }
-        if (!res.ok) {
-            return Response.error("Provider error (" + res.status + ")", { kind: "server" });
-        }
-
-        var data;
-        try {
-            data = res.json();
-        } catch (e) {
-            return Response.error("Invalid JSON response", { kind: "invalidResponse" });
-        }
-
-        var content = data && data.choices && data.choices[0] && data.choices[0].message
-            ? data.choices[0].message.content
-            : "";
-
-        var parsed;
-        try {
-            parsed = JSON.parse(content);
-        } catch (e) {
-            return Response.error("Model did not return valid JSON", { kind: "invalidResponse" });
-        }
-
-        var outLines = parsed && Array.isArray(parsed.lines) ? parsed.lines : null;
-        if (!outLines || outLines.length !== lines.length) {
-            return Response.error("Translated line count mismatch", { kind: "invalidResponse" });
-        }
-
-        var results = [];
-        for (var j = 0; j < outLines.length; j++) {
-            var item = outLines[j] || {};
-            var entry = { text: typeof item.t === "string" ? item.t : String(lines[j] || "") };
-            if (typeof item.l === "string" && item.l) entry.detected = item.l;
-            results.push(entry);
-        }
-        return Response.success(results);
-    }
-
-    return Response.error(
-        lastErr ? lastErr.msg : "All API keys failed",
-        { kind: lastErr ? lastErr.kind : "auth" }
-    );
+  } catch (e) {}
+  if (found !== count) {
+    return Response.error('The model did not answer every line', { kind: 'invalidResponse' });
+  }
+  var out = [];
+  for (var i = 0; i < count; i++) out.push({ text: byIndex[i].t, detected: byIndex[i].l || undefined });
+  return Response.success(out);
 }

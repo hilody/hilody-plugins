@@ -1,35 +1,8 @@
-load("common.js");
+load('common.js');
 
-/**
- * Tab page script referenced by `home.js`.
- *
- * Input:  { input: string, next?: string }
- * Output: Response.success({ sections?, items?, next?: string | null })
- */
+// input: { input, next? }
 function execute(input) {
-    input = input || {};
-    var feed = String(input.input || "trending");
-    var page = input.next ? parseInt(input.next, 10) : 1;
-
-    var res = fetch(API_BASE + "/v1/feeds/" + encodeURIComponent(feed), {
-        queries: { page: String(page) },
-        timeout: 15000
-    });
-
-    if (!res.ok) {
-        return Response.error("Feed request failed (" + res.status + ")", { kind: "server" });
-    }
-
-    var json = safeJsonParse(res.text());
-    var rawItems = (json && Array.isArray(json.items)) ? json.items : [];
-    var items = [];
-    for (var i = 0; i < rawItems.length; i++) {
-        var card = parseTrackCard(rawItems[i]);
-        if (card) items.push(card);
-    }
-
-    return Response.success({
-        items: items,
-        next: json && json.hasMore ? String(page + 1) : null
-    });
+  var page = trackPage('/feeds/' + encodeURIComponent(input.input), {}, input.next);
+  if (page.error) return page.error;
+  return Response.success({ items: page.items, next: page.next });
 }

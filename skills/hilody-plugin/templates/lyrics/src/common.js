@@ -1,80 +1,35 @@
-// common.js — Shared helpers and configurations for lyrics provider.
-// Loaded via load('common.js') into the global scope.
+var API = 'https://api.example.com/v1';
 
-var BASE_URL = 'https://api.example.com/v1';
-
-/**
- * Reads a string config item or returns fallback.
- */
-function readConfigText(key, fallback) {
-  var val = localConfig.getItem(key);
-  if (typeof val !== 'string' || val.trim() === '') return fallback;
-  return val.trim();
-}
-
-/**
- * Reads a boolean toggle config item (Schema v2 returns boolean directly).
- */
-function readConfigBool(key, fallback) {
-  var val = localConfig.getItem(key);
-  if (typeof val === 'boolean') return val;
-  if (typeof val === 'string') return val.toLowerCase() === 'true';
-  return fallback;
-}
-
-/**
- * Reads an integer/number config item (Schema v2 returns number directly).
- */
-function readConfigNumber(key, fallback, min, max) {
-  var val = localConfig.getItem(key);
-  var num;
-  if (typeof val === 'number') {
-    num = val;
-  } else if (typeof val === 'string' && val.trim() !== '') {
-    num = Number(val);
-  } else {
-    num = fallback;
-  }
-  if (isNaN(num)) num = fallback;
-  if (typeof min === 'number') num = Math.max(min, num);
-  if (typeof max === 'number') num = Math.min(max, num);
-  return num;
-}
-
-/**
- * Maps standard HTTP error responses to typed Response.error.
- */
-function handleHttpError(res) {
+function apiError(res) {
   var status = res.status;
-  if (status === 401 || status === 403) {
-    return Response.error('Authentication refused (HTTP ' + status + ')', { kind: 'auth' });
-  }
+  var message = 'api.example.com answered HTTP ' + status;
+  if (status === 401 || status === 403) return Response.error(message, { kind: 'auth' });
+  if (status === 402) return Response.error(message, { kind: 'quota' });
   if (status === 429) {
-    var retryHeader = res.header('retry-after');
-    var retrySec = retryHeader ? parseInt(retryHeader, 10) : 30;
-    return Response.error('Rate limited by server', { kind: 'rateLimited', retryAfterSec: retrySec });
+    var wait = parseInt(res.header('retry-after'), 10);
+    return Response.error(message, { kind: 'rateLimited', retryAfterSec: wait >= 0 ? wait : undefined });
   }
-  if (status >= 500) {
-    return Response.error('Server error (HTTP ' + status + ')', { kind: 'server' });
-  }
-  return Response.error('Request failed with HTTP ' + status, { kind: 'invalidResponse' });
+  if (status >= 500) return Response.error(message, { kind: 'server' });
+  return Response.error(message, { kind: 'invalidResponse' });
 }
 
-/**
- * Removes typical credit lines at the beginning or ending of lyrics.
- */
-function stripCredits(lyricsText) {
-  if (!lyricsText) return '';
-  var creditRegex = /^(作词|作曲|编曲|Written by|Composed by|Bài hát|Ca sĩ|Nhạc sĩ)\s*[:：]/i;
-  var lines = lyricsText.split('\n');
-  
-  // Strip starting credits
-  while (lines.length > 0 && creditRegex.test(lines[0].replace(/^\[\d{2}:\d{2}\.\d{2,3}\]\s*/, '').trim())) {
-    lines.shift();
+// Returns { data } or { error }; data is null for a 404.
+function apiGet(path, queries) {
+  var headers = { accept: 'application/json' };
+  var key = localConfig.getItem('apiKey');
+  if (key) headers.authorization = 'Bearer ' + key;
+  var res;
+  try {
+    res = fetch(API + path, { headers: headers, queries: queries, timeout: 15000 });
+  } catch (e) {
+    // An uncaught fetch error would be reported as a broken plugin.
+    return { error: Response.error('Could not reach api.example.com', { kind: 'network' }) };
   }
-  // Strip trailing credits
-  while (lines.length > 0 && creditRegex.test(lines[lines.length - 1].replace(/^\[\d{2}:\d{2}\.\d{2,3}\]\s*/, '').trim())) {
-    lines.pop();
-  }
-  return lines.join('\n').trim();
+  if (res.status === 404) return { data: null };
+  if (!res.ok) return { error: apiError(res) };
+  try {
+    var data = res.json();
+    if (data && typeof data === 'object') return { data: data };
+  } catch (e) {}
+  return { error: Response.error('api.example.com did not send JSON', { kind: 'invalidResponse' }) };
 }

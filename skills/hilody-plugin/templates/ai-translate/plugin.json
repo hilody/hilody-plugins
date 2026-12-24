@@ -4,97 +4,61 @@
     "type": "ai-translate",
     "name": "Template AI Translate",
     "version": 1,
-    "hosts": [
-      "api.example.com"
-    ],
+    "hosts": ["api.example.com"],
     "languages": ["*"],
     "author": "Your Name",
-    "description": "Template AI-powered lyrics translation plugin."
+    "description": "Translates lyrics with a language model at api.example.com, in the style you pick."
   },
   "script": {
     "translate": "translate.js"
   },
   "translate": {
-    "languages": [
-      "vi",
-      "en",
-      "ja",
-      "ko",
-      "zh-Hans",
-      "zh-Hant",
-      "fr",
-      "de",
-      "es"
-    ],
+    "languages": ["vi", "en", "ja", "ko", "zh-Hans", "zh-Hant", "fr", "de", "es"],
     "maxLines": 60,
     "maxChars": 6000,
     "timeoutSec": 90
   },
   "config": {
     "apiKeys": {
-      "title": "API Keys",
-      "subtitle": "One or more keys (max 20); rotates to the next key on auth, quota, or rate-limit errors",
+      "title": "API keys",
+      "subtitle": "The next key is tried when one is refused, out of quota or rate limited. Stored as plain text",
       "mode": "list",
       "format": "text",
-      "placeholder": "sk-...",
       "maxItems": 20,
       "required": true
     },
     "model": {
       "title": "Model",
-      "subtitle": "Select a model or add a custom model ID",
+      "subtitle": "Pick one or add a model id",
       "mode": "select",
-      "format": "single",
       "custom": true,
+      "required": true,
       "default": "model-fast",
       "options": [
-        {
-          "value": "model-fast",
-          "title": "Model Fast",
-          "subtitle": "Default, fastest and most affordable"
-        },
-        {
-          "value": "model-pro",
-          "title": "Model Pro",
-          "subtitle": "Higher quality for nuanced lyrics"
-        }
+        { "value": "model-fast", "title": "Model Fast" },
+        { "value": "model-pro", "title": "Model Pro" }
       ]
     },
     "style": {
-      "title": "Translation Style",
-      "subtitle": "Controls how literally or poetically lyrics are translated",
+      "title": "Style",
       "mode": "select",
-      "format": "single",
       "default": "natural",
       "options": [
-        {
-          "value": "natural",
-          "title": "Natural",
-          "subtitle": "Faithful meaning with natural phrasing"
-        },
-        {
-          "value": "poetic",
-          "title": "Poetic",
-          "subtitle": "Prioritizes rhythm and lyrical flow"
-        },
-        {
-          "value": "literal",
-          "title": "Literal",
-          "subtitle": "Stays close to the original wording"
-        }
+        { "value": "natural", "title": "Natural" },
+        { "value": "poetic", "title": "Poetic" },
+        { "value": "literal", "title": "Literal" }
       ]
     },
     "customInstruction": {
-      "title": "Custom Instruction",
-      "subtitle": "Optional extra rules appended to the system prompt (merged with per-song instructions)",
+      "title": "Extra instruction",
+      "subtitle": "Added to the prompt, with the note of the song",
       "mode": "input",
       "format": "text",
-      "placeholder": "e.g. Keep English slang untouched",
-      "default": ""
+      "placeholder": "Keep English slang untouched"
     },
     "useSongContext": {
-      "title": "Send Song Context",
-      "subtitle": "Include song title and artist so the model keeps the right tone and pronouns",
+      "title": "Send song title and artist",
+      "subtitle": "Helps the model keep the tone and pronouns",
       "mode": "toggle",
       "default": true
     }

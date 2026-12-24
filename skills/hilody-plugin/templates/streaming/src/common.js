@@ -1,33 +1,62 @@
-/**
- * Shared helpers for the streaming plugin template.
- * Loaded by other scripts via `load("common.js")`.
- */
+var API = 'https://api.example.com/v1';
 
-var API_BASE = "https://api.example.com";
-
-function safeJsonParse(text) {
-    try {
-        return JSON.parse(text);
-    } catch (e) {
-        return null;
-    }
+function apiError(res) {
+  var status = res.status;
+  var message = 'api.example.com answered HTTP ' + status;
+  if (status === 401 || status === 403) return Response.error(message, { kind: 'auth' });
+  if (status === 402) return Response.error(message, { kind: 'quota' });
+  if (status === 404 || status === 410) return Response.error(message, { kind: 'unavailable' });
+  if (status === 429) {
+    var wait = parseInt(res.header('retry-after'), 10);
+    return Response.error(message, { kind: 'rateLimited', retryAfterSec: wait >= 0 ? wait : undefined });
+  }
+  if (status >= 500) return Response.error(message, { kind: 'server' });
+  return Response.error(message, { kind: 'invalidResponse' });
 }
 
-/**
- * Convert an upstream track object into a Hilody Card.
- * Track cards should always provide `artist` (never repeat it in `subtitle`).
- */
-function parseTrackCard(item) {
-    if (!item || !item.id || !item.title) return null;
-    var card = {
-        kind: "track",
-        id: String(item.id),
-        title: String(item.title),
-        artist: String(item.artist || "Unknown Artist")
-    };
-    if (item.album) card.album = String(item.album);
-    if (item.durationMs > 0) card.durationMs = Math.round(item.durationMs);
-    if (item.artworkUrl) card.artworkUrl = String(item.artworkUrl);
-    if (item.webUrl) card.webUrl = String(item.webUrl);
-    return card;
+// Returns { data } or { error }.
+function apiGet(path, queries) {
+  var res;
+  try {
+    res = fetch(API + path, { queries: queries, timeout: 15000 });
+  } catch (e) {
+    // An uncaught fetch error would be reported as a broken plugin.
+    return { error: Response.error('Could not reach api.example.com', { kind: 'network' }) };
+  }
+  if (!res.ok) return { error: apiError(res) };
+  try {
+    var data = res.json();
+    if (data && typeof data === 'object') return { data: data };
+  } catch (e) {}
+  return { error: Response.error('api.example.com did not send JSON', { kind: 'invalidResponse' }) };
+}
+
+function trackCard(track) {
+  if (!track || !track.id || !track.title) return null;
+  return {
+    kind: 'track',
+    id: String(track.id),
+    title: String(track.title),
+    artist: track.artist ? String(track.artist) : undefined,
+    album: track.album ? String(track.album) : undefined,
+    durationMs: track.durationMs > 0 ? Math.round(track.durationMs) : undefined,
+    // Kept by the app only when its host is in metadata.hosts.
+    artworkUrl: track.artworkUrl || undefined,
+    webUrl: track.webUrl || undefined
+  };
+}
+
+// One page of tracks: the reply is { items: [], hasMore }, `next` the page number.
+function trackPage(path, queries, next) {
+  var page = next ? parseInt(next, 10) : 1;
+  queries.page = page;
+  var reply = apiGet(path, queries);
+  if (reply.error) return reply;
+  if (!Array.isArray(reply.data.items)) {
+    return { error: Response.error('Reply has no track list', { kind: 'invalidResponse' }) };
+  }
+  return {
+    items: reply.data.items.map(trackCard).filter(Boolean),
+    next: reply.data.hasMore ? String(page + 1) : null
+  };
 }
