@@ -165,7 +165,7 @@ node tools/check.js                # run offline checks (ai-chat, translate, met
 
 ### Documentation
 
-- **Plugin Development Guide & Templates**: [`templates/README.md`](./templates/README.md)
+- **Plugin Development Guide & Templates**: [`skills/hilody-plugin/templates/`](./skills/hilody-plugin/templates/)
 - **Host API Reference**: [`docs/plugin-host-api.md`](https://github.com/hilody/hilody/blob/main/docs/plugin-host-api.md) in the main Hilody repository
 
 ## Disclaimer

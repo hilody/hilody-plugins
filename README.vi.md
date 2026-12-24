@@ -165,7 +165,7 @@ node tools/check.js                # chạy bộ kiểm tra offline (ai-chat, tr
 
 ### Tài liệu tham khảo
 
-- **Hướng dẫn phát triển & mẫu plugin**: [`templates/README.vi.md`](./templates/README.vi.md)
+- **Hướng dẫn phát triển & mẫu plugin**: [`skills/hilody-plugin/templates/`](./skills/hilody-plugin/templates/)
 - **Tài liệu Host API**: [`docs/plugin-host-api.md`](https://github.com/hilody/hilody/blob/main/docs/plugin-host-api.md) ở kho mã nguồn chính của Hilody
 
 ## Lưu ý
