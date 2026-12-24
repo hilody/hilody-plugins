@@ -13,7 +13,7 @@ const lyricsCode = fs.readFileSync(path.join(pluginDir, 'src', 'lyrics.js'), 'ut
 // Load bundled CryptoJS for simulation in test environment
 const candidateCryptoPaths = [
   path.resolve(__dirname, '..', '..', '..', '..', '..', 'rust', 'src', 'plugin_runtime', 'js', 'crypto-js.min.js'),
-  '/home/hieunm/dev/kanaru/rust/src/plugin_runtime/js/crypto-js.min.js',
+  path.resolve(__dirname, '../../../../hilody-community/rust/crates/hilody_plugin_runtime/src/js/crypto-js.min.js'),
 ];
 let cryptoJsCode = '';
 for (const p of candidateCryptoPaths) {

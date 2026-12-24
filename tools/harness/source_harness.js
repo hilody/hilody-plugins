@@ -192,7 +192,7 @@ function createHostEnvironment(options = {}) {
       return { status, ok, url: (m && m.url) || url, text: textFn, json: jsonFn, header: headerFn, headers: (m && m.headers) || {} };
     }
 
-    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kanaru-src-'));
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hilody-src-'));
     const headerFile = path.join(tmpDir, 'headers.txt');
     const bodyFile = path.join(tmpDir, 'body.bin');
     const remainingSec = Math.max(1, Math.ceil((deadlineMs - elapsed) / 1000));

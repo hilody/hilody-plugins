@@ -170,7 +170,7 @@ function createHostEnvironment(options = {}) {
 
     metrics.sends++;
 
-    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kanaru-sc-'));
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hilody-sc-'));
     const headerFile = path.join(tmpDir, 'headers.txt');
     const bodyFile = path.join(tmpDir, 'body.bin');
     const remainingSec = Math.max(1, Math.ceil((deadlineMs - elapsed) / 1000));
