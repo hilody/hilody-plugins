@@ -17,7 +17,7 @@ def build_one(plugin_dir: pathlib.Path) -> dict:
     zip_path = out / "plugin.zip"
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as z:
         for f in sorted(plugin_dir.rglob("*")):
-            if f.is_file():
+            if f.is_file() and f.name != "plugin.zip":  # never pack an old package
                 # Fixed timestamp so an unchanged plugin gives the same zip.
                 info = zipfile.ZipInfo(f.relative_to(plugin_dir).as_posix(), (2026, 1, 1, 0, 0, 0))
                 info.compress_type = zipfile.ZIP_DEFLATED
