@@ -1,12 +1,17 @@
 #!/usr/bin/env python3
-"""Zip each plugin in src/<type>/<slug>/ into a flat build folder per slug, and write plugins.json."""
+"""Zip each plugin in src/<type>/<slug>/ into a flat build folder per slug, and write the catalogues."""
 import json
 import pathlib
 import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC, DIST = ROOT / "src", ROOT / "dist"
-CATALOG_META = {"name": "Hilody plugins", "author": "hilody"}
+# file -> (repository name shown in the app, which entries it holds)
+CATALOGS = {
+    "plugins.json": ("Hilody plugins", lambda e: True),
+    "plugins-basic.json": ("Hilody lyrics & AI", lambda e: e["type"] != "streaming"),
+    "plugins-streaming.json": ("Hilody music sources", lambda e: e["type"] == "streaming"),
+}
 
 def build_one(plugin_dir: pathlib.Path) -> dict:
     manifest = json.loads((plugin_dir / "plugin.json").read_text(encoding="utf-8"))
@@ -60,8 +65,9 @@ def plugin_dirs() -> list[pathlib.Path]:
 
 def main() -> None:
     data = [build_one(d) for d in plugin_dirs()]
-    catalog = {"metadata": CATALOG_META, "data": data}
-    (ROOT / "plugins.json").write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    for file, (name, holds) in CATALOGS.items():
+        catalog = {"metadata": {"name": name, "author": "hilody"}, "data": [e for e in data if holds(e)]}
+        (ROOT / file).write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"{len(data)} plugin(s) built")
 
 

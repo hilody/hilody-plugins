@@ -11,10 +11,19 @@ Kho plugin chính thức cho [Hilody](https://github.com/hilody/hilody) — bao 
 ## Cài đặt
 
 1. Mở **Hilody** và vào **Cài đặt › Plugin**.
-2. Duyệt danh mục có sẵn để cài trực tiếp, hoặc thêm đường dẫn kho plugin sau:
+2. Thêm một hoặc cả hai đường dẫn danh mục dưới đây. Plugin lời bài hát, dịch, AI và metadata (không có nguồn nhạc):
+   ```
+   https://raw.githubusercontent.com/hilody/hilody-plugins/main/plugins-basic.json
+   ```
+   Chỉ nguồn nhạc (plugin streaming):
+   ```
+   https://raw.githubusercontent.com/hilody/hilody-plugins/main/plugins-streaming.json
+   ```
+   Tất cả trong một danh mục:
    ```
    https://raw.githubusercontent.com/hilody/hilody-plugins/main/plugins.json
    ```
+   Nếu bạn đã thêm `plugins.json` thì đừng thêm hai danh mục kia: cùng một plugin sẽ hiện hai lần, vì ứng dụng coi plugin từ địa chỉ danh mục khác là một plugin khác.
 3. Bạn cũng có thể cài thủ công từng gói `.zip` đã đóng gói trong thư mục [`dist/`](./dist/).
 
 ## Danh sách Plugin
@@ -138,7 +147,7 @@ Cả mười plugin còn phiên âm được lời tiếng Nhật, Trung, Hàn (
 
 ## Phát triển Plugin
 
-Mỗi plugin nằm trong `src/<type>/<slug>/`, trong đó `<type>` trùng với `metadata.type` (`lyrics`, `streaming`, `translate`, `ai-translate`, `ai-chat`, `metadata`). Gói sau khi build được xuất phẳng vào `dist/<slug>/` cùng tệp chỉ mục [`plugins.json`](./plugins.json).
+Mỗi plugin nằm trong `src/<type>/<slug>/`, trong đó `<type>` trùng với `metadata.type` (`lyrics`, `streaming`, `translate`, `ai-translate`, `ai-chat`, `metadata`). Gói sau khi build được xuất phẳng vào `dist/<slug>/` cùng ba tệp danh mục ở gốc: [`plugins.json`](./plugins.json) (tất cả), [`plugins-basic.json`](./plugins-basic.json) (trừ streaming) và [`plugins-streaming.json`](./plugins-streaming.json) (chỉ streaming).
 
 ```
 src/<type>/<slug>/
@@ -150,8 +159,8 @@ src/<type>/<slug>/
 ### Build & Kiểm tra
 
 ```bash
-python3 tools/build.py             # đóng gói vào dist/ và cập nhật plugins.json
-node tools/check.js                # chạy bộ kiểm tra offline (ai-chat, translate, subtitle)
+python3 tools/build.py             # đóng gói vào dist/ và ghi ba tệp danh mục
+node tools/check.js                # chạy bộ kiểm tra offline (ai-chat, translate, metadata, danh mục, subtitle)
 ```
 
 ### Tài liệu tham khảo

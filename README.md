@@ -11,10 +11,19 @@ Official plugin repository for [Hilody](https://github.com/hilody/hilody) — co
 ## Installation
 
 1. Open **Hilody** and go to **Settings › Plugins**.
-2. Browse the built-in catalog to install plugins directly, or add this repository's index URL:
+2. Add one or both of these catalogue URLs. Lyrics, translation, AI and metadata plugins (no music sources):
+   ```
+   https://raw.githubusercontent.com/hilody/hilody-plugins/main/plugins-basic.json
+   ```
+   Music sources (streaming plugins) only:
+   ```
+   https://raw.githubusercontent.com/hilody/hilody-plugins/main/plugins-streaming.json
+   ```
+   Everything in one catalogue:
    ```
    https://raw.githubusercontent.com/hilody/hilody-plugins/main/plugins.json
    ```
+   If you already added `plugins.json`, add neither of the other two: the same plugin would show twice, because the app treats a plugin from another catalogue address as a different plugin.
 3. You can also install any built `.zip` package manually from [`dist/`](./dist/).
 
 ## Available Plugins
@@ -138,7 +147,7 @@ All ten also transliterate Japanese, Chinese and Korean lyrics (romaji with furi
 
 ## Developing Plugins
 
-Each plugin lives in `src/<type>/<slug>/`, where `<type>` matches `metadata.type` (`lyrics`, `streaming`, `translate`, `ai-translate`, `ai-chat`, `metadata`). Built packages are output flat into `dist/<slug>/` alongside the root [`plugins.json`](./plugins.json) index.
+Each plugin lives in `src/<type>/<slug>/`, where `<type>` matches `metadata.type` (`lyrics`, `streaming`, `translate`, `ai-translate`, `ai-chat`, `metadata`). Built packages are output flat into `dist/<slug>/` alongside three root catalogues: [`plugins.json`](./plugins.json) (everything), [`plugins-basic.json`](./plugins-basic.json) (all but streaming) and [`plugins-streaming.json`](./plugins-streaming.json) (streaming only).
 
 ```
 src/<type>/<slug>/
@@ -150,8 +159,8 @@ src/<type>/<slug>/
 ### Build & Validate
 
 ```bash
-python3 tools/build.py             # build dist/ packages and update plugins.json
-node tools/check.js                # run offline checks (ai-chat, translate, subtitle rules)
+python3 tools/build.py             # build dist/ packages and the three catalogues
+node tools/check.js                # run offline checks (ai-chat, translate, metadata, catalogues, subtitle rules)
 ```
 
 ### Documentation
