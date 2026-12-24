@@ -56,15 +56,22 @@ function execute(input) {
       if (!directRes.notFound && directRes.data) {
         var formatted = formatLyricsPlus(directRes.data);
         if (formatted && formatted.data) {
+          // selectedSongMetadata.duration echoes the queried duration, so only
+          // totalDuration ("m:ss.mmm", from the lyrics file) is a real length.
+          var meta = directRes.data.metadata || {};
+          var picked = (directRes.data.processingTime || {}).selectedSongMetadata || {};
           var directEntry = {
             id: directId,
-            title: title,
-            artist: artist,
+            title: String(meta.title || picked.title || title),
+            artist: String(meta.artist || picked.artist || artist),
             lyrics: formatted.data,
           };
           if (formatted.romanized) directEntry.romanized = formatted.romanized;
           if (album) directEntry.album = album;
-          if (durationMs != null) directEntry.durationMs = durationMs;
+          var totalMs = Math.round(String(meta.totalDuration || '').split(':').reduce(function (sum, part) {
+            return sum * 60 + Number(part);
+          }, 0) * 1000);
+          if (totalMs > 0 && totalMs < 86400000) directEntry.durationMs = totalMs;
           return Response.success([directEntry]);
         }
       }

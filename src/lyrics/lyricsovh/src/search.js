@@ -34,16 +34,15 @@ function execute(input) {
   }
 
   var inputAlbum = typeof input.album === 'string' ? sanitizeText(input.album) : '';
-  var inputDurationMs = normalizeDurationMs(input.durationMs);
 
   // Build prioritized direct candidate(s) when both artist and title are known.
   var directCandidates = [];
   if (artist) {
-    var primary = buildCandidate(artist, title, inputAlbum, inputDurationMs);
+    var primary = buildCandidate(artist, title, inputAlbum, null);
     if (primary) directCandidates.push(primary);
 
     if (firstListedArtist && firstListedArtist.toLowerCase() !== artist.toLowerCase()) {
-      var secondary = buildCandidate(firstListedArtist, title, inputAlbum, inputDurationMs);
+      var secondary = buildCandidate(firstListedArtist, title, inputAlbum, null);
       if (secondary) directCandidates.push(secondary);
     }
   }
@@ -147,10 +146,10 @@ function mergeCandidates(directCandidates, suggestItems) {
 
     var key = candidateKey(itemArtist, itemTitle);
     if (byKey[key]) {
-      // Enrich an existing direct candidate with album/duration if missing.
+      // The lyrics are looked up by name only, so a namesake's length says
+      // nothing about a direct candidate: only the album is filled in.
       var existing = byKey[key];
       if (!existing.album && itemAlbum) existing.album = itemAlbum;
-      if (existing.durationMs == null && itemDurationMs !== null) existing.durationMs = itemDurationMs;
       continue;
     }
 

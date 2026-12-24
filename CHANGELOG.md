@@ -37,6 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Removed `seekbar` plugins (moved to [hilody/hilody-skins](https://github.com/hilody/hilody-skins)).
 
 ### Fixed
+- **BiniLyrics v3, Lyrics.ovh v2, Unison v3** — Never report the song's own duration as the length of the found lyrics; it is left out when the source does not give one. BiniLyrics direct lookups also return the title and artist the service gave.
 - Hardened AI Chat plugins (`claude-chat`, `chatgpt-chat`, `gemini-chat`, `openai-compatible-chat`) for provider blob replay, text separators, stream heartbeats, and error classification.
 - Improved streaming metadata quality: cleaner card subtitles, multi-artist handling, sharper cover art selection, and declared artwork host validation.
 - Reported missing Bilibili videos as unavailable and forwarded `domand_bid` cookies for NicoNico Douga streams.

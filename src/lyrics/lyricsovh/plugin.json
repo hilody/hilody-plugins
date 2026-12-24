@@ -3,7 +3,7 @@
     "apiVersion": 1,
     "type": "lyrics",
     "name": "Lyrics.ovh",
-    "version": 1,
+    "version": 2,
     "hosts": [
       "api.lyrics.ovh"
     ],

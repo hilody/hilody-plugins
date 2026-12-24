@@ -25,7 +25,7 @@ function execute(input) {
   if (got.failure) return got.failure;
   if (got.notFound || !got.data) return Response.success([]);
 
-  var entry = mapCandidate(got.data, title, artist, durationMs);
+  var entry = mapCandidate(got.data, title, artist);
   return Response.success(entry ? [entry] : []);
 }
 
@@ -42,14 +42,14 @@ function searchByText(text) {
   var got = queryLyrics(first, second, null, '');
   if (got.failure) return got.failure;
   if (got.data) {
-    var entry = mapCandidate(got.data, first, second, null);
+    var entry = mapCandidate(got.data, first, second);
     return Response.success(entry ? [entry] : []);
   }
 
   var gotSwapped = queryLyrics(second, first, null, '');
   if (gotSwapped.failure) return gotSwapped.failure;
   if (gotSwapped.data) {
-    var swapped = mapCandidate(gotSwapped.data, second, first, null);
+    var swapped = mapCandidate(gotSwapped.data, second, first);
     return Response.success(swapped ? [swapped] : []);
   }
 
@@ -67,7 +67,7 @@ function queryLyrics(song, artist, durationMs, album) {
   return unisonGet(path);
 }
 
-function mapCandidate(item, fallbackTitle, fallbackArtist, fallbackDurationMs) {
+function mapCandidate(item, fallbackTitle, fallbackArtist) {
   if (!item || item.id == null) return null;
 
   var id = String(item.id).trim();
@@ -88,9 +88,6 @@ function mapCandidate(item, fallbackTitle, fallbackArtist, fallbackDurationMs) {
   }
 
   var durMs = extractTtmlDurationMs(item.lyrics);
-  if (durMs == null && fallbackDurationMs != null && fallbackDurationMs > 0 && fallbackDurationMs < 86400000) {
-    durMs = fallbackDurationMs;
-  }
   if (durMs != null) {
     entry.durationMs = durMs;
   }

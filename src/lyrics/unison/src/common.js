@@ -136,7 +136,7 @@ function parseAttributes(attrText) {
   return attrs;
 }
 
-// Extract body dur="..." in ms when present, useful as fallback durationMs.
+// Extract body dur="..." in ms when present, the only real length Unison gives.
 function extractTtmlDurationMs(ttml) {
   if (typeof ttml !== 'string') return null;
   var m = /<body\b([^>]*)>/i.exec(ttml);

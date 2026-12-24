@@ -120,7 +120,7 @@ t('plugin manifest structure and metadata', () => {
   assert.strictEqual(manifest.metadata.apiVersion, 1);
   assert.strictEqual(manifest.metadata.type, 'lyrics');
   assert.strictEqual(manifest.metadata.name, 'Lyrics.ovh');
-  assert.strictEqual(manifest.metadata.version, 1);
+  assert.strictEqual(manifest.metadata.version, 2);
   assert.deepStrictEqual(manifest.metadata.hosts, ['api.lyrics.ovh']);
   assert.deepStrictEqual(manifest.metadata.languages, ['*']);
   assert.strictEqual(manifest.metadata.author, 'Hilody Contributors');
@@ -285,13 +285,13 @@ t('search.js auto-lookup prioritizes exact candidate and enriches metadata', () 
 
   assert.strictEqual(calls.length, 1);
   assert.strictEqual(res.ok.length, 2);
-  // Direct exact candidate is prioritized first and enriched with album & durationMs
+  // The direct candidate comes first and takes the album, but not the length:
+  // the lyrics are found by name only and a namesake may be another recording.
   assert.deepStrictEqual(res.ok[0], {
     id: 'v1|Coldplay|Adventure of a Lifetime',
     title: 'Adventure of a Lifetime',
     artist: 'Coldplay',
     album: 'A Head Full of Dreams',
-    durationMs: 263000,
   });
   assert.strictEqual(res.ok[1].title, 'Other Song');
 });
@@ -320,7 +320,6 @@ t('search.js auto-lookup keeps direct candidate when suggest returns empty', () 
       title: 'Rare Track',
       artist: 'Indie Artist',
       album: 'Demo EP',
-      durationMs: 185000,
     },
   ]);
 });

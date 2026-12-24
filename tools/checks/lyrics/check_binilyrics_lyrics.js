@@ -55,7 +55,7 @@ t('plugin manifest structure and hosts', () => {
   assert.strictEqual(manifest.metadata.name, 'BiniLyrics');
   assert.strictEqual(manifest.metadata.type, 'lyrics');
   assert.strictEqual(manifest.metadata.apiVersion, 1);
-  assert.strictEqual(manifest.metadata.version, 2);
+  assert.strictEqual(manifest.metadata.version, 3);
   assert.strictEqual(manifest.metadata.author, 'hilody');
   assert.deepStrictEqual(manifest.metadata.languages, ['*']);
   assert.deepStrictEqual(manifest.metadata.hosts, ['lyricsplus.binimum.org']);
@@ -302,6 +302,28 @@ t('transliteration follows each delivered line including search fallback', () =>
 t('application errors are not empty results', () => {
   const fetch = () => mockResponse(200, { success: false, error: { status: 500 } });
   assert.strictEqual(loadModule(lyricsCode, { fetch }).execute('title=A').kind, 'server');
+});
+
+t('direct fallback takes length, title and artist from the service, never our echo', () => {
+  const payload = {
+    type: 'line',
+    lyrics: [{ time: 1000, text: 'a' }],
+    // The live service repeats the queried duration here.
+    processingTime: { selectedSongMetadata: { title: 'Picked Song', artist: 'Picked Artist', duration: 200 } },
+  };
+  const fetch = (url) => mockResponse(200, url.includes('songlist') ? { results: [] } : payload);
+  const run = () => loadModule(searchCode, { fetch }).execute({ title: 'a', artist: 'b', durationMs: 200000 }).ok[0];
+
+  const picked = run();
+  assert.strictEqual(picked.title, 'Picked Song');
+  assert.strictEqual(picked.artist, 'Picked Artist');
+  assert.ok(!('durationMs' in picked));
+
+  payload.metadata = { title: 'Meta Song', artist: 'Meta Artist', totalDuration: '3:21.570' };
+  const meta = run();
+  assert.strictEqual(meta.title, 'Meta Song');
+  assert.strictEqual(meta.artist, 'Meta Artist');
+  assert.strictEqual(meta.durationMs, 201570);
 });
 
 console.log('check_binilyrics_lyrics: ' + n + ' tests passed');
