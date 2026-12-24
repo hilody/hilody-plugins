@@ -13,10 +13,12 @@ const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const zlib = require('zlib');
+const { spawnSync } = require('child_process');
 
 const SKILL = path.join(__dirname, '..', '..', '..', 'skills', 'hilody-plugin');
 const { check, parseManifest } = require(path.join(SKILL, 'scripts', 'check.js'));
-const { run, validate } = require(path.join(SKILL, 'scripts', 'run.js'));
+const { run, validate, CHILD } = require(path.join(SKILL, 'scripts', 'run.js'));
 const TEMPLATES = path.join(SKILL, 'templates');
 
 const template = (name) => path.join(TEMPLATES, name);
@@ -334,6 +336,326 @@ function retries(name, script, input, config) {
   out = script('return Response.success([eval("1")]);');
   assert.strictEqual(out.outcome, 'failed');
   fs.rmSync(dir, { recursive: true, force: true });
+}
+
+// --- what a template does that no reply above shows --------------------------------
+
+{
+  const delta = (d, finish) => ({ choices: [{ delta: d, finish_reason: finish || null }] });
+  const events = (chunks, done = true) => reply(chunks.map((c) => `data: ${JSON.stringify(c)}\n\n`).join('') + (done ? 'data: [DONE]\n\n' : ''));
+  const tools = [{ name: 'search_library', description: 'd', parameters: { type: 'object' } }];
+  const input = { v: 1, model: 'model-fast', system: '', boundary: 'b', messages: [], tools, toolChoice: 'auto', options: { maxOutputTokens: 100 } };
+  const config = { apiKeys: ['k1', 'k2'] };
+  const chat = (fake, more) => run(template('ai-chat'), 'chat', Object.assign({}, input, more), { config, fake });
+
+  let out = chat(events([delta({ content: 'a' })]));
+  assert.strictEqual(out.requests[0].headers.authorization, 'Bearer k1');
+  assert.strictEqual(JSON.parse(out.requests[0].body).max_tokens, 100);
+  assert.strictEqual(chat(reply('', 500)).requests.length, 1, 'another key does not help a 500');
+  // A connection that closes without finish_reason or [DONE] is a cut reply.
+  assert.strictEqual(chat(events([delta({ content: 'half' })], false)).error.message, 'ai:server');
+  assert.strictEqual(chat(events([delta({ content: 'all' }, 'stop')], false)).data.finish, 'stop');
+  assert.strictEqual(chat(events([delta({ content: 'a' }), { error: { message: 'x' } }])).error.message, 'ai:server');
+  // Calls without an index: a new id starts a call, the rest belongs to the last.
+  out = chat(events([
+    delta({ tool_calls: [{ id: 'c1', function: { name: 'search_library', arguments: '{"q":' } }] }),
+    delta({ tool_calls: [{ function: { arguments: '1}' } }] }),
+    delta({ tool_calls: [{ id: 'c2', function: { name: 'search_library', arguments: '{}' } }] }, 'tool_calls'),
+  ]));
+  assert.deepStrictEqual(out.data.toolCalls.map((c) => [c.providerId, c.args]), [['c1', { q: 1 }], ['c2', {}]]);
+  out = chat(events([delta({ tool_calls: [{ index: 0, id: 'c', function: { name: 'search_library', arguments: '{}' } }] }, 'length')]));
+  assert.strictEqual(out.data.finish, 'length');
+  const failed = { type: 'tool_result', id: 'i', name: 'search_library', content: [{ type: 'text', text: 'R' }], isError: true };
+  out = chat(events([delta({ content: 'a' })]), { messages: [{ role: 'tool', parts: [failed] }] });
+  assert.strictEqual(JSON.parse(out.requests[0].body).messages[0].content, 'Error: R');
+  // Short pieces are gathered, a long one goes at once.
+  out = chat(events(['a', 'b', 'c', 'x'.repeat(300), 'd'].map((t) => delta({ content: t }))));
+  assert.strictEqual(out.emits.map((e) => e.d).join(''), `abc${'x'.repeat(300)}d`);
+  assert.ok(out.emits.length < 5, `${out.emits.length} emits`);
+
+  const two = { lines: ['a', 'b'], to: 'vi' };
+  const lines = (list) => reply({ choices: [{ message: { content: JSON.stringify({ lines: list }) } }] });
+  const translate = (fake) => run(template('ai-translate'), 'translate', two, { config: { apiKeys: ['k'] }, fake });
+  out = translate(lines([{ i: 0, t: 'x' }, { i: 0, t: 'again' }, { i: 1, t: 'y' }, { i: 2, t: 'z' }, { i: 0.5, t: 'z' }]));
+  assert.deepStrictEqual(out.data, [{ text: 'x' }, { text: 'y' }]);
+  assert.deepStrictEqual(JSON.parse(out.requests[0].body).response_format, { type: 'json_object' });
+  assert.strictEqual(translate(reply('', 429, { 'Retry-After': '7' })).error.retryAfterSec, 7);
+
+  out = run(template('streaming'), 'stream', { id: 'a/b?c' }, { fake: reply('', 404) });
+  assert.match(out.requests[0].url, /\/tracks\/a%2Fb%3Fc\/stream/);
+
+  const song = (i) => ({ id: `s${i}`, title: 'T', artists: ['A'], durationMs: 1000.5 });
+  const songs = [null, { title: 'no id' }].concat(Array.from({ length: 12 }, (_, i) => song(i)));
+  out = run(template('metadata'), 'song', { title: 'T', artist: '' }, { fake: reply({ songs }) });
+  assert.strictEqual(out.outcome, 'success', out.refused.join());
+  assert.deepStrictEqual(out.dropped, []);
+  assert.strictEqual(out.data.length, 10);
+  assert.strictEqual(out.data[0].durationMs, 1001);
+}
+
+// --- packages ------------------------------------------------------------------
+
+/** A zip of `[name, content, {…}]` entries; the options break one record. */
+function zip(files, { tail = Buffer.alloc(0) } = {}) {
+  const local = [];
+  const central = [];
+  let offset = 0;
+  for (const [name, content, o = {}] of files) {
+    const data = Buffer.from(content);
+    const method = o.method === undefined ? 8 : o.method;
+    const packed = method === 8 ? zlib.deflateRawSync(data) : data;
+    const n = Buffer.from(name);
+    const crc = o.crc === undefined ? zlib.crc32(data) : o.crc;
+    const extra = Buffer.alloc(o.localExtra || 0);
+    const head = Buffer.alloc(30);
+    head.writeUInt32LE(0x04034b50, 0);
+    head.writeUInt16LE(o.flags || 0, 6);
+    head.writeUInt16LE(method, 8);
+    head.writeUInt32LE(crc, 14);
+    head.writeUInt32LE(packed.length, 18);
+    head.writeUInt32LE(data.length, 22);
+    head.writeUInt16LE(n.length, 26);
+    head.writeUInt16LE(extra.length, 28);
+    local.push(head, n, extra, packed);
+    const entry = Buffer.alloc(46);
+    entry.writeUInt32LE(0x02014b50, 0);
+    head.copy(entry, 8, 6, 30);
+    entry.writeUInt16LE(0, 30);
+    entry.writeUInt32LE(((o.mode || 0) << 16) >>> 0, 38);
+    entry.writeUInt32LE(offset, 42);
+    central.push(entry, n);
+    offset += head.length + n.length + extra.length + packed.length;
+  }
+  const directory = Buffer.concat(central.concat(tail));
+  const end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0);
+  end.writeUInt16LE(files.length, 8);
+  end.writeUInt16LE(files.length, 10);
+  end.writeUInt32LE(directory.length - tail.length, 12);
+  end.writeUInt32LE(offset, 16);
+  return Buffer.concat(local.concat(directory, end));
+}
+
+const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'hilody-checks-'));
+process.on('exit', () => fs.rmSync(temp, { recursive: true, force: true }));
+const CHECK = path.join(SKILL, 'scripts', 'check.js');
+const RUN = path.join(SKILL, 'scripts', 'run.js');
+const cli = (script, ...args) => spawnSync(process.execPath, [script, ...args], { encoding: 'utf8' });
+const errorsOf = (target) => check(target).filter((p) => p.level === 'error').map((p) => `${p.place}: ${p.what}`).join('\n');
+
+{
+  const manifest = JSON.stringify({
+    metadata: { apiVersion: 1, type: 'metadata', name: 'N', version: 1, hosts: ['api.example.com'] },
+    script: { song: 'song.js' },
+  });
+  const script = 'function execute() { return Response.success([]); }';
+  const good = [['plugin.json', manifest], ['src/song.js', script]];
+  const png = Buffer.alloc(24);
+  Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex').copy(png);
+  png.writeUInt32BE(64, 16);
+  png.writeUInt32BE(64, 20);
+  const read = (bytes) => {
+    const file = path.join(temp, 'p.zip');
+    fs.writeFileSync(file, bytes);
+    return check(file);
+  };
+  const clean = (name, bytes) => assert.deepStrictEqual(read(bytes), [], name);
+  const refused = (name, bytes, why) => assert.match(read(bytes).filter((p) => p.level === 'error').map((p) => `${p.place}: ${p.what}`).join('\n'), why, name);
+  const dropped = (name, bytes, why) => {
+    const found = read(bytes);
+    assert.deepStrictEqual(found.map((p) => p.level), ['warning'], name);
+    assert.match(found[0].what, why, name);
+  };
+
+  clean('a plain package', zip(good));
+  clean('a stored entry', zip([good[0], ['src/song.js', script, { method: 0 }]]));
+  clean('a wrapping folder', zip(good.map(([n, c]) => [`x/${n}`, c])));
+  clean('Finder files before the folder', zip([['__MACOSX/plugin.json', '{}']].concat(good.map(([n, c]) => [`x/${n}`, c]))));
+  clean('an icon', zip(good.concat([['icon.png', png]])));
+  refused('wrong checksum', zip([good[0], ['src/song.js', script, { crc: 1 }]]), /checksum/);
+  refused('encrypted', zip([good[0], ['src/song.js', script, { flags: 1 }]]), /encrypted/);
+  refused('unknown compression', zip([good[0], ['src/song.js', script, { method: 12 }]]), /compression/);
+  refused('51 entries', zip(good.concat(Array.from({ length: 49 }, (_, i) => [`f${i}`, '']))), /over 50/);
+  refused('5 MiB unpacked', zip(good.concat([['big', Buffer.alloc(5 * 1024 * 1024)]])), /over 5 MiB/);
+  refused('5 MiB zipped', zip(good.concat([['big', Buffer.alloc(5 * 1024 * 1024), { method: 0 }]])), /package is over 5 MiB/);
+  refused('a path that leaves', zip(good.concat([['../x', '']])), /unsafe entry/);
+  refused('a symlink', zip(good.concat([['link', 'x', { mode: 0xa1ff }]])), /unsafe entry/);
+  refused('two names in two cases', zip(good.concat([['SRC/Song.js', '']])), /same name/);
+  refused('a long local extra field', zip([good[0], ['src/song.js', script, { localExtra: 1025 }]]), /over-long/);
+  const locator = Buffer.alloc(20);
+  locator.writeUInt32LE(0x07064b50, 0);
+  refused('a zip64 locator', zip(good, { tail: locator }), /zip64/);
+  refused('a missing script', zip([good[0]]), /src\/song\.js is missing/);
+  dropped('an icon with a wrong checksum', zip(good.concat([['icon.png', png, { crc: 1 }]])), /drops it/);
+  dropped('an encrypted icon', zip(good.concat([['icon.png', png, { flags: 1 }]])), /drops it/);
+  dropped('an icon that is no PNG', zip(good.concat([['icon.png', 'x']])), /not a PNG/);
+
+  fs.writeFileSync(path.join(temp, 'p.zip'), zip(good));
+  assert.strictEqual(cli(CHECK, path.join(temp, 'p.zip')).status, 0);
+  fs.writeFileSync(path.join(temp, 'p.zip'), zip([good[0]]));
+  assert.strictEqual(cli(CHECK, path.join(temp, 'p.zip')).status, 1);
+  assert.strictEqual(cli(CHECK).status, 2);
+}
+
+// --- script rules ----------------------------------------------------------------
+
+/** A plugin folder with the given manifest and one script file. */
+function plugin(name, manifest, script) {
+  const dir = path.join(temp, name);
+  fs.mkdirSync(path.join(dir, 'src'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'plugin.json'), JSON.stringify(manifest));
+  fs.writeFileSync(path.join(dir, 'src', 's.js'), script);
+  return dir;
+}
+
+{
+  const manifest = {
+    metadata: { apiVersion: 1, type: 'streaming', name: 'N', version: 1, hosts: ['api.example.com'] },
+    script: { search: 's.js', stream: 's.js' },
+  };
+  const findings = (code, more) => check(plugin('rules', more || manifest, code));
+  const found = (code, level, why) => assert.ok(findings(code).some((p) => p.level === level && why.test(p.what)), `${code}: ${JSON.stringify(findings(code))}`);
+  const clean = (code) => assert.deepStrictEqual(findings(code), [], code);
+  const body = (code) => `function execute() {\n${code}\n}`;
+
+  clean('function execute() {}');
+  clean('var execute = function () {};');
+  clean('globalThis.execute = function () {};');
+  clean('execute = function () {};');
+  found('var x = 1;', 'error', /no global function execute/);
+  found('function a() { function execute() {} }', 'error', /no global function execute/);
+  found('var s = "function execute() {}";', 'error', /no global function execute/);
+  found('const execute = () => 1;', 'error', /const or let/);
+  found('let execute = function () {};', 'error', /const or let/);
+  found('(function () { globalThis.execute = function () {}; })();', 'warning', /not checked here/);
+  for (const code of ['async function execute() {}', 'var execute = async () => 1;', 'globalThis.execute = async function () {};']) {
+    found(code, 'error', /must not be async/);
+  }
+  for (const code of ['require("x")', 'setTimeout(f, 1)', 'setInterval(f, 1)', 'new XMLHttpRequest()', 'new WebSocket(u)', 'eval("1")',
+    'Function("1")', 'new URL(u)', 'new URLSearchParams()', 'new TextEncoder()', 'new TextDecoder()', 'new Intl.NumberFormat()',
+    'Buffer.from("a")', 'process.env', 'structuredClone(a)', 'cacheStorage.getItem("a")', 'new Headers()', 'new AbortController()']) {
+    found(body(code), 'error', /does not exist/);
+  }
+  clean(body('if (typeof URL !== "undefined") new URL("x");'));
+  clean(body('var o = { eval() {} }; o.eval(); [f].map(function (setTimeout) { setTimeout(); });'));
+  clean(body('load("s" + ".js"); var t = "load(\'gone.js\') setTimeout(x)"; // require(x)'));
+  found(body('load("gone.js")'), 'error', /there is no src\/gone\.js/);
+  clean(body('localConfig.getItem("a", "b");'));
+  found(body('localConfig.getItem("a");'), 'warning', /does not declare/);
+
+  found(body('fetch("https://other.example.org/")'), 'error', /not in metadata\.hosts/);
+  found(body('var u = "https://other.example.org/";'), 'warning', /not in metadata\.hosts/);
+  found(body('fetch("http://api.example.com/")'), 'error', /only reaches https/);
+  found(body('fetch("https://api.example.com:8443/")'), 'error', /port/);
+  found(body('fetch("https://api.example.com:443/")'), 'error', /port/);
+  found(body('fetch("https://[::1]/")'), 'error', /IP address/);
+  found(body('fetch("https://127.0.0.1/")'), 'error', /IP address/);
+  found(body('fetch("https://a:b@api.example.com/")'), 'error', /user or password/);
+  clean(body('fetch("https://api.example.com/", { headers: { Referer: "https://a.example.org/", "origin": "https://b.example.org" } });'));
+
+  const config = Object.assign({}, manifest, { config: { unused: { title: 'U', mode: 'toggle' } } });
+  assert.match(findings('function execute() {}', config)[0].what, /no script reads it/);
+  const linked = (regexp, scripts) => ({ metadata: Object.assign({ regexp }, manifest.metadata), script: scripts });
+  assert.match(findings('function execute() {}', linked('^x', manifest.script))[0].what, /without a "resolve"/);
+  assert.match(findings('function execute() {}', linked(null, Object.assign({ resolve: 's.js' }, manifest.script)))[0].what, /never called/);
+}
+
+// --- what the runner refuses -----------------------------------------------------
+
+{
+  const manifest = {
+    metadata: { apiVersion: 1, type: 'streaming', name: 'N', version: 1, hosts: results.urlHosts },
+    script: { search: 's.js', stream: 's.js', autocomplete: 's.js' },
+    config: { server: { title: 'S', mode: 'list', format: 'url' } },
+  };
+  const dir = plugin('runner', manifest, `function execute(u) {
+    try { fetch(u); } catch (e) { return Response.error(e.name); }
+    return Response.success([]);
+  }`);
+  // The app's verdict on each URL, with these hosts and saved "url" settings.
+  const differ = results.urls.filter((c) => {
+    const out = run(dir, 'stream', c.url, { config: { server: results.userUrls }, fake: reply('') });
+    return (out.requests.length === 1 && !out.requests[0].blocked) !== c.accept;
+  });
+  assert.deepStrictEqual(differ.map((c) => c.url), [], 'run.js disagrees with the app on a URL');
+
+  const script = (code, options) => {
+    const at = plugin('runner', manifest, `function execute(input) {\n${code}\n}`);
+    return run(at, 'autocomplete', {}, Object.assign({ fake: reply('') }, options));
+  };
+  const URL_ = '"https://api.example.com/"';
+  const failsWith = (code, why, options) => assert.match(script(code, options).refused.join('\n'), why, code);
+  const fine = (code, options) => {
+    const out = script(code, options);
+    assert.strictEqual(out.outcome, 'success', `${code}: ${out.refused.join()}`);
+    return out;
+  };
+
+  const sent = fine(`fetch(${URL_}, { headers: { Host: "x", "Proxy-A": "y", "X-A": "z" }, queries: { q: "a b*" } }); return Response.success(["a"]);`).requests[0];
+  assert.deepStrictEqual(sent.headers, { 'X-A': 'z' });
+  assert.strictEqual(sent.url, 'https://api.example.com/?q=a%20b%2A');
+  failsWith(`fetch(${URL_}, { headers: { "X A": "z" } }); return Response.success([]);`, /InvalidRequestError/);
+  failsWith(`fetch(${URL_}, { body: "x" }); return Response.success([]);`, /InvalidRequestError/);
+  failsWith(`fetch(${URL_}, { method: "PUT" }); return Response.success([]);`, /GET or POST/);
+  failsWith(`fetch(${URL_}, { body: 5 }); return Response.success([]);`, /body must be/);
+  failsWith(`fetch(${URL_}, { headers: "abc" }); return Response.success([]);`, /must be objects/);
+  failsWith(`fetch(${URL_}, { method: "POST", body: new Array(1048578).join("a") }); return Response.success([]);`, /InvalidRequestError/);
+  failsWith(`fetch(${URL_}); return Response.success([]);`, /InvalidResponseError/, { fake: reply('a'.repeat(4 * 1024 * 1024 + 1)) });
+  failsWith('return Response.success([new Array(2097160).join("a")]);', /over 2 MiB/);
+  failsWith('var v = new Array(66000).join("a"); localStorage.setItem("k", v); return Response.success([]);', /QuotaExceededError/);
+  failsWith('for (;;) {}', /timeout/);
+
+  // A failed request behind an empty answer is what the app reports.
+  const swallow = `try { fetch(${URL_}); } catch (e) {} return Response.success([]);`;
+  failsWith(swallow, /reports the failed request/, { fake: DOWN });
+  failsWith(`fetch(${URL_}); return Response.success([]);`, /reports the failed request \(HTTP 503\)/, { fake: reply('', 503) });
+  fine(`try { fetch(${URL_}); } catch (e) {} return Response.success(["a"]);`, { fake: DOWN });
+
+  assert.deepStrictEqual(fine('return Response.success([[typeof Intl, typeof WebAssembly, btoa("a"), atob("YQ==")].join(" ")]);').data,
+    ['undefined undefined YQ== a']);
+
+  const out = script('return Response.success([]);', { config: { other: 1 } });
+  assert.match(out.notes.join(), /not a setting/);
+  assert.match(run(path.join(temp, 'gone'), 'search', {}).refused.join(), /no such folder/);
+  assert.match(run(template('lyrics'), 'nothing', {}).refused.join(), /no script "nothing"/);
+  assert.match(run(template('translate'), 'translate', {}).refused.join(), /required settings are empty: apiKey/);
+  const custom = run(template('ai-translate'), 'translate', { lines: [], to: 'vi' }, { config: { apiKeys: ['k'] }, fake: DOWN });
+  assert.deepStrictEqual(custom.notes, []);
+  const typed = plugin('typed', {
+    metadata: manifest.metadata,
+    script: manifest.script,
+    config: { model: { title: 'M', mode: 'select', custom: true, required: true, options: [{ value: 'a', title: 'A' }] } },
+  }, 'function execute() { return Response.success([localConfig.getItem("model")]); }');
+  assert.deepStrictEqual(run(typed, 'autocomplete', {}, { config: { model: 'my-own' } }).data, ['my-own']);
+
+  // The command line: 0 accepted, 1 refused, 2 wrong usage, 3 cannot tell.
+  const code = (body, ...args) => cli(RUN, plugin('cli', manifest, `function execute() { ${body} }`), 'autocomplete', ...args);
+  const done = code('return Response.success([]);');
+  assert.strictEqual(done.status, 0, done.stderr);
+  assert.match(done.stderr, /only plugins you trust/);
+  assert.match(done.stdout, /not checked here:/);
+  assert.strictEqual(code('return Response.error("x");').status, 0);
+  const no = code('return Response.success({});');
+  assert.strictEqual(no.status, 1);
+  assert.match(no.stdout, /^returned:/m);
+  assert.doesNotMatch(no.stdout, /result: success/);
+  assert.strictEqual(code('Html.parse(""); return Response.success([]);').status, 3);
+  assert.strictEqual(cli(RUN).status, 2);
+  assert.strictEqual(code('', 'not json').status, 2);
+  const help = cli(RUN, '--help');
+  assert.strictEqual(help.status, 0);
+  assert.match(help.stdout, /not checked here:/);
+}
+
+// A name that resolves to the user's own network is never connected to (the
+// lookup is replaced, so nothing leaves this machine).
+for (const [address, family] of [['127.0.0.1', 4], ['10.1.2.3', 4], ['192.168.1.1', 4], ['169.254.1.1', 4], ['::1', 6], ['fd00::1', 6], ['fe80::1', 6], ['::ffff:127.0.0.1', 6], ['64:ff9b::a00:1', 6]]) {
+  const fake = `require('dns').promises.lookup = async () => [{ address: '${address}', family: ${family} }];`;
+  const child = spawnSync(process.execPath, ['-e', fake + CHILD], {
+    input: JSON.stringify({ url: 'https://api.example.com/', host: 'api.example.com', method: 'GET', headers: {}, body: null, timeout: 100 }),
+    encoding: 'utf8',
+  });
+  assert.deepStrictEqual(JSON.parse(child.stdout), { error: 'BlockedHostError' }, address);
 }
 
 console.log(`ok templates (${verdicts.cases.length} manifest and ${results.cases.length} result verdicts of the app at ${verdicts.appCommit})`);

@@ -115,8 +115,8 @@ function makeFetch(host) {
     if (body !== null && Buffer.byteLength(body) > MAX_REQUEST_BODY) return fail('InvalidRequestError');
     let parsed;
     try {
-      // The app reads no spaces, controls or full-width text as a URL.
-      if (!/^https?:\/\//i.test(url) || /[\x00-\x20\x7f]|[\uff00-\uffef]/.test(url)) throw new Error('not a URL');
+      // The app reads no leading space, "https:host" or full-width host as a URL.
+      if (!/^https?:\/\/(?![^/?#]*[\x00-\x20\x7f\uff00-\uffef])/i.test(url)) throw new Error('not a URL');
       parsed = new URL(url);
     } catch (e) {
       return fail('InvalidRequestError');
@@ -991,7 +991,7 @@ function run(target, key, input, { config = {}, fake = null } = {}) {
   return out;
 }
 
-module.exports = { run, validate };
+module.exports = { run, validate, CHILD };
 
 const USAGE = 'usage: node run.js <folder> <script> [input JSON] [--config file.json] [--fake replies.json] [--json]';
 
