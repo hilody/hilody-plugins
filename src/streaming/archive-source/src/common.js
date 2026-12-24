@@ -176,17 +176,9 @@ function parseArchiveDoc(doc) {
     return card;
 }
 
+// By extension only: the format of a checksum list (.ffp) is "Flac FingerPrint".
 function isAudioFile(f) {
-    if (!f || !f.name) return false;
-    var name = f.name.toLowerCase();
-    if (name.endsWith(".afpk") || name.endsWith(".png") || name.endsWith(".jpg") || name.endsWith(".xml") || name.endsWith(".sqlite")) {
-        return false;
-    }
-    var fmt = String(f.format || "").toUpperCase();
-    if (fmt.indexOf("MP3") !== -1 || fmt.indexOf("FLAC") !== -1 || fmt.indexOf("OGG") !== -1 || fmt.indexOf("M4A") !== -1 || fmt.indexOf("WAV") !== -1) {
-        return true;
-    }
-    return name.endsWith(".mp3") || name.endsWith(".flac") || name.endsWith(".ogg") || name.endsWith(".m4a");
+    return Boolean(f && f.name) && /\.(mp3|flac|ogg|m4a)$/i.test(f.name);
 }
 
 function findBestAudioFile(files, preferredFormat) {

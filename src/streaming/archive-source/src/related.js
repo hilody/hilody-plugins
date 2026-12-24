@@ -28,7 +28,7 @@ function execute(input) {
     }
 
     var meta = (json && json.result) ? json.result : {};
-    var creator = meta.creator || "";
+    var creator = (Array.isArray(meta.creator) ? meta.creator[0] : meta.creator) || "";
     var collection = Array.isArray(meta.collection) ? meta.collection[0] : (meta.collection || "");
 
     var query = "mediatype:(audio) AND format:(MP3)";
