@@ -3,7 +3,7 @@
     "apiVersion": 1,
     "type": "translate",
     "name": "Baidu Translate",
-    "version": 3,
+    "version": 4,
     "hosts": [
       "fanyi-api.baidu.com"
     ],

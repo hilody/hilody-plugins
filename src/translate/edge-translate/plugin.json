@@ -3,7 +3,7 @@
     "apiVersion": 1,
     "type": "translate",
     "name": "Edge Translate",
-    "version": 2,
+    "version": 3,
     "hosts": [
       "edge.microsoft.com"
     ],

@@ -10,7 +10,7 @@ var DEEPL_TARGETS = {
 };
 
 // DeepL names Norwegian Bokmål `NB`; the app's table calls it `no`.
-var DEEPL_SOURCE_TO_KANARU = { nb: 'no' };
+var DEEPL_SOURCE_TO_HILODY = { nb: 'no' };
 
 /** DeepL target code for Hilody code [to], or null when DeepL cannot produce it. */
 function targetLang(to, settings) {
@@ -28,5 +28,5 @@ function targetLang(to, settings) {
 function detectedTag(code) {
   if (typeof code !== 'string' || !code) return undefined;
   var tag = code.toLowerCase();
-  return DEEPL_SOURCE_TO_KANARU[tag] || tag;
+  return DEEPL_SOURCE_TO_HILODY[tag] || tag;
 }

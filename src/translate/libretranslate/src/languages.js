@@ -60,7 +60,7 @@ var BCP47_ALIASES = {
 };
 
 // LibreTranslate detected language codes mapped back to Hilody tags.
-var LIBRE_SOURCE_TO_KANARU = {
+var LIBRE_SOURCE_TO_HILODY = {
   zh: 'zh-Hans',
   'zh-cn': 'zh-Hans',
   'zh-hans': 'zh-Hans',
@@ -111,5 +111,5 @@ function detectedTag(code) {
   if (typeof code !== 'string') return undefined;
   var tag = code.trim().replace(/_/g, '-').toLowerCase();
   if (!tag || tag === 'auto') return undefined;
-  return LIBRE_SOURCE_TO_KANARU[tag] || tag;
+  return LIBRE_SOURCE_TO_HILODY[tag] || tag;
 }

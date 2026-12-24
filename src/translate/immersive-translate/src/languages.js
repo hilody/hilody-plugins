@@ -43,7 +43,7 @@ var IMT_TARGETS = {
   mi: 'mi',
 };
 
-var IMT_SOURCE_TO_KANARU = {
+var IMT_SOURCE_TO_HILODY = {
   'zh-cn': 'zh-Hans',
   'zh-tw': 'zh-Hant',
   'zh': 'zh-Hans',
@@ -60,5 +60,5 @@ function targetLang(to) {
 function detectedTag(code) {
   if (typeof code !== 'string' || !code) return undefined;
   var tag = code.trim().toLowerCase();
-  return IMT_SOURCE_TO_KANARU[tag] || tag;
+  return IMT_SOURCE_TO_HILODY[tag] || tag;
 }

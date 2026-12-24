@@ -3,7 +3,7 @@
     "apiVersion": 1,
     "type": "translate",
     "name": "LibreTranslate",
-    "version": 1,
+    "version": 2,
     "hosts": [
       "libretranslate.com"
     ],

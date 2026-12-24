@@ -45,7 +45,7 @@ var MYMEMORY_TARGETS = {
 };
 
 // MyMemory detected language codes mapped to Hilody language codes.
-var MYMEMORY_SOURCE_TO_KANARU = {
+var MYMEMORY_SOURCE_TO_HILODY = {
   'zh-cn': 'zh-Hans',
   'zh-sg': 'zh-Hans',
   'zh-hans': 'zh-Hans',
@@ -84,14 +84,14 @@ function detectedTag(code) {
   if (typeof code !== 'string' || !code) return undefined;
   var tag = code.trim().replace(/_/g, '-').toLowerCase();
   if (!tag || tag === 'autodetect') return undefined;
-  if (Object.prototype.hasOwnProperty.call(MYMEMORY_SOURCE_TO_KANARU, tag)) {
-    return MYMEMORY_SOURCE_TO_KANARU[tag];
+  if (Object.prototype.hasOwnProperty.call(MYMEMORY_SOURCE_TO_HILODY, tag)) {
+    return MYMEMORY_SOURCE_TO_HILODY[tag];
   }
   var dash = tag.indexOf('-');
   if (dash > 0) {
     var base = tag.slice(0, dash);
-    if (Object.prototype.hasOwnProperty.call(MYMEMORY_SOURCE_TO_KANARU, base)) {
-      return MYMEMORY_SOURCE_TO_KANARU[base];
+    if (Object.prototype.hasOwnProperty.call(MYMEMORY_SOURCE_TO_HILODY, base)) {
+      return MYMEMORY_SOURCE_TO_HILODY[base];
     }
     return base;
   }

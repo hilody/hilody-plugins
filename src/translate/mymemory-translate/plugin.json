@@ -3,7 +3,7 @@
     "apiVersion": 1,
     "type": "translate",
     "name": "MyMemory Translate",
-    "version": 1,
+    "version": 2,
     "hosts": [
       "api.mymemory.translated.net"
     ],
