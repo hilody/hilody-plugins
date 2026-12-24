@@ -19,11 +19,11 @@ Kho plugin chính thức cho [Hilody](https://github.com/hilody/hilody) — bao 
    ```
    https://raw.githubusercontent.com/hilody/hilody-plugins/main/plugins-streaming.json
    ```
-   Tất cả trong một danh mục:
+   Hoặc tất cả trong một danh mục, dùng thay cho hai địa chỉ trên:
    ```
    https://raw.githubusercontent.com/hilody/hilody-plugins/main/plugins.json
    ```
-   Nếu bạn đã thêm `plugins.json` thì đừng thêm hai danh mục kia: cùng một plugin sẽ hiện hai lần, vì ứng dụng coi plugin từ địa chỉ danh mục khác là một plugin khác.
+   Chỉ dùng hai địa chỉ đầu, hoặc chỉ dùng `plugins.json`, đừng thêm cả hai kiểu: cùng một plugin sẽ hiện hai lần, vì ứng dụng coi plugin từ địa chỉ danh mục khác là một plugin khác. Nếu bạn đã thêm `plugins.json` thì đừng thêm hai danh mục kia.
 3. Bạn cũng có thể cài thủ công từng gói `.zip` đã đóng gói trong thư mục [`dist/`](./dist/).
 
 ## Danh sách Plugin

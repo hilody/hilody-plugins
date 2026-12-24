@@ -19,11 +19,11 @@ Official plugin repository for [Hilody](https://github.com/hilody/hilody) — co
    ```
    https://raw.githubusercontent.com/hilody/hilody-plugins/main/plugins-streaming.json
    ```
-   Everything in one catalogue:
+   Or everything in one catalogue, instead of the two above:
    ```
    https://raw.githubusercontent.com/hilody/hilody-plugins/main/plugins.json
    ```
-   If you already added `plugins.json`, add neither of the other two: the same plugin would show twice, because the app treats a plugin from another catalogue address as a different plugin.
+   Use either the first two addresses or `plugins.json`, never both kinds: the same plugin would show twice, because the app treats a plugin from another catalogue address as a different plugin. If you already added `plugins.json`, add neither of the other two.
 3. You can also install any built `.zip` package manually from [`dist/`](./dist/).
 
 ## Available Plugins
