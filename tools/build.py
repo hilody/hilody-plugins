@@ -9,7 +9,7 @@ SRC, DIST = ROOT / "src", ROOT / "dist"
 # file -> (repository name shown in the app, which entries it holds)
 CATALOGS = {
     "plugins.json": ("Hilody plugins", lambda e: True),
-    "plugins-basic.json": ("Hilody basics", lambda e: e["type"] != "streaming"),
+    "plugins-basic.json": ("Hilody Plugins", lambda e: e["type"] != "streaming"),
     "plugins-streaming.json": ("Hilody music sources", lambda e: e["type"] == "streaming"),
 }
 
