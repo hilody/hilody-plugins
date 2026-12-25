@@ -1220,7 +1220,7 @@
       ],
       "path": "dist/podcasts/plugin.zip",
       "author": "Hilody Contributors",
-      "description": "Global & Vietnamese podcasts powered by Apple Podcasts directory. Browse top charts, genres, search shows and episodes, and stream audio directly.",
+      "description": "Global & Vietnamese podcasts powered by Apple Podcasts directory. Browse top charts, genres, search shows and episodes, and stream audio directly. Episodes on servers it may not reach are left out.",
       "languages": [
         "*"
       ]

@@ -5,7 +5,7 @@
     "version": 5,
     "apiVersion": 1,
     "type": "streaming",
-    "description": "Global & Vietnamese podcasts powered by Apple Podcasts directory. Browse top charts, genres, search shows and episodes, and stream audio directly.",
+    "description": "Global & Vietnamese podcasts powered by Apple Podcasts directory. Browse top charts, genres, search shows and episodes, and stream audio directly. Episodes on servers it may not reach are left out.",
     "hosts": [
       "itunes.apple.com",
       "*.mzstatic.com",

@@ -4,7 +4,7 @@ function execute(input) {
     input = input || {};
     var query = trimText(input.query || "");
     if (!query) {
-        return Response.success({ sections: [], next: null });
+        return Response.success({ sections: [], items: [], next: null });
     }
     var filter = trimText(input.filter || "all");
     var country = getCountry();
@@ -41,12 +41,9 @@ function execute(input) {
     }
 
     return Response.success({
-        filters: [
-            { id: "all", label: "All", active: filter === "all" },
-            { id: "shows", label: "Shows", active: filter === "shows" },
-            { id: "episodes", label: "Episodes", active: filter === "episodes" }
-        ],
+        filters: [{ title: "Shows", input: "shows" }, { title: "Episodes", input: "episodes" }],
         sections: sections,
+        items: [],
         next: null
     });
 }
