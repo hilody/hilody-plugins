@@ -2,7 +2,7 @@
   "metadata": {
     "name": "Internet Archive",
     "author": "Hilody Contributors",
-    "version": 11,
+    "version": 12,
     "apiVersion": 1,
     "type": "streaming",
     "description": "Internet Archive audio source (archive.org) for Hilody. Search and stream millions of historical recordings, live concerts (Live Music Archive), classical music, podcasts, and free public-domain audiobooks.",

@@ -85,6 +85,16 @@ test('common.js: extractArchiveId and helpers', () => {
   assert.ok(ctx.isAudioFile({ name: 'track.mp3', format: 'VBR MP3' }));
   assert.ok(ctx.isAudioFile({ name: 'song.flac', format: 'FLAC' }));
   assert.ok(!ctx.isAudioFile({ name: 'cover.jpg', format: 'JPEG' }));
+  assert.ok(!ctx.isAudioFile({ name: 'show.ffp', format: 'Flac FingerPrint' }));
+  assert.ok(!ctx.isAudioFile({ name: 'show.ffp.txt', format: 'Flac FingerPrint' }));
+  // The checksum list comes first in the metadata of a real item.
+  const files = [
+    { name: 'show.ffp', format: 'Flac FingerPrint' },
+    { name: 'show.mp3', format: 'VBR MP3' },
+    { name: 'show.flac', format: 'Flac' },
+  ];
+  assert.strictEqual(ctx.findBestAudioFile(files, 'FLAC').name, 'show.flac');
+  assert.strictEqual(ctx.findBestAudioFile(files, null).name, 'show.mp3');
   assert.ok(!ctx.isAudioFile({ name: 'meta.xml', format: 'Metadata' }));
 });
 
@@ -139,6 +149,27 @@ test('stream.js: direct compound ID and metadata lookup', () => {
   assert.strictEqual(resLookup.data.url, 'https://archive.org/download/test_item/01_symphony.mp3');
   assert.strictEqual(resLookup.data.mimeType, 'audio/mpeg');
   assert.strictEqual(resLookup.data.bitrate, 192000);
+});
+
+test('related.js: an item with several creators searches by the first', () => {
+  const asked = [];
+  const ctx = vm.createContext({
+    Response: { success: (d) => ({ status: 'ok', data: d }), error: (m, o) => ({ status: 'scriptError', message: m, opts: o }) },
+    load: () => vm.runInContext(commonCode, ctx),
+    localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    fetch: (url) => {
+      asked.push(decodeURIComponent(url));
+      const json = url.includes('/metadata/')
+        ? { result: { creator: ['Ed Sheeran', 'Taylor Swift'] } }
+        : { response: { docs: [{ identifier: 'other', title: 'Shape of You' }] } };
+      return { status: 200, ok: true, header: () => null, json: () => json };
+    },
+  });
+  vm.runInContext(relatedCode, ctx);
+  const res = ctx.execute({ id: 'duet' });
+  assert.strictEqual(res.status, 'ok');
+  assert.strictEqual(res.data.items.length, 1);
+  assert.ok(asked[1].includes('creator:("Ed Sheeran")'), asked[1]);
 });
 
 // 4. search.js parser & multi-filter support
