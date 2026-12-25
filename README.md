@@ -43,7 +43,7 @@ Official plugin repository for [Hilody](https://github.com/hilody/hilody) — co
 | Lyrical Nonsense | None | Original J-Pop and K-Pop lyrics with furigana and separate Romanization |
 | Lyrics.ovh | None | Global plain text lyrics via public JSON API |
 | Megalobiz | Optional API key | Synced LRC via public developer API |
-| Musixmatch | Optional token | Synced LRC & plain text |
+| Musixmatch | Optional token | Synced LRC (word-by-word when available) & plain text |
 | NetEase Cloud Music | None | Synced or plain lyrics with Japanese Romaji |
 | NhacCuaTui | None | Synced LRC & plain text (Vietnamese) |
 | PetitLyrics | None | Word-synced & line-synced Japanese LRC |

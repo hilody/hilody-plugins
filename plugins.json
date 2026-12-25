@@ -959,7 +959,7 @@
     {
       "slug": "musixmatch",
       "name": "Musixmatch",
-      "version": 5,
+      "version": 6,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [

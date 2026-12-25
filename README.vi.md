@@ -43,7 +43,7 @@ Kho plugin chính thức cho [Hilody](https://github.com/hilody/hilody) — bao 
 | Lyrical Nonsense | Không | Lời gốc J-Pop và K-Pop kèm furigana và phiên âm riêng |
 | Lyrics.ovh | Không | Lời bài hát quốc tế qua JSON API công khai |
 | Megalobiz | API key (tuỳ chọn) | Lời đồng bộ LRC qua API công khai |
-| Musixmatch | Token (tuỳ chọn) | Lời đồng bộ LRC & văn bản |
+| Musixmatch | Token (tuỳ chọn) | Lời đồng bộ LRC (từng chữ nếu có) & văn bản |
 | NetEase Cloud Music | Không | Lời đồng bộ hoặc văn bản kèm Romaji tiếng Nhật |
 | NhacCuaTui | Không | Lời đồng bộ LRC & văn bản (nhạc Việt) |
 | PetitLyrics | Không | Lời đồng bộ từng từ/từng dòng cho nhạc Nhật |
