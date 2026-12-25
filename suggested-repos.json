@@ -26,6 +26,15 @@
         "https://raw.githubusercontent.com/hilody/hilody-plugins/refs/heads/main/plugins-basic.json",
         "https://raw.githubusercontent.com/hilody/hilody-plugins/refs/heads/main/plugins.json"
       ]
+    },
+    {
+      "name": "Hilody skill",
+      "description": {
+        "vi": "Lời dặn dùng lại cho Trò chuyện AI, do Hilody làm.",
+        "en": "Reusable instructions for AI chat, made by Hilody."
+      },
+      "contains": ["skill"],
+      "url": "https://raw.githubusercontent.com/hilody/hilody-plugins/main/skills.json"
     }
   ]
 }
