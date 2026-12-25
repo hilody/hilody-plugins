@@ -289,6 +289,7 @@ function reply(body, status = 200, code = 200) {
 
 function wordEnv({ subtitle = fixture.subtitle, rich, store = { mxm_token: 't', mxm_richsync: '["7"]' } } = {}) {
   const calls = [];
+  const timeouts = [];
   const g = {
     load() {},
     Response: { success: (v) => ({ ok: v }), error: (m, o) => ({ error: m, ...o }) },
@@ -298,16 +299,17 @@ function wordEnv({ subtitle = fixture.subtitle, rich, store = { mxm_token: 't', 
       setItem: (k, v) => { store[k] = String(v); },
       removeItem: (k) => { delete store[k]; },
     },
-    fetch: (url) => {
+    fetch: (url, o) => {
       const name = url.split('/').pop();
       calls.push(name);
+      timeouts.push(o.timeout);
       if (name === 'track.subtitle.get') return reply({ subtitle: { subtitle_body: subtitle } });
       if (rich) return rich();
       return reply({ richsync: { richsync_body: JSON.stringify(fixture.richsync) } });
     },
   };
   const run = (code) => new Function(...Object.keys(g), commonCode + '\n' + code + '\nreturn execute;')(...Object.values(g));
-  return { calls, store, lyrics: run(lyricsCode), search: run(searchCode) };
+  return { calls, timeouts, store, lyrics: run(lyricsCode), search: run(searchCode) };
 }
 
 test('word times: only matching lines are tagged, stripping tags gives the old text', () => {
@@ -351,6 +353,24 @@ test('word times: every richsync failure keeps the old result and the token', ()
     assert.strictEqual(env.store.mxm_token, 't');
     assert.deepStrictEqual(env.calls, ['track.subtitle.get', 'track.richsync.get']);
   }
+});
+
+test('word times: only the extra richsync request has a short timeout', () => {
+  const env = wordEnv();
+  env.lyrics('7');
+  assert.deepStrictEqual(env.timeouts, [undefined, 5000]);
+});
+
+test('word times: a line end before its last word drops only the closing tag; string times add up', () => {
+  const tagged = (line) => wordEnv({
+    subtitle: '[00:01.00] ab cd',
+    rich: () => reply({ richsync: { richsync_body: JSON.stringify([line]) } }),
+  }).lyrics('7').ok.data;
+  const l = [{ c: 'ab', o: 0 }, { c: ' ', o: 0.2 }, { c: 'cd', o: 0.5 }];
+  const x = 'ab cd';
+  assert.strictEqual(tagged({ ts: 1, te: 1.2, x, l }), '[00:01.00] <00:01.00>ab<00:01.20> <00:01.50>cd');
+  const strings = l.map((t) => ({ c: t.c, o: String(t.o) }));
+  assert.strictEqual(tagged({ ts: '1', te: '2', x, l: strings }), tagged({ ts: 1, te: 2, x, l }));
 });
 
 test('word times: a tagged result over 1 MiB keeps the old one', () => {

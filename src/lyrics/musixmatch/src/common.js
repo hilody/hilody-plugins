@@ -67,7 +67,7 @@ function getToken(forceRefresh) {
   return DEFAULT_TOKEN;
 }
 
-function mxmGet(endpoint, params, isRetry) {
+function mxmGet(endpoint, params, isRetry, timeout) {
   var token = getToken(false);
   var queries = {
     app_id: APP_ID,
@@ -81,10 +81,9 @@ function mxmGet(endpoint, params, isRetry) {
     }
   }
 
-  var res = fetch(MXM_BASE + endpoint, {
-    headers: MXM_HEADERS,
-    queries: queries
-  });
+  var options = { headers: MXM_HEADERS, queries: queries };
+  if (timeout) options.timeout = timeout;
+  var res = fetch(MXM_BASE + endpoint, options);
 
   if (res.status === 429) {
     var retryAfter = 60;
@@ -216,13 +215,15 @@ function richWords(lineMs, line) {
     var text = token.c.trim();
     if (!text) continue;
     var next = line.l[i + 1];
-    var begin = Math.round((line.ts + token.o) * 1000);
-    var end = Math.round((next ? line.ts + next.o : line.te) * 1000);
+    // Unary plus: a number sent as a string must add, not concatenate.
+    var begin = Math.round((+line.ts + +token.o) * 1000);
+    var end = Math.round((next ? +line.ts + +next.o : +line.te) * 1000);
     if (!isFinite(begin)) return null;
     words.push({
       text: text,
       beginMs: Math.max(lineMs, begin),
-      endMs: isFinite(end) ? Math.max(lineMs, end) : null
+      // An end before the word's start is bad data: no closing time.
+      endMs: end >= begin ? Math.max(lineMs, end) : null
     });
   }
   return words;
@@ -270,7 +271,8 @@ function utf8Length(text) {
 function addWordTimes(id, lrc) {
   try {
     // isRetry = true: a refusal here must not reset the token.
-    var got = mxmGet('/track.richsync.get', { commontrack_id: id }, true);
+    // A short timeout: running out of the whole run would lose the lyrics in hand.
+    var got = mxmGet('/track.richsync.get', { commontrack_id: id }, true, 5000);
     if (!got.body || !got.body.richsync) return lrc;
     var rich = JSON.parse(got.body.richsync.richsync_body);
     var out = lrc.split('\n').map(function (row) {
