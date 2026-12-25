@@ -4,5 +4,68 @@
     "author": "hilody"
   },
   "data": [],
-  "skills": []
+  "skills": [
+    {
+      "id": "keep-it-going",
+      "schema": 1,
+      "version": 1,
+      "name": "Nối tiếp hàng đợi",
+      "author": "hilody",
+      "description": "Thêm vài bài trong thư viện hợp với bài đang phát",
+      "tools": [
+        "get_queue",
+        "search_library",
+        "get_track_info",
+        "queue_tracks"
+      ],
+      "path": "chat-skills/keep-it-going/SKILL.md",
+      "size": 1646,
+      "sha256": "704affdbc76f073b4c4e0cc5eaf4fd01dea64b5f997bceeb3686b74c91e55cd8"
+    },
+    {
+      "id": "learn-english",
+      "schema": 1,
+      "version": 1,
+      "name": "Học tiếng Anh qua lời",
+      "author": "hilody",
+      "description": "Giải nghĩa từ khó trong lời bài đang phát",
+      "tools": [],
+      "path": "chat-skills/learn-english/SKILL.md",
+      "size": 1448,
+      "sha256": "a20f194608b6a3a20fbedd6101f4be72be7117371bf595f3eb767b3d172964ab"
+    },
+    {
+      "id": "running-playlist",
+      "schema": 1,
+      "version": 1,
+      "name": "Nhạc cho buổi chạy",
+      "author": "hilody",
+      "description": "Tạo playlist vừa đúng thời lượng buổi chạy",
+      "tools": [
+        "search_library",
+        "get_track_info",
+        "create_playlist"
+      ],
+      "path": "chat-skills/running-playlist/SKILL.md",
+      "size": 1782,
+      "sha256": "a1ffb323254f0a1dfe5dcb7a0d2c24751a2edaadd13e68809bd91d548e8de2f3"
+    },
+    {
+      "id": "tidy-playlist",
+      "schema": 1,
+      "version": 1,
+      "name": "Dọn playlist trùng bài",
+      "author": "hilody",
+      "description": "Tìm bài trùng trong một playlist, hỏi rồi mới bỏ",
+      "tools": [
+        "list_playlists",
+        "get_playlist_tracks",
+        "get_track_info",
+        "remove_from_playlist"
+      ],
+      "path": "chat-skills/tidy-playlist/SKILL.md",
+      "size": 1830,
+      "sha256": "82a2d6bee072754dc852617df267ffc50311356b7d414b9584f3f41cd1591a1c"
+    }
+  ]
 }

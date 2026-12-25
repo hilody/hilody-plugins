@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Chat skills** — `skills.json` lists four instruction files for AI chat in `chat-skills/`: running playlist, English through lyrics, duplicate clean-up and queue continuation.
 - **Two more catalogues** — `plugins-basic.json` (everything but music sources) and `plugins-streaming.json` (music sources only); `plugins.json` stays as it was.
 - **Suggested repositories** — `suggested-repos.json` lists the repositories the app suggests, none with music sources.
 - **AI transliteration**: all 10 AI Translate plugins add a `romanize` script for Japanese (romaji and furigana), Chinese (pinyin) and Korean lyrics.
