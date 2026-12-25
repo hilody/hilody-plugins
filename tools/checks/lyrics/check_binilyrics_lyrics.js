@@ -16,6 +16,11 @@ const lyricsFixture = JSON.parse(
   fs.readFileSync(path.join(FIXTURE_DIR, 'lyrics_shape_of_you.json'), 'utf8')
 );
 
+// The app's word tag; `baseline` files are what version 3 returned.
+const stripTags = (s) => s.replace(/<(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?>/g, '');
+const baseline = (name) =>
+  fs.readFileSync(path.join(FIXTURE_DIR, name + '.baseline.lrc'), 'utf8').replace(/\n$/, '');
+
 const Response = {
   success: (data) => ({ ok: data === undefined ? null : data }),
   error: (message, options) => ({ error: String(message), ...(options || {}) }),
@@ -26,7 +31,7 @@ function loadModule(code, { fetch }) {
   const factory = new Function(
     'Response',
     'fetch',
-    inlined + '\nreturn { execute, parseLyricsPlusLines, formatLyricsPlus, buildTrackId, formatLrcTime };'
+    inlined + '\nreturn { execute, parseLyricsPlusLines, formatLyricsPlus, buildTrackId, formatLrcTime, writeWords };'
   );
   return factory(Response, fetch);
 }
@@ -55,7 +60,7 @@ t('plugin manifest structure and hosts', () => {
   assert.strictEqual(manifest.metadata.name, 'BiniLyrics');
   assert.strictEqual(manifest.metadata.type, 'lyrics');
   assert.strictEqual(manifest.metadata.apiVersion, 1);
-  assert.strictEqual(manifest.metadata.version, 3);
+  assert.strictEqual(manifest.metadata.version, 4);
   assert.strictEqual(manifest.metadata.author, 'hilody');
   assert.deepStrictEqual(manifest.metadata.languages, ['*']);
   assert.deepStrictEqual(manifest.metadata.hosts, ['lyricsplus.binimum.org']);
@@ -121,7 +126,13 @@ t('lyrics.js parses the recorded word-synced shape (own words) into line-synced 
   assert.strictEqual(calls[0], 'https://lyricsplus.binimum.org/v2/lyrics/get?' + id);
   assert.strictEqual(res.ok.type, 'lrc');
 
-  const lines = res.ok.data.split('\n');
+  assert.strictEqual(stripTags(res.ok.data), baseline('lyrics_shape_of_you'));
+  const tagged = res.ok.data.split('\n')[0];
+  assert.ok(tagged.startsWith('[00:09.85] <00:09.85>Seven <00:09.95>paper <00:10.35>boxes'), tagged);
+  assert.ok(tagged.includes('wait<00:10.55> <00:10.78>beside'), tagged);
+  assert.ok(tagged.endsWith('two<00:12.08>'), tagged);
+
+  const lines = stripTags(res.ok.data).split('\n');
   assert.strictEqual(lines[0], '[00:09.85] Seven paper boxes wait beside the quiet window while two');
   assert.strictEqual(lines[1], '[00:12.18] green lamps count the slow rain over');
   assert.strictEqual(lines[lines.length - 1], '[03:48.46] an empty street and nobody hurries Seven paper');
@@ -192,7 +203,7 @@ t('word/syllable edge cases: no-space syllables, background vocals, instrumental
 
   const res = mod.execute('title=Edge&artist=Test');
   assert.strictEqual(res.ok.type, 'lrc');
-  assert.deepStrictEqual(res.ok.data.split('\n'), [
+  assert.deepStrictEqual(stripTags(res.ok.data).split('\n'), [
     '[00:12.35] together forever',
     '[01:02.35] Hello world',
     '[01:15.50] Plain & simple "line"',
@@ -324,6 +335,31 @@ t('direct fallback takes length, title and artist from the service, never our ec
   assert.strictEqual(meta.title, 'Meta Song');
   assert.strictEqual(meta.artist, 'Meta Artist');
   assert.strictEqual(meta.durationMs, 201570);
+});
+
+t('word times: repeats, Japanese, pauses, untimed syllables, backwards times', () => {
+  const payload = JSON.parse(
+    fs.readFileSync(path.join(FIXTURE_DIR, 'lyrics_word_timing.json'), 'utf8')
+  );
+  const data = loadModule(lyricsCode, {}).formatLyricsPlus(payload).data;
+  assert.strictEqual(stripTags(data), baseline('lyrics_word_timing'));
+  assert.deepStrictEqual(data.split('\n'), [
+    // 99 ms of silence gets no closing mark, 100 ms does.
+    '[00:01.00] <00:01.00>Blue <00:01.50>tin <00:01.80>blue<00:02.00> <00:02.10>tin<00:02.50>',
+    '[00:04.00] <00:04.00>青い<00:04.30>はこ<00:04.60><00:04.70>と　<00:05.00>かみ<00:05.50>',
+    '[00:06.00] <00:06.00>oh <00:06.50>paper and<00:06.70> <00:07.00>string',
+    '[00:09.50] late early',
+    '[00:12.00] no syllables here',
+  ]);
+});
+
+t('a line the words do not cover, or with a literal tag, stays untagged', () => {
+  const { writeWords } = loadModule(lyricsCode, {});
+  const word = (text, beginMs) => ({ text, beginMs, endMs: beginMs + 100, timed: true });
+  assert.strictEqual(writeWords(0, 'paper string', [word('paper ', 0), word('tin', 200)]), 'paper string');
+  assert.strictEqual(writeWords(0, 'paper string', [word('paper', 0)]), 'paper string');
+  assert.strictEqual(writeWords(0, 'paper string', [word('string', 0)]), 'paper string');
+  assert.strictEqual(writeWords(0, 'a <00:01> b', [word('a ', 0), word('<00:01> ', 200), word('b', 400)]), 'a <00:01> b');
 });
 
 console.log('check_binilyrics_lyrics: ' + n + ' tests passed');
