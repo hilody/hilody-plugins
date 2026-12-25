@@ -38,7 +38,8 @@ const STORAGE_QUOTA = 64 * 1024;
 const FORBIDDEN_HEADERS = /^(accept-encoding|host|connection|content-length|transfer-encoding|te|upgrade|keep-alive|trailer|expect|proxy-.*)$/;
 const PLAYABLE = [
   'audio/mpeg', 'audio/mp3', 'audio/mp4', 'audio/x-m4a', 'video/mp4', 'audio/webm', 'video/webm',
-  'audio/x-matroska', 'application/vnd.apple.mpegurl', 'application/x-mpegurl', 'audio/mpegurl', 'audio/x-mpegurl',
+  'audio/x-matroska', 'audio/flac', 'audio/x-flac', 'audio/ogg', 'application/ogg', 'audio/opus', 'audio/vorbis',
+  'application/vnd.apple.mpegurl', 'application/x-mpegurl', 'audio/mpegurl', 'audio/x-mpegurl',
 ];
 const CHAT_CODES = ['key', 'quota', 'rate_limit', 'config', 'bad_request', 'model_not_found', 'context_length', 'too_large', 'blocked', 'empty', 'server'];
 const FIXED_SCRIPTS = ['search', 'stream', 'autocomplete', 'lyrics', 'home', 'genre', 'album', 'playlist', 'artist', 'related', 'resolve'];

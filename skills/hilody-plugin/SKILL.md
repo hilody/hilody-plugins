@@ -27,7 +27,7 @@ Ask only what you cannot find out: which service, and whether the user has an ac
 
 - Find its real API or page and make one real request for each step you need (`curl`). Never guess an address, a parameter or a field name.
 - Read the limits before you test: the documentation and the `x-ratelimit-…` / `retry-after` headers. Some services allow only a few requests a day without a key: test with saved replies, and when what is left is too little for normal use, tell the user before you build, with what an account or key would change.
-- For music sources look at the audio itself: the app plays MP3, AAC / M4A, WebM and HLS addresses, not Ogg files (the list is under "Streaming scripts" in the reference).
+- For music sources look at the audio itself: the app plays MP3, AAC / M4A, FLAC, Ogg (Vorbis, Opus), WebM and HLS addresses, by the `mimeType` you return (the list is under "Streaming scripts" in the reference).
 - Save the replies. Cut them down, remove keys and personal data, and keep them as fake replies for step 6. Save one "nothing found" and one error reply too.
 - Note every host that is called. Only `https` hosts that are listed can be reached.
 - Use an API the user is allowed to use. Do not get around logins, payment, copy protection or bot checks; say so when the service offers no other way.

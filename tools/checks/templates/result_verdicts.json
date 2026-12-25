@@ -1,5 +1,5 @@
 {
-"appCommit": "df441d40f",
+"appCommit": "4b298b4ba",
 "hosts": ["api.example.com","cdn.example.com"],
 "scripts": {"search":"search.js","stream":"stream.js","autocomplete":"ac.js","home":"home.js","genre":"genre.js","album":"album.js","resolve":"resolve.js","tab":"tab.js","same":"search.js"},
 "urlHosts": ["api.example.com","*.cdn.example.com"],
@@ -294,7 +294,8 @@
   {"reader":"stream","name":"mimeType #0","input":null,"output":{"url":"https://cdn.example.com/a.mp3","mimeType":null},"accept":false,"drops":false},
   {"reader":"stream","name":"mimeType #1","input":null,"output":{"url":"https://cdn.example.com/a.mp3","mimeType":1},"accept":false,"drops":false},
   {"reader":"stream","name":"mimeType #2","input":null,"output":{"url":"https://cdn.example.com/a.mp3","mimeType":""},"accept":false,"drops":false},
-  {"reader":"stream","name":"mimeType #3","input":null,"output":{"url":"https://cdn.example.com/a.mp3","mimeType":"audio/ogg"},"accept":false,"drops":false},
+  {"reader":"stream","name":"mimeType #3","input":null,"output":{"url":"https://cdn.example.com/a.mp3","mimeType":"audio/ogg"},"accept":true,"drops":false},
+  {"reader":"stream","name":"mimeType aac","input":null,"output":{"url":"https://cdn.example.com/a.mp3","mimeType":"audio/aac"},"accept":false,"drops":false},
   {"reader":"stream","name":"mimeType #4","input":null,"output":{"url":"https://cdn.example.com/a.mp3","mimeType":"audio/mpeg; codecs=\"x\""},"accept":true,"drops":false},
   {"reader":"stream","name":"mimeType #5","input":null,"output":{"url":"https://cdn.example.com/a.mp3","mimeType":"AUDIO/MPEG"},"accept":true,"drops":false},
   {"reader":"stream","name":"mimeType #6","input":null,"output":{"url":"https://cdn.example.com/a.mp3","mimeType":" audio/mpeg "},"accept":true,"drops":false},
