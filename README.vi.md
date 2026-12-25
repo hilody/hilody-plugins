@@ -52,7 +52,7 @@ Kho plugin chính thức cho [Hilody](https://github.com/hilody/hilody) — bao 
 | Unison | Không | Lời cộng đồng kèm phiên âm TTML trong dòng hoặc phần đầu |
 | Uta-Net | Không | Lời Nhật từ Uta-Net, kèm furigana khi trang có |
 | Vocaloid Lyrics Wiki | Không | Lời Vocaloid, CeVIO và Utaite kèm furigana và Romaji |
-| ZingMP3 | Không | Lời đồng bộ LRC (nhạc Việt) |
+| ZingMP3 | Không | Lời đồng bộ LRC, từng chữ nếu có (nhạc Việt) |
 
 ### Phát nhạc trực tuyến — Streaming (26)
 

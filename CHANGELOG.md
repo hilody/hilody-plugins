@@ -30,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **BiniLyrics v2** — Include transliterations in lyrics and inline search results.
 - **Unison v4** — Keep word-by-word times from TTML and enhanced LRC.
 - **BiniLyrics v4** — Keep word-by-word times in synced lyrics.
+- **ZingMP3 v5** — Add word-by-word times on lines that match the timed sentences.
 - **NetEase Cloud Music v8** — Add word-by-word times from YRC on lines that match the synced lyrics.
 - **Musixmatch v6** — Add word-by-word times from richsync on lines that match the synced lyrics.
 - **Kugou Music v5** — Add word-by-word times from KRC to synced lyrics; one extra request per song.

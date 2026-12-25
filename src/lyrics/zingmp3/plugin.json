@@ -3,7 +3,7 @@
     "apiVersion": 1,
     "type": "lyrics",
     "name": "ZingMP3",
-    "version": 4,
+    "version": 5,
     "hosts": ["zingmp3.vn", "static-zmp3.zmdcdn.me"],
     "languages": ["vi"],
     "author": "hilody",

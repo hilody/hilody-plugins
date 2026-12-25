@@ -52,7 +52,7 @@ Official plugin repository for [Hilody](https://github.com/hilody/hilody) — co
 | Unison | None | Community lyrics with inline and Apple TTML readings |
 | Uta-Net | None | Japanese lyrics from Uta-Net, with furigana when the page has it |
 | Vocaloid Lyrics Wiki | None | Vocaloid, CeVIO and Utaite lyrics with ruby and Romaji |
-| ZingMP3 | None | Synced LRC (Vietnamese) |
+| ZingMP3 | None | Synced LRC, word-by-word when available (Vietnamese) |
 
 ### Streaming (26)
 

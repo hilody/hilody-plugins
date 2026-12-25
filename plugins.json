@@ -1621,7 +1621,7 @@
     {
       "slug": "zingmp3",
       "name": "ZingMP3",
-      "version": 4,
+      "version": 5,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [
