@@ -452,6 +452,8 @@ function keepWordTags(rest, text) {
     if (!joined || joined.charAt(joined.length - 1) === ' ') chunk = chunk.replace(/^ /, '');
     joined += chunk;
   }
+  // A tag before the line time leaves brackets in `rest`: no place is sure.
+  if (joined.trim() !== text) return text;
   var lead = joined.length - joined.replace(/^\s+/, '').length;
   var out = '';
   var pos = 0;

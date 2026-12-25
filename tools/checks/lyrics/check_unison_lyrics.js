@@ -298,6 +298,10 @@ t('word tags stay at their place around collapsed and trimmed spaces', () => {
   ]);
 });
 
+t('a word tag before the line time drops the word tags of that line', () => {
+  assert.strictEqual(format('lrc', '<00:09.00>[00:10.00] Blue <00:10.50>tin'), '[00:10.00] Blue tin');
+});
+
 t('a TTML line the words do not cover, or with a literal tag, stays untagged', () => {
   const { writeWords } = loadModule(lyricsCode, {});
   const word = (text, beginMs) => ({ text, beginMs, endMs: beginMs + 100 });
