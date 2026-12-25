@@ -1,6 +1,7 @@
 ---
 name: hilody-plugin
 description: Writes, changes, checks and packs plugins for the Hilody music player (lyrics, lyrics translation, music sources, song info, AI chat). Use when the user wants a Hilody plugin for a service or website, or when a Hilody plugin does not install or fails when it runs.
+license: MIT
 compatibility: Needs Node.js 20 or newer for the two scripts, and a zip tool. Network access only for trying the plugin on the real service.
 ---
 
