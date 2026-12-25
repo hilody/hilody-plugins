@@ -188,15 +188,17 @@ const lib = new Function('Response', commonCode + '\nreturn { inflate, addWordTi
 // `krc` is the body of the krc request, or a function that answers it.
 function run(krc, lrc = lrcText) {
   const asked = [];
+  const timeouts = [];
   const fetch = (url, o) => {
     asked.push(o.queries.fmt);
+    timeouts.push(o.timeout);
     if (o.queries.fmt === 'krc' && typeof krc === 'function') return krc();
     const content = o.queries.fmt === 'krc' ? krc : Buffer.from(lrc).toString('base64');
     return { status: 200, header: () => null, json: () => ({ status: 200, content }) };
   };
   const Response = { success: (v) => ({ ok: v }), error: (m, o) => ({ error: m, ...o }) };
   const fn = new Function('load', 'Response', 'fetch', commonCode + '\n' + lyricsCode + '\nreturn execute;')(() => {}, Response, fetch);
-  return { res: fn('1_A').ok, asked };
+  return { res: fn('1_A').ok, asked, timeouts };
 }
 
 const lineAt = (data, time) => data.split('\n').find((l) => l.startsWith(time));
@@ -239,6 +241,27 @@ test('a failing krc request or a bad krc file leaves the old answer', () => {
     krcFile(packed.subarray(0, packed.length >> 1)), krcFile(bad),
   ];
   for (const c of cases) assert.deepStrictEqual(run(c).res, baseline);
+});
+
+test('only the extra krc request has a short timeout', () => {
+  assert.deepStrictEqual(run(makeKrc(krcText)).timeouts, [undefined, 5000]);
+});
+
+test('a source tag cut between two words stays as it was', () => {
+  const text = '[00:01.00]a<00:05.00>b';
+  const krc = '[1000,20]<0,10,0>a<00:<10,10,0>05.00>b';
+  assert.strictEqual(lib.addWordTimes(text, krc, 0), text);
+});
+
+test('an oversized or many-block krc leaves the old answer', () => {
+  const huge = makeKrc(krcText + '\n' + require('crypto').randomBytes(200 * 1024).toString('base64'));
+  assert.ok(huge.length > 256 * 1024);
+  assert.deepStrictEqual(run(huge).res, baseline);
+  // 100 empty stored blocks in front of an otherwise good stream.
+  const good = zlib.deflateSync(Buffer.from(krcText));
+  const empty = Buffer.from([0, 0, 0, 0xff, 0xff]);
+  const many = Buffer.concat([good.subarray(0, 2), ...Array(100).fill(empty), good.subarray(2)]);
+  assert.deepStrictEqual(run(krcFile(many)).res, baseline);
 });
 
 test('krc is asked only for synced lyrics', () => {

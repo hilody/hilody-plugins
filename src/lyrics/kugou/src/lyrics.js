@@ -18,7 +18,7 @@ function execute(id) {
     return invalidResponse('the id contains invalid Kugou lyric identifiers');
   }
 
-  function download(fmt) {
+  function download(fmt, timeout) {
     return kugouGet(KUGOU_DOWNLOAD_URL, {
       ver: 1,
       client: 'pc',
@@ -26,7 +26,7 @@ function execute(id) {
       accesskey: accessKey,
       fmt: fmt,
       charset: 'utf8'
-    });
+    }, timeout);
   }
 
   var got = download('lrc');
@@ -57,8 +57,11 @@ function execute(id) {
   if (synced) {
     // Word times are an extra: any failure leaves the line lyrics as they are.
     try {
-      var krc = download('krc');
-      if (!krc.failure && krc.data && krc.data.status === 200 && krc.data.content) {
+      // A short timeout: running out of the whole run would lose the lyrics in hand.
+      var krc = download('krc', 5000);
+      // Real files are under 10 KB; a huge one would hit the time or memory limit.
+      if (!krc.failure && krc.data && krc.data.status === 200 && krc.data.content &&
+          krc.data.content.length <= 256 * 1024) {
         text = addWordTimes(text, decodeKrc(krc.data.content), offset);
       }
     } catch (e) {}

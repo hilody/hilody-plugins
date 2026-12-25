@@ -45,11 +45,10 @@ function htmlDecode(text) {
     .replace(/&amp;/g, '&');
 }
 
-function kugouGet(url, queries) {
-  var res = fetch(url, {
-    headers: KUGOU_HEADERS,
-    queries: queries
-  });
+function kugouGet(url, queries, timeout) {
+  var options = { headers: KUGOU_HEADERS, queries: queries };
+  if (timeout) options.timeout = timeout;
+  var res = fetch(url, options);
 
   if (res.status === 429) {
     var retryAfter = 60;
@@ -231,7 +230,10 @@ function inflate(data) {
   }
 
   var last = 0;
+  var blocks = 0;
   while (!last) {
+    // A real file has a handful; a crafted one of empty blocks costs seconds.
+    if (++blocks > 64) throw new Error('inflate: too many blocks');
     last = bits(1);
     var type = bits(2);
     var i;
@@ -328,6 +330,8 @@ function wordTag(ms) {
 // `text` with word times inserted, or `text` unchanged when the words do not
 // cover it or their times go backwards. Whitespace stays with the word before.
 function writeWords(lineMs, text, words) {
+  // A tag already in the text could be cut in two by ours and show on screen.
+  if (text.search(WORD_TAG) >= 0) return text;
   var out = '';
   var pos = 0;
   var last = lineMs;
