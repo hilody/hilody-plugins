@@ -32,7 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **BiniLyrics v4** — Keep word-by-word times in synced lyrics.
 - **LRCLIB v5** — Add word-by-word times from Lyricsfile on lines that match the synced lyrics.
 - **ZingMP3 v5** — Add word-by-word times on lines that match the timed sentences.
-- **NetEase Cloud Music v8** — Add word-by-word times from YRC on lines that match the synced lyrics.
+- **NetEase Cloud Music v8** — Add word-by-word times from YRC on lines that match the synced lyrics, using one extra request.
 - **Musixmatch v6** — Add word-by-word times from richsync on lines that match the synced lyrics.
 - **Kugou Music v5** — Add word-by-word times from KRC to synced lyrics; one extra request per song.
 - **NetEase Cloud Music v7** — Request Japanese Romaji and normalize LRC timestamps.

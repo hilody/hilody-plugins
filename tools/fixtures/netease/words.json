@@ -1,6 +1,6 @@
 [
  {
-  "name": "words tagged in one request; floor at line time; pause closes",
+  "name": "words tagged; floor at line time; pause closes",
   "v1": {
    "json": {
     "code": 200,
@@ -12,8 +12,16 @@
     }
    }
   },
-  "old": "throw",
+  "old": {
+   "json": {
+    "code": 200,
+    "lrc": {
+     "lyric": "[00:10.00]red kite flies\n[00:20.00]纸船过河"
+    }
+   }
+  },
   "calls": [
+   "old",
    "v1"
   ],
   "tagged": "[00:10.00]<00:10.30>red <00:10.70>kite<00:11.10> <00:11.40>flies<00:11.80>\n[00:20.00]<00:20.00>纸<00:20.00>船<00:20.30>过<00:20.60>河<00:20.90>",
@@ -25,7 +33,7 @@
   }
  },
  {
-  "name": "no yrc: one request, same output",
+  "name": "no yrc: same output",
   "v1": {
    "json": {
     "code": 200,
@@ -34,8 +42,16 @@
     }
    }
   },
-  "old": "throw",
+  "old": {
+   "json": {
+    "code": 200,
+    "lrc": {
+     "lyric": "[00:10.00]red kite flies\n[00:20.00]纸船过河"
+    }
+   }
+  },
   "calls": [
+   "old",
    "v1"
   ],
   "tagged": "[00:10.00]red kite flies\n[00:20.00]纸船过河",
@@ -47,7 +63,7 @@
   }
  },
  {
-  "name": "JSON credit lines: base from the old endpoint, words from v1",
+  "name": "JSON credit lines in v1: base from the old endpoint",
   "v1": {
    "json": {
     "code": 200,
@@ -68,8 +84,8 @@
    }
   },
   "calls": [
-   "v1",
-   "old"
+   "old",
+   "v1"
   ],
   "tagged": "[00:10.00]<00:10.30>red <00:10.70>kite<00:11.10> <00:11.40>flies<00:11.80>\n[00:20.00]<00:20.00>纸<00:20.00>船<00:20.30>过<00:20.60>河<00:20.90>",
   "expected": {
@@ -91,8 +107,8 @@
    }
   },
   "calls": [
-   "v1",
-   "old"
+   "old",
+   "v1"
   ],
   "tagged": "[00:10.00]red kite flies\n[00:20.00]纸船过河",
   "expected": {
@@ -119,8 +135,8 @@
    }
   },
   "calls": [
-   "v1",
-   "old"
+   "old",
+   "v1"
   ],
   "tagged": "[00:10.00]red kite flies\n[00:20.00]纸船过河",
   "expected": {
@@ -147,8 +163,8 @@
    }
   },
   "calls": [
-   "v1",
-   "old"
+   "old",
+   "v1"
   ],
   "tagged": "[00:10.00]red kite flies\n[00:20.00]纸船过河",
   "expected": {
@@ -177,8 +193,8 @@
    }
   },
   "calls": [
-   "v1",
-   "old"
+   "old",
+   "v1"
   ],
   "expected": {
    "ok": {
@@ -201,7 +217,6 @@
    }
   },
   "calls": [
-   "v1",
    "old"
   ],
   "expected": {
@@ -210,7 +225,7 @@
   }
  },
  {
-  "name": "v1 rate limited: returned, nothing more asked",
+  "name": "v1 rate limited: old output",
   "v1": {
    "failure": {
     "error": "slow",
@@ -227,13 +242,16 @@
    }
   },
   "calls": [
+   "old",
    "v1"
   ],
   "expected": {
-   "error": "slow",
-   "kind": "rateLimited",
-   "retryAfterSec": 3
-  }
+   "ok": {
+    "data": "[00:10.00]red kite flies\n[00:20.00]纸船过河",
+    "type": "lrc"
+   }
+  },
+  "tagged": "[00:10.00]red kite flies\n[00:20.00]纸船过河"
  },
  {
   "name": "repeated line takes only its own times",
@@ -248,8 +266,16 @@
     }
    }
   },
-  "old": "throw",
+  "old": {
+   "json": {
+    "code": 200,
+    "lrc": {
+     "lyric": "[00:10.00]la la\n[00:10.50]la la\n[00:40.00]la la"
+    }
+   }
+  },
   "calls": [
+   "old",
    "v1"
   ],
   "tagged": "[00:10.00]la la\n[00:10.50]<00:10.50>la <00:10.60>la<00:10.70>\n[00:40.00]<00:40.10>la <00:40.20>la<00:40.30>",
@@ -273,8 +299,16 @@
     }
    }
   },
-  "old": "throw",
+  "old": {
+   "json": {
+    "code": 200,
+    "lrc": {
+     "lyric": "[00:10.00]hi\n[00:10.20]yo\n[00:10.40]hi"
+    }
+   }
+  },
   "calls": [
+   "old",
    "v1"
   ],
   "tagged": "[00:10.00]<00:10.10>hi<00:10.20>\n[00:10.20]yo\n[00:10.40]hi",
@@ -298,8 +332,16 @@
     }
    }
   },
-  "old": "throw",
+  "old": {
+   "json": {
+    "code": 200,
+    "lrc": {
+     "lyric": "[00:10.00]one\n[00:20.00]two"
+    }
+   }
+  },
   "calls": [
+   "old",
    "v1"
   ],
   "tagged": "[00:10.00]<00:10.60>one<00:10.70>\n[00:20.00]two",
@@ -323,8 +365,16 @@
     }
    }
   },
-  "old": "throw",
+  "old": {
+   "json": {
+    "code": 200,
+    "lrc": {
+     "lyric": "[00:10.00]one two\n[00:12.00]three"
+    }
+   }
+  },
   "calls": [
+   "old",
    "v1"
   ],
   "expected": {
@@ -347,8 +397,16 @@
     }
    }
   },
-  "old": "throw",
+  "old": {
+   "json": {
+    "code": 200,
+    "lrc": {
+     "lyric": "[00:10.00]a b"
+    }
+   }
+  },
   "calls": [
+   "old",
    "v1"
   ],
   "tagged": "[00:10.00]a b",
@@ -372,8 +430,16 @@
     }
    }
   },
-  "old": "throw",
+  "old": {
+   "json": {
+    "code": 200,
+    "lrc": {
+     "lyric": "[00:10.004] ab \r\n[00:20.00]x"
+    }
+   }
+  },
   "calls": [
+   "old",
    "v1"
   ],
   "tagged": "[00:10.004] <00:10.01>ab<00:10.50> \r\n[00:20.00]x",
@@ -397,8 +463,16 @@
     }
    }
   },
-  "old": "throw",
+  "old": {
+   "json": {
+    "code": 200,
+    "lrc": {
+     "lyric": "[00:10.00]a <00:01.00>b"
+    }
+   }
+  },
   "calls": [
+   "old",
    "v1"
   ],
   "tagged": "[00:10.00]a <00:01.00>b",
@@ -426,8 +500,19 @@
     }
    }
   },
-  "old": "throw",
+  "old": {
+   "json": {
+    "code": 200,
+    "lrc": {
+     "lyric": "[00:10.00]ねこ"
+    },
+    "romalrc": {
+     "lyric": "[00:10.00]neko"
+    }
+   }
+  },
   "calls": [
+   "old",
    "v1"
   ],
   "tagged": "[00:10.00]<00:10.00>ねこ<00:10.50>",
@@ -456,9 +541,17 @@
     "pureMusic": true
    }
   },
-  "old": "throw",
+  "old": {
+   "json": {
+    "code": 200,
+    "lrc": {
+     "lyric": "[00:00.00]x"
+    },
+    "pureMusic": true
+   }
+  },
   "calls": [
-   "v1"
+   "old"
   ],
   "expected": {
    "ok": {
@@ -479,8 +572,16 @@
     }
    }
   },
-  "old": "throw",
+  "old": {
+   "json": {
+    "code": 200,
+    "lrc": {
+     "lyric": "[00:10.00]oh"
+    }
+   }
+  },
   "calls": [
+   "old",
    "v1"
   ],
   "tagged": "[00:10.00]<00:10.00>oh<00:10.10>",
@@ -504,8 +605,16 @@
     }
    }
   },
-  "old": "throw",
+  "old": {
+   "json": {
+    "code": 200,
+    "lrc": {
+     "lyric": "[00:10.00]one two"
+    }
+   }
+  },
   "calls": [
+   "old",
    "v1"
   ],
   "tagged": "[00:10.00]one two",
@@ -515,5 +624,121 @@
     "type": "lrc"
    }
   }
+ },
+ {
+  "name": "v1 503: old output",
+  "v1": {
+   "failure": {
+    "error": "slow",
+    "kind": "rateLimited"
+   }
+  },
+  "old": {
+   "json": {
+    "code": 200,
+    "lrc": {
+     "lyric": "[00:10.00]red kite flies\n[00:20.00]纸船过河"
+    }
+   }
+  },
+  "calls": [
+   "old",
+   "v1"
+  ],
+  "expected": {
+   "ok": {
+    "data": "[00:10.00]red kite flies\n[00:20.00]纸船过河",
+    "type": "lrc"
+   }
+  },
+  "tagged": "[00:10.00]red kite flies\n[00:20.00]纸船过河"
+ },
+ {
+  "name": "v1 code 406: old output",
+  "v1": {
+   "failure": {
+    "error": "NetEase code 406",
+    "kind": "rateLimited"
+   }
+  },
+  "old": {
+   "json": {
+    "code": 200,
+    "lrc": {
+     "lyric": "[00:10.00]red kite flies\n[00:20.00]纸船过河"
+    }
+   }
+  },
+  "calls": [
+   "old",
+   "v1"
+  ],
+  "expected": {
+   "ok": {
+    "data": "[00:10.00]red kite flies\n[00:20.00]纸船过河",
+    "type": "lrc"
+   }
+  },
+  "tagged": "[00:10.00]red kite flies\n[00:20.00]纸船过河"
+ },
+ {
+  "name": "v1 other text and no yrc: old output",
+  "v1": {
+   "json": {
+    "code": 200,
+    "lrc": {
+     "lyric": "[00:10.00]other words"
+    }
+   }
+  },
+  "old": {
+   "json": {
+    "code": 200,
+    "lrc": {
+     "lyric": "[00:10.00]red kite flies\n[00:20.00]纸船过河"
+    }
+   }
+  },
+  "calls": [
+   "old",
+   "v1"
+  ],
+  "expected": {
+   "ok": {
+    "data": "[00:10.00]red kite flies\n[00:20.00]纸船过河",
+    "type": "lrc"
+   }
+  },
+  "tagged": "[00:10.00]red kite flies\n[00:20.00]纸船过河"
+ },
+ {
+  "name": "v1 empty lrc: old output",
+  "v1": {
+   "json": {
+    "code": 200,
+    "lrc": {
+     "lyric": ""
+    }
+   }
+  },
+  "old": {
+   "json": {
+    "code": 200,
+    "lrc": {
+     "lyric": "[00:10.00]red kite flies\n[00:20.00]纸船过河"
+    }
+   }
+  },
+  "calls": [
+   "old",
+   "v1"
+  ],
+  "expected": {
+   "ok": {
+    "data": "[00:10.00]red kite flies\n[00:20.00]纸船过河",
+    "type": "lrc"
+   }
+  },
+  "tagged": "[00:10.00]red kite flies\n[00:20.00]纸船过河"
  }
 ]

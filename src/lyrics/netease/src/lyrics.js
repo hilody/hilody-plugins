@@ -4,8 +4,9 @@
 //   null                        the song has no lyrics
 //   {instrumental: true}        the song has no words
 //   {data, type: 'lrc'|'txt'}   synced or plain text
-// Word times come from the `yrc` of the v1 endpoint; line times, text and the
-// reading stay those of `lrc`. tlyric (translation) is ignored on purpose.
+// Word times come from the `yrc` of the v1 endpoint, asked only after synced
+// lyrics are in hand; line times, text and the reading stay those of `lrc`.
+// tlyric (translation) is ignored on purpose.
 load('common.js');
 
 // What NetEase puts in `lrc.lyric` when it has nothing: "no lyrics yet".
@@ -37,24 +38,10 @@ function execute(id) {
   if (!/^\d{1,20}$/.test(String(id))) {
     return invalidResponse('the id is not a NetEase song id');
   }
-  var v1;
-  try {
-    v1 = neteaseGet('/api/song/lyric/v1',
-      { id: String(id), cp: false, lv: 0, tv: 0, rv: 0, kv: 0, yv: 0, ytv: 0, yrv: 0 });
-  } catch (e) {
-    v1 = {}; // the old endpoint below still answers
-  }
-  if (v1.failure && v1.failure.kind === 'rateLimited') return v1.failure;
+  var got = neteaseGet('/api/song/lyric', { id: String(id), rv: -1, lv: -1, tv: -1, kv: -1 });
+  if (got.failure) return got.failure;
 
-  // v1 puts JSON lines where the credits of `lrc` were, so such an answer, like
-  // a failed one, is replaced by the old endpoint's.
-  var json = v1.json;
-  var own = json && json.lrc && json.lrc.lyric;
-  if (typeof own !== 'string' || /^\s*\{"/m.test(own)) {
-    var got = neteaseGet('/api/song/lyric', { id: String(id), rv: -1, lv: -1, tv: -1, kv: -1 });
-    if (got.failure) return got.failure;
-    json = got.json;
-  }
+  var json = got.json;
   if (json.pureMusic === true || json.nolyric === true) {
     return Response.success({ instrumental: true });
   }
@@ -99,10 +86,18 @@ function execute(id) {
     }
   }
   if (result.romanized && !fits(result.romanized, 512 * 1024)) delete result.romanized;
-  var yrc = v1.json && v1.json.yrc && v1.json.yrc.lyric;
-  if (typeof yrc === 'string') {
-    var tagged = addWordTimes(text, parseYrc(yrc));
-    if (fits(tagged, 1024 * 1024)) result.data = tagged;
+  if (synced) {
+    // Word times are an extra, and only the v1 endpoint has them: any failure
+    // there, or a hang (short timeout), leaves the answer above as it is.
+    try {
+      var v1 = neteaseGet('/api/song/lyric/v1',
+        { id: String(id), cp: false, lv: 0, tv: 0, rv: 0, kv: 0, yv: 0, ytv: 0, yrv: 0 }, 5000);
+      var yrc = v1.json && v1.json.yrc && v1.json.yrc.lyric;
+      if (typeof yrc === 'string') {
+        var tagged = addWordTimes(text, parseYrc(yrc));
+        if (fits(tagged, 1024 * 1024)) result.data = tagged;
+      }
+    } catch (e) {}
   }
   return Response.success(result);
 }
@@ -133,6 +128,8 @@ function parseYrc(yrc) {
 // it, so a repeated line never gets the times of its neighbour.
 function addWordTimes(data, yrc) {
   var all = data.split('\n');
+  // Matching is quadratic; real songs have far fewer lines.
+  if (all.length > 2000 || yrc.length > 2000) return data;
   var lines = all.map(function (line) {
     var m = /^\[(\d+):(\d+)(?:[.:](\d+))?\](.*?)(\r?)$/.exec(line);
     if (!m) return null;
@@ -180,6 +177,8 @@ function wordTag(ms) {
 // cover it or their times go backwards. Whitespace stays with the word before.
 // No time is written below the line time.
 function writeWords(lineMs, text, words) {
+  // A tag already in the text could be cut in two by ours and show on screen.
+  if (text.search(WORD_TAG) >= 0) return text;
   var floor = Math.ceil(lineMs / 10) * 10;
   var out = '';
   var pos = 0;
