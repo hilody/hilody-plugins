@@ -37,7 +37,7 @@ Kho plugin chính thức cho [Hilody](https://github.com/hilody/hilody) — bao 
 | Color Coded Lyrics | Không | Lời gốc nhạc châu Á kèm phiên âm tiếng Hàn, Nhật hoặc Trung |
 | Hợp Âm Chuẩn | Không | Lời bài hát tiếng Việt kèm hợp âm guitar |
 | J-Lyric | Không | Lời Nhật từ J-Lyric, kèm furigana khi trang có |
-| Kugou Music | Không | Lời đồng bộ LRC (nhạc Hoa & quốc tế) |
+| Kugou Music | Không | Lời đồng bộ LRC có mốc từng chữ (nhạc Hoa & quốc tế) |
 | Kuwo Music | Không | Lời đồng bộ LRC (nhạc Hoa & quốc tế) |
 | LRCLIB | Không | Kho lời đồng bộ LRC & văn bản mở của cộng đồng |
 | Lyrical Nonsense | Không | Lời gốc J-Pop và K-Pop kèm furigana và phiên âm riêng |

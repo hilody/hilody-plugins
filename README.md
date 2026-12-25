@@ -37,7 +37,7 @@ Official plugin repository for [Hilody](https://github.com/hilody/hilody) — co
 | Color Coded Lyrics | None | Original Asian pop lyrics with Korean, Japanese or Chinese readings |
 | Hợp Âm Chuẩn | None | Vietnamese lyrics with guitar chords |
 | J-Lyric | None | Japanese lyrics from J-Lyric, with furigana when the page has it |
-| Kugou Music | None | Synced LRC (Chinese & international) |
+| Kugou Music | None | Synced LRC with word-by-word times (Chinese & international) |
 | Kuwo Music | None | Synced LRC (Chinese & international) |
 | LRCLIB | None | Open community synced LRC & plain text database |
 | Lyrical Nonsense | None | Original J-Pop and K-Pop lyrics with furigana and separate Romanization |

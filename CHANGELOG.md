@@ -30,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **BiniLyrics v2** — Include transliterations in lyrics and inline search results.
 - **Unison v4** — Keep word-by-word times from TTML and enhanced LRC.
 - **BiniLyrics v4** — Keep word-by-word times in synced lyrics.
+- **Kugou Music v5** — Add word-by-word times from KRC to synced lyrics; one extra request per song.
 - **NetEase Cloud Music v7** — Request Japanese Romaji and normalize LRC timestamps.
 - Rebranded plugin metadata, user agents, and UI copy to Hilody.
 - Organized plugin sources by type under `src/<type>/<slug>/` (`lyrics`, `streaming`, `translate`, `ai-translate`, `ai-chat`) while keeping flat `dist/<slug>/` outputs.

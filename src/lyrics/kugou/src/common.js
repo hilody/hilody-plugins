@@ -164,3 +164,255 @@ function stripCredits(text) {
   if (start === 0 && end === all.length) return text;
   return all.slice(start, end).join('\n');
 }
+
+// Word times. Kugou's krc format: 'krc1' + (zlib stream XOR KRC_KEY).
+var KRC_KEY = [64, 71, 97, 119, 94, 50, 116, 71, 81, 54, 49, 45, 206, 210, 110, 105];
+var MAX_BYTES = 1048576;
+var LEN_BASE = [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258];
+var LEN_EXTRA = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0];
+var DIST_BASE = [1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577];
+var DIST_EXTRA = [0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13];
+var CLEN_ORDER = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15];
+
+// Canonical Huffman table from code lengths.
+function huffman(lengths) {
+  var count = [], offset = [], symbol = [], i, left = 1;
+  for (i = 0; i < 16; i++) count[i] = 0;
+  for (i = 0; i < lengths.length; i++) count[lengths[i]]++;
+  count[0] = 0;
+  offset[1] = 0;
+  for (i = 1; i < 16; i++) {
+    left = left * 2 - count[i];
+    if (left < 0) throw new Error('inflate: bad code');
+    offset[i + 1] = offset[i] + count[i];
+  }
+  for (i = 0; i < lengths.length; i++) {
+    if (lengths[i]) symbol[offset[lengths[i]]++] = i;
+  }
+  return { count: count, symbol: symbol };
+}
+
+// Decompresses a zlib stream (RFC 1950/1951) of at most MAX_BYTES. Throws on
+// anything malformed: the bytes come from the network.
+function inflate(data) {
+  if (data.length < 6 || (data[0] & 0x0f) !== 8 || (data[0] * 256 + data[1]) % 31 !== 0 || (data[1] & 0x20)) {
+    throw new Error('inflate: not zlib');
+  }
+  var pos = 2, buf = 0, have = 0, out = [];
+
+  function bits(n) {
+    while (have < n) {
+      if (pos >= data.length) throw new Error('inflate: truncated');
+      buf |= data[pos++] << have;
+      have += 8;
+    }
+    var v = buf & ((1 << n) - 1);
+    buf >>>= n;
+    have -= n;
+    return v;
+  }
+
+  function decode(table) {
+    var code = 0, first = 0, index = 0;
+    for (var len = 1; len < 16; len++) {
+      code |= bits(1);
+      var n = table.count[len];
+      if (code - first < n) return table.symbol[index + code - first];
+      index += n;
+      first = (first + n) << 1;
+      code <<= 1;
+    }
+    throw new Error('inflate: bad symbol');
+  }
+
+  function push(b) {
+    if (out.length >= MAX_BYTES) throw new Error('inflate: too large');
+    out.push(b);
+  }
+
+  var last = 0;
+  while (!last) {
+    last = bits(1);
+    var type = bits(2);
+    var i;
+    if (type === 0) {
+      buf = 0;
+      have = 0;
+      var size = bits(16);
+      if ((size ^ bits(16)) !== 0xffff) throw new Error('inflate: bad stored block');
+      for (i = 0; i < size; i++) push(bits(8));
+      continue;
+    }
+    if (type === 3) throw new Error('inflate: bad block type');
+
+    var lengths = [], lit, dist;
+    if (type === 1) {
+      for (i = 0; i < 288; i++) lengths[i] = i < 144 ? 8 : i < 256 ? 9 : i < 280 ? 7 : 8;
+      lit = huffman(lengths);
+      lengths = [];
+      for (i = 0; i < 30; i++) lengths[i] = 5;
+      dist = huffman(lengths);
+    } else {
+      var nlit = bits(5) + 257, ndist = bits(5) + 1, nclen = bits(4) + 4;
+      if (nlit > 286 || ndist > 30) throw new Error('inflate: bad counts');
+      for (i = 0; i < 19; i++) lengths[i] = 0;
+      for (i = 0; i < nclen; i++) lengths[CLEN_ORDER[i]] = bits(3);
+      var clen = huffman(lengths);
+      lengths = [];
+      while (lengths.length < nlit + ndist) {
+        var s = decode(clen);
+        if (s < 16) {
+          lengths.push(s);
+          continue;
+        }
+        if (s === 16 && !lengths.length) throw new Error('inflate: bad repeat');
+        var value = s === 16 ? lengths[lengths.length - 1] : 0;
+        var times = s === 16 ? 3 + bits(2) : s === 17 ? 3 + bits(3) : 11 + bits(7);
+        if (lengths.length + times > nlit + ndist) throw new Error('inflate: bad repeat');
+        while (times--) lengths.push(value);
+      }
+      lit = huffman(lengths.slice(0, nlit));
+      dist = huffman(lengths.slice(nlit));
+    }
+
+    for (;;) {
+      var sym = decode(lit);
+      if (sym === 256) break;
+      if (sym < 256) {
+        push(sym);
+        continue;
+      }
+      sym -= 257;
+      if (sym >= 29) throw new Error('inflate: bad length');
+      var length = LEN_BASE[sym] + bits(LEN_EXTRA[sym]);
+      var d = decode(dist);
+      var back = DIST_BASE[d] + bits(DIST_EXTRA[d]);
+      if (back > out.length) throw new Error('inflate: bad distance');
+      for (i = 0; i < length; i++) push(out[out.length - back]);
+    }
+  }
+
+  var a = 1, b = 0;
+  for (var k = 0; k < out.length; k++) {
+    a = (a + out[k]) % 65521;
+    b = (b + a) % 65521;
+  }
+  buf = 0;
+  have = 0;
+  if (bits(8) !== b >> 8 || bits(8) !== (b & 0xff) || bits(8) !== a >> 8 || bits(8) !== (a & 0xff)) {
+    throw new Error('inflate: bad checksum');
+  }
+  return out;
+}
+
+function decodeKrc(b64) {
+  var bytes = base64ToBytes(b64.trim());
+  if (bytes.length < 4 || String.fromCharCode(bytes[0], bytes[1], bytes[2], bytes[3]) !== 'krc1') {
+    throw new Error('not a krc file');
+  }
+  var plain = [];
+  for (var i = 4; i < bytes.length; i++) plain.push(bytes[i] ^ KRC_KEY[(i - 4) % 16]);
+  return decodeUtf8(inflate(plain));
+}
+
+var WORD_TAG = /<(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?>/g;
+
+function wordTag(ms) {
+  var cs = Math.round(ms / 10);
+  var min = Math.floor(cs / 6000);
+  var sec = Math.floor(cs / 100) % 60;
+  var frac = cs % 100;
+  return '<' + (min < 10 ? '0' : '') + min + ':' + (sec < 10 ? '0' : '') + sec + '.' + (frac < 10 ? '0' : '') + frac + '>';
+}
+
+// `text` with word times inserted, or `text` unchanged when the words do not
+// cover it or their times go backwards. Whitespace stays with the word before.
+function writeWords(lineMs, text, words) {
+  var out = '';
+  var pos = 0;
+  var last = lineMs;
+  var prevEnd = null;
+  var backwards = false;
+  function mark(ms) {
+    if (Math.round(ms / 10) < Math.round(last / 10)) backwards = true;
+    last = ms;
+    return wordTag(ms);
+  }
+  for (var i = 0; i < words.length; i++) {
+    var core = words[i].text.trim();
+    if (!core) continue;
+    var at = text.indexOf(core, pos);
+    if (at < 0 || text.slice(pos, at).trim()) return text;
+    var head = prevEnd != null && words[i].beginMs - prevEnd >= 100 ? mark(prevEnd) : '';
+    out += head + text.slice(pos, at) + mark(words[i].beginMs) + core;
+    prevEnd = words[i].endMs;
+    pos = at + core.length;
+  }
+  if (prevEnd == null || text.slice(pos).trim()) return text;
+  out += mark(prevEnd) + text.slice(pos);
+  return !backwards && out.replace(WORD_TAG, '') === text ? out : text;
+}
+
+function lrcOffset(text) {
+  var m = /^\[offset:\s*([+-]?\d+)\s*\]/m.exec(text);
+  return m ? parseInt(m[1], 10) : 0;
+}
+
+function utf8Length(text) {
+  var n = 0;
+  for (var i = 0; i < text.length; i++) {
+    var c = text.charCodeAt(i);
+    // A surrogate pair is 4 bytes, 2 per half.
+    n += c < 0x80 ? 1 : c < 0x800 || (c >= 0xd800 && c <= 0xdfff) ? 2 : 3;
+  }
+  return n;
+}
+
+// The lrc `text` (its [offset:] was `offset`, maybe stripped since) with the
+// word times of the krc text `krc`. Only a line whose
+// time (within 10 ms: lrc drops the milliseconds) and words both match is
+// changed; removing the word tags always gives `text` back.
+function addWordTimes(text, krc, offset) {
+  krc = krc.replace(/^\ufeff/, '');
+  if (offset !== lrcOffset(krc)) return text;
+
+  var byStart = {};
+  var rows = krc.split(/\r?\n/);
+  for (var i = 0; i < rows.length; i++) {
+    var row = /^\[(\d{1,8}),\d{1,8}\](.*)$/.exec(rows[i]);
+    if (!row) continue;
+    var start = parseInt(row[1], 10);
+    // split() with capture groups: before, offset, duration, word, offset, ...
+    var parts = row[2].split(/<(\d{1,8}),(\d{1,8}),-?\d+>/);
+    if (parts[0] !== '') continue;
+    var words = [], joined = '';
+    for (var j = 1; j < parts.length; j += 3) {
+      var begin = start + parseInt(parts[j], 10);
+      var word = htmlDecode(parts[j + 2]);
+      words.push({ text: word, beginMs: begin, endMs: begin + parseInt(parts[j + 1], 10) });
+      joined += word;
+    }
+    (byStart[start] || (byStart[start] = [])).push({ text: joined.trim(), words: words });
+  }
+
+  var lines = text.split('\n');
+  for (var k = 0; k < lines.length; k++) {
+    var m = /^\[(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?\](.*)$/.exec(lines[k]);
+    if (!m || !m[4].trim()) continue;
+    var ms = parseInt(m[1], 10) * 60000 + parseInt(m[2], 10) * 1000 +
+      (m[3] ? parseInt((m[3] + '00').slice(0, 3), 10) : 0);
+    var found = null;
+    for (var t = ms - 10; t <= ms + 10 && !found; t++) {
+      var list = byStart[t] || [];
+      for (var c = 0; c < list.length && !found; c++) {
+        if (list[c].text === m[4].trim()) found = list[c];
+      }
+    }
+    if (found) {
+      lines[k] = lines[k].slice(0, lines[k].length - m[4].length) + writeWords(ms, m[4], found.words);
+    }
+  }
+
+  var out = lines.join('\n');
+  return utf8Length(out) <= MAX_BYTES ? out : text;
+}
