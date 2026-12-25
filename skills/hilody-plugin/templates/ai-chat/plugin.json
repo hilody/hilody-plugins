@@ -1,0 +1,51 @@
+{
+  "metadata": {
+    "apiVersion": 1,
+    "type": "ai-chat",
+    "name": "Template AI Chat",
+    "version": 1,
+    "hosts": ["api.example.com"],
+    "author": "Your Name",
+    "description": "Chat assistant on the OpenAI-style API of api.example.com: streams its answer and can use the app's tools."
+  },
+  "script": {
+    "chat": "chat.js"
+  },
+  "chat": {
+    "models": [
+      { "id": "model-fast", "title": "Model Fast", "tools": true, "context": 128000 }
+    ],
+    "custom": { "tools": true, "context": 32768 },
+    "keyField": "apiKeys",
+    "idleTimeoutSec": 90
+  },
+  "config": {
+    "apiKeys": {
+      "title": "API keys",
+      "subtitle": "The next key is tried when one is refused, out of quota or rate limited. Stored as plain text",
+      "mode": "list",
+      "format": "text",
+      "maxItems": 20,
+      "required": true
+    },
+    "model": {
+      "title": "Default model",
+      "subtitle": "Pick one or add a model id",
+      "mode": "select",
+      "custom": true,
+      "default": "model-fast",
+      "options": [
+        { "value": "model-fast", "title": "Model Fast" }
+      ]
+    },
+    "maxOutputTokens": {
+      "title": "Longest answer",
+      "subtitle": "In tokens, for one model round",
+      "mode": "input",
+      "format": "integer",
+      "min": 256,
+      "max": 65536,
+      "default": 4096
+    }
+  }
+}

@@ -2,10 +2,10 @@
   "metadata": {
     "name": "Kuwo Music",
     "author": "Hilody Contributors",
-    "version": 14,
+    "version": 15,
     "apiVersion": 1,
     "type": "streaming",
-    "description": "Kuwo Music audio source (酷我音乐 - MP3 128/320 kbps) for Hilody. Search Chinese, Anime, and Western songs, artists, albums, trending categories, and Kuwo links.",
+    "description": "Kuwo Music audio source (酷我音乐 - MP3 320 kbps) for Hilody. Search Chinese, Anime, and Western songs, artists, albums, trending categories, and Kuwo links.",
     "hosts": [
       "kuwo.cn",
       "search.kuwo.cn",
@@ -39,24 +39,5 @@
     "autocomplete": "autocomplete.js",
     "resolve": "resolve.js",
     "tab": "tab.js"
-  },
-  "config": {
-    "quality": {
-      "title": "Audio Quality",
-      "subtitle": "Prefer highest bitrate MP3 320 kbps or 128 kbps",
-      "mode": "select",
-      "format": "single",
-      "default": "320 kbps",
-      "options": [
-        {
-          "value": "320 kbps",
-          "title": "320 kbps (High Quality)"
-        },
-        {
-          "value": "128 kbps",
-          "title": "128 kbps (Data Saver)"
-        }
-      ]
-    }
   }
 }

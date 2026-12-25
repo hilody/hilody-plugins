@@ -1,0 +1,41 @@
+{
+  "metadata": {
+    "apiVersion": 1,
+    "type": "translate",
+    "name": "Template Translate Provider",
+    "version": 1,
+    "hosts": ["api.example.com"],
+    "languages": ["*"],
+    "author": "Your Name",
+    "description": "Translates lyrics line by line with the translation API of api.example.com."
+  },
+  "script": {
+    "translate": "translate.js"
+  },
+  "translate": {
+    "languages": ["vi", "en", "ja", "ko", "zh-Hans", "zh-Hant", "fr", "de", "es"],
+    "maxLines": 50,
+    "maxChars": 4000,
+    "timeoutSec": 30
+  },
+  "config": {
+    "apiKey": {
+      "title": "API key",
+      "subtitle": "The app stores it as plain text",
+      "mode": "input",
+      "format": "text",
+      "required": true
+    },
+    "formality": {
+      "title": "Formality",
+      "subtitle": "Tone of the translation",
+      "mode": "select",
+      "default": "default",
+      "options": [
+        { "value": "default", "title": "Default" },
+        { "value": "less", "title": "Informal" },
+        { "value": "more", "title": "Formal" }
+      ]
+    }
+  }
+}

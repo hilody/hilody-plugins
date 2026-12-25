@@ -1,0 +1,50 @@
+{
+  "metadata": {
+    "apiVersion": 1,
+    "type": "lyrics",
+    "name": "Template Lyrics Provider",
+    "version": 1,
+    "hosts": ["api.example.com"],
+    "languages": ["*"],
+    "author": "Your Name",
+    "description": "Searches api.example.com for a song and returns its synced or plain lyrics."
+  },
+  "script": {
+    "search": "search.js",
+    "lyrics": "lyrics.js"
+  },
+  "config": {
+    "apiKey": {
+      "title": "API key",
+      "subtitle": "Optional. Sent to api.example.com as a bearer token; the app stores it as plain text",
+      "mode": "input",
+      "format": "text",
+      "placeholder": "Leave blank to use the free tier"
+    },
+    "resultLimit": {
+      "title": "Search results",
+      "subtitle": "How many candidates to ask for",
+      "mode": "input",
+      "format": "integer",
+      "min": 1,
+      "max": 20,
+      "default": 10
+    },
+    "preferredFormat": {
+      "title": "Preferred lyrics",
+      "subtitle": "The other form is used when the preferred one does not exist",
+      "mode": "select",
+      "default": "synced",
+      "options": [
+        { "value": "synced", "title": "Synced (follows playback)" },
+        { "value": "plain", "title": "Plain text" }
+      ]
+    },
+    "stripCredits": {
+      "title": "Remove credit lines",
+      "subtitle": "Drops lines such as \"Composed by:\"",
+      "mode": "toggle",
+      "default": true
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "metadata": {
+    "apiVersion": 1,
+    "type": "ai-translate",
+    "name": "Template AI Translate",
+    "version": 1,
+    "hosts": ["api.example.com"],
+    "languages": ["*"],
+    "author": "Your Name",
+    "description": "Translates lyrics with a language model at api.example.com, in the style you pick."
+  },
+  "script": {
+    "translate": "translate.js"
+  },
+  "translate": {
+    "languages": ["vi", "en", "ja", "ko", "zh-Hans", "zh-Hant", "fr", "de", "es"],
+    "maxLines": 60,
+    "maxChars": 6000,
+    "timeoutSec": 90
+  },
+  "config": {
+    "apiKeys": {
+      "title": "API keys",
+      "subtitle": "The next key is tried when one is refused, out of quota or rate limited. Stored as plain text",
+      "mode": "list",
+      "format": "text",
+      "maxItems": 20,
+      "required": true
+    },
+    "model": {
+      "title": "Model",
+      "subtitle": "Pick one or add a model id",
+      "mode": "select",
+      "custom": true,
+      "required": true,
+      "default": "model-fast",
+      "options": [
+        { "value": "model-fast", "title": "Model Fast" },
+        { "value": "model-pro", "title": "Model Pro" }
+      ]
+    },
+    "style": {
+      "title": "Style",
+      "mode": "select",
+      "default": "natural",
+      "options": [
+        { "value": "natural", "title": "Natural" },
+        { "value": "poetic", "title": "Poetic" },
+        { "value": "literal", "title": "Literal" }
+      ]
+    },
+    "customInstruction": {
+      "title": "Extra instruction",
+      "subtitle": "Added to the prompt for every song",
+      "mode": "input",
+      "format": "text",
+      "placeholder": "Keep English slang untouched"
+    },
+    "useSongContext": {
+      "title": "Send song title and artist",
+      "subtitle": "Helps the model keep the tone and pronouns",
+      "mode": "toggle",
+      "default": true
+    }
+  }
+}

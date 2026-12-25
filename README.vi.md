@@ -69,7 +69,7 @@ Kho plugin chính thức cho [Hilody](https://github.com/hilody/hilody) — bao 
 | Jamendo Music | Không | Nhạc độc lập Creative Commons, MP3 320 kbps |
 | JioSaavn | Không | Kho nhạc quốc tế, US-UK, K-Pop & Ấn Độ, MP4/AAC 320 kbps & lời bài hát |
 | Koemimi | Không | Kho audio giọng nói & ASMR đa ngôn ngữ, M4A |
-| Kuwo Music | Không | Nhạc Hoa, Anime & Âu Mỹ, MP3 128/320 kbps |
+| Kuwo Music | Không | Nhạc Hoa, Anime & Âu Mỹ, MP3 320 kbps |
 | LibriVox | Không | Hơn 20.000 sách nói miền công cộng miễn phí, MP3 64/128 kbps |
 | Machu Team | Không | Podcast trinh thám, kinh dị & bình phim tiếng Việt |
 | NhacCuaTui | Không | Nhạc Việt, bảng xếp hạng & playlist, MP3 128/320 kbps |
@@ -165,7 +165,7 @@ node tools/check.js                # chạy bộ kiểm tra offline (ai-chat, tr
 
 ### Tài liệu tham khảo
 
-- **Hướng dẫn phát triển & mẫu plugin**: [`templates/README.vi.md`](./templates/README.vi.md)
+- **Agent skill để viết plugin**: [`skills/hilody-plugin/`](./skills/hilody-plugin/): mẫu cho mọi loại plugin, công cụ kiểm tra và công cụ chạy thử; người viết tay cũng làm theo [`SKILL.md`](./skills/hilody-plugin/SKILL.md) được
 - **Tài liệu Host API**: [`docs/plugin-host-api.md`](https://github.com/hilody/hilody/blob/main/docs/plugin-host-api.md) ở kho mã nguồn chính của Hilody
 
 ## Lưu ý

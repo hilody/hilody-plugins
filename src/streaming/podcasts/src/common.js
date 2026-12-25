@@ -5,7 +5,7 @@
 var ITUNES_BASE = "https://itunes.apple.com";
 var PODCAST_CACHE_PREFIX = "podcasts:ep:";
 var PODCAST_CACHE_INDEX = "podcasts:ep:index";
-var PODCAST_CACHE_MAX = 200;
+var PODCAST_CACHE_MAX = 50;
 
 var ERROR_KIND = {
     NETWORK: "network",
@@ -29,6 +29,40 @@ var PODCAST_GENRES = [
     { id: "1487", title: "History", group: "Knowledge" },
     { id: "1489", title: "News", group: "Knowledge" }
 ];
+
+// The app plays an episode only when the first host of its URL is in
+// metadata.hosts (redirects are free). A script cannot read the manifest, so
+// the list is repeated here.
+var STREAM_HOSTS = [
+    "itunes.apple.com",
+    "*.mzstatic.com",
+    "anchor.fm",
+    "*.podtrac.com",
+    "pdst.fm",
+    "mgln.ai",
+    "traffic.megaphone.fm",
+    "pscrb.fm",
+    "prfx.byspotify.com",
+    "podtrac.com",
+    "rss.art19.com",
+    "tracking.swap.fm",
+    "feeds.soundcloud.com",
+    "sphinx.acast.com",
+    "jt.ximalaya.com",
+    "audio.vnecdn.net",
+    "clrtpod.com",
+    "pdrl.fm",
+    "media.blubrry.com",
+    "c10.patreonusercontent.com"
+];
+
+function playable(url) {
+    var m = /^https:\/\/([A-Za-z0-9.-]+)(?=[\/?#]|$)/.exec(String(url || ""));
+    if (!m) return false;
+    var host = m[1].toLowerCase();
+    var parent = "*" + host.slice(host.indexOf("."));
+    return STREAM_HOSTS.indexOf(host) >= 0 || STREAM_HOSTS.indexOf(parent) >= 0;
+}
 
 function trimText(v) {
     if (v == null) return "";
@@ -105,32 +139,28 @@ function episodeMimeType(ext, contentType, url) {
     return "audio/mpeg";
 }
 
+// Remembers where an episode plays, so that one found by search can be played
+// even when it is no longer among the newest of its show.
 function cacheEpisode(id, record) {
     if (!id || !record || !record.url) return;
     try {
-        if (typeof cacheStorage === "undefined" || !cacheStorage) return;
-        cacheStorage.setItem(PODCAST_CACHE_PREFIX + id, JSON.stringify(record));
-        var idx = safeJsonParse(cacheStorage.getItem(PODCAST_CACHE_INDEX)) || [];
-        if (!Array.isArray(idx)) idx = [];
+        var old = safeJsonParse(localStorage.getItem(PODCAST_CACHE_INDEX));
         var next = [id];
-        for (var i = 0; i < idx.length; i++) {
-            if (idx[i] && idx[i] !== id) {
-                if (next.length < PODCAST_CACHE_MAX) next.push(idx[i]);
-                else cacheStorage.removeItem(PODCAST_CACHE_PREFIX + idx[i]);
-            }
-        }
-        cacheStorage.setItem(PODCAST_CACHE_INDEX, JSON.stringify(next));
-    } catch (e) {}
+        (Array.isArray(old) ? old : []).forEach(function (other) {
+            if (!other || other === id) return;
+            if (next.length < PODCAST_CACHE_MAX) next.push(other);
+            else localStorage.removeItem(PODCAST_CACHE_PREFIX + other);
+        });
+        // Written after the oldest are gone: a full storage throws.
+        localStorage.setItem(PODCAST_CACHE_INDEX, JSON.stringify(next));
+        localStorage.setItem(PODCAST_CACHE_PREFIX + id, JSON.stringify(record));
+    } catch (e) {
+        console.log("could not remember an episode: " + e.name);
+    }
 }
 
 function readCachedEpisode(id) {
-    if (!id) return null;
-    try {
-        if (typeof cacheStorage === "undefined" || !cacheStorage) return null;
-        return safeJsonParse(cacheStorage.getItem(PODCAST_CACHE_PREFIX + id));
-    } catch (e) {
-        return null;
-    }
+    return safeJsonParse(localStorage.getItem(PODCAST_CACHE_PREFIX + id));
 }
 
 function parseRssChartEntry(entry) {
@@ -177,7 +207,7 @@ function parsePodcastShowResult(item) {
 }
 
 function parseEpisodeResult(item, fallbackArtist, fallbackAlbum, fallbackArt) {
-    if (!item || !item.trackId || !item.episodeUrl) return null;
+    if (!item || !item.trackId || !playable(item.episodeUrl)) return null;
     var title = trimText(item.trackName);
     if (!title) return null;
     var showId = String(item.collectionId || "");

@@ -52,7 +52,7 @@ test('plugin.json structure and fields', () => {
   assert.strictEqual(manifest.script.genre, 'genre.js');
   assert.strictEqual(manifest.script.resolve, 'resolve.js');
   assert.strictEqual(manifest.script.autocomplete, 'autocomplete.js');
-  assert.ok(manifest.config && manifest.config.quality);
+  assert.ok(!(manifest.config && manifest.config.quality));
 });
 
 // 2. Unit tests for common helpers & key extraction

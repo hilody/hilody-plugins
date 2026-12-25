@@ -1,0 +1,892 @@
+#!/usr/bin/env node
+/**
+ * check.js: says what would make Hilody refuse a plugin package, or make a
+ * script fail later.
+ *
+ *   node check.js <plugin folder | plugin.zip>
+ *
+ * Exit code 1 when there is an error, 0 with only warnings (or nothing).
+ * Needs Node 20 or newer and no packages. The manifest and zip rules mirror
+ * the app's parser (lib/src/plugins/domain in the Hilody repository).
+ */
+'use strict';
+
+const fs = require('fs');
+const net = require('net');
+const path = require('path');
+const vm = require('vm');
+const zlib = require('zlib');
+
+const KIB = 1024;
+const MIB = 1024 * 1024;
+const LIMITS = {
+  zip: 5 * MIB,
+  entries: 50,
+  unpacked: 5 * MIB,
+  script: MIB,
+  manifest: 64 * KIB,
+  icon: 64 * KIB,
+  iconSide: 256,
+};
+const KINDS = {
+  lyrics: ['search', 'lyrics'],
+  translate: ['translate'],
+  'ai-translate': ['translate'],
+  streaming: ['search', 'stream'],
+  metadata: ['song'],
+  'ai-chat': ['chat'],
+};
+const TRANSLATE_LANGUAGES = [
+  'vi', 'en', 'ja', 'ko', 'zh-Hans', 'zh-Hant', 'fr', 'de', 'es', 'it',
+  'ru', 'pt', 'th', 'id', 'hi', 'ar', 'nl', 'sv', 'pl', 'tr', 'uk', 'cs',
+  'el', 'fa', 'ro', 'ms', 'he', 'fi', 'da', 'no', 'hu', 'cy', 'sk', 'sq',
+  'hy', 'eu', 'my', 'ka', 'is', 'mk', 'mi',
+];
+const ROMANIZE_LANGUAGES = ['ja', 'zh', 'ko'];
+const SHARED_HOSTING = [
+  'workers.dev', 'pages.dev', 'github.io', 'gitlab.io', 'netlify.app',
+  'vercel.app', 'herokuapp.com', 'appspot.com', 'web.app', 'firebaseapp.com',
+  'cloudfront.net', 'azurewebsites.net', 'blogspot.com', 'onrender.com',
+  'fly.dev', 'glitch.me', 's3.amazonaws.com', 'blob.core.windows.net',
+  'ngrok.io', 'ngrok-free.app', 'trycloudflare.com', 'googleusercontent.com',
+];
+const LOCAL_SUFFIXES = [
+  '.localhost', '.local', '.internal', '.lan', '.home.arpa', '.localdomain',
+  '.invalid', '.example', '.onion', '.corp', '.home', '.intranet',
+];
+
+// ---------------------------------------------------------------- manifest
+
+class Refused extends Error {
+  constructor(place, what) {
+    super(what);
+    this.place = place;
+  }
+}
+const refuse = (place, what) => {
+  throw new Refused(place, what);
+};
+
+/** A JSON number written with a fraction or exponent: the app reads no integer from it. */
+class Dbl {
+  constructor(value) {
+    this.value = value;
+  }
+}
+const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v) && !(v instanceof Dbl);
+const isInt = (v) => typeof v === 'number';
+const numberOf = (v) => (v instanceof Dbl ? v.value : typeof v === 'number' ? v : null);
+const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+const get = (o, k) => (has(o, k) ? o[k] : null);
+
+function parseJson(text) {
+  JSON.parse(text); // strict grammar first; the rewrite below needs valid JSON
+  const marked = text.replace(/"(?:[^"\\]|\\.)*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g, (m) =>
+    m[0] !== '"' && (/[.eE]/.test(m) || m === '-0' || Math.abs(Number(m)) >= 2 ** 63) ? `{"\\u0000d":${m}}` : m);
+  return JSON.parse(marked, (k, v) =>
+    v !== null && typeof v === 'object' && has(v, '\u0000d') ? new Dbl(v['\u0000d']) : v);
+}
+
+const trim = (s) => s.replace(/^[\s\u0085]+|[\s\u0085]+$/g, '');
+const runes = (s) => [...s].length;
+const cleanText = (s, keepNewlines) =>
+  trim(s.replace(keepNewlines ? /(?!\n)\p{Cc}|[\p{Cf}\u2028\u2029]/gu : /[\p{Cc}\p{Cf}\u2028\u2029]/gu, ''));
+
+function readText(value, place, { min = 0, max, optional = false, keepNewlines = false }) {
+  if (value === null && optional) return '';
+  if (typeof value !== 'string') refuse(place, `must be a string of ${min} to ${max} characters`);
+  const cleaned = cleanText(value, keepNewlines);
+  const length = runes(cleaned);
+  if (length < min || length > max) refuse(place, `must be ${min} to ${max} characters, is ${length}`);
+  return cleaned;
+}
+
+function readInt(raw, attr, place, min, max) {
+  const value = get(raw, attr);
+  if (value === null) return null;
+  if (!isInt(value) || value < min || value > max) refuse(`${place}.${attr}`, `must be a whole number ${min} to ${max}`);
+  return value;
+}
+
+function readBool(raw, attr, place) {
+  const value = get(raw, attr);
+  if (value === null) return false;
+  if (typeof value !== 'boolean') refuse(`${place}.${attr}`, 'must be true or false');
+  return value;
+}
+
+function publicHostProblem(host) {
+  if (host.endsWith('.test')) return 'local name';
+  if (!/^[a-z0-9.-]+$/.test(host)) return 'not a plain host name (no scheme, port or path)';
+  const labels = host.split('.');
+  if (host.length > 253) return 'host name too long';
+  if (labels.length < 2) return 'single-label host';
+  if (labels.some((l) => l.length > 63)) return 'label too long';
+  if (labels.some((l) => !l || l.startsWith('-') || l.endsWith('-'))) return 'malformed label';
+  const last = labels[labels.length - 1];
+  if (/^\d+$/.test(last)) return 'IP address';
+  if (!/^[a-z]/.test(last)) return 'numeric top label';
+  if (LOCAL_SUFFIXES.some((s) => host.endsWith(s))) return 'local name';
+  return null;
+}
+
+function wildcardDenied(base) {
+  const l = base.split('.');
+  const registry = l.length === 2 && /^(co|com|net|org|gov|edu|ac|or|ne|go)$/.test(l[0]) && /^[a-z]{2}$/.test(l[1]);
+  return registry || SHARED_HOSTING.some((d) => base === d || base.endsWith(`.${d}`));
+}
+
+/** Whether a request to `host` is covered by one of the manifest's `entries`. */
+function hostAllowed(host, entries) {
+  const name = host.toLowerCase();
+  if (!name || name.endsWith('.')) return false;
+  return entries.some((entry) => {
+    if (!entry.startsWith('*.')) return name === entry;
+    const dot = name.indexOf('.');
+    return dot > 0 && name.slice(dot + 1) === entry.slice(2)
+      && /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/.test(name.slice(0, dot));
+  });
+}
+
+function readHosts(value, kind) {
+  const place = 'metadata.hosts';
+  if (!Array.isArray(value) || value.length < 1 || value.length > 20) refuse(place, 'must list 1 to 20 host names');
+  const hosts = [...new Set(value.map((item) => {
+    if (typeof item !== 'string') refuse(place, 'every entry must be a string');
+    return trim(item).toLowerCase();
+  }))];
+  const wildcards = new Set();
+  for (const entry of hosts) {
+    const wild = entry.startsWith('*.');
+    const base = wild ? entry.slice(2) : entry;
+    const problem = base.includes('*') ? 'a * may only be a leading *. label' : publicHostProblem(base);
+    if (problem) refuse(place, `"${entry}": ${problem}`);
+    if (!wild) continue;
+    if (kind !== 'streaming') refuse(place, `"${entry}": only streaming plugins may use wildcard hosts`);
+    if (wildcardDenied(base)) refuse(place, `"${entry}": wildcard over shared hosting or a country registry`);
+    wildcards.add(entry);
+    if (wildcards.size > 10) refuse(place, 'at most 10 wildcard hosts');
+  }
+  return hosts;
+}
+
+function readScripts(value, kind) {
+  if (!isObject(value) || Object.keys(value).length > 50) refuse('script', 'must be an object with at most 50 entries');
+  for (const [key, file] of Object.entries(value)) {
+    if (!/^[A-Za-z0-9_.-]{1,64}$/.test(key) || typeof file !== 'string' || !/^[A-Za-z0-9_.-]{1,100}\.js$/.test(file)) {
+      refuse(`script.${key}`, 'key is letters, digits, _ . - (64 at most), value is a file name ending in .js');
+    }
+  }
+  for (const key of KINDS[kind]) {
+    if (!has(value, key)) refuse(`script.${key}`, `a ${kind} plugin needs this script`);
+  }
+  return value;
+}
+
+function readTranslateBlock(value, block, allowed) {
+  if (!isObject(value)) refuse(block, 'must be an object with "languages"');
+  const raw = get(value, 'languages');
+  if (!Array.isArray(raw) || raw.length < 1 || raw.length > 200 || raw.some((x) => typeof x !== 'string')) {
+    refuse(`${block}.languages`, 'must list 1 to 200 language codes');
+  }
+  if (!raw.some((x) => allowed.includes(x))) refuse(`${block}.languages`, `needs one of: ${allowed.join(' ')}`);
+  readInt(value, 'timeoutSec', block, 1, 600);
+  readInt(value, 'maxLines', block, 10, 200);
+  readInt(value, 'maxChars', block, 1000, 20000);
+}
+
+function readChat(value) {
+  if (!isObject(value)) refuse('chat', 'an ai-chat plugin needs a "chat" object');
+  const models = get(value, 'models');
+  if (models !== null) {
+    if (!Array.isArray(models) || models.length > 50) refuse('chat.models', 'must be a list of at most 50 models');
+    const seen = new Set();
+    for (const model of models) {
+      if (!isObject(model)) refuse('chat.models', 'every model must be an object');
+      const id = get(model, 'id');
+      if (typeof id !== 'string' || !/^[A-Za-z0-9._:/@-]{1,120}$/.test(id)) refuse('chat.models.id', 'must be 1 to 120 of A-Z a-z 0-9 . _ : / @ -');
+      if (get(model, 'title') !== null) readText(get(model, 'title'), 'chat.models.title', { min: 1, max: 80 });
+      readBool(model, 'tools', 'chat.models');
+      readBool(model, 'vision', 'chat.models');
+      readInt(model, 'context', 'chat.models', 1024, 10000000);
+      if (seen.has(id)) refuse('chat.models.id', `"${id}" is listed twice`);
+      seen.add(id);
+    }
+  }
+  const keyField = get(value, 'keyField');
+  if (keyField !== null && (typeof keyField !== 'string' || !keyField)) refuse('chat.keyField', 'must name a config field');
+  const custom = get(value, 'custom');
+  if (custom !== null) {
+    if (!isObject(custom)) refuse('chat.custom', 'must be an object');
+    readBool(custom, 'tools', 'chat.custom');
+    readBool(custom, 'vision', 'chat.custom');
+    readInt(custom, 'context', 'chat.custom', 1024, 10000000);
+  }
+  readInt(value, 'idleTimeoutSec', 'chat', 1, 90);
+  return { keyField };
+}
+
+// ------------------------------------------------------------------ config
+
+function urlFits(value) {
+  if (runes(value) > 2000 || /\s/.test(value) || value !== cleanText(value)) return false;
+  const m = /^https:\/\/([^/?#]*)([^#]*)(#[^#]*)?$/i.exec(value);
+  if (!m || m[1].includes('@')) return false;
+  const host = /^(\[[^\]]*\]|[^[\]:]*)(:\d*)?$/.exec(m[1]);
+  if (!host || !host[1]) return false;
+  return host[1][0] !== '[' || net.isIPv6(host[1].slice(1, -1));
+}
+
+function mapKeyFits(key) {
+  return key.length > 0 && runes(key) <= 100 && key === cleanText(key) && key !== '__proto__';
+}
+
+const NUMBER_TEXT = /^-?\d+(\.\d+)?([eE][+-]?\d+)?$/;
+
+function countFits(count, min, max, cap) {
+  return count >= (min === null ? 0 : min) && count <= Math.min(max === null ? cap : max, cap);
+}
+
+/** Whether `value` is legal for `field` (the rule for defaults and saved values). */
+function valueFits(field, value) {
+  const text = (v) => typeof v === 'string';
+  switch (field.mode) {
+    case 'toggle':
+      return typeof value === 'boolean';
+    case 'select': {
+      const option = (v) => field.options.includes(v);
+      if (field.format === 'single') return text(value) && option(value);
+      return Array.isArray(value) && value.every((v) => text(v) && option(v)) && new Set(value).size === value.length
+        && countFits(value.length, field.minItems, field.maxItems, field.options.length);
+    }
+    case 'list':
+      if (!Array.isArray(value) || !countFits(value.length, field.minItems, field.maxItems, 50)) return false;
+      return value.every((v) => {
+        if (field.format === 'text') return text(v) && trim(v) !== '' && runes(v) <= 2000;
+        if (field.format === 'url') return text(v) && urlFits(v);
+        const n = numberOf(v);
+        if (field.format === 'number') return n !== null && Number.isFinite(n);
+        return isInt(v) && Number.isSafeInteger(v);
+      });
+    case 'map':
+      return isObject(value) && Object.keys(value).length <= (field.maxItems === null ? 50 : field.maxItems)
+        && Object.entries(value).every(([k, v]) => mapKeyFits(k) && text(v) && runes(v) <= 2000);
+    default: {
+      if (field.format === 'number' || field.format === 'integer') {
+        const n = numberOf(value);
+        if (n === null || !Number.isFinite(n) || (field.format === 'integer' && !isInt(value))) return false;
+        if (isInt(value) && !Number.isSafeInteger(value)) return false;
+        return (field.min === null || n >= field.min) && (field.max === null || n <= field.max);
+      }
+      if (field.format === 'url') return text(value) && urlFits(value);
+      return text(value) && runes(value) >= (field.minLength || 0)
+        && runes(value) <= (field.maxLength === null ? 2000 : field.maxLength);
+    }
+  }
+}
+
+function readSubtitle(value, place) {
+  if (value === null) return;
+  if (typeof value !== 'string' || runes(cleanText(value, true)) > 300) refuse(place, 'must be a string of at most 300 characters');
+}
+
+function readPlaceholder(raw, place) {
+  const value = get(raw, 'placeholder');
+  if (value === null) return;
+  if (typeof value !== 'string' || runes(cleanText(value)) > 200) refuse(`${place}.placeholder`, 'must be a string of at most 200 characters');
+}
+
+function readFormat(raw, place, allowed) {
+  const format = get(raw, 'format');
+  if (format === null) return allowed[0];
+  if (!allowed.includes(format)) refuse(`${place}.format`, allowed.length ? `must be one of: ${allowed.join(', ')}` : 'a toggle takes no format');
+  return format;
+}
+
+function readItemBounds(raw, place, cap) {
+  const minItems = readInt(raw, 'minItems', place, 0, cap);
+  const maxItems = readInt(raw, 'maxItems', place, 1, cap);
+  if (minItems !== null && maxItems !== null && minItems > maxItems) refuse(`${place}.minItems`, 'is larger than maxItems');
+  return { minItems, maxItems };
+}
+
+function readOptions(value, place, allowEmpty) {
+  if (allowEmpty && value === null) return [];
+  const what = 'must be 1 to 50 {value, title} objects with unique non-empty values of at most 200 characters';
+  if (!Array.isArray(value) || (!value.length && !allowEmpty) || value.length > 50) refuse(place, what);
+  const seen = new Set();
+  for (const item of value) {
+    const v = isObject(item) ? get(item, 'value') : null;
+    if (typeof v !== 'string' || !v || runes(v) > 200 || seen.has(v)) refuse(place, what);
+    seen.add(v);
+    readText(get(item, 'title'), `${place}.title`, { min: 1, max: 80 });
+    readSubtitle(get(item, 'subtitle'), `${place}.subtitle`);
+  }
+  return [...seen];
+}
+
+function readField(key, raw) {
+  const place = `config.${key}`;
+  if (!/^[A-Za-z0-9_]{1,40}$/.test(key)) refuse(place, 'a key is letters, digits and _ (40 at most)');
+  if (!isObject(raw)) refuse(place, 'must be an object');
+  const mode = get(raw, 'mode');
+  if (get(raw, 'custom') !== null && mode !== 'select') refuse(`${place}.custom`, 'only a select may have "custom"');
+  readText(get(raw, 'title'), `${place}.title`, { min: 1, max: 80 });
+  readSubtitle(get(raw, 'subtitle'), `${place}.subtitle`);
+  const field = { key, mode, required: readBool(raw, 'required', place), default: get(raw, 'default') };
+  if (mode === 'input') {
+    field.format = readFormat(raw, place, ['text', 'multiline', 'number', 'integer', 'url']);
+    if (field.format === 'text' || field.format === 'multiline') {
+      field.minLength = readInt(raw, 'minLength', place, 0, 2000);
+      field.maxLength = readInt(raw, 'maxLength', place, 1, 2000);
+      if (field.minLength !== null && field.maxLength !== null && field.minLength > field.maxLength) refuse(`${place}.minLength`, 'is larger than maxLength');
+    }
+    if (field.format === 'number' || field.format === 'integer') {
+      const bound = (attr) => {
+        const v = get(raw, attr);
+        if (v === null) return null;
+        const n = numberOf(v);
+        const whole = field.format === 'integer';
+        if (n === null || !Number.isFinite(n) || (whole && (!isInt(v) || !Number.isSafeInteger(v)))) {
+          refuse(`${place}.${attr}`, `must be a ${whole ? 'whole ' : ''}number`);
+        }
+        return n;
+      };
+      field.min = bound('min');
+      field.max = bound('max');
+      if (field.min !== null && field.max !== null && field.min > field.max) refuse(`${place}.min`, 'is larger than max');
+      const step = bound('step');
+      if (step !== null && step <= 0) refuse(`${place}.step`, 'must be above 0');
+    }
+    if (field.format === 'text' || field.format === 'url') readPlaceholder(raw, place);
+    if (field.format === 'multiline') readInt(raw, 'rows', place, 1, 10);
+    if (field.format === 'number' && typeof field.default === 'string' && NUMBER_TEXT.test(field.default)) {
+      const n = Number(field.default);
+      field.default = /[.eE]/.test(field.default) ? new Dbl(n) : n;
+    }
+  } else if (mode === 'select') {
+    field.format = readFormat(raw, place, ['single', 'multiple']);
+    field.custom = readBool(raw, 'custom', place);
+    if (field.custom && field.format === 'multiple') refuse(`${place}.custom`, 'a multiple select cannot be custom');
+    field.options = readOptions(get(raw, 'options'), `${place}.options`, field.custom);
+    if (field.format === 'multiple') Object.assign(field, readItemBounds(raw, place, field.options.length));
+  } else if (mode === 'list') {
+    field.format = readFormat(raw, place, ['text', 'number', 'integer', 'url']);
+    Object.assign(field, readItemBounds(raw, place, 50));
+    readPlaceholder(raw, place);
+  } else if (mode === 'map') {
+    field.format = readFormat(raw, place, ['text']);
+    field.maxItems = readInt(raw, 'maxItems', place, 1, 50);
+  } else if (mode === 'toggle') {
+    if (get(raw, 'format') !== null) refuse(`${place}.format`, 'a toggle takes no format');
+  } else {
+    refuse(`${place}.mode`, 'must be input, select, toggle, list or map');
+  }
+  if (field.default !== null && !valueFits(field, field.default)) refuse(`${place}.default`, 'does not fit the rules of this field');
+  return field;
+}
+
+function readConfig(value) {
+  if (value === null) return [];
+  if (!isObject(value) || Object.keys(value).length > 20) refuse('config', 'must be an object with at most 20 fields');
+  return Object.entries(value).map(([key, raw]) => readField(key, raw));
+}
+
+/** Reads the text of a plugin.json the way the app does. Throws `Refused` at the first problem. */
+function parseManifest(text) {
+  let root;
+  try {
+    root = parseJson(text.startsWith('\uFEFF') ? text.slice(1) : text);
+  } catch (e) {
+    refuse('plugin.json', `is not valid JSON (${e.message})`);
+  }
+  if (!isObject(root)) refuse('plugin.json', 'must be a JSON object');
+  const metadata = get(root, 'metadata');
+  if (!isObject(metadata)) refuse('metadata', 'must be an object');
+  const apiVersion = get(metadata, 'apiVersion');
+  if (!isInt(apiVersion) || apiVersion < 1) refuse('metadata.apiVersion', 'must be the whole number 1');
+  if (apiVersion > 1) refuse('metadata.apiVersion', 'the app only understands 1');
+  const kind = get(metadata, 'type');
+  if (typeof kind !== 'string' || !has(KINDS, kind)) refuse('metadata.type', `must be one of: ${Object.keys(KINDS).join(', ')}`);
+  readText(get(metadata, 'name'), 'metadata.name', { min: 1, max: 80 });
+  const version = get(metadata, 'version');
+  if (!isInt(version) || version < 1 || version > 1000000) refuse('metadata.version', 'must be a whole number 1 to 1000000');
+  const hosts = readHosts(get(metadata, 'hosts'), kind);
+  readText(get(metadata, 'author'), 'metadata.author', { max: 80, optional: true });
+  readText(get(metadata, 'description'), 'metadata.description', { max: 500, optional: true, keepNewlines: true });
+  const regexp = get(metadata, 'regexp');
+  if (regexp !== null) {
+    if (typeof regexp !== 'string' || runes(regexp) > 500) refuse('metadata.regexp', 'must be a string of at most 500 characters');
+    try {
+      new RegExp(regexp);
+    } catch (e) {
+      refuse('metadata.regexp', 'is not a valid regular expression');
+    }
+  }
+  const scripts = readScripts(get(root, 'script'), kind);
+  const lyrics = get(root, 'lyrics');
+  if (lyrics !== null) {
+    if (!(kind === 'lyrics' || (kind === 'streaming' && has(scripts, 'lyrics')))) refuse('lyrics', 'only lyrics plugins, or streaming plugins with a lyrics script');
+    if (!isObject(lyrics)) refuse('lyrics', 'must be an object');
+    readBool(lyrics, 'romanized', 'lyrics');
+  }
+  const translation = kind === 'translate' || kind === 'ai-translate';
+  if (translation) readTranslateBlock(get(root, 'translate'), 'translate', TRANSLATE_LANGUAGES);
+  const romanize = get(root, 'romanize');
+  if (romanize !== null) {
+    if (kind !== 'ai-translate') refuse('romanize', 'only ai-translate plugins may romanize');
+    if (!isObject(romanize)) refuse('romanize', 'must be an object');
+    if (!has(scripts, 'romanize')) refuse('script.romanize', 'the "romanize" block needs this script');
+    readBool(romanize, 'ruby', 'romanize');
+    readTranslateBlock(romanize, 'romanize', ROMANIZE_LANGUAGES);
+  }
+  const chatBlock = get(root, 'chat');
+  if (kind !== 'ai-chat' && chatBlock !== null) refuse('chat', 'only ai-chat plugins have a "chat" block');
+  const chat = kind === 'ai-chat' ? readChat(chatBlock) : null;
+  if (kind === 'metadata' && get(root, 'config') !== null) refuse('config', 'a metadata plugin may not have settings');
+  const config = readConfig(get(root, 'config'));
+  const find = (key) => config.find((f) => f.key === key);
+  const single = (f) => f && f.mode === 'select' && f.format === 'single' && (f.options.length > 0 || f.custom);
+  if (kind === 'ai-translate') {
+    for (const key of ['model', 'style']) {
+      if (!single(find(key))) refuse(`config.${key}`, 'ai-translate needs a single select with options or "custom": true');
+    }
+    if (find('model').custom && !find('model').required) refuse('config.model.required', 'a custom model must have "required": true');
+    const note = find('customInstruction');
+    if (!note || note.mode !== 'input' || note.format !== 'text') refuse('config.customInstruction', 'ai-translate needs a "text" input with this key');
+  }
+  if (chat) {
+    if (!single(find('model'))) refuse('config.model', 'ai-chat needs a single select with options or "custom": true');
+    if (chat.keyField !== null) {
+      const key = find(chat.keyField);
+      if (!key || !key.required || (key.mode !== 'input' && key.mode !== 'list')) refuse('chat.keyField', 'must name a required input or list field');
+    }
+  }
+  return { kind, hosts, scripts, config, regexp, root, metadata };
+}
+
+// ----------------------------------------------------------------- package
+
+const CRC_TABLE = Array.from({ length: 256 }, (_, n) => {
+  let c = n;
+  for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+  return c >>> 0;
+});
+function crc32(data) {
+  let c = 0xffffffff;
+  for (const b of data) c = CRC_TABLE[(c ^ b) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+/** The entries of a zip as `{name, size, read()}`, refusing what the app refuses. */
+function zipEntries(bytes) {
+  const bad = (why) => refuse('zip', `not a zip the app accepts: ${why}`);
+  if (bytes.length > LIMITS.zip) refuse('zip', 'the package is over 5 MiB');
+  let end = -1;
+  for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 22 - 0xffff); i--) {
+    if (bytes.readUInt32LE(i) === 0x06054b50) {
+      if (i + 22 + bytes.readUInt16LE(i + 20) !== bytes.length) bad('data after the end record');
+      end = i;
+      break;
+    }
+  }
+  if (end < 0) bad('no end record');
+  if (end >= 20 && bytes.readUInt32LE(end - 20) === 0x07064b50) bad('zip64');
+  const total = bytes.readUInt16LE(end + 10);
+  const size = bytes.readUInt32LE(end + 12);
+  let at = bytes.readUInt32LE(end + 16);
+  if (total === 0xffff || size === 0xffffffff || at === 0xffffffff) bad('zip64');
+  if (bytes.readUInt16LE(end + 4) || bytes.readUInt16LE(end + 6) || bytes.readUInt16LE(end + 8) !== total) bad('multi-disk');
+  if (total > LIMITS.entries) refuse('zip', `over ${LIMITS.entries} entries`);
+  if (at + size > end) bad('directory out of range');
+  const directory = at;
+  const stop = at + size;
+  const entries = [];
+  const ranges = [];
+  while (at < stop) {
+    if (at + 46 > stop || bytes.readUInt32LE(at) !== 0x02014b50) bad('bad central record');
+    const flags = bytes.readUInt16LE(at + 8);
+    const method = bytes.readUInt16LE(at + 10);
+    const crc = bytes.readUInt32LE(at + 16);
+    const compressed = bytes.readUInt32LE(at + 20);
+    const declared = bytes.readUInt32LE(at + 24);
+    const nameLength = bytes.readUInt16LE(at + 28);
+    const extra = bytes.readUInt16LE(at + 30);
+    const comment = bytes.readUInt16LE(at + 32);
+    const mode = bytes.readUInt32LE(at + 38) >>> 16;
+    const local = bytes.readUInt32LE(at + 42);
+    const rawName = bytes.subarray(at + 46, at + 46 + nameLength);
+    let name;
+    try {
+      name = new TextDecoder('utf-8', { fatal: true }).decode(rawName);
+    } catch (e) {
+      name = rawName.toString('latin1'); // two different names stay different
+    }
+    if (nameLength > 1024 || extra > 1024 || comment > 1024) bad('over-long record field');
+    if (local + 30 > directory || bytes.readUInt32LE(local) !== 0x04034b50) bad('bad local header');
+    if (compressed === 0xffffffff || declared === 0xffffffff || local === 0xffffffff) bad('zip64');
+    const localName = bytes.readUInt16LE(local + 26);
+    if (bytes.readUInt16LE(local + 28) > 1024) bad('over-long record field');
+    const start = local + 30 + localName + bytes.readUInt16LE(local + 28);
+    if (localName !== nameLength || (bytes.readUInt16LE(local + 6) & ~8) !== (flags & ~8)
+      || bytes.readUInt16LE(local + 8) !== method
+      || !bytes.subarray(local + 30, local + 30 + localName).equals(bytes.subarray(at + 46, at + 46 + nameLength))) {
+      bad('local header differs from the directory');
+    }
+    ranges.push([local, start + compressed]);
+    if (!name || name.includes('\0') || name.includes('\\') || name.startsWith('/') || /^[A-Za-z]:/.test(name)
+      || name.split('/').includes('..') || (mode & 0xf000) === 0xa000) {
+      refuse(`zip entry ${name}`, 'unsafe entry (absolute path, "..", backslash or symlink)');
+    }
+    entries.push({
+      name,
+      size: declared,
+      read() {
+        if (flags & 1) bad(`encrypted: ${name}`);
+        if (method !== 0 && method !== 8) bad(`compression method ${method}: ${name}`);
+        let data = bytes.subarray(start, start + compressed);
+        if (method === 8) {
+          try {
+            data = zlib.inflateRawSync(data, { maxOutputLength: declared + 1 });
+          } catch (e) {
+            bad(`cannot inflate ${name}`);
+          }
+        }
+        if (data.length !== declared || crc32(data) !== crc) bad(`wrong size or checksum: ${name}`);
+        return data;
+      },
+    });
+    at += 46 + nameLength + extra + comment;
+  }
+  if (at !== stop || entries.length !== total) bad('directory does not match the end record');
+  ranges.sort((a, b) => a[0] - b[0]);
+  if (ranges.some((r, i) => r[1] > (i + 1 < ranges.length ? ranges[i + 1][0] : directory))) bad('overlapping entries');
+  return entries;
+}
+
+/** The files a folder would be zipped from (every file but an old plugin.zip). */
+function folderEntries(dir) {
+  const out = [];
+  const walk = (sub) => {
+    for (const entry of fs.readdirSync(path.join(dir, sub), { withFileTypes: true })) {
+      const name = sub ? `${sub}/${entry.name}` : entry.name;
+      if (entry.isDirectory()) walk(name);
+      else if (entry.isSymbolicLink()) refuse(name, 'a symlink cannot be packaged');
+      else if (entry.name !== 'plugin.zip') {
+        const file = path.join(dir, name);
+        out.push({ name, size: fs.statSync(file).size, read: () => fs.readFileSync(file) });
+      }
+    }
+  };
+  walk('');
+  return out;
+}
+
+function iconProblem(data) {
+  if (data.length < 24 || data.readUInt32BE(0) !== 0x89504e47 || data.readUInt32BE(4) !== 0x0d0a1a0a
+    || data.readUInt32BE(8) !== 13 || data.readUInt32BE(12) !== 0x49484452) return 'is not a PNG';
+  const width = data.readUInt32BE(16);
+  const height = data.readUInt32BE(20);
+  if (width < 1 || height < 1 || width > LIMITS.iconSide || height > LIMITS.iconSide) return `must be at most ${LIMITS.iconSide}x${LIMITS.iconSide}`;
+  return null;
+}
+
+/** Reads a folder or zip into `{manifest, scripts}`; `warnings` collects what the app silently drops. */
+function readPackage(target, warnings = []) {
+  const isDir = fs.statSync(target).isDirectory();
+  const entries = isDir ? folderEntries(target) : zipEntries(fs.readFileSync(target));
+  if (entries.length > LIMITS.entries) refuse('package', `over ${LIMITS.entries} files`);
+  const seen = new Set();
+  let declared = 0;
+  for (const e of entries) {
+    const key = e.name.replace(/\/$/, '').toLowerCase();
+    if (seen.has(key)) refuse(`zip entry ${e.name}`, 'two entries with the same name (case does not count)');
+    seen.add(key);
+    declared += e.size;
+    if (declared > LIMITS.unpacked) refuse(e.name, 'the unpacked package is over 5 MiB');
+  }
+  const finder = (n) => n.startsWith('__MACOSX/') || n === '.DS_Store' || n.endsWith('/.DS_Store');
+  const names = entries.map((e) => e.name);
+  let prefix = '';
+  if (!names.includes('plugin.json')) {
+    prefix = names.filter((n) => /^[^/]+\/plugin\.json$/.test(n))
+      .map((n) => n.slice(0, n.indexOf('/') + 1))
+      .find((dir) => names.every((n) => finder(n) || n.startsWith(dir))) || '';
+  }
+  let manifestBytes = null;
+  const files = new Map();
+  for (const e of entries) {
+    if (finder(e.name)) continue;
+    const name = e.name.slice(prefix.length);
+    const script = /^src\/([A-Za-z0-9_.-]+\.js)$/.exec(name);
+    if (name === 'icon.png') {
+      let problem;
+      try {
+        problem = e.size > LIMITS.icon ? 'is over 64 KiB' : iconProblem(e.read());
+      } catch (error) {
+        // A broken icon is dropped like any bad one.
+        if (!(error instanceof Refused)) throw error;
+        problem = 'cannot be read';
+      }
+      if (problem) warnings.push(['icon.png', `${problem}; the app drops it`]);
+    } else if (name === 'plugin.json') {
+      if (e.size > LIMITS.manifest) refuse(name, 'is over 64 KiB');
+      manifestBytes = e.read();
+    } else if (script) {
+      if (e.size > LIMITS.script) refuse(name, 'is over 1 MiB');
+      files.set(script[1], e.read());
+    }
+  }
+  if (!manifestBytes) refuse('plugin.json', 'is missing (it belongs at the top of the zip)');
+  if (isDir && entries.reduce((sum, e) => sum + zlib.deflateRawSync(e.read()).length, 0) > LIMITS.zip) {
+    refuse('package', 'the zip would be over 5 MiB');
+  }
+  const utf8 = (data, name) => {
+    try {
+      return new TextDecoder('utf-8', { fatal: true }).decode(data);
+    } catch (e) {
+      return refuse(name, 'is not UTF-8');
+    }
+  };
+  const manifest = parseManifest(utf8(manifestBytes, 'plugin.json'));
+  const scripts = new Map();
+  for (const [name, data] of files) scripts.set(name, utf8(data, `src/${name}`));
+  for (const [key, file] of Object.entries(manifest.scripts)) {
+    if (!scripts.has(file)) refuse(`script.${key}`, `src/${file} is missing`);
+  }
+  return { manifest, scripts };
+}
+
+// ----------------------------------------------------------------- scripts
+
+/**
+ * Splits code into `code` (comments blanked), `bare` (comments, strings and
+ * regexps blanked) and the string literals.
+ */
+function lex(source) {
+  const code = source.split('');
+  const bare = source.split('');
+  const strings = [];
+  const blank = (arr, from, to) => {
+    for (let i = from; i < to; i++) if (arr[i] !== '\n') arr[i] = ' ';
+  };
+  let last = ''; // last significant character or word, to tell a regexp from a division
+  for (let i = 0; i < source.length;) {
+    const c = source[i];
+    const two = source.substr(i, 2);
+    if (two === '//' || two === '/*') {
+      const found = source.indexOf(two === '//' ? '\n' : '*/', i + 2);
+      const end = found < 0 ? source.length : found + (two === '//' ? 0 : 2);
+      blank(code, i, end);
+      blank(bare, i, end);
+      i = end;
+    } else if (c === '"' || c === "'" || c === '`' || (c === '/' && /^$|^[(,=:[!&|?{};+\-*%<>~^]$|^(return|typeof|case|in|of)$/.test(last))) {
+      let j = i + 1;
+      let inClass = false;
+      for (; j < source.length; j++) {
+        if (source[j] === '\\') j++;
+        else if (c === '/' && source[j] === '[') inClass = true;
+        else if (c === '/' && source[j] === ']') inClass = false;
+        else if (source[j] === c && !inClass) break;
+        else if (source[j] === '\n' && c !== '`') break;
+      }
+      if (c !== '/') strings.push({ value: source.slice(i + 1, j), at: i });
+      blank(bare, i + 1, j);
+      i = j + 1;
+      last = 'x';
+    } else if (/[A-Za-z0-9_$]/.test(c)) {
+      const word = /^[A-Za-z0-9_$]+/.exec(source.slice(i, i + 200))[0];
+      last = word;
+      i += word.length;
+    } else {
+      if (!/\s/.test(c)) last = c;
+      i++;
+    }
+  }
+  return { code: code.join(''), bare: bare.join(''), strings };
+}
+
+// Names a script may expect from a browser or Node which the app's engine lacks.
+const MISSING = /(?<![.\w$])(require|setTimeout|setInterval|XMLHttpRequest|WebSocket|eval|Function|URL|URLSearchParams|TextEncoder|TextDecoder|Intl|Buffer|process|structuredClone|cacheStorage|Headers|AbortController)(?![\w$])/g;
+
+/** Whether the code declares `word` itself (or asks with typeof before it uses it). */
+function declares(bare, word) {
+  const w = `${word}(?![\\w$])`;
+  return new RegExp([
+    `typeof\\s+${w}`,
+    `(?<![\\w$])(function|var|let|const|class)\\s+${w}`,
+    `(?<![\\w$])function\\b[^()]*\\([^()]*(?<![.\\w$])${w}[^()]*\\)`,
+    `\\([^()]*(?<![.\\w$])${w}[^()]*\\)\\s*=>|(?<![.\\w$])${w}\\s*=>`,
+    `catch\\s*\\(\\s*${w}`,
+    `(?<![.\\w$])${w}\\s*\\([^()]*\\)\\s*\\{`, // a method
+    `(?<![.\\w$])${w}\\s*=(?!=)`,
+  ].join('|')).test(bare);
+}
+
+/** Whether `word execute;` after the code is a redeclaration. It is only compiled, never run. */
+function clashes(source, word) {
+  try {
+    new vm.Script(`${source}\n;${word} execute;`);
+    return false;
+  } catch (e) {
+    return true;
+  }
+}
+
+/** How a file defines `execute`: the app finds only a property of the global object. */
+function executeIn(source, { code, bare }) {
+  if (clashes(source, 'var')) return 'lexical'; // const, let or class
+  if (clashes(source, 'let')) return 'global'; // var or function
+  const set = /(?<![\w$])execute\s*=(?![=>])|(?<![\w$])function\s+execute(?![\w$])|(?<![\w$])assign\s*\([^)]*(?<![\w$])execute(?![\w$])/;
+  return set.test(bare) || /\[\s*(['"])execute\1\s*\]\s*=|defineProperty\s*\([^)]*(['"])execute\2/.test(code) ? 'maybe' : 'none';
+}
+
+function checkScripts({ manifest, scripts }, error, warn) {
+  const lexed = new Map();
+  for (const [name, source] of scripts) {
+    try {
+      new vm.Script(source, { filename: name });
+    } catch (e) {
+      const line = new RegExp(`${name.replace(/\./g, '\\.')}:(\\d+)`).exec(e.stack || '');
+      error(`src/${name}${line ? `:${line[1]}` : ''}`, `syntax error: ${e.message}`);
+      continue;
+    }
+    lexed.set(name, lex(source));
+  }
+  const at = (name, text, index) => `src/${name}:${text.slice(0, index).split('\n').length}`;
+  const loadsOf = new Map();
+  const dynamicLoad = new Set();
+  const read = new Set();
+  let dynamicRead = false;
+  const literals = new Set();
+  const config = manifest.config.map((f) => f.key);
+  const allBare = [...lexed.values()].map((f) => f.bare).join('\n');
+  const checkUrl = (literal, name, file) => {
+    const found = /^(https?):\/\/([^/?#\s]*)/i.exec(literal.value);
+    if (!found || !found[2] || found[2].includes('${')) return;
+    let url;
+    try {
+      url = new URL(`https://${found[2]}`);
+    } catch (e) {
+      return;
+    }
+    const before = file.code.slice(Math.max(0, literal.at - 40), literal.at);
+    // A Referer or Origin header names a site, it requests nothing from it.
+    if (/(?<![\w$])(referer|origin)(['"]?\s*:|['"]\s*\]\s*=)\s*$/i.test(before)) return;
+    // Only a URL written straight into fetch() is certain to be requested.
+    const fetched = /(?<![\w$])fetch\s*\(\s*$/.test(before);
+    const report = fetched ? error : warn;
+    const where = at(name, file.code, literal.at);
+    const host = url.hostname.toLowerCase();
+    if (found[1].toLowerCase() === 'http' && fetched) error(where, 'fetch() only reaches https URLs');
+    if (url.username || url.password) report(where, 'a URL with a user or password is blocked');
+    // A written port is refused, ":443" included.
+    if (/(\]|^[^[\]]*):\d+$/.test(found[2])) report(where, 'a URL with a port is blocked (only a "url" setting of the user may have one)');
+    if (net.isIP(host.replace(/^\[|\]$/g, ''))) report(where, `the app never requests an IP address ("${host}")`);
+    else if (/^[a-z0-9.-]+$/.test(host) && !hostAllowed(host, manifest.hosts)) report(where, `the host "${host}" is not in metadata.hosts; a request to it is blocked`);
+  };
+  for (const [name, file] of lexed) {
+    loadsOf.set(name, []);
+    // A match inside a string or a comment is not code.
+    const calls = (regexp) => [...file.code.matchAll(regexp)].filter((m) => file.bare[m.index] !== ' ');
+    for (const m of calls(/(?<![.\w$])load\s*\(\s*(?:(['"])([^'"\\]*)\1\s*\))?/g)) {
+      if (m[2] === undefined) dynamicLoad.add(name);
+      else if (m[2] === 'crypto.js') continue;
+      else if (scripts.has(m[2])) loadsOf.get(name).push(m[2]);
+      else error(at(name, file.code, m.index), `load("${m[2]}"): there is no src/${m[2]}`);
+    }
+    for (const m of calls(/localConfig\s*\.\s*getItem\s*\(\s*(?:(['"])([^'"\\]*)\1\s*\))?/g)) {
+      if (m[2] === undefined) {
+        dynamicRead = true;
+      } else {
+        read.add(m[2]);
+        if (!config.includes(m[2])) warn(at(name, file.code, m.index), `reads the setting "${m[2]}", which "config" does not declare`);
+      }
+    }
+    for (const literal of file.strings) {
+      literals.add(literal.value);
+      checkUrl(literal, name, file);
+    }
+    for (const m of file.bare.matchAll(MISSING)) {
+      const word = m[1];
+      const after = file.bare.slice(m.index + m[0].length);
+      const called = /^\s*\(/.test(after);
+      const member = /^\s*\./.test(after);
+      const constructed = /(?<![\w$])new\s+$/.test(file.bare.slice(Math.max(0, m.index - 20), m.index));
+      if (!(called || member || constructed) || declares(allBare, word)) continue;
+      error(at(name, file.bare, m.index), `${word} does not exist in the app's script engine`);
+    }
+    for (const m of file.bare.matchAll(/\.\s*(then|finally)\s*\(/g)) {
+      warn(at(name, file.bare, m.index), `what is passed to .${m[1]}() never runs in the app: host calls are synchronous, use their result directly`);
+    }
+    const asyncExecute = /async\s+function\s+execute\b|(?<![.\w$])(?:globalThis\s*\.\s*)?execute\s*=\s*async\b/.exec(file.bare);
+    if (asyncExecute) error(at(name, file.bare, asyncExecute.index), 'execute must not be async: a promise is not a result');
+  }
+  for (const [key, entry] of Object.entries(manifest.scripts)) {
+    if (!lexed.has(entry)) continue;
+    const reached = new Set([entry]);
+    for (const name of reached) for (const next of loadsOf.get(name) || []) reached.add(next);
+    const found = [...reached].filter((n) => lexed.has(n)).map((n) => ({ name: n, how: executeIn(scripts.get(n), lexed.get(n)) }));
+    if (found.some((f) => f.how === 'global')) continue;
+    const lexical = found.find((f) => f.how === 'lexical');
+    if (lexical) {
+      error(`src/${lexical.name}`, 'a const or let "execute" (or a class) is not a global: declare it with "function execute(input)"');
+    } else if (found.some((f) => f.how === 'maybe')) {
+      warn(`script.${key}`, 'not checked here: "execute" is only set while the script runs; it must be a global by the time the app calls it');
+    } else if ([...reached].some((n) => dynamicLoad.has(n))) {
+      warn(`script.${key}`, 'not checked here: no "execute" in the files loaded by a literal name');
+    } else {
+      error(`script.${key}`, `src/${entry} defines no global function execute(input)`);
+    }
+  }
+  for (const key of config) {
+    // A helper such as readText(key) passes the name on: any literal of it counts.
+    if (!read.has(key) && !(dynamicRead && literals.has(key))) warn(`config.${key}`, 'is declared but no script reads it');
+  }
+  if (manifest.kind === 'streaming') {
+    const resolve = has(manifest.scripts, 'resolve');
+    if (manifest.regexp !== null && !resolve) warn('metadata.regexp', 'does nothing without a "resolve" script');
+    if (manifest.regexp === null && resolve) warn('script.resolve', 'is never called without metadata.regexp');
+  }
+}
+
+/** Every problem of a plugin folder or zip, as `{level, place, what}`. */
+function check(target) {
+  const problems = [];
+  const add = (level) => (place, what) => problems.push({ level, place, what });
+  const error = add('error');
+  const warn = add('warning');
+  try {
+    const dropped = [];
+    const pkg = readPackage(target, dropped);
+    for (const [place, what] of dropped) warn(place, what);
+    checkScripts(pkg, error, warn);
+  } catch (e) {
+    if (e instanceof Refused) error(e.place, e.message);
+    else if (e.code === 'ENOENT') error(target, 'no such folder or file');
+    else if (e instanceof RangeError) error('zip', 'not a zip the app accepts: truncated record');
+    else throw e;
+  }
+  return problems;
+}
+
+module.exports = {
+  check, parseManifest, readPackage, valueFits, hostAllowed, publicHostProblem, urlFits, cleanText, lex, Refused, Dbl,
+};
+
+if (require.main === module) {
+  const usage = 'usage: node check.js <plugin folder | plugin.zip>';
+  if (/^(--help|-h)$/.test(process.argv[2])) {
+    console.log(usage);
+    process.exit(0);
+  }
+  if (process.argv.length !== 3) {
+    console.error(usage);
+    process.exit(2);
+  }
+  const problems = check(process.argv[2]);
+  for (const p of problems) console.log(`${p.level}: ${p.place}: ${p.what}`);
+  const errors = problems.filter((p) => p.level === 'error').length;
+  console.log(`${errors} error(s), ${problems.length - errors} warning(s)`);
+  process.exit(errors ? 1 : 0);
+}

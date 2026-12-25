@@ -69,7 +69,7 @@ Official plugin repository for [Hilody](https://github.com/hilody/hilody) — co
 | Jamendo Music | None | Independent Creative Commons music, MP3 320 kbps |
 | JioSaavn | None | Global, Hindi & international catalog, MP4/AAC 320 kbps & lyrics |
 | Koemimi | None | Multilingual voice & ASMR audio clips, M4A |
-| Kuwo Music | None | Chinese, Anime & Western catalog, MP3 128/320 kbps |
+| Kuwo Music | None | Chinese, Anime & Western catalog, MP3 320 kbps |
 | LibriVox | None | 20,000+ public domain audiobooks, MP3 64/128 kbps |
 | Machu Team | None | Vietnamese mystery, true crime & horror podcasts |
 | NhacCuaTui | None | Vietnamese catalog, charts & playlists, MP3 128/320 kbps |
@@ -165,7 +165,7 @@ node tools/check.js                # run offline checks (ai-chat, translate, met
 
 ### Documentation
 
-- **Plugin Development Guide & Templates**: [`templates/README.md`](./templates/README.md)
+- **Agent skill for writing plugins**: [`skills/hilody-plugin/`](./skills/hilody-plugin/): starter plugins for every kind, a checker and a runner; people can follow its [`SKILL.md`](./skills/hilody-plugin/SKILL.md) as well
 - **Host API Reference**: [`docs/plugin-host-api.md`](https://github.com/hilody/hilody/blob/main/docs/plugin-host-api.md) in the main Hilody repository
 
 ## Disclaimer

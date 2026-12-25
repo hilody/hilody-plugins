@@ -4,7 +4,7 @@ function execute(input) {
     input = input || {};
     var url = trimText((typeof input === "string") ? input : (input.url || input.id || ""));
 
-    var mylistMatch = url.match(/nicovideo\.jp\/mylist\/(\d+)/);
+    var mylistMatch = url.match(/nicovideo\.jp\/(?:user\/\d+\/)?mylist\/(\d+)/);
     if (mylistMatch) {
         return Response.success({
             kind: "playlist",

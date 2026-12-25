@@ -43,7 +43,7 @@ t('manifest integrity, hosts, required fields, icon, and prompt sync', () => {
   assert.strictEqual(manifest.metadata.type, 'ai-translate');
   assert.strictEqual(manifest.metadata.apiVersion, 1);
   assert.strictEqual(manifest.metadata.name, 'Kimi Translate');
-  assert.strictEqual(manifest.metadata.version, 2);
+  assert.strictEqual(manifest.metadata.version, 3);
   assert.strictEqual(manifest.metadata.author, 'hilody');
   assert.deepStrictEqual(manifest.metadata.hosts, ['api.moonshot.ai', 'api.moonshot.cn']);
   for (const h of manifest.metadata.hosts) assert.ok(!h.includes('*'));
