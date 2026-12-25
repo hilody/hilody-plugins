@@ -51,6 +51,8 @@ function withWordTimes(synced, lyricsfile) {
   // Most records have no word times: skip the parse, search runs this 20 times.
   if (typeof lyricsfile !== 'string' || lyricsfile.indexOf('words:') < 0) return synced;
   var timed = parseLyricsfile(lyricsfile);
+  // Anyone can upload a record, and matching is quadratic.
+  if (timed.length > 1000) return synced;
   var lines = synced.split('\n');
   var next = 0;
   for (var i = 0; i < lines.length; i++) {
@@ -106,6 +108,9 @@ function parseLyricsfile(yaml) {
       line = { text: yamlString(value), startMs: null, endMs: null, words: [] };
       word = null;
       lines.push(line);
+    } else if (m[1] === '- ') {
+      // The line starts with another key: its values are not the previous line's.
+      line = word = null;
     } else if (!line) {
       continue;
     } else if (m[1] === '  - ' && m[2] === 'text') {
@@ -178,6 +183,8 @@ function writeWords(lineMs, text, words) {
 }
 
 function utf8Length(str) {
+  // Plain ASCII: a byte each, and far faster than counting in QuickJS.
+  if (!/[^\x00-\x7f]/.test(str)) return str.length;
   var bytes = 0;
   for (var i = 0; i < str.length; i++) {
     var c = str.charCodeAt(i);

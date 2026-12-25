@@ -212,6 +212,29 @@ t('tagged data over 1 MiB falls back', () => {
   assert.strictEqual(lyricsOf(over).data, over.syncedLyrics);
 });
 
+const record = (synced, file) => ({ id: 9, trackName: 'T', syncedLyrics: synced, lyricsfile: file });
+const oneWord = (text, ms) => '  start_ms: ' + ms + '\n  words:\n  - text: ' + text + '\n    start_ms: ' + ms + '\n';
+
+t('a line that starts with another key does not change the one before', () => {
+  const file = 'lines:\n- text: a\n' + oneWord('a', 1000) + '  end_ms: 1900\n- start_ms: 5000\n  text: b\n  end_ms: 6000\n';
+  assert.strictEqual(lyricsOf(record('[00:01.00] a', file)).data, '[00:01.00] <00:01.00>a<00:01.90>');
+});
+
+t('a file over 1000 lines is left alone', () => {
+  const file = (n) => 'lines:\n' + ('- text: a\n' + oneWord('a', 1000)).repeat(n);
+  assert.ok(lyricsOf(record('[00:01.00] a', file(1000))).data.includes('<'));
+  assert.strictEqual(lyricsOf(record('[00:01.00] a', file(1001))).data, '[00:01.00] a');
+});
+
+t('CRLF file, keys after the lines block, and an untimed first word', () => {
+  const crlf = ('lines:\n- text: a\n' + oneWord('a', 1000)).replace(/\n/g, '\r\n');
+  assert.strictEqual(lyricsOf(record('[00:01.00] a', crlf)).data, '[00:01.00] <00:01.00>a');
+  const after = 'lines:\n- text: a\n' + oneWord('a', 1000) + 'plain:\n  end_ms: 2000\n';
+  assert.strictEqual(lyricsOf(record('[00:01.00] a', after)).data, '[00:01.00] <00:01.00>a');
+  const untimed = "lines:\n- text: a b\n  start_ms: 1000\n  words:\n  - text: 'a '\n  - text: b\n    start_ms: 1500\n";
+  assert.strictEqual(lyricsOf(record('[00:01.00] a b', untimed)).data, '[00:01.00] <00:01.00>a <00:01.50>b');
+});
+
 t('search stays under the 2 MiB answer cap', () => {
   const line = 'word '.repeat(20).trim();
   const times = Array.from({ length: 800 }, (_, i) => i);
