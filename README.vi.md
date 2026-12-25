@@ -149,6 +149,8 @@ Cả mười plugin còn phiên âm được lời tiếng Nhật, Trung, Hàn (
 
 Mỗi plugin nằm trong `src/<type>/<slug>/`, trong đó `<type>` trùng với `metadata.type` (`lyrics`, `streaming`, `translate`, `ai-translate`, `ai-chat`, `metadata`). Gói sau khi build được xuất phẳng vào `dist/<slug>/` cùng ba tệp danh mục ở gốc: [`plugins.json`](./plugins.json) (tất cả), [`plugins-basic.json`](./plugins-basic.json) (trừ streaming) và [`plugins-streaming.json`](./plugins-streaming.json) (chỉ streaming).
 
+[`suggested-repos.json`](./suggested-repos.json) là danh sách app hiển thị ở mục "Gợi ý". Tệp này được sửa bằng tay, chỉ chứa các kho không có nguồn nhạc và phải giữ nguyên địa chỉ này; `node tools/check.js` kiểm tra nó.
+
 ```
 src/<type>/<slug>/
 ├── plugin.json    # thông tin plugin, script và cấu hình
