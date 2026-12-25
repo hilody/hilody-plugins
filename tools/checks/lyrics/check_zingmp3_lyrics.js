@@ -73,6 +73,11 @@ assert.strictEqual(run({ lrc: '[00:01.00]la\n[00:01.05]la\n[00:01.10]la', senten
   '[00:01.00]<00:01.10>la<00:01.50>\n[00:01.05]<00:01.15>la<00:01.50>\n[00:01.10]la');
 assert.strictEqual(run({ lrc: '[00:00.99]la', sentences: two.slice(0, 1) }).data, '[00:00.99]la');
 
+// A source tag cut between two words is left alone.
+assert.strictEqual(run({ lrc: '[00:01.00]a<00:05.00>b', sentences: [{ words: [
+  { startTime: 1000, endTime: 1200, data: 'a<00:' }, { startTime: 1200, endTime: 1500, data: '05.00>b' }] }] }).data,
+  '[00:01.00]a<00:05.00>b');
+
 // No word times, a file without time tags, a plain text field: as before.
 assert.strictEqual(run({ lrc: '[00:01.00]la', sentences: undefined }).data, '[00:01.00]la');
 assert.strictEqual(run({ lrc: '[00:01.00]la', sentences: [null, {}, { words: [null] }] }).data, '[00:01.00]la');

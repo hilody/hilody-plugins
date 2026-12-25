@@ -298,6 +298,12 @@ t('word tags stay at their place around collapsed and trimmed spaces', () => {
   ]);
 });
 
+t('a source tag cut between two words is left alone', () => {
+  const ttml = '<tt><body><div><p begin="1.0s" end="3.0s"><span begin="1.0s" end="1.5s">a&lt;00:</span>' +
+    '<span begin="1.5s" end="2.0s">05.00&gt;b</span></p></div></body></tt>';
+  assert.strictEqual(format('ttml', ttml), '[00:01.00] a<00:05.00>b');
+});
+
 t('a word tag before the line time drops the word tags of that line', () => {
   assert.strictEqual(format('lrc', '<00:09.00>[00:10.00] Blue <00:10.50>tin'), '[00:10.00] Blue tin');
 });

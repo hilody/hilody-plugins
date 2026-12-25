@@ -111,6 +111,8 @@ function addWords(lrc, sentences) {
 // `text` with word times inserted, or `text` unchanged when the words do not
 // cover it or their times go backwards. Whitespace stays with the word before.
 function writeWords(lineMs, text, words) {
+  // A ready-made tag may be cut between two words: leave the line alone.
+  if (text.search(/<\d{1,3}:\d{1,2}(?:[.:]\d{1,3})?>/) >= 0) return text;
   var out = '';
   var pos = 0;
   var last = 0;

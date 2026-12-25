@@ -235,6 +235,11 @@ t('CRLF file, keys after the lines block, and an untimed first word', () => {
   assert.strictEqual(lyricsOf(record('[00:01.00] a b', untimed)).data, '[00:01.00] <00:01.00>a <00:01.50>b');
 });
 
+t('a source tag cut between two words is left alone', () => {
+  const file = "lines:\n- text: a<00:05.00>b\n  start_ms: 1000\n  words:\n  - text: 'a<00:'\n    start_ms: 1000\n  - text: 05.00>b\n    start_ms: 1500\n";
+  assert.strictEqual(lyricsOf(record('[00:01.00] a<00:05.00>b', file)).data, '[00:01.00] a<00:05.00>b');
+});
+
 t('search stays under the 2 MiB answer cap', () => {
   const line = 'word '.repeat(20).trim();
   const times = Array.from({ length: 800 }, (_, i) => i);

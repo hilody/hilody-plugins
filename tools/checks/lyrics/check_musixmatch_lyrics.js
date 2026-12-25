@@ -373,6 +373,13 @@ test('word times: a line end before its last word drops only the closing tag; st
   assert.strictEqual(tagged({ ts: '1', te: '2', x, l: strings }), tagged({ ts: 1, te: 2, x, l }));
 });
 
+test('word times: a source tag cut between two words is left alone', () => {
+  const rich = () => reply({ richsync: { richsync_body: JSON.stringify(
+    [{ ts: 1, te: 2, x: 'a<00:05.00>b', l: [{ c: 'a<00:', o: 0 }, { c: '05.00>b', o: 0.5 }] }]) } });
+  const subtitle = '[00:01.00] a<00:05.00>b';
+  assert.strictEqual(wordEnv({ subtitle, rich }).lyrics('7').ok.data, subtitle);
+});
+
 test('word times: a tagged result over 1 MiB keeps the old one', () => {
   const big = baseline + '\n[02:00.00] ' + 'é'.repeat((1024 * 1024 - Buffer.byteLength(baseline) - 40) / 2 | 0);
   assert.strictEqual(wordEnv({ subtitle: big }).lyrics('7').ok.data, big);
