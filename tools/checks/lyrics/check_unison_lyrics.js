@@ -13,6 +13,15 @@ const blindingLightsFixture = JSON.parse(
   fs.readFileSync(path.join(FIXTURE_DIR, 'blinding_lights.json'), 'utf8')
 );
 
+// The app's word tag; `baseline` files are what version 3 returned.
+const stripTags = (s) => s.replace(/<(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?>/g, '');
+const read = (name) => fs.readFileSync(path.join(FIXTURE_DIR, name), 'utf8');
+const baseline = (name) => read(name + '.baseline.lrc').replace(/\n$/, '');
+const format = (fmt, lyrics) =>
+  loadModule(lyricsCode, {
+    fetch: () => mockResponse(200, { success: true, data: { id: 9, format: fmt, lyrics } }),
+  }).execute('9').ok.data;
+
 const Response = {
   success: (data) => ({ ok: data === undefined ? null : data }),
   error: (message, options) => ({ error: String(message), ...(options || {}) }),
@@ -23,7 +32,7 @@ function loadModule(code, { fetch }) {
   const factory = new Function(
     'Response',
     'fetch',
-    inlined + '\nreturn { execute, parseTtmlLines, ttmlToLyrics, cleanLrc, decodeXmlEntities, parseTtmlTime, formatLrcTime };'
+    inlined + '\nreturn { execute, parseTtmlLines, ttmlToLyrics, cleanLrc, decodeXmlEntities, parseTtmlTime, formatLrcTime, writeWords };'
   );
   return factory(Response, fetch);
 }
@@ -52,7 +61,7 @@ t('plugin manifest structure and hosts', () => {
   assert.strictEqual(manifest.metadata.name, 'Unison');
   assert.strictEqual(manifest.metadata.type, 'lyrics');
   assert.strictEqual(manifest.metadata.apiVersion, 1);
-  assert.strictEqual(manifest.metadata.version, 3);
+  assert.strictEqual(manifest.metadata.version, 4);
   assert.strictEqual(manifest.metadata.author, 'hilody');
   assert.deepStrictEqual(manifest.metadata.languages, ['*']);
   assert.deepStrictEqual(manifest.metadata.hosts, ['unison.betterlyrics.org']);
@@ -88,7 +97,9 @@ t('search.js parses the recorded TTML shape (own words)', () => {
   assert.strictEqual(item.durationMs, 201573);
   assert.ok(typeof item.lyrics === 'string' && item.lyrics.length > 100);
 
-  const lines = item.lyrics.split('\n');
+  assert.strictEqual(stripTags(item.lyrics), baseline('blinding_lights'));
+  assert.ok(item.lyrics.startsWith('[00:27.44] <00:27.44>Seven '), item.lyrics.slice(0, 80));
+  const lines = stripTags(item.lyrics).split('\n');
   assert.strictEqual(lines[0], '[00:27.44] Seven paper boxes wait');
   assert.strictEqual(lines[1], '[00:30.23] beside the quiet window while two green lampscount');
   assert.strictEqual(lines[2], '[00:32.92] the slow rain over an empty street and nobodyhurries');
@@ -105,7 +116,7 @@ t('lyrics.js fetches by ID and returns LRC', () => {
 
   assert.deepStrictEqual(calls, ['https://unison.betterlyrics.org/lyrics/19301']);
   assert.strictEqual(res.ok.type, 'lrc');
-  assert.ok(res.ok.data.startsWith('[00:27.44] Seven paper boxes wait'));
+  assert.ok(stripTags(res.ok.data).startsWith('[00:27.44] Seven paper boxes wait'));
 });
 
 t('TTML edge cases: no-space spans, background vocals, entities, timestamps, instrumental gaps', () => {
@@ -146,7 +157,7 @@ t('TTML edge cases: no-space spans, background vocals, entities, timestamps, ins
 
   const res = mod.execute('1');
   assert.strictEqual(res.ok.type, 'lrc');
-  assert.deepStrictEqual(res.ok.data.split('\n'), [
+  assert.deepStrictEqual(stripTags(res.ok.data).split('\n'), [
     '[00:12.35] together forever',
     '[01:02.35] Hello world',
     '[01:02.35] Rock & Roll <3 "It\'s OK" &lt;raw&gt;',
@@ -156,14 +167,14 @@ t('TTML edge cases: no-space spans, background vocals, entities, timestamps, ins
   ]);
 });
 
-t('enhanced LRC format strips word tags', () => {
+t('enhanced LRC format keeps word tags', () => {
   const enhanced = '[00:10.00] <00:10.00>Hello <00:10.50>world <00:11.00>again\n[00:15.20] <00:15.200>Second line\n[00:20.00]   \n';
   const mod = loadModule(lyricsCode, {
     fetch: () => mockResponse(200, { success: true, data: { id: 2, format: 'lrc', lyrics: enhanced } }),
   });
   const res = mod.execute('2');
   assert.deepStrictEqual(res.ok, {
-    data: '[00:10.00] Hello world again\n[00:15.20] Second line',
+    data: '[00:10.00] <00:10.00>Hello <00:10.50>world <00:11.00>again\n[00:15.20] <00:15.200>Second line',
     type: 'lrc',
   });
 });
@@ -257,6 +268,43 @@ t('search.js never echoes the input duration', () => {
   const res = mod.execute({ title: 'A', artist: 'B', durationMs: 200000 });
   assert.strictEqual(res.ok[0].title, 'Source Song');
   assert.ok(!('durationMs' in res.ok[0]));
+});
+
+t('TTML word times: repeats, Japanese, pauses, untimed text, backwards times', () => {
+  const data = format('ttml', read('word_timing.ttml'));
+  assert.strictEqual(stripTags(data), baseline('word_timing'));
+  assert.deepStrictEqual(data.split('\n'), [
+    // 99 ms of silence gets no closing mark, 100 ms does.
+    '[00:01.00] <00:01.00>Blue <00:01.50>tin <00:01.80>blue<00:02.00> <00:02.10>tin<00:02.50>',
+    '[00:04.00] <00:04.00>青い<00:04.30>はこ<00:04.60><00:04.70>と <00:05.00>かみ<00:05.50>',
+    '[00:06.50] <00:06.50>oh <00:06.50>paper and<00:06.70> <00:07.00>string',
+    '[00:09.50] late early',
+    '[00:12.00] no spans here',
+  ]);
+});
+
+t('word tags stay at their place around collapsed and trimmed spaces', () => {
+  const data = format('lrc', read('enhanced.lrc'));
+  assert.strictEqual(stripTags(data), stripTags(baseline('enhanced')));
+  assert.deepStrictEqual(data.split('\n'), [
+    '[00:10.00] <00:10.00>Blue <00:10.50>tin <00:11.00>box<00:11.40>',
+    '[00:12.00] <00:12.00>Paper <00:12.50>and <00:12.90><00:13.00>string',
+    '[00:14.00][00:30.00] <00:14.00>twice <00:14.50>over',
+    '[00:16.00] <0:16>old <00:16:50>marks <00:16.900>here',
+    '[00:21.00] <00:21.00>wide　<00:21.50>gap',
+    'untimed row',
+    '[00:23.00] 1 <2 <00:23.10>3',
+    '[00:24.00] no tags at all',
+  ]);
+});
+
+t('a TTML line the words do not cover, or with a literal tag, stays untagged', () => {
+  const { writeWords } = loadModule(lyricsCode, {});
+  const word = (text, beginMs) => ({ text, beginMs, endMs: beginMs + 100 });
+  assert.strictEqual(writeWords(0, 'paper string', [word('paper', 0), word('tin', 200)]), 'paper string');
+  assert.strictEqual(writeWords(0, 'paper string', [word('paper', 0)]), 'paper string');
+  assert.strictEqual(writeWords(0, 'paper string', [word('string', 0)]), 'paper string');
+  assert.strictEqual(writeWords(0, 'a <00:01> b', [word('a', 0), word('<00:01>', 200), word('b', 400)]), 'a <00:01> b');
 });
 
 console.log('check_unison_lyrics: ' + n + ' tests passed');

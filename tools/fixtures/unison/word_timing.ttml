@@ -1,0 +1,7 @@
+<tt><body dur="00:20.000">
+<p begin="1s" end="3s"><span begin="1.000" end="1.401">Blue</span> <span begin="1.500" end="1.800">tin</span> <span begin="1.800" end="2.000">blue</span> <span begin="2.100" end="2.500">tin</span></p>
+<p begin="4s" end="6s"><span begin="4.000" end="4.300">青い</span><span begin="4.300" end="4.600">はこ</span><span begin="4.700" end="5.000">と</span>　<span begin="5.000" end="5.500">かみ</span></p>
+<p begin="6s" end="8s">oh <span begin="6.500" end="6.700">paper</span> and <span begin="7.000">string</span></p>
+<p begin="9s" end="10s"><span begin="9.500" end="9.600">late</span> <span begin="9.400" end="9.500">early</span></p>
+<p begin="12s" end="13s">no spans here</p>
+</body></tt>

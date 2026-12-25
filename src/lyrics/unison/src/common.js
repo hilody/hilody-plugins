@@ -357,6 +357,52 @@ function buildLineText(words) {
   return out.replace(/[ ]+/g, ' ').trim();
 }
 
+// The word tag form Hilody reads; removing every match must give back `text`.
+var WORD_TAG = /<(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?>/g;
+
+function wordTag(ms) {
+  return '<' + formatLrcTime(ms).slice(1, -1) + '>';
+}
+
+// `text` with word times inserted, or `text` unchanged when the words do not
+// cover it or their times go backwards. Whitespace stays with the word before.
+function writeWords(lineMs, text, words) {
+  var out = '';
+  var pos = 0;
+  var last = 0;
+  var prevEnd = null;
+  var timed = false;
+  var backwards = false;
+  function mark(ms) {
+    if (ms < last) backwards = true;
+    last = ms;
+    return wordTag(ms);
+  }
+  for (var i = 0; i < words.length; i++) {
+    var core = words[i].text.replace(/ +/g, ' ').trim();
+    if (!core) continue;
+    var at = text.indexOf(core, pos);
+    if (at < 0 || text.slice(pos, at).trim()) return text;
+    // An untimed word joins the one before; first in the line, it takes the line time.
+    var head = '';
+    var gap = text.slice(pos, at);
+    if (words[i].beginMs != null) {
+      if (prevEnd != null && words[i].beginMs - prevEnd >= 100) head = mark(prevEnd);
+      gap += mark(words[i].beginMs);
+      prevEnd = words[i].endMs;
+      timed = true;
+    } else if (!out) {
+      gap += mark(lineMs);
+    }
+    out += head + gap + core;
+    pos = at + core.length;
+  }
+  if (!timed || text.slice(pos).trim()) return text;
+  if (prevEnd != null) out += mark(prevEnd);
+  out += text.slice(pos);
+  return !backwards && out.replace(WORD_TAG, '') === text ? out : text;
+}
+
 function ttmlToLyrics(ttml) {
   var lines = parseTtmlLines(ttml);
   if (lines.length === 0) return null;
@@ -375,7 +421,7 @@ function ttmlToLyrics(ttml) {
     var line = lines[j];
     if (hasTimed && line.beginMs == null) continue;
     var prefix = hasTimed ? formatLrcTime(line.beginMs) + ' ' : '';
-    out.push(prefix + line.text);
+    out.push(prefix + (hasTimed ? writeWords(line.beginMs, line.text, line.words) : line.text));
     if (line.reading) readings.push(prefix + line.reading);
   }
 
@@ -389,7 +435,36 @@ function ttmlToLyrics(ttml) {
   return result;
 }
 
-// Strip enhanced word-level tags like <00:12.34> or <1:02.345> from LRC.
+// Put the word tags of `rest` back into `text`, which is `rest` without them,
+// whitespace runs collapsed and ends trimmed.
+function keepWordTags(rest, text) {
+  // split() with one capture group alternates text and tags.
+  var parts = rest.split(/(<\d{1,3}:\d{2}(?:\.\d{1,3})?>)/);
+  if (parts.length === 1) return text;
+  var joined = '';
+  var marks = [];
+  for (var i = 0; i < parts.length; i++) {
+    if (i % 2) {
+      marks.push({ at: joined.length, tag: parts[i] });
+      continue;
+    }
+    var chunk = parts[i].replace(/[ \t]+/g, ' ');
+    if (!joined || joined.charAt(joined.length - 1) === ' ') chunk = chunk.replace(/^ /, '');
+    joined += chunk;
+  }
+  var lead = joined.length - joined.replace(/^\s+/, '').length;
+  var out = '';
+  var pos = 0;
+  for (var j = 0; j < marks.length; j++) {
+    var at = Math.max(pos, Math.min(marks[j].at - lead, text.length));
+    out += text.slice(pos, at) + marks[j].tag;
+    pos = at;
+  }
+  out += text.slice(pos);
+  return out.replace(/<\d{1,3}:\d{2}(?:\.\d{1,3})?>/g, '') === text ? out : text;
+}
+
+// Clean LRC whitespace; word-level tags like <00:12.34> are kept.
 function cleanLrc(raw) {
   if (typeof raw !== 'string') return '';
   var lines = raw.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
@@ -401,7 +476,8 @@ function cleanLrc(raw) {
     if (m) {
       var text = m[2].replace(/[ \t]+/g, ' ').trim();
       if (text) {
-        out.push(m[1] + ' ' + text);
+        var rest = lines[i].replace(/^(?:\[\d{1,3}:\d{2}(?:\.\d{1,3})?\])+\s*/, '');
+        out.push(m[1] + ' ' + keepWordTags(rest, text));
       }
     } else {
       var trimmed = line.trim();

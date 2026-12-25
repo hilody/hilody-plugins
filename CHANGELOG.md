@@ -28,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Anime Song Lyrics v3** — Return the original lyrics with furigana and separate Romaji; the section option and the English translation are gone.
 - **Unison v2** — Return transliterations, also for lyrics delivered with search results.
 - **BiniLyrics v2** — Include transliterations in lyrics and inline search results.
+- **Unison v4** — Keep word-by-word times from TTML and enhanced LRC.
 - **BiniLyrics v4** — Keep word-by-word times in synced lyrics.
 - **NetEase Cloud Music v7** — Request Japanese Romaji and normalize LRC timestamps.
 - Rebranded plugin metadata, user agents, and UI copy to Hilody.
