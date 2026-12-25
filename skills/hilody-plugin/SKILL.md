@@ -113,7 +113,7 @@ Tell the user:
 2. Read the list of hosts on the install screen, then **Install**.
 3. Where it shows up: a music source in **Online**; lyrics and translation in **Settings › Lyrics**, where a lyrics plugin installed from a file has to be switched on first; song info under **Find info online** when editing a song; AI chat in the settings of the AI chat.
 4. Its settings are on the plugin's own page in **Settings › Plugins**.
-5. If something fails, open the plugin's page, then **Logs**, and send you what it says.
+5. If something fails, open the plugin's page, then **Log**, and send you what it says.
 
 In Vietnamese the names are **Cài đặt › Plugin**, **Tùy chọn khác › Cài từ tệp…**, **Cài**, **Trực tuyến**, **Cài đặt › Lời bài**, **Tìm thông tin trên mạng**, **Nhật ký**.
 
