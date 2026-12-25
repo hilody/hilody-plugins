@@ -165,6 +165,41 @@ python3 tools/build.py             # build dist/ packages and the three catalogu
 node tools/check.js                # run offline checks (ai-chat, translate, metadata, catalogues, subtitle rules)
 ```
 
+### Chat skills (`skills.json`)
+
+A chat skill is one text file of instructions for AI chat, `chat-skills/<id>/SKILL.md` (`skills/` is something else: the agent skill for writing plugins). `python3 tools/build.py` writes [`skills.json`](./skills.json) from those files and `node tools/check.js` checks both. To publish your own, put the same layout in your repository:
+
+```json
+{
+  "metadata": { "name": "My skills", "author": "me" },
+  "data": [],
+  "skills": [
+    {
+      "id": "running-playlist", "schema": 1, "version": 1,
+      "name": "Music for a run", "author": "me",
+      "description": "Makes a playlist as long as your run",
+      "tools": ["search_library", "get_track_info", "create_playlist"],
+      "path": "chat-skills/running-playlist/SKILL.md",
+      "size": 1480, "sha256": "<64 hex characters>"
+    }
+  ]
+}
+```
+
+| Field | Rule |
+| :--- | :--- |
+| `id` | required, `a-z 0-9 _ -`, at most 64, unique; the folder name and the `name` in the file |
+| `schema` | required, `1` |
+| `version` | required, 1 to 1000000; raise it on every change, or installed copies never update |
+| `name` | required, 1 to 40 characters; `hilody-display-name` in the file |
+| `description` | required, 1 to 1024 characters |
+| `author` | optional, at most 80 characters |
+| `tools` | required, at most 64 names, the same as `allowed-tools` in the file; `[]` when the file says `hilody-tools: "none"` |
+| `path` | required, address of the `SKILL.md` |
+| `size`, `sha256` | required, of the exact bytes of the file (at most 64 KiB) |
+
+Two common mistakes: `data` must always be there (`[]` when you publish no plugins), and the tool list must always be declared, even when it is empty.
+
 ### Documentation
 
 - **Agent skill for writing plugins**: [`skills/hilody-plugin/`](./skills/hilody-plugin/): starter plugins for every kind, a checker and a runner; people can follow its [`SKILL.md`](./skills/hilody-plugin/SKILL.md) as well
