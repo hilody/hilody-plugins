@@ -719,34 +719,26 @@ function declares(bare, word) {
     `\\([^()]*(?<![.\\w$])${w}[^()]*\\)\\s*=>|(?<![.\\w$])${w}\\s*=>`,
     `catch\\s*\\(\\s*${w}`,
     `(?<![.\\w$])${w}\\s*\\([^()]*\\)\\s*\\{`, // a method
-    `(?<![.\\w$])${w}\\s*(:|=(?!=))`,
+    `(?<![.\\w$])${w}\\s*=(?!=)`,
   ].join('|')).test(bare);
 }
 
-/** How a file defines `execute`: only a property of the global object is found by the app. */
-function executeIn(bare) {
-  const depth = [];
-  let open = 0;
-  for (let i = 0; i < bare.length; i++) {
-    if ('})]'.includes(bare[i])) open--;
-    depth[i] = open;
-    if ('{(['.includes(bare[i])) open++;
+/** Whether `word execute;` after the code is a redeclaration. It is only compiled, never run. */
+function clashes(source, word) {
+  try {
+    new vm.Script(`${source}\n;${word} execute;`);
+    return false;
+  } catch (e) {
+    return true;
   }
-  const found = { global: false };
-  const pattern = /(?<![.\w$])(?:(function)\s+execute(?![\w$])|(const|let)\s+execute(?![\w$])|(var\s+)?(globalThis\s*\.\s*)?execute\s*=(?![=>]))/g;
-  for (const m of bare.matchAll(pattern)) {
-    const [, fn, lexical, declared, explicit] = m;
-    if (depth[m.index] === 0) {
-      if (lexical) found.lexical = m.index;
-      else found.global = true;
-    } else if (!fn && !lexical && !declared) {
-      // "execute = ..." or "globalThis.execute = ..." inside a block still makes a global.
-      found.assigned = m.index;
-    } else if (explicit) {
-      found.assigned = m.index;
-    }
-  }
-  return found;
+}
+
+/** How a file defines `execute`: the app finds only a property of the global object. */
+function executeIn(source, { code, bare }) {
+  if (clashes(source, 'var')) return 'lexical'; // const, let or class
+  if (clashes(source, 'let')) return 'global'; // var or function
+  const set = /(?<![\w$])execute\s*=(?![=>])|(?<![\w$])function\s+execute(?![\w$])|(?<![\w$])assign\s*\([^)]*(?<![\w$])execute(?![\w$])/;
+  return set.test(bare) || /\[\s*(['"])execute\1\s*\]\s*=|defineProperty\s*\([^)]*(['"])execute\2/.test(code) ? 'maybe' : 'none';
 }
 
 function checkScripts({ manifest, scripts }, error, warn) {
@@ -824,6 +816,9 @@ function checkScripts({ manifest, scripts }, error, warn) {
       if (!(called || member || constructed) || declares(allBare, word)) continue;
       error(at(name, file.bare, m.index), `${word} does not exist in the app's script engine`);
     }
+    for (const m of file.bare.matchAll(/\.\s*(then|finally)\s*\(/g)) {
+      warn(at(name, file.bare, m.index), `what is passed to .${m[1]}() never runs in the app: host calls are synchronous, use their result directly`);
+    }
     const asyncExecute = /async\s+function\s+execute\b|(?<![.\w$])(?:globalThis\s*\.\s*)?execute\s*=\s*async\b/.exec(file.bare);
     if (asyncExecute) error(at(name, file.bare, asyncExecute.index), 'execute must not be async: a promise is not a result');
   }
@@ -831,14 +826,13 @@ function checkScripts({ manifest, scripts }, error, warn) {
     if (!lexed.has(entry)) continue;
     const reached = new Set([entry]);
     for (const name of reached) for (const next of loadsOf.get(name) || []) reached.add(next);
-    const found = [...reached].filter((n) => lexed.has(n)).map((n) => ({ name: n, ...executeIn(lexed.get(n).bare) }));
-    if (found.some((f) => f.global)) continue;
-    const lexical = found.find((f) => f.lexical !== undefined);
-    const nested = found.find((f) => f.assigned !== undefined);
+    const found = [...reached].filter((n) => lexed.has(n)).map((n) => ({ name: n, how: executeIn(scripts.get(n), lexed.get(n)) }));
+    if (found.some((f) => f.how === 'global')) continue;
+    const lexical = found.find((f) => f.how === 'lexical');
     if (lexical) {
-      error(at(lexical.name, lexed.get(lexical.name).bare, lexical.lexical), 'a const or let "execute" is not a global: declare it with "function execute(input)"');
-    } else if (nested) {
-      warn(`script.${key}`, 'not checked here: "execute" is only assigned inside a block; it must have run by the time the app calls it');
+      error(`src/${lexical.name}`, 'a const or let "execute" (or a class) is not a global: declare it with "function execute(input)"');
+    } else if (found.some((f) => f.how === 'maybe')) {
+      warn(`script.${key}`, 'not checked here: "execute" is only set while the script runs; it must be a global by the time the app calls it');
     } else if ([...reached].some((n) => dynamicLoad.has(n))) {
       warn(`script.${key}`, 'not checked here: no "execute" in the files loaded by a literal name');
     } else {
@@ -881,8 +875,13 @@ module.exports = {
 };
 
 if (require.main === module) {
+  const usage = 'usage: node check.js <plugin folder | plugin.zip>';
+  if (/^(--help|-h)$/.test(process.argv[2])) {
+    console.log(usage);
+    process.exit(0);
+  }
   if (process.argv.length !== 3) {
-    console.error('usage: node check.js <plugin folder | plugin.zip>');
+    console.error(usage);
     process.exit(2);
   }
   const problems = check(process.argv[2]);

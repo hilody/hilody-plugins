@@ -18,7 +18,7 @@ const { spawnSync } = require('child_process');
 
 const SKILL = path.join(__dirname, '..', '..', '..', 'skills', 'hilody-plugin');
 const { check, parseManifest } = require(path.join(SKILL, 'scripts', 'check.js'));
-const { run, validate, CHILD } = require(path.join(SKILL, 'scripts', 'run.js'));
+const { run, validate, wallTime, CHILD } = require(path.join(SKILL, 'scripts', 'run.js'));
 const TEMPLATES = path.join(SKILL, 'templates');
 
 const template = (name) => path.join(TEMPLATES, name);
@@ -522,14 +522,19 @@ function plugin(name, manifest, script) {
 
   clean('function execute() {}');
   clean('var execute = function () {};');
-  clean('globalThis.execute = function () {};');
-  clean('execute = function () {};');
+  clean('var a = `x${1 ? `{` : ""}y`; function execute() {}');
+  clean('if (1) /["{]/.test("a"); function execute() {}');
+  clean('var i = 0; while (i++ / 2 < 1) {} function execute() {}');
   found('var x = 1;', 'error', /no global function execute/);
-  found('function a() { function execute() {} }', 'error', /no global function execute/);
   found('var s = "function execute() {}";', 'error', /no global function execute/);
   found('const execute = () => 1;', 'error', /const or let/);
   found('let execute = function () {};', 'error', /const or let/);
-  found('(function () { globalThis.execute = function () {}; })();', 'warning', /not checked here/);
+  found('const API = "x", execute = function () {};', 'error', /const or let/);
+  for (const code of ['(function () { globalThis.execute = function () {}; })();', 'execute = function () {};', 'this["execute"] = function () {};',
+    '(function (g) { g.execute = function () {}; })(this);', 'if (1) { function execute() {} }']) {
+    found(code, 'warning', /not checked here/);
+  }
+  found(body('fetch("https://api.example.com/").then(function () {});'), 'warning', /never runs/);
   for (const code of ['async function execute() {}', 'var execute = async () => 1;', 'globalThis.execute = async function () {};']) {
     found(code, 'error', /must not be async/);
   }
@@ -539,6 +544,7 @@ function plugin(name, manifest, script) {
     found(body(code), 'error', /does not exist/);
   }
   clean(body('if (typeof URL !== "undefined") new URL("x");'));
+  found(body('var o = { process: 1 }; process.env;'), 'error', /does not exist/);
   clean(body('var o = { eval() {} }; o.eval(); [f].map(function (setTimeout) { setTimeout(); });'));
   clean(body('load("s" + ".js"); var t = "load(\'gone.js\') setTimeout(x)"; // require(x)'));
   found(body('load("gone.js")'), 'error', /there is no src\/gone\.js/);
@@ -606,6 +612,8 @@ function plugin(name, manifest, script) {
   failsWith('return Response.success([new Array(2097160).join("a")]);', /over 2 MiB/);
   failsWith('var v = new Array(66000).join("a"); localStorage.setItem("k", v); return Response.success([]);', /QuotaExceededError/);
   // A translate plugin may ask for a short wall time; the others are fixed.
+  assert.deepStrictEqual([['streaming', 'autocomplete'], ['streaming', 'search'], ['lyrics', 'search'], ['metadata', 'song'], ['ai-chat', 'chat']]
+    .map(([kind, key]) => wallTime({ kind, root: {} }, key)), [5900, 20900, 30900, 30000, 300000]);
   const quick = plugin('quick', {
     metadata: { apiVersion: 1, type: 'translate', name: 'N', version: 1, hosts: ['api.example.com'] },
     script: { translate: 's.js' },
@@ -636,6 +644,11 @@ function plugin(name, manifest, script) {
   }, 'function execute() { return Response.success([localConfig.getItem("model")]); }');
   assert.deepStrictEqual(run(typed, 'autocomplete', {}, { config: { model: 'my-own' } }).data, ['my-own']);
 
+  // Unlike the other kinds, "no such song" stands even after a 503.
+  const unsure = plugin('unsure', { metadata: { apiVersion: 1, type: 'metadata', name: 'N', version: 1, hosts: ['api.example.com'] }, script: { song: 's.js' } },
+    'function execute() { fetch("https://api.example.com/"); return Response.success([]); }');
+  assert.strictEqual(run(unsure, 'song', { title: 'T', artist: '' }, { fake: reply('', 503) }).outcome, 'success');
+
   // The command line: 0 accepted, 1 refused, 2 wrong usage, 3 cannot tell.
   const code = (body, ...args) => cli(RUN, plugin('cli', manifest, `function execute() { ${body} }`), 'autocomplete', ...args);
   const done = code('return Response.success([]);');
@@ -650,6 +663,10 @@ function plugin(name, manifest, script) {
   assert.strictEqual(code('Html.parse(""); return Response.success([]);').status, 3);
   assert.strictEqual(cli(RUN).status, 2);
   assert.strictEqual(code('', 'not json').status, 2);
+  const fakes = path.join(temp, 'fakes.json');
+  fs.writeFileSync(fakes, '[{ "status": 200 }]');
+  assert.strictEqual(code('return Response.success([]);', '{}', '--fake', fakes).status, 2);
+  assert.strictEqual(cli(CHECK, '--help').status, 0);
   const help = cli(RUN, '--help');
   assert.strictEqual(help.status, 0);
   assert.match(help.stdout, /not checked here:/);
@@ -664,6 +681,31 @@ for (const [address, family] of [['127.0.0.1', 4], ['10.1.2.3', 4], ['192.168.1.
     encoding: 'utf8',
   });
   assert.deepStrictEqual(JSON.parse(child.stdout), { error: 'BlockedHostError' }, address);
+}
+
+// A real request names itself like the app, unpacks gzip and goes to the address that was checked.
+for (const [own, agent] of [[{}, /^Hilody /], [{ 'User-Agent': 'Mine/1' }, /^Mine/]]) {
+  const fake = `
+    require('dns').promises.lookup = async () => [{ address: '93.184.216.34', family: 4 }];
+    require('https').request = (url, options) => {
+      const req = new (require('events'))();
+      const sent = {};
+      req.setHeader = (name, value) => { sent[name.toLowerCase()] = value; };
+      req.hasHeader = (name) => name in sent;
+      for (const name in options.headers) req.setHeader(name, options.headers[name]);
+      req.end = () => options.lookup('api.example.com', {}, (e, address) => setImmediate(() => {
+        const res = require('stream').Readable.from([require('zlib').gzipSync(JSON.stringify({ sent, address }))]);
+        req.emit('response', Object.assign(res, { statusCode: 200, headers: { 'content-encoding': 'gzip' } }));
+      }));
+      return req;
+    };`;
+  const child = spawnSync(process.execPath, ['-e', fake + CHILD], {
+    input: JSON.stringify({ url: 'https://api.example.com/', host: 'api.example.com', method: 'GET', headers: own, body: null, timeout: 5000 }),
+    encoding: 'utf8',
+  });
+  const seen = JSON.parse(Buffer.from(JSON.parse(child.stdout).body, 'base64'));
+  assert.match(seen.sent['user-agent'], agent);
+  assert.strictEqual(seen.address, '93.184.216.34');
 }
 
 console.log(`ok templates (${verdicts.cases.length} manifest and ${results.cases.length} result verdicts of the app at ${verdicts.appCommit})`);

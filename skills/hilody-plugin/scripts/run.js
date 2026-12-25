@@ -60,12 +60,16 @@ process.stdin.on('data', (c) => chunks.push(c)).on('end', async () => {
     if (found.some((f) => blocked.check(f.address, f.family === 6 ? 'ipv6' : 'ipv4'))) return out({ error: 'BlockedHostError' });
     const pinned = (host, options, done) => (options.all ? done(null, found) : done(null, found[0].address, found[0].family));
     const req = require('https').request(q.url, { method: q.method, headers: q.headers, lookup: pinned, agent: false, signal: AbortSignal.timeout(q.timeout) });
+    // The app names itself and unpacks gzip.
+    if (!req.hasHeader('user-agent')) req.setHeader('user-agent', 'Hilody (+https://github.com/hilody/hilody)');
+    req.setHeader('accept-encoding', 'gzip');
     if (q.body) req.setHeader('content-length', Buffer.byteLength(q.body));
     req.end(q.body || undefined);
     const res = await new Promise((resolve, reject) => req.on('response', resolve).on('error', reject));
     const parts = [];
     let size = 0;
-    for await (const part of res) {
+    const gzip = /^gzip$/i.test(res.headers['content-encoding'] || '');
+    for await (const part of gzip ? res.pipe(require('zlib').createGunzip()) : res) {
       size += part.length;
       if (size > ${MAX_RESPONSE}) {
         req.destroy();
@@ -535,7 +539,7 @@ function checkLyricsSearch(data, ctx) {
     else if (!within(label(item.title), 1, 512)) problem = '"title" must be 1 to 512 characters';
     else if (!within(label(item.artist), 1, 512)) problem = '"artist" must be 1 to 512 characters';
     else if (isSet(item.album) && typeof item.album !== 'string') problem = '"album" must be a string';
-    else if (isSet(item.durationMs) && !(Number.isInteger(item.durationMs) && item.durationMs > 0)) problem = '"durationMs" must be a whole number above 0';
+    else if (isSet(item.durationMs) && !(Number.isSafeInteger(item.durationMs) && item.durationMs > 0)) problem = '"durationMs" must be a whole number above 0';
     else if (isSet(item.lyrics) && (typeof item.lyrics !== 'string' || Buffer.byteLength(item.lyrics) > MIB)) problem = '"lyrics" must be a string of at most 1 MiB';
     else if (seen.has(id)) problem = '"id" repeats an earlier result';
     if (problem) drop(problem);
@@ -643,7 +647,7 @@ function checkGenre(data, ctx) {
 
 /** The URL of `stream`: absolute https, no user or written port; spaces and non-ASCII pass. */
 function streamUrl(value) {
-  if (!isToken(value) || !/^https:\/\//i.test(value) || /^https:\/\/(\[[^\]]*\]|[^/?#:]*):/i.test(value)) return null;
+  if (!isToken(value) || !/^https:\/\/[^/]/i.test(value) || /^https:\/\/(\[[^\]]*\]|[^/?#:]*):/i.test(value)) return null;
   try {
     const url = new URL(value);
     return url.username || url.password || url.port ? null : url;
@@ -789,7 +793,7 @@ function checkChat(data, ctx) {
   if (!Array.isArray(calls) || calls.length > 8) return void out.refused.push('"toolCalls" must be an array of at most 8');
   // Hidden characters are not text.
   // The app's sanitizeText: these show nothing, so they are not text.
-  const hidden = /[\x00-\x08\x0b-\x1f\x7f-\x9f\xad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180e\u200b-\u200f\u202a-\u202e\u2060-\u206f\u3164\ufeff\uffa0\ufff0-\ufffb\u{1bca0}-\u{1bca3}\u{1d173}-\u{1d17a}\u{e0000}-\u{e00ff}\u{e01f0}-\u{e0fff}]/gu;
+  const hidden = /[\x00-\x08\x0b-\x1f\x7f-\x9f\xad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180e\u200b-\u200f\u202a-\u202e\u2060-\u206f\u3164\ufe00-\ufe0f\ufeff\uffa0\ufff0-\ufffb\u{1bca0}-\u{1bca3}\u{1d173}-\u{1d17a}\u{e0000}-\u{e00ff}\u{e01f0}-\u{e0fff}]/gu;
   if (typeof data.text === 'string' && !data.text.replace(hidden, '').trim()
     && !calls.length && data.finish !== 'blocked') out.refused.push('empty reply');
   const offered = ((input && input.tools) || []).map((t) => t.name);
@@ -991,7 +995,7 @@ function run(target, key, input, { config = {}, fake = null } = {}) {
   return out;
 }
 
-module.exports = { run, validate, CHILD };
+module.exports = { run, validate, wallTime, CHILD };
 
 const USAGE = 'usage: node run.js <folder> <script> [input JSON] [--config file.json] [--fake replies.json] [--json]';
 
@@ -1019,6 +1023,9 @@ function main(argv) {
     input = JSON.parse(rawInput);
     for (const name of ['config', 'fake']) {
       if (name in flags) options[name] = JSON.parse(fs.readFileSync(flags[name], 'utf8'));
+    }
+    if (options.fake && !(Array.isArray(options.fake) && options.fake.every((f) => isObject(f) && typeof f.url === 'string'))) {
+      throw new Error('--fake is a list of objects that each have a "url", a part of the requested address');
     }
   } catch (e) {
     console.error(`cannot read the input, --config or --fake: ${e.message}`);
