@@ -605,7 +605,13 @@ function plugin(name, manifest, script) {
   failsWith(`fetch(${URL_}); return Response.success([]);`, /InvalidResponseError/, { fake: reply('a'.repeat(4 * 1024 * 1024 + 1)) });
   failsWith('return Response.success([new Array(2097160).join("a")]);', /over 2 MiB/);
   failsWith('var v = new Array(66000).join("a"); localStorage.setItem("k", v); return Response.success([]);', /QuotaExceededError/);
-  failsWith('for (;;) {}', /timeout/);
+  // A translate plugin may ask for a short wall time; the others are fixed.
+  const quick = plugin('quick', {
+    metadata: { apiVersion: 1, type: 'translate', name: 'N', version: 1, hosts: ['api.example.com'] },
+    script: { translate: 's.js' },
+    translate: { languages: ['vi'], timeoutSec: 1 },
+  }, 'function execute() { for (;;) {} }');
+  assert.match(run(quick, 'translate', {}).refused.join(), /timeout: over 1900 ms/);
 
   // A failed request behind an empty answer is what the app reports.
   const swallow = `try { fetch(${URL_}); } catch (e) {} return Response.success([]);`;
