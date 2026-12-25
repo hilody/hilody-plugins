@@ -165,6 +165,41 @@ python3 tools/build.py             # đóng gói vào dist/ và ghi ba tệp dan
 node tools/check.js                # chạy bộ kiểm tra offline (ai-chat, translate, metadata, danh mục, subtitle)
 ```
 
+### Skill cho Trò chuyện AI (`skills.json`)
+
+Một skill là một tệp chữ chứa lời dặn cho Trò chuyện AI, đặt ở `chat-skills/<id>/SKILL.md` (thư mục `skills/` là thứ khác: Agent Skill để viết plugin). `python3 tools/build.py` ghi [`skills.json`](./skills.json) từ các tệp đó, `node tools/check.js` kiểm cả hai. Muốn tự đăng skill thì làm đúng cách xếp này trong kho của bạn:
+
+```json
+{
+  "metadata": { "name": "Skill của tôi", "author": "toi" },
+  "data": [],
+  "skills": [
+    {
+      "id": "running-playlist", "schema": 1, "version": 1,
+      "name": "Nhạc cho buổi chạy", "author": "toi",
+      "description": "Tạo playlist vừa đúng thời lượng buổi chạy",
+      "tools": ["search_library", "get_track_info", "create_playlist"],
+      "path": "chat-skills/running-playlist/SKILL.md",
+      "size": 1480, "sha256": "<64 ký tự hex>"
+    }
+  ]
+}
+```
+
+| Trường | Luật |
+| :--- | :--- |
+| `id` | bắt buộc, `a-z 0-9 _ -`, tối đa 64, không trùng; là tên thư mục và `name` trong tệp |
+| `schema` | bắt buộc, `1` |
+| `version` | bắt buộc, 1 đến 1000000; sửa gì cũng phải tăng, nếu không bản đã cài không bao giờ được cập nhật |
+| `name` | bắt buộc, 1 đến 40 ký tự; là `hilody-display-name` trong tệp |
+| `description` | bắt buộc, 1 đến 1024 ký tự |
+| `author` | tuỳ chọn, tối đa 80 ký tự |
+| `tools` | bắt buộc, tối đa 64 tên, trùng với `allowed-tools` trong tệp; `[]` khi tệp ghi `hilody-tools: "none"` |
+| `path` | bắt buộc, địa chỉ tệp `SKILL.md` |
+| `size`, `sha256` | bắt buộc, tính đúng trên các byte của tệp (tối đa 64 KiB) |
+
+Hai điều hay sai: `data` luôn phải có (không đăng plugin thì ghi `[]`), và danh sách công cụ luôn phải khai, kể cả khi rỗng.
+
 ### Tài liệu tham khảo
 
 - **Agent skill để viết plugin**: [`skills/hilody-plugin/`](./skills/hilody-plugin/): mẫu cho mọi loại plugin, công cụ kiểm tra và công cụ chạy thử; người viết tay cũng làm theo [`SKILL.md`](./skills/hilody-plugin/SKILL.md) được
