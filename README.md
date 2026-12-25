@@ -39,7 +39,7 @@ Official plugin repository for [Hilody](https://github.com/hilody/hilody) — co
 | J-Lyric | None | Japanese lyrics from J-Lyric, with furigana when the page has it |
 | Kugou Music | None | Synced LRC with word-by-word times (Chinese & international) |
 | Kuwo Music | None | Synced LRC (Chinese & international) |
-| LRCLIB | None | Open community synced LRC & plain text database |
+| LRCLIB | None | Open community synced LRC (word-by-word when available) & plain text database |
 | Lyrical Nonsense | None | Original J-Pop and K-Pop lyrics with furigana and separate Romanization |
 | Lyrics.ovh | None | Global plain text lyrics via public JSON API |
 | Megalobiz | Optional API key | Synced LRC via public developer API |

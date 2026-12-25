@@ -1,0 +1,69 @@
+[
+ {
+  "artistName": "The Invented",
+  "albumName": "Fixtures",
+  "duration": 90,
+  "instrumental": false,
+  "plainLyrics": "plain words",
+  "id": 1,
+  "trackName": "Paper Kites",
+  "syncedLyrics": "[00:01.00] green lanterns drift\n[00:05.00] don't wake the harbour\n[00:09.00] \"quiet\" tin moon\n[00:13.00] seven paper boats\n[00:17.00] the clocks are soft\n[00:21.00] Salt And Cedar\n[00:25.00] echo <00:25.50> valley\n[00:29.00][00:61.00] round again\n[00:33.00] backwards little song\n[00:37.00] one more lamp\n[00:41.00] twin line\n[00:41.05] twin line\n[00:45.00] no ending here\n[00:49.00]\n[00:53.00] last amber kite\n[00:57.00] short of one word\n",
+  "hasWordSync": true,
+  "lyricsfile": "version: '1.0'\nmetadata:\n  title: Paper Kites\n  duration_ms: 90000\nlines:\n- text: green lanterns drift\n  start_ms: 1000\n  end_ms: 3000\n  words:\n  - text: 'green '\n    start_ms: 1000\n  - text: 'lanterns '\n    start_ms: 1300\n  - text: drift\n    start_ms: 1600\n- text: don't wake the harbour\n  start_ms: 5000\n  end_ms: 7000\n  words:\n  - text: 'don''t '\n    start_ms: 5000\n  - text: 'wake '\n    start_ms: 5300\n  - text: 'the '\n    start_ms: 5600\n  - text: harbour\n    start_ms: 5900\n- text: \"\\\"quiet\\\" tin moon\"\n  start_ms: 9040\n  end_ms: 11040\n  words:\n  - text: '\"quiet\" '\n    start_ms: 9040\n  - text: 'tin '\n    start_ms: 9340\n  - text: moon\n    start_ms: 9640\n- text: seven paper boats\n  start_ms: 12900\n  end_ms: 14900\n  words:\n  - text: 'seven '\n    start_ms: 12900\n  - text: 'paper '\n    start_ms: 13200\n  - text: boats\n    start_ms: 13500\n- text: the clocks are soft\n  start_ms: 17101\n  end_ms: 19101\n  words:\n  - text: 'the '\n    start_ms: 17101\n  - text: 'clocks '\n    start_ms: 17401\n  - text: 'are '\n    start_ms: 17701\n  - text: soft\n    start_ms: 18001\n- text: salt and cedar\n  start_ms: 21000\n  end_ms: 23000\n  words:\n  - text: 'salt '\n    start_ms: 21000\n  - text: 'and '\n    start_ms: 21300\n  - text: cedar\n    start_ms: 21600\n- text: echo <00:25.50> valley\n  start_ms: 25000\n  end_ms: 27000\n  words:\n  - text: 'echo '\n    start_ms: 25000\n  - text: '<00:25.50> '\n    start_ms: 25300\n  - text: valley\n    start_ms: 25600\n- text: '[00:61.00] round again'\n  start_ms: 29000\n  end_ms: 31000\n  words:\n  - text: '[00:61.00] '\n    start_ms: 29000\n  - text: 'round '\n    start_ms: 29300\n  - text: again\n    start_ms: 29600\n- text: backwards little song\n  start_ms: 33000\n  end_ms: 35000\n  words:\n  - text: 'backwards '\n    start_ms: 33000\n  - text: 'little '\n    start_ms: 33900\n  - text: song\n    start_ms: 33500\n- text: one more lamp\n  start_ms: 37000\n  end_ms: 39000\n  words:\n  - text: 'one '\n    start_ms: 37000\n  - text: lamp\n    start_ms: 37500\n- text: twin line\n  start_ms: 41000\n  end_ms: 43000\n  words:\n  - text: 'twin '\n    start_ms: 41000\n  - text: line\n    start_ms: 41300\n- text: no ending here\n  start_ms: 45000\n  words:\n  - text: 'no '\n    start_ms: 45000\n  - text: 'ending '\n    start_ms: 45300\n  - text: here\n    start_ms: 45600\n- text: last amber kite\n  start_ms: 53000\n  end_ms: 55000\n  words:\n  - text: 'last '\n    start_ms: 53000\n  - text: 'amber '\n    start_ms: 53300\n  - text: kite\n    start_ms: 53600\n- text: short of one word\n  start_ms: 57000\n  end_ms: 59000\n  words:\n  - text: 'short '\n    start_ms: 57000\n  - text: 'of '\n    start_ms: 57300\n  - text: 'one '\n    start_ms: 57600\nplain: |-\n  invented\n"
+ },
+ {
+  "artistName": "The Invented",
+  "albumName": "Fixtures",
+  "duration": 90,
+  "instrumental": false,
+  "plainLyrics": "plain words",
+  "id": 2,
+  "trackName": "No Words",
+  "syncedLyrics": "[00:01.00] green lanterns drift",
+  "hasWordSync": false,
+  "lyricsfile": "version: '1.0'\nlines:\n- text: green lanterns drift\n  start_ms: 1000\n  end_ms: 2000\n"
+ },
+ {
+  "artistName": "The Invented",
+  "albumName": "Fixtures",
+  "duration": 90,
+  "instrumental": false,
+  "plainLyrics": "plain words",
+  "id": 3,
+  "trackName": "No File",
+  "syncedLyrics": "[00:01.00] green lanterns drift"
+ },
+ {
+  "artistName": "The Invented",
+  "albumName": "Fixtures",
+  "duration": 90,
+  "instrumental": false,
+  "plainLyrics": "plain words",
+  "id": 4,
+  "trackName": "Broken File",
+  "syncedLyrics": "[00:01.00] green lanterns drift",
+  "lyricsfile": "lines:\n- text: 'green lanterns drift\n  start_ms: 1000\n  words:\n  - text: green lanterns drift\n    start_ms: 1000\n"
+ },
+ {
+  "artistName": "The Invented",
+  "albumName": "Fixtures",
+  "duration": 90,
+  "instrumental": false,
+  "plainLyrics": "plain words",
+  "id": 5,
+  "trackName": "Plain Only",
+  "syncedLyrics": null,
+  "lyricsfile": "version: '1.0'\nmetadata:\n  title: Paper Kites\n  duration_ms: 90000\nlines:\n- text: green lanterns drift\n  start_ms: 1000\n  end_ms: 3000\n  words:\n  - text: 'green '\n    start_ms: 1000\n  - text: 'lanterns '\n    start_ms: 1300\n  - text: drift\n    start_ms: 1600\n- text: don't wake the harbour\n  start_ms: 5000\n  end_ms: 7000\n  words:\n  - text: 'don''t '\n    start_ms: 5000\n  - text: 'wake '\n    start_ms: 5300\n  - text: 'the '\n    start_ms: 5600\n  - text: harbour\n    start_ms: 5900\n- text: \"\\\"quiet\\\" tin moon\"\n  start_ms: 9040\n  end_ms: 11040\n  words:\n  - text: '\"quiet\" '\n    start_ms: 9040\n  - text: 'tin '\n    start_ms: 9340\n  - text: moon\n    start_ms: 9640\n- text: seven paper boats\n  start_ms: 12900\n  end_ms: 14900\n  words:\n  - text: 'seven '\n    start_ms: 12900\n  - text: 'paper '\n    start_ms: 13200\n  - text: boats\n    start_ms: 13500\n- text: the clocks are soft\n  start_ms: 17101\n  end_ms: 19101\n  words:\n  - text: 'the '\n    start_ms: 17101\n  - text: 'clocks '\n    start_ms: 17401\n  - text: 'are '\n    start_ms: 17701\n  - text: soft\n    start_ms: 18001\n- text: salt and cedar\n  start_ms: 21000\n  end_ms: 23000\n  words:\n  - text: 'salt '\n    start_ms: 21000\n  - text: 'and '\n    start_ms: 21300\n  - text: cedar\n    start_ms: 21600\n- text: echo <00:25.50> valley\n  start_ms: 25000\n  end_ms: 27000\n  words:\n  - text: 'echo '\n    start_ms: 25000\n  - text: '<00:25.50> '\n    start_ms: 25300\n  - text: valley\n    start_ms: 25600\n- text: '[00:61.00] round again'\n  start_ms: 29000\n  end_ms: 31000\n  words:\n  - text: '[00:61.00] '\n    start_ms: 29000\n  - text: 'round '\n    start_ms: 29300\n  - text: again\n    start_ms: 29600\n- text: backwards little song\n  start_ms: 33000\n  end_ms: 35000\n  words:\n  - text: 'backwards '\n    start_ms: 33000\n  - text: 'little '\n    start_ms: 33900\n  - text: song\n    start_ms: 33500\n- text: one more lamp\n  start_ms: 37000\n  end_ms: 39000\n  words:\n  - text: 'one '\n    start_ms: 37000\n  - text: lamp\n    start_ms: 37500\n- text: twin line\n  start_ms: 41000\n  end_ms: 43000\n  words:\n  - text: 'twin '\n    start_ms: 41000\n  - text: line\n    start_ms: 41300\n- text: no ending here\n  start_ms: 45000\n  words:\n  - text: 'no '\n    start_ms: 45000\n  - text: 'ending '\n    start_ms: 45300\n  - text: here\n    start_ms: 45600\n- text: last amber kite\n  start_ms: 53000\n  end_ms: 55000\n  words:\n  - text: 'last '\n    start_ms: 53000\n  - text: 'amber '\n    start_ms: 53300\n  - text: kite\n    start_ms: 53600\n- text: short of one word\n  start_ms: 57000\n  end_ms: 59000\n  words:\n  - text: 'short '\n    start_ms: 57000\n  - text: 'of '\n    start_ms: 57300\n  - text: 'one '\n    start_ms: 57600\nplain: |-\n  invented\n"
+ },
+ {
+  "artistName": "The Invented",
+  "albumName": "Fixtures",
+  "duration": 90,
+  "instrumental": true,
+  "plainLyrics": "plain words",
+  "id": 6,
+  "trackName": "Instrumental",
+  "syncedLyrics": null,
+  "lyricsfile": "version: '1.0'\nmetadata:\n  title: Paper Kites\n  duration_ms: 90000\nlines:\n- text: green lanterns drift\n  start_ms: 1000\n  end_ms: 3000\n  words:\n  - text: 'green '\n    start_ms: 1000\n  - text: 'lanterns '\n    start_ms: 1300\n  - text: drift\n    start_ms: 1600\n- text: don't wake the harbour\n  start_ms: 5000\n  end_ms: 7000\n  words:\n  - text: 'don''t '\n    start_ms: 5000\n  - text: 'wake '\n    start_ms: 5300\n  - text: 'the '\n    start_ms: 5600\n  - text: harbour\n    start_ms: 5900\n- text: \"\\\"quiet\\\" tin moon\"\n  start_ms: 9040\n  end_ms: 11040\n  words:\n  - text: '\"quiet\" '\n    start_ms: 9040\n  - text: 'tin '\n    start_ms: 9340\n  - text: moon\n    start_ms: 9640\n- text: seven paper boats\n  start_ms: 12900\n  end_ms: 14900\n  words:\n  - text: 'seven '\n    start_ms: 12900\n  - text: 'paper '\n    start_ms: 13200\n  - text: boats\n    start_ms: 13500\n- text: the clocks are soft\n  start_ms: 17101\n  end_ms: 19101\n  words:\n  - text: 'the '\n    start_ms: 17101\n  - text: 'clocks '\n    start_ms: 17401\n  - text: 'are '\n    start_ms: 17701\n  - text: soft\n    start_ms: 18001\n- text: salt and cedar\n  start_ms: 21000\n  end_ms: 23000\n  words:\n  - text: 'salt '\n    start_ms: 21000\n  - text: 'and '\n    start_ms: 21300\n  - text: cedar\n    start_ms: 21600\n- text: echo <00:25.50> valley\n  start_ms: 25000\n  end_ms: 27000\n  words:\n  - text: 'echo '\n    start_ms: 25000\n  - text: '<00:25.50> '\n    start_ms: 25300\n  - text: valley\n    start_ms: 25600\n- text: '[00:61.00] round again'\n  start_ms: 29000\n  end_ms: 31000\n  words:\n  - text: '[00:61.00] '\n    start_ms: 29000\n  - text: 'round '\n    start_ms: 29300\n  - text: again\n    start_ms: 29600\n- text: backwards little song\n  start_ms: 33000\n  end_ms: 35000\n  words:\n  - text: 'backwards '\n    start_ms: 33000\n  - text: 'little '\n    start_ms: 33900\n  - text: song\n    start_ms: 33500\n- text: one more lamp\n  start_ms: 37000\n  end_ms: 39000\n  words:\n  - text: 'one '\n    start_ms: 37000\n  - text: lamp\n    start_ms: 37500\n- text: twin line\n  start_ms: 41000\n  end_ms: 43000\n  words:\n  - text: 'twin '\n    start_ms: 41000\n  - text: line\n    start_ms: 41300\n- text: no ending here\n  start_ms: 45000\n  words:\n  - text: 'no '\n    start_ms: 45000\n  - text: 'ending '\n    start_ms: 45300\n  - text: here\n    start_ms: 45600\n- text: last amber kite\n  start_ms: 53000\n  end_ms: 55000\n  words:\n  - text: 'last '\n    start_ms: 53000\n  - text: 'amber '\n    start_ms: 53300\n  - text: kite\n    start_ms: 53600\n- text: short of one word\n  start_ms: 57000\n  end_ms: 59000\n  words:\n  - text: 'short '\n    start_ms: 57000\n  - text: 'of '\n    start_ms: 57300\n  - text: 'one '\n    start_ms: 57600\nplain: |-\n  invented\n"
+ }
+]

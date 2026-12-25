@@ -1,0 +1,76 @@
+{
+ "search": [
+  {
+   "id": "1",
+   "title": "Paper Kites",
+   "artist": "The Invented",
+   "album": "Fixtures",
+   "durationMs": 90000,
+   "lyrics": "[00:01.00] green lanterns drift\n[00:05.00] don't wake the harbour\n[00:09.00] \"quiet\" tin moon\n[00:13.00] seven paper boats\n[00:17.00] the clocks are soft\n[00:21.00] Salt And Cedar\n[00:25.00] echo <00:25.50> valley\n[00:29.00][00:61.00] round again\n[00:33.00] backwards little song\n[00:37.00] one more lamp\n[00:41.00] twin line\n[00:41.05] twin line\n[00:45.00] no ending here\n[00:49.00]\n[00:53.00] last amber kite\n[00:57.00] short of one word"
+  },
+  {
+   "id": "2",
+   "title": "No Words",
+   "artist": "The Invented",
+   "album": "Fixtures",
+   "durationMs": 90000,
+   "lyrics": "[00:01.00] green lanterns drift"
+  },
+  {
+   "id": "3",
+   "title": "No File",
+   "artist": "The Invented",
+   "album": "Fixtures",
+   "durationMs": 90000,
+   "lyrics": "[00:01.00] green lanterns drift"
+  },
+  {
+   "id": "4",
+   "title": "Broken File",
+   "artist": "The Invented",
+   "album": "Fixtures",
+   "durationMs": 90000,
+   "lyrics": "[00:01.00] green lanterns drift"
+  },
+  {
+   "id": "5",
+   "title": "Plain Only",
+   "artist": "The Invented",
+   "album": "Fixtures",
+   "durationMs": 90000,
+   "lyrics": "plain words"
+  },
+  {
+   "id": "6",
+   "title": "Instrumental",
+   "artist": "The Invented",
+   "album": "Fixtures",
+   "durationMs": 90000
+  }
+ ],
+ "lyrics": [
+  {
+   "data": "[00:01.00] green lanterns drift\n[00:05.00] don't wake the harbour\n[00:09.00] \"quiet\" tin moon\n[00:13.00] seven paper boats\n[00:17.00] the clocks are soft\n[00:21.00] Salt And Cedar\n[00:25.00] echo <00:25.50> valley\n[00:29.00][00:61.00] round again\n[00:33.00] backwards little song\n[00:37.00] one more lamp\n[00:41.00] twin line\n[00:41.05] twin line\n[00:45.00] no ending here\n[00:49.00]\n[00:53.00] last amber kite\n[00:57.00] short of one word",
+   "type": "lrc"
+  },
+  {
+   "data": "[00:01.00] green lanterns drift",
+   "type": "lrc"
+  },
+  {
+   "data": "[00:01.00] green lanterns drift",
+   "type": "lrc"
+  },
+  {
+   "data": "[00:01.00] green lanterns drift",
+   "type": "lrc"
+  },
+  {
+   "data": "plain words",
+   "type": "txt"
+  },
+  {
+   "instrumental": true
+  }
+ ]
+}

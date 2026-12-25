@@ -820,7 +820,7 @@
     {
       "slug": "lrclib",
       "name": "LRCLIB",
-      "version": 4,
+      "version": 5,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [

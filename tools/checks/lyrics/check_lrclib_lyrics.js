@@ -157,4 +157,80 @@ t('handles rate limit 429', () => {
   assert.strictEqual(res.retryAfterSec, 5);
 });
 
+// Invented fixtures; baseline.json is what version 4 answered for them.
+const FIX = path.join(__dirname, '..', '..', 'fixtures', 'lrclib');
+const items = JSON.parse(fs.readFileSync(path.join(FIX, 'search.json'), 'utf8'));
+const baseline = JSON.parse(fs.readFileSync(path.join(FIX, 'baseline.json'), 'utf8'));
+const strip = (s) => s.replace(/<\d{2}:\d{2}\.\d{2}>/g, '');
+// The one fixture line that arrives already tagged keeps that tag in both.
+const stripAll = (o) => JSON.parse(JSON.stringify(o), (k, v) => (typeof v === 'string' ? strip(v) : v));
+const answer = (code, body, arg) => loadModule(code, { fetch: () => mockResponse(200, body) }).execute(arg).ok;
+const lyricsOf = (item) => answer(lyricsCode, item, String(item.id));
+
+t('without tags, both scripts answer as version 4 did', () => {
+  assert.deepStrictEqual(stripAll(answer(searchCode, items, { text: 'x' })), stripAll(baseline.search));
+  assert.deepStrictEqual(stripAll(items.map(lyricsOf)), stripAll(baseline.lyrics));
+});
+
+t('only agreeing lines get word times', () => {
+  const lines = lyricsOf(items[0]).data.split('\n');
+  const old = baseline.lyrics[0].data.split('\n');
+  assert.strictEqual(lines[0], '[00:01.00] <00:01.00>green <00:01.30>lanterns <00:01.60>drift<00:03.00>');
+  assert.strictEqual(lines[1], "[00:05.00] <00:05.00>don't <00:05.30>wake <00:05.60>the <00:05.90>harbour<00:07.00>");
+  assert.strictEqual(lines[2], '[00:09.00] <00:09.04>"quiet" <00:09.34>tin <00:09.64>moon<00:11.04>');
+  assert.strictEqual(lines[3], '[00:13.00] <00:13.00>seven <00:13.20>paper <00:13.50>boats<00:14.90>');
+  assert.strictEqual(lines[10], '[00:41.00] <00:41.00>twin <00:41.30>line<00:43.00>');
+  assert.strictEqual(lines[12], '[00:45.00] <00:45.00>no <00:45.30>ending <00:45.60>here');
+  assert.strictEqual(lines[14], '[00:53.00] <00:53.00>last <00:53.30>amber <00:53.60>kite<00:55.00>');
+  [4, 5, 6, 7, 8, 9, 11, 13, 15].forEach((i) => assert.strictEqual(lines[i], old[i], 'line ' + i));
+});
+
+t('search carries the same tagged lyrics as lyrics.js', () => {
+  const found = answer(searchCode, items, { text: 'x' });
+  assert.strictEqual(found[0].lyrics, lyricsOf(items[0]).data);
+});
+
+t('no word times, no file or an unreadable file keep the old answer', () => {
+  [1, 2, 3, 4, 5].forEach((i) => assert.deepStrictEqual(lyricsOf(items[i]), baseline.lyrics[i]));
+  assert.deepStrictEqual(lyricsOf({ ...items[0], lyricsfile: 7 }), baseline.lyrics[0]);
+});
+
+t('tagged data over 1 MiB falls back', () => {
+  const big = (n) => {
+    const text = 'x'.repeat(n);
+    return {
+      id: 9,
+      trackName: 'Big',
+      syncedLyrics: '[00:01.00] ' + text,
+      lyricsfile: 'lines:\n- text: ' + text + '\n  start_ms: 1000\n  words:\n  - text: ' + text + '\n    start_ms: 1000\n',
+    };
+  };
+  const limit = 1024 * 1024;
+  const fits = big(limit - 21);
+  assert.strictEqual(lyricsOf(fits).data.length, limit);
+  const over = big(limit - 20);
+  assert.strictEqual(lyricsOf(over).data, over.syncedLyrics);
+});
+
+t('search stays under the 2 MiB answer cap', () => {
+  const line = 'word '.repeat(20).trim();
+  const times = Array.from({ length: 800 }, (_, i) => i);
+  const stamp = (i) => String(Math.floor(i / 60)).padStart(2, '0') + ':' + String(i % 60).padStart(2, '0') + '.00';
+  const item = {
+    trackName: 'Big',
+    syncedLyrics: times.map((i) => '[' + stamp(i) + '] ' + line).join('\n'),
+    lyricsfile:
+      'lines:\n' +
+      times
+        .map((i) => '- text: ' + line + '\n  start_ms: ' + i * 1000 + '\n  words:\n' +
+          line.split(' ').map((w) => "  - text: '" + w + " '\n    start_ms: " + i * 1000 + '\n').join(''))
+        .join(''),
+  };
+  const many = Array.from({ length: 20 }, (_, i) => ({ ...item, id: i + 1 }));
+  const found = answer(searchCode, many, { text: 'x' });
+  assert.ok(Buffer.byteLength(JSON.stringify(found)) <= 2 * 1024 * 1024);
+  assert.ok(found[0].lyrics.includes('<00:00.00>'));
+  assert.strictEqual(found[19].lyrics, item.syncedLyrics);
+});
+
 console.log('check_lrclib_lyrics: ' + n + ' tests passed');
