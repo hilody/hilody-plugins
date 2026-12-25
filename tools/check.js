@@ -43,6 +43,7 @@ const GROUPS = {
     for (const f of listJs('checks/catalog')) run('node', [f]);
   },
   templates: () => {
+    run('node', ['tools/sync_host_api.js', '--check']);
     for (const f of listJs('checks/templates')) run('node', [f]);
   },
   translate: () => {

@@ -165,7 +165,7 @@ node tools/check.js                # chạy bộ kiểm tra offline (ai-chat, tr
 
 ### Tài liệu tham khảo
 
-- **Hướng dẫn phát triển & mẫu plugin**: [`skills/hilody-plugin/templates/`](./skills/hilody-plugin/templates/)
+- **Agent skill để viết plugin**: [`skills/hilody-plugin/`](./skills/hilody-plugin/): mẫu cho mọi loại plugin, công cụ kiểm tra và công cụ chạy thử; người viết tay cũng làm theo [`SKILL.md`](./skills/hilody-plugin/SKILL.md) được
 - **Tài liệu Host API**: [`docs/plugin-host-api.md`](https://github.com/hilody/hilody/blob/main/docs/plugin-host-api.md) ở kho mã nguồn chính của Hilody
 
 ## Lưu ý
