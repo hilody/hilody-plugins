@@ -15,6 +15,8 @@ const FILE = 'suggested-repos.json';
 const HOME = 'https://raw.githubusercontent.com/hilody/hilody-plugins/main/';
 const ALL = `${HOME}plugins.json`;
 const MAX_BYTES = 64 * 1024;
+/** A number address, or a name the app takes for the user's own network. */
+const LOCAL = /^[\d.]+$|^\[|(^|\.)(localhost|local|lan|home\.arpa|internal|localdomain)\.?$/;
 
 const isObject = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
 
@@ -41,6 +43,7 @@ function addressProblem(address) {
   if (u.protocol !== 'https:') return 'is not https';
   if (u.username || u.password) return 'holds user info';
   if (u.port) return 'holds a port';
+  if (LOCAL.test(u.hostname)) return 'is not a public name';
   if (address.includes('#')) return 'holds a fragment';
   if (u.href !== address) return `is not in normal form (${u.href})`;
   return null;
@@ -90,7 +93,12 @@ function problems(json, catalog) {
       }
     }
 
-    if (typeof url !== 'string' || !url.startsWith(HOME)) return;
+    if (typeof url !== 'string') return;
+    if (!url.startsWith(HOME)) {
+      // Another spelling of this repository (refs/heads/main, HEAD, github.com) would skip the rules below.
+      if (/\/hilody\/hilody-plugins\//i.test(url)) bad(`url of this repository must start with ${HOME}`);
+      return;
+    }
     const file = url.slice(HOME.length);
     const data = catalog(file);
     if (!data) return bad(`this repository has no catalogue ${file}`);
@@ -152,6 +160,9 @@ function selfTest() {
   check(withSkin({ url: 'https://:p@example.com/a' }), /url holds user info/);
   check(withSkin({ url: 'https://example.com:8443/a' }), /url holds a port/);
   check(withSkin({ url: 'https://example.com/a#' }), /url holds a fragment/);
+  for (const host of ['192.168.1.5', '[::1]', 'localhost', 'nas.lan', 'nas.home.arpa', 'nas.local.']) {
+    check(withSkin({ url: `https://${host}/a` }), /url is not a public name/);
+  }
   check(withSkin({ url: 'https://EXAMPLE.com/a' }), /url is not in normal form/);
   check(withSkin({ coveredBy: ['http://example.com/a'] }), /coveredBy item is not https/);
   check(withSkin({ coveredBy: [5] }), /coveredBy item is not a string/);
@@ -161,6 +172,13 @@ function selfTest() {
   check(withSkin({ coveredBy: [] }), /coveredBy is not a non-empty array/);
   check(withSkin({ coveredBy: ALL }), /coveredBy is not a non-empty array/);
 
+  for (const other of [
+    'https://raw.githubusercontent.com/hilody/hilody-plugins/refs/heads/main/plugins.json',
+    'https://raw.githubusercontent.com/Hilody/hilody-plugins/main/plugins.json',
+    'https://github.com/hilody/hilody-plugins/raw/main/plugins.json',
+  ]) {
+    check(withSkin({ url: other }), /url of this repository must start with/);
+  }
   check(withOwn({ url: `${HOME}nothing.json` }), /has no catalogue nothing\.json/);
   check(withOwn({ url: ALL, coveredBy: undefined }), /plugins\.json holds music sources/);
   check(withOwn({ coveredBy: undefined }), /coveredBy must hold/);
@@ -180,7 +198,7 @@ function rootCatalog(name) {
 
 selfTest();
 const bytes = fs.readFileSync(path.join(ROOT, FILE));
-const json = JSON.parse(bytes.toString('utf8'));
+const json = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
 const found = problems(json, rootCatalog);
 if (bytes.length > MAX_BYTES) found.push(`${FILE} is larger than 64 KiB`);
 if (found.length) {
