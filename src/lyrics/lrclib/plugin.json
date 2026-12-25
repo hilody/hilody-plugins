@@ -14,5 +14,8 @@
   "script": {
     "search": "search.js",
     "lyrics": "lyrics.js"
+  },
+  "lyrics": {
+    "wordTimed": true
   }
 }

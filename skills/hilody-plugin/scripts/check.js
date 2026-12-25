@@ -429,6 +429,7 @@ function parseManifest(text) {
     if (!(kind === 'lyrics' || (kind === 'streaming' && has(scripts, 'lyrics')))) refuse('lyrics', 'only lyrics plugins, or streaming plugins with a lyrics script');
     if (!isObject(lyrics)) refuse('lyrics', 'must be an object');
     readBool(lyrics, 'romanized', 'lyrics');
+    readBool(lyrics, 'wordTimed', 'lyrics');
   }
   const translation = kind === 'translate' || kind === 'ai-translate';
   if (translation) readTranslateBlock(get(root, 'translate'), 'translate', TRANSLATE_LANGUAGES);

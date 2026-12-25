@@ -21,5 +21,8 @@
       "placeholder": "Auto-generated if left blank",
       "default": ""
     }
+  },
+  "lyrics": {
+    "wordTimed": true
   }
 }

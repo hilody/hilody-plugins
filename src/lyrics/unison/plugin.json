@@ -18,6 +18,7 @@
     "lyrics": "lyrics.js"
   },
   "lyrics": {
-    "romanized": true
+    "romanized": true,
+    "wordTimed": true
   }
 }
