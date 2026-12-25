@@ -574,6 +574,12 @@ test('resolve.js parses NhacCuaTui URLs', () => {
   assert.strictEqual(res.status, 'ok');
   assert.strictEqual(res.data.id, 'CTCrPh2Yblky');
   assert.strictEqual(res.data.title, 'Waiting For Love');
+
+  for (const url of ['/artist/432378', '/artist/432378/', '/artist/432378?x=1', '/artist/song-MONO/432378']) {
+    const artist = ctx.execute({ url: `https://www.nhaccuatui.com${url}` });
+    assert.strictEqual(artist.data.kind, 'artist', url);
+    assert.strictEqual(artist.data.id, '432378', url);
+  }
 });
 
 test('regexp takes only the links resolve.js can open', () => {
@@ -586,6 +592,7 @@ test('regexp takes only the links resolve.js can open', () => {
     'https://www.nhaccuatui.com/playlist/1704876910JwGr',
     'https://www.nhaccuatui.com/playlist/top-100-pop.1704876910JwGr.html?st=1',
     'https://www.nhaccuatui.com/artist/432378',
+    'https://www.nhaccuatui.com/artist/song-MONO/432378',
     'https://www.nhaccuatui.com/nghe-si-son-tung-mtp.abc123.html',
   ];
   for (const url of opens) assert.ok(pattern.test(url), `should match ${url}`);
