@@ -18,9 +18,11 @@ Work in this order. Do not skip 2, 5 and 6: they are what makes the plugin work 
 | Lyrics for songs | `lyrics` | `templates/lyrics` | `search`, `lyrics` |
 | Lyrics translated by a translation service | `translate` | `templates/translate` | `translate` |
 | Lyrics translated by an AI model | `ai-translate` | `templates/ai-translate` | `translate` |
-| Search and play music from a service or their own server | `streaming` | `templates/streaming` | `search`, `stream`, and pages such as `home` |
+| Search and play music from an online service | `streaming` | `templates/streaming` | `search`, `stream`, and pages such as `home` |
 | Song information to fill in tags | `metadata` | `templates/metadata` | `song` |
 | An AI service to chat with | `ai-chat` | `templates/ai-chat` | `chat` |
+
+Music on the user's own server: Hilody connects to Subsonic / Navidrome and WebDAV itself (**Online**, then **Cloud**), no plugin needed. For another server a plugin works only when it has a public `https` name without a port, listed in `hosts`: a `url` setting opens `fetch`, not playback, and home network addresses are always blocked.
 
 Ask only what you cannot find out: which service, and whether the user has an account or key when it needs one. The look of the seek bar is a skin, not a plugin: https://hilody.site/skins/.
 
@@ -28,7 +30,7 @@ Ask only what you cannot find out: which service, and whether the user has an ac
 
 - Find its real API or page and make one real request for each step you need (`curl`). Never guess an address, a parameter or a field name.
 - Read the limits before you test: the documentation and the `x-ratelimit-…` / `retry-after` headers. Some services allow only a few requests a day without a key: test with saved replies, and when what is left is too little for normal use, tell the user before you build, with what an account or key would change.
-- For music sources look at the audio itself: the app plays MP3, AAC / M4A, FLAC, Ogg (Vorbis, Opus), WebM and HLS addresses, by the `mimeType` you return (the list is under "Streaming scripts" in the reference).
+- For music sources look at the audio itself: the app plays MP3, M4A (AAC inside MP4, not a bare `.aac` file), FLAC, Ogg (Vorbis, Opus) and WebM, by the `mimeType` you return (the list is under "Streaming scripts" in the reference). HLS works only as a finished playlist (`#EXT-X-ENDLIST`) of fMP4 segments (`#EXT-X-MAP`) with AAC: no MPEG-TS (`.ts`), live stream or DRM. `run.js` cannot see this: open the playlist yourself.
 - Save the replies. Cut them down, remove keys and personal data, and keep them as fake replies for step 6. Save one "nothing found" and one error reply too.
 - Note every host that is called. Only `https` hosts that are listed can be reached.
 - Use an API the user is allowed to use. Do not get around logins, payment, copy protection or bot checks; say so when the service offers no other way.
@@ -54,10 +56,10 @@ What goes wrong most often:
 - No `URL`, `URLSearchParams`, `Buffer`, `TextEncoder`, `Intl`, `require`, `import`, `eval`. Pass query values with `fetch(url, { queries: { q: text } })`.
 - Return `Response.success(data)` or `Response.error(message, { kind })`, always. Put `return` in front of it.
 - An empty result means "the service said there is nothing". A failed request, a wrong key or a page you could not read is an error with the right `kind`, never `[]` or `null`.
-- `auth` means "the key or login is wrong", and the app then treats the whole source as locked. When the plugin has no key, a 401 or 403 is something else: `unavailable` for one item, `rateLimited` or `server` for the service.
+- `auth` means "the key or login is wrong", and for a music source the app then stops and asks the user to check its settings. When the plugin has no key, a 401 or 403 is something else: `unavailable` for one item, `rateLimited` or `server` for the service.
 - Wrap `fetch` in `try` / `catch` and return `{ kind: 'network' }`: an uncaught error looks like a broken plugin.
 - Every field of a reply can be missing or have another type. Skip the one bad item, not the whole answer.
-- At most 10 requests in one run, 15 seconds by default.
+- At most 10 requests in one run. Time: 30 s for lyrics and song info, 20 s for music sources (5 s for `autocomplete`), 15 s for translation unless `timeoutSec` says more.
 - The app names itself in `User-Agent`. When a service asks every client to say who it is, set your own (`headers: { 'User-Agent': 'MyPlugin/1.0' }`), without anything about the user.
 - Never log or return a key, a cookie or what the user typed.
 - Shared functions go into another file in `src/`, loaded with `load('common.js')`.
@@ -92,7 +94,9 @@ node <skill>/scripts/run.js my-plugin search '{"title":"Song","artist":"Singer"}
 
 Run each script with: a good reply, nothing found, refused (401 or 403), too many requests (429), a reply that is not what you expect, no network. The tool judges the answer the way the app does and prints what the app would drop or refuse. Exit code 0 means the app accepts the answer, also when it is a `Response.error`: read the `result:` line to see which it was. 1 means refused, 3 "cannot be checked here" (`Html`, `crypto.js`): do not call that a success.
 
-Then once without `--fake` on the real service, with the user's own key if it needs one. Pass a key through `--config` with a file outside the plugin folder, and delete the file afterwards.
+Then once without `--fake` on the real service, with the user's own key if it needs one. Let the user write the key into a file outside the plugin folder, pass that file with `--config`, and delete it afterwards. `run.js` prints whole addresses: do not repeat a `request:` line that has a key in it.
+
+For `stream`, also request the address it returned, with the headers it returned, and look at the first bytes: `run.js` checks the answer, not the audio.
 
 These scripts run the plugin's code in Node without a sandbox: use them on your own plugin or one you have read.
 
@@ -111,11 +115,11 @@ Tell the user:
 
 1. Copy the zip to the device, open **Settings › Plugins**, then **More options › Install from file…**.
 2. Read the list of hosts on the install screen, then **Install**.
-3. Where it shows up: a music source in **Online**; lyrics and translation in **Settings › Lyrics**, where a lyrics plugin installed from a file has to be switched on first; song info under **Find info online** when editing a song; AI chat in the settings of the AI chat.
+3. Where it shows up: a music source in **Online**; lyrics and translation in **Settings › Lyrics**, where a lyrics plugin installed from a file has to be switched on first; song info under **Find info** when editing a song; AI chat in the settings of the AI chat.
 4. Its settings are on the plugin's own page in **Settings › Plugins**.
-5. If something fails, open the plugin's page, then **Logs**, and send you what it says.
+5. If something fails, open the plugin's page, then **Log**, and send you what it says.
 
-In Vietnamese the names are **Cài đặt › Plugin**, **Tùy chọn khác › Cài từ tệp…**, **Cài**, **Trực tuyến**, **Cài đặt › Lời bài**, **Tìm thông tin trên mạng**, **Nhật ký**.
+In Vietnamese the names are **Cài đặt › Plugin**, **Tùy chọn khác › Cài từ tệp…**, **Cài**, **Trực tuyến**, **Cài đặt › Lời bài**, **Tìm thông tin**, **Nhật ký**.
 
 Say plainly what was tried and what was not: which scripts ran on real replies, and that nobody has tried it inside the app until the user has.
 
