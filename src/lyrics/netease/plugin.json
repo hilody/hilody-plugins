@@ -3,7 +3,7 @@
     "apiVersion": 1,
     "type": "lyrics",
     "name": "NetEase Cloud Music",
-    "version": 7,
+    "version": 8,
     "hosts": [
       "music.163.com"
     ],

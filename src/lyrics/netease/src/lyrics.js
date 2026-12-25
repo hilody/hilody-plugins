@@ -4,7 +4,8 @@
 //   null                        the song has no lyrics
 //   {instrumental: true}        the song has no words
 //   {data, type: 'lrc'|'txt'}   synced or plain text
-// tlyric (translation) and klyric (word by word) are ignored on purpose.
+// Word times come from the `yrc` of the v1 endpoint; line times, text and the
+// reading stay those of `lrc`. tlyric (translation) is ignored on purpose.
 load('common.js');
 
 // What NetEase puts in `lrc.lyric` when it has nothing: "no lyrics yet".
@@ -36,10 +37,24 @@ function execute(id) {
   if (!/^\d{1,20}$/.test(String(id))) {
     return invalidResponse('the id is not a NetEase song id');
   }
-  var got = neteaseGet('/api/song/lyric', { id: String(id), rv: -1, lv: -1, tv: -1, kv: -1 });
-  if (got.failure) return got.failure;
+  var v1;
+  try {
+    v1 = neteaseGet('/api/song/lyric/v1',
+      { id: String(id), cp: false, lv: 0, tv: 0, rv: 0, kv: 0, yv: 0, ytv: 0, yrv: 0 });
+  } catch (e) {
+    v1 = {}; // the old endpoint below still answers
+  }
+  if (v1.failure && v1.failure.kind === 'rateLimited') return v1.failure;
 
-  var json = got.json;
+  // v1 puts JSON lines where the credits of `lrc` were, so such an answer, like
+  // a failed one, is replaced by the old endpoint's.
+  var json = v1.json;
+  var own = json && json.lrc && json.lrc.lyric;
+  if (typeof own !== 'string' || /^\s*\{"/m.test(own)) {
+    var got = neteaseGet('/api/song/lyric', { id: String(id), rv: -1, lv: -1, tv: -1, kv: -1 });
+    if (got.failure) return got.failure;
+    json = got.json;
+  }
   if (json.pureMusic === true || json.nolyric === true) {
     return Response.success({ instrumental: true });
   }
@@ -83,8 +98,112 @@ function execute(id) {
       result.romanized = { language: 'ja-Latn', data: roma };
     }
   }
-  if (result.romanized && !fitsReading(result.romanized)) delete result.romanized;
+  if (result.romanized && !fits(result.romanized, 512 * 1024)) delete result.romanized;
+  var yrc = v1.json && v1.json.yrc && v1.json.yrc.lyric;
+  if (typeof yrc === 'string') {
+    var tagged = addWordTimes(text, parseYrc(yrc));
+    if (fits(tagged, 1024 * 1024)) result.data = tagged;
+  }
   return Response.success(result);
+}
+
+// yrc lines "[start,dur](start,dur,0)word(...)...", all in absolute ms. Other
+// lines (the JSON credit lines) are skipped.
+function parseYrc(yrc) {
+  var out = [];
+  var all = yrc.split(/\r?\n/);
+  for (var i = 0; i < all.length; i++) {
+    var head = /^\[(\d+),\d+\](?=\(\d+,\d+,\d+\))/.exec(all[i]);
+    if (!head) continue;
+    // split() with two capture groups gives: '', start, dur, word, start, ...
+    var parts = all[i].slice(head[0].length).split(/\((\d+),(\d+),\d+\)/);
+    var words = [];
+    var text = '';
+    for (var j = 1; j + 2 < parts.length; j += 3) {
+      words.push({ beginMs: +parts[j], endMs: +parts[j] + +parts[j + 1], text: parts[j + 2] });
+      text += parts[j + 2];
+    }
+    out.push({ ms: +head[1], text: text.trim(), words: words });
+  }
+  return out;
+}
+
+// Each LRC line takes the nearest unused yrc line, in order, with the same text
+// and within 600 ms. A yrc line nearer to the next line of that text is left to
+// it, so a repeated line never gets the times of its neighbour.
+function addWordTimes(data, yrc) {
+  var all = data.split('\n');
+  var lines = all.map(function (line) {
+    var m = /^\[(\d+):(\d+)(?:[.:](\d+))?\](.*?)(\r?)$/.exec(line);
+    if (!m) return null;
+    var ms = (+m[1] * 60 + +m[2]) * 1000 + Math.round(+('0.' + (m[3] || '0')) * 1000);
+    return { ms: ms, rest: m[4], text: m[4].trim(), cr: m[5] };
+  });
+  var next = 0;
+  for (var i = 0; i < lines.length; i++) {
+    var line = lines[i];
+    if (!line || !line.text) continue;
+    var best = -1;
+    var dist = 601;
+    for (var k = next; k < yrc.length; k++) {
+      var d = Math.abs(yrc[k].ms - line.ms);
+      if (yrc[k].text === line.text && d < dist) {
+        best = k;
+        dist = d;
+      }
+    }
+    if (best < 0) continue;
+    var later = null;
+    for (var n = i + 1; n < lines.length && !later; n++) {
+      if (lines[n] && lines[n].text === line.text) later = lines[n];
+    }
+    if (later && Math.abs(yrc[best].ms - later.ms) < dist) continue;
+    next = best + 1;
+    var head = all[i].slice(0, all[i].length - line.rest.length - line.cr.length);
+    all[i] = head + writeWords(line.ms, line.rest, yrc[best].words) + line.cr;
+  }
+  return all.join('\n');
+}
+
+// The word tag form Hilody reads; removing every match must give back `text`.
+var WORD_TAG = /<(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?>/g;
+
+function wordTag(ms) {
+  var cs = Math.round(ms / 10);
+  var min = Math.floor(cs / 6000);
+  var sec = Math.floor(cs / 100) % 60;
+  function two(n) { return n < 10 ? '0' + n : String(n); }
+  return '<' + two(min) + ':' + two(sec) + '.' + two(cs % 100) + '>';
+}
+
+// `text` with word times inserted, or `text` unchanged when the words do not
+// cover it or their times go backwards. Whitespace stays with the word before.
+// No time is written below the line time.
+function writeWords(lineMs, text, words) {
+  var floor = Math.ceil(lineMs / 10) * 10;
+  var out = '';
+  var pos = 0;
+  var last = 0;
+  var prevEnd = null;
+  var backwards = false;
+  function mark(ms) {
+    if (ms < last) backwards = true;
+    last = ms;
+    return wordTag(Math.max(ms, floor));
+  }
+  for (var i = 0; i < words.length; i++) {
+    var core = words[i].text.trim();
+    if (!core) continue;
+    var at = text.indexOf(core, pos);
+    if (at < 0 || text.slice(pos, at).trim()) return text;
+    var head = prevEnd != null && words[i].beginMs - prevEnd >= 100 ? mark(prevEnd) : '';
+    out += head + text.slice(pos, at) + mark(words[i].beginMs) + core;
+    prevEnd = words[i].endMs;
+    pos = at + core.length;
+  }
+  if (prevEnd == null || text.slice(pos).trim()) return text;
+  out += mark(prevEnd) + text.slice(pos);
+  return !backwards && out.replace(WORD_TAG, '') === text ? out : text;
 }
 
 // The lines of the text without time tags, metadata lines, credit lines and
@@ -124,14 +243,14 @@ function stripCredits(text) {
   return all.slice(start, end).join('\n');
 }
 
-// Cap each optional block independently, including JSON escaping and keys.
-function fitsReading(block) {
-  var json = JSON.stringify(block);
+// Whether value is at most `limit` bytes, including JSON escaping and keys.
+function fits(value, limit) {
+  var json = JSON.stringify(value);
   var bytes = 0;
   for (var i = 0; i < json.length; i++) {
     var cp = json.codePointAt(i);
     bytes += cp < 128 ? 1 : cp < 2048 ? 2 : cp < 65536 ? 3 : 4;
-    if (bytes > 512 * 1024) return false;
+    if (bytes > limit) return false;
     if (cp > 65535) i++;
   }
   return true;

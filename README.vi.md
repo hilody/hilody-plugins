@@ -44,7 +44,7 @@ Kho plugin chính thức cho [Hilody](https://github.com/hilody/hilody) — bao 
 | Lyrics.ovh | Không | Lời bài hát quốc tế qua JSON API công khai |
 | Megalobiz | API key (tuỳ chọn) | Lời đồng bộ LRC qua API công khai |
 | Musixmatch | Token (tuỳ chọn) | Lời đồng bộ LRC (từng chữ nếu có) & văn bản |
-| NetEase Cloud Music | Không | Lời đồng bộ hoặc văn bản kèm Romaji tiếng Nhật |
+| NetEase Cloud Music | Không | Lời đồng bộ (từng chữ nếu có) hoặc văn bản kèm Romaji tiếng Nhật |
 | NhacCuaTui | Không | Lời đồng bộ LRC & văn bản (nhạc Việt) |
 | PetitLyrics | Không | Lời đồng bộ từng từ/từng dòng cho nhạc Nhật |
 | QQ Music | Không | Lời đồng bộ LRC & văn bản |

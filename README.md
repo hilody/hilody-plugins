@@ -44,7 +44,7 @@ Official plugin repository for [Hilody](https://github.com/hilody/hilody) — co
 | Lyrics.ovh | None | Global plain text lyrics via public JSON API |
 | Megalobiz | Optional API key | Synced LRC via public developer API |
 | Musixmatch | Optional token | Synced LRC (word-by-word when available) & plain text |
-| NetEase Cloud Music | None | Synced or plain lyrics with Japanese Romaji |
+| NetEase Cloud Music | None | Synced (word-by-word when available) or plain lyrics with Japanese Romaji |
 | NhacCuaTui | None | Synced LRC & plain text (Vietnamese) |
 | PetitLyrics | None | Word-synced & line-synced Japanese LRC |
 | QQ Music | None | Synced LRC & plain text |
