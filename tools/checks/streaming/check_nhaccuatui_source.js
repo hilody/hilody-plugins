@@ -574,6 +574,65 @@ test('resolve.js parses NhacCuaTui URLs', () => {
   assert.strictEqual(res.status, 'ok');
   assert.strictEqual(res.data.id, 'CTCrPh2Yblky');
   assert.strictEqual(res.data.title, 'Waiting For Love');
+
+  for (const url of ['/artist/432378', '/artist/432378/', '/artist/432378?x=1', '/artist/song-MONO/432378']) {
+    const artist = ctx.execute({ url: `https://www.nhaccuatui.com${url}` });
+    assert.strictEqual(artist.data.kind, 'artist', url);
+    assert.strictEqual(artist.data.id, '432378', url);
+  }
+});
+
+test('regexp takes only the links resolve.js can open', () => {
+  const pattern = new RegExp(manifest.metadata.regexp);
+  const opens = [
+    'https://www.nhaccuatui.com/song/CTCrPh2Yblky',
+    'https://www.nhaccuatui.com/song/CTCrPh2Yblky?source=app',
+    'https://m.nhaccuatui.com/song/CTCrPh2Yblky',
+    'http://nhaccuatui.com/bai-hat/waiting-for-love-avicii.CTCrPh2Yblky.html',
+    'https://www.nhaccuatui.com/playlist/1704876910JwGr',
+    'https://www.nhaccuatui.com/playlist/top-100-pop.1704876910JwGr.html?st=1',
+    'https://www.nhaccuatui.com/artist/432378',
+    'https://www.nhaccuatui.com/artist/song-MONO/432378',
+    'https://www.nhaccuatui.com/nghe-si-son-tung-mtp.abc123.html',
+  ];
+  for (const url of opens) assert.ok(pattern.test(url), `should match ${url}`);
+  const others = [
+    manifest.metadata.webPage,
+    'https://www.nhaccuatui.com/song/',
+    'https://www.nhaccuatui.com/bang-xep-hang',
+    'https://www.nhaccuatui.com/chart/nct-top-20',
+    'https://www.nhaccuatui.com/search?q=/song/CTCrPh2Yblky',
+    'https://example.com/song/CTCrPh2Yblky',
+    'https://nhaccuatui.com.example.com/song/CTCrPh2Yblky',
+  ];
+  for (const url of others) assert.ok(!pattern.test(url), `should not match ${url}`);
+  assert.ok(manifest.metadata.hosts.includes(new URL(manifest.metadata.webPage).host));
+});
+
+test('autocomplete.js returns names, nothing for no match, and an error when the site fails', () => {
+  const run = (response) => {
+    const ctx = vm.createContext({
+      Response: {
+        success: (d) => ({ status: 'ok', data: d }),
+        error: (m, o) => ({ status: 'scriptError', message: m, opts: o }),
+      },
+      load: () => {},
+      cacheStorage: null,
+      localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+      fetch: () => ({ header: () => null, ...response }),
+    });
+    vm.runInContext(commonCode, ctx);
+    vm.runInContext(autocompleteCode, ctx);
+    return ctx.execute({ query: 'love' });
+  };
+  const found = run({ status: 200, json: () => ({ code: 0, data: { songs: [{ name: 'Love', artistName: 'Avicii' }] } }) });
+  assert.deepStrictEqual(Array.from(found.data), ['Love', 'Avicii']);
+  const none = run({ status: 200, json: () => ({ code: 224 }) });
+  assert.strictEqual(none.status, 'ok');
+  assert.strictEqual(none.data.length, 0);
+  const down = run({ status: 500 });
+  assert.strictEqual(down.status, 'scriptError');
+  assert.strictEqual(down.opts.kind, 'network');
 });
 
 test('search.js filters pass the app reader rules (unfiltered + each chip, 2 pages)', () => {
@@ -611,7 +670,9 @@ test('lyrics.js live: synced LRC, real no-lyrics track, and bogus id pass contra
   if (none.skipped) {
     skipped.push(`no-lyrics(A9lQOIqv7ccP): ${none.skipped}`);
   } else {
-    assert.strictEqual(exists.result.status, 'ok', 'no-lyrics track id A9lQOIqv7ccP must exist');
+    // Blocked in some countries; the site says so only for a track it has.
+    const blocked = /not available in your country/i.test(exists.result.message || '');
+    assert.ok(exists.result.status === 'ok' || blocked, 'no-lyrics track id A9lQOIqv7ccP must exist');
     assert.deepStrictEqual(none.problems, []);
     assert.strictEqual(none.data, null);
   }
