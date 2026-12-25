@@ -2308,6 +2308,85 @@ test('playlist.js & common.js: continuationItemViewModel paging, sibling guard, 
   assert.strictEqual(plCard.kind, 'playlist');
 });
 
+test('playlist.js: playlistVideoRenderer pages, commandExecutorCommand token, unreadable vs empty', () => {
+  const playlistCode = fs.readFileSync(path.join(pluginDir, 'src', 'playlist.js'), 'utf8');
+  const video = (id, title) => ({
+    playlistVideoRenderer: {
+      videoId: id,
+      title: { runs: [{ text: title }] },
+      shortBylineText: {
+        runs: [{ text: 'Roga', navigationEndpoint: { browseEndpoint: { browseId: 'UCeMnVyDHSxwOV6oAanh0_WA' } } }],
+      },
+      lengthText: { simpleText: '1:42' },
+    },
+  });
+  // Shape of the real page: the token follows an unrelated popup command.
+  const more = (token) => ({
+    continuationItemRenderer: {
+      continuationEndpoint: {
+        commandExecutorCommand: {
+          commands: [{ playlistVotingRefreshPopupCommand: {} }, { continuationCommand: { token } }],
+        },
+      },
+    },
+  });
+  const section = (item) => ({
+    contents: {
+      sectionListRenderer: {
+        contents: [
+          { itemSectionRenderer: { contents: [item] } },
+          { continuationItemRenderer: { continuationEndpoint: { continuationCommand: { token: 'SIBLING' } } } },
+        ],
+      },
+    },
+  });
+  const pages = {
+    PL_OLD: section({ playlistVideoListRenderer: { contents: [video('tOq_kHo6jNc', 'First'), video('b0c9A74BmcU', 'Second'), more('PAGE2')] } }),
+    PL_UNKNOWN: section({ brandNewRenderer: { videoId: 'tOq_kHo6jNc' } }),
+    PL_EMPTY: section({ messageRenderer: { text: { simpleText: 'No videos' } } }),
+  };
+  const ctx = vm.createContext({
+    Response: {
+      success: (d) => ({ status: 'ok', data: d }),
+      error: (m, o) => ({ status: 'scriptError', message: m, opts: o }),
+    },
+    load: () => {},
+    localConfig: { getItem: () => 'US' },
+    fetch: (url, opts) => {
+      if (url.indexOf('/youtubei/v1/browse') !== -1) {
+        assert.strictEqual(JSON.parse(opts.body).continuation, 'PAGE2');
+        const json = { onResponseReceivedActions: [{ appendContinuationItemsAction: { continuationItems: [video('wHzziE3alVc', 'Third')] } }] };
+        return { ok: true, status: 200, text: () => JSON.stringify(json) };
+      }
+      const init = pages[/list=([A-Z_]+)/.exec(url)[1]];
+      return { ok: true, status: 200, text: () => `<script>var ytInitialData = ${JSON.stringify(init)};</script>` };
+    },
+  });
+  vm.runInContext(commonCode, ctx);
+  vm.runInContext(ytmCode, ctx);
+  vm.runInContext(playlistCode, ctx);
+
+  const p1 = ctx.execute({ id: 'PL_OLD' });
+  assert.strictEqual(p1.status, 'ok');
+  assert.strictEqual(p1.data.tracks.map((t) => t.id).join(), 'tOq_kHo6jNc,b0c9A74BmcU');
+  assert.strictEqual(p1.data.tracks[0].title, 'First');
+  assert.strictEqual(p1.data.tracks[0].artist, 'Roga');
+  assert.strictEqual(p1.data.tracks[0].durationMs, 102000);
+  assert.strictEqual(p1.data.next, 'PAGE2');
+
+  const p2 = ctx.execute({ id: 'PL_OLD', next: 'PAGE2' });
+  assert.strictEqual(p2.data.tracks.map((t) => t.id).join(), 'wHzziE3alVc');
+  assert.strictEqual(p2.data.next, null);
+
+  const unknown = ctx.execute({ id: 'PL_UNKNOWN' });
+  assert.strictEqual(unknown.status, 'scriptError');
+  assert.strictEqual(unknown.opts.kind, 'invalidResponse');
+
+  const empty = ctx.execute({ id: 'PL_EMPTY' });
+  assert.strictEqual(empty.status, 'ok');
+  assert.strictEqual(empty.data.tracks.length, 0);
+});
+
 test('related.js: YTM Mix with pagination, unplayable filter, and WEB fallback with fillDurations', () => {
   const relatedCode = fs.readFileSync(path.join(pluginDir, 'src', 'related.js'), 'utf8');
 

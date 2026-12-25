@@ -188,6 +188,10 @@ function execute(input) {
     var cards = parseCardsFromInitialData(initialData);
     var tracks = cards.items.filter(function(x) { return x.kind === "track"; });
     var nextToken = extractPlaylistContinuation(initialData);
+    // Videos on the page but none read: YouTube changed the layout. An empty playlist has no videoId.
+    if (!tracks.length && JSON.stringify(initialData.contents || {}).indexOf('"videoId"') !== -1) {
+        return Response.error("Could not read the tracks of this YouTube playlist", { kind: ERROR_KIND.INVALID_RESPONSE });
+    }
 
     var result = {
         info: {
