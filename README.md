@@ -149,6 +149,8 @@ All ten also transliterate Japanese, Chinese and Korean lyrics (romaji with furi
 
 Each plugin lives in `src/<type>/<slug>/`, where `<type>` matches `metadata.type` (`lyrics`, `streaming`, `translate`, `ai-translate`, `ai-chat`, `metadata`). Built packages are output flat into `dist/<slug>/` alongside three root catalogues: [`plugins.json`](./plugins.json) (everything), [`plugins-basic.json`](./plugins-basic.json) (all but streaming) and [`plugins-streaming.json`](./plugins-streaming.json) (streaming only).
 
+[`suggested-repos.json`](./suggested-repos.json) is the list the app shows as "Suggested". It is edited by hand, holds only repositories without music sources, and must stay at this address; `node tools/check.js` checks it.
+
 ```
 src/<type>/<slug>/
 ├── plugin.json    # metadata, scripts, and config schema

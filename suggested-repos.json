@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "repos": [
+    {
+      "name": "Hilody skin",
+      "description": {
+        "vi": "Kiểu thanh tua do Hilody làm.",
+        "en": "Seek bar styles made by Hilody."
+      },
+      "contains": ["skin"],
+      "url": "https://raw.githubusercontent.com/hilody/hilody-skins/main/skins.json"
+    },
+    {
+      "name": "Hilody Plugins",
+      "description": {
+        "vi": "Lời bài hát, dịch, thông tin bài và AI.",
+        "en": "Lyrics, translation, song info and AI."
+      },
+      "contains": ["plugin"],
+      "url": "https://raw.githubusercontent.com/hilody/hilody-plugins/main/plugins-basic.json",
+      "coveredBy": [
+        "https://raw.githubusercontent.com/hilody/hilody-plugins/main/plugins.json"
+      ]
+    }
+  ]
+}
