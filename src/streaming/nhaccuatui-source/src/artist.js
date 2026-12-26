@@ -7,7 +7,7 @@ function execute(input) {
         return Response.error("Thiếu mã hoặc tên nghệ sĩ", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
-    var cacheKey = "art2:" + id;
+    var cacheKey = "art3:" + id;
     var cached = cacheGet(cacheKey);
     if (cached) {
         return Response.success(cached);
@@ -42,12 +42,18 @@ function execute(input) {
             }
         }
 
+        var detailRes = nctGet("/artist/detail/" + id);
+        var detail = detailRes.data ? parseArtistCard(detailRes.data) : null;
         // A shared song's line names several people: take the entry with this ID.
         var own = songs.length ? songs[0].artists.filter(function (x) { return x.id === id; })[0] : null;
-        if (songs.length && songs[0].artist) {
+        if (detail) {
+            artistName = detail.title;
+        } else if (songs.length && songs[0].artist) {
             artistName = own ? own.title : songs[0].artist;
-            artworkUrl = songs[0].artworkUrl || "";
+        } else if (!albums.length) {
+            return detailRes.failure || Response.error("Không tìm thấy nghệ sĩ trên NhacCuaTui", { kind: ERROR_KIND.UNAVAILABLE });
         }
+        artworkUrl = (detail && detail.artworkUrl) || (songs.length ? songs[0].artworkUrl : "") || "";
     } else {
         // Search by keyword/name
         var searchRes = nctGet("/search/all", { keyword: id });
