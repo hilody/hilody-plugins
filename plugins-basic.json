@@ -302,7 +302,7 @@
     {
       "slug": "google-translate",
       "name": "Google Translate",
-      "version": 5,
+      "version": 6,
       "apiVersion": 1,
       "type": "translate",
       "hosts": [
