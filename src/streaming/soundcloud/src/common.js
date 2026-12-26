@@ -89,7 +89,7 @@ function extractTrackId(input) {
     if (!text) return "";
 
     // Direct numeric ID (e.g. 24715050)
-    if (/^\d{5,12}$/.test(text)) {
+    if (/^\d{1,12}$/.test(text)) {
         return text;
     }
 

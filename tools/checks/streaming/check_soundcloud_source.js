@@ -110,6 +110,7 @@ test('common.js: duration parsing, ID extraction, artwork choosing', () => {
 
   // extractTrackId
   assert.strictEqual(ctx.extractTrackId('24715050'), '24715050');
+  assert.strictEqual(ctx.extractTrackId('293'), '293', 'songs from the first years have short IDs');
   assert.strictEqual(ctx.extractTrackId('soundcloud:tracks:24715050'), '24715050');
   assert.strictEqual(ctx.extractTrackId('invalid_id'), '');
 
