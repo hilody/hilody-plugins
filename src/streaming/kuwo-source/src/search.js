@@ -21,14 +21,7 @@ function execute(input) {
         var directUrl = "https://antiserver.kuwo.cn/anti.s?type=convert_url&rid=" + kuwoId + "&format=mp3&response=url";
         var dRes = kuwoGet(directUrl);
         if (!dRes.failure) {
-            var item = {
-                kind: "track",
-                id: kuwoId,
-                title: "Kuwo Track #" + kuwoId,
-                artists: [],
-                artworkUrl: "",
-                webUrl: "https://www.kuwo.cn/play_detail/" + kuwoId
-            };
+            var item = linkedTrackCard(kuwoId);
             var directPage = {
                 filters: [],
                 sections: [

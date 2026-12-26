@@ -46,12 +46,5 @@ function execute(input) {
     }
 
     // Default: Track
-    return Response.success({
-        kind: "track",
-        id: id,
-        title: "Kuwo Track #" + id,
-        artists: [],
-        artworkUrl: "",
-        webUrl: "https://www.kuwo.cn/play_detail/" + id
-    });
+    return Response.success(linkedTrackCard(id));
 }

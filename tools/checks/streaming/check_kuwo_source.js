@@ -387,6 +387,27 @@ test('resolve.js: resolves Kuwo URLs to unified item metadata', () => {
   assert.strictEqual(res.data.id, '334455');
 });
 
+test('resolve.js: a song link shows the name, artist and cover of the song', () => {
+  const { runScript } = require('../../harness/source_harness');
+  const open = (reply) => runScript('resolve.js', { url: 'https://www.kuwo.cn/play_detail/334455' }, {
+    pluginSlug: 'kuwo-source',
+    mockFetch: () => reply,
+  }).result.data;
+  const song = {
+    id: 334455, name: 'Shape of You', artist: 'Ed Sheeran', artistid: 77, album: 'Divide', albumid: 88, duration: 233,
+    albumPic: 'http://img1.kuwo.cn/star/albumcover/120/1/2/3.png',
+  };
+  const card = open({ status: 200, ok: true, json: () => ({ songs: [song] }) });
+  assert.strictEqual(card.title, 'Shape of You');
+  assert.strictEqual(card.artist, 'Ed Sheeran');
+  assert.strictEqual(card.artworkUrl, 'https://img1.kuwo.cn/star/albumcover/1000/1/2/3.png');
+  assert.strictEqual(card.durationMs, 233000);
+  // No record: the link still opens.
+  for (const reply of [{ status: 200, ok: true, json: () => ({ songs: [] }) }, { status: 500, ok: false, json: () => ({}) }]) {
+    assert.strictEqual(open(reply).id, '334455');
+  }
+});
+
 test('autocomplete.js returns an array of strings, as the app reader requires', () => {
   const { runScript } = require('../../harness/source_harness');
   const res = runScript('autocomplete.js', { query: 'jay' }, {
