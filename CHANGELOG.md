@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Failed loads** (Audius, Bilibili, Jamendo, Kuwo, NhacCuaTui, SoundCloud, YouTube, ZingMP3, Color Coded Lyrics, J-Lyric, PetitLyrics) now show an error instead of an empty page or "no lyrics".
+- **Detail pages** — Kuwo related tracks and Bilibili artists are looked up by ID; Bandcamp artist pages opened from a card list that artist's tracks and albums.
+- **Accounts and keys** — Spotify keeps only a hash of the `sp_dc` cookie and reports a bad one as a sign-in error; Musixmatch no longer saves the shared token and reports a refused user token; DeepL moves on to the next key.
+- **Immersive Translate** reports a missing translation instead of showing the original line.
+
 ### Removed
 - **Radio Browser** — almost no station could play: the app only streams from hosts a plugin lists, and every station has its own server.
 - **Subsonic / Navidrome** — a home server could not be searched or played through the plugin. Connect it in the app under **Online › Cloud** instead.
