@@ -184,6 +184,14 @@ test('a full storage drops the oldest tracks, and keeps no user cookie', () => {
   assert.ok(!JSON.stringify(detail.storage).includes('secret'));
 });
 
+test('a track that needs a cookie answers with the auth kind', () => {
+  const res = runScript('stream.js', { id: SAMPLE_ITEM.id }, {
+    pluginSlug: 'tiktok',
+    mockFetch: () => ({ status: 403 }),
+  });
+  assert.strictEqual(res.result.opts.kind, 'auth');
+});
+
 test('offline mocked search.js and resolve.js', () => {
   const mockFetch = (url) => {
     if (url.includes('/api/explore/item_list/')) {

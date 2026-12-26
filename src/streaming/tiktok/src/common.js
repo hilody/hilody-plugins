@@ -16,7 +16,7 @@ var ERROR_KIND = {
     NETWORK: "network",
     SERVER: "server",
     RATE_LIMITED: "rateLimited",
-    AUTH_REQUIRED: "authRequired",
+    AUTH_REQUIRED: "auth",
     UNAVAILABLE: "unavailable",
     INVALID_RESPONSE: "invalidResponse"
 };
