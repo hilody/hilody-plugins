@@ -136,6 +136,18 @@ test('common.js: extractKuwoId and card parsers', () => {
   assert.strictEqual(ctx.upgradeArtworkUrl(null), '');
 });
 
+test('a bare "&" splits artists; only the first one keeps the ID', () => {
+  const ctx = vm.createContext({ fetch: () => {}, localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} } });
+  vm.runInContext(commonCode, ctx);
+  const card = (ARTIST, ARTISTID) => JSON.parse(JSON.stringify(ctx.parseTrackCard({ DC_TARGETID: '1', NAME: 'T', ARTIST, ARTISTID })));
+  const two = card('周杰伦&amp;费玉清', '336');
+  assert.strictEqual(two.artist, '周杰伦, 费玉清');
+  assert.deepStrictEqual(two.artists, [{ id: '336', title: '周杰伦' }, { id: '', title: '费玉清' }]);
+  assert.deepStrictEqual(card('周杰伦', '336').artists, [{ id: '336', title: '周杰伦' }]);
+  assert.deepStrictEqual(card('Simon &amp; Garfunkel', '5').artists, [{ id: '5', title: 'Simon & Garfunkel' }]);
+  assert.deepStrictEqual(card('A&B', '0').artists, [{ id: '', title: 'A' }, { id: '', title: 'B' }]);
+});
+
 test('stream, search link and playlist reach Kuwo over https only', () => {
   const { runScript } = require('../../harness/source_harness');
   const run = (script, input, body) => runScript(script, input, {

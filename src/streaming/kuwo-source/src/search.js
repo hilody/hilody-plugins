@@ -9,7 +9,7 @@ function execute(input) {
         return Response.success({ filters: [], sections: [], items: [], next: null });
     }
 
-    var cacheKey = "s:" + (next ? ("n:" + next) : ("q:" + query));
+    var cacheKey = "s2:" + (next ? ("n:" + next) : ("q:" + query));
     var cached = cacheGet(cacheKey);
     if (cached) {
         return Response.success(cached);

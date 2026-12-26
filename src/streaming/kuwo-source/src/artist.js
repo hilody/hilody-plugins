@@ -7,7 +7,7 @@ function execute(input) {
         return Response.error("Missing artist ID or name", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
-    var cacheKey = "art:" + id;
+    var cacheKey = "art2:" + id;
     var cached = cacheGet(cacheKey);
     if (cached) {
         return Response.success(cached);
@@ -39,7 +39,9 @@ function execute(input) {
                 artworkUrl = card.artworkUrl;
             }
             if (abslist[i].ARTIST && artistName === id) {
-                artistName = decodeHtml(abslist[i].ARTIST);
+                // A shared song names several people: take the one with this ID.
+                var own = card.artists.filter(function (x) { return x.id === id; })[0];
+                artistName = own ? own.title : card.artist || id;
             }
         }
     }

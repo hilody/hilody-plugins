@@ -9,7 +9,7 @@ function execute(input) {
         return Response.error("Missing Kuwo Music playlist ID", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
-    var cacheKey = "pl:" + id;
+    var cacheKey = "pl2:" + id;
     var cached = cacheGet(cacheKey);
     if (cached) {
         return Response.success(cached);
@@ -37,15 +37,15 @@ function execute(input) {
         if (!m) continue;
         var mId = String(m.id || "").replace(/^MUSIC_/, "").trim();
         if (!mId) continue;
-        var mArtist = decodeHtml(m.artist || artist);
-        if (mArtist.toLowerCase() === "kuwo music") mArtist = "";
+        var mArtists = kuwoArtists(m.artist || artist, m.artist ? m.artistid : "");
+        var mArtist = artistLine(mArtists);
         var mAlbum = decodeHtml(m.album || "");
         var mDur = (parseInt(m.duration || "0", 10) || 0) * 1000;
         var trackCard = {
             kind: "track",
             id: mId,
             title: decodeHtml(m.name || ""),
-            artists: mArtist ? [{ id: "", title: mArtist }] : [],
+            artists: mArtists,
             artworkUrl: upgradeArtworkUrl(m.pic || "") || artworkUrl,
             webUrl: "https://www.kuwo.cn/play_detail/" + mId
         };

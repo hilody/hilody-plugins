@@ -147,6 +147,24 @@ function upgradeArtworkUrl(url) {
     return str;
 }
 
+// Kuwo joins artists with a bare "&" ("周杰伦&费玉清") and gives only the first one's ID.
+// A spaced "&" belongs to one name.
+function kuwoArtists(raw, firstId) {
+    var names = decodeHtml(raw).replace(/(\S)&(?=\S)/g, "$1\n").split("\n");
+    var id = String(firstId || "");
+    var list = [];
+    for (var i = 0; i < names.length && list.length < 10; i++) {
+        var name = trimText(names[i]);
+        if (!name || name.toLowerCase() === "kuwo music") continue;
+        list.push({ id: list.length || id === "0" ? "" : id, title: name });
+    }
+    return list;
+}
+
+function artistLine(artists) {
+    return artists.map(function (a) { return a.title; }).join(", ");
+}
+
 function parseTrackCard(item) {
     if (!item) return null;
     var rawId = String(item.DC_TARGETID || item.MUSICRID || item.id || "").replace(/^MUSIC_/, "").trim();
@@ -155,8 +173,8 @@ function parseTrackCard(item) {
     var title = decodeHtml(item.SONGNAME || item.FSONGNAME || item.NAME || item.name || "");
     if (!title) return null;
 
-    var artist = decodeHtml(item.ARTIST || item.FARTIST || item.artist || "");
-    if (artist.toLowerCase() === "kuwo music") artist = "";
+    var artists = kuwoArtists(item.ARTIST || item.FARTIST || item.artist || "", item.ARTISTID);
+    var artist = artistLine(artists);
     var album = decodeHtml(item.ALBUM || item.FALBUM || item.album || "");
     var durationSec = parseInt(item.DURATION || item.duration || "0", 10) || 0;
 
@@ -175,7 +193,7 @@ function parseTrackCard(item) {
         kind: "track",
         id: rawId,
         title: title,
-        artists: artist ? [{ id: String(item.ARTISTID || ""), title: artist }] : [],
+        artists: artists,
         artworkUrl: artworkUrl,
         webUrl: "https://www.kuwo.cn/play_detail/" + rawId
     };

@@ -9,7 +9,7 @@ function execute(input) {
         return Response.error("Missing Kuwo Music album ID", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
-    var cacheKey = "alb:" + id;
+    var cacheKey = "alb2:" + id;
     var cached = cacheGet(cacheKey);
     if (cached) {
         return Response.success(cached);
@@ -33,6 +33,7 @@ function execute(input) {
     var albumTitle = "Album #" + id;
     var artist = "Kuwo Music";
     var artworkUrl = "";
+    var albumArtists = [];
 
     for (var i = 0; i < abslist.length; i++) {
         var card = parseTrackCard(abslist[i]);
@@ -42,7 +43,8 @@ function execute(input) {
                 albumTitle = decodeHtml(abslist[i].ALBUM);
             }
             if (abslist[i].ARTIST && artist === "Kuwo Music") {
-                artist = decodeHtml(abslist[i].ARTIST);
+                artist = card.artist;
+                albumArtists = card.artists || [];
             }
             if (!artworkUrl && card.artworkUrl) {
                 artworkUrl = card.artworkUrl;
@@ -50,14 +52,14 @@ function execute(input) {
         }
     }
 
-    var knownArtist = artist && artist.toLowerCase() !== "kuwo music" ? artist : "";
+    var knownArtist = albumArtists.length ? artist : "";
     var result = {
         info: {
             title: albumTitle,
             artworkUrl: artworkUrl,
             description: "",
             webUrl: "https://www.kuwo.cn/album_detail/" + id,
-            artists: knownArtist ? [{ id: "", title: knownArtist }] : []
+            artists: albumArtists
         },
         tracks: tracks,
         next: null,

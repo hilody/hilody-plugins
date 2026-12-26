@@ -27,9 +27,9 @@ function execute(input) {
             if (name && suggestions.indexOf(name) === -1) {
                 suggestions.push(name);
             }
-            var artist = decodeHtml(item.ARTIST || item.FARTIST || "");
-            if (artist && suggestions.indexOf(artist) === -1 && suggestions.length < 10) {
-                suggestions.push(artist);
+            var people = kuwoArtists(item.ARTIST || item.FARTIST || "");
+            for (var j = 0; j < people.length && suggestions.length < 10; j++) {
+                if (suggestions.indexOf(people[j].title) === -1) suggestions.push(people[j].title);
             }
         }
 
