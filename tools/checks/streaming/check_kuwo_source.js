@@ -136,16 +136,40 @@ test('common.js: extractKuwoId and card parsers', () => {
   assert.strictEqual(ctx.upgradeArtworkUrl(null), '');
 });
 
-test('a bare "&" splits artists; only the first one keeps the ID', () => {
+test('a bare "&" splits artists; `allartistid` gives each one their own ID', () => {
   const ctx = vm.createContext({ fetch: () => {}, localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} } });
   vm.runInContext(commonCode, ctx);
-  const card = (ARTIST, ARTISTID) => JSON.parse(JSON.stringify(ctx.parseTrackCard({ DC_TARGETID: '1', NAME: 'T', ARTIST, ARTISTID })));
-  const two = card('周杰伦&amp;费玉清', '336');
+  const card = (ARTIST, ARTISTID, allartistid) => JSON.parse(JSON.stringify(ctx.parseTrackCard({ DC_TARGETID: '1', NAME: 'T', ARTIST, ARTISTID, allartistid })));
+  const two = card('周杰伦&amp;费玉清', '336', '336&395');
   assert.strictEqual(two.artist, '周杰伦, 费玉清');
-  assert.deepStrictEqual(two.artists, [{ id: '336', title: '周杰伦' }, { id: '', title: '费玉清' }]);
+  assert.deepStrictEqual(two.artists, [{ id: '336', title: '周杰伦' }, { id: '395', title: '费玉清' }]);
+  assert.deepStrictEqual(card('A&B', '7', '7&amp;0').artists, [{ id: '7', title: 'A' }, { id: '', title: 'B' }]);
+  // Counts differ: only the first name has an ID.
+  assert.deepStrictEqual(card('A&B', '7', '7').artists, [{ id: '7', title: 'A' }, { id: '', title: 'B' }]);
   assert.deepStrictEqual(card('周杰伦', '336').artists, [{ id: '336', title: '周杰伦' }]);
-  assert.deepStrictEqual(card('Simon &amp; Garfunkel', '5').artists, [{ id: '5', title: 'Simon & Garfunkel' }]);
+  assert.deepStrictEqual(card('Simon &amp; Garfunkel', '5', '5').artists, [{ id: '5', title: 'Simon & Garfunkel' }]);
   assert.deepStrictEqual(card('A&B', '0').artists, [{ id: '', title: 'A' }, { id: '', title: 'B' }]);
+  // The dropped "Kuwo Music" name takes its ID with it.
+  assert.deepStrictEqual(card('Kuwo Music&X', '7').artists, [{ id: '', title: 'X' }]);
+  assert.deepStrictEqual(card('Kuwo Music&X', '7', '7&8').artists, [{ id: '8', title: 'X' }]);
+});
+
+test('artist.js asks for an ID by ID, and searches for anything else', () => {
+  const { runScript } = require('../../harness/source_harness');
+  const urls = [];
+  const run = (id, body) => runScript('artist.js', { id }, {
+    pluginSlug: 'kuwo-source',
+    disableCacheStorage: true,
+    mockFetch: (url) => { urls.push(url); return { status: 200, ok: true, json: () => body }; },
+  }).result;
+  const song = { musicrid: '1', name: 'T', artist: '周杰伦&费玉清', artistid: '336', allartistid: '336&395', album: 'Al', albumid: '9', duration: '10' };
+  const page = run('395', { artist: '费玉清', musiclist: [song] });
+  assert.ok(urls[0].includes('stype=artist2music&artistid=395&'), urls[0]);
+  assert.strictEqual(page.data.info.title, '费玉清');
+  const track = page.data.sections[0].items[0];
+  assert.deepStrictEqual([track.id, track.albums[0].id, track.durationMs], ['1', '9', 10000]);
+  run('周杰伦', { abslist: [] });
+  assert.ok(urls[1].includes('all=%E5%91%A8%E6%9D%B0%E4%BC%A6'), urls[1]);
 });
 
 test('stream, search link and playlist reach Kuwo over https only', () => {

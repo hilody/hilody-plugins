@@ -37,7 +37,7 @@ function execute(input) {
         if (!m) continue;
         var mId = String(m.id || "").replace(/^MUSIC_/, "").trim();
         if (!mId) continue;
-        var mArtists = kuwoArtists(m.artist || artist, m.artist ? m.artistid : "");
+        var mArtists = kuwoArtists(m.artist || artist, m.artist ? m.artistid : "", m.artist ? m.allartistid : "");
         var mArtist = artistLine(mArtists);
         var mAlbum = decodeHtml(m.album || "");
         var mDur = (parseInt(m.duration || "0", 10) || 0) * 1000;
