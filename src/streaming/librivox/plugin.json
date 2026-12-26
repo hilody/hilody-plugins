@@ -2,7 +2,7 @@
   "metadata": {
     "name": "LibriVox",
     "author": "Hilody Contributors",
-    "version": 2,
+    "version": 3,
     "apiVersion": 1,
     "type": "streaming",
     "description": "Free public-domain audiobooks read by volunteers from LibriVox. Browse featured classics, new releases, and genres, search by title or author, and stream chapters directly from Internet Archive.",

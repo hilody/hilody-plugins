@@ -84,7 +84,7 @@ test('manifest, scripts, config, and icon.png', () => {
   assert.strictEqual(meta.apiVersion, 1);
   assert.strictEqual(meta.type, 'streaming');
   assert.strictEqual(meta.name, 'LibriVox');
-  assert.strictEqual(meta.version, 2);
+  assert.strictEqual(meta.version, 3);
   assert.deepStrictEqual(meta.languages, ['en', '*']);
   assert.ok(Array.isArray(meta.hosts));
   for (const h of ['librivox.org', 'archive.org', 'www.archive.org', '*.archive.org']) {
@@ -144,6 +144,15 @@ test('common.js helpers: HTML stripping, URL normalization, author sanitization'
   assert.strictEqual(ctx.formatDurationLabel(178995), '49h 43m');
   assert.strictEqual(ctx.sanitizeSingleAuthor('Jane Austen (1775 - 1817)'), 'Jane Austen');
   assert.strictEqual(ctx.sanitizeSingleAuthor('LibriVox'), '');
+
+  const people = (...names) => names.map((title, i) => ({ id: `author:${i + 1}`, title }));
+  const line = (list) => JSON.parse(JSON.stringify(ctx.authorLine(list)));
+  assert.deepStrictEqual(line([]), { artist: 'Unknown Author', artists: [] });
+  assert.strictEqual(line(people('Jane Austen', 'Mark Twain')).artist, 'Jane Austen & Mark Twain');
+  const three = people('Charles F. Horne', 'Rossiter Johnson', 'John Rudd');
+  assert.deepStrictEqual(line(three), { artist: 'Charles F. Horne, Rossiter Johnson, John Rudd', artists: three });
+  const long = people('A'.repeat(50), 'B'.repeat(50), 'C');
+  assert.deepStrictEqual(line(long), { artist: long[0].title, artists: [long[0]] });
 });
 
 test('Live: validateHome (0 network sends, 0 problems)', () => {

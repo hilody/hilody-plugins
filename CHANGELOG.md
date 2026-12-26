@@ -53,11 +53,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Removed `seekbar` plugins (moved to [hilody/hilody-skins](https://github.com/hilody/hilody-skins)).
 
 ### Fixed
+- **LibriVox** — a book by three or more authors names and links each one.
 - **JioSaavn** — a long artist list no longer loses its links.
 - **Internet Archive** — each creator is listed as its own artist; long creator lists, links and translator notes no longer end up in the artist name.
 - **ASMR.one** — each voice actor of a work is listed as an artist of its own.
 - **ZingMP3** — playlists and albums with several artists list each one, so each name opens its own page.
-- **Kuwo** — a song by several artists shows and links each one; before, `周杰伦&费玉清` was one artist.
+- **Kuwo** — a song by several artists lists each one, and only the first has a page to open (Kuwo gives no ID for the rest); before, `周杰伦&费玉清` was one artist.
 - **NhacCuaTui** — songs, playlists and albums with several artists list each one, so each name opens its own page.
 - **YouTube** — a song by several artists lists each one with their own channel, so each name opens its own page.
 - **Kuwo Music v16** — Songs Kuwo lets everyone hear play again, over https. The rest are skipped as unavailable instead of playing an 11-second notice.
