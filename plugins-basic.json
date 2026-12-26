@@ -904,7 +904,7 @@
     {
       "slug": "spotify",
       "name": "Spotify",
-      "version": 8,
+      "version": 9,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [
@@ -915,7 +915,7 @@
       ],
       "path": "dist/spotify/plugin.zip",
       "author": "hilody",
-      "description": "Finds synced (LRC) lyrics at Spotify (open.spotify.com) through its web player API. Requires a valid sp_dc cookie configured in plugin settings.",
+      "description": "Finds synced (LRC) lyrics at Spotify (open.spotify.com) through its web player API. Needs a Spotify account: the one signed in inside Hilody, or an sp_dc cookie in the plugin settings.",
       "languages": [
         "*"
       ],

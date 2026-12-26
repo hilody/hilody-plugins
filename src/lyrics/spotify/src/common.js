@@ -67,6 +67,18 @@ function getSpDc() {
   return v.trim();
 }
 
+// The switch "Use the signed-in account" on the plugin's page. An app without
+// it (older versions, desktop) has no such key.
+function usesAppSession() {
+  return localConfig.getItem('webSession') === true;
+}
+
+function signInError() {
+  return Response.error('Chưa đăng nhập Spotify trong Hilody. Mở trang plugin Spotify, bấm "Mở trong app" rồi đăng nhập, hoặc tắt "Dùng tài khoản đã đăng nhập" để dùng cookie sp_dc.', {
+    kind: 'auth'
+  });
+}
+
 function missingSpDcError() {
   return Response.error('Vui lòng nhập cookie sp_dc trong cài đặt plugin Spotify (Cài đặt > Nguồn lời bài hát > Spotify)', {
     kind: 'auth'
@@ -76,13 +88,15 @@ function missingSpDcError() {
 function getSpotifyToken(forceRefresh) {
   // Older versions kept the raw cookie here.
   localStorage.removeItem('spotify_cached_sp_dc');
-  var spDc = getSpDc();
-  if (!spDc) {
+  // The switch wins over the typed cookie, and never falls back to it.
+  var appSession = usesAppSession();
+  var spDc = appSession ? null : getSpDc();
+  if (!appSession && !spDc) {
     return { failure: missingSpDcError() };
   }
 
   // Only a hash of the cookie is stored, to notice when it changes.
-  var spDcHash = CryptoJS.SHA256(spDc).toString();
+  var spDcHash = appSession ? 'app-session' : CryptoJS.SHA256(spDc).toString();
 
   if (!forceRefresh) {
     var cachedToken = localStorage.getItem('spotify_access_token');
@@ -130,9 +144,14 @@ function getSpotifyToken(forceRefresh) {
     'spotify-app-version': CLIENT_VERSION,
     'user-agent': USER_AGENT,
     'origin': 'https://open.spotify.com',
-    'referer': 'https://open.spotify.com/',
-    'cookie': 'sp_dc=' + spDc
+    'referer': 'https://open.spotify.com/'
   };
+  if (appSession) {
+    // The app adds the cookies of its own Spotify page and drops this header.
+    tokenHeaders['X-Hilody-Session'] = '1';
+  } else {
+    tokenHeaders.cookie = 'sp_dc=' + spDc;
+  }
 
   var tokenRes = fetch(tokenUrl, { headers: tokenHeaders });
 
@@ -154,6 +173,7 @@ function getSpotifyToken(forceRefresh) {
   }
 
   if (tokenRes.status === 302 || tokenRes.status === 401 || tokenRes.status === 403) {
+    if (appSession) return { failure: signInError() };
     return { failure: Response.error('Cookie sp_dc không hợp lệ hoặc đã hết hạn. Vui lòng lấy cookie mới từ Spotify Web.', { kind: 'auth' }) };
   }
 
@@ -173,6 +193,7 @@ function getSpotifyToken(forceRefresh) {
   }
 
   if (tokenData.isAnonymous) {
+    if (appSession) return { failure: signInError() };
     return { failure: Response.error('Cookie sp_dc bị từ chối (trả về anonymous token). Vui lòng kiểm tra lại sp_dc trong Cài đặt.', { kind: 'auth' }) };
   }
 

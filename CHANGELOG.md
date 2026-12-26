@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **5sing Kugou** — nothing could be found: the search server has no valid https certificate, and the app only calls https.
 
 ### Added
+- **Spotify v9** — can use the account signed in inside Hilody: turn on "Use the signed-in account" on the plugin page. With it off, the `sp_dc` cookie works as before.
 - **YouTube Music** — a music source of its own, next to YouTube: search by songs, videos, albums, artists and playlists, charts for 17 regions, moods and genres, radio, lyrics and `music.youtube.com` links.
 - **New models**: GPT-6.3 Astra (and in ChatGPT Translate GPT-6.2 Sol, 6.2 Astra, 5.2), Claude Opus 5.6 and Sonnet 5.6, Gemini Helium and 4 Neon, Kimi K3.2 Flash (the new default), K3.1 Pro and K3, GLM-5.4, 5.3, 5.3 Flash, 4.7 and 4.7 Flash, Mistral 5 Flash and Nano, Qwen 3.8 Flash, 3.7 Plus and 4 Max.
 - **Web page for AI plugins**: every AI Chat and AI Translate plugin except the OpenAI-compatible ones names the provider's chat site; the app asks for permission again because of the new host.
