@@ -28,6 +28,47 @@ test('plugin.json structure', () => {
   assert.strictEqual(manifest.metadata.name, 'Frostedsakura Stash');
 });
 
+// Lists `tree[path]`; a path that is not in the tree answers 500.
+function answer(script, input, tree) {
+  return runScript(script, input, {
+    pluginSlug: 'frostedsakura',
+    mockFetch: (url, options) => {
+      const content = tree[JSON.parse(options.body || '{}').path];
+      return content
+        ? { status: 200, text: () => JSON.stringify({ code: 200, data: { content, total: content.length } }) }
+        : { status: 500 };
+    },
+  }).result;
+}
+
+test('a folder with many subfolders opens with the tracks read so far', () => {
+  const tree = { '/A': [] };
+  for (let i = 0; i < 12; i++) {
+    tree['/A'].push({ name: `d${i}`, is_dir: true });
+    tree[`/A/d${i}`] = [{ name: `${i}.mp3`, type: 3 }];
+  }
+  const res = answer('album.js', { id: '/A' }, tree);
+  assert.strictEqual(res.status, 'ok');
+  assert.strictEqual(res.data.tracks.length, 9);
+});
+
+test('a folder that cannot be listed is an error, not an empty album', () => {
+  assert.strictEqual(answer('album.js', { id: '/A' }, {}).status, 'scriptError');
+  assert.strictEqual(answer('album.js', { id: '/A' }, { '/A': [{ name: 'd', is_dir: true }] }).status, 'scriptError');
+  assert.strictEqual(answer('album.js', { id: '/A' }, { '/A': [] }).status, 'ok');
+});
+
+test('a search without a match is an empty page, not an error', () => {
+  for (const query of ['', 'nothing']) {
+    const res = runScript('search.js', { query }, {
+      pluginSlug: 'frostedsakura',
+      mockFetch: () => ({ status: 200, text: () => '{"code":200,"data":{"content":[],"total":0}}' }),
+    });
+    // The app needs a section or an items array.
+    assert.strictEqual(res.result.data.items && res.result.data.items.length, 0);
+  }
+});
+
 test('Live integration: home, tabs, album -> stream, search', () => {
   const home = validateHome('frostedsakura');
   assert.deepStrictEqual(home.problems, []);

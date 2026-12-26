@@ -75,10 +75,10 @@ t('uses CN endpoint when endpointRegion is cn', () => {
 t('uses customEndpoint when provided', () => {
   const { calls } = run({ lines: ['test line'], to: 'vi' }, {
     replies: echo,
-    config: { customEndpoint: 'https://custom-proxy.internal/v1' },
+    config: { customEndpoint: 'https://custom-proxy.example.com/v1' },
   });
   assert.strictEqual(calls.length, 1);
-  assert.strictEqual(calls[0].url, 'https://custom-proxy.internal/v1/chat/completions');
+  assert.strictEqual(calls[0].url, 'https://custom-proxy.example.com/v1/chat/completions');
 });
 
 t('items answered out of order land on their own line; extras ignored', () => {

@@ -12,7 +12,10 @@ function execute(input) {
     }
 
     var bvid = extractBvid(idParam);
-    var cacheKey = bvid ? ("st:" + bvid) : "";
+    var pageMatch = String(idParam).match(/[?&]p=(\d+)/);
+    var page = pageMatch ? Math.max(1, parseInt(pageMatch[1], 10)) : 1;
+    // Each part of a video has its own audio, so its own cache entry.
+    var cacheKey = bvid ? ("st:" + bvid + (page > 1 ? "?p=" + page : "")) : "";
 
     function fail(message, kind) {
         if (isFresh && cacheKey) {
@@ -37,7 +40,7 @@ function execute(input) {
     }
 
     // 1. Get video details & cid
-    var viewUrl = BILI_API_BASE + "/x/web-interface/view?bvid=" + encodeURIComponent(bvid);
+    var viewUrl = BILI_API_BASE + "/x/web-interface/view?" + videoParam(bvid);
     var viewRsp = fetch(viewUrl, {
         headers: {
             "User-Agent": "Hilody/1.0 (+https://github.com/hilody/hilody)"
@@ -57,16 +60,16 @@ function execute(input) {
         return fail(viewErr.message, viewErr.kind);
     }
 
-    var cid = viewJson.data.cid;
-    if (!cid && Array.isArray(viewJson.data.pages) && viewJson.data.pages.length) {
-        cid = viewJson.data.pages[0].cid;
-    }
+    var pages = Array.isArray(viewJson.data.pages) ? viewJson.data.pages : [];
+    var part = pages[page - 1];
+    // data.cid is the first part's.
+    var cid = part ? part.cid : (page === 1 ? viewJson.data.cid : 0);
     if (!cid) {
         return fail("No playable stream ID (cid) found for this video", ERROR_KIND.UNSUPPORTED);
     }
 
     // 2. Fetch DASH audio stream via playurl (fnval=16 requests DASH)
-    var playUrl = BILI_API_BASE + "/x/player/playurl?bvid=" + encodeURIComponent(bvid)
+    var playUrl = BILI_API_BASE + "/x/player/playurl?" + videoParam(viewJson.data.bvid || bvid)
         + "&cid=" + encodeURIComponent(cid)
         + "&fnval=16";
 

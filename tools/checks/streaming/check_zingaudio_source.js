@@ -28,6 +28,27 @@ test('plugin.json structure', () => {
   assert.strictEqual(manifest.metadata.name, 'Zing Audio');
 });
 
+test('a VIP part is a locked track, not a missing setting', () => {
+  const page = 'var zingaudioAjax = {url:"https://zingaudio.org/wp-admin/admin-ajax.php",nonce:"n",postId:1,server:"vip"};'
+    + 'var audioConfig = {totalParts:9,freeParts:1,isVip:false};';
+  const res = runScript('stream.js', { id: 'a-book#2' }, {
+    pluginSlug: 'zingaudio',
+    mockFetch: () => ({ status: 200, text: () => page }),
+  });
+  assert.strictEqual(res.result.opts.kind, 'unavailable');
+});
+
+test('a search with nothing found is a page with no items', () => {
+  for (const query of ['', 'zzqx']) {
+    const res = runScript('search.js', { query }, {
+      pluginSlug: 'zingaudio',
+      mockFetch: () => ({ status: 200, text: () => '<html></html>' }),
+    });
+    assert.strictEqual(res.result.status, 'ok');
+    assert.strictEqual(JSON.stringify(res.result.data.items), '[]');
+  }
+});
+
 test('Live integration: home, tabs, genres, album -> stream, search', () => {
   const home = validateHome('zingaudio');
   assert.deepStrictEqual(home.problems, []);
@@ -38,7 +59,7 @@ test('Live integration: home, tabs, genres, album -> stream, search', () => {
   const genreRun = runScript('genre.js', {}, { pluginSlug: 'zingaudio' });
   assert.strictEqual(genreRun.result.status, 'ok');
   const gProblems = [];
-  checkGenres(genreRun.result.data, 'genre', gProblems);
+  checkGenres(genreRun.result.data, gProblems);
   assert.deepStrictEqual(gProblems, []);
 
   const tabRun = runScript('tab.js', { input: '/truyen-full.html' }, { pluginSlug: 'zingaudio' });

@@ -13,7 +13,7 @@ function execute(input) {
         return Response.success(cached);
     }
 
-    var viewUrl = BILI_API_BASE + "/x/web-interface/view?bvid=" + encodeURIComponent(id);
+    var viewUrl = BILI_API_BASE + "/x/web-interface/view?" + videoParam(id);
     var rsp = fetchBili(viewUrl);
 
     if (rsp.status === 404) {

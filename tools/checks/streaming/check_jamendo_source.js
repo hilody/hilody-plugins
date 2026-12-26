@@ -307,29 +307,31 @@ test('resolve.js: detects Jamendo URL and returns unified metadata', () => {
   assert.strictEqual(res.data.title, 'Wish You Were Here');
 });
 
-// 7. Live network smoke test
-test('Jamendo Music live network search & stream verification', async () => {
-  try {
-    const fetch = global.fetch || require('node-fetch');
-    const clientId = '3dce8b55';
-    const searchUrl = `https://api.jamendo.com/v3.0/tracks/?client_id=${clientId}&format=json&limit=2&namesearch=love&audioformat=mp32`;
+test('autocomplete.js returns an array of strings, as the app reader requires', () => {
+  const { runScript } = require('../../harness/source_harness');
+  const run = (input, opts) => runScript('autocomplete.js', input, { pluginSlug: 'jamendo', ...opts });
+  const found = run({ query: 'love' }, {
+    mockFetch: () => ({ status: 200, ok: true, json: () => ({ headers: { status: 'success' }, results: [{ name: 'Love Song', artist_name: 'Jam Artist' }] }) }),
+  });
+  assert.ok(Array.isArray(found.result.data));
+  assert.deepStrictEqual(Array.from(found.result.data), ['Love Song', 'Jam Artist']);
+  const cached = run({ query: 'love' }, { initialStorage: found.storage, mockFetch: () => { throw new Error('cached'); } });
+  assert.deepStrictEqual(Array.from(cached.result.data), ['Love Song', 'Jam Artist']);
+  const failed = run({ query: 'love' }, { mockFetch: () => ({ status: 500, ok: false }) });
+  const short = run({ query: 'a' }, { mockFetch: () => { throw new Error('no fetch'); } });
+  assert.ok(Array.isArray(failed.result.data) && failed.result.data.length === 0);
+  assert.ok(Array.isArray(short.result.data) && short.result.data.length === 0);
+});
 
-    const resp = await fetch(searchUrl, { headers: { 'User-Agent': 'Mozilla/5.0' } });
-    if (!resp.ok) {
-      console.log('Jamendo search returned HTTP', resp.status, '(skipping live test due to network)');
-      return;
-    }
-    const data = await resp.json();
-    const results = data.results || [];
-    if (results.length > 0) {
-      const first = results[0];
-      console.log(`Live Jamendo track found: "${first.name}" by "${first.artist_name}" (id: ${first.id})`);
-      const streamUrl = first.audio || first.audiodownload;
-      console.log(`Live audio stream: ${streamUrl}`);
-      assert.ok(streamUrl.startsWith('https://'), 'Stream URL should be HTTPS');
-    }
-  } catch (err) {
-    console.log('Live network test skipped/failed gracefully:', err.message);
+test('tab.js: a discover page with nothing on it still carries an items array', () => {
+  const { runScript } = require('../../harness/source_harness');
+  for (const next of [null, '20']) {
+    const res = runScript('tab.js', { input: 'discover', next }, {
+      pluginSlug: 'jamendo',
+      mockFetch: () => ({ status: 200, ok: true, json: () => ({ headers: { status: 'success' }, results: [] }) }),
+    });
+    assert.strictEqual(res.result.status, 'ok');
+    assert.ok(Array.isArray(res.result.data.items), `no items array for next=${next}`);
   }
 });
 
@@ -431,7 +433,7 @@ test('home.js returns tabs with no fetch and tab.js parses discover/trending/new
 });
 
 // 9. Live integration test for tab.js
-test('Jamendo live tab.js discover/trending/new', async () => {
+test('Jamendo live tab.js discover/trending/new', () => {
   const { runScript } = require('../../harness/source_harness.js');
   for (const which of ['discover', 'trending', 'new']) {
     const res = runScript('tab.js', { input: which, next: null }, { pluginSlug: 'jamendo' });

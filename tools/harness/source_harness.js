@@ -11,11 +11,12 @@ const path = require('path');
 const cp = require('child_process');
 const os = require('os');
 const vm = require('vm');
+const { MAX_SENDS, checkUrl } = require('./app_rules');
 
 const DEFAULT_STORAGE_QUOTA = 64 * 1024; // 64 KiB
 const DEFAULT_CACHE_STORAGE_QUOTA = 1024 * 1024; // 1 MiB
-const DEFAULT_MAX_SENDS = 15;
 const DEFAULT_DEADLINE_SEC = 20;
+const KINDS = ['rateLimited', 'invalidResponse', 'server', 'auth', 'quota', 'unavailable', 'network', 'unsupported'];
 const FORCED_UA_STRING = 'Hilody/0.1.0 (+https://github.com/hilody/hilody)';
 
 class QuotaExceededError extends Error {
@@ -64,8 +65,8 @@ function createHostEnvironment(options = {}) {
     uaMode = 'plugin',
     storageQuota = DEFAULT_STORAGE_QUOTA,
     cacheStorageQuota = DEFAULT_CACHE_STORAGE_QUOTA,
-    disableCacheStorage = false,
-    maxSends = DEFAULT_MAX_SENDS,
+    disableCacheStorage = true, // the app has no cacheStorage
+    maxSends = MAX_SENDS,
     deadlineSec = DEFAULT_DEADLINE_SEC,
     initialStorage = {},
     initialCacheStorage = {},
@@ -74,6 +75,7 @@ function createHostEnvironment(options = {}) {
   } = options;
 
   const srcDir = path.join(pluginDir, 'src');
+  const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'), 'utf8'));
   const startTime = Date.now();
   const deadlineMs = deadlineSec * 1000;
 
@@ -89,16 +91,34 @@ function createHostEnvironment(options = {}) {
     logs: [],
   };
 
+  // Scripts get the app's Response objects: {ok, data} or {ok, message, kind}.
   let finalResponse = null;
+  const errorOptions = new WeakMap();
   const Response = {
     success: (data) => {
-      finalResponse = { status: 'ok', data };
+      finalResponse = Object.freeze({ ok: true, data });
       return finalResponse;
     },
     error: (message, opts) => {
-      finalResponse = { status: 'scriptError', message: String(message), opts: opts || {} };
+      const o = opts !== null && typeof opts === 'object' ? opts : {};
+      const r = o.retryAfterSec;
+      finalResponse = Object.freeze({
+        ok: false,
+        message: String(message),
+        kind: KINDS.includes(o.kind) ? o.kind : 'server',
+        retryAfterSec: typeof r === 'number' && Number.isFinite(r) && r >= 0 ? Math.min(Math.floor(r), 4294967295) : null,
+      });
+      errorOptions.set(finalResponse, o);
       return finalResponse;
     },
+  };
+  // What the tests read; `opts` are what the script passed, before the app's rules.
+  const forTest = (res) => {
+    if (res && res.ok === true) return { status: 'ok', data: res.data };
+    if (res && res.ok === false) {
+      return { status: 'scriptError', message: res.message, error: res.message, opts: errorOptions.get(res) };
+    }
+    return res;
   };
 
   const localConfig = {
@@ -181,6 +201,7 @@ function createHostEnvironment(options = {}) {
     }
 
     metrics.sends++;
+    checkUrl(url, manifest, config);
 
     if (typeof mockFetch === 'function') {
       const m = mockFetch(url, fetchOptions);
@@ -319,6 +340,7 @@ function createHostEnvironment(options = {}) {
     fetch: fetchFn,
     metrics,
     getFinalResponse: () => finalResponse,
+    forTest,
     srcDir,
   };
 }
@@ -359,7 +381,6 @@ function runScript(scriptName, input, options = {}) {
     Response: env.Response,
     localConfig: env.localConfig,
     localStorage: env.localStorage,
-    cacheStorage: env.cacheStorage,
     console: env.console,
     sleep: env.sleep,
     fetch: env.fetch,
@@ -371,6 +392,9 @@ function runScript(scriptName, input, options = {}) {
     require: undefined,
   };
 
+  // Undeclared, not undefined: a bare `cacheStorage` throws as in the app.
+  if (env.cacheStorage) sandbox.cacheStorage = env.cacheStorage;
+
   vm.createContext(sandbox);
 
   const mainCode = fs.readFileSync(scriptPath, 'utf8');
@@ -381,7 +405,7 @@ function runScript(scriptName, input, options = {}) {
   }
 
   const execRes = sandbox.execute(input);
-  const result = execRes || env.getFinalResponse();
+  const result = env.forTest(execRes || env.getFinalResponse());
 
   env.metrics.endTime = Date.now();
   env.metrics.durationMs = env.metrics.endTime - env.metrics.startTime;

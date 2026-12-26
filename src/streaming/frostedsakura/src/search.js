@@ -3,7 +3,7 @@ load("common.js");
 function execute(input) {
     input = input || {};
     var query = trimText(input.query || "");
-    if (!query) return Response.success({ sections: [], next: null });
+    if (!query) return Response.success({ sections: [], items: [], next: null });
 
     var page = input.next ? parseInt(input.next, 10) : 1;
     if (!isFinite(page) || page < 1) page = 1;
@@ -26,6 +26,7 @@ function execute(input) {
     var total = Number(res.data.total || 0);
     return Response.success({
         sections: items.length > 0 ? [{ title: "Archives", layout: "list", items: items }] : [],
+        items: [],
         next: page * perPage < total ? String(page + 1) : null
     });
 }

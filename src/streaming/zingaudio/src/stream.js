@@ -21,7 +21,7 @@ function execute(input) {
         return Response.error("Không tìm thấy cấu hình tập audio", { kind: ERROR_KIND.UNAVAILABLE });
     }
     if (!cfg.isVip && (cfg.server === "vip" || (cfg.freeParts > 0 && part > cfg.freeParts))) {
-        return Response.error("Tập này yêu cầu tài khoản VIP trên Zing Audio", { kind: ERROR_KIND.AUTH_REQUIRED });
+        return Response.error("Tập này yêu cầu tài khoản VIP trên Zing Audio", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     var body = "action=zingaudio_audio_url"

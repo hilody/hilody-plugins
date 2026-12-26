@@ -1,32 +1,28 @@
 // Runs a translate plugin's `execute(input)` in Node with the Hilody host
 // globals stubbed: Response, load (reads src/<name>.js into the same scope),
 // localConfig, console and a fetch you pass in. Hilody's own runtime is
-// QuickJS; this only approximates it (no limits, no host allowlist).
+// QuickJS; this only approximates it. fetch has the app's send limit and hosts.
 const fs = require('fs');
 const path = require('path');
 const nodeCrypto = require('crypto');
+const { MAX_SENDS, appError, checkUrl } = require('./app_rules');
 
-const Response = {
-  success: (data) => ({ ok: true, data: data === undefined ? null : data }),
+// The app's Response: a failure has no `error` field, and no `retryAfterSec`
+// but null when none was given.
+const KINDS = ['rateLimited', 'invalidResponse', 'server', 'auth', 'quota', 'unavailable', 'network', 'unsupported'];
+const Response = Object.freeze({
+  success: (data) => Object.freeze({ ok: true, data: data === undefined ? null : data }),
   error: (message, options) => {
-    const res = {
+    const o = options !== null && typeof options === 'object' ? options : {};
+    const r = o.retryAfterSec;
+    return Object.freeze({
       ok: false,
       message: String(message),
-      error: String(message),
-      kind: 'server',
-      ...(options || {}),
-    };
-    if (options && typeof options === 'object') {
-      if (['rateLimited', 'invalidResponse', 'server', 'auth', 'quota'].includes(options.kind)) {
-        res.kind = options.kind;
-      }
-      if (typeof options.retryAfterSec === 'number' && Number.isFinite(options.retryAfterSec) && options.retryAfterSec >= 0) {
-        res.retryAfterSec = Math.min(Math.floor(options.retryAfterSec), 4294967295);
-      }
-    }
-    return res;
+      kind: KINDS.includes(o.kind) ? o.kind : 'server',
+      retryAfterSec: typeof r === 'number' && Number.isFinite(r) && r >= 0 ? Math.min(Math.floor(r), 4294967295) : null,
+    });
   },
-};
+});
 
 const defaultCryptoJS = {
   MD5: (str) => {
@@ -56,12 +52,20 @@ function loadPlugin(pluginDir, { fetch, config = {}, logs = [], script = 'transl
   };
   const console = { log: (...a) => logs.push(a.join(' ')), warn: (...a) => logs.push(a.join(' ')) };
   const sleep = () => {};
+  let sends = 0;
+  const limitedFetch = (url, options) => {
+    if (sends >= MAX_SENDS) throw appError('TooManyRequestsError', 'too many requests in one run');
+    sends++;
+    checkUrl(url, manifest, config);
+    return fetch(url, options);
+  };
   const factory = new Function('Response', 'fetch', 'localConfig', 'console', 'sleep', 'load', 'CryptoJS',
     code + '\nreturn { execute, DEFAULT_SYSTEM_PROMPT: typeof DEFAULT_SYSTEM_PROMPT === "undefined" ? null : DEFAULT_SYSTEM_PROMPT };');
-  const mod = factory(Response, fetch, localConfig, console, sleep, () => {}, defaultCryptoJS);
+  const mod = factory(Response, limitedFetch, localConfig, console, sleep, () => {}, defaultCryptoJS);
   return {
     ...mod,
     execute: (input) => {
+      sends = 0;
       const res = mod.execute(input);
       // In Rust plugin_runtime (globals.rs), execute(input) returns a branded Response
       // object where res.ok is boolean. If true, Rust unwraps res.data into output_json.
@@ -73,6 +77,11 @@ function loadPlugin(pluginDir, { fetch, config = {}, logs = [], script = 'transl
           data: res.data,
           status: 'ok',
         };
+      }
+      // Only the test sees `error`; the plugin's own code never does.
+      if (res && res.ok === false) {
+        const { retryAfterSec, ...rest } = res;
+        return { ...rest, error: res.message, ...(retryAfterSec === null ? {} : { retryAfterSec }) };
       }
       return res;
     },

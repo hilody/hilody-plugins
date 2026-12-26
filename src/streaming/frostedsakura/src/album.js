@@ -1,10 +1,17 @@
 load("common.js");
 
 var MAX_DEPTH = 3;
+// The app stops a script at its 11th request.
+var MAX_LISTS = 10;
 
-function walkFolder(path, artistName, albumTitle, albumId, depth, out) {
+function walkFolder(path, artistName, albumTitle, albumId, depth, out, walk) {
+    if (walk.lists >= MAX_LISTS) return;
+    walk.lists++;
     var res = fsApi("list", { path: path, page: 1, per_page: 0, refresh: false });
-    if (!res.ok) return;
+    if (!res.ok) {
+        walk.failed = res;
+        return;
+    }
     var content = Array.isArray(res.data.content) ? res.data.content : [];
     var dirs = [];
     for (var i = 0; i < content.length; i++) {
@@ -29,7 +36,7 @@ function walkFolder(path, artistName, albumTitle, albumId, depth, out) {
     }
     if (depth >= MAX_DEPTH) return;
     for (var j = 0; j < dirs.length && out.length < 200; j++) {
-        walkFolder(path.replace(/\/$/, "") + "/" + dirs[j], artistName, albumTitle, albumId, depth + 1, out);
+        walkFolder(path.replace(/\/$/, "") + "/" + dirs[j], artistName, albumTitle, albumId, depth + 1, out, walk);
     }
 }
 
@@ -45,7 +52,12 @@ function execute(input) {
     var artistName = parts.length > 1 ? parts[parts.length - 2] : "VTuber Archive";
 
     var tracks = [];
-    walkFolder(path, artistName, albumTitle, path, 0, tracks);
+    var walk = { lists: 0, failed: null };
+    walkFolder(path, artistName, albumTitle, path, 0, tracks, walk);
+    // Nothing found and a listing failed: that is an error, not an empty album.
+    if (!tracks.length && walk.failed) {
+        return Response.error(walk.failed.error, { kind: walk.failed.kind });
+    }
 
     return Response.success({
         id: path,

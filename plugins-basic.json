@@ -655,7 +655,7 @@
     {
       "slug": "mymemory-translate",
       "name": "MyMemory Translate",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "translate",
       "hosts": [
@@ -782,7 +782,7 @@
     {
       "slug": "papago-translate",
       "name": "Naver Papago Translate",
-      "version": 5,
+      "version": 6,
       "apiVersion": 1,
       "type": "translate",
       "hosts": [
@@ -853,7 +853,7 @@
     {
       "slug": "qwen-translate",
       "name": "Qwen Translate",
-      "version": 5,
+      "version": 6,
       "apiVersion": 1,
       "type": "ai-translate",
       "hosts": [

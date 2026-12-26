@@ -3,7 +3,7 @@
     "apiVersion": 1,
     "type": "translate",
     "name": "Naver Papago Translate",
-    "version": 5,
+    "version": 6,
     "hosts": [
       "papago.apigw.ntruss.com",
       "naveropenapi.apigw.ntruss.com",

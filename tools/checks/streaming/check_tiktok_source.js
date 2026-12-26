@@ -69,18 +69,12 @@ test('plugin.json structure and fields', () => {
 
 test('common.js helpers: URL parsing, MIME detection, expiry, record conversion', () => {
   const storage = {};
-  const cache = {};
   const ctx = vm.createContext({
     fetch: () => {},
     localStorage: {
       getItem: (k) => (k in storage ? storage[k] : null),
       setItem: (k, v) => { storage[k] = String(v); },
       removeItem: (k) => { delete storage[k]; },
-    },
-    cacheStorage: {
-      getItem: (k) => (k in cache ? cache[k] : null),
-      setItem: (k, v) => { cache[k] = String(v); },
-      removeItem: (k) => { delete cache[k]; },
     },
     localConfig: { getItem: () => null },
   });
@@ -123,6 +117,16 @@ test('common.js helpers: URL parsing, MIME detection, expiry, record conversion'
   assert.strictEqual(card.plays, 125400);
 });
 
+test('a long description is cut to a title the app keeps', () => {
+  const item = { ...SAMPLE_ITEM, desc: '🎵'.repeat(400) };
+  const { result } = runScript('tab.js', { input: '119', next: null }, {
+    pluginSlug: 'tiktok',
+    mockFetch: () => ({ status: 200, text: () => JSON.stringify({ itemList: [item], hasMore: false }) }),
+  });
+  assert.strictEqual(result.status, 'ok');
+  assert.strictEqual([...result.data.items[0].title].length, 300);
+});
+
 test('offline mocked tab.js -> stream.js flow', () => {
   const mockFetch = (url) => {
     if (url.includes('/api/explore/item_list/')) {
@@ -146,13 +150,56 @@ test('offline mocked tab.js -> stream.js flow', () => {
 
   const streamRes = runScript('stream.js', { id: SAMPLE_ITEM.id }, {
     pluginSlug: 'tiktok',
-    initialCacheStorage: tabRes.cacheStorage,
+    initialStorage: tabRes.storage,
     mockFetch,
   });
   assert.strictEqual(streamRes.result.status, 'ok');
   assert.strictEqual(streamRes.result.data.url, SAMPLE_ITEM.music.playUrl);
   assert.strictEqual(streamRes.result.data.mimeType, 'audio/mp4');
   assert.ok(streamRes.result.data.expiresAtMs > 0);
+});
+
+test('a full storage drops the oldest tracks, and keeps no user cookie', () => {
+  const long = 'x'.repeat(3000);
+  const items = Array.from({ length: 40 }, (_, i) => ({
+    ...SAMPLE_ITEM,
+    id: String(7715818384637644000n + BigInt(i)),
+    music: { ...SAMPLE_ITEM.music, playUrl: `${SAMPLE_ITEM.music.playUrl}?i=${i}&s=${long}` },
+  }));
+  const tabRes = runScript('tab.js', { input: '119' }, {
+    pluginSlug: 'tiktok',
+    mockFetch: () => ({ status: 200, text: () => JSON.stringify({ itemList: items }) }),
+  });
+  assert.strictEqual(tabRes.result.status, 'ok');
+  // The newest ones all stay: no hole where a write hit the quota.
+  for (const item of items.slice(25)) assert.ok(tabRes.storage[`tiktok:item:${item.id}`], `lost ${item.id}`);
+  const streamRes = runScript('stream.js', { id: items[39].id }, {
+    pluginSlug: 'tiktok',
+    initialStorage: tabRes.storage,
+    mockFetch: () => ({ status: 403 }),
+  });
+  assert.strictEqual(streamRes.result.status, 'ok');
+  assert.strictEqual(streamRes.result.data.url, items[39].music.playUrl);
+
+  const html = '<script id="__UNIVERSAL_DATA_FOR_REHYDRATION__" type="application/json">'
+    + JSON.stringify({ __DEFAULT_SCOPE__: { 'webapp.video-detail': { itemInfo: { itemStruct: SAMPLE_ITEM } } } })
+    + '</script>';
+  const detail = runScript('stream.js', { id: SAMPLE_ITEM.id }, {
+    pluginSlug: 'tiktok',
+    config: { cookie: 'sessionid=secret' },
+    mockFetch: () => ({ status: 200, text: () => html }),
+  });
+  assert.strictEqual(detail.result.status, 'ok');
+  assert.ok(detail.storage[`tiktok:item:${SAMPLE_ITEM.id}`]);
+  assert.ok(!JSON.stringify(detail.storage).includes('secret'));
+});
+
+test('a track that needs a cookie answers with the auth kind', () => {
+  const res = runScript('stream.js', { id: SAMPLE_ITEM.id }, {
+    pluginSlug: 'tiktok',
+    mockFetch: () => ({ status: 403 }),
+  });
+  assert.strictEqual(res.result.opts.kind, 'auth');
 });
 
 test('offline mocked search.js and resolve.js', () => {
@@ -198,6 +245,17 @@ test('offline mocked search.js and resolve.js', () => {
   assert.strictEqual(resolveRes.result.data.artist, 'Quỳnh Hoa');
 });
 
+test('a search with nothing found is a page with no items', () => {
+  for (const query of ['', 'zzqx']) {
+    const res = runScript('search.js', { query }, {
+      pluginSlug: 'tiktok',
+      mockFetch: () => ({ status: 200, text: () => '{"itemList":[]}' }),
+    });
+    assert.strictEqual(res.result.status, 'ok');
+    assert.strictEqual(JSON.stringify(res.result.data.items), '[]');
+  }
+});
+
 test('Live integration test: home.js, tab.js, stream.js, genre.js pass app reader rules', () => {
   const home = validateHome('tiktok');
   assert.deepStrictEqual(home.problems, []);
@@ -212,7 +270,7 @@ test('Live integration test: home.js, tab.js, stream.js, genre.js pass app reade
   const genreRun = runScript('genre.js', {}, { pluginSlug: 'tiktok' });
   assert.strictEqual(genreRun.result.status, 'ok', 'genre.js failed');
   const genreProblems = [];
-  checkGenres(genreRun.result.data, 'genre', genreProblems);
+  checkGenres(genreRun.result.data, genreProblems);
   assert.deepStrictEqual(genreProblems, []);
 
   // Verify live tab -> stream round-trip
@@ -223,7 +281,7 @@ test('Live integration test: home.js, tab.js, stream.js, genre.js pass app reade
 
   const streamRun = runScript('stream.js', { id: firstTrack.id }, {
     pluginSlug: 'tiktok',
-    initialCacheStorage: tabRun.cacheStorage,
+    initialStorage: tabRun.storage,
   });
   assert.strictEqual(streamRun.result.status, 'ok', 'live stream failed');
   assert.ok(streamRun.result.data.url && streamRun.result.data.url.startsWith('https://'), 'missing live stream URL');

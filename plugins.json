@@ -27,7 +27,7 @@
     {
       "slug": "archive-source",
       "name": "Internet Archive",
-      "version": 12,
+      "version": 13,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -55,7 +55,7 @@
     {
       "slug": "asmrone",
       "name": "ASMR.one",
-      "version": 3,
+      "version": 4,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -113,7 +113,7 @@
     {
       "slug": "bandcamp-source",
       "name": "Bandcamp",
-      "version": 12,
+      "version": 13,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -138,7 +138,7 @@
     {
       "slug": "bilibili",
       "name": "Bilibili",
-      "version": 16,
+      "version": 17,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -192,7 +192,7 @@
     {
       "slug": "ccmixter",
       "name": "ccMixter",
-      "version": 1,
+      "version": 2,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -356,7 +356,7 @@
     {
       "slug": "frostedsakura",
       "name": "Frostedsakura Stash",
-      "version": 4,
+      "version": 5,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -548,7 +548,7 @@
     {
       "slug": "jamendo",
       "name": "Jamendo Music",
-      "version": 13,
+      "version": 14,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -730,7 +730,7 @@
     {
       "slug": "kuwo-source",
       "name": "Kuwo Music",
-      "version": 15,
+      "version": 16,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -853,7 +853,7 @@
     {
       "slug": "machuteam",
       "name": "Machu Team",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -955,7 +955,7 @@
     {
       "slug": "mymemory-translate",
       "name": "MyMemory Translate",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "translate",
       "hosts": [
@@ -1053,7 +1053,7 @@
     {
       "slug": "niconico-source",
       "name": "NicoNico Douga",
-      "version": 16,
+      "version": 17,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -1135,7 +1135,7 @@
     {
       "slug": "papago-translate",
       "name": "Naver Papago Translate",
-      "version": 5,
+      "version": 6,
       "apiVersion": 1,
       "type": "translate",
       "hosts": [
@@ -1172,7 +1172,7 @@
     {
       "slug": "podcasts",
       "name": "Podcasts",
-      "version": 5,
+      "version": 6,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -1241,7 +1241,7 @@
     {
       "slug": "qwen-translate",
       "name": "Qwen Translate",
-      "version": 5,
+      "version": 6,
       "apiVersion": 1,
       "type": "ai-translate",
       "hosts": [
@@ -1344,7 +1344,7 @@
     {
       "slug": "tiktok",
       "name": "TikTok",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -1535,7 +1535,7 @@
     {
       "slug": "zingaudio",
       "name": "Zing Audio",
-      "version": 4,
+      "version": 5,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [

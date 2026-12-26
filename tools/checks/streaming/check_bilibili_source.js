@@ -26,6 +26,55 @@ function test(name, fn) {
   }
 }
 
+// Runs a script against a two-part video and records the URLs it asked for.
+function runParts(script, input, storage) {
+  const urls = [];
+  const view = { code: 0, data: { bvid: 'BV1oM4m1X7QB', cid: 111, title: 'T', pages: [{ page: 1, cid: 111 }, { page: 2, cid: 222 }] } };
+  const play = { code: 0, data: { dash: { audio: [{ baseUrl: 'https://a.bilivideo.com/a.m4a', bandwidth: 1 }] } } };
+  const run = runScript(script, input, {
+    pluginSlug: 'bilibili',
+    initialStorage: storage,
+    mockFetch: (url) => {
+      urls.push(url);
+      return { status: 200, text: () => JSON.stringify(url.includes('/playurl') ? play : view) };
+    },
+  });
+  return { urls: urls.filter((u) => u.includes('api.bilibili.com')), result: run.result, storage: run.storage };
+}
+
+test('stream.js plays the asked part, and remembers each part apart', () => {
+  const cidOf = (urls) => urls.find((u) => u.includes('/playurl')).match(/cid=(\d+)/)[1];
+  const one = runParts('stream.js', { id: 'BV1oM4m1X7QB?p=1' });
+  const two = runParts('stream.js', { id: 'BV1oM4m1X7QB?p=2' }, one.storage);
+  assert.strictEqual(cidOf(one.urls), '111');
+  assert.strictEqual(cidOf(two.urls), '222');
+  assert.strictEqual(runParts('stream.js', { id: 'BV1oM4m1X7QB?p=3' }).result.status, 'scriptError');
+});
+
+test('an av number is sent as aid, and playurl gets the BV id of the answer', () => {
+  for (const [script, input] of [
+    ['stream.js', { id: 'av170001' }],
+    ['album.js', { id: 'av170001' }],
+    ['playlist.js', { id: 'av170001' }],
+    ['related.js', { id: 'av170001' }],
+    ['resolve.js', { url: 'https://www.bilibili.com/video/av170001' }],
+    ['search.js', { query: 'https://www.bilibili.com/video/av170001' }],
+  ]) {
+    const { urls } = runParts(script, input);
+    assert.ok(/[?&]aid=170001(&|$)/.test(urls[0]), `${script}: ${urls[0]}`);
+    if (script === 'stream.js') assert.ok(urls[1].includes('bvid=BV1oM4m1X7QB'), urls[1]);
+  }
+});
+
+test('only b23.tv links that carry the video id are claimed', () => {
+  // A short code needs a redirect from a host the plugin does not declare.
+  const claims = new RegExp(manifest.metadata.regexp);
+  assert.ok(!claims.test('https://b23.tv/xYz12ab'));
+  assert.ok(claims.test('https://b23.tv/BV1oM4m1X7QB'));
+  assert.ok(claims.test('https://b23.tv/av170001'));
+  assert.ok(claims.test('https://www.bilibili.com/video/BV1oM4m1X7QB'));
+});
+
 // 1. Manifest structure check
 test('plugin.json structure and fields', () => {
   assert.strictEqual(manifest.metadata.apiVersion, 1);

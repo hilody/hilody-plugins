@@ -52,6 +52,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Removed `seekbar` plugins (moved to [hilody/hilody-skins](https://github.com/hilody/hilody-skins)).
 
 ### Fixed
+- **Kuwo Music v16** — Songs Kuwo lets everyone hear play again, over https. The rest are skipped as unavailable instead of playing an 11-second notice.
+- **Machu Team v3** — Stories open with their parts, and each part plays.
+- **Bilibili v17** — Picking part 2 or later of a video plays that part; `av` links open. Short `b23.tv` codes are no longer claimed.
+- **Frostedsakura Stash v5** — Folders with many subfolders open with the tracks read so far; a server error is shown instead of an empty album.
+- **ASMR.one v4** — Subtitles show as timed lyrics, also WebVTT and SRT.
+- **TikTok v3** — Browsed tracks are remembered, so they play when TikTok hides the video page; long descriptions are cut instead of dropping the track.
+- **Podcasts v6**, **Zing Audio v5**, **TikTok v3** — Errors say what went wrong instead of "no results" or "busy".
+- **Internet Archive v13**, **Bandcamp v13**, **Jamendo Music v14**, **NicoNico Douga v17** — Search suggestions appear.
+- **Machu Team**, **Frostedsakura Stash**, **TikTok**, **Zing Audio**, **ASMR.one**, **Jamendo Music**, **ccMixter v2** — A search or tab without a result says so instead of failing.
+- **Naver Papago v6**, **MyMemory v3** — A wrong key, a used-up quota or too many requests is reported as such.
+- **Qwen Translate v6** — A custom address works.
 - **LRCLIB, Megalobiz, Naver Papago Translate** — Packages no longer carry an old copy of themselves inside; each version goes up by one.
 - **BiniLyrics v3, Lyrics.ovh v2, Unison v3** — Never report the song's own duration as the length of the found lyrics; it is left out when the source does not give one. BiniLyrics direct lookups also return the title and artist the service gave.
 - Hardened AI Chat plugins (`claude-chat`, `chatgpt-chat`, `gemini-chat`, `openai-compatible-chat`) for provider blob replay, text separators, stream heartbeats, and error classification.

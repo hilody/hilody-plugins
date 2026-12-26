@@ -20,7 +20,7 @@ function sectionFromQuery(title, layout, params, moreInput) {
 
 function buildDiscoverPage(offset) {
     if (offset > 0) {
-        return { page: { sections: [], next: null } };
+        return { page: { sections: [], items: [], next: null } };
     }
     var sections = [];
     var failures = [];
@@ -56,7 +56,7 @@ function buildDiscoverPage(offset) {
         return { failure: failures[0] };
     }
     return {
-        page: { sections: sections, next: null }
+        page: { sections: sections, items: [], next: null }
     };
 }
 

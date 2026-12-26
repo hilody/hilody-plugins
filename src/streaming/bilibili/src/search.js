@@ -6,7 +6,7 @@ function resolveBilibiliUrl(url) {
         return { error: "Bilibili video ID (BV/av) not found", kind: ERROR_KIND.UNAVAILABLE };
     }
 
-    var viewUrl = BILI_API_BASE + "/x/web-interface/view?bvid=" + encodeURIComponent(bvid);
+    var viewUrl = BILI_API_BASE + "/x/web-interface/view?" + videoParam(bvid);
     var rsp = fetchBili(viewUrl);
 
     if (rsp.status === 404) {

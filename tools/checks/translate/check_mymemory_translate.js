@@ -59,7 +59,7 @@ t('plugin manifest structure, config, and icon constraints', () => {
   assert.strictEqual(manifest.metadata.apiVersion, 1);
   assert.strictEqual(manifest.metadata.type, 'translate');
   assert.strictEqual(manifest.metadata.name, 'MyMemory Translate');
-  assert.strictEqual(manifest.metadata.version, 2);
+  assert.strictEqual(manifest.metadata.version, 3);
   assert.deepStrictEqual(manifest.metadata.hosts, ['api.mymemory.translated.net']);
   assert.deepStrictEqual(manifest.metadata.languages, ['*']);
   assert.strictEqual(manifest.metadata.author, 'Hilody Contributors');
@@ -318,6 +318,18 @@ t('quota exceeded responses map to kind: quota', () => {
     ),
   });
   assert.strictEqual(r3.result.kind, 'quota');
+});
+
+t('an error inside a split half or a long line keeps its kind', () => {
+  const tooMany = makeResponse(429, 'Too many requests');
+  const merged = mmAnswer('merged', { detected: 'en' });
+  const lines = ['one', 'two', 'three', 'four'];
+  const half = mmAnswer('a\nb', { detected: 'en' });
+  for (const replies of [[merged, tooMany], [merged, half, tooMany]]) {
+    assert.strictEqual(run({ lines, to: 'vi' }, { replies }).result.kind, 'rateLimited');
+  }
+  const long = run({ lines: ['word '.repeat(150)], to: 'vi' }, { replies: [tooMany] });
+  assert.strictEqual(long.result.kind, 'rateLimited');
 });
 
 t('generic HTTP 429 with Retry-After maps to rateLimited', () => {

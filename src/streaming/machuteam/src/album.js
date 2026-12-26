@@ -27,7 +27,8 @@ function execute(input) {
         var audioUrl = absoluteUrl("/uploads/audio/" + p.replace(/^\/+/, ""));
         var tr = {
             kind: "track",
-            id: audioUrl,
+            // A path, not an address: the app drops a card whose id is a URL.
+            id: audioUrl.replace(MT_BASE, ""),
             title: cleanHtml(ch.title || ("Phần " + (i + 1))),
             artist: "Machu Studio",
             album: title,
@@ -43,7 +44,7 @@ function execute(input) {
         if (single) {
             var tr0 = {
                 kind: "track",
-                id: single,
+                id: slug,
                 title: title,
                 artist: "Machu Studio",
                 album: title,

@@ -2,7 +2,7 @@
   "metadata": {
     "name": "TikTok",
     "author": "Hilody Contributors",
-    "version": 2,
+    "version": 3,
     "apiVersion": 1,
     "type": "streaming",
     "description": "TikTok audio streaming for Hilody. Browse Explore feeds and categories, search music/videos or paste TikTok links, and play TikTok audio tracks.",
