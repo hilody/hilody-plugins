@@ -170,6 +170,15 @@ function upgradeArtworkUrl(url) {
     return str.replace(/^http:\/\//i, "https://").replace(/_\d+\.(jpg|jpeg|png|webp)(?=$|[?#])/i, "_720.$1");
 }
 
+// Where `name` stands as a whole entry of the comma-separated `line` (not inside another
+// name), skipping the positions already `taken`; -1 when it does not.
+function listedAt(line, name, taken) {
+    for (var at = line.indexOf(name); name && at >= 0; at = line.indexOf(name, at + 1)) {
+        if (!taken[at] && /(^|,)\s*$/.test(line.slice(0, at)) && /^\s*(,|$)/.test(line.slice(at + name.length))) return at;
+    }
+    return -1;
+}
+
 // `line` is the artist text shown; `artists` holds only listed people that line names, in its order.
 function nctArtists(line, list, artistId) {
     if (!line) return [];
@@ -177,9 +186,11 @@ function nctArtists(line, list, artistId) {
         return [{ id: line.indexOf(",") < 0 ? String(artistId || "") : "", title: line }];
     }
     var found = [];
+    var taken = {};
     for (var i = 0; i < list.length; i++) {
         var name = trimText((list[i] && list[i].name) || "");
-        var at = name ? line.indexOf(name) : -1;
+        var at = listedAt(line, name, taken);
+        taken[at] = true;
         if (at >= 0) found.push({ at: at, id: String(list[i].key || ""), title: name });
     }
     found.sort(function (a, b) { return a.at - b.at; });
