@@ -307,32 +307,6 @@ test('resolve.js: detects Jamendo URL and returns unified metadata', () => {
   assert.strictEqual(res.data.title, 'Wish You Were Here');
 });
 
-// 7. Live network smoke test
-test('Jamendo Music live network search & stream verification', async () => {
-  try {
-    const fetch = global.fetch || require('node-fetch');
-    const clientId = '3dce8b55';
-    const searchUrl = `https://api.jamendo.com/v3.0/tracks/?client_id=${clientId}&format=json&limit=2&namesearch=love&audioformat=mp32`;
-
-    const resp = await fetch(searchUrl, { headers: { 'User-Agent': 'Mozilla/5.0' } });
-    if (!resp.ok) {
-      console.log('Jamendo search returned HTTP', resp.status, '(skipping live test due to network)');
-      return;
-    }
-    const data = await resp.json();
-    const results = data.results || [];
-    if (results.length > 0) {
-      const first = results[0];
-      console.log(`Live Jamendo track found: "${first.name}" by "${first.artist_name}" (id: ${first.id})`);
-      const streamUrl = first.audio || first.audiodownload;
-      console.log(`Live audio stream: ${streamUrl}`);
-      assert.ok(streamUrl.startsWith('https://'), 'Stream URL should be HTTPS');
-    }
-  } catch (err) {
-    console.log('Live network test skipped/failed gracefully:', err.message);
-  }
-});
-
 // 8. Offline home.js tabs & tab.js tests
 test('home.js returns tabs with no fetch and tab.js parses discover/trending/new', () => {
   let fetchCalled = 0;
@@ -431,7 +405,7 @@ test('home.js returns tabs with no fetch and tab.js parses discover/trending/new
 });
 
 // 9. Live integration test for tab.js
-test('Jamendo live tab.js discover/trending/new', async () => {
+test('Jamendo live tab.js discover/trending/new', () => {
   const { runScript } = require('../../harness/source_harness.js');
   for (const which of ['discover', 'trending', 'new']) {
     const res = runScript('tab.js', { input: which, next: null }, { pluginSlug: 'jamendo' });

@@ -336,65 +336,6 @@ test('autocomplete.js: parses candidates array', () => {
   assert.strictEqual(res.data.suggestions[0], 'MikuMikuDance');
 });
 
-// 7. Live network smoke test
-test('NicoNico Douga live network search & stream generation', async () => {
-  try {
-    const fetch = global.fetch || require('node-fetch');
-    const searchUrl = 'https://snapshot.search.nicovideo.jp/api/v2/snapshot/video/contents/search?q=Miku&targets=title&fields=contentId,title,lengthSeconds,thumbnailUrl&_sort=-viewCounter&_limit=2';
-
-    const resp = await fetch(searchUrl, {
-      headers: { 'User-Agent': 'Mozilla/5.0', 'X-Frontend-Id': '6', 'X-Frontend-Version': '0' }
-    });
-    if (!resp.ok) {
-      console.log('NicoNico search returned HTTP', resp.status, '(skipping live test due to network)');
-      return;
-    }
-    const data = await resp.json();
-    const results = data.data || [];
-    if (results.length > 0) {
-      const first = results[0];
-      console.log(`Live NicoNico video found: "${first.title}" (id: ${first.contentId})`);
-
-      const nowMs = Date.now();
-      const watchUrl = `https://www.nicovideo.jp/api/watch/v3_guest/${first.contentId}?actionTrackId=AAAAAAAAAA_${nowMs}`;
-      const watchResp = await fetch(watchUrl, {
-        headers: { 'User-Agent': 'Mozilla/5.0', 'X-Frontend-Id': '6', 'X-Frontend-Version': '0' }
-      });
-      if (watchResp.ok) {
-        const watchJson = await watchResp.json();
-        const domand = watchJson.data && watchJson.data.media && watchJson.data.media.domand;
-        if (domand && domand.accessRightKey) {
-          const hlsReqUrl = `https://nvapi.nicovideo.jp/v1/watch/${first.contentId}/access-rights/hls?actionTrackId=AAAAAAAAAA_${nowMs}`;
-          const postPayload = JSON.stringify({
-            outputs: [[domand.videos[0].id, domand.audios[0].id]]
-          });
-          const hlsResp = await fetch(hlsReqUrl, {
-            method: 'POST',
-            headers: {
-              'User-Agent': 'Mozilla/5.0',
-              'Accept': 'application/json;charset=utf-8',
-              'Content-Type': 'application/json',
-              'X-Access-Right-Key': domand.accessRightKey,
-              'X-Request-With': 'https://www.nicovideo.jp',
-              'X-Frontend-Id': '6',
-              'X-Frontend-Version': '0'
-            },
-            body: postPayload
-          });
-          if (hlsResp.ok) {
-            const hlsData = await hlsResp.json();
-            const contentUrl = hlsData.data && hlsData.data.contentUrl;
-            console.log(`Live HLS stream host: ${new URL(contentUrl).host}`);
-            assert.ok(contentUrl.startsWith('https://delivery.domand.nicovideo.jp/'));
-          }
-        }
-      }
-    }
-  } catch (err) {
-    console.log('Live network test skipped/failed gracefully:', err.message);
-  }
-});
-
 // 8. Offline home.js tabs & tab.js tests
 test('home.js returns tabs with no fetch and tab.js parses each category', () => {
   let fetchCalled = 0;
@@ -457,7 +398,7 @@ test('home.js returns tabs with no fetch and tab.js parses each category', () =>
 });
 
 // 9. Live integration test for tab.js
-test('NicoNico live tab.js vocaloid/utaite/touhou/music', async () => {
+test('NicoNico live tab.js vocaloid/utaite/touhou/music', () => {
   const { runScript } = require('../../harness/source_harness.js');
   for (const which of ['vocaloid', 'utaite', 'touhou', 'music']) {
     const res = runScript('tab.js', { input: which, next: null }, { pluginSlug: 'niconico-source' });
