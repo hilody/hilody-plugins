@@ -126,6 +126,22 @@ test('common.js: extractArchiveId and helpers', () => {
 });
 
 // 3. stream.js metadata lookup and stream URL construction
+test('cards list each creator, and only those the 100-character line holds', () => {
+  const ctx = vm.createContext({ localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} } });
+  vm.runInContext(commonCode, ctx);
+  const card = (creator) => JSON.parse(JSON.stringify(ctx.parseArchiveDoc({ identifier: 'i', title: 't', creator })));
+  const two = card(['Louis Armstrong', 'Ella &amp; Duke']);
+  assert.strictEqual(two.artist, 'Louis Armstrong, Ella & Duke');
+  assert.deepStrictEqual(two.artists, [{ id: '', title: 'Louis Armstrong' }, { id: '', title: 'Ella & Duke' }]);
+  assert.deepStrictEqual(card('Simon, Paul').artists, [{ id: '', title: 'Simon, Paul' }]);
+  const long = card(['A'.repeat(50), 'B'.repeat(40), 'C'.repeat(40)]);
+  assert.strictEqual(long.artist, `${'A'.repeat(50)}, ${'B'.repeat(40)}`);
+  assert.strictEqual(long.artists.length, 2);
+  assert.deepStrictEqual(card('Internet Archive').artists, []);
+  assert.strictEqual(card('http://a.example.com/- Old Tapes').artist, 'Old Tapes');
+  assert.strictEqual(card('Friedrich Nietzsche (transl. Helen Zimmern)').artist, 'Friedrich Nietzsche');
+});
+
 test('stream.js: direct compound ID and metadata lookup', () => {
   let responseData = null;
   const mockResponse = {

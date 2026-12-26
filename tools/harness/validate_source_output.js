@@ -162,7 +162,7 @@ function artistProblem(artist, sourceName) {
   if (s.length > 100 || segs.some((seg) => seg.trim().length > 60)) {
     return `artist "${s}" is too long (looks like a description)`;
   }
-  const clean = s.replace(/\b(?:ft|feat|mr|mrs|ms|dr|jr|sr|st|vs|vol|no|inc|ltd|co|prod)\./gi, '');
+  const clean = s.replace(/\b(?:ft|feat|mr|mrs|ms|dr|jr|sr|st|vs|vol|no|inc|ltd|co|prod|edv)\./gi, '');
   if (clean.length > 25 && (/[a-z\u00C0-\u024F]{3,}\.\s+\S/i.test(clean) || /\s\S+.*\s\S+\.$/.test(clean))) {
     return `artist "${s}" looks like a description sentence`;
   }

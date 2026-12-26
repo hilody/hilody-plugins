@@ -40,7 +40,7 @@ function execute(input) {
 
     var next = input.next || "";
     var page = next ? (parseInt(next, 10) || 1) : 1;
-    var cacheKey = "genre:" + genreId + ":" + page;
+    var cacheKey = "genre2:" + genreId + ":" + page;
     var cached = cacheGet(cacheKey);
     if (cached) {
         return Response.success(cached);

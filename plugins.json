@@ -27,7 +27,7 @@
     {
       "slug": "archive-source",
       "name": "Internet Archive",
-      "version": 14,
+      "version": 15,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [

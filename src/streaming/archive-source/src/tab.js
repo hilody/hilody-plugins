@@ -53,7 +53,7 @@ function execute(input) {
     var page = input.next ? (parseInt(input.next, 10) || 1) : 1;
     if (page < 1) page = 1;
 
-    var cacheKey = "tab:" + which + ":" + page;
+    var cacheKey = "tab2:" + which + ":" + page;
     var cached = cacheGet(cacheKey);
     if (cached) {
         return Response.success(cached);
