@@ -15,7 +15,7 @@ function execute(input) {
   var settings = readSettings();
   var target = targetLang(String(input.to || ''), settings);
   if (!target) return Response.error('DeepL cannot translate into "' + input.to + '"');
-  if (!settings.apiKey) return Response.error('Add a DeepL API key in the plugin settings', { kind: 'auth' });
+  if (!settings.apiKeys.length) return Response.error('Add a DeepL API key in the plugin settings', { kind: 'auth' });
 
   // Blank lines and lines without letters (♪, "...", "(x2)") go back as they are.
   var out = lines.map(function (line) {
@@ -30,16 +30,22 @@ function execute(input) {
   var context = settings.useSongContext ? songContext(input.song) : '';
   if (context) body.context = context;
 
-  var host = /:fx$/.test(settings.apiKey) ? FREE_HOST : PRO_HOST;
-  var res = fetch('https://' + host + '/v2/translate', {
-    method: 'POST',
-    headers: {
-      'content-type': 'application/json',
-      authorization: 'DeepL-Auth-Key ' + settings.apiKey,
-    },
-    body: JSON.stringify(body),
-    timeout: 25000,
-  });
+  // The next key is tried when this one is refused, out of quota or rate limited.
+  var res;
+  for (var n = 0; n < settings.apiKeys.length; n++) {
+    var key = settings.apiKeys[n];
+    var host = /:fx$/.test(key) ? FREE_HOST : PRO_HOST;
+    res = fetch('https://' + host + '/v2/translate', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        authorization: 'DeepL-Auth-Key ' + key,
+      },
+      body: JSON.stringify(body),
+      timeout: 25000,
+    });
+    if ([401, 403, 429, 456].indexOf(res.status) < 0) break;
+  }
   if (!res.ok) return failure(res);
 
   var data;
@@ -109,14 +115,11 @@ function hasWords(line) {
 
 function readSettings() {
   var keyVal = localConfig.getItem('apiKey');
-  var keyStr = '';
-  if (Array.isArray(keyVal) && keyVal.length > 0) {
-    keyStr = String(keyVal[0] || '').trim();
-  } else if (typeof keyVal === 'string') {
-    keyStr = keyVal.trim();
-  }
+  var keys = (Array.isArray(keyVal) ? keyVal : [keyVal])
+    .map(function (key) { return String(key || '').trim(); })
+    .filter(Boolean);
   return {
-    apiKey: keyStr,
+    apiKeys: keys,
     formality: readText('formality', 'default'),
     useSongContext: readBoolean('useSongContext', true),
     englishVariant: readText('englishVariant', 'en-US'),

@@ -127,4 +127,22 @@ t('LLM model translation with numbered lines', () => {
   ]);
 });
 
+t('a missing translation is an error, never the source line', () => {
+  const chat = (content) => makeResponse(200, { choices: [{ message: { content } }] });
+  const cases = [
+    ['babelfast-pro', makeResponse(200, 'data: {"tr":[{"k":"ok","id":0,"tr":[{"k":"p","cnt":"Một"}]}]}')],
+    ['deepl-pro', makeResponse(200, { translations: [{ text: 'Một' }, { text: '' }] })],
+    ['openai-pro', chat('')],
+    ['openai-pro', chat('[1] Một')],
+    ['openai-pro', chat('Sorry, I cannot do that.')],
+  ];
+  for (const [model, reply] of cases) {
+    const { result } = run({ lines: ['One', 'Two'], to: 'vi' }, { replies: reply, config: { model } });
+    assert.strictEqual(result.kind, 'invalidResponse', model + ' ' + JSON.stringify(result));
+  }
+  const plain = run({ lines: ['One', 'Two'], to: 'vi' },
+    { replies: chat('Một\nHai'), config: { model: 'openai-pro' } }).result;
+  assert.deepStrictEqual(plain.ok, [{ text: 'Một' }, { text: 'Hai' }]);
+});
+
 console.log('check_immersive_translate: ' + n + ' tests passed');

@@ -292,7 +292,7 @@
     {
       "slug": "deepl-translate",
       "name": "DeepL Translate",
-      "version": 8,
+      "version": 9,
       "apiVersion": 1,
       "type": "translate",
       "hosts": [
@@ -512,7 +512,7 @@
     {
       "slug": "immersive-translate",
       "name": "Immersive Translate",
-      "version": 6,
+      "version": 7,
       "apiVersion": 1,
       "type": "translate",
       "hosts": [
