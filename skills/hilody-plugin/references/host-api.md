@@ -69,6 +69,7 @@ Pinned in `rust/crates/hilody_plugin_runtime/src/limits.rs`:
 | Output JSON | 2 MiB (`MAX_OUTPUT_BYTES`) | Run ends `OutputTooLarge` |
 | Error message / stack | 1000 chars / 16 KiB | Truncated |
 | `fetch` body / sends | 1 MiB (`MAX_FETCH_REQUEST_BODY_BYTES`) / 10 sends incl. retries (`MAX_FETCH_SENDS`) | `InvalidRequestError` / `TooManyRequestsError` |
+| `fetch` `headers`, `queries` (each) | 256 pairs (`MAX_FETCH_PAIRS`) / 256 KiB keys plus values, UTF-8 before encoding (`MAX_FETCH_PAIRS_BYTES`) | `InvalidRequestError` |
 | Shared Rust byte budget | 16 MiB (`RUST_BYTE_BUDGET`): unread `fetch` bodies, parsed `Html`, stream buffers, temp HTML serialisation | Throws `RangeError`; run ends `Memory` |
 | `Html.parse` input | 4 MiB UTF-8 (`MAX_HTML_INPUT_BYTES`) | Throws `RangeError` |
 | `localStorage` | 64 KiB keys + values UTF-8 (`STORAGE_QUOTA_BYTES`) | Throws `QuotaExceededError` |
@@ -88,9 +89,9 @@ surrogates; pure-JS `res.header(name)` uses JS strings).
 Synchronous HTTP call. `options`:
 
 - `method`: `'GET'` (default) or `'POST'`, case-insensitive (else `TypeError`). Non-empty `'GET'` body fails with `InvalidRequestError`; use `'POST'` for bodies.
-- `headers`: plain object, values string-coerced (`null`/`undefined` skipped). RFC 9110 token names and printable ASCII or tab values are checked **before** forbidden headers drop (else `InvalidRequestError`). Case duplicates keep last value. `User-Agent` allowed; `Accept-Encoding`, `Host`, `Connection`, `Content-Length`, `Transfer-Encoding`, `TE`, `Upgrade`, `Keep-Alive`, `Trailer`, `Expect`, and `Proxy-*` silently drop.
+- `headers`: plain object, values string-coerced (`null`/`undefined` skipped). Over 256 properties or 256 KiB throws `InvalidRequestError` before host. RFC 9110 token names and printable ASCII or tab values are checked **before** forbidden headers drop (else `InvalidRequestError`). Case duplicates keep last value. `User-Agent` allowed; `Accept-Encoding`, `Host`, `Connection`, `Content-Length`, `Transfer-Encoding`, `TE`, `Upgrade`, `Keep-Alive`, `Trailer`, `Expect`, and `Proxy-*` silently drop.
 - `body`: string (UTF-8) or object (JSON-encoded with `content-type: application/json` if unset). > 1 MiB throws `InvalidRequestError` before host.
-- `queries`: plain object, values string-coerced (`null`/`undefined` skipped), percent-encoded onto `url`.
+- `queries`: plain object, values string-coerced (`null`/`undefined` skipped), percent-encoded onto `url`. Same limits as `headers`, counted on their own.
 - `timeout`: finite number `>= 1` ms (truncated to int ms), clamped to remaining wall time (other values ignored).
 
 **Observable host rules.**
@@ -133,7 +134,7 @@ Failed calls throw a named `Error` (fixed message, never containing URL,
 headers, body, or `localConfig`): `NetworkError` (connection/TLS/timeout),
 `BlockedHostError` (not allowlisted/non-https/private IP), `NotConsentedError`
 (no consent), `AbortError` (cancelled; ends `Cancelled` even if caught),
-`InvalidRequestError` (rejected request / GET body / bad header / body > 1 MiB),
+`InvalidRequestError` (rejected request / GET body / bad header / body > 1 MiB / headers or queries over their limit),
 `InvalidResponseError` (e.g. body > 4 MiB), `RateLimitedError` (optional
 `retryAfterSec`), `TooManyRequestsError` (10-send cap exhausted; nothing sent).
 

@@ -32,6 +32,8 @@ const {
 const MIB = 1024 * 1024;
 const MAX_SENDS = 10;
 const MAX_REQUEST_BODY = MIB;
+const MAX_PAIRS = 256;
+const MAX_PAIRS_BYTES = 256 * 1024;
 const MAX_RESPONSE = 4 * MIB;
 const MAX_OUTPUT = 2 * MIB;
 const STORAGE_QUOTA = 64 * 1024;
@@ -104,6 +106,9 @@ function makeFetch(host) {
   return function send(url, options) {
     const method = String(options.method === null || options.method === undefined ? 'GET' : options.method).toUpperCase();
     if (method !== 'GET' && method !== 'POST') return { error: 'TypeError', message: 'method must be GET or POST' };
+    for (const list of [options.headers, options.queries]) {
+      if (!list || list.reduce((sum, [k, v]) => sum + Buffer.byteLength(k) + Buffer.byteLength(v), 0) > MAX_PAIRS_BYTES) return fail('InvalidRequestError');
+    }
     const headers = {};
     const names = {};
     for (const [name, value] of options.headers) {
@@ -208,10 +213,12 @@ const PRELUDE = `(function (n, streaming) {
   function define(name, value) {
     Object.defineProperty(globalThis, name, { value: value, writable: true, configurable: true, enumerable: false });
   }
+  /** Null past the most properties the app takes, null values included. */
   function pairs(object) {
     if (object !== undefined && object !== null && typeof object !== 'object') throw new TypeError('fetch: headers and queries must be objects');
-    var out = [];
+    var out = [], walked = 0;
     for (var key in object || {}) {
+      if (++walked > ${MAX_PAIRS}) return null;
       if (object[key] !== null && object[key] !== undefined) out.push([key, String(object[key])]);
     }
     return out;
