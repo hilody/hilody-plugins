@@ -307,6 +307,22 @@ test('resolve.js: detects archive.org URL and returns unified metadata', () => {
   assert.strictEqual(res.data.id, 'single_track_item:nocturne.mp3');
 });
 
+test('autocomplete.js returns an array of strings, as the app reader requires', () => {
+  const { runScript } = require('../../harness/source_harness');
+  const run = (input, opts) => runScript('autocomplete.js', input, { pluginSlug: 'archive-source', ...opts });
+  const found = run({ query: 'bach' }, {
+    mockFetch: () => ({ status: 200, ok: true, json: () => ({ response: { docs: [{ title: 'Bach Fugue', creator: 'J.S. Bach' }] } }) }),
+  });
+  assert.ok(Array.isArray(found.result.data));
+  assert.deepStrictEqual(Array.from(found.result.data), ['Bach Fugue', 'J.S. Bach']);
+  const cached = run({ query: 'bach' }, { initialStorage: found.storage, mockFetch: () => { throw new Error('cached'); } });
+  assert.deepStrictEqual(Array.from(cached.result.data), ['Bach Fugue', 'J.S. Bach']);
+  const failed = run({ query: 'bach' }, { mockFetch: () => ({ status: 500, ok: false }) });
+  const short = run({ query: 'a' }, { mockFetch: () => { throw new Error('no fetch'); } });
+  assert.ok(Array.isArray(failed.result.data) && failed.result.data.length === 0);
+  assert.ok(Array.isArray(short.result.data) && short.result.data.length === 0);
+});
+
 // 8. Offline home.js tabs & tab.js tests
 test('home.js returns tabs with no fetch and tab.js parses each collection', () => {
   let fetchCalled = 0;

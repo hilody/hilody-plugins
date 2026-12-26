@@ -261,6 +261,22 @@ test('resolve.js: detects Bandcamp URL and resolves unified metadata', () => {
   assert.strictEqual(res.data.durationMs, 205000);
 });
 
+test('autocomplete.js returns an array of strings, as the app reader requires', () => {
+  const { runScript } = require('../../harness/source_harness');
+  const run = (input, opts) => runScript('autocomplete.js', input, { pluginSlug: 'bandcamp-source', ...opts });
+  const found = run({ query: 'lofi' }, {
+    mockFetch: () => ({ status: 200, ok: true, json: () => ({ results: [{ name: 'Lofi Nights', band_name: 'Sleepy Band' }] }) }),
+  });
+  assert.ok(Array.isArray(found.result.data));
+  assert.deepStrictEqual(Array.from(found.result.data), ['Lofi Nights', 'Sleepy Band']);
+  const cached = run({ query: 'lofi' }, { initialStorage: found.storage, mockFetch: () => { throw new Error('cached'); } });
+  assert.deepStrictEqual(Array.from(cached.result.data), ['Lofi Nights', 'Sleepy Band']);
+  const failed = run({ query: 'lofi' }, { mockFetch: () => ({ status: 500, ok: false }) });
+  const short = run({ query: 'a' }, { mockFetch: () => { throw new Error('no fetch'); } });
+  assert.ok(Array.isArray(failed.result.data) && failed.result.data.length === 0);
+  assert.ok(Array.isArray(short.result.data) && short.result.data.length === 0);
+});
+
 // 8. Offline home.js tabs & tab.js tests
 test('home.js returns tabs with no fetch and tab.js parses each genre query', () => {
   let fetchCalled = 0;

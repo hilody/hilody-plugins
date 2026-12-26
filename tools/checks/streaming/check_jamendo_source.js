@@ -307,6 +307,22 @@ test('resolve.js: detects Jamendo URL and returns unified metadata', () => {
   assert.strictEqual(res.data.title, 'Wish You Were Here');
 });
 
+test('autocomplete.js returns an array of strings, as the app reader requires', () => {
+  const { runScript } = require('../../harness/source_harness');
+  const run = (input, opts) => runScript('autocomplete.js', input, { pluginSlug: 'jamendo', ...opts });
+  const found = run({ query: 'love' }, {
+    mockFetch: () => ({ status: 200, ok: true, json: () => ({ headers: { status: 'success' }, results: [{ name: 'Love Song', artist_name: 'Jam Artist' }] }) }),
+  });
+  assert.ok(Array.isArray(found.result.data));
+  assert.deepStrictEqual(Array.from(found.result.data), ['Love Song', 'Jam Artist']);
+  const cached = run({ query: 'love' }, { initialStorage: found.storage, mockFetch: () => { throw new Error('cached'); } });
+  assert.deepStrictEqual(Array.from(cached.result.data), ['Love Song', 'Jam Artist']);
+  const failed = run({ query: 'love' }, { mockFetch: () => ({ status: 500, ok: false }) });
+  const short = run({ query: 'a' }, { mockFetch: () => { throw new Error('no fetch'); } });
+  assert.ok(Array.isArray(failed.result.data) && failed.result.data.length === 0);
+  assert.ok(Array.isArray(short.result.data) && short.result.data.length === 0);
+});
+
 // 8. Offline home.js tabs & tab.js tests
 test('home.js returns tabs with no fetch and tab.js parses discover/trending/new', () => {
   let fetchCalled = 0;

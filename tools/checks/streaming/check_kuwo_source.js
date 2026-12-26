@@ -290,6 +290,16 @@ test('resolve.js: resolves Kuwo URLs to unified item metadata', () => {
   assert.strictEqual(res.data.id, '334455');
 });
 
+test('autocomplete.js returns an array of strings, as the app reader requires', () => {
+  const { runScript } = require('../../harness/source_harness');
+  const res = runScript('autocomplete.js', { query: 'jay' }, {
+    pluginSlug: 'kuwo-source',
+    mockFetch: () => ({ status: 200, ok: true, json: () => ({ abslist: [{ SONGNAME: 'Nocturne', ARTIST: 'Jay Chou' }] }) }),
+  });
+  assert.ok(Array.isArray(res.result.data));
+  assert.deepStrictEqual(Array.from(res.result.data), ['Nocturne', 'Jay Chou']);
+});
+
 // 8. Offline home.js tabs & tab.js tests
 test('home.js returns tabs with no fetch and tab.js pages each query', () => {
   let fetchCalled = 0;

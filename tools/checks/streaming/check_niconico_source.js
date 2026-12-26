@@ -332,8 +332,24 @@ test('autocomplete.js: parses candidates array', () => {
 
   const res = ctx.execute({ query: 'miku' });
   assert.strictEqual(res.status, 'ok');
-  assert.strictEqual(res.data.suggestions.length, 3);
-  assert.strictEqual(res.data.suggestions[0], 'MikuMikuDance');
+  assert.ok(Array.isArray(res.data));
+  assert.deepStrictEqual(Array.from(res.data), ['MikuMikuDance', 'MikuPOP', 'Mikuni']);
+});
+
+test('autocomplete.js returns an array of strings, as the app reader requires', () => {
+  const { runScript } = require('../../harness/source_harness');
+  const run = (input, opts) => runScript('autocomplete.js', input, { pluginSlug: 'niconico-source', ...opts });
+  const found = run({ query: 'miku' }, {
+    mockFetch: () => ({ status: 200, ok: true, json: () => ({ candidates: ['MikuMikuDance', 'MikuPOP'] }) }),
+  });
+  assert.ok(Array.isArray(found.result.data));
+  assert.deepStrictEqual(Array.from(found.result.data), ['MikuMikuDance', 'MikuPOP']);
+  const cached = run({ query: 'miku' }, { initialStorage: found.storage, mockFetch: () => { throw new Error('cached'); } });
+  assert.deepStrictEqual(Array.from(cached.result.data), ['MikuMikuDance', 'MikuPOP']);
+  const failed = run({ query: 'miku' }, { mockFetch: () => ({ status: 500, ok: false }) });
+  const short = run({ query: 'a' }, { mockFetch: () => { throw new Error('no fetch'); } });
+  assert.ok(Array.isArray(failed.result.data) && failed.result.data.length === 0);
+  assert.ok(Array.isArray(short.result.data) && short.result.data.length === 0);
 });
 
 // 8. Offline home.js tabs & tab.js tests

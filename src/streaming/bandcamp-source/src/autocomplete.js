@@ -5,19 +5,19 @@ function execute(input) {
     var query = trimText((typeof input === "string") ? input : (input.query || ""));
 
     if (!query || query.length < 2) {
-        return Response.success({ suggestions: [] });
+        return Response.success([]);
     }
 
     var cacheKey = "auto:" + query;
     var cached = cacheGet(cacheKey);
     if (cached) {
-        return Response.success({ suggestions: cached });
+        return Response.success(cached);
     }
 
     var searchUrl = "https://bandcamp.com/api/fuzzysearch/2/app_autocomplete?q=" + encodeURIComponent(query);
     var fetchWrap = bandcampGet(searchUrl);
     if (fetchWrap.failure) {
-        return Response.success({ suggestions: [] });
+        return Response.success([]);
     }
 
     var suggestions = [];
@@ -42,5 +42,5 @@ function execute(input) {
     } catch (e) {}
 
     cacheSet(cacheKey, suggestions, 120000);
-    return Response.success({ suggestions: suggestions });
+    return Response.success(suggestions);
 }
