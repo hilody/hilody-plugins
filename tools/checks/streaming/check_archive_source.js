@@ -126,6 +126,41 @@ test('common.js: extractArchiveId and helpers', () => {
 });
 
 // 3. stream.js metadata lookup and stream URL construction
+test('cards list each creator, and only those the 100-character line holds', () => {
+  const ctx = vm.createContext({ localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} } });
+  vm.runInContext(commonCode, ctx);
+  const card = (creator) => JSON.parse(JSON.stringify(ctx.parseArchiveDoc({ identifier: 'i', title: 't', creator })));
+  const two = card(['Louis Armstrong', 'Ella &amp; Duke']);
+  assert.strictEqual(two.artist, 'Louis Armstrong, Ella & Duke');
+  assert.deepStrictEqual(two.artists, [{ id: '', title: 'Louis Armstrong' }, { id: '', title: 'Ella & Duke' }]);
+  assert.deepStrictEqual(card('Simon, Paul').artists, [{ id: '', title: 'Simon, Paul' }]);
+  const long = card(['A'.repeat(50), 'B'.repeat(40), 'C'.repeat(40)]);
+  assert.strictEqual(long.artist, `${'A'.repeat(50)}, ${'B'.repeat(40)}`);
+  assert.strictEqual(long.artists.length, 2);
+  assert.deepStrictEqual(card('Internet Archive').artists, []);
+  assert.strictEqual(card('http://a.example.com/- Old Tapes').artist, 'Old Tapes');
+  assert.strictEqual(card('Friedrich Nietzsche (transl. Helen Zimmern)').artist, 'Friedrich Nietzsche');
+});
+
+test('creators: no repeats, a name glued to a link stays whole, a link-only file takes the album\'s', () => {
+  const ctx = vm.createContext({ localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} } });
+  vm.runInContext(commonCode, ctx);
+  const names = (creator) => ctx.archiveArtists(creator).map((a) => a.title).join('|');
+  assert.strictEqual(names(['A', 'A']), 'A');
+  assert.strictEqual(names('http://x.com/-Old Tapes'), 'Old Tapes');
+  const { runScript } = require('../../harness/source_harness');
+  const meta = { metadata: { title: 'Al', creator: 'Band' }, files: [{ name: '1.mp3', format: 'VBR MP3', creator: 'http://x.com/me' }] };
+  for (const script of ['album.js', 'playlist.js']) {
+    const data = runScript(script, { id: 'item' }, {
+      pluginSlug: 'archive-source',
+      disableCacheStorage: true,
+      mockFetch: () => ({ status: 200, ok: true, json: () => meta, text: () => JSON.stringify(meta) }),
+    }).result.data;
+    const track = (data.tracks || data.items)[0];
+    assert.strictEqual(track.artist, 'Band', script);
+  }
+});
+
 test('stream.js: direct compound ID and metadata lookup', () => {
   let responseData = null;
   const mockResponse = {

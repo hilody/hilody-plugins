@@ -9,7 +9,7 @@ function execute(input) {
         return Response.error("Missing Internet Archive item ID", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
-    var cacheKey = "rel:" + parsed.identifier;
+    var cacheKey = "rel2:" + parsed.identifier;
     var cached = cacheGet(cacheKey);
     if (cached) {
         return Response.success(cached);

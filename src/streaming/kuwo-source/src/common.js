@@ -147,16 +147,37 @@ function upgradeArtworkUrl(url) {
     return str;
 }
 
+// Kuwo joins artists with a bare "&" ("周杰伦&费玉清"), and their IDs the same way in
+// `allartistid` ("336&395"). A spaced "&" belongs to one name. When the two counts differ,
+// only the first name gets an ID.
+function kuwoArtists(raw, firstId, allIds) {
+    var names = decodeHtml(raw).replace(/(\S)&(?=\S)/g, "$1\n").split("\n");
+    var ids = allIds ? decodeHtml(String(allIds)).split("&") : [];
+    if (ids.length !== names.length) ids = [String(firstId || "")];
+    var list = [];
+    for (var i = 0; i < names.length && list.length < 10; i++) {
+        var name = trimText(names[i]);
+        if (!name || name.toLowerCase() === "kuwo music") continue;
+        var id = trimText(ids[i] || "");
+        list.push({ id: id === "0" ? "" : id, title: name });
+    }
+    return list;
+}
+
+function artistLine(artists) {
+    return artists.map(function (a) { return a.title; }).join(", ");
+}
+
 function parseTrackCard(item) {
     if (!item) return null;
-    var rawId = String(item.DC_TARGETID || item.MUSICRID || item.id || "").replace(/^MUSIC_/, "").trim();
+    var rawId = String(item.DC_TARGETID || item.MUSICRID || item.musicrid || item.id || "").replace(/^MUSIC_/, "").trim();
     if (!rawId) return null;
 
     var title = decodeHtml(item.SONGNAME || item.FSONGNAME || item.NAME || item.name || "");
     if (!title) return null;
 
-    var artist = decodeHtml(item.ARTIST || item.FARTIST || item.artist || "");
-    if (artist.toLowerCase() === "kuwo music") artist = "";
+    var artists = kuwoArtists(item.ARTIST || item.FARTIST || item.artist || "", item.ARTISTID || item.artistid, item.allartistid);
+    var artist = artistLine(artists);
     var album = decodeHtml(item.ALBUM || item.FALBUM || item.album || "");
     var durationSec = parseInt(item.DURATION || item.duration || "0", 10) || 0;
 
@@ -175,14 +196,15 @@ function parseTrackCard(item) {
         kind: "track",
         id: rawId,
         title: title,
-        artists: artist ? [{ id: String(item.ARTISTID || ""), title: artist }] : [],
+        artists: artists,
         artworkUrl: artworkUrl,
         webUrl: "https://www.kuwo.cn/play_detail/" + rawId
     };
     if (artist) card.artist = artist;
     if (album) {
         card.album = album;
-        if (item.ALBUMID) card.albums = [{ id: String(item.ALBUMID), title: album }];
+        var albumId = item.ALBUMID || item.albumid || item.albumId;
+        if (albumId) card.albums = [{ id: String(albumId), title: album }];
     }
     if (durationSec > 0) card.durationMs = durationSec * 1000;
     return card;

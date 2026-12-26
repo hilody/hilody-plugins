@@ -193,7 +193,7 @@ function execute(input) {
     }
 
     // Cache check
-    var cacheKey = "s:q:" + query + ":f:" + filter + (next ? ":n:" + next.slice(0, 32) : "");
+    var cacheKey = "s2:q:" + query + ":f:" + filter + (next ? ":n:" + next.slice(0, 32) : "");
     var cached = cacheGet(cacheKey);
     if (cached) {
         return Response.success(cached);

@@ -34,7 +34,7 @@ function execute(input) {
     }
 
     var page = next ? (parseInt(next, 10) || 1) : 1;
-    var cacheKey = "search:" + query + ":" + filter + ":" + page;
+    var cacheKey = "search2:" + query + ":" + filter + ":" + page;
     var cached = cacheGet(cacheKey);
     if (cached) {
         return Response.success(cached);

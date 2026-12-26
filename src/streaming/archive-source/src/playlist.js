@@ -9,7 +9,7 @@ function execute(input) {
         return Response.error("Missing Internet Archive playlist ID", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
-    var cacheKey = "pl:" + parsed.identifier;
+    var cacheKey = "pl2:" + parsed.identifier;
     var cached = cacheGet(cacheKey);
     if (cached) {
         return Response.success(cached);
@@ -28,7 +28,8 @@ function execute(input) {
 
     var meta = (json && json.metadata) ? json.metadata : {};
     var title = decodeHtml(meta.title || parsed.identifier);
-    var artist = decodeHtml(meta.creator || "Internet Archive");
+    var artists = archiveArtists(meta.creator || "Internet Archive");
+    var artist = artistLine(artists);
     var artworkUrl = "https://archive.org/services/img/" + encodeURIComponent(parsed.identifier);
     var files = (json && Array.isArray(json.files)) ? json.files : [];
     var items = [];
@@ -39,7 +40,9 @@ function execute(input) {
 
         var fName = f.name;
         var trackTitle = decodeHtml(f.title || fName.replace(/\.[a-zA-Z0-9]+$/, ""));
-        var trackArtist = decodeHtml(f.creator || artist);
+        var trackArtists = archiveArtists(f.creator);
+        if (!trackArtists.length) trackArtists = artists;
+        var trackArtist = artistLine(trackArtists);
         var durSec = parseFloat(f.length || "0") || 0;
 
         var card = {
@@ -47,7 +50,7 @@ function execute(input) {
             id: parsed.identifier + ":" + fName,
             title: trackTitle,
             artist: trackArtist,
-            artists: [{ id: "", title: trackArtist }],
+            artists: trackArtists,
             artworkUrl: artworkUrl,
             webUrl: "https://archive.org/details/" + encodeURIComponent(parsed.identifier)
         };

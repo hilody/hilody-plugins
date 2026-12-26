@@ -11,7 +11,7 @@ function execute(input) {
 
     var next = input.next || "";
     var page = next ? (parseInt(next, 10) || 1) : 1;
-    var cacheKey = "artist:" + artistName + ":" + page;
+    var cacheKey = "artist2:" + artistName + ":" + page;
     var cached = cacheGet(cacheKey);
     if (cached) {
         return Response.success(cached);

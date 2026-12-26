@@ -59,7 +59,7 @@ function execute(input) {
     }
     var next = input.next ? trimText(input.next) : "";
 
-    var cacheKey = next ? ("rel:" + id + ":n:" + next) : ("rel:" + id);
+    var cacheKey = next ? ("rel2:" + id + ":n:" + next) : ("rel2:" + id);
     var cached = cacheGet(cacheKey);
     if (cached) {
         return Response.success(cached);

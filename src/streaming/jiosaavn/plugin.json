@@ -2,7 +2,7 @@
   "metadata": {
     "name": "JioSaavn",
     "author": "Hilody Contributors",
-    "version": 2,
+    "version": 3,
     "apiVersion": 1,
     "type": "streaming",
     "description": "JioSaavn music streaming for Hilody (AAC up to 320 kbps). Supports search, charts, trending, genres, albums, playlists, artists, related tracks, lyrics, and URL resolving.",

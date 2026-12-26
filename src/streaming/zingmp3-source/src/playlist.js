@@ -7,7 +7,7 @@ function execute(input) {
         return Response.error("Thiếu mã danh sách phát (id)", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
-    var cacheKey = "pl:" + id;
+    var cacheKey = "pl2:" + id;
     var cached = cacheGet(cacheKey);
     if (cached) {
         return Response.success(cached);
@@ -39,7 +39,7 @@ function execute(input) {
             artworkUrl: artworkUrl,
             description: description,
             webUrl: webUrl,
-            artists: knownArtist ? [{ id: "", title: knownArtist }] : []
+            artists: knownArtist ? zingArtists(pl.artists, knownArtist) : []
         },
         tracks: tracks,
         next: null,

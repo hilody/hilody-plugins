@@ -20,7 +20,7 @@ function execute(input) {
     var pn = input.next ? (parseInt(input.next, 10) || 0) : 0;
     if (pn < 0) pn = 0;
 
-    var cacheKey = "tab:" + which + ":" + pn;
+    var cacheKey = "tab2:" + which + ":" + pn;
     var cached = cacheGet(cacheKey);
     if (cached) {
         return Response.success(cached);

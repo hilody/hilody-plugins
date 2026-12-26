@@ -608,6 +608,12 @@ function plugin(name, manifest, script) {
   failsWith(`fetch(${URL_}, { body: 5 }); return Response.success([]);`, /body must be/);
   failsWith(`fetch(${URL_}, { headers: "abc" }); return Response.success([]);`, /must be objects/);
   failsWith(`fetch(${URL_}, { method: "POST", body: new Array(1048578).join("a") }); return Response.success([]);`, /InvalidRequestError/);
+  for (const name of ['headers', 'queries']) {
+    const many = (n, v) => `var o = {}; for (var i = 0; i < ${n}; i++) o["k" + i] = ${v}; fetch(${URL_}, { ${name}: o }); return Response.success([]);`;
+    failsWith(many(257, '"1"'), /InvalidRequestError/);
+    failsWith(many(257, 'null'), /InvalidRequestError/);
+    failsWith(many(5, 'new Array(65537).join("a")'), /InvalidRequestError/);
+  }
   failsWith(`fetch(${URL_}); return Response.success([]);`, /InvalidResponseError/, { fake: reply('a'.repeat(4 * 1024 * 1024 + 1)) });
   failsWith('return Response.success([new Array(2097160).join("a")]);', /over 2 MiB/);
   failsWith('var v = new Array(66000).join("a"); localStorage.setItem("k", v); return Response.success([]);', /QuotaExceededError/);

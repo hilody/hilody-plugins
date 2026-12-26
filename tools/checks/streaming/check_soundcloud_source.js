@@ -452,6 +452,24 @@ test('parseTrackCard drops SNIP and BLOCK tracks, keeps ALLOW', () => {
   assert.strictEqual(ok.durationMs, 200000);
 });
 
+test('resolve.js: the API gets the bare host and no trailing slash', () => {
+  for (const [link, sent] of [['https://soundcloud.com/name/', 'https://soundcloud.com/name'], ['https://soundcloud.com/name/?si=x', 'https://soundcloud.com/name?si=x'], ['https://www.soundcloud.com/name', 'https://soundcloud.com/name'], ['https://m.soundcloud.com/name/', 'https://soundcloud.com/name']]) {
+    const asked = [];
+    const ctx = vm.createContext({
+      Response: { success: (d) => d, error: (m) => m },
+      load: () => vm.runInContext(commonCode, ctx),
+      localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+      cacheStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+      localConfig: { getItem: () => null },
+      fetch: (url) => { asked.push(url); return { status: 404, ok: false, header: () => null, headers: {}, text: () => '' }; },
+    });
+    vm.runInContext(fs.readFileSync(path.join(pluginDir, 'src', 'resolve.js'), 'utf8'), ctx);
+    ctx.execute({ url: link });
+    const got = asked.map((u) => new URL(u).searchParams.get('url')).filter(Boolean);
+    assert.deepStrictEqual(got, [sent]);
+  }
+});
+
 // 7. Live integration test with real SoundCloud API
 test('Live integration test: search and stream resolution', () => {
   // Search live tracks
@@ -515,24 +533,6 @@ test('all 10 scripts exported and conform to latest source contract', () => {
   const resolveRes = runScript('resolve.js', { url: 'https://soundcloud.com/spinninrecords/alok-alan-walker-headlights-feat-kiddo-listen-link' }, { pluginSlug: 'soundcloud' });
   assert.strictEqual(resolveRes.result.status, 'ok');
   assert.strictEqual(resolveRes.result.data.kind, 'track');
-});
-
-test('resolve.js: a trailing slash is not sent to the API', () => {
-  for (const [link, sent] of [['https://soundcloud.com/name/', 'https://soundcloud.com/name'], ['https://soundcloud.com/name/?si=x', 'https://soundcloud.com/name?si=x']]) {
-    const asked = [];
-    const ctx = vm.createContext({
-      Response: { success: (d) => d, error: (m) => m },
-      load: () => vm.runInContext(commonCode, ctx),
-      localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
-      cacheStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
-      localConfig: { getItem: () => null },
-      fetch: (url) => { asked.push(url); return { status: 404, ok: false, header: () => null, headers: {}, text: () => '' }; },
-    });
-    vm.runInContext(fs.readFileSync(path.join(pluginDir, 'src', 'resolve.js'), 'utf8'), ctx);
-    ctx.execute({ url: link });
-    const got = asked.map((u) => new URL(u).searchParams.get('url')).filter(Boolean);
-    assert.deepStrictEqual(got, [sent]);
-  }
 });
 
 // 9. Offline home.js tabs & tab.js tests

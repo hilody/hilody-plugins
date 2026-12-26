@@ -7,14 +7,17 @@ function execute(input) {
         return Response.error("Missing artist ID or name", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
-    var cacheKey = "art:" + id;
+    var cacheKey = "art2:" + id;
     var cached = cacheGet(cacheKey);
     if (cached) {
         return Response.success(cached);
     }
 
-    var searchUrl = "https://search.kuwo.cn/r.s?client=kt&all=" + encodeURIComponent(id) +
-        "&pn=0&rn=25&vipver=1&ft=music&encoding=utf8&rformat=json&mobi=1";
+    // An ID asks for that artist's own songs; anything else (a name) is a text search.
+    var byId = /^\d+$/.test(id);
+    var searchUrl = "https://search.kuwo.cn/r.s?" +
+        (byId ? "stype=artist2music&artistid=" + id : "client=kt&all=" + encodeURIComponent(id) + "&ft=music") +
+        "&pn=0&rn=25&vipver=1&encoding=utf8&rformat=json&mobi=1";
 
     var resWrap = kuwoGet(searchUrl);
     if (resWrap.failure) return resWrap.failure;
@@ -26,9 +29,10 @@ function execute(input) {
         return Response.error("Invalid Kuwo artist response", { kind: ERROR_KIND.INVALID_RESPONSE });
     }
 
-    var abslist = (json && Array.isArray(json.abslist)) ? json.abslist : [];
+    var list = json && (byId ? json.musiclist : json.abslist);
+    var abslist = Array.isArray(list) ? list : [];
     var songs = [];
-    var artistName = id;
+    var artistName = (byId && json && decodeHtml(json.artist)) || id;
     var artworkUrl = "";
 
     for (var i = 0; i < abslist.length; i++) {
@@ -38,8 +42,8 @@ function execute(input) {
             if (!artworkUrl && card.artworkUrl) {
                 artworkUrl = card.artworkUrl;
             }
-            if (abslist[i].ARTIST && artistName === id) {
-                artistName = decodeHtml(abslist[i].ARTIST);
+            if (!byId && abslist[i].ARTIST && artistName === id) {
+                artistName = card.artist || id;
             }
         }
     }

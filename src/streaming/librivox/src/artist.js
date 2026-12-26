@@ -31,16 +31,8 @@ function fallbackSearchAuthorBooks(authorName, authorId) {
     var matched = [];
     for (var i = 0; i < parsed.books.length; i++) {
         var b = parsed.books[i];
-        var hit = false;
-        if (Array.isArray(b.artists)) {
-            for (var j = 0; j < b.artists.length; j++) {
-                if (b.artists[j] && b.artists[j].id === ("author:" + authorId)) {
-                    hit = true;
-                    break;
-                }
-            }
-        }
-        if (hit) matched.push(b);
+        // Every author of the book, also those its card has no room to name.
+        if ((parsed.authorIds[b.id] || []).indexOf("author:" + authorId) >= 0) matched.push(b);
     }
     return matched.length > 0 ? matched : parsed.books;
 }

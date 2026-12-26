@@ -67,7 +67,7 @@ function buildArtistSections(json, owner) {
                 var card = parseResponsiveListItem(entries[j].musicResponsiveListItemRenderer, false);
                 if (!card) continue;
                 // On the artist's own page every top song is theirs.
-                card.artists = [{ id: owner.id, title: owner.title }];
+                card.artists = artistsOnOwnerPage(card, owner);
                 pushUnique(songs, card, seenSongs);
             }
             if (songs.length) {
@@ -208,7 +208,7 @@ function execute(input) {
         return Response.error("Missing artist ID", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
-    var cacheKey = "art2:" + id;
+    var cacheKey = "art3:" + id;
     var cached = cacheGet(cacheKey);
     if (cached) {
         return Response.success(cached);

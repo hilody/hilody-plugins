@@ -87,7 +87,7 @@ test('1. Manifest, icon, config, and HTML entity decoding unit tests', () => {
   assert.strictEqual(manifest.metadata.apiVersion, 1);
   assert.strictEqual(manifest.metadata.type, 'streaming');
   assert.strictEqual(manifest.metadata.name, 'JioSaavn');
-  assert.strictEqual(manifest.metadata.version, 2);
+  assert.strictEqual(manifest.metadata.version, 3);
   assert.ok(Array.isArray(manifest.metadata.hosts) && manifest.metadata.hosts.includes('aac.saavncdn.com'));
   assert.ok(manifest.metadata.hosts.includes('c.saavncdn.com'));
   assert.ok(manifest.metadata.hosts.includes('www.jiosaavn.com'));
@@ -115,6 +115,22 @@ test('1. Manifest, icon, config, and HTML entity decoding unit tests', () => {
     ctx.upgradeArtworkUrl('https://c.saavncdn.com/artists/Arijit_50x50.jpg'),
     'https://c.saavncdn.com/artists/Arijit_500x500.jpg',
   );
+});
+
+test('1b. artists lists exactly the names the cut artist line holds', () => {
+  const ctx = vm.createContext({});
+  vm.runInContext(commonCode, ctx);
+  const of = (names) => JSON.parse(JSON.stringify(ctx.extractArtistsFromItem({
+    more_info: { artistMap: { primary_artists: names.map((name, i) => ({ id: String(i + 1), name })) } },
+  })));
+  const two = of(['Arijit Singh', 'Shreya Ghoshal']);
+  assert.strictEqual(two.artist, 'Arijit Singh, Shreya Ghoshal');
+  assert.deepStrictEqual(two.artists.map((a) => a.title), ['Arijit Singh', 'Shreya Ghoshal']);
+  assert.notStrictEqual(two.artists[0].id, two.artists[1].id);
+  assert.strictEqual(of(['Arijit Singh']).artists.length, 1);
+  const long = of(['A'.repeat(40), 'B'.repeat(40), 'C'.repeat(40)]);
+  assert.strictEqual(long.artist, `${'A'.repeat(40)}, ${'B'.repeat(40)}`);
+  assert.strictEqual(long.artists.length, 2);
 });
 
 let discoveredTrackId = null;
