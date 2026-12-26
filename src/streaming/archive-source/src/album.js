@@ -40,7 +40,8 @@ function execute(input) {
 
         var fName = f.name;
         var trackTitle = decodeHtml(f.title || fName.replace(/\.[a-zA-Z0-9]+$/, ""));
-        var trackArtists = f.creator ? archiveArtists(f.creator) : artists;
+        var trackArtists = archiveArtists(f.creator);
+        if (!trackArtists.length) trackArtists = artists;
         var trackArtist = artistLine(trackArtists);
         var durSec = parseFloat(f.length || "0") || 0;
 

@@ -142,6 +142,25 @@ test('cards list each creator, and only those the 100-character line holds', () 
   assert.strictEqual(card('Friedrich Nietzsche (transl. Helen Zimmern)').artist, 'Friedrich Nietzsche');
 });
 
+test('creators: no repeats, a name glued to a link stays whole, a link-only file takes the album\'s', () => {
+  const ctx = vm.createContext({ localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} } });
+  vm.runInContext(commonCode, ctx);
+  const names = (creator) => ctx.archiveArtists(creator).map((a) => a.title).join('|');
+  assert.strictEqual(names(['A', 'A']), 'A');
+  assert.strictEqual(names('http://x.com/-Old Tapes'), 'Old Tapes');
+  const { runScript } = require('../../harness/source_harness');
+  const meta = { metadata: { title: 'Al', creator: 'Band' }, files: [{ name: '1.mp3', format: 'VBR MP3', creator: 'http://x.com/me' }] };
+  for (const script of ['album.js', 'playlist.js']) {
+    const data = runScript(script, { id: 'item' }, {
+      pluginSlug: 'archive-source',
+      disableCacheStorage: true,
+      mockFetch: () => ({ status: 200, ok: true, json: () => meta, text: () => JSON.stringify(meta) }),
+    }).result.data;
+    const track = (data.tracks || data.items)[0];
+    assert.strictEqual(track.artist, 'Band', script);
+  }
+});
+
 test('stream.js: direct compound ID and metadata lookup', () => {
   let responseData = null;
   const mockResponse = {

@@ -40,14 +40,16 @@ function archiveArtists(creator) {
     var list = Array.isArray(creator) ? creator : [creator];
     var out = [];
     var length = 0;
+    var seen = {};
     for (var i = 0; i < list.length && out.length < 10; i++) {
         // Uploaders put links and translator notes in `creator`: neither names the artist.
         var name = decodeHtml(list[i])
-            .replace(/(?:https?:\/\/|www\.)\S*/gi, "")
+            .replace(/(?:https?:\/\/|www\.)[^\s\/]*(?:\/(?![\-\u2013\u2014])[^\s\/]*)*\/?/gi, "")
             .replace(/\s*\((?:transl\.|translated)[^)]*\)\s*$/i, "")
             .replace(/^[\s\-\u2013\u2014]+/, "")
             .slice(0, 100).trim();
-        if (!name) continue;
+        if (!name || seen["=" + name.toLowerCase()]) continue;
+        seen["=" + name.toLowerCase()] = true;
         length += name.length + (out.length ? 2 : 0);
         if (length > 100) break;
         out.push({ id: "", title: name });
