@@ -54,11 +54,10 @@ Kho plugin chính thức cho [Hilody](https://github.com/hilody/hilody) — bao 
 | Vocaloid Lyrics Wiki | Không | Lời Vocaloid, CeVIO và Utaite kèm furigana và Romaji |
 | ZingMP3 | Không | Lời đồng bộ LRC, từng chữ nếu có (nhạc Việt) |
 
-### Phát nhạc trực tuyến — Streaming (24)
+### Phát nhạc trực tuyến — Streaming (23)
 
 | Plugin | Yêu cầu | Mô tả |
 | :--- | :--- | :--- |
-| 5sing Kugou | Không | Nhạc indie, sáng tác gốc & cover Trung Quốc (HQ/SQ) |
 | ASMR.one | Không | Kho ASMR & Drama CD kèm danh sách thư mục |
 | Audius | Không | MP3 320 kbps, tìm kiếm, khám phá, thể loại |
 | Bandcamp | Không | Khám phá nhạc Indie & điện tử, MP3 128 kbps |

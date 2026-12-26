@@ -54,11 +54,10 @@ Official plugin repository for [Hilody](https://github.com/hilody/hilody) — co
 | Vocaloid Lyrics Wiki | None | Vocaloid, CeVIO and Utaite lyrics with ruby and Romaji |
 | ZingMP3 | None | Synced LRC, word-by-word when available (Vietnamese) |
 
-### Streaming (24)
+### Streaming (23)
 
 | Plugin | Setup | Notes |
 | :--- | :--- | :--- |
-| 5sing Kugou | None | Chinese indie, original & cover music (HQ/SQ) |
 | ASMR.one | None | ASMR & Drama CD audio archive with folder tracklists |
 | Audius | None | MP3 320 kbps, search, explore, genres |
 | Bandcamp | None | Indie & electronic discovery, MP3 128 kbps |
