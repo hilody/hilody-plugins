@@ -7,6 +7,30 @@ const assert = require('assert');
 const { runScript } = require('../../harness/source_harness');
 const { validateHome, validateTabs } = require('../../harness/validate_source_output');
 
+// The app offers the plugin on the links `metadata.regexp` matches.
+{
+  const meta = require('../../../src/streaming/machuteam/plugin.json').metadata;
+  const link = new RegExp(meta.regexp);
+  for (const url of [
+    'https://machuteam.vn/chung-cu-cu',
+    'https://machuteam.vn/ki-an-lucas/',
+    'https://machuteam.vn/blog-cua-ma?x=1',
+    'https://www.machuteam.vn/bua-thuat-lam-gay',
+  ]) require('assert').ok(link.test(url), `regexp should match ${url}`);
+  for (const url of [
+    meta.webPage,
+    'https://machuteam.vn/',
+    'https://machuteam.vn/blogs',
+    'https://machuteam.vn/blog/mot-bai',
+    'https://machuteam.vn/podcast',
+    'https://machuteam.vn/review',
+    'https://machuteam.vn/reviews/san-pham-yeu-thich',
+    'https://machuteam.vn/lienhe',
+    'https://machuteam.vn/dich-vu-san-xuat/san-xuat-mv',
+  ]) require('assert').ok(!link.test(url), `regexp should not match ${url}`);
+  console.log('✓ regexp takes only the links resolve.js can open');
+}
+
 const pluginDir = path.join(__dirname, '..', '..', '..', 'src', 'streaming', 'machuteam');
 const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'), 'utf8'));
 

@@ -2,7 +2,7 @@
   "metadata": {
     "name": "JioSaavn",
     "author": "Hilody Contributors",
-    "version": 1,
+    "version": 2,
     "apiVersion": 1,
     "type": "streaming",
     "description": "JioSaavn music streaming for Hilody (AAC up to 320 kbps). Supports search, charts, trending, genres, albums, playlists, artists, related tracks, lyrics, and URL resolving.",
@@ -19,6 +19,7 @@
       "*.saavncdn.com"
     ],
     "regexp": "^https?:\\/\\/(?:(?:www|m)\\.)?(?:jio)?saavn\\.com\\/(?:song|album|featured|s\\/playlist|artist)\\/",
+    "webPage": "https://www.jiosaavn.com/",
     "languages": [
       "en",
       "hi",

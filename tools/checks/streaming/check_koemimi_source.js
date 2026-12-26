@@ -8,6 +8,28 @@ const assert = require('assert');
 const cp = require('child_process');
 const vm = require('vm');
 const { runScript } = require('../../harness/source_harness');
+
+// The app offers the plugin on the links `metadata.regexp` matches.
+{
+  const meta = require('../../../src/streaming/koemimi/plugin.json').metadata;
+  const link = new RegExp(meta.regexp);
+  for (const url of [
+    'https://koemimi.com/c/34cts8mru8',
+    'https://koemimi.com/en/c/34cts8mru8',
+    'https://koemimi.com/zh-hant/u/user_1?x=1',
+    'https://www.koemimi.com/u/user_1',
+  ]) require('assert').ok(link.test(url), `regexp should match ${url}`);
+  for (const url of [
+    meta.webPage,
+    'https://koemimi.com/',
+    'https://koemimi.com/en',
+    'https://koemimi.com/?genre=asmr',
+    'https://koemimi.com/?category=male',
+    'https://koemimi.com/contact',
+    'https://koemimi.com/delete',
+  ]) require('assert').ok(!link.test(url), `regexp should not match ${url}`);
+  console.log('✓ regexp takes only the links resolve.js can open');
+}
 const {
   validateHome,
   validateTabs,
@@ -65,7 +87,7 @@ test('1. Manifest, icon, QuickJS syntax rules, and common.js unit tests', () => 
   assert.strictEqual(manifest.metadata.apiVersion, 1);
   assert.strictEqual(manifest.metadata.type, 'streaming');
   assert.strictEqual(manifest.metadata.name, 'Koemimi');
-  assert.strictEqual(manifest.metadata.version, 1);
+  assert.strictEqual(manifest.metadata.version, 2);
   assert.deepStrictEqual(manifest.metadata.languages, ['ja', 'en', 'zh', '*']);
 
   for (const host of ['koemimi.com', 'www.koemimi.com', 'audio.koemimi.com']) {

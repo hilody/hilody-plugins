@@ -5,6 +5,32 @@ const assert = require('assert');
 const vm = require('vm');
 const { runScript } = require('../../harness/source_harness');
 
+// The app offers the plugin on the links `metadata.regexp` matches.
+{
+  const meta = require('../../../src/streaming/zingmp3-source/plugin.json').metadata;
+  const link = new RegExp(meta.regexp);
+  for (const url of [
+    'https://zingmp3.vn/bai-hat/Ten-Bai/ZW79ZBE8.html',
+    'https://zingmp3.vn/album/Ten/ZWZB969E.html',
+    'https://zingmp3.vn/playlist/Ten/ZWZB969E.html',
+    'https://zingmp3.vn/video-clip/Ten/ZW79ZBE8.html',
+    'https://zingmp3.vn/nghe-si/Son-Tung-M-TP',
+    'https://m.zingmp3.vn/bai-hat/x/ZW79ZBE8.html?st=1',
+  ]) require('assert').ok(link.test(url), `regexp should match ${url}`);
+  for (const url of [
+    meta.webPage,
+    'https://zingmp3.vn/zing-chart',
+    'https://zingmp3.vn/tim-kiem/tat-ca?q=a',
+    'https://zingmp3.vn/the-loai-album',
+    'https://zingmp3.vn/the-loai-album/Pop/IWZ9Z09Z.html',
+    'https://zingmp3.vn/hub',
+    'https://zingmp3.vn/hub/Ten/IWZ9Z09Z.html',
+    'https://zingmp3.vn/top100',
+    'https://zingmp3.vn/Son-Tung-M-TP',
+  ]) require('assert').ok(!link.test(url), `regexp should not match ${url}`);
+  console.log('✓ regexp takes only the links resolve.js can open');
+}
+
 const pluginDir = path.join(__dirname, '..', '..', '..', 'src', 'streaming', 'zingmp3-source');
 const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'), 'utf8'));
 const commonCode = fs.readFileSync(path.join(pluginDir, 'src', 'common.js'), 'utf8');

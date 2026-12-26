@@ -403,7 +403,7 @@ t('manifest, config schema, languages, and icon integrity', () => {
   assert.strictEqual(manifest.metadata.apiVersion, 1);
   assert.strictEqual(manifest.metadata.type, 'translate');
   assert.strictEqual(manifest.metadata.name, 'LibreTranslate');
-  assert.strictEqual(manifest.metadata.version, 2);
+  assert.strictEqual(manifest.metadata.version, 3);
   assert.strictEqual(manifest.metadata.author, 'Hilody Contributors');
   assert.strictEqual(manifest.metadata.supportUrl, undefined);
   assert.deepStrictEqual(manifest.metadata.hosts, ['libretranslate.com']);

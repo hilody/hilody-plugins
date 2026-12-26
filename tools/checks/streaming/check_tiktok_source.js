@@ -8,6 +8,30 @@ const vm = require('vm');
 const { runScript } = require('../../harness/source_harness');
 const { validateHome, validateTabs, checkGenres } = require('../../harness/validate_source_output');
 
+// The app offers the plugin on the links `metadata.regexp` matches.
+{
+  const meta = require('../../../src/streaming/tiktok/plugin.json').metadata;
+  const link = new RegExp(meta.regexp);
+  for (const url of [
+    'https://www.tiktok.com/@user/video/7300000000000000000',
+    'https://www.tiktok.com/video/7300000000000000000?x=1',
+    'https://www.tiktok.com/t/ZTabc/',
+    'https://m.tiktok.com/@u/video/7300000000000000000',
+    'https://vt.tiktok.com/ZSabc/',
+    'https://vm.tiktok.com/ZMabc',
+  ]) require('assert').ok(link.test(url), `regexp should match ${url}`);
+  for (const url of [
+    meta.webPage,
+    'https://www.tiktok.com/foryou',
+    'https://www.tiktok.com/explore',
+    'https://www.tiktok.com/search?q=a',
+    'https://www.tiktok.com/@user',
+    'https://www.tiktok.com/login',
+    'https://www.tiktok.com/music/x-123',
+  ]) require('assert').ok(!link.test(url), `regexp should not match ${url}`);
+  console.log('✓ regexp takes only the links resolve.js can open');
+}
+
 const pluginDir = path.join(__dirname, '..', '..', '..', 'src', 'streaming', 'tiktok');
 const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'), 'utf8'));
 const commonCode = fs.readFileSync(path.join(pluginDir, 'src', 'common.js'), 'utf8');

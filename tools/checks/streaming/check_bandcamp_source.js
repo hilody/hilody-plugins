@@ -4,6 +4,27 @@ const path = require('path');
 const assert = require('assert');
 const vm = require('vm');
 
+// The app offers the plugin on the links `metadata.regexp` matches.
+{
+  const meta = require('../../../src/streaming/bandcamp-source/plugin.json').metadata;
+  const link = new RegExp(meta.regexp);
+  for (const url of [
+    'https://artist.bandcamp.com/track/song',
+    'https://a-b.bandcamp.com/album/name?from=x',
+    'http://artist.bandcamp.com/track/song#t1',
+  ]) require('assert').ok(link.test(url), `regexp should match ${url}`);
+  for (const url of [
+    meta.webPage,
+    'https://bandcamp.com/discover',
+    'https://bandcamp.com/search?q=a',
+    'https://artist.bandcamp.com/',
+    'https://artist.bandcamp.com/music',
+    'https://artist.bandcamp.com/merch',
+    'https://daily.bandcamp.com/album-of-the-day/x',
+  ]) require('assert').ok(!link.test(url), `regexp should not match ${url}`);
+  console.log('✓ regexp takes only the links resolve.js can open');
+}
+
 const pluginDir = path.join(__dirname, '..', '..', '..', 'src', 'streaming', 'bandcamp-source');
 const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'), 'utf8'));
 const commonCode = fs.readFileSync(path.join(pluginDir, 'src', 'common.js'), 'utf8');

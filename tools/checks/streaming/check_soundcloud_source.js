@@ -5,6 +5,41 @@ const assert = require('assert');
 const vm = require('vm');
 const { runScript } = require('../../harness/soundcloud_harness');
 
+// The app offers the plugin on the links `metadata.regexp` matches.
+{
+  const meta = require('../../../src/streaming/soundcloud/plugin.json').metadata;
+  const link = new RegExp(meta.regexp);
+  for (const url of [
+    'https://soundcloud.com/artist',
+    'https://soundcloud.com/artist/track',
+    'https://soundcloud.com/artist/track/s-abc12',
+    'https://soundcloud.com/artist/sets/name',
+    'https://soundcloud.com/artist/sets/name/s-abc12',
+    'https://soundcloud.com/artist/tracks',
+    'https://soundcloud.com/artist/likes',
+    'https://soundcloud.com/artist/sets',
+    'https://soundcloud.com/artist/albums-of-2024?in=x',
+    'https://m.soundcloud.com/artist/track?si=x',
+    'https://www.soundcloud.com/artist',
+    'https://on.soundcloud.com/AbC123',
+  ]) require('assert').ok(link.test(url), `regexp should match ${url}`);
+  for (const url of [
+    meta.webPage,
+    'https://soundcloud.com/discover',
+    'https://soundcloud.com/discover/sets/charts-top:all-music:vn',
+    'https://soundcloud.com/search?q=a',
+    'https://soundcloud.com/you/library',
+    'https://soundcloud.com/charts/top',
+    'https://soundcloud.com/signin',
+    'https://soundcloud.com/settings',
+    'https://soundcloud.com/artist/albums',
+    'https://soundcloud.com/artist/popular-tracks',
+    'https://soundcloud.com/artist/reposts',
+    'https://m.soundcloud.com/search',
+  ]) require('assert').ok(!link.test(url), `regexp should not match ${url}`);
+  console.log('✓ regexp takes only the links resolve.js can open');
+}
+
 const pluginDir = path.join(__dirname, '..', '..', '..', 'src', 'streaming', 'soundcloud');
 const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'), 'utf8'));
 const commonCode = fs.readFileSync(path.join(pluginDir, 'src', 'common.js'), 'utf8');

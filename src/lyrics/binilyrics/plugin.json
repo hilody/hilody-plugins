@@ -3,10 +3,12 @@
     "apiVersion": 1,
     "type": "lyrics",
     "name": "BiniLyrics",
-    "version": 4,
+    "version": 5,
     "hosts": [
-      "lyricsplus.binimum.org"
+      "lyricsplus.binimum.org",
+      "lrc.red"
     ],
+    "webPage": "https://lrc.red/",
     "languages": [
       "*"
     ],

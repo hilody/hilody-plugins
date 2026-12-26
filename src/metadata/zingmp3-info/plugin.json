@@ -3,11 +3,12 @@
     "apiVersion": 1,
     "type": "metadata",
     "name": "ZingMP3",
-    "version": 1,
+    "version": 2,
     "hosts": [
       "zingmp3.vn",
       "photo-resize-zmp3.zmdcdn.me"
     ],
+    "webPage": "https://zingmp3.vn/",
     "languages": ["*"],
     "author": "hilody",
     "description": "Looks up song title, artists, album, date in ZingMP3 through its unofficial web API. Not affiliated with ZingMP3; it may stop working when the service changes."

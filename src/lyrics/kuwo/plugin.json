@@ -3,12 +3,13 @@
     "apiVersion": 1,
     "type": "lyrics",
     "name": "Kuwo Music",
-    "version": 4,
+    "version": 5,
     "hosts": [
       "search.kuwo.cn",
       "kuwo.cn",
       "www.kuwo.cn"
     ],
+    "webPage": "https://www.kuwo.cn/",
     "languages": [
       "zh",
       "*"

@@ -3,15 +3,17 @@
     "apiVersion": 1,
     "type": "metadata",
     "name": "iTunes",
-    "version": 1,
+    "version": 2,
     "hosts": [
       "itunes.apple.com",
       "is1-ssl.mzstatic.com",
       "is2-ssl.mzstatic.com",
       "is3-ssl.mzstatic.com",
       "is4-ssl.mzstatic.com",
-      "is5-ssl.mzstatic.com"
+      "is5-ssl.mzstatic.com",
+      "music.apple.com"
     ],
+    "webPage": "https://music.apple.com/",
     "languages": ["*"],
     "author": "hilody",
     "description": "Looks up song title, artists, album, date and track numbers in Apple's iTunes Search API (itunes.apple.com)."

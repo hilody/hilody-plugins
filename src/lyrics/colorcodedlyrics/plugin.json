@@ -3,10 +3,11 @@
     "apiVersion": 1,
     "type": "lyrics",
     "name": "Color Coded Lyrics",
-    "version": 5,
+    "version": 6,
     "hosts": [
       "colorcodedlyrics.com"
     ],
+    "webPage": "https://colorcodedlyrics.com/",
     "languages": [
       "ko"
     ],

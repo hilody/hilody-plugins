@@ -2,7 +2,7 @@
   "metadata": {
     "name": "Audius",
     "author": "Hilody Contributors",
-    "version": 18,
+    "version": 19,
     "apiVersion": 1,
     "type": "streaming",
     "description": "High-quality Audius audio streaming (MP3 320 kbps) for Hilody. Supports search, explore, genres, radio, playlists, artists, and Audius links.",
@@ -13,7 +13,8 @@
       "*.eeba4a6ca56a0d87af802270217c2a51.r2.cloudflarestorage.com",
       "validator.eeba4a6ca56a0d87af802270217c2a51.r2.cloudflarestorage.com"
     ],
-    "regexp": "^https?:\\/\\/(?:www\\.)?audius\\.co\\/"
+    "regexp": "^https?:\\/\\/(?:www\\.)?audius\\.co\\/(?!(?:tracks|playlists|users|trending|explore|search|signin|signup|settings|feed|library|upload|legal|notifications|favorites|history|dashboard|edit|deactivate|payouts|purchases|sales|messages|rewards|wallet|coins|download)(?:[\\/?#]|$))[^\\/?#]+(?:\\/(?:playlist|album)\\/[^\\/?#]+|\\/(?!(?:tracks|albums|playlists|playlist|album|reposts|followers|following)(?:[\\/?#]|$))[^\\/?#]+)?\\/?(?:[?#]|$)",
+    "webPage": "https://audius.co/"
   },
   "script": {
     "search": "search.js",

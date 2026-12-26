@@ -8,6 +8,29 @@ const assert = require('assert');
 const cp = require('child_process');
 const vm = require('vm');
 const { runScript } = require('../../harness/source_harness');
+
+// The app offers the plugin on the links `metadata.regexp` matches.
+{
+  const meta = require('../../../src/streaming/jiosaavn/plugin.json').metadata;
+  const link = new RegExp(meta.regexp);
+  for (const url of [
+    'https://www.jiosaavn.com/song/name/tok,en_',
+    'https://www.jiosaavn.com/album/name/tok',
+    'https://www.jiosaavn.com/featured/name/tok',
+    'https://www.jiosaavn.com/s/playlist/user/name/tok',
+    'https://www.jiosaavn.com/artist/name/tok',
+    'https://m.saavn.com/song/name/tok',
+  ]) require('assert').ok(link.test(url), `regexp should match ${url}`);
+  for (const url of [
+    meta.webPage,
+    'https://www.jiosaavn.com/search/a',
+    'https://www.jiosaavn.com/login',
+    'https://www.jiosaavn.com/new-releases',
+    'https://www.jiosaavn.com/charts',
+    'https://www.jiosaavn.com/mobile',
+  ]) require('assert').ok(!link.test(url), `regexp should not match ${url}`);
+  console.log('✓ regexp takes only the links resolve.js can open');
+}
 const {
   validateHome,
   validateTabs,
@@ -64,7 +87,7 @@ test('1. Manifest, icon, config, and HTML entity decoding unit tests', () => {
   assert.strictEqual(manifest.metadata.apiVersion, 1);
   assert.strictEqual(manifest.metadata.type, 'streaming');
   assert.strictEqual(manifest.metadata.name, 'JioSaavn');
-  assert.strictEqual(manifest.metadata.version, 1);
+  assert.strictEqual(manifest.metadata.version, 2);
   assert.ok(Array.isArray(manifest.metadata.hosts) && manifest.metadata.hosts.includes('aac.saavncdn.com'));
   assert.ok(manifest.metadata.hosts.includes('c.saavncdn.com'));
   assert.ok(manifest.metadata.hosts.includes('www.jiosaavn.com'));

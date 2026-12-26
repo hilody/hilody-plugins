@@ -7,6 +7,23 @@ const assert = require('assert');
 const { runScript } = require('../../harness/source_harness');
 const { validateHome, validateTabs, checkGenres } = require('../../harness/validate_source_output');
 
+// The app offers the plugin on the links `metadata.regexp` matches.
+{
+  const meta = require('../../../src/streaming/asmrone/plugin.json').metadata;
+  const link = new RegExp(meta.regexp);
+  for (const url of [
+    'https://asmr.one/work/RJ123456',
+    'https://www.asmr.one/work/RJ123456?x=1',
+  ]) require('assert').ok(link.test(url), `regexp should match ${url}`);
+  for (const url of [
+    meta.webPage,
+    'https://asmr.one/works?keyword=a',
+    'https://asmr.one/login',
+    'https://asmr.one/popular',
+  ]) require('assert').ok(!link.test(url), `regexp should not match ${url}`);
+  console.log('✓ regexp takes only the links resolve.js can open');
+}
+
 const pluginDir = path.join(__dirname, '..', '..', '..', 'src', 'streaming', 'asmrone');
 const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'), 'utf8'));
 

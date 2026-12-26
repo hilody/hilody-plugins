@@ -4,6 +4,32 @@ const path = require('path');
 const assert = require('assert');
 const vm = require('vm');
 
+// The app offers the plugin on the links `metadata.regexp` matches.
+{
+  const meta = require('../../../src/streaming/jamendo/plugin.json').metadata;
+  const link = new RegExp(meta.regexp);
+  for (const url of [
+    'https://www.jamendo.com/track/168/name',
+    'https://www.jamendo.com/album/24/name',
+    'https://www.jamendo.com/artist/7/name',
+    'https://www.jamendo.com/playlist/100/name?x=1',
+    'https://jamendo.com/track/168',
+    'https://api.jamendo.com/track/168',
+    'https://jamen.do/t/168',
+  ]) require('assert').ok(link.test(url), `regexp should match ${url}`);
+  for (const url of [
+    meta.webPage,
+    'https://www.jamendo.com/search?qs=q=a',
+    'https://www.jamendo.com/start',
+    'https://www.jamendo.com/community',
+    'https://www.jamendo.com/login',
+    'https://www.jamendo.com/en/settings',
+    'https://www.jamendo.com/track',
+    'https://jamen.do/l/a24',
+  ]) require('assert').ok(!link.test(url), `regexp should not match ${url}`);
+  console.log('✓ regexp takes only the links resolve.js can open');
+}
+
 const pluginDir = path.join(__dirname, '..', '..', '..', 'src', 'streaming', 'jamendo');
 const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'), 'utf8'));
 const commonCode = fs.readFileSync(path.join(pluginDir, 'src', 'common.js'), 'utf8');

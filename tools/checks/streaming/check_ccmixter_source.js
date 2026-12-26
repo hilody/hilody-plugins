@@ -8,6 +8,27 @@ const cp = require('child_process');
 const vm = require('vm');
 const assert = require('assert');
 const { runScript } = require('../../harness/source_harness');
+
+// The app offers the plugin on the links `metadata.regexp` matches.
+{
+  const meta = require('../../../src/streaming/ccmixter/plugin.json').metadata;
+  const link = new RegExp(meta.regexp);
+  for (const url of [
+    'https://ccmixter.org/files/name/71590',
+    'http://dig.ccmixter.org/files/name/1',
+    'https://ccmixter.org/people/name',
+  ]) require('assert').ok(link.test(url), `regexp should match ${url}`);
+  for (const url of [
+    meta.webPage,
+    'https://dig.ccmixter.org/',
+    'https://dig.ccmixter.org/dig',
+    'https://ccmixter.org/files',
+    'https://ccmixter.org/people',
+    'https://ccmixter.org/register',
+    'https://ccmixter.org/view/media/remix',
+  ]) require('assert').ok(!link.test(url), `regexp should not match ${url}`);
+  console.log('✓ regexp takes only the links resolve.js can open');
+}
 const {
   validateHome,
   validateTabs,
@@ -42,7 +63,7 @@ test('1. Manifest, icon, and script files validation', () => {
   assert.strictEqual(meta.apiVersion, 1);
   assert.strictEqual(meta.type, 'streaming');
   assert.strictEqual(meta.name, 'ccMixter');
-  assert.strictEqual(meta.version, 2);
+  assert.strictEqual(meta.version, 3);
   assert.ok(Array.isArray(meta.languages) && meta.languages.includes('en') && meta.languages.includes('*'));
   assert.ok(Array.isArray(meta.hosts) && meta.hosts.includes('ccmixter.org') && meta.hosts.includes('dig.ccmixter.org'));
 

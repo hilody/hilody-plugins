@@ -4,6 +4,33 @@ const path = require('path');
 const assert = require('assert');
 const vm = require('vm');
 
+// The app offers the plugin on the links `metadata.regexp` matches.
+{
+  const meta = require('../../../src/streaming/archive-source/plugin.json').metadata;
+  const link = new RegExp(meta.regexp);
+  for (const url of [
+    'https://archive.org/details/gd1977-05-08',
+    'https://archive.org/details/audio_item_1?tab=about',
+    'https://archive.org/details/movies2',
+    'https://archive.org/download/item',
+    'https://archive.org/download/item/track%201.mp3',
+    'https://www.archive.org/details/item',
+  ]) require('assert').ok(link.test(url), `regexp should match ${url}`);
+  for (const url of [
+    meta.webPage,
+    'https://archive.org/',
+    'https://archive.org/search?query=a',
+    'https://archive.org/details/audio',
+    'https://archive.org/details/etree/',
+    'https://archive.org/details/netlabels?sort=x',
+    'https://archive.org/details/@someone',
+    'https://archive.org/account/login',
+    'https://archive.org/browse/audio',
+    'https://archive.org/metadata/item',
+  ]) require('assert').ok(!link.test(url), `regexp should not match ${url}`);
+  console.log('✓ regexp takes only the links resolve.js can open');
+}
+
 const pluginDir = path.join(__dirname, '..', '..', '..', 'src', 'streaming', 'archive-source');
 const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'), 'utf8'));
 const commonCode = fs.readFileSync(path.join(pluginDir, 'src', 'common.js'), 'utf8');

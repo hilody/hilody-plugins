@@ -120,8 +120,8 @@ t('plugin manifest structure and metadata', () => {
   assert.strictEqual(manifest.metadata.apiVersion, 1);
   assert.strictEqual(manifest.metadata.type, 'lyrics');
   assert.strictEqual(manifest.metadata.name, 'Lyrics.ovh');
-  assert.strictEqual(manifest.metadata.version, 2);
-  assert.deepStrictEqual(manifest.metadata.hosts, ['api.lyrics.ovh']);
+  assert.strictEqual(manifest.metadata.version, 3);
+  assert.deepStrictEqual(manifest.metadata.hosts, ['api.lyrics.ovh', 'lyrics.ovh']);
   assert.deepStrictEqual(manifest.metadata.languages, ['*']);
   assert.strictEqual(manifest.metadata.author, 'Hilody Contributors');
   assert.strictEqual(manifest.script.search, 'search.js');

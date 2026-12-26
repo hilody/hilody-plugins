@@ -5,6 +5,39 @@ const assert = require('assert');
 const vm = require('vm');
 const { runScript } = require('../../harness/audius_harness');
 
+// The app offers the plugin on the links `metadata.regexp` matches.
+{
+  const meta = require('../../../src/streaming/audius/plugin.json').metadata;
+  const link = new RegExp(meta.regexp);
+  for (const url of [
+    'https://audius.co/Artist',
+    'https://audius.co/Artist/track-name',
+    'https://audius.co/Artist/playlist/name',
+    'https://audius.co/Artist/album/name?x=1',
+    'https://audius.co/audio',
+    'https://audius.co/Artist/playlist/hot%F0%9F%94%A5',
+    'http://www.audius.co/Artist',
+  ]) require('assert').ok(link.test(url), `regexp should match ${url}`);
+  for (const url of [
+    meta.webPage,
+    'https://audius.co/trending',
+    'https://audius.co/explore',
+    'https://audius.co/search?query=a',
+    'https://audius.co/signin',
+    'https://audius.co/signup',
+    'https://audius.co/settings',
+    'https://audius.co/feed',
+    'https://audius.co/library',
+    'https://audius.co/legal/terms-of-use',
+    'https://audius.co/wallet',
+    'https://audius.co/Artist/tracks',
+    'https://audius.co/Artist/reposts',
+    'https://audius.co/Artist/albums',
+    'https://audius.co/tracks/ZOWv4G4',
+  ]) require('assert').ok(!link.test(url), `regexp should not match ${url}`);
+  console.log('✓ regexp takes only the links resolve.js can open');
+}
+
 const pluginDir = path.join(__dirname, '..', '..', '..', 'src', 'streaming', 'audius');
 const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'), 'utf8'));
 const commonCode = fs.readFileSync(path.join(pluginDir, 'src', 'common.js'), 'utf8');

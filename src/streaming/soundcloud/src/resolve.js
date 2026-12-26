@@ -7,7 +7,9 @@ function execute(input) {
         return Response.error("Missing URL", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
-    var resolveUrl = SC_API_BASE + "/resolve?url=" + encodeURIComponent(url);
+    // The API knows only the bare host, not the www and mobile ones.
+    var pageUrl = url.replace(/^(https?:\/\/)(?:www|m)\.(soundcloud\.com\/)/i, "$1$2");
+    var resolveUrl = SC_API_BASE + "/resolve?url=" + encodeURIComponent(pageUrl);
     var rsp = fetchWithAuth(resolveUrl);
 
     if (rsp.status === 404) {

@@ -69,7 +69,7 @@ function test(name, fn) {
 test('manifest', () => {
   assert.strictEqual(manifest.metadata.type, 'metadata');
   assert.strictEqual(manifest.metadata.apiVersion, 1);
-  assert.strictEqual(manifest.metadata.version, 1);
+  assert.strictEqual(manifest.metadata.version, 2);
   assert.deepStrictEqual(manifest.metadata.hosts,
     ['musicbrainz.org', 'coverartarchive.org']);
   assert.deepStrictEqual(manifest.script, { song: 'song.js' });

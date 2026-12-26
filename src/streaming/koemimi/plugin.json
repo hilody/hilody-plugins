@@ -2,7 +2,7 @@
   "metadata": {
     "name": "Koemimi",
     "author": "Hilody Contributors",
-    "version": 1,
+    "version": 2,
     "apiVersion": 1,
     "type": "streaming",
     "description": "Voice & ASMR audio streaming from Koemimi (koemimi.com) with rankings, genres, tags, creator profiles, related clips, and direct M4A playback.",
@@ -12,6 +12,7 @@
       "audio.koemimi.com"
     ],
     "regexp": "^https?:\\/\\/(?:www\\.)?koemimi\\.com\\/(?:(?:en|ja|ko|zh|zh-hant)\\/)?(?:c|u)\\/[A-Za-z0-9_-]+",
+    "webPage": "https://koemimi.com/",
     "languages": [
       "ja",
       "en",
