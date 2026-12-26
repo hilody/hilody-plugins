@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+- **Radio Browser** — almost no station could play: the app only streams from hosts a plugin lists, and every station has its own server.
+
 ### Added
 - **Chat skills** — `skills.json` lists four instruction files for AI chat in `chat-skills/`: running playlist, English through lyrics, duplicate clean-up and queue continuation.
 - **Two more catalogues** — `plugins-basic.json` (everything but music sources) and `plugins-streaming.json` (music sources only); `plugins.json` stays as it was.

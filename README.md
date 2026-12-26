@@ -54,7 +54,7 @@ Official plugin repository for [Hilody](https://github.com/hilody/hilody) — co
 | Vocaloid Lyrics Wiki | None | Vocaloid, CeVIO and Utaite lyrics with ruby and Romaji |
 | ZingMP3 | None | Synced LRC, word-by-word when available (Vietnamese) |
 
-### Streaming (26)
+### Streaming (25)
 
 | Plugin | Setup | Notes |
 | :--- | :--- | :--- |
@@ -75,7 +75,6 @@ Official plugin repository for [Hilody](https://github.com/hilody/hilody) — co
 | NhacCuaTui | None | Vietnamese catalog, charts & playlists, MP3 128/320 kbps |
 | NicoNico Douga | None | Vocaloid, Utaite & Japanese catalog, HLS AAC 192 kbps |
 | Podcasts | None | Global & Vietnamese podcasts via Apple Podcasts directory |
-| Radio Browser | None | Global live FM/AM internet radio streams |
 | Relisten | None | Live concert recordings from 200+ touring bands, MP3 |
 | SoundCloud | None | HLS AAC 160 kbps & MP3, search, explore, genres |
 | Subsonic / Navidrome | Server URL & account | Self-hosted Subsonic / Navidrome / Airsonic / Gonic |
