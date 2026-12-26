@@ -53,6 +53,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Removed `seekbar` plugins (moved to [hilody/hilody-skins](https://github.com/hilody/hilody-skins)).
 
 ### Fixed
+- **NhacCuaTui** — songs, playlists and albums with several artists list each one, so each name opens its own page.
 - **YouTube** — a song by several artists lists each one with their own channel, so each name opens its own page.
 - **Kuwo Music v16** — Songs Kuwo lets everyone hear play again, over https. The rest are skipped as unavailable instead of playing an 11-second notice.
 - **Machu Team v3** — Stories open with their parts, and each part plays.

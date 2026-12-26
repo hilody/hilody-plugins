@@ -9,7 +9,7 @@ function execute(input) {
         return Response.error("Thiếu mã album NhacCuaTui", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
-    var cacheKey = "alb:" + id;
+    var cacheKey = "alb2:" + id;
     var cached = cacheGet(cacheKey);
     if (cached) {
         return Response.success(cached);
@@ -41,7 +41,7 @@ function execute(input) {
             artworkUrl: artworkUrl,
             description: trimText(data.description || ""),
             webUrl: webUrl,
-            artists: knownArtist ? [{ id: String(data.artistId || ""), title: knownArtist }] : []
+            artists: nctArtists(knownArtist, data.listArtist, data.artistId)
         },
         tracks: tracks,
         next: null,

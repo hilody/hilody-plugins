@@ -170,6 +170,29 @@ function upgradeArtworkUrl(url) {
     return str.replace(/^http:\/\//i, "https://").replace(/_\d+\.(jpg|jpeg|png|webp)(?=$|[?#])/i, "_720.$1");
 }
 
+// `line` is the artist text shown; `artists` holds only listed people that line names, in its order.
+function nctArtists(line, list, artistId) {
+    if (!line) return [];
+    if (!Array.isArray(list) || !list.length) {
+        return [{ id: line.indexOf(",") < 0 ? String(artistId || "") : "", title: line }];
+    }
+    var found = [];
+    for (var i = 0; i < list.length; i++) {
+        var name = trimText((list[i] && list[i].name) || "");
+        var at = name ? line.indexOf(name) : -1;
+        if (at >= 0) found.push({ at: at, id: String(list[i].key || ""), title: name });
+    }
+    found.sort(function (a, b) { return a.at - b.at; });
+    var out = [];
+    var end = 0;
+    for (var j = 0; j < found.length && out.length < 10; j++) {
+        if (found[j].at < end) continue;
+        out.push({ id: found[j].id, title: found[j].title });
+        end = found[j].at + found[j].title.length;
+    }
+    return out;
+}
+
 function parseTrackCard(s) {
     if (!s || !s.key) return null;
     var title = trimText(s.name || s.title || "");
@@ -195,7 +218,7 @@ function parseTrackCard(s) {
         kind: "track",
         id: s.key,
         title: title,
-        artists: artist ? [{ id: String(s.artistId || ""), title: artist }] : [],
+        artists: nctArtists(artist, s.artist, s.artistId),
         artworkUrl: artworkUrl,
         webUrl: "https://www.nhaccuatui.com/song/" + s.key
     };
@@ -226,7 +249,10 @@ function parsePlaylistCard(pl) {
         artworkUrl: upgradeArtworkUrl(pl.image || pl.avatar || ""),
         webUrl: "https://www.nhaccuatui.com/playlist/" + pl.key
     };
-    if (artist) card.artist = artist;
+    if (artist) {
+        card.artist = artist;
+        card.artists = nctArtists(artist, pl.listArtist, pl.artistId);
+    }
     return card;
 }
 

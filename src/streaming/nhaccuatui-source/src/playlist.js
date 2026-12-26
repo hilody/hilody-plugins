@@ -9,7 +9,7 @@ function execute(input) {
         return Response.error("Thiếu mã danh sách phát NhacCuaTui", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
-    var cacheKey = "pl:" + id;
+    var cacheKey = "pl2:" + id;
     var cached = cacheGet(cacheKey);
     if (cached) {
         return Response.success(cached);
@@ -38,6 +38,7 @@ function execute(input) {
         id: id,
         title: title,
         artist: artist,
+        artists: artist === "NhacCuaTui" ? [] : nctArtists(artist, data.listArtist, data.artistId),
         artworkUrl: artworkUrl,
         items: items,
         next: null

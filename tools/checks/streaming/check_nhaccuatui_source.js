@@ -432,6 +432,23 @@ test('home.js returns tabs with no fetch and tab.js reads each Top 100 area from
 });
 
 // 6c. Live integration test for tab.js
+test('cards carry one artists entry per person, each with its own key', () => {
+  const ctx = vm.createContext({ localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} } });
+  vm.runInContext(commonCode, ctx);
+  const plain = (v) => JSON.parse(JSON.stringify(v));
+  const both = [{ name: 'Văn Mai Hương', key: '43190' }, { name: 'GREY D', key: '154648' }];
+  const two = plain(ctx.parseTrackCard({ key: 'k', name: 'T', artistName: 'Văn Mai Hương, GREY D', artist: both, artistId: 43190 }));
+  assert.strictEqual(two.artist, 'Văn Mai Hương, GREY D');
+  assert.deepStrictEqual(two.artists, [{ id: '43190', title: 'Văn Mai Hương' }, { id: '154648', title: 'GREY D' }]);
+  const list = plain(ctx.parsePlaylistCard({ key: 'p', name: 'P', artistName: 'Văn Mai Hương, Mr.A', listArtist: [both[0]] }));
+  assert.strictEqual(list.artist, 'Văn Mai Hương, Mr.A');
+  assert.deepStrictEqual(list.artists, [{ id: '43190', title: 'Văn Mai Hương' }]);
+  const one = plain(ctx.parseTrackCard({ key: 'k', name: 'T', artistName: 'GREY D', artistId: 154648 }));
+  assert.deepStrictEqual(one.artists, [{ id: '154648', title: 'GREY D' }]);
+  const unknown = plain(ctx.parsePlaylistCard({ key: 'p', name: 'P', artistName: 'A, B', listArtist: [], artistId: 1 }));
+  assert.deepStrictEqual(unknown.artists, [{ id: '', title: 'A, B' }]);
+});
+
 test('NhacCuaTui live tab.js discover and each area tab', () => {
   const { runScript } = require('../../harness/source_harness.js');
   for (const which of ['discover', 'area:Vietnam', 'area:US-UK', 'area:Asia']) {
