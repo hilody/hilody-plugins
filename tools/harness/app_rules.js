@@ -12,7 +12,7 @@ function appError(name, message) {
  * Throws unless the app would send [url]: https, a public name, and either a
  * host in metadata.hosts without a port or the host of a saved `url` setting.
  */
-function checkUrl(url, manifest, config, httpHosts = []) {
+function checkUrl(url, manifest, config) {
   const hosts = manifest.metadata.hosts || [];
   const saved = Object.entries(manifest.config || {})
     .filter(([, field]) => field.format === 'url')
@@ -21,7 +21,6 @@ function checkUrl(url, manifest, config, httpHosts = []) {
     .map((value) => new URL(value));
   const u = new URL(url);
   const name = u.hostname;
-  if (u.protocol === 'http:' && httpHosts.includes(name)) return;
   const userUrl = saved.some((s) => s.hostname === name && (s.port || '443') === (u.port || '443'));
   const ip = /^\[|^\d+\.\d+\.\d+\.\d+$/.test(name);
   if (u.protocol !== 'https:' || u.username || u.password || ip || !name.includes('.')

@@ -72,8 +72,6 @@ function createHostEnvironment(options = {}) {
     initialCacheStorage = {},
     config = {},
     mockFetch = null,
-    // Loosen the app's rules for a plugin that is known to break them (tests only).
-    httpHosts = [],
   } = options;
 
   const srcDir = path.join(pluginDir, 'src');
@@ -203,7 +201,7 @@ function createHostEnvironment(options = {}) {
     }
 
     metrics.sends++;
-    checkUrl(url, manifest, config, httpHosts);
+    checkUrl(url, manifest, config);
 
     if (typeof mockFetch === 'function') {
       const m = mockFetch(url, fetchOptions);
