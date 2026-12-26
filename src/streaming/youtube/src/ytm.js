@@ -105,19 +105,18 @@ function ytmRadioContinuationToken(json) {
     return ytmContinuationToken(json) || null;
 }
 
+function foldName(name) {
+    return String(name || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\u0111/g, "d");
+}
+
 // The `artists` of a track listed on `owner`'s own page: the names its line shows,
-// the owner's ID on the owner's entry (or on a lone name spelled another way).
+// with the owner's ID on the owner's entry.
 function artistsOnOwnerPage(card, owner) {
     var list = card.artists || [];
     if (!list.length || !card.artist) return [{ id: owner.id || "", title: owner.title }];
-    var found = false;
+    // Also over the ID of the owner's other channel: the page's own one opens this page.
     for (var i = 0; i < list.length; i++) {
-        // A row may link the owner's other channel: keep the page's own ID.
-        if (owner.id && list[i].title === owner.title) list[i].id = owner.id;
-        if (owner.id && list[i].id === owner.id) found = true;
-    }
-    if (!found && list.length === 1 && !list[0].id && !/[,&;、]|\s(?:x|và|and|with|ft\.?|feat\.?)\s/i.test(list[0].title)) {
-        list[0].id = owner.id || "";
+        if (owner.id && foldName(list[i].title) === foldName(owner.title)) list[i].id = owner.id;
     }
     return list;
 }
@@ -288,20 +287,6 @@ function firstRunText(obj) {
     return parts.length ? parts[0] : "";
 }
 
-function channelIdFromColumn(column) {
-    var renderer = column && column.musicResponsiveListItemFlexColumnRenderer;
-    var text = renderer && renderer.text;
-    var runs = text && text.runs ? text.runs : [];
-    for (var i = 0; i < runs.length; i++) {
-        var endpoint = runs[i] && runs[i].navigationEndpoint;
-        var browse = endpoint && endpoint.browseEndpoint;
-        if (browse && browse.browseId && browse.browseEndpointContextSupportedConfigs) {
-            return browse.browseId;
-        }
-    }
-    return "";
-}
-
 function albumFromColumn(column) {
     var renderer = column && column.musicResponsiveListItemFlexColumnRenderer;
     var text = renderer && renderer.text;
@@ -333,10 +318,6 @@ function parseResponsiveListItem(item, ranked) {
     var parsedCol1 = extractCardMetadata(tokensFromRuns(col1Text), { allowYtMusic: false, allowUnlinkedFallback: true });
     var artist = parsedCol1.artist;
     var artists = parsedCol1.artists;
-    // The column's own link names the artist only when there is exactly one and the text had none.
-    if (artists.length === 1 && !artists[0].id && !parsedCol1.channelId && columns.length > 1) {
-        artists[0].id = channelIdFromColumn(columns[1]);
-    }
     var extraParts = parsedCol1.extraParts.slice();
     var plays = parsedCol1.plays;
     var albumInfo = parsedCol1.albumInfo;

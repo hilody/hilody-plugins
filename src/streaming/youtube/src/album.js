@@ -9,9 +9,10 @@ function parseYtmAlbumArtists(header) {
     for (var i = 0; i < runs.length; i++) {
         var r = runs[i];
         var name = trimText(r && r.text ? String(r.text) : "");
-        if (!name || /^[,&•·\-\/]+$/.test(name) || ARTIST_SEP_TOKEN.test(name)) continue;
         var ep = r && r.navigationEndpoint && r.navigationEndpoint.browseEndpoint;
         var cid = ep && ep.browseId ? trimText(ep.browseId) : "";
+        // A linked "X" is the band, not the joining word.
+        if (!name || (!cid && (/^[,&•·\-\/]+$/.test(name) || ARTIST_SEP_TOKEN.test(name)))) continue;
         var key = (cid || name.toLowerCase());
         if (!seen[key]) {
             seen[key] = true;

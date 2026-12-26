@@ -261,7 +261,7 @@ var KIND_ONLY_PART = /^(?:đĩa nhạc|đĩa đơn|album|single|ep|playlist|danh
 var COUNT_ONLY_PART = /^\d[\d.,\s]*\s*(?:bài hát|bài|đài phát sóng|đài phát|đài|tracks?|songs?|stations?)$/i;
 var SOURCE_ONLY_PART = /^youtube(?:\s+music)?$/i;
 var ARTIST_CONT_PART = /^(?:và\s+|and\s+|&\s*|,\s*|x\s+|\u00d7\s+|ft\.?\s+|feat\.?\s+)/i;
-var ARTIST_SEP_TOKEN = /^(?:,|&|x|\u00d7|và|and|ft\.?|feat\.?|featuring)$/i;
+var ARTIST_SEP_TOKEN = /^(?:,|&|\+|x|\u00d7|và|and|with|ft\.?|feat\.?|featuring)$/i;
 var DURATION_ONLY_PART = /^\d{1,2}:\d{2}(?::\d{2})?$/;
 var COMPACT_COUNT_PART = /^\d[\d.,]*\s*(?:K|M|B|T|N|Tr|Tỉ)$/i;
 var METRIC_COUNT_PART = /^\d[\d.,\s]*(?:K|M|B|T|N|Tr|Tỉ)?\s*(?:views?|plays?|subscribers?|subs?|watching|videos?|lượt\s*xem|lượt\s*phát|lượt\s*nghe|người\s*đăng\s*ký|đang\s*xem)$/i;
@@ -374,7 +374,7 @@ function pushCommandRunTokens(tokens, textObj, rowIndex, isAvatar, fallbackChann
             text: txt, channelId: avCid || fallbackChannelId || "", isAvatar: true, rowIndex: rowIndex,
             names: names.length > 1 ? names : null,
             // One text for several people: no single person's ID belongs to it.
-            shared: avatarCount > 1
+            shared: avatarCount > 1 || names.length > 0
         });
         return;
     }
@@ -520,9 +520,16 @@ function pushLinkedArtist(list, token, name) {
 }
 
 // Unlinked text next to links: drop the joining words ("& Bob" -> "Bob", "và 2 người khác" -> nothing).
-function pushUnlinkedArtist(list, text) {
-    var name = trimText(text.replace(ARTIST_CONT_PART, "").replace(/(?:\s*[,&]|\s+(?:và|and|x|\u00d7|ft\.?|feat\.?))+$/i, ""));
-    if (!name || ARTIST_SEP_TOKEN.test(name) || /^\d+\s*(?:(?:người|nghệ sĩ)\s+)?(?:khác|others?|more)\b/i.test(name)) return;
+// A joining word is one only with a space on its outer side, else it is the name ("Lil Nas X").
+function pushUnlinkedArtist(list, raw, hasSeparator) {
+    var name = trimText(raw);
+    if (/^[,&+]/.test(name) || (/^\s/.test(raw) && !hasSeparator)) name = name.replace(ARTIST_CONT_PART, "");
+    name = name.replace(/\s*[,&]+$/, "");
+    if (/\s$/.test(raw)) name = name.replace(/\s+(?:và|and|with|x|\u00d7|\+|ft\.?|feat\.?)$/i, "");
+    name = trimText(name);
+    if (!name || ARTIST_SEP_TOKEN.test(name)) return;
+    if (/^\d+\s*(?:(?:người|nghệ sĩ)\s+)?(?:khác|others?|more)(?=\s|$)/i.test(name)) return;
+    if (/^(?:(?:nhiều|các|many|and)\s+)?(?:(?:người|nghệ sĩ)\s+)?(?:khác|others?|more)$/i.test(name)) return;
     list.push({ id: "", title: name });
 }
 
@@ -593,7 +600,8 @@ function extractCardMetadata(tokens, opts) {
             var pendingSep = "";
             for (var j = 0; j < seg.length; j++) {
                 var tk = seg[j];
-                var t = trimText(tk.text || "");
+                // The app splits an artist line on " x ", not on the multiplication sign.
+                var t = trimText(tk.text || "").replace(/(^|\s)\u00d7(?=\s|$)/g, "$1x");
                 if (!t) continue;
                 var isLinked = !!(tk.channelId || tk.isAvatar);
                 if (isLinked) {
@@ -631,7 +639,7 @@ function extractCardMetadata(tokens, opts) {
                             }
                         }
                         segArtist += t;
-                        pushUnlinkedArtist(segPeople, t);
+                        pushUnlinkedArtist(segPeople, String(tk.text || ""), !!pendingSep);
                         hasSegArtist = true;
                         pendingSep = "";
                     }
