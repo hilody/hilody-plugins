@@ -155,6 +155,22 @@ test('common.js helpers: HTML stripping, URL normalization, author sanitization'
   assert.deepStrictEqual(line(long), { artist: long[0].title, artists: [long[0]] });
 });
 
+test('search results with three authors: a card names what fits, the author filter sees all of them', () => {
+  const ctx = vm.createContext({ load: () => {}, localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} } });
+  vm.runInContext(fs.readFileSync(path.join(pluginDir, 'src', 'common.js'), 'utf8'), ctx);
+  vm.runInContext(fs.readFileSync(path.join(pluginDir, 'src', 'artist.js'), 'utf8'), ctx);
+  const names = ['A'.repeat(50), 'B'.repeat(40), 'C'.repeat(40)];
+  const book = (slug, ids) => `<li class="catalog-result"><h3><a href="https://librivox.org/${slug}/">${slug}</a></h3><p class="book-author">`
+    + ids.map((id) => `<a href="https://librivox.org/author/${id}">${names[id - 1]} <span class="dod-dob">(1800 - 1900)</span></a>`).join('')
+    + '</p></li>';
+  const html = book('three-authors', [1, 2, 3]) + book('two-authors', [1, 2]);
+  const card = ctx.parseCatalogResultsHtml(html).books[0];
+  assert.strictEqual(card.artist, `${names[0]} & ${names[1]}`);
+  assert.deepStrictEqual(Array.from(card.artists, (a) => a.id), ['author:1', 'author:2']);
+  ctx.lvFetchJson = () => ({ ok: true, json: { results: html } });
+  assert.deepStrictEqual(Array.from(ctx.fallbackSearchAuthorBooks('C', '3'), (b) => b.id), ['slug:three-authors']);
+});
+
 test('Live: validateHome (0 network sends, 0 problems)', () => {
   const home = validateHome('librivox');
   assert.deepStrictEqual(home.problems, []);
