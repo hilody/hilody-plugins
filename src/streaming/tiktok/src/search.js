@@ -38,7 +38,7 @@ function execute(input) {
     input = input || {};
     var query = trimText(input.query || "");
     if (!query) {
-        return Response.success({ sections: [], next: null });
+        return Response.success({ sections: [], items: [], next: null });
     }
 
     // 1. Direct TikTok link or numeric video ID
@@ -113,6 +113,7 @@ function execute(input) {
 
     return Response.success({
         sections: items.length > 0 ? [{ title: "Tracks", layout: "list", items: items }] : [],
+        items: [],
         next: null
     });
 }

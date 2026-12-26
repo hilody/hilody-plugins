@@ -55,7 +55,7 @@
     {
       "slug": "asmrone",
       "name": "ASMR.one",
-      "version": 3,
+      "version": 4,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -1172,7 +1172,7 @@
     {
       "slug": "podcasts",
       "name": "Podcasts",
-      "version": 5,
+      "version": 6,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -1344,7 +1344,7 @@
     {
       "slug": "tiktok",
       "name": "TikTok",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -1535,7 +1535,7 @@
     {
       "slug": "zingaudio",
       "name": "Zing Audio",
-      "version": 4,
+      "version": 5,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [

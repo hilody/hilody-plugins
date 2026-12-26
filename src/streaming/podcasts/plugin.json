@@ -2,7 +2,7 @@
   "metadata": {
     "name": "Podcasts",
     "author": "Hilody Contributors",
-    "version": 5,
+    "version": 6,
     "apiVersion": 1,
     "type": "streaming",
     "description": "Global & Vietnamese podcasts powered by Apple Podcasts directory. Browse top charts, genres, search shows and episodes, and stream audio directly. Episodes on servers it may not reach are left out.",

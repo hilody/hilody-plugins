@@ -8,7 +8,6 @@ var ZA_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome
 var ERROR_KIND = {
     NETWORK: "network",
     SERVER: "server",
-    AUTH_REQUIRED: "authRequired",
     UNAVAILABLE: "unavailable",
     INVALID_RESPONSE: "invalidResponse"
 };

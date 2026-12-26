@@ -9,10 +9,12 @@ function execute(input) {
     var filter = trimText(input.filter || "all");
     var country = getCountry();
     var sections = [];
+    var failed = null;
 
     if (filter === "all" || filter === "shows") {
         var showUrl = ITUNES_BASE + "/search?media=podcast&entity=podcast&country=" + encodeURIComponent(country) + "&limit=15&term=" + encodeURIComponent(query);
         var showRes = fetchItunesJson(showUrl);
+        if (!showRes.ok) failed = showRes;
         if (showRes.ok && Array.isArray(showRes.json.results)) {
             var shows = [];
             for (var i = 0; i < showRes.json.results.length; i++) {
@@ -28,6 +30,7 @@ function execute(input) {
     if (filter === "all" || filter === "episodes") {
         var epUrl = ITUNES_BASE + "/search?media=podcast&entity=podcastEpisode&country=" + encodeURIComponent(country) + "&limit=20&term=" + encodeURIComponent(query);
         var epRes = fetchItunesJson(epUrl);
+        if (!epRes.ok) failed = epRes;
         if (epRes.ok && Array.isArray(epRes.json.results)) {
             var eps = [];
             for (var j = 0; j < epRes.json.results.length; j++) {
@@ -39,6 +42,9 @@ function execute(input) {
             }
         }
     }
+
+    // An empty page would read as "no results" when Apple did not answer.
+    if (failed && sections.length === 0) return Response.error(failed.error, { kind: failed.kind });
 
     return Response.success({
         filters: [{ title: "Shows", input: "shows" }, { title: "Episodes", input: "episodes" }],

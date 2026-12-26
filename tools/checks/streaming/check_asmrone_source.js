@@ -30,6 +30,40 @@ test('plugin.json structure', () => {
   assert.strictEqual(manifest.script.lyrics, 'lyrics.js');
 });
 
+test('a search with nothing found is a page with no items', () => {
+  for (const query of ['', 'zzqx']) {
+    const res = runScript('search.js', { query }, {
+      pluginSlug: 'asmrone',
+      mockFetch: () => ({ status: 200, text: () => '{"works":[]}' }),
+    });
+    assert.strictEqual(res.result.status, 'ok');
+    assert.strictEqual(JSON.stringify(res.result.data.items), '[]');
+  }
+});
+
+test('lyrics answer with the text and its type', () => {
+  for (const [text, type] of [['[00:01.00]hello', 'lrc'], ['hello', 'txt']]) {
+    const res = runScript('lyrics.js', { id: 'h|sub|mp3' }, {
+      pluginSlug: 'asmrone',
+      mockFetch: () => ({ status: 200, text: () => text }),
+    });
+    assert.strictEqual(JSON.stringify(res.result.data), JSON.stringify({ data: text, type }));
+  }
+});
+
+test('WebVTT and SRT subtitles are turned into timed lyrics', () => {
+  for (const [text, lrc] of [
+    ['WEBVTT\n\n1\n00:00:06.106 --> 00:00:10.859\n<v a>one</v>\ntwo\n\n01:02:03.500 --> 01:02:04.000\nlast', '[00:06.10]one two\n[62:03.50]last'],
+    ['1\r\n00:00:01,000 --> 00:00:02,000\r\nhello\r\n', '[00:01.00]hello'],
+  ]) {
+    const res = runScript('lyrics.js', { id: 'h|sub|mp3' }, {
+      pluginSlug: 'asmrone',
+      mockFetch: () => ({ status: 200, text: () => text }),
+    });
+    assert.strictEqual(JSON.stringify(res.result.data), JSON.stringify({ data: lrc, type: 'lrc' }));
+  }
+});
+
 test('Live integration: home, tabs, genres, album -> stream, search', () => {
   const home = validateHome('asmrone');
   assert.deepStrictEqual(home.problems, []);
@@ -40,7 +74,7 @@ test('Live integration: home, tabs, genres, album -> stream, search', () => {
   const genreRun = runScript('genre.js', {}, { pluginSlug: 'asmrone' });
   assert.strictEqual(genreRun.result.status, 'ok');
   const gProblems = [];
-  checkGenres(genreRun.result.data, 'genre', gProblems);
+  checkGenres(genreRun.result.data, gProblems);
   assert.deepStrictEqual(gProblems, []);
 
   // Open popular work -> album -> stream
