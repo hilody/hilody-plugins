@@ -36,7 +36,7 @@ function execute(input) {
 
   var query = todoLines.join('\n');
   var transRes = callPapago(query, target, settings);
-  if (transRes.error) return transRes;
+  if (transRes.ok === false) return transRes;
 
   var transLines = transRes.text.split('\n');
   var detected = transRes.detected;
@@ -52,10 +52,17 @@ function execute(input) {
     return Response.success(out);
   }
 
-  // Fallback: translate line-by-line if multiline output count mismatched
+  // Fallback: translate line-by-line if multiline output count mismatched.
+  // The app allows 10 requests per call and the batch used one.
+  if (todo.length > 9) {
+    return Response.error(
+      'Naver Papago returned ' + transLines.length + ' lines for ' + todo.length + ' lines',
+      { kind: 'invalidResponse' }
+    );
+  }
   for (var j = 0; j < todo.length; j++) {
     var singleRes = callPapago(todoLines[j], target, settings);
-    if (singleRes.error) return singleRes;
+    if (singleRes.ok === false) return singleRes;
     out[todo[j]] = {
       text: decodeHtml(String(singleRes.text || '').trim()),
       detected: singleRes.detected,

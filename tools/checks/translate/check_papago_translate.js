@@ -159,4 +159,20 @@ t('handles quota exceeded error (010)', () => {
   assert.strictEqual(result.kind, 'quota');
 });
 
+t('429 without a quota code maps to rateLimited', () => {
+  const { result } = run({ lines: ['hello'], to: 'vi' }, { replies: [makeResponse(429, {})] });
+  assert.strictEqual(result.kind, 'rateLimited');
+});
+
+t('line-by-line fallback stops at the 10-request limit', () => {
+  const lines = (n) => Array.from({ length: n }, (_, i) => 'Line ' + i);
+  const nine = run({ lines: lines(9), to: 'vi' }, { replies: () => mockAnswer('merged') });
+  assert.strictEqual(nine.calls.length, 10);
+  assert.strictEqual(nine.result.ok.length, 9);
+
+  const ten = run({ lines: lines(10), to: 'vi' }, { replies: () => mockAnswer('merged') });
+  assert.strictEqual(ten.calls.length, 1);
+  assert.strictEqual(ten.result.kind, 'invalidResponse');
+});
+
 console.log('check_papago_translate: ' + n + ' tests passed');

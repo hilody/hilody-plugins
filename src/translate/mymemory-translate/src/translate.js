@@ -79,7 +79,7 @@ function execute(input) {
       budget,
       futureBatches
     );
-    if (batchRes.error) return batchRes;
+    if (batchRes.ok === false) return batchRes;
     for (var k = 0; k < batches[b].length; k++) {
       out[batches[b][k].idx] = batchRes.items[k];
     }
@@ -145,7 +145,7 @@ function translateBatch(batch, sourceCode, targetCode, targetHilody, explicitSou
 
   var query = batch.map(function (it) { return it.clean; }).join('\n');
   var res = callMyMemory(query, sourceCode, targetCode, settings);
-  if (res.error) return res;
+  if (res.ok === false) return res;
 
   if (res.sameLanguage) {
     var sameItems = [];
@@ -185,7 +185,7 @@ function translateBatch(batch, sourceCode, targetCode, targetHilody, explicitSou
       budget,
       futureBatches + 1
     );
-    if (left.error) return left;
+    if (left.ok === false) return left;
 
     var right = translateBatch(
       batch.slice(mid),
@@ -197,7 +197,7 @@ function translateBatch(batch, sourceCode, targetCode, targetHilody, explicitSou
       budget,
       futureBatches
     );
-    if (right.error) return right;
+    if (right.ok === false) return right;
 
     return { items: left.items.concat(right.items) };
   }
@@ -220,7 +220,7 @@ function translateLongLine(item, sourceCode, targetCode, targetHilody, explicitS
   for (var i = 0; i < segments.length; i++) {
     budget.used++;
     var res = callMyMemory(segments[i], sourceCode, targetCode, settings);
-    if (res.error) return res;
+    if (res.ok === false) return res;
     if (res.sameLanguage) {
       pieces.push(segments[i]);
       if (!detected) detected = targetHilody;
