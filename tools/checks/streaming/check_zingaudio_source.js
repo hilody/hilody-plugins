@@ -59,7 +59,7 @@ test('Live integration: home, tabs, genres, album -> stream, search', () => {
   const genreRun = runScript('genre.js', {}, { pluginSlug: 'zingaudio' });
   assert.strictEqual(genreRun.result.status, 'ok');
   const gProblems = [];
-  checkGenres(genreRun.result.data, 'genre', gProblems);
+  checkGenres(genreRun.result.data, gProblems);
   assert.deepStrictEqual(gProblems, []);
 
   const tabRun = runScript('tab.js', { input: '/truyen-full.html' }, { pluginSlug: 'zingaudio' });

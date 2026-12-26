@@ -58,7 +58,7 @@ test('Live integration: home, tabs, genres, album -> stream, search', () => {
   const genreRun = runScript('genre.js', {}, { pluginSlug: 'podcasts' });
   assert.strictEqual(genreRun.result.status, 'ok');
   const gProblems = [];
-  checkGenres(genreRun.result.data, 'genre', gProblems);
+  checkGenres(genreRun.result.data, gProblems);
   assert.deepStrictEqual(gProblems, []);
 
   // Open top VN podcast -> album -> stream first episode

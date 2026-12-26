@@ -61,7 +61,7 @@ test('Live integration: home, tabs, genres, album -> stream, search', () => {
   const genreRun = runScript('genre.js', {}, { pluginSlug: 'asmrone' });
   assert.strictEqual(genreRun.result.status, 'ok');
   const gProblems = [];
-  checkGenres(genreRun.result.data, 'genre', gProblems);
+  checkGenres(genreRun.result.data, gProblems);
   assert.deepStrictEqual(gProblems, []);
 
   // Open popular work -> album -> stream

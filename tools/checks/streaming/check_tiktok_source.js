@@ -260,7 +260,7 @@ test('Live integration test: home.js, tab.js, stream.js, genre.js pass app reade
   const genreRun = runScript('genre.js', {}, { pluginSlug: 'tiktok' });
   assert.strictEqual(genreRun.result.status, 'ok', 'genre.js failed');
   const genreProblems = [];
-  checkGenres(genreRun.result.data, 'genre', genreProblems);
+  checkGenres(genreRun.result.data, genreProblems);
   assert.deepStrictEqual(genreProblems, []);
 
   // Verify live tab -> stream round-trip
