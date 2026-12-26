@@ -52,7 +52,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Removed `seekbar` plugins (moved to [hilody/hilody-skins](https://github.com/hilody/hilody-skins)).
 
 ### Fixed
-- **Kuwo Music v16** — Songs play again: every request goes over https, and a song address is no longer taken for expired at once.
+- **Kuwo Music v16** — Songs Kuwo lets everyone hear play again, over https. The rest are skipped as unavailable instead of playing an 11-second notice.
 - **Machu Team v3** — Stories open with their parts, and each part plays.
 - **Bilibili v17** — Picking part 2 or later of a video plays that part; `av` links open. Short `b23.tv` codes are no longer claimed.
 - **Frostedsakura Stash v5** — Folders with many subfolders open with the tracks read so far; a server error is shown instead of an empty album.

@@ -123,6 +123,11 @@ test('stream, search link and playlist reach Kuwo over https only', () => {
   assert.strictEqual(stream.status, 'ok');
   assert.strictEqual(stream.data.url, 'https://kw-bj.kuwo.cn/h/6b2f632d/nf/1.mp3');
 
+  // Kuwo's spoken notice stands in for a song it may not play.
+  const notice = run('stream.js', { id: '1' }, 'https://kw-bj.kuwo.cn/h/6b2f632d/nf/588957081.mp3');
+  assert.strictEqual(notice.status, 'scriptError');
+  assert.strictEqual(notice.opts.kind, 'unavailable');
+
   assert.strictEqual(run('search.js', { query: 'https://www.kuwo.cn/play_detail/1' }, 'ok').status, 'ok');
   assert.strictEqual(run('playlist.js', { id: '1' }, '{"musiclist":[]}').status, 'ok');
 });

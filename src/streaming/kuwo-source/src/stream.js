@@ -49,8 +49,9 @@ function execute(input) {
 
     streamUrl = streamUrl.replace(/^http:\/\//i, "https://");
 
-    if (!streamUrl || streamUrl.indexOf("http") !== 0 || streamUrl.indexOf("refuse") !== -1) {
-        return fail("This track requires a Kuwo VIP account or is copyright-restricted", ERROR_KIND.AUTH);
+    // For a song it may not play, Kuwo sends an 11-second notice, always this file.
+    if (!streamUrl || streamUrl.indexOf("http") !== 0 || streamUrl.indexOf("refuse") !== -1 || /\/588957081\.mp3(?:\?|$)/.test(streamUrl)) {
+        return fail("This track requires a Kuwo VIP account or is copyright-restricted", ERROR_KIND.UNAVAILABLE);
     }
 
     // The hex segment in the path is the time the address was issued, not its expiry.
