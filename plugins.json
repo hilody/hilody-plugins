@@ -1172,7 +1172,7 @@
     {
       "slug": "podcasts",
       "name": "Podcasts",
-      "version": 5,
+      "version": 6,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [

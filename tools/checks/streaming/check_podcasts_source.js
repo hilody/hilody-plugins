@@ -30,6 +30,24 @@ test('plugin.json structure', () => {
   assert.ok(manifest.metadata.hosts.includes('*.mzstatic.com'));
 });
 
+test('a failed search is an error unless the other half found something', () => {
+  const down = runScript('search.js', { query: 'ted' }, {
+    pluginSlug: 'podcasts',
+    mockFetch: () => ({ status: 500 }),
+  });
+  assert.strictEqual(down.result.status, 'scriptError');
+  assert.strictEqual(down.result.opts.kind, 'server');
+
+  const half = runScript('search.js', { query: 'ted' }, {
+    pluginSlug: 'podcasts',
+    mockFetch: (url) => (url.includes('entity=podcastEpisode')
+      ? { status: 500 }
+      : { status: 200, text: () => JSON.stringify({ results: [{ collectionId: 1, collectionName: 'TED' }] }) }),
+  });
+  assert.strictEqual(half.result.status, 'ok');
+  assert.strictEqual(half.result.data.sections.length, 1);
+});
+
 test('Live integration: home, tabs, genres, album -> stream, search', () => {
   const home = validateHome('podcasts');
   assert.deepStrictEqual(home.problems, []);
