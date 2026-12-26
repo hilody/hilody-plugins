@@ -558,6 +558,33 @@ test('artist.js attaches shelf more and tab.js pages artist-albums', () => {
   assert.strictEqual(p2.data.next, null);
 });
 
+test('artist.js takes the name and picture from the artist, not from the songs', () => {
+  const run = (id, songs, detail) => {
+    const answer = (body) => ({ status: 200, header: () => null, json: () => body });
+    const ctx = {
+      Response: { success: (data) => ({ data }), error: (msg, opts) => ({ error: { msg, ...opts } }) },
+      fetch: (url) => {
+        if (url.includes('/artist/song/')) return answer(songs.length ? { code: 0, data: songs } : { code: 224 });
+        if (url.includes('/artist/album/')) return answer({ code: 0, data: [] });
+        return detail ? answer({ code: 0, data: detail }) : { status: 500, header: () => null };
+      }
+    };
+    vm.createContext(ctx);
+    ctx.load = () => vm.runInContext(commonCode, ctx);
+    vm.runInContext(artistCode, ctx);
+    return ctx.execute({ id });
+  };
+  const song = { key: 's', name: 'S', artistName: 'A, B', artist: [{ key: '1', name: 'A' }, { key: '2', name: 'B' }], image: 'https://x/song.jpg' };
+  const empty = run('17108', [], { key: '17108', name: 'Sơn Tùng', image: 'https://x/a.jpg' }).data;
+  assert.strictEqual(empty.info.title, 'Sơn Tùng');
+  assert.strictEqual(empty.info.artworkUrl, 'https://x/a.jpg');
+  assert.strictEqual(run('2', [song], { key: '2', name: 'B', image: 'https://x/b.jpg' }).data.info.artworkUrl, 'https://x/b.jpg');
+  const fallback = run('2', [song], null).data.info;
+  assert.deepStrictEqual([fallback.title, fallback.artworkUrl], ['B', 'https://x/song.jpg']);
+  assert.strictEqual(run('9', [], { key: '9', image: '' }).error.kind, 'unavailable');
+  assert.strictEqual(run('9', [], null).error.kind, 'network');
+});
+
 // 6e. The app's own reader rules for home.js, every tab, and artist shelf more.
 test('home.js, tab.js, and artist.js shelf more pass the app reader rules', () => {
   const { validateHome, validateTabs, validateDetail } = require('../../harness/validate_source_output');
