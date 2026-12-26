@@ -3,7 +3,7 @@
     "apiVersion": 1,
     "type": "ai-translate",
     "name": "Qwen Translate",
-    "version": 5,
+    "version": 6,
     "hosts": [
       "dashscope-intl.aliyuncs.com",
       "dashscope.aliyuncs.com"
@@ -101,7 +101,7 @@
       "title": "Custom endpoint URL (optional)",
       "subtitle": "Override base URL (e.g. for workspace-dedicated domains or reverse proxies)",
       "mode": "input",
-      "format": "text",
+      "format": "url",
       "placeholder": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
       "required": false
     },

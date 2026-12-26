@@ -1262,7 +1262,7 @@
     {
       "slug": "qwen-translate",
       "name": "Qwen Translate",
-      "version": 5,
+      "version": 6,
       "apiVersion": 1,
       "type": "ai-translate",
       "hosts": [
