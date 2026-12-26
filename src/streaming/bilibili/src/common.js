@@ -114,6 +114,12 @@ function extractBvid(input) {
     return "";
 }
 
+// The API takes an old "av123" number as aid, never as bvid.
+function videoParam(id) {
+    var av = String(id).match(/^av(\d+)$/i);
+    return av ? "aid=" + av[1] : "bvid=" + encodeURIComponent(id);
+}
+
 function parseDurationMs(duration) {
     if (!duration) return 0;
     if (typeof duration === "number") {

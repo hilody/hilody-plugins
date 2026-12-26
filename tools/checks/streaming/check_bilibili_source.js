@@ -39,7 +39,7 @@ function runParts(script, input, storage) {
       return { status: 200, text: () => JSON.stringify(url.includes('/playurl') ? play : view) };
     },
   });
-  return { urls, result: run.result, storage: run.storage };
+  return { urls: urls.filter((u) => u.includes('api.bilibili.com')), result: run.result, storage: run.storage };
 }
 
 test('stream.js plays the asked part, and remembers each part apart', () => {
@@ -49,6 +49,21 @@ test('stream.js plays the asked part, and remembers each part apart', () => {
   assert.strictEqual(cidOf(one.urls), '111');
   assert.strictEqual(cidOf(two.urls), '222');
   assert.strictEqual(runParts('stream.js', { id: 'BV1oM4m1X7QB?p=3' }).result.status, 'scriptError');
+});
+
+test('an av number is sent as aid, and playurl gets the BV id of the answer', () => {
+  for (const [script, input] of [
+    ['stream.js', { id: 'av170001' }],
+    ['album.js', { id: 'av170001' }],
+    ['playlist.js', { id: 'av170001' }],
+    ['related.js', { id: 'av170001' }],
+    ['resolve.js', { url: 'https://www.bilibili.com/video/av170001' }],
+    ['search.js', { query: 'https://www.bilibili.com/video/av170001' }],
+  ]) {
+    const { urls } = runParts(script, input);
+    assert.ok(/[?&]aid=170001(&|$)/.test(urls[0]), `${script}: ${urls[0]}`);
+    if (script === 'stream.js') assert.ok(urls[1].includes('bvid=BV1oM4m1X7QB'), urls[1]);
+  }
 });
 
 // 1. Manifest structure check

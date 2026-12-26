@@ -40,7 +40,7 @@ function execute(input) {
     }
 
     // 1. Get video details & cid
-    var viewUrl = BILI_API_BASE + "/x/web-interface/view?bvid=" + encodeURIComponent(bvid);
+    var viewUrl = BILI_API_BASE + "/x/web-interface/view?" + videoParam(bvid);
     var viewRsp = fetch(viewUrl, {
         headers: {
             "User-Agent": "Hilody/1.0 (+https://github.com/hilody/hilody)"
@@ -69,7 +69,7 @@ function execute(input) {
     }
 
     // 2. Fetch DASH audio stream via playurl (fnval=16 requests DASH)
-    var playUrl = BILI_API_BASE + "/x/player/playurl?bvid=" + encodeURIComponent(bvid)
+    var playUrl = BILI_API_BASE + "/x/player/playurl?" + videoParam(viewJson.data.bvid || bvid)
         + "&cid=" + encodeURIComponent(cid)
         + "&fnval=16";
 
