@@ -1,4 +1,5 @@
 // Smoke test of src/lyrics/musixmatch/src/lyrics.js and search.js: `node tools/check_musixmatch_lyrics.js`.
+// Set LIVE=1 to run the live network tests too.
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
@@ -58,7 +59,7 @@ test('token management: config override > storage > default', () => {
   // Default fallback when fetch fails and no cache/config
   const tok1 = env.getToken(false);
   assert.strictEqual(tok1, env.DEFAULT_TOKEN);
-  assert.strictEqual(store.mxm_token, env.DEFAULT_TOKEN);
+  assert.strictEqual(store.mxm_token, undefined);
 
   // Cached token in localStorage
   store.mxm_token = 'cached_token_123';
@@ -448,7 +449,7 @@ function syncLiveFetch(url, opts = {}) {
   };
 }
 
-test('live Musixmatch API search and lyrics smoke test', () => {
+if (process.env.LIVE) test('live Musixmatch API search and lyrics smoke test', () => {
   const Response = {
     success: (v) => ({ ok: v }),
     error: (m, o) => ({ error: m, ...o }),

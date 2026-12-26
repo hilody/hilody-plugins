@@ -69,21 +69,26 @@ function getSpDc() {
 
 function missingSpDcError() {
   return Response.error('Vui lòng nhập cookie sp_dc trong cài đặt plugin Spotify (Cài đặt > Nguồn lời bài hát > Spotify)', {
-    kind: 'invalidResponse'
+    kind: 'auth'
   });
 }
 
 function getSpotifyToken(forceRefresh) {
+  // Older versions kept the raw cookie here.
+  localStorage.removeItem('spotify_cached_sp_dc');
   var spDc = getSpDc();
   if (!spDc) {
     return { failure: missingSpDcError() };
   }
 
+  // Only a hash of the cookie is stored, to notice when it changes.
+  var spDcHash = CryptoJS.SHA256(spDc).toString();
+
   if (!forceRefresh) {
     var cachedToken = localStorage.getItem('spotify_access_token');
     var cachedExpires = Number(localStorage.getItem('spotify_token_expires') || '0');
-    var cachedSpDc = localStorage.getItem('spotify_cached_sp_dc');
-    if (cachedToken && cachedSpDc === spDc && Date.now() < cachedExpires - 60000) {
+    var cachedSpDc = localStorage.getItem('spotify_sp_dc_hash');
+    if (cachedToken && cachedSpDc === spDcHash && Date.now() < cachedExpires - 60000) {
       return { token: cachedToken };
     }
   }
@@ -149,7 +154,7 @@ function getSpotifyToken(forceRefresh) {
   }
 
   if (tokenRes.status === 302 || tokenRes.status === 401 || tokenRes.status === 403) {
-    return { failure: Response.error('Cookie sp_dc không hợp lệ hoặc đã hết hạn. Vui lòng lấy cookie mới từ Spotify Web.', { kind: 'invalidResponse' }) };
+    return { failure: Response.error('Cookie sp_dc không hợp lệ hoặc đã hết hạn. Vui lòng lấy cookie mới từ Spotify Web.', { kind: 'auth' }) };
   }
 
   if (tokenRes.status !== 200) {
@@ -168,7 +173,7 @@ function getSpotifyToken(forceRefresh) {
   }
 
   if (tokenData.isAnonymous) {
-    return { failure: Response.error('Cookie sp_dc bị từ chối (trả về anonymous token). Vui lòng kiểm tra lại sp_dc trong Cài đặt.', { kind: 'invalidResponse' }) };
+    return { failure: Response.error('Cookie sp_dc bị từ chối (trả về anonymous token). Vui lòng kiểm tra lại sp_dc trong Cài đặt.', { kind: 'auth' }) };
   }
 
   var accessToken = tokenData.accessToken;
@@ -176,7 +181,7 @@ function getSpotifyToken(forceRefresh) {
 
   localStorage.setItem('spotify_access_token', accessToken);
   localStorage.setItem('spotify_token_expires', String(expiresAt));
-  localStorage.setItem('spotify_cached_sp_dc', spDc);
+  localStorage.setItem('spotify_sp_dc_hash', spDcHash);
 
   return { token: accessToken };
 }

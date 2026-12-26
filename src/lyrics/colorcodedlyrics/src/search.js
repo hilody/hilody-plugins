@@ -82,6 +82,14 @@ function execute(input) {
   var allItems = [];
   var seen = {};
 
+  // A later lookup that fails must not read as "nothing found".
+  var failure = null;
+  function lookup(params) {
+    var got = fetchPosts(params);
+    failure = got.failure || failure;
+    return got;
+  }
+
   function addItems(newItems) {
     for (var i = 0; i < newItems.length; i++) {
       var item = newItems[i];
@@ -106,13 +114,14 @@ function execute(input) {
     if (allItems.length === 0) {
       var textSlug = toSlug(queryText);
       if (textSlug) {
-        var rSlug = fetchPosts('slug=' + encodeURIComponent(textSlug));
+        var rSlug = lookup('slug=' + encodeURIComponent(textSlug));
         if (rSlug.posts && rSlug.posts.length > 0) {
           addItems(toCandidates(rSlug.posts));
         }
       }
     }
 
+    if (!allItems.length && failure) return failure;
     return Response.success(allItems);
   }
 
@@ -153,7 +162,7 @@ function execute(input) {
   if (allItems.length === 0 && cTitle) {
     var slugPair = toSlug(cArtist + ' ' + cTitle);
     if (slugPair) {
-      var rPairSlug = fetchPosts('slug=' + encodeURIComponent(slugPair));
+      var rPairSlug = lookup('slug=' + encodeURIComponent(slugPair));
       if (rPairSlug.posts && rPairSlug.posts.length > 0) {
         addItems(toCandidates(rPairSlug.posts));
       }
@@ -162,7 +171,7 @@ function execute(input) {
     if (allItems.length === 0) {
       var slugTitle = toSlug(cTitle);
       if (slugTitle) {
-        var rTitleSlug = fetchPosts('slug=' + encodeURIComponent(slugTitle));
+        var rTitleSlug = lookup('slug=' + encodeURIComponent(slugTitle));
         if (rTitleSlug.posts && rTitleSlug.posts.length > 0) {
           addItems(toCandidates(rTitleSlug.posts));
         }
@@ -170,5 +179,6 @@ function execute(input) {
     }
   }
 
+  if (!allItems.length && failure) return failure;
   return Response.success(allItems);
 }
