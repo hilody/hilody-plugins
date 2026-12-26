@@ -28,6 +28,16 @@ test('plugin.json structure', () => {
   assert.strictEqual(manifest.metadata.name, 'Zing Audio');
 });
 
+test('a VIP part is a locked track, not a missing setting', () => {
+  const page = 'var zingaudioAjax = {url:"https://zingaudio.org/wp-admin/admin-ajax.php",nonce:"n",postId:1,server:"vip"};'
+    + 'var audioConfig = {totalParts:9,freeParts:1,isVip:false};';
+  const res = runScript('stream.js', { id: 'a-book#2' }, {
+    pluginSlug: 'zingaudio',
+    mockFetch: () => ({ status: 200, text: () => page }),
+  });
+  assert.strictEqual(res.result.opts.kind, 'unavailable');
+});
+
 test('Live integration: home, tabs, genres, album -> stream, search', () => {
   const home = validateHome('zingaudio');
   assert.deepStrictEqual(home.problems, []);

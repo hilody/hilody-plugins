@@ -505,7 +505,7 @@
     {
       "slug": "zingaudio",
       "name": "Zing Audio",
-      "version": 4,
+      "version": 5,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
