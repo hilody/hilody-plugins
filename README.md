@@ -54,11 +54,10 @@ Official plugin repository for [Hilody](https://github.com/hilody/hilody) — co
 | Vocaloid Lyrics Wiki | None | Vocaloid, CeVIO and Utaite lyrics with ruby and Romaji |
 | ZingMP3 | None | Synced LRC, word-by-word when available (Vietnamese) |
 
-### Streaming (26)
+### Streaming (23)
 
 | Plugin | Setup | Notes |
 | :--- | :--- | :--- |
-| 5sing Kugou | None | Chinese indie, original & cover music (HQ/SQ) |
 | ASMR.one | None | ASMR & Drama CD audio archive with folder tracklists |
 | Audius | None | MP3 320 kbps, search, explore, genres |
 | Bandcamp | None | Indie & electronic discovery, MP3 128 kbps |
@@ -75,15 +74,15 @@ Official plugin repository for [Hilody](https://github.com/hilody/hilody) — co
 | NhacCuaTui | None | Vietnamese catalog, charts & playlists, MP3 128/320 kbps |
 | NicoNico Douga | None | Vocaloid, Utaite & Japanese catalog, HLS AAC 192 kbps |
 | Podcasts | None | Global & Vietnamese podcasts via Apple Podcasts directory |
-| Radio Browser | None | Global live FM/AM internet radio streams |
 | Relisten | None | Live concert recordings from 200+ touring bands, MP3 |
 | SoundCloud | None | HLS AAC 160 kbps & MP3, search, explore, genres |
-| Subsonic / Navidrome | Server URL & account | Self-hosted Subsonic / Navidrome / Airsonic / Gonic |
 | TikTok | None | TikTok audio feeds, categories & search |
 | VOV Live | None | Vietnamese VOD audiobooks, stories & radio shows, MP3 |
 | YouTube | None | Audio-only streaming, search, discover, regional charts |
 | Zing Audio | None | Vietnamese audiobooks (truyện audio) |
 | ZingMP3 | None | Vietnamese catalog, charts & playlists, MP3 128 kbps |
+
+Subsonic / Navidrome servers need no plugin: connect them in the app under **Online › Cloud**.
 
 ### Translate (8)
 
