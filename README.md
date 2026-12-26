@@ -48,7 +48,7 @@ Official plugin repository for [Hilody](https://github.com/hilody/hilody) — co
 | NhacCuaTui | None | Synced LRC & plain text (Vietnamese) |
 | PetitLyrics | None | Word-synced & line-synced Japanese LRC |
 | QQ Music | None | Synced LRC & plain text |
-| Spotify | `sp_dc` cookie | Synced LRC & plain text |
+| Spotify | Signed-in account in Hilody, or `sp_dc` cookie | Synced LRC & plain text |
 | Unison | None | Community lyrics with inline and Apple TTML readings |
 | Uta-Net | None | Japanese lyrics from Uta-Net, with furigana when the page has it |
 | Vocaloid Lyrics Wiki | None | Vocaloid, CeVIO and Utaite lyrics with ruby and Romaji |

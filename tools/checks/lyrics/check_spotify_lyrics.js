@@ -291,6 +291,55 @@ test('lyrics.js executes and formats color-lyrics response', () => {
   assert.strictEqual(res404.data, null);
 });
 
+// 5b. The app's signed-in account
+function tokenFetch(calls, token) {
+  return (url, options) => {
+    if (url.includes('/api/server-time')) {
+      return { status: 200, json: () => ({ serverTime: 1793511565 }) };
+    }
+    calls.push(options.headers);
+    return token;
+  };
+}
+const goodToken = {
+  status: 200,
+  json: () => ({ accessToken: 'mock', accessTokenExpirationTimestampMs: Date.now() + 3600000, isAnonymous: false })
+};
+
+test('the switch wins over the typed cookie, and a change of it drops the token', () => {
+  const calls = [];
+  const config = { spDc: 'typed_secret', webSession: true };
+  const { sandbox } = createMockEnv({ localConfig: config, fetch: tokenFetch(calls, goodToken) });
+  assert.strictEqual(sandbox.getSpotifyToken(false).token, 'mock');
+  assert.strictEqual(calls[0]['X-Hilody-Session'], '1');
+  assert.ok(!JSON.stringify(calls[0]).includes('typed_secret'));
+
+  sandbox.getSpotifyToken(false);
+  assert.strictEqual(calls.length, 1, 'the token is reused');
+
+  delete config.webSession;
+  sandbox.getSpotifyToken(false);
+  assert.strictEqual(calls.length, 2);
+  assert.strictEqual(calls[1].cookie, 'sp_dc=typed_secret');
+  assert.ok(!('X-Hilody-Session' in calls[1]));
+});
+
+test('the switch on without a sign-in is an auth error, never the typed cookie', () => {
+  const anonymous = { status: 200, json: () => ({ accessToken: 'anon', isAnonymous: true }) };
+  for (const answer of [anonymous, { status: 302 }, { status: 401 }, { status: 403 }]) {
+    const calls = [];
+    const { sandbox } = createMockEnv({
+      localConfig: { spDc: 'typed_secret', webSession: true },
+      fetch: tokenFetch(calls, answer)
+    });
+    const { failure } = sandbox.getSpotifyToken(false);
+    assert.strictEqual(failure.kind, 'auth');
+    assert.ok(failure.message.includes('đăng nhập'));
+    assert.strictEqual(calls.length, 1);
+    assert.ok(!JSON.stringify(calls).includes('typed_secret'));
+  }
+});
+
 // 6. Live network smoke test for server-time endpoint
 function syncCurl(url) {
   const raw = cp.execFileSync('curl', ['-s', '-i', url], { encoding: 'utf8' });
