@@ -1567,6 +1567,24 @@
       "icon": "dist/youtube/icon.png"
     },
     {
+      "slug": "youtube-music",
+      "name": "YouTube Music",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "streaming",
+      "hosts": [
+        "www.youtube.com",
+        "*.ytimg.com",
+        "yt3.googleusercontent.com",
+        "*.googlevideo.com",
+        "music.youtube.com"
+      ],
+      "path": "dist/youtube-music/plugin.zip",
+      "author": "Hilody Contributors",
+      "description": "YouTube Music songs, albums, artists, playlists, charts, moods and genres, radio and lyrics.",
+      "icon": "dist/youtube-music/icon.png"
+    },
+    {
       "slug": "zingaudio",
       "name": "Zing Audio",
       "version": 6,

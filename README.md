@@ -54,7 +54,7 @@ Official plugin repository for [Hilody](https://github.com/hilody/hilody) — co
 | Vocaloid Lyrics Wiki | None | Vocaloid, CeVIO and Utaite lyrics with ruby and Romaji |
 | ZingMP3 | None | Synced LRC, word-by-word when available (Vietnamese) |
 
-### Streaming (23)
+### Streaming (24)
 
 | Plugin | Setup | Notes |
 | :--- | :--- | :--- |
@@ -79,6 +79,7 @@ Official plugin repository for [Hilody](https://github.com/hilody/hilody) — co
 | TikTok | None | TikTok audio feeds, categories & search |
 | VOV Live | None | Vietnamese VOD audiobooks, stories & radio shows, MP3 |
 | YouTube | None | Audio-only streaming, search, discover, regional charts |
+| YouTube Music | None | Songs, albums, artists, charts, moods & genres, radio, plain lyrics |
 | Zing Audio | None | Vietnamese audiobooks (truyện audio) |
 | ZingMP3 | None | Vietnamese catalog, charts & playlists, MP3 128 kbps |
 

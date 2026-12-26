@@ -1,0 +1,156 @@
+load("common.js");
+load("ytm.js");
+
+var ARTIST_ID_RE = /^UC[A-Za-z0-9_-]{22}$/;
+
+// The artist header (immersive or visual) of a YouTube Music browse answer, or
+// null when the answer is not an artist page.
+function ytmArtistHeader(json) {
+    var header = json && json.header;
+    var h = header && (header.musicImmersiveHeaderRenderer || header.musicVisualHeaderRenderer);
+    if (!h || !getTextValue(h.title)) return null;
+    // Sections only an artist page has: a plain channel answers without them.
+    var contents = json.contents && json.contents.singleColumnBrowseResultsRenderer;
+    if (!contents) return null;
+    return h;
+}
+
+function ytmAvatar(json, header) {
+    var mf = json.microformat && json.microformat.microformatDataRenderer;
+    var url = chooseAvatarUrl(mf && mf.thumbnail && mf.thumbnail.thumbnails);
+    if (url) return url;
+    var fg = header.foregroundThumbnail && header.foregroundThumbnail.musicThumbnailRenderer;
+    url = chooseAvatarUrl(fg && fg.thumbnail && fg.thumbnail.thumbnails);
+    if (url) return url;
+    var th = header.thumbnail && header.thumbnail.musicThumbnailRenderer;
+    return chooseAvatarUrl(th && th.thumbnail && th.thumbnail.thumbnails);
+}
+
+function carouselKind(title) {
+    if (/đĩa đơn|single/i.test(title)) return "single";
+    if (/đĩa nhạc|album/i.test(title)) return "album";
+    if (/^video/i.test(title)) return "video";
+    if (/^playlist/i.test(title)) return "playlist";
+    return "";
+}
+
+function pushUnique(items, card, seen) {
+    if (card && !seen[card.id]) {
+        seen[card.id] = true;
+        items.push(card);
+    }
+}
+
+// Sections of the artist page: top songs, albums, singles & EPs, videos.
+function buildArtistSections(json, owner) {
+    var tabs = json.contents.singleColumnBrowseResultsRenderer.tabs || [];
+    var content = tabs[0] && tabs[0].tabRenderer && tabs[0].tabRenderer.content;
+    var rows = (content && content.sectionListRenderer && content.sectionListRenderer.contents) || [];
+    var sections = [];
+    var needLength = [];
+    var songsDone = false;
+    var visitorData = (json.responseContext && json.responseContext.visitorData) || getYtmVisitorData();
+
+    for (var i = 0; i < rows.length; i++) {
+        var row = rows[i];
+        if (row.musicShelfRenderer && !songsDone) {
+            songsDone = true;
+            var shelf = row.musicShelfRenderer;
+            var songs = [];
+            var seenSongs = {};
+            var entries = shelf.contents || [];
+            for (var j = 0; j < entries.length; j++) {
+                var card = parseResponsiveListItem(entries[j].musicResponsiveListItemRenderer, false);
+                if (!card) continue;
+                // On the artist's own page every top song is theirs.
+                card.artists = artistsOnOwnerPage(card, owner);
+                pushUnique(songs, card, seenSongs);
+            }
+            if (songs.length) {
+                needLength.push(songs);
+                var songsSection = { title: "Top Songs", layout: "list", items: songs };
+                var more = moreCall(shelfMoreEndpoint(shelf), owner, visitorData);
+                if (more) songsSection.more = more;
+                sections.push(songsSection);
+            }
+        } else if (row.musicCarouselShelfRenderer) {
+            var carousel = row.musicCarouselShelfRenderer;
+            var head = carousel.header && carousel.header.musicCarouselShelfBasicHeaderRenderer;
+            var kind = head ? carouselKind(getTextValue(head.title)) : "";
+            if (!kind) continue;
+            var cards = [];
+            var seen = {};
+            var raw = carousel.contents || [];
+            for (var k = 0; k < raw.length; k++) {
+                var parsed = parseYtmTwoRow(raw[k].musicTwoRowItemRenderer, owner);
+                if (!parsed) continue;
+                if (parsed.kind === (kind === "video" ? "track" : (kind === "playlist" ? "playlist" : "album"))) pushUnique(cards, parsed, seen);
+            }
+            if (!cards.length) continue;
+            if (kind === "video") needLength.push(cards);
+            var title = { album: "Albums", single: "Singles & EPs", video: "Videos", playlist: "Playlists" }[kind];
+            var section = { title: title, layout: "shelf", items: cards };
+            var call = moreCall(shelfMoreEndpoint(carousel), owner, visitorData);
+            if (call) section.more = call;
+            sections.push(section);
+        }
+    }
+
+    // Video cards and songs without a length: one batched call, failure leaves them as they are.
+    var flat = [];
+    for (var n = 0; n < needLength.length; n++) flat = flat.concat(needLength[n]);
+    fillDurations(flat);
+    return sections;
+}
+
+// The artist page from YouTube Music, or { failure } / { notArtist }.
+function buildYtmArtist(id) {
+    var wrap = ytmBrowse(id);
+    if (wrap.failure) return wrap;
+    var header = ytmArtistHeader(wrap.json);
+    if (!header) return { notArtist: true };
+
+    var title = getTextValue(header.title);
+    var owner = { id: id, title: title };
+    var sections = buildArtistSections(wrap.json, owner);
+    if (!sections.length) return { notArtist: true };
+
+    var description = getTextValue(header.description);
+    var descShelves = collectRenderers(wrap.json, "musicDescriptionShelfRenderer");
+    if (descShelves.length) description = getTextValue(descShelves[0].description) || description;
+
+    var info = {
+        title: title,
+        artworkUrl: ytmAvatar(wrap.json, header),
+        description: description || "",
+        webUrl: "https://music.youtube.com/channel/" + id
+    };
+    var subscribers = ytmSubscribers(header);
+    if (subscribers) info.subtitle = subscribers;
+    return { page: { info: info, sections: sections } };
+}
+
+// Subscriber count text of the artist header ("57.5M subscribers"), or "".
+function ytmSubscribers(header) {
+    var btn = header && header.subscriptionButton && header.subscriptionButton.subscribeButtonRenderer;
+    var text = btn ? trimText(getTextValue(btn.subscriberCountText) || getTextValue(btn.longSubscriberCountText) || "") : "";
+    // The bare count ("63.5M") gets its noun; a full phrase stays as YouTube wrote it.
+    return text && /^[\d.,\s]+(K|M|B|N|Tr|Tỉ)?$/i.test(text) ? (text + " subscribers") : text;
+}
+
+function execute(input) {
+    var id = trimText((input && input.id) || "");
+    if (!ARTIST_ID_RE.test(id)) {
+        return Response.error("Not a YouTube Music artist ID", { kind: ERROR_KIND.UNAVAILABLE });
+    }
+    var cacheKey = "art:" + id;
+    var cached = cacheGet(cacheKey);
+    if (cached) return Response.success(cached);
+
+    var built = buildYtmArtist(id);
+    if (built.failure) return built.failure;
+    if (built.notArtist) return Response.error("This channel has no music page", { kind: ERROR_KIND.UNAVAILABLE });
+
+    cacheSet(cacheKey, built.page, 120000);
+    return Response.success(built.page);
+}

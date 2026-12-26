@@ -54,7 +54,7 @@ Kho plugin chính thức cho [Hilody](https://github.com/hilody/hilody) — bao 
 | Vocaloid Lyrics Wiki | Không | Lời Vocaloid, CeVIO và Utaite kèm furigana và Romaji |
 | ZingMP3 | Không | Lời đồng bộ LRC, từng chữ nếu có (nhạc Việt) |
 
-### Phát nhạc trực tuyến — Streaming (23)
+### Phát nhạc trực tuyến — Streaming (24)
 
 | Plugin | Yêu cầu | Mô tả |
 | :--- | :--- | :--- |
@@ -79,6 +79,7 @@ Kho plugin chính thức cho [Hilody](https://github.com/hilody/hilody) — bao 
 | TikTok | Không | Khám phá & tìm kiếm âm thanh TikTok theo danh mục |
 | VOV Live | Không | Sách nói, Đọc truyện đêm khuya & podcast VOD của VOV, MP3 |
 | YouTube | Không | Phát âm thanh từ YouTube, tìm kiếm, khám phá, bảng xếp hạng |
+| YouTube Music | Không | Bài hát, album, nghệ sĩ, bảng xếp hạng, tâm trạng & thể loại, radio, lời thường |
 | Zing Audio | Không | Kho truyện audio & sách nói tiếng Việt |
 | ZingMP3 | Không | Nhạc Việt, bảng xếp hạng & playlist, MP3 128 kbps |
 
