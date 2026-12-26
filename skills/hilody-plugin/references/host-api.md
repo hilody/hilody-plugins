@@ -96,15 +96,20 @@ Synchronous HTTP call. `options`:
 
 **Observable host rules.**
 
-- URLs must be `https`, no userinfo, no non-default port, no IP literal,
-  targeting a host in `metadata.hosts` with a non-empty user consent snapshot.
-  Normal `fetch` checks parsed ports so explicit `:443` normalises away (unlike
-  media URLs `artworkUrl`, `webUrl`, and `stream` `url`, which reject any
-  written port including `:443`). Exception: any URL saved by the user in a
-  `format: url` `input` or `list` config field (never a manifest default)
-  authorises that public `https` host and effective port across **all paths and
-  queries**, even outside `metadata.hosts` (non-empty consent still required).
-- Private, loopback, link-local, or mixed DNS answers fail `BlockedHostError`.
+- A script may `fetch` any host and port over `http` or `https`: public names,
+  IP literals, `localhost` and devices on the home network. No host list and no
+  consent limits it. User info in the URL and other schemes fail
+  `BlockedHostError`.
+- Plain `http` connects only to a local address (loopback, private, link-local,
+  CGNAT, unique-local), judged on what the name resolves to; a public address
+  needs `https`, else `BlockedHostError` and nothing is sent. With both kinds
+  of address, only the local ones are dialed. Known limit: a fake-ip DNS proxy
+  (Clash TUN, `198.18.x`) makes a home name such as `nas.lan` count as public,
+  and so does a home name with only a global IPv6 address: use `https` or the
+  local IP.
+- `https` certificates are checked against the name in the URL.
+- Older app versions limit `fetch` to `https` hosts in `metadata.hosts`, so a
+  plugin that must run there still lists them.
 - Redirects are never followed automatically: 3xx returns to the script, which
   may `fetch` `location` as a new checked request. Responses > 4 MiB throw
   `InvalidResponseError`.
@@ -132,11 +137,35 @@ label (unknown -> `RangeError`), else `content-type` charset, else UTF-8
 
 Failed calls throw a named `Error` (fixed message, never containing URL,
 headers, body, or `localConfig`): `NetworkError` (connection/TLS/timeout),
-`BlockedHostError` (not allowlisted/non-https/private IP), `NotConsentedError`
-(no consent), `AbortError` (cancelled; ends `Cancelled` even if caught),
+`BlockedHostError` (user info, another scheme, or `http` to a public address),
+`NotConsentedError` (see [Signed-in requests](#signed-in-requests)), `AbortError` (cancelled; ends `Cancelled` even if caught),
 `InvalidRequestError` (rejected request / GET body / bad header / body > 1 MiB / headers or queries over their limit),
 `InvalidResponseError` (e.g. body > 4 MiB), `RateLimitedError` (optional
 `retryAfterSec`), `TooManyRequestsError` (10-send cap exhausted; nothing sent).
+
+#### Signed-in requests
+
+A plugin with `metadata.webPage` gets the switch "Use the signed-in account" on
+its page (Android and iOS, off by default). Signing in happens on the site, in
+"Open in app". No manifest field is involved.
+
+- `localConfig.getItem('webSession') === true` when the user allowed it for this
+  run; otherwise `null` (also on Linux and older apps). Only the user's own
+  `home` and `tab`, and `search` and `lyrics` of a `lyrics` plugin, can be
+  allowed: never a run the AI makes, `stream` or any other script. A setting of
+  the plugin with that key never reaches the script.
+- Add the header `X-Hilody-Session: 1` to one `fetch` to send the site's
+  cookies with it. The header itself is never sent. A cookie no HTTP header can
+  carry (non-ASCII, control characters) is left out. The user may switch the
+  permission off during a run: the next such `fetch` throws `NotConsentedError`.
+- Only a one-shot `GET` over `https`, port 443, to exactly the host of
+  `webPage`; anything else (streamed bodies included) throws
+  `InvalidRequestError`, and a run that is not allowed gets `NotConsentedError`.
+- Of the script's headers only `user-agent`, `accept` and `accept-language` are
+  kept. The script cannot read the cookies, and `set-cookie` is removed from the
+  answer.
+- Not signed in: the request goes without cookies. The plugin recognises the
+  signed-out answer and returns `Response.error(…, {kind: 'auth'})`.
 
 **Sticky failure and faults.** First failing `fetch` is recorded even if caught
 (invalid options throwing `TypeError` fail before recording). A bare script
@@ -158,6 +187,8 @@ cancel.
 A saved value takes precedence over the manifest default; missing or invalid
 effective values return `null` (an invalid saved value does not fall back to the
 default). Returns the typed JSON value, read-only, as a fresh copy per call.
+`webSession` is the app's key: see
+[Signed-in requests](#signed-in-requests).
 Never include secrets or input in logs, errors, or URL paths; the app masks
 selected values on a best-effort basis only (selects/toggles excluded, short
 strings survive, hidden-input masking starts at 8 UTF-16 units).
@@ -256,13 +287,13 @@ ignored and preserved in raw stored `plugin.json`.
 | `metadata.type` | Required: `lyrics`, `translate`, `ai-translate`, `streaming`, `metadata`, `ai-chat` (other kinds fail as `UnsupportedKind`) |
 | `metadata.name` | Required cleaned string 1-80 code points |
 | `metadata.version` | Required int `1..1000000` |
-| `metadata.hosts` | Required 1-20 public DNS names (trimmed, lower-cased, deduped; no IP/single-label/local). `*.` single-label wildcards **only** on `streaming` (max 10, no shared-hosting/registries) |
+| `metadata.hosts` | Optional, for information (it limits neither `fetch` nor media and cover URLs). Older app versions require 1-20. When present: up to 20 public DNS names (trimmed, lower-cased, deduped; no IP/single-label/local). `*.` single-label wildcards **only** on `streaming` (max 10, no shared-hosting/registries) |
 | `metadata.author` | Optional cleaned string `<= 80` in app |
 | `metadata.description` | Optional cleaned string `<= 500` (newlines kept) |
 | `metadata` › `languages` | Optional list (<= 50 entries, <= 20 kept): ISO 639-1/639-3, script/region suffixes (4 letters, 2 letters, or 3 digits after `-`/`_`), or common English names; unusable skipped; `*`/`all`/`any` or invalid/empty = global. Never invalidates |
 | `metadata` › `slug` | Ignored by app |
 | `metadata.regexp` | Optional Dart `RegExp`, <= 500 code points (`streaming` `resolve`) |
-| `metadata.webPage` | Optional `https` URL of the plugin's site, <= 2000 chars, no userinfo (no `@` before the path), no written port (`:443` included); host must be a plain entry of `metadata.hosts` (a `*.` entry does not count). Only meant to be opened in a WebView: the app never fetches it itself. A bad value refuses an install or update; in an already stored manifest it is ignored |
+| `metadata.webPage` | Optional `https` URL of the plugin's site, <= 2000 chars, no userinfo (no `@` before the path), no written port (`:443` included); the host is a public DNS name (no IP or local name). Older app versions also require a plain entry of `metadata.hosts`. Only meant to be opened in a WebView: the app never fetches it itself. A bad value refuses an install or update; in an already stored manifest it is ignored |
 | `script` | Required object (<= 50 entries), key `^[A-Za-z0-9_.-]{1,64}$` -> file `^[A-Za-z0-9_.-]{1,100}\.js$` under `src/`. Required keys: `lyrics` (`search`, `lyrics`), `translate`/`ai-translate` (`translate`), `streaming` (`search`, `stream`), `metadata` (`song`), `ai-chat` (`chat`) |
 | `lyrics` | Optional object `{romanized?: bool, wordTimed?: bool}` allowed on `lyrics` plugins and `streaming` plugins declaring `script.lyrics` (non-null refused on other kinds or `streaming` without `script.lyrics`). `romanized` is advisory for listing only; the host still accepts romanized/ruby output when omitted. `wordTimed`: the plugin can answer with word times (Enhanced LRC); only plugins with it are asked again for the word times of a song whose saved lyrics have line times only |
 | `translate` | Required on `translate`/`ai-translate`; ignored on others |
@@ -288,10 +319,10 @@ Lower bounds must not exceed upper bounds (`minLength <= maxLength`,
 
 | `mode` | `format` (default first) | Mode-specific attributes and defaults |
 |---|---|---|
-| `input` | `text`, `multiline`, `number`, `integer`, `url` | `text`/`multiline`: `minLength` (`0..2000`), `maxLength` (`1..2000`), `rows` (`1..10`, `multiline` only). `text`/`url`: `placeholder` (<= 200). `number`/`integer`: finite `min`, `max`, `step > 0` (`integer` requires JS-safe ints `±9007199254740991`; only `input` `number` accepts decimal-string defaults; whole-number JSON defaults must be JS-safe ints even on `number`). `url` default: clean `https` with host, no whitespace/userinfo, <= 2000 code points. Value cap: 2000 code points |
+| `input` | `text`, `multiline`, `number`, `integer`, `url` | `text`/`multiline`: `minLength` (`0..2000`), `maxLength` (`1..2000`), `rows` (`1..10`, `multiline` only). `text`/`url`: `placeholder` (<= 200). `number`/`integer`: finite `min`, `max`, `step > 0` (`integer` requires JS-safe ints `±9007199254740991`; only `input` `number` accepts decimal-string defaults; whole-number JSON defaults must be JS-safe ints even on `number`). `url` value and default: clean `https`, or `http` to a local address or local name (a public IP is refused; any other name is judged when the request is made), with host, no whitespace/userinfo, <= 2000 code points. Value cap: 2000 code points |
 | `select` | `single`, `multiple` | `options`: 1-50 `{value (1-200, unique), title (1-80), subtitle? (<= 300)}` (empty/omitted only when `single` + `custom: true`). `custom`: bool (only `custom: true` forbidden on `multiple`). `multiple`: `minItems` (`0..options.length`), `maxItems` (`1..options.length`). `default`: `String` (`single`) or distinct `String[]` (`multiple`), must match declared option values even for `custom` |
 | `toggle` | *(none; `format` rejected)* | `default`: bool |
-| `list` | `text`, `number`, `integer`, `url` | `placeholder` (<= 200), `minItems` (`0..50`), `maxItems` (`1..50`). `default`: typed array (`text` non-blank <= 2000; `number` finite; `integer` JS-safe; `url` clean `https`, host, no whitespace/userinfo, <= 2000) |
+| `list` | `text`, `number`, `integer`, `url` | `placeholder` (<= 200), `minItems` (`0..50`), `maxItems` (`1..50`). `default`: typed array (`text` non-blank <= 2000; `number` finite; `integer` JS-safe; `url` as for `input` `url`, <= 2000) |
 | `map` | `text` | `maxItems` (`1..50`). Keys: clean, non-empty, 1-100, never `__proto__`; values <= 2000. `default`: `Record<string, string>` |
 
 ## Lyrics scripts
@@ -475,16 +506,17 @@ App contract output `{sections?, items?, filters?, next?}`:
 - `durationMs`: integer `1..86400000` (24 h), else unknown.
 - `plays`: integer `0..10000000000000`, else unknown.
 - `hasLyrics`: only `true` counts (omit rather than sending `false`; use only on track cards).
-- `artworkUrl`, `webUrl`: absolute `https` URL, printable ASCII, <= 2000 chars, no userinfo, no written port (`:443` included), else absent. `artworkUrl` host must be declared in `metadata.hosts` (redirects up to 3 hops to public `https` hosts without ports are allowed).
+- `artworkUrl`: absolute `http` or `https` URL, any host, port or IP address, printable ASCII, <= 2000 chars, no userinfo, else absent. Plain `http` reaches only local addresses; redirects (up to 3 hops) may not go from `https` to `http`. It is stored with the song only when it is `https` to a public host name the user did not type, without a written port or a credential.
+- `webUrl`: absolute `https` URL, printable ASCII, <= 2000 chars, no userinfo, no written port (`:443` included), else absent (it opens in a browser).
 - Track cards should provide `artist`; `subtitle` carries extra info only and must not repeat `artist`, `album`, kind, count, or source name.
 
 **`stream`.** Input: `{id, fresh?}` (`fresh: true` sent only on refresh).
 Output: `{url, headers?, mimeType, bitrate?, expiresAtMs?}`:
 
-- `url`: absolute `https`, <= 8 KiB, no written port (`:443` included), no userinfo; host must be in `metadata.hosts`. Redirects (max 3, public `https` without ports) need not be declared and receive only `user-agent`, `accept`, and `accept-language`.
+- `url`: absolute `http` or `https`, <= 8 KiB, no userinfo; any host, port or IP address, plain `http` to local addresses only. Redirects (max 3) may not go from `https` to `http`. `headers` go only to the origin (scheme, host, port) of `url`; any other origin receives only `user-agent`, `accept`, and `accept-language`. Older app versions require `https` on a `metadata.hosts` name without a port.
 - `headers`: optional object, max 20 string pairs filtered by plugin request header rules; `range` and `if-range` are stripped.
 - `mimeType`: <= 200 UTF-16 code units, no controls; prefix before `;` must match `^(audio|video|application)/[a-z0-9!#$&^_.+-]+$` (normalised lower-case; parameters stripped). Checked after `url` and `headers`.
-- Playable types: `audio/mpeg`, `audio/mp3` (mp3); `audio/mp4`, `audio/x-m4a`, `video/mp4` (mp4); `audio/webm`, `video/webm`, `audio/x-matroska` (webm); `audio/flac`, `audio/x-flac` (flac); `audio/ogg`, `application/ogg`, `audio/opus`, `audio/vorbis` (ogg: Vorbis, Opus or FLAC in Ogg); HLS `application/vnd.apple.mpegurl`, `application/x-mpegurl`, `audio/mpegurl`, `audio/x-mpegurl` (VOD CMAF fMP4 AAC only, clear or single-key `AES-128` CBC+PKCS7; one unchanged unencrypted whole-resource `EXT-X-MAP` init section, no discontinuities or `EXT-X-GAP`, 1-20 000 segments of `(0, 60]` s each, total `<= 24 h`; DRM/`SAMPLE-AES`, MPEG-TS, live, and byte-range playlists are refused; playlists must stay on declared hosts **after redirects as well**, while segment/key URLs must be on declared hosts before redirects). Other well-formed types (`audio/wav`, `audio/aac`, `video/mp2t`, ...) read as unsupported. For a non-HLS stream the first bytes decide the format, not `mimeType`: a label that names another playable type still plays, and HTML or a playlist is refused.
+- Playable types: `audio/mpeg`, `audio/mp3` (mp3); `audio/mp4`, `audio/x-m4a`, `video/mp4` (mp4); `audio/webm`, `video/webm`, `audio/x-matroska` (webm); `audio/flac`, `audio/x-flac` (flac); `audio/ogg`, `application/ogg`, `audio/opus`, `audio/vorbis` (ogg: Vorbis, Opus or FLAC in Ogg); HLS `application/vnd.apple.mpegurl`, `application/x-mpegurl`, `audio/mpegurl`, `audio/x-mpegurl` (VOD CMAF fMP4 AAC only, clear or single-key `AES-128` CBC+PKCS7; one unchanged unencrypted whole-resource `EXT-X-MAP` init section, no discontinuities or `EXT-X-GAP`, 1-20 000 segments of `(0, 60]` s each, total `<= 24 h`; DRM/`SAMPLE-AES`, MPEG-TS, live, and byte-range playlists are refused; playlist, segment and key URLs follow the rules of `url` and may not go from the playlist's `https` to `http`; a playlist reached on another origin than `url` gets none of the other `headers` for anything it names). Other well-formed types (`audio/wav`, `audio/aac`, `video/mp2t`, ...) read as unsupported. For a non-HLS stream the first bytes decide the format, not `mimeType`: a label that names another playable type still plays, and HTML or a playlist is refused.
 - `bitrate` (positive integer) and `expiresAtMs` (UTC epoch ms, integer `1..8640000000000000`), else unknown.
 
 **`autocomplete`.** Input: `{query}`. Output: JSON array of strings (not an
@@ -665,8 +697,8 @@ plugin code.
 
 Type `metadata` declares `script.song`, which finds information about one song
 so it can be filled into its tags. `script.song` is required, `config` is
-refused (a `format: url` field would open addresses outside `metadata.hosts`)
-and hosts are full names (no wildcards). Other script keys are kept and unused.
+refused (older app versions reject a package with it) and hosts are full names
+(no wildcards). Other script keys are kept and unused.
 
 **Caller:** "Find info" on the edit screen of one song asks every installed
 metadata plugin that is switched on, at once (`docs/library.md`, Song lookup).
@@ -714,8 +746,8 @@ screen is the installed plugin's name, never taken from the answer.
 **Pictures:** a link is an absolute `https` URL with a host, no user info, at
 most 2048 characters; anything else drops only the picture, without a log line.
 The app downloads it from that server when the result's row is shown, under the
-rules of a card's `artworkUrl`: the host is declared in `metadata.hosts`, no
-written port, at most 2 MiB, PNG, JPEG or WebP. The server therefore sees the
+rules of a card's `artworkUrl` (the link itself stays `https`): at most 2 MiB,
+PNG, JPEG or WebP. The server therefore sees the
 user's address. A recording with at most one release shows its own picture,
 else the album's; with several releases each row shows its album's, else the
 recording's. A picture is only shown, never filled into the song. Older apps
