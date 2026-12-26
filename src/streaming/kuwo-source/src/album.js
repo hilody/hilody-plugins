@@ -5,20 +5,18 @@ function execute(input) {
     var idParam = (typeof input === "string") ? input : (input.id || input.albumId || "");
     var id = extractKuwoId(idParam);
 
-    if (!id) {
+    if (!/^\d+$/.test(id)) {
         return Response.error("Missing Kuwo Music album ID", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
-    var cacheKey = "alb2:" + id;
+    var cacheKey = "alb3:" + id;
     var cached = cacheGet(cacheKey);
     if (cached) {
         return Response.success(cached);
     }
 
-    var searchUrl = "https://search.kuwo.cn/r.s?client=kt&all=" + encodeURIComponent(id) +
-        "&pn=0&rn=30&vipver=1&ft=music&encoding=utf8&rformat=json&mobi=1";
-
-    var resWrap = kuwoGet(searchUrl);
+    var resWrap = kuwoGet("https://search.kuwo.cn/r.s?stype=albuminfo&albumid=" + id +
+        "&pn=0&rn=200&vipver=1&encoding=utf8&rformat=json&mobi=1");
     if (resWrap.failure) return resWrap.failure;
 
     var json = null;
@@ -28,44 +26,35 @@ function execute(input) {
         return Response.error("Invalid Kuwo album response", { kind: ERROR_KIND.INVALID_RESPONSE });
     }
 
-    var abslist = (json && Array.isArray(json.abslist)) ? json.abslist : [];
-    var tracks = [];
-    var albumTitle = "Album #" + id;
-    var artist = "Kuwo Music";
-    var artworkUrl = "";
-    var albumArtists = [];
-
-    for (var i = 0; i < abslist.length; i++) {
-        var card = parseTrackCard(abslist[i]);
-        if (card) {
-            tracks.push(card);
-            if (abslist[i].ALBUM && albumTitle.indexOf("#") !== -1) {
-                albumTitle = decodeHtml(abslist[i].ALBUM);
-            }
-            if (abslist[i].ARTIST && artist === "Kuwo Music") {
-                artist = card.artist;
-                albumArtists = card.artists || [];
-            }
-            if (!artworkUrl && card.artworkUrl) {
-                artworkUrl = card.artworkUrl;
-            }
-        }
+    var title = decodeHtml((json && json.name) || "");
+    if (!title) {
+        return Response.error("Kuwo Music has no album " + id, { kind: ERROR_KIND.UNAVAILABLE });
     }
 
-    var knownArtist = albumArtists.length ? artist : "";
+    var list = Array.isArray(json.musiclist) ? json.musiclist : [];
+    var tracks = [];
+    for (var i = 0; i < list.length; i++) {
+        var card = parseTrackCard(list[i]);
+        if (card) tracks.push(card);
+    }
+
+    var artists = kuwoArtists(json.artist || "", json.artistid, json.allartistid);
+    var artworkUrl = json.pic ? upgradeArtworkUrl("https://img1.kuwo.cn/star/albumcover/" + json.pic) : "";
+    var year = /^(?:19|20)\d{2}/.exec(json.pub || "");
     var result = {
         info: {
-            title: albumTitle,
-            artworkUrl: artworkUrl,
-            description: "",
+            title: title,
+            artworkUrl: artworkUrl || (tracks.length ? tracks[0].artworkUrl : ""),
+            description: decodeHtml(json.info || ""),
             webUrl: "https://www.kuwo.cn/album_detail/" + id,
-            artists: albumArtists
+            artists: artists
         },
         tracks: tracks,
         next: null,
         sections: []
     };
-    if (knownArtist) result.info.subtitle = knownArtist;
+    if (year) result.info.year = Number(year[0]);
+    if (artists.length) result.info.subtitle = artistLine(artists);
 
     cacheSet(cacheKey, result, 180000);
     return Response.success(result);

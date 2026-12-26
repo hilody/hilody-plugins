@@ -203,7 +203,7 @@ function parseTrackCard(item) {
     if (artist) card.artist = artist;
     if (album) {
         card.album = album;
-        var albumId = item.ALBUMID || item.albumid;
+        var albumId = item.ALBUMID || item.albumid || item.albumId;
         if (albumId) card.albums = [{ id: String(albumId), title: album }];
     }
     if (durationSec > 0) card.durationMs = durationSec * 1000;

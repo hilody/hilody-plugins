@@ -172,6 +172,23 @@ test('artist.js asks for an ID by ID, and searches for anything else', () => {
   assert.ok(urls[1].includes('all=%E5%91%A8%E6%9D%B0%E4%BC%A6'), urls[1]);
 });
 
+test('album.js opens the album with this ID, not a text search for it', () => {
+  const { runScript } = require('../../harness/source_harness');
+  const urls = [];
+  const run = (id, body) => runScript('album.js', { id }, {
+    pluginSlug: 'kuwo-source',
+    mockFetch: (url) => { urls.push(url); return { status: 200, ok: true, json: () => body }; },
+  }).result;
+  const song = { musicrid: '228907', name: 'T', artist: '周杰伦&潘儿', artistid: '336', allartistid: '336&90082', album: '依然范特西', albumId: '9034', duration: '228' };
+  const album = run('9034', { name: '依然范特西', artist: '周杰伦', artistid: '336', pub: '2006-09-05', pic: '120/45/96/1.jpg', musiclist: [song] });
+  assert.ok(urls[0].includes('stype=albuminfo&albumid=9034&'), urls[0]);
+  const { info, tracks } = JSON.parse(JSON.stringify(album.data));
+  assert.deepStrictEqual([info.title, info.year, info.artists], ['依然范特西', 2006, [{ id: '336', title: '周杰伦' }]]);
+  assert.strictEqual(info.artworkUrl, 'https://img1.kuwo.cn/star/albumcover/1000/45/96/1.jpg');
+  assert.deepStrictEqual([tracks.length, tracks[0].albums[0].id, tracks[0].artists[1].id], [1, '9034', '90082']);
+  assert.strictEqual(run('999999999', { songnum: '0', musiclist: [] }).opts.kind, 'unavailable');
+});
+
 test('stream, search link and playlist reach Kuwo over https only', () => {
   const { runScript } = require('../../harness/source_harness');
   const run = (script, input, body) => runScript(script, input, {
