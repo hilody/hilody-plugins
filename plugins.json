@@ -356,7 +356,7 @@
     {
       "slug": "frostedsakura",
       "name": "Frostedsakura Stash",
-      "version": 4,
+      "version": 5,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
