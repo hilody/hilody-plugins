@@ -187,7 +187,7 @@
     {
       "slug": "jiosaavn",
       "name": "JioSaavn",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
