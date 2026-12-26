@@ -9,7 +9,7 @@ var TT_ACCEPT_LANGUAGE = "vi-VN,vi;q=0.9,en;q=0.8,en-US;q=0.7";
 var TT_PROFILE_KEY = "tiktok.profile.v1";
 var TT_CACHE_PREFIX = "tiktok:item:";
 var TT_CACHE_INDEX_KEY = "tiktok:item:index";
-var TT_CACHE_MAX_ITEMS = 120;
+var TT_CACHE_MAX_ITEMS = 30;
 var TT_CACHE_TTL_MS = 12 * 60 * 60 * 1000;
 
 var ERROR_KIND = {
@@ -414,55 +414,42 @@ function buildCompactRecord(item, mediaCookie) {
     };
 }
 
+// The app gives a plugin no cacheStorage, only localStorage with 64 KiB.
 function cacheRecord(record) {
     if (!record || !record.id) return;
-    try {
-        if (typeof cacheStorage === "undefined" || !cacheStorage) return;
-        var key = TT_CACHE_PREFIX + record.id;
-        cacheStorage.setItem(key, JSON.stringify(record));
-        var index = safeJsonParse(cacheStorage.getItem(TT_CACHE_INDEX_KEY)) || [];
-        if (!Array.isArray(index)) index = [];
-        var next = [record.id];
-        for (var i = 0; i < index.length; i++) {
-            if (index[i] && index[i] !== record.id) {
-                if (next.length < TT_CACHE_MAX_ITEMS) {
-                    next.push(index[i]);
-                } else {
-                    cacheStorage.removeItem(TT_CACHE_PREFIX + index[i]);
-                }
-            }
+    var old = safeJsonParse(localStorage.getItem(TT_CACHE_INDEX_KEY));
+    var next = (Array.isArray(old) ? old : []).filter(function (id) { return id && id !== record.id; });
+    while (next.length >= TT_CACHE_MAX_ITEMS) localStorage.removeItem(TT_CACHE_PREFIX + next.pop());
+    var json = JSON.stringify(record);
+    for (;;) {
+        try {
+            localStorage.setItem(TT_CACHE_INDEX_KEY, JSON.stringify([record.id].concat(next)));
+            localStorage.setItem(TT_CACHE_PREFIX + record.id, json);
+            return;
+        } catch (e) {
+            // Real addresses are long: the storage can fill before the item limit.
+            if (!next.length) return;
+            localStorage.removeItem(TT_CACHE_PREFIX + next.pop());
         }
-        cacheStorage.setItem(TT_CACHE_INDEX_KEY, JSON.stringify(next));
-    } catch (e) {}
+    }
 }
 
 function readCachedRecord(id) {
     if (!id) return null;
-    try {
-        if (typeof cacheStorage === "undefined" || !cacheStorage) return null;
-        var raw = cacheStorage.getItem(TT_CACHE_PREFIX + String(id));
-        var rec = safeJsonParse(raw);
-        if (!rec || !rec.id) return null;
-        if (rec.savedAt && Date.now() - rec.savedAt > TT_CACHE_TTL_MS) {
-            return null;
-        }
-        return rec;
-    } catch (e) {
-        return null;
-    }
+    var rec = safeJsonParse(localStorage.getItem(TT_CACHE_PREFIX + String(id)));
+    if (!rec || !rec.id) return null;
+    if (rec.savedAt && Date.now() - rec.savedAt > TT_CACHE_TTL_MS) return null;
+    return rec;
 }
 
 function listCachedRecords() {
     var out = [];
-    try {
-        if (typeof cacheStorage === "undefined" || !cacheStorage) return out;
-        var index = safeJsonParse(cacheStorage.getItem(TT_CACHE_INDEX_KEY)) || [];
-        if (!Array.isArray(index)) return out;
-        for (var i = 0; i < index.length; i++) {
-            var rec = readCachedRecord(index[i]);
-            if (rec) out.push(rec);
-        }
-    } catch (e) {}
+    var index = safeJsonParse(localStorage.getItem(TT_CACHE_INDEX_KEY));
+    if (!Array.isArray(index)) return out;
+    for (var i = 0; i < index.length; i++) {
+        var rec = readCachedRecord(index[i]);
+        if (rec) out.push(rec);
+    }
     return out;
 }
 
@@ -554,7 +541,7 @@ function fetchVideoDetailHtml(urlOrId) {
     if (!item || !item.id) return null;
 
     var chainCookie = extractChainToken(getResponseHeader(res.headers, "set-cookie"));
-    var rec = buildCompactRecord(item, chainCookie || userCookie);
+    var rec = buildCompactRecord(item, chainCookie);
     if (rec) cacheRecord(rec);
     return rec;
 }

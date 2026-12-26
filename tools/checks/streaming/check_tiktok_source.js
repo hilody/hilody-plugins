@@ -69,18 +69,12 @@ test('plugin.json structure and fields', () => {
 
 test('common.js helpers: URL parsing, MIME detection, expiry, record conversion', () => {
   const storage = {};
-  const cache = {};
   const ctx = vm.createContext({
     fetch: () => {},
     localStorage: {
       getItem: (k) => (k in storage ? storage[k] : null),
       setItem: (k, v) => { storage[k] = String(v); },
       removeItem: (k) => { delete storage[k]; },
-    },
-    cacheStorage: {
-      getItem: (k) => (k in cache ? cache[k] : null),
-      setItem: (k, v) => { cache[k] = String(v); },
-      removeItem: (k) => { delete cache[k]; },
     },
     localConfig: { getItem: () => null },
   });
@@ -123,9 +117,6 @@ test('common.js helpers: URL parsing, MIME detection, expiry, record conversion'
   assert.strictEqual(card.plays, 125400);
 });
 
-// KNOWN_BROKEN: stream.js needs cacheStorage to remember a browsed track; the app has none.
-const KNOWN_BROKEN = { disableCacheStorage: false };
-
 test('offline mocked tab.js -> stream.js flow', () => {
   const mockFetch = (url) => {
     if (url.includes('/api/explore/item_list/')) {
@@ -140,7 +131,6 @@ test('offline mocked tab.js -> stream.js flow', () => {
   };
 
   const tabRes = runScript('tab.js', { input: '119', next: null }, {
-    ...KNOWN_BROKEN,
     pluginSlug: 'tiktok',
     mockFetch,
   });
@@ -150,14 +140,48 @@ test('offline mocked tab.js -> stream.js flow', () => {
 
   const streamRes = runScript('stream.js', { id: SAMPLE_ITEM.id }, {
     pluginSlug: 'tiktok',
-    ...KNOWN_BROKEN,
-    initialCacheStorage: tabRes.cacheStorage,
+    initialStorage: tabRes.storage,
     mockFetch,
   });
   assert.strictEqual(streamRes.result.status, 'ok');
   assert.strictEqual(streamRes.result.data.url, SAMPLE_ITEM.music.playUrl);
   assert.strictEqual(streamRes.result.data.mimeType, 'audio/mp4');
   assert.ok(streamRes.result.data.expiresAtMs > 0);
+});
+
+test('a full storage drops the oldest tracks, and keeps no user cookie', () => {
+  const long = 'x'.repeat(3000);
+  const items = Array.from({ length: 40 }, (_, i) => ({
+    ...SAMPLE_ITEM,
+    id: String(7715818384637644000n + BigInt(i)),
+    music: { ...SAMPLE_ITEM.music, playUrl: `${SAMPLE_ITEM.music.playUrl}?i=${i}&s=${long}` },
+  }));
+  const tabRes = runScript('tab.js', { input: '119' }, {
+    pluginSlug: 'tiktok',
+    mockFetch: () => ({ status: 200, text: () => JSON.stringify({ itemList: items }) }),
+  });
+  assert.strictEqual(tabRes.result.status, 'ok');
+  // The newest ones all stay: no hole where a write hit the quota.
+  for (const item of items.slice(25)) assert.ok(tabRes.storage[`tiktok:item:${item.id}`], `lost ${item.id}`);
+  const streamRes = runScript('stream.js', { id: items[39].id }, {
+    pluginSlug: 'tiktok',
+    initialStorage: tabRes.storage,
+    mockFetch: () => ({ status: 403 }),
+  });
+  assert.strictEqual(streamRes.result.status, 'ok');
+  assert.strictEqual(streamRes.result.data.url, items[39].music.playUrl);
+
+  const html = '<script id="__UNIVERSAL_DATA_FOR_REHYDRATION__" type="application/json">'
+    + JSON.stringify({ __DEFAULT_SCOPE__: { 'webapp.video-detail': { itemInfo: { itemStruct: SAMPLE_ITEM } } } })
+    + '</script>';
+  const detail = runScript('stream.js', { id: SAMPLE_ITEM.id }, {
+    pluginSlug: 'tiktok',
+    config: { cookie: 'sessionid=secret' },
+    mockFetch: () => ({ status: 200, text: () => html }),
+  });
+  assert.strictEqual(detail.result.status, 'ok');
+  assert.ok(detail.storage[`tiktok:item:${SAMPLE_ITEM.id}`]);
+  assert.ok(!JSON.stringify(detail.storage).includes('secret'));
 });
 
 test('offline mocked search.js and resolve.js', () => {
@@ -221,15 +245,14 @@ test('Live integration test: home.js, tab.js, stream.js, genre.js pass app reade
   assert.deepStrictEqual(genreProblems, []);
 
   // Verify live tab -> stream round-trip
-  const tabRun = runScript('tab.js', { input: '119', next: null }, { pluginSlug: 'tiktok', ...KNOWN_BROKEN });
+  const tabRun = runScript('tab.js', { input: '119', next: null }, { pluginSlug: 'tiktok' });
   assert.strictEqual(tabRun.result.status, 'ok', 'live tab 119 failed');
   const firstTrack = tabRun.result.data.items[0];
   assert.ok(firstTrack && firstTrack.id, 'live tab 119 returned no tracks');
 
   const streamRun = runScript('stream.js', { id: firstTrack.id }, {
     pluginSlug: 'tiktok',
-    ...KNOWN_BROKEN,
-    initialCacheStorage: tabRun.cacheStorage,
+    initialStorage: tabRun.storage,
   });
   assert.strictEqual(streamRun.result.status, 'ok', 'live stream failed');
   assert.ok(streamRun.result.data.url && streamRun.result.data.url.startsWith('https://'), 'missing live stream URL');
