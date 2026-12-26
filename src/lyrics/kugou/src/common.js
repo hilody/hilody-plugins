@@ -148,10 +148,15 @@ function realLines(text) {
 function stripCredits(text) {
   var all = text.split(/\r?\n/);
   var start = 0;
+  // Kugou often puts "title - artist (中文名)" above the credits: it goes with
+  // them, but only when a credit follows, so a sung line with a dash stays.
+  var header = false;
   for (var i = 0; i < all.length; i++) {
     var c = content(all[i]);
+    if (c === '' || META_LINE.test(c)) continue;
     if (CREDIT.test(c)) start = i + 1;
-    else if (c !== '' && !META_LINE.test(c)) break;
+    else if (!header && start === 0 && /\s-\s/.test(c)) header = true;
+    else break;
   }
   var end = all.length;
   while (end > start) {

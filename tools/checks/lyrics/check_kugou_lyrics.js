@@ -64,6 +64,24 @@ test('base64ToString, stripCredits and PURE_MUSIC', () => {
   assert.ok(env.PURE_MUSIC.test('纯音乐，请欣赏'));
 });
 
+test('a "title - artist" header goes with the credits under it', () => {
+  const stripCredits = new Function(commonCode + '\nreturn stripCredits;')();
+  const sung = '[00:09.55]The club is not the best place';
+  const head = [
+    '[ti:Shape of You]',
+    '[00:00.00]Shape of You - Ed Sheeran (艾德·希兰)',
+    '[00:02.12]Lyrics by：Ed Sheeran',
+    '[00:04.24]Composed by：Ed Sheeran',
+    '[00:06.36]Produced by：Steve Mac',
+  ];
+  assert.strictEqual(stripCredits(head.concat(sung).join('\n')), sung);
+
+  const lyric = '[00:01.00]Oh - oh\n' + sung;
+  assert.strictEqual(stripCredits(lyric), lyric);
+  const second = '[00:01.00]词：A\n[00:02.00]Oh - oh\n' + sung;
+  assert.strictEqual(stripCredits(second), '[00:02.00]Oh - oh\n' + sung);
+});
+
 // 3. search.js candidate mapping and deduplication
 test('search.js maps candidates correctly', () => {
   const mockCandidates = [
