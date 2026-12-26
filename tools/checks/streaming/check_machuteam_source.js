@@ -46,6 +46,14 @@ test('album ids are not addresses and stream turns them back into one', () => {
   }
 });
 
+test('a search without a match is an empty page, not an error', () => {
+  for (const query of ['', 'khong co']) {
+    const { data } = answer('search.js', { query }, '<html></html>');
+    // The app needs a section or an items array.
+    assert.strictEqual(data.items && data.items.length, 0, JSON.stringify(data));
+  }
+});
+
 test('Live integration: home, tabs, album -> stream, search', () => {
   const home = validateHome('machuteam');
   assert.deepStrictEqual(home.problems, []);
