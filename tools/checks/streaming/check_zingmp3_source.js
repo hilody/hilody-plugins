@@ -337,6 +337,23 @@ test('stream.js: cache hit on repeat call', () => {
 });
 
 // 6. Live integration test with real ZingMP3 API
+test('playlist and track cards list each artist with their own id', () => {
+  const ctx = vm.createContext({ load: () => {}, localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} } });
+  vm.runInContext(commonCode, ctx);
+  const plain = (v) => JSON.parse(JSON.stringify(v));
+  const artists = [{ name: 'Sơn Tùng M-TP', alias: 'Son-Tung-M-TP' }, { name: 'Tyga', id: 'IWZ9Z0B7' }];
+  const want = [{ id: 'Son-Tung-M-TP', title: 'Sơn Tùng M-TP' }, { id: 'IWZ9Z0B7', title: 'Tyga' }];
+  for (const card of [
+    ctx.parsePlaylistCard({ encodeId: 'P1', title: 'P', artistsNames: 'Sơn Tùng M-TP, Tyga', artists }),
+    ctx.parsePlaylistCard({ encodeId: 'P2', title: 'P', artists }),
+    ctx.parseTrackCard({ encodeId: 'S1', title: 'S', artistsNames: 'Sơn Tùng M-TP, Tyga', artists }),
+  ]) {
+    assert.strictEqual(card.artist, 'Sơn Tùng M-TP, Tyga');
+    assert.deepStrictEqual(plain(card.artists), want);
+  }
+  assert.deepStrictEqual(plain(ctx.parsePlaylistCard({ encodeId: 'P3', title: 'P', artistsNames: 'A, B' }).artists), [{ id: '', title: 'A, B' }]);
+});
+
 test('Live integration test: search and stream resolution', () => {
   const searchResult = runScript('search.js', { query: 'waiting for you mono' }, { pluginSlug: 'zingmp3-source' });
   assert.strictEqual(searchResult.result.status, 'ok');

@@ -214,6 +214,28 @@ function upgradeArtworkUrl(url) {
     );
 }
 
+function zingNames(list) {
+    return (Array.isArray(list) ? list : []).map(function (a) { return (a && a.name) || ""; })
+        .filter(Boolean).join(", ");
+}
+
+// One entry per artist of the API's list that the `line` shown names, in order (a
+// "Nhiều nghệ sĩ" line names none); the line itself when there is no list.
+function zingArtists(list, line) {
+    var people = Array.isArray(list) ? list : [];
+    if (!people.length) return line ? [{ id: "", title: line }] : [];
+    var out = [];
+    var from = 0;
+    for (var i = 0; i < people.length; i++) {
+        var name = people[i] && people[i].name;
+        var at = name ? line.indexOf(name, from) : -1;
+        if (at < 0) continue;
+        out.push({ id: people[i].alias || people[i].id || "", title: name });
+        from = at + name.length;
+    }
+    return out;
+}
+
 function parseTrackCard(s) {
     if (!s) return null;
     var id = s.encodeId || s.id || "";
@@ -222,22 +244,9 @@ function parseTrackCard(s) {
     var title = trimText(s.title || "");
     if (!title) return null;
 
-    var artist = trimText(s.artistsNames || "");
-    var artistsList = [];
-    if (Array.isArray(s.artists)) {
-        var names = [];
-        for (var j = 0; j < s.artists.length; j++) {
-            if (s.artists[j] && s.artists[j].name) {
-                names.push(s.artists[j].name);
-                artistsList.push({ id: s.artists[j].alias || s.artists[j].id || "", title: s.artists[j].name });
-            }
-        }
-        if (!artist) artist = names.join(", ");
-    }
+    var artist = trimText(s.artistsNames || "") || zingNames(s.artists);
     if (artist.toLowerCase() === "zingmp3") artist = "";
-    if (artistsList.length === 0 && artist) {
-        artistsList.push({ id: "", title: artist });
-    }
+    var artistsList = zingArtists(s.artists, artist);
 
     var durationMs = (typeof s.duration === "number" && s.duration > 0) ? (s.duration * 1000) : 0;
     var artworkUrl = upgradeArtworkUrl(s.thumbnailM || s.thumbnail || "");
@@ -271,7 +280,7 @@ function parsePlaylistCard(p) {
     var title = trimText(p.title || "");
     if (!title) return null;
 
-    var artist = trimText(p.artistsNames || (p.artists && p.artists[0] && p.artists[0].name) || "");
+    var artist = trimText(p.artistsNames || "") || zingNames(p.artists);
     if (artist.toLowerCase() === "zingmp3") artist = "";
     var artworkUrl = upgradeArtworkUrl(p.thumbnailM || p.thumbnail || "");
     var webUrl = p.link ? ("https://zingmp3.vn" + p.link) : ("https://zingmp3.vn/album/" + id + ".html");
@@ -284,7 +293,10 @@ function parsePlaylistCard(p) {
         artworkUrl: artworkUrl,
         webUrl: webUrl
     };
-    if (artist) card.artist = artist;
+    if (artist) {
+        card.artist = artist;
+        card.artists = zingArtists(p.artists, artist);
+    }
     if (yearMatch) card.subtitle = yearMatch[0];
     return card;
 }

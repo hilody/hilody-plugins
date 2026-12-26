@@ -1611,7 +1611,7 @@
     {
       "slug": "zingmp3-source",
       "name": "ZingMP3",
-      "version": 18,
+      "version": 19,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [

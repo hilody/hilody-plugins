@@ -53,6 +53,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Removed `seekbar` plugins (moved to [hilody/hilody-skins](https://github.com/hilody/hilody-skins)).
 
 ### Fixed
+- **ZingMP3** — playlists and albums with several artists list each one, so each name opens its own page.
 - **Kuwo** — a song by several artists shows and links each one; before, `周杰伦&费玉清` was one artist.
 - **NhacCuaTui** — songs, playlists and albums with several artists list each one, so each name opens its own page.
 - **YouTube** — a song by several artists lists each one with their own channel, so each name opens its own page.

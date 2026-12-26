@@ -146,7 +146,7 @@ function execute(input) {
     input = input || {};
     var which = trimText(input.input || "discover") || "discover";
     var next = input.next ? trimText(input.next) : null;
-    var cacheKey = "tab:" + which + ":" + (next || "");
+    var cacheKey = "tab2:" + which + ":" + (next || "");
     var cached = cacheGet(cacheKey);
     if (cached) {
         return Response.success(cached);
