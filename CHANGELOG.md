@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Failed loads** (Audius, Bilibili, Jamendo, Kuwo, NhacCuaTui, SoundCloud, YouTube, ZingMP3, Color Coded Lyrics, J-Lyric, PetitLyrics) now show an error instead of an empty page or "no lyrics".
 - **Detail pages** — Kuwo related tracks and Bilibili artists are looked up by ID; Bandcamp artist pages opened from a card list that artist's tracks and albums.
 - **Accounts and keys** — Spotify keeps only a hash of the `sp_dc` cookie and reports a bad one as a sign-in error; Musixmatch no longer saves the shared token and reports a refused user token; DeepL moves on to the next key.
+- **AI chat and translate** — Gemini keeps a long thinking answer alive; OpenAI-compatible chat refuses models that run their own tools; Claude and Google Translate show the failure that matters when several keys fail; the Google Cloud key goes in a header, not the address.
 - **Immersive Translate** reports a missing translation instead of showing the original line.
 
 ### Removed

@@ -261,7 +261,7 @@
     {
       "slug": "claude-translate",
       "name": "Claude Translate",
-      "version": 8,
+      "version": 9,
       "apiVersion": 1,
       "type": "ai-translate",
       "hosts": [
@@ -386,7 +386,7 @@
     {
       "slug": "gemini-chat",
       "name": "Gemini Chat",
-      "version": 4,
+      "version": 5,
       "apiVersion": 1,
       "type": "ai-chat",
       "hosts": [
@@ -454,7 +454,7 @@
     {
       "slug": "google-translate",
       "name": "Google Translate",
-      "version": 6,
+      "version": 7,
       "apiVersion": 1,
       "type": "translate",
       "hosts": [
@@ -1111,7 +1111,7 @@
     {
       "slug": "openai-compatible-chat",
       "name": "OpenAI-compatible",
-      "version": 3,
+      "version": 4,
       "apiVersion": 1,
       "type": "ai-chat",
       "hosts": [

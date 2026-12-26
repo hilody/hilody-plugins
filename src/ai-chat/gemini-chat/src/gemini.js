@@ -370,10 +370,15 @@ function Emitter() {
   this.buf = '';
   this.last = 0;
   this.status = '';
+  this.statusAt = 0;
 }
 Emitter.prototype.setStatus = function (s) {
-  if (this.status === s || (s === 'thinking' && this.status === 'generating')) return;
+  if (s === 'thinking' && this.status === 'generating') return;
+  // Said again while it lasts: the app stops a chat that stays silent.
+  var now = Date.now();
+  if (this.status === s && (s !== 'thinking' || now - this.statusAt < 5000)) return;
   this.status = s;
+  this.statusAt = now;
   emit({ t: 'status', s: s });
 };
 Emitter.prototype.text = function (delta) {

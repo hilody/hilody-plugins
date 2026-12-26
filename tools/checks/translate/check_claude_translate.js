@@ -105,6 +105,14 @@ t('rate limit with retry-after header reports wait time', () => {
   assert.strictEqual(result.retryAfterSec, 30);
 });
 
+t('a rate limit is shown over an earlier overload', () => {
+  const { result } = run({ lines: ['hello world'], to: 'vi' }, {
+    replies: [makeResponse(529, { error: { message: 'overloaded' } }), makeResponse(429, { error: { message: 'slow down' } })],
+    config: { apiKeys: 'k1, k2' },
+  });
+  assert.strictEqual(result.kind, 'rateLimited');
+});
+
 t('overloaded 529 rotates to next key', () => {
   const { result, calls } = run({ lines: ['hello world'], to: 'vi' }, {
     replies: [

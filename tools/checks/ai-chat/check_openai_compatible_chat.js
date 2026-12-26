@@ -525,7 +525,7 @@ for (const baseUrl of ['https://llm.corp/v1', 'https://ai.home/v1', 'https://foo
   assert.ok(wellFormedStr(r3.output.text) && wellFormedStr(textOf(r3)));
 }
 // model with server-side search refused without fetch
-for (const model of ['sonar-pro', 'perplexity/sonar-deep-research', 'gpt-4o-search-preview', 'openai/gpt-4o:online', 'groq/compound-beta', 'compound-mini', 'o3-deep-research']) {
+for (const model of ['sonar-pro', 'perplexity/sonar-deep-research', 'gpt-4o-search-preview', 'openai/gpt-4o:online', 'groq/compound-beta', 'compound-mini', 'o3-deep-research', 'computer-use-preview', 'x/web-search', 'code-execution-1']) {
   const r = errRun(harness({}), input({ model }), [], 'model_not_found', 'invalidResponse');
   assert.strictEqual(r.requests.length, 0, model);
 }

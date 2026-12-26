@@ -69,6 +69,17 @@ t('text only', () => {
   assert.deepStrictEqual(r.emits.filter((e) => e.value.t === 'status').map((e) => e.value.s), ['thinking', 'generating']);
 });
 
+t('a long thinking answer says so again, at most every 5 s', () => {
+  const chunk = (event, delayMs) => ({ text: sse([event]), delayMs });
+  const thought = cand([{ text: 'hmm', thought: true }]);
+  const r = run([{ status: 200, chunks: [
+    chunk(thought, 0), chunk(thought, 1000), chunk(thought, 5000), chunk(cand([{ text: 'Done' }], 'STOP'), 0),
+  ] }]);
+  success(r);
+  assert.deepStrictEqual(r.emits.filter((e) => e.value.t === 'status').map((e) => e.value.s),
+    ['thinking', 'thinking', 'generating']);
+});
+
 t('parallel function calls', () => {
   const o = success(run([{ status: 200, sse: fixture('parallel_calls.sse') }]));
   assert.strictEqual(o.finish, 'tool_calls');
