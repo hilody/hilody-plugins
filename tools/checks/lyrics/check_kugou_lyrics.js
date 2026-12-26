@@ -64,6 +64,24 @@ test('base64ToString, stripCredits and PURE_MUSIC', () => {
   assert.ok(env.PURE_MUSIC.test('纯音乐，请欣赏'));
 });
 
+test('a "title - artist" header goes with the credits under it', () => {
+  const stripCredits = new Function(commonCode + '\nreturn stripCredits;')();
+  const sung = '[00:09.55]The club is not the best place';
+  const head = [
+    '[ti:Shape of You]',
+    '[00:00.00]Shape of You - Ed Sheeran (艾德·希兰)',
+    '[00:02.12]Lyrics by：Ed Sheeran',
+    '[00:04.24]Composed by：Ed Sheeran',
+    '[00:06.36]Produced by：Steve Mac',
+  ];
+  assert.strictEqual(stripCredits(head.concat(sung).join('\n')), sung);
+
+  const lyric = '[00:01.00]Oh - oh\n' + sung;
+  assert.strictEqual(stripCredits(lyric), lyric);
+  const second = '[00:01.00]词：A\n[00:02.00]Oh - oh\n' + sung;
+  assert.strictEqual(stripCredits(second), '[00:02.00]Oh - oh\n' + sung);
+});
+
 // 3. search.js candidate mapping and deduplication
 test('search.js maps candidates correctly', () => {
   const mockCandidates = [
@@ -124,6 +142,31 @@ test('search.js maps candidates correctly', () => {
     artist: 'Singer B',
     durationMs: 210000,
   });
+});
+
+test('typed "title artist" is retried as "artist - title", typed text first', () => {
+  const Response = { success: (v) => ({ ok: v }), error: (m, o) => ({ error: m, ...o }) };
+  const search = (text, known) => {
+    const asked = [];
+    const fetch = (url, opts) => {
+      asked.push(opts.queries.keyword);
+      const candidates = opts.queries.keyword === known
+        ? [{ id: 1, accesskey: 'K', song: 'Shape of You', singer: 'Ed Sheeran' }]
+        : [];
+      return { status: 200, json: () => ({ candidates }) };
+    };
+    const fn = new Function('load', 'Response', 'fetch', commonCode + '\n' + searchCode + '\nreturn execute;')(() => {}, Response, fetch);
+    return { found: fn({ text }).ok.length, asked };
+  };
+
+  const known = 'Ed Sheeran - Shape of You';
+  assert.deepStrictEqual(search('Shape of You Ed Sheeran', known), {
+    found: 1,
+    asked: ['Shape of You Ed Sheeran', 'Sheeran - Shape of You Ed', known],
+  });
+  assert.deepStrictEqual(search(known, known), { found: 1, asked: [known] });
+  assert.deepStrictEqual(search('Nothing - at all', known), { found: 0, asked: ['Nothing - at all'] });
+  assert.strictEqual(search('one two three four five six', known).asked.length, 5);
 });
 
 // 4. lyrics.js execution (timed, instrumental, null)
