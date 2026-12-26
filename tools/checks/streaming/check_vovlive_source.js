@@ -8,6 +8,25 @@ const assert = require('assert');
 const cp = require('child_process');
 const vm = require('vm');
 const { runScript } = require('../../harness/source_harness');
+
+// The app offers the plugin on the links `metadata.regexp` matches.
+{
+  const meta = require('../../../src/streaming/vovlive/plugin.json').metadata;
+  const link = new RegExp(meta.regexp);
+  for (const url of [
+    'https://vovlive.vn/chuong-trinh-p24377.html',
+    'https://vovlive.vn/tap-am-thanh-f123.html?x=1',
+  ]) require('assert').ok(link.test(url), `regexp should match ${url}`);
+  for (const url of [
+    meta.webPage,
+    'https://vovlive.vn/',
+    'https://vovlive.vn/am-nhac',
+    'https://vovlive.vn/f5-cuoc-song/am-nhac',
+    'https://vovlive.vn/bai-bao-518124.html',
+    'https://vovlive.vn/tim-kiem?q=a',
+  ]) require('assert').ok(!link.test(url), `regexp should not match ${url}`);
+  console.log('✓ regexp takes only the links resolve.js can open');
+}
 const {
   validateHome,
   validateTabs,
@@ -61,7 +80,7 @@ test('manifest, scripts, and icon.png', () => {
   assert.strictEqual(meta.apiVersion, 1);
   assert.strictEqual(meta.type, 'streaming');
   assert.strictEqual(meta.name, 'VOV Live');
-  assert.strictEqual(meta.version, 1);
+  assert.strictEqual(meta.version, 2);
   assert.deepStrictEqual(meta.languages, ['vi']);
   assert.ok(Array.isArray(meta.hosts));
   for (const h of ['vovlive.vn', 'www.vovlive.vn', 'cdn.vovlive.vn', '*.vovlive.vn']) {

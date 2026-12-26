@@ -3,10 +3,11 @@
     "apiVersion": 1,
     "type": "translate",
     "name": "LibreTranslate",
-    "version": 2,
+    "version": 3,
     "hosts": [
       "libretranslate.com"
     ],
+    "webPage": "https://libretranslate.com/",
     "languages": [
       "*"
     ],

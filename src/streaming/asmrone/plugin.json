@@ -2,7 +2,7 @@
   "metadata": {
     "name": "ASMR.one",
     "author": "Hilody Contributors",
-    "version": 4,
+    "version": 5,
     "apiVersion": 1,
     "type": "streaming",
     "description": "ASMR & Drama CD audio streaming from asmr.one with folder tracklists, tag browsing, and synced LRC/VTT subtitles.",
@@ -13,6 +13,7 @@
       "*.asmr.one"
     ],
     "regexp": "^https?:\\/\\/(?:www\\.)?asmr\\.one\\/work\\/[A-Z]{2}\\d+",
+    "webPage": "https://asmr.one/",
     "languages": [
       "ja",
       "zh",

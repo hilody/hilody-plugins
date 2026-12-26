@@ -5,6 +5,52 @@ const assert = require('assert');
 const vm = require('vm');
 const { runScript } = require('../../harness/soundcloud_harness');
 
+// The app offers the plugin on the links `metadata.regexp` matches.
+{
+  const meta = require('../../../src/streaming/soundcloud/plugin.json').metadata;
+  const link = new RegExp(meta.regexp);
+  for (const url of [
+    'https://soundcloud.com/artist',
+    'https://soundcloud.com/artist/track',
+    'https://soundcloud.com/artist/track/s-abc12',
+    'https://soundcloud.com/artist/sets/name',
+    'https://soundcloud.com/artist/sets/name/s-abc12',
+    'https://soundcloud.com/artist/tracks',
+    'https://soundcloud.com/artist/likes',
+    'https://soundcloud.com/artist/sets',
+    'https://soundcloud.com/artist/albums-of-2024?in=x',
+    'https://m.soundcloud.com/artist/track?si=x',
+    'https://www.soundcloud.com/artist',
+    'https://on.soundcloud.com/AbC123',
+    'https://soundcloud.com/jobs',
+    'https://soundcloud.com/forss/',
+  ]) require('assert').ok(link.test(url), `regexp should match ${url}`);
+  for (const url of [
+    meta.webPage,
+    'https://soundcloud.com/discover',
+    'https://soundcloud.com/discover/sets/charts-top:all-music:vn',
+    'https://soundcloud.com/search?q=a',
+    'https://soundcloud.com/you/library',
+    'https://soundcloud.com/charts/top',
+    'https://soundcloud.com/signin',
+    'https://soundcloud.com/settings',
+    'https://soundcloud.com/artist/albums',
+    'https://soundcloud.com/artist/popular-tracks',
+    'https://soundcloud.com/artist/reposts',
+    'https://m.soundcloud.com/search',
+    'https://soundcloud.com/tags/rock',
+    'https://soundcloud.com/pro',
+    'https://soundcloud.com/go',
+    'https://soundcloud.com/checkout',
+    'https://soundcloud.com/creators',
+    'https://soundcloud.com/for-artists',
+    'https://soundcloud.com/community-guidelines',
+    'https://soundcloud.com/get-soundcloud',
+    'https://soundcloud.com/artist/spotlight',
+  ]) require('assert').ok(!link.test(url), `regexp should not match ${url}`);
+  console.log('✓ regexp takes only the links resolve.js can open');
+}
+
 const pluginDir = path.join(__dirname, '..', '..', '..', 'src', 'streaming', 'soundcloud');
 const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'), 'utf8'));
 const commonCode = fs.readFileSync(path.join(pluginDir, 'src', 'common.js'), 'utf8');
@@ -404,6 +450,24 @@ test('parseTrackCard drops SNIP and BLOCK tracks, keeps ALLOW', () => {
   assert.strictEqual(ctx.parseTrackCard({ id: 2, title: 'b', duration: 1000, policy: 'BLOCK' }), null);
   const ok = ctx.parseTrackCard({ id: 3, title: 'c', duration: 200000, full_duration: 199990, policy: 'ALLOW' });
   assert.strictEqual(ok.durationMs, 200000);
+});
+
+test('resolve.js: the API gets the bare host and no trailing slash', () => {
+  for (const [link, sent] of [['https://soundcloud.com/name/', 'https://soundcloud.com/name'], ['https://soundcloud.com/name/?si=x', 'https://soundcloud.com/name?si=x'], ['https://www.soundcloud.com/name', 'https://soundcloud.com/name'], ['https://m.soundcloud.com/name/', 'https://soundcloud.com/name']]) {
+    const asked = [];
+    const ctx = vm.createContext({
+      Response: { success: (d) => d, error: (m) => m },
+      load: () => vm.runInContext(commonCode, ctx),
+      localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+      cacheStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+      localConfig: { getItem: () => null },
+      fetch: (url) => { asked.push(url); return { status: 404, ok: false, header: () => null, headers: {}, text: () => '' }; },
+    });
+    vm.runInContext(fs.readFileSync(path.join(pluginDir, 'src', 'resolve.js'), 'utf8'), ctx);
+    ctx.execute({ url: link });
+    const got = asked.map((u) => new URL(u).searchParams.get('url')).filter(Boolean);
+    assert.deepStrictEqual(got, [sent]);
+  }
 });
 
 // 7. Live integration test with real SoundCloud API

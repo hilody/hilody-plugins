@@ -4,6 +4,28 @@ const path = require('path');
 const assert = require('assert');
 const vm = require('vm');
 
+// The app offers the plugin on the links `metadata.regexp` matches.
+{
+  const meta = require('../../../src/streaming/niconico-source/plugin.json').metadata;
+  const link = new RegExp(meta.regexp);
+  for (const url of [
+    'https://www.nicovideo.jp/watch/sm9',
+    'https://sp.nicovideo.jp/watch/so123?ref=x',
+    'https://nicovideo.jp/watch/nm1',
+    'https://www.nicovideo.jp/mylist/123',
+    'https://www.nicovideo.jp/user/1/mylist/123',
+  ]) require('assert').ok(link.test(url), `regexp should match ${url}`);
+  for (const url of [
+    meta.webPage,
+    'https://sp.nicovideo.jp/?redirected=1',
+    'https://www.nicovideo.jp/search/a',
+    'https://www.nicovideo.jp/ranking/genre/music_sound',
+    'https://account.nicovideo.jp/login',
+    'https://www.nicovideo.jp/user/1',
+  ]) require('assert').ok(!link.test(url), `regexp should not match ${url}`);
+  console.log('✓ regexp takes only the links resolve.js can open');
+}
+
 const pluginDir = path.join(__dirname, '..', '..', '..', 'src', 'streaming', 'niconico-source');
 const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'), 'utf8'));
 const commonCode = fs.readFileSync(path.join(pluginDir, 'src', 'common.js'), 'utf8');

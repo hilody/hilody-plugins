@@ -2,7 +2,7 @@
   "metadata": {
     "name": "VOV Live",
     "author": "Hilody Contributors",
-    "version": 1,
+    "version": 2,
     "apiVersion": 1,
     "type": "streaming",
     "description": "Đài Tiếng nói Việt Nam (vovlive.vn): Đọc truyện đêm khuya, sách nói, truyện dài kỳ, truyện cổ tích, âm nhạc và chương trình phát thanh podcast theo yêu cầu.",
@@ -13,6 +13,7 @@
       "*.vovlive.vn"
     ],
     "regexp": "^https?:\\/\\/(?:www\\.)?vovlive\\.vn\\/[a-zA-Z0-9_-]+-[pf]\\d+\\.html(?:[?#].*)?$",
+    "webPage": "https://vovlive.vn/",
     "languages": [
       "vi"
     ]

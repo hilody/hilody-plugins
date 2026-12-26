@@ -3,7 +3,7 @@
     "apiVersion": 1,
     "type": "metadata",
     "name": "NetEase Cloud Music",
-    "version": 1,
+    "version": 2,
     "hosts": [
       "music.163.com",
       "p1.music.126.net",
@@ -11,6 +11,7 @@
       "p3.music.126.net",
       "p4.music.126.net"
     ],
+    "webPage": "https://music.163.com/",
     "languages": ["*"],
     "author": "hilody",
     "description": "Looks up song title, artists, album, date and track numbers in NetEase Cloud Music through its unofficial web API. Not affiliated with NetEase; it may stop working when the service changes."

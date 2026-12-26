@@ -27,6 +27,9 @@ function execute(input) {
     }
 
     var meta = (json && json.metadata) ? json.metadata : {};
+    if (meta.mediatype === "collection") {
+        return Response.error("This Internet Archive page is a collection, open one of its items", { kind: ERROR_KIND.UNSUPPORTED });
+    }
     var title = decodeHtml(meta.title || parsed.identifier);
     var artist = decodeHtml(meta.creator || "Internet Archive");
     var artworkUrl = "https://archive.org/services/img/" + encodeURIComponent(parsed.identifier);

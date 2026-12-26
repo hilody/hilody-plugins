@@ -7,7 +7,7 @@
     {
       "slug": "animesonglyrics",
       "name": "Anime Song Lyrics",
-      "version": 3,
+      "version": 4,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [
@@ -27,7 +27,7 @@
     {
       "slug": "archive-source",
       "name": "Internet Archive",
-      "version": 13,
+      "version": 14,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -55,7 +55,7 @@
     {
       "slug": "asmrone",
       "name": "ASMR.one",
-      "version": 4,
+      "version": 5,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -78,7 +78,7 @@
     {
       "slug": "audius",
       "name": "Audius",
-      "version": 18,
+      "version": 19,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -96,11 +96,12 @@
     {
       "slug": "baidu-translate",
       "name": "Baidu Translate",
-      "version": 4,
+      "version": 5,
       "apiVersion": 1,
       "type": "translate",
       "hosts": [
-        "fanyi-api.baidu.com"
+        "fanyi-api.baidu.com",
+        "fanyi.baidu.com"
       ],
       "path": "dist/baidu-translate/plugin.zip",
       "author": "hilody",
@@ -113,7 +114,7 @@
     {
       "slug": "bandcamp-source",
       "name": "Bandcamp",
-      "version": 13,
+      "version": 14,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -138,7 +139,7 @@
     {
       "slug": "bilibili",
       "name": "Bilibili",
-      "version": 17,
+      "version": 18,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -157,11 +158,12 @@
     {
       "slug": "binilyrics",
       "name": "BiniLyrics",
-      "version": 4,
+      "version": 5,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [
-        "lyricsplus.binimum.org"
+        "lyricsplus.binimum.org",
+        "lrc.red"
       ],
       "path": "dist/binilyrics/plugin.zip",
       "author": "hilody",
@@ -174,7 +176,7 @@
     {
       "slug": "bugs",
       "name": "Bugs",
-      "version": 1,
+      "version": 2,
       "apiVersion": 1,
       "type": "metadata",
       "hosts": [
@@ -192,7 +194,7 @@
     {
       "slug": "ccmixter",
       "name": "ccMixter",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -273,7 +275,7 @@
     {
       "slug": "colorcodedlyrics",
       "name": "Color Coded Lyrics",
-      "version": 5,
+      "version": 6,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [
@@ -290,12 +292,13 @@
     {
       "slug": "deepl-translate",
       "name": "DeepL Translate",
-      "version": 7,
+      "version": 8,
       "apiVersion": 1,
       "type": "translate",
       "hosts": [
         "api-free.deepl.com",
-        "api.deepl.com"
+        "api.deepl.com",
+        "www.deepl.com"
       ],
       "path": "dist/deepl-translate/plugin.zip",
       "author": "hilody",
@@ -339,11 +342,12 @@
     {
       "slug": "edge-translate",
       "name": "Edge Translate",
-      "version": 3,
+      "version": 4,
       "apiVersion": 1,
       "type": "translate",
       "hosts": [
-        "edge.microsoft.com"
+        "edge.microsoft.com",
+        "www.bing.com"
       ],
       "path": "dist/edge-translate/plugin.zip",
       "author": "hilody",
@@ -440,7 +444,7 @@
     {
       "slug": "google-translate",
       "name": "Google Translate",
-      "version": 4,
+      "version": 5,
       "apiVersion": 1,
       "type": "translate",
       "hosts": [
@@ -490,7 +494,7 @@
     {
       "slug": "hopamchuan",
       "name": "Hợp Âm Chuẩn",
-      "version": 3,
+      "version": 4,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [
@@ -508,12 +512,13 @@
     {
       "slug": "immersive-translate",
       "name": "Immersive Translate",
-      "version": 5,
+      "version": 6,
       "apiVersion": 1,
       "type": "translate",
       "hosts": [
         "api2.immersivetranslate.com",
-        "api2.imtedge.com"
+        "api2.imtedge.com",
+        "app.immersivetranslate.com"
       ],
       "path": "dist/immersive-translate/plugin.zip",
       "author": "hilody",
@@ -526,7 +531,7 @@
     {
       "slug": "itunes",
       "name": "iTunes",
-      "version": 1,
+      "version": 2,
       "apiVersion": 1,
       "type": "metadata",
       "hosts": [
@@ -535,7 +540,8 @@
         "is2-ssl.mzstatic.com",
         "is3-ssl.mzstatic.com",
         "is4-ssl.mzstatic.com",
-        "is5-ssl.mzstatic.com"
+        "is5-ssl.mzstatic.com",
+        "music.apple.com"
       ],
       "path": "dist/itunes/plugin.zip",
       "author": "hilody",
@@ -548,7 +554,7 @@
     {
       "slug": "jamendo",
       "name": "Jamendo Music",
-      "version": 14,
+      "version": 15,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -557,7 +563,8 @@
         "prod-1.storage.jamendo.com",
         "usercontent.jamendo.com",
         "mp3d.jamendo.com",
-        "jamen.do"
+        "jamen.do",
+        "www.jamendo.com"
       ],
       "path": "dist/jamendo/plugin.zip",
       "author": "Hilody Contributors",
@@ -575,7 +582,7 @@
     {
       "slug": "jiosaavn",
       "name": "JioSaavn",
-      "version": 1,
+      "version": 2,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -603,7 +610,7 @@
     {
       "slug": "jlyric",
       "name": "J-Lyric",
-      "version": 5,
+      "version": 6,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [
@@ -653,7 +660,7 @@
     {
       "slug": "koemimi",
       "name": "Koemimi",
-      "version": 1,
+      "version": 2,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -675,11 +682,12 @@
     {
       "slug": "kugou",
       "name": "Kugou Music",
-      "version": 6,
+      "version": 7,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [
-        "lyrics.kugou.com"
+        "lyrics.kugou.com",
+        "www.kugou.com"
       ],
       "path": "dist/kugou/plugin.zip",
       "author": "hilody",
@@ -692,12 +700,13 @@
     {
       "slug": "kugou-info",
       "name": "KuGou",
-      "version": 1,
+      "version": 2,
       "apiVersion": 1,
       "type": "metadata",
       "hosts": [
         "mobiles.kugou.com",
-        "imge.kugou.com"
+        "imge.kugou.com",
+        "www.kugou.com"
       ],
       "path": "dist/kugou-info/plugin.zip",
       "author": "hilody",
@@ -710,7 +719,7 @@
     {
       "slug": "kuwo",
       "name": "Kuwo Music",
-      "version": 4,
+      "version": 5,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [
@@ -730,7 +739,7 @@
     {
       "slug": "kuwo-source",
       "name": "Kuwo Music",
-      "version": 16,
+      "version": 17,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -759,7 +768,7 @@
     {
       "slug": "libretranslate",
       "name": "LibreTranslate",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "translate",
       "hosts": [
@@ -776,7 +785,7 @@
     {
       "slug": "librivox",
       "name": "LibriVox",
-      "version": 1,
+      "version": 2,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -799,7 +808,7 @@
     {
       "slug": "lrclib",
       "name": "LRCLIB",
-      "version": 5,
+      "version": 6,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [
@@ -816,7 +825,7 @@
     {
       "slug": "lyricalnonsense",
       "name": "Lyrical Nonsense",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [
@@ -836,11 +845,12 @@
     {
       "slug": "lyricsovh",
       "name": "Lyrics.ovh",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [
-        "api.lyrics.ovh"
+        "api.lyrics.ovh",
+        "lyrics.ovh"
       ],
       "path": "dist/lyricsovh/plugin.zip",
       "author": "Hilody Contributors",
@@ -853,7 +863,7 @@
     {
       "slug": "machuteam",
       "name": "Machu Team",
-      "version": 3,
+      "version": 4,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -872,11 +882,12 @@
     {
       "slug": "megalobiz",
       "name": "Megalobiz",
-      "version": 3,
+      "version": 4,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [
-        "api.megalobiz.com"
+        "api.megalobiz.com",
+        "megalobiz.com"
       ],
       "path": "dist/megalobiz/plugin.zip",
       "author": "hilody",
@@ -920,7 +931,7 @@
     {
       "slug": "musicbrainz",
       "name": "MusicBrainz",
-      "version": 1,
+      "version": 2,
       "apiVersion": 1,
       "type": "metadata",
       "hosts": [
@@ -938,11 +949,12 @@
     {
       "slug": "musixmatch",
       "name": "Musixmatch",
-      "version": 6,
+      "version": 7,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [
-        "apic-appmobile.musixmatch.com"
+        "apic-appmobile.musixmatch.com",
+        "www.musixmatch.com"
       ],
       "path": "dist/musixmatch/plugin.zip",
       "author": "hilody",
@@ -955,11 +967,12 @@
     {
       "slug": "mymemory-translate",
       "name": "MyMemory Translate",
-      "version": 3,
+      "version": 4,
       "apiVersion": 1,
       "type": "translate",
       "hosts": [
-        "api.mymemory.translated.net"
+        "api.mymemory.translated.net",
+        "mymemory.translated.net"
       ],
       "path": "dist/mymemory-translate/plugin.zip",
       "author": "Hilody Contributors",
@@ -972,7 +985,7 @@
     {
       "slug": "netease",
       "name": "NetEase Cloud Music",
-      "version": 8,
+      "version": 9,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [
@@ -989,7 +1002,7 @@
     {
       "slug": "netease-info",
       "name": "NetEase Cloud Music",
-      "version": 1,
+      "version": 2,
       "apiVersion": 1,
       "type": "metadata",
       "hosts": [
@@ -1010,12 +1023,13 @@
     {
       "slug": "nhaccuatui",
       "name": "NhacCuaTui",
-      "version": 5,
+      "version": 6,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [
         "graph.nhaccuatui.com",
-        "lyric.nct.vn"
+        "lyric.nct.vn",
+        "www.nhaccuatui.com"
       ],
       "path": "dist/nhaccuatui/plugin.zip",
       "author": "hilody",
@@ -1053,7 +1067,7 @@
     {
       "slug": "niconico-source",
       "name": "NicoNico Douga",
-      "version": 17,
+      "version": 18,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -1135,13 +1149,14 @@
     {
       "slug": "papago-translate",
       "name": "Naver Papago Translate",
-      "version": 6,
+      "version": 7,
       "apiVersion": 1,
       "type": "translate",
       "hosts": [
         "papago.apigw.ntruss.com",
         "naveropenapi.apigw.ntruss.com",
-        "openapi.naver.com"
+        "openapi.naver.com",
+        "papago.naver.com"
       ],
       "path": "dist/papago-translate/plugin.zip",
       "author": "hilody",
@@ -1154,7 +1169,7 @@
     {
       "slug": "petitlyrics",
       "name": "PetitLyrics",
-      "version": 4,
+      "version": 5,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [
@@ -1207,13 +1222,14 @@
     {
       "slug": "qqmusic",
       "name": "QQ Music",
-      "version": 4,
+      "version": 5,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [
         "c.y.qq.com",
         "i.y.qq.com",
-        "u.y.qq.com"
+        "u.y.qq.com",
+        "y.qq.com"
       ],
       "path": "dist/qqmusic/plugin.zip",
       "author": "hilody",
@@ -1259,7 +1275,7 @@
     {
       "slug": "relisten",
       "name": "Relisten",
-      "version": 1,
+      "version": 2,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -1286,7 +1302,7 @@
     {
       "slug": "soundcloud",
       "name": "SoundCloud",
-      "version": 24,
+      "version": 25,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -1306,7 +1322,7 @@
     {
       "slug": "spotify",
       "name": "Spotify",
-      "version": 6,
+      "version": 7,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [
@@ -1326,7 +1342,7 @@
     {
       "slug": "theaudiodb",
       "name": "TheAudioDB",
-      "version": 1,
+      "version": 2,
       "apiVersion": 1,
       "type": "metadata",
       "hosts": [
@@ -1344,7 +1360,7 @@
     {
       "slug": "tiktok",
       "name": "TikTok",
-      "version": 3,
+      "version": 4,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -1369,7 +1385,7 @@
     {
       "slug": "touhoudb",
       "name": "TouhouDB",
-      "version": 1,
+      "version": 2,
       "apiVersion": 1,
       "type": "metadata",
       "hosts": [
@@ -1394,7 +1410,7 @@
     {
       "slug": "unison",
       "name": "Unison",
-      "version": 4,
+      "version": 5,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [
@@ -1411,7 +1427,7 @@
     {
       "slug": "utaitedb",
       "name": "UtaiteDB",
-      "version": 1,
+      "version": 2,
       "apiVersion": 1,
       "type": "metadata",
       "hosts": [
@@ -1436,7 +1452,7 @@
     {
       "slug": "utanet",
       "name": "Uta-Net",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [
@@ -1453,7 +1469,7 @@
     {
       "slug": "vocadb",
       "name": "VocaDB",
-      "version": 1,
+      "version": 2,
       "apiVersion": 1,
       "type": "metadata",
       "hosts": [
@@ -1478,7 +1494,7 @@
     {
       "slug": "vocaloidlyrics",
       "name": "Vocaloid Lyrics Wiki",
-      "version": 3,
+      "version": 4,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [
@@ -1497,7 +1513,7 @@
     {
       "slug": "vovlive",
       "name": "VOV Live",
-      "version": 1,
+      "version": 2,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -1517,7 +1533,7 @@
     {
       "slug": "youtube",
       "name": "YouTube",
-      "version": 35,
+      "version": 36,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -1535,7 +1551,7 @@
     {
       "slug": "zingaudio",
       "name": "Zing Audio",
-      "version": 5,
+      "version": 6,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -1559,7 +1575,7 @@
     {
       "slug": "zingmp3",
       "name": "ZingMP3",
-      "version": 5,
+      "version": 6,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [
@@ -1577,7 +1593,7 @@
     {
       "slug": "zingmp3-info",
       "name": "ZingMP3",
-      "version": 1,
+      "version": 2,
       "apiVersion": 1,
       "type": "metadata",
       "hosts": [
@@ -1595,7 +1611,7 @@
     {
       "slug": "zingmp3-source",
       "name": "ZingMP3",
-      "version": 17,
+      "version": 18,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [

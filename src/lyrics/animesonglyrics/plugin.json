@@ -3,11 +3,12 @@
     "apiVersion": 1,
     "type": "lyrics",
     "name": "Anime Song Lyrics",
-    "version": 3,
+    "version": 4,
     "hosts": [
       "www.animesonglyrics.com",
       "animesonglyrics.com"
     ],
+    "webPage": "https://www.animesonglyrics.com/",
     "languages": [
       "ja",
       "en",

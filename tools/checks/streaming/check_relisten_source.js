@@ -8,6 +8,36 @@ const assert = require('assert');
 const cp = require('child_process');
 const vm = require('vm');
 const { runScript } = require('../../harness/source_harness');
+
+// The app offers the plugin on the links `metadata.regexp` matches.
+{
+  const meta = require('../../../src/streaming/relisten/plugin.json').metadata;
+  const link = new RegExp(meta.regexp);
+  for (const url of [
+    'https://relisten.net/grateful-dead',
+    'https://relisten.net/grateful-dead/1977',
+    'https://relisten.net/grateful-dead/1977/05/08',
+    'https://relisten.net/grateful-dead/1977/05/08/scarlet-begonias?source=1',
+    'https://relisten.net/phish/1997-11-17',
+  ]) require('assert').ok(link.test(url), `regexp should match ${url}`);
+  for (const url of [
+    meta.webPage,
+    'https://relisten.net/',
+    'https://relisten.net/live',
+    'https://relisten.net/today',
+    'https://relisten.net/recently-performed',
+    'https://relisten.net/about',
+    'https://relisten.net/chat',
+    'https://relisten.net/search?q=a',
+    'https://relisten.net/app',
+    'https://relisten.net/blog',
+    'https://relisten.net/blog/a-post',
+    'https://relisten.net/recently-played',
+    'https://relisten.net/embed/x',
+    'https://relisten.net/embed-track/x',
+  ]) require('assert').ok(!link.test(url), `regexp should not match ${url}`);
+  console.log('✓ regexp takes only the links resolve.js can open');
+}
 const {
   validateHome,
   validateTabs,
@@ -63,7 +93,7 @@ test('1. Manifest, icon, and common.js unit tests', () => {
   assert.strictEqual(manifest.metadata.apiVersion, 1);
   assert.strictEqual(manifest.metadata.type, 'streaming');
   assert.strictEqual(manifest.metadata.name, 'Relisten');
-  assert.strictEqual(manifest.metadata.version, 1);
+  assert.strictEqual(manifest.metadata.version, 2);
   assert.deepStrictEqual(manifest.metadata.languages, ['en', '*']);
 
   for (const host of ['api.relisten.net', 'audio.relisten.net', 'relisten.net', 'archive.org', '*.archive.org', 'phish.in']) {

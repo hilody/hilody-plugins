@@ -61,7 +61,7 @@ t('plugin manifest structure and hosts', () => {
   assert.strictEqual(manifest.metadata.name, 'Unison');
   assert.strictEqual(manifest.metadata.type, 'lyrics');
   assert.strictEqual(manifest.metadata.apiVersion, 1);
-  assert.strictEqual(manifest.metadata.version, 4);
+  assert.strictEqual(manifest.metadata.version, 5);
   assert.strictEqual(manifest.metadata.author, 'hilody');
   assert.deepStrictEqual(manifest.metadata.languages, ['*']);
   assert.deepStrictEqual(manifest.metadata.hosts, ['unison.betterlyrics.org']);

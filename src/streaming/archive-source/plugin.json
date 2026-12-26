@@ -2,7 +2,7 @@
   "metadata": {
     "name": "Internet Archive",
     "author": "Hilody Contributors",
-    "version": 13,
+    "version": 14,
     "apiVersion": 1,
     "type": "streaming",
     "description": "Internet Archive audio source (archive.org) for Hilody. Search and stream millions of historical recordings, live concerts (Live Music Archive), classical music, podcasts, and free public-domain audiobooks.",
@@ -14,7 +14,8 @@
       "*.ca.archive.org",
       "*.us.archive.org"
     ],
-    "regexp": "^https?:\\/\\/(?:[a-zA-Z0-9-]+\\.)?archive\\.org\\/(?:details|download|metadata)\\/",
+    "regexp": "^https?:\\/\\/(?:[a-zA-Z0-9-]+\\.)?archive\\.org\\/(?:details\\/(?!@|(?:audio|audio_bookspoetry|audio_foreign|audio_music|audio_news|audio_podcast|audio_religion|audio_tech|etree|netlabels|librivoxaudio|oldtimeradio|78rpm|opensource_audio|georgeblood|radioprograms|podcasts|movies|texts|software|image|web|tv)(?:[\\/?#]|$))[^\\/?#]+|download\\/[^\\/?#]+)",
+    "webPage": "https://archive.org/details/audio",
     "languages": [
       "en",
       "vi",

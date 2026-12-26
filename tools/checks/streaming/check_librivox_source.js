@@ -8,6 +8,32 @@ const assert = require('assert');
 const cp = require('child_process');
 const vm = require('vm');
 const { runScript } = require('../../harness/source_harness');
+
+// The app offers the plugin on the links `metadata.regexp` matches.
+{
+  const meta = require('../../../src/streaming/librivox/plugin.json').metadata;
+  const link = new RegExp(meta.regexp);
+  for (const url of [
+    'https://librivox.org/some-book-by-some-author/',
+    'https://librivox.org/some-book-by-some-author?x=1',
+    'https://librivox.org/rss/52',
+    'https://librivox.org/author/18',
+    'http://www.librivox.org/a-book',
+  ]) require('assert').ok(link.test(url), `regexp should match ${url}`);
+  for (const url of [
+    meta.webPage,
+    'https://librivox.org/search',
+    'https://librivox.org/search/author',
+    'https://librivox.org/advanced-search',
+    'https://librivox.org/pages/about-librivox/',
+    'https://librivox.org/category/blog',
+    'https://librivox.org/feed/',
+    'https://librivox.org/reader/1',
+    'https://librivox.org/2025/08/',
+    'https://librivox.org/rss',
+  ]) require('assert').ok(!link.test(url), `regexp should not match ${url}`);
+  console.log('✓ regexp takes only the links resolve.js can open');
+}
 const {
   validateHome,
   validateTabs,
@@ -58,7 +84,7 @@ test('manifest, scripts, config, and icon.png', () => {
   assert.strictEqual(meta.apiVersion, 1);
   assert.strictEqual(meta.type, 'streaming');
   assert.strictEqual(meta.name, 'LibriVox');
-  assert.strictEqual(meta.version, 1);
+  assert.strictEqual(meta.version, 2);
   assert.deepStrictEqual(meta.languages, ['en', '*']);
   assert.ok(Array.isArray(meta.hosts));
   for (const h of ['librivox.org', 'archive.org', 'www.archive.org', '*.archive.org']) {

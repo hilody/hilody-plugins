@@ -7,6 +7,29 @@ const assert = require('assert');
 const { runScript } = require('../../harness/source_harness');
 const { validateHome, validateTabs, checkGenres } = require('../../harness/validate_source_output');
 
+// The app offers the plugin on the links `metadata.regexp` matches.
+{
+  const meta = require('../../../src/streaming/zingaudio/plugin.json').metadata;
+  const link = new RegExp(meta.regexp);
+  for (const url of [
+    'https://zingaudio.org/gia-thien.html',
+    'https://zingaudio.org/chan-tien.html?act=ngheaudio&type=tkt',
+    'https://www.zingaudio.org/co-dai-tien-ton.html',
+  ]) require('assert').ok(link.test(url), `regexp should match ${url}`);
+  for (const url of [
+    meta.webPage,
+    'https://zingaudio.org/',
+    'https://zingaudio.org/dang-nhap.html',
+    'https://zingaudio.org/dang-ky.html',
+    'https://zingaudio.org/chinh-sach-bao-mat.html',
+    'https://zingaudio.org/do-thi',
+    'https://zingaudio.org/tac-gia/than-dong',
+    'https://zingaudio.org/?s=a',
+    'https://zingaudio.org/moi-cap-nhat.html',
+  ]) require('assert').ok(!link.test(url), `regexp should not match ${url}`);
+  console.log('✓ regexp takes only the links resolve.js can open');
+}
+
 const pluginDir = path.join(__dirname, '..', '..', '..', 'src', 'streaming', 'zingaudio');
 const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'), 'utf8'));
 

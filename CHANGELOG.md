@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - **Chat skills** — `skills.json` lists four instruction files for AI chat in `chat-skills/`: running playlist, English through lyrics, duplicate clean-up and queue continuation.
+- **Open in app** — plugins whose service has a website declare it (`webPage`). Music sources offer themselves only on links they can open; SoundCloud also opens `www.` and `m.` links, YouTube opens `/live/` links. Some lyrics, metadata and translate plugins list one more host for this, so the app asks before updating them.
 - **Two more catalogues** — `plugins-basic.json` (everything but music sources) and `plugins-streaming.json` (music sources only); `plugins.json` stays as it was.
 - **Suggested repositories** — `suggested-repos.json` lists the repositories the app suggests, none with music sources.
 - **AI transliteration**: all 10 AI Translate plugins add a `romanize` script for Japanese (romaji and furigana), Chinese (pinyin) and Korean lyrics.

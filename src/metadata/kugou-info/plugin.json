@@ -3,11 +3,13 @@
     "apiVersion": 1,
     "type": "metadata",
     "name": "KuGou",
-    "version": 1,
+    "version": 2,
     "hosts": [
       "mobiles.kugou.com",
-      "imge.kugou.com"
+      "imge.kugou.com",
+      "www.kugou.com"
     ],
+    "webPage": "https://www.kugou.com/",
     "languages": ["*"],
     "author": "hilody",
     "description": "Looks up song title, artists and album in KuGou's mobile search API (mobiles.kugou.com). No dates or track numbers. Unofficial and not affiliated with KuGou; it may stop working when the service changes."

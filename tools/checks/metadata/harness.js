@@ -39,7 +39,7 @@ function plugin(slug, hosts) {
   test(`${slug}: manifest`, () => {
     const meta = manifest.metadata;
     assert.deepStrictEqual([meta.type, meta.apiVersion, meta.version, meta.hosts],
-      ['metadata', 1, 1, hosts]);
+      ['metadata', 1, 2, hosts]);
     assert.deepStrictEqual(manifest.script, { song: 'song.js' });
     assert.strictEqual(manifest.config, undefined);
   });

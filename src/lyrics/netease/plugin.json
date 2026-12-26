@@ -3,10 +3,11 @@
     "apiVersion": 1,
     "type": "lyrics",
     "name": "NetEase Cloud Music",
-    "version": 8,
+    "version": 9,
     "hosts": [
       "music.163.com"
     ],
+    "webPage": "https://music.163.com/",
     "languages": [
       "zh"
     ],

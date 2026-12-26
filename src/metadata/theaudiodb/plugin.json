@@ -3,11 +3,12 @@
     "apiVersion": 1,
     "type": "metadata",
     "name": "TheAudioDB",
-    "version": 1,
+    "version": 2,
     "hosts": [
       "www.theaudiodb.com",
       "r2.theaudiodb.com"
     ],
+    "webPage": "https://www.theaudiodb.com/",
     "languages": ["*"],
     "author": "hilody",
     "description": "Looks up song title, artist, album, disc and track numbers in TheAudioDB (theaudiodb.com). Needs the artist."

@@ -59,8 +59,8 @@ t('plugin manifest structure, config, and icon constraints', () => {
   assert.strictEqual(manifest.metadata.apiVersion, 1);
   assert.strictEqual(manifest.metadata.type, 'translate');
   assert.strictEqual(manifest.metadata.name, 'MyMemory Translate');
-  assert.strictEqual(manifest.metadata.version, 3);
-  assert.deepStrictEqual(manifest.metadata.hosts, ['api.mymemory.translated.net']);
+  assert.strictEqual(manifest.metadata.version, 4);
+  assert.deepStrictEqual(manifest.metadata.hosts, ['api.mymemory.translated.net', 'mymemory.translated.net']);
   assert.deepStrictEqual(manifest.metadata.languages, ['*']);
   assert.strictEqual(manifest.metadata.author, 'Hilody Contributors');
   assert.strictEqual(manifest.script.translate, 'translate.js');
