@@ -2,7 +2,7 @@
   "metadata": {
     "name": "NhacCuaTui",
     "author": "Hilody Contributors",
-    "version": 15,
+    "version": 16,
     "apiVersion": 1,
     "type": "streaming",
     "description": "Nguồn phát âm thanh NhacCuaTui (MP3 128/320 kbps) cho Hilody. Hỗ trợ tìm kiếm, bảng xếp hạng Top 100, thể loại, radio gợi ý, playlist, nghệ sĩ và dán link NCT.",
@@ -17,7 +17,8 @@
       "avatar-ex-swe.nixcdn.com",
       "avatar-nct.nixcdn.com"
     ],
-    "regexp": "^https?:\\/\\/(?:(?:www|m)\\.)?nhaccuatui\\.com\\/",
+    "regexp": "^https?:\\/\\/(?:(?:www|m)\\.)?nhaccuatui\\.com\\/(?:[^?#]*\\/)?(?:(?:song|playlist|artist)\\/[A-Za-z0-9]|bai-hat\\/[^\\/?#]+\\.[A-Za-z0-9]+\\.html|nghe-si-[^\\/?#]+\\.[A-Za-z0-9_-]+\\.html)",
+    "webPage": "https://www.nhaccuatui.com/",
     "languages": [
       "vi"
     ]

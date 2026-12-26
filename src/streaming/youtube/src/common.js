@@ -1093,6 +1093,13 @@ function extractContinuationToken(root) {
         var tok = cont && cont.continuationEndpoint && cont.continuationEndpoint.continuationCommand
             && cont.continuationEndpoint.continuationCommand.token;
         if (tok) return tok;
+        // playlistVideoListRenderer wraps the token in a list of commands.
+        var executor = cont && cont.continuationEndpoint && cont.continuationEndpoint.commandExecutorCommand;
+        var commands = (executor && executor.commands) || [];
+        for (var e = 0; e < commands.length; e++) {
+            var cmd = commands[e] && commands[e].continuationCommand;
+            if (cmd && cmd.token) return cmd.token;
+        }
     }
     var contVms = collectRenderers(root, "continuationItemViewModel");
     for (var v = 0; v < contVms.length; v++) {
@@ -1119,6 +1126,16 @@ function parseCardsFromInitialData(initialData) {
         if (card && !seen[card.id]) {
             seen[card.id] = true;
             items.push(card);
+        }
+    }
+
+    // Playlist video renderers (YouTube serves some playlists this way, others as lockups)
+    var playlistRenderers = collectRenderers(initialData, "playlistVideoRenderer");
+    for (var p = 0; p < playlistRenderers.length; p++) {
+        var pCard = parseCardFromVideoRenderer(playlistRenderers[p]);
+        if (pCard && !seen[pCard.id]) {
+            seen[pCard.id] = true;
+            items.push(pCard);
         }
     }
 

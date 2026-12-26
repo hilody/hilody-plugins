@@ -328,7 +328,7 @@
     {
       "slug": "nhaccuatui-source",
       "name": "NhacCuaTui",
-      "version": 15,
+      "version": 16,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -549,7 +549,7 @@
     {
       "slug": "youtube",
       "name": "YouTube",
-      "version": 34,
+      "version": 35,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [

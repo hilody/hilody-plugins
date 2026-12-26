@@ -8,7 +8,10 @@
         "en": "Seek bar styles made by Hilody."
       },
       "contains": ["skin"],
-      "url": "https://raw.githubusercontent.com/hilody/hilody-skins/main/skins.json"
+      "url": "https://raw.githubusercontent.com/hilody/hilody-skins/main/skins.json",
+      "coveredBy": [
+        "https://raw.githubusercontent.com/hilody/hilody-skins/refs/heads/main/skins.json"
+      ]
     },
     {
       "name": "Hilody Plugins",
@@ -19,8 +22,19 @@
       "contains": ["plugin"],
       "url": "https://raw.githubusercontent.com/hilody/hilody-plugins/main/plugins-basic.json",
       "coveredBy": [
-        "https://raw.githubusercontent.com/hilody/hilody-plugins/main/plugins.json"
+        "https://raw.githubusercontent.com/hilody/hilody-plugins/main/plugins.json",
+        "https://raw.githubusercontent.com/hilody/hilody-plugins/refs/heads/main/plugins-basic.json",
+        "https://raw.githubusercontent.com/hilody/hilody-plugins/refs/heads/main/plugins.json"
       ]
+    },
+    {
+      "name": "Hilody skill",
+      "description": {
+        "vi": "Lời dặn dùng lại cho Trò chuyện AI, do Hilody làm.",
+        "en": "Reusable instructions for AI chat, made by Hilody."
+      },
+      "contains": ["skill"],
+      "url": "https://raw.githubusercontent.com/hilody/hilody-plugins/main/skills.json"
     }
   ]
 }

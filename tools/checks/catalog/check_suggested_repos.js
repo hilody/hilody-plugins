@@ -74,7 +74,7 @@ function problems(json, catalog) {
     }
     if (!Array.isArray(contains) || !contains.length) bad('contains is not a non-empty array');
     else {
-      if (contains.some((v) => v !== 'plugin' && v !== 'skin')) bad('contains holds a value other than plugin and skin');
+      if (contains.some((v) => !['plugin', 'skin', 'skill'].includes(v))) bad('contains holds a value other than plugin, skin and skill');
       if (new Set(contains).size !== contains.length) bad('contains holds a value twice');
     }
 
@@ -103,18 +103,20 @@ function problems(json, catalog) {
     const data = catalog(file);
     if (!data) return bad(`this repository has no catalogue ${file}`);
     if (data.some((e) => e.type === 'streaming')) bad(`${file} holds music sources`);
-    if (file !== 'plugins.json' && !(Array.isArray(coveredBy) && coveredBy.includes(ALL))) bad('coveredBy must hold the address of plugins.json');
+    // A catalogue without plugins shares nothing with plugins.json.
+    if (data.length && file !== 'plugins.json' && !(Array.isArray(coveredBy) && coveredBy.includes(ALL))) bad('coveredBy must hold the address of plugins.json');
   });
   return found;
 }
 
 function selfTest() {
-  const files = { 'plugins-basic.json': [{ type: 'lyrics' }], 'plugins.json': [{ type: 'streaming' }] };
+  const files = { 'plugins-basic.json': [{ type: 'lyrics' }], 'plugins.json': [{ type: 'streaming' }], 'skills.json': [] };
   const catalog = (f) => files[f] ?? null;
   const skin = { name: 'S', description: { vi: 'a', en: 'b' }, contains: ['skin'], url: 'https://example.com/skins.json' };
   const own = { ...skin, name: 'P', contains: ['plugin'], url: `${HOME}plugins-basic.json`, coveredBy: [ALL] };
   const good = { version: 1, repos: [skin, own] };
   assert.deepStrictEqual(problems(good, catalog), []);
+  assert.deepStrictEqual(problems({ version: 1, repos: [{ ...skin, contains: ['skill'], url: `${HOME}skills.json` }] }, catalog), []);
   // 80 and 200 code points are 160 and 400 UTF-16 units: still allowed.
   assert.deepStrictEqual(problems({ version: 1, repos: [{ ...skin, name: '🎵'.repeat(80), description: { vi: '🎵'.repeat(200), en: 'b' } }] }, catalog), []);
 
@@ -149,7 +151,7 @@ function selfTest() {
 
   check(withSkin({ contains: 'skin' }), /contains is not a non-empty array/);
   check(withSkin({ contains: [] }), /contains is not a non-empty array/);
-  check(withSkin({ contains: ['theme'] }), /other than plugin and skin/);
+  check(withSkin({ contains: ['theme'] }), /other than plugin, skin and skill/);
   check(withSkin({ contains: ['skin', 'skin'] }), /contains holds a value twice/);
 
   check(withSkin({ url: 5 }), /url is not a string/);

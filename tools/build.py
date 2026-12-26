@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
-"""Zip each plugin in src/<type>/<slug>/ into a flat build folder per slug, and write the catalogues."""
+"""Zip each plugin in src/<type>/<slug>/ into a flat build folder per slug, and write the catalogues
+(plugins, and the chat skills in chat-skills/<id>/SKILL.md)."""
+import hashlib
 import json
 import pathlib
+import re
 import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -63,12 +66,86 @@ def plugin_dirs() -> list[pathlib.Path]:
     return sorted(found, key=lambda p: p.name)  # catalog order stays by slug
 
 
+SKILLS = ROOT / "chat-skills"
+# The one shape the app's own skill export writes: `key: "JSON string"`, `metadata` indented by two.
+SKILL_LINE = re.compile(r'(  )?([a-z-]+): (".*")')
+SKILL_TOP_KEYS = ("name", "description", "allowed-tools")
+SKILL_METADATA_KEYS = ("hilody-display-name", "hilody-tools", "author", "version")
+
+
+def read_frontmatter(path: pathlib.Path) -> dict:
+    """Top keys and `metadata` keys in one dict; any other line stops the build."""
+    lines = path.read_text(encoding="utf-8").split("\n")
+    if lines[0] != "---" or "---" not in lines[1:]:
+        raise SystemExit(f"{path}:1: no frontmatter between two --- lines")
+    found, in_metadata = {}, False
+    for number, line in enumerate(lines[1 : lines.index("---", 1)], start=2):
+        if line == "metadata:" and not in_metadata:
+            in_metadata = True
+            continue
+        match = SKILL_LINE.fullmatch(line)
+        keys = SKILL_METADATA_KEYS if match and match[1] else SKILL_TOP_KEYS
+        if not match or match[2] not in keys or match[2] in found or (match[1] and not in_metadata):
+            raise SystemExit(f"{path}:{number}: not a line of a skill file: {line!r}")
+        try:
+            found[match[2]] = json.loads(match[3])
+        except ValueError:
+            raise SystemExit(f"{path}:{number}: not a JSON string: {match[3]}") from None
+        in_metadata = in_metadata and bool(match[1])
+    return found
+
+
+def skill_entry(path: pathlib.Path) -> dict:
+    meta = read_frontmatter(path)
+    skill_id = path.parent.name
+    for key in ("name", "description", "hilody-display-name", "author", "version"):
+        if key not in meta:
+            raise SystemExit(f"{path}: {key} is missing")
+    if meta["name"] != skill_id:
+        raise SystemExit(f"{path}: name {meta['name']!r} is not its folder {skill_id!r}")
+    # A store skill always says which tools it uses: a missing list would mean every tool.
+    if ("allowed-tools" in meta) == ("hilody-tools" in meta) or meta.get("hilody-tools", "none") != "none":
+        raise SystemExit(f'{path}: needs either allowed-tools or hilody-tools: "none"')
+    if not re.fullmatch(r"[1-9][0-9]*", meta["version"]):
+        raise SystemExit(f"{path}: version {meta['version']!r} is not a whole number from 1")
+    data = path.read_bytes()
+    return {
+        "id": skill_id,
+        "schema": 1,
+        "version": int(meta["version"]),
+        "name": meta["hilody-display-name"],
+        "author": meta["author"],
+        "description": meta["description"],
+        "tools": meta.get("allowed-tools", "").split(),
+        "path": path.relative_to(ROOT).as_posix(),
+        "size": len(data),
+        "sha256": hashlib.sha256(data).hexdigest(),
+    }
+
+
+def build_skills() -> None:
+    out = ROOT / "skills.json"
+    old = json.loads(out.read_text(encoding="utf-8"))["skills"] if out.exists() else []
+    published = {e["id"]: e for e in old}
+    skills = [skill_entry(p) for p in sorted(SKILLS.glob("*/SKILL.md"), key=lambda p: p.parent.name)]
+    for entry in skills:
+        was = published.get(entry["id"])
+        # An installed copy is only offered an update when the version grows.
+        if was and entry["sha256"] != was["sha256"] and entry["version"] <= was["version"]:
+            raise SystemExit(f"{entry['path']}: the file changed, raise its version above {was['version']}")
+    # `data` stays: released apps refuse a catalogue without it.
+    catalog = {"metadata": {"name": "Hilody skill", "author": "hilody"}, "data": [], "skills": skills}
+    out.write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"{len(skills)} skill(s) listed")
+
+
 def main() -> None:
     data = [build_one(d) for d in plugin_dirs()]
     for file, (name, holds) in CATALOGS.items():
         catalog = {"metadata": {"name": name, "author": "hilody"}, "data": [e for e in data if holds(e)]}
         (ROOT / file).write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"{len(data)} plugin(s) built")
+    build_skills()
 
 
 if __name__ == "__main__":

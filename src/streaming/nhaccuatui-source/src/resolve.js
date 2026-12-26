@@ -39,7 +39,8 @@ function execute(input) {
 
     // Artist
     if (url.indexOf("/artist/") !== -1 || url.indexOf("/nghe-si-") !== -1) {
-        var arMatch = url.match(/\/artist\/([A-Za-z0-9_-]+)/i) || url.match(/\/nghe-si-([^\/]+)\.([A-Za-z0-9_-]+)\.html/i);
+        // "See more" on an artist page links to /artist/song-<name>/<key>.
+        var arMatch = url.match(/\/artist\/(?:[^\/?#]+\/)?([A-Za-z0-9_-]+)\/?(?:[?#]|$)/i) || url.match(/\/nghe-si-([^\/]+)\.([A-Za-z0-9_-]+)\.html/i);
         var arId = arMatch ? (arMatch[2] || arMatch[1]) : key;
         if (arId) {
             return Response.success({
