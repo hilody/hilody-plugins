@@ -446,7 +446,7 @@
     {
       "slug": "kugou",
       "name": "Kugou Music",
-      "version": 5,
+      "version": 6,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [
