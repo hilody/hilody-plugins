@@ -117,6 +117,16 @@ test('common.js helpers: URL parsing, MIME detection, expiry, record conversion'
   assert.strictEqual(card.plays, 125400);
 });
 
+test('a long description is cut to a title the app keeps', () => {
+  const item = { ...SAMPLE_ITEM, desc: '🎵'.repeat(400) };
+  const { result } = runScript('tab.js', { input: '119', next: null }, {
+    pluginSlug: 'tiktok',
+    mockFetch: () => ({ status: 200, text: () => JSON.stringify({ itemList: [item], hasMore: false }) }),
+  });
+  assert.strictEqual(result.status, 'ok');
+  assert.strictEqual([...result.data.items[0].title].length, 300);
+});
+
 test('offline mocked tab.js -> stream.js flow', () => {
   const mockFetch = (url) => {
     if (url.includes('/api/explore/item_list/')) {

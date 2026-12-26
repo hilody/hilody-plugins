@@ -390,6 +390,9 @@ function buildCompactRecord(item, mediaCookie) {
     var musicTitle = trimText(music.title || "");
     var desc = trimText(item.desc || item.title || "");
     var title = desc || musicTitle || authorName;
+    // The app drops a card whose title is longer than 300 characters.
+    var chars = Array.from(title);
+    if (chars.length > 300) title = chars.slice(0, 299).join("") + "…";
     var musicUrls = collectMusicUrls(music);
     var videoUrls = collectVideoUrls(video);
     var durationSec = Number(music.duration || video.duration || 0);

@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Kuwo Music v16** — Songs play again: every request goes over https, and a song address is no longer taken for expired at once.
+- **Machu Team v3** — Stories open with their parts, and each part plays.
+- **Bilibili v17** — Picking part 2 or later of a video plays that part; `av` links open. Short `b23.tv` codes are no longer claimed.
+- **Frostedsakura Stash v5** — Folders with many subfolders open with the tracks read so far; a server error is shown instead of an empty album.
+- **ASMR.one v4** — Subtitles show as timed lyrics, also WebVTT and SRT.
+- **TikTok v3** — Browsed tracks are remembered, so they play when TikTok hides the video page; long descriptions are cut instead of dropping the track.
+- **Podcasts v6**, **Zing Audio v5**, **TikTok v3** — Errors say what went wrong instead of "no results" or "busy".
+- **Internet Archive v13**, **Bandcamp v13**, **Jamendo Music v14**, **NicoNico Douga v17** — Search suggestions appear.
+- **Machu Team**, **Frostedsakura Stash**, **TikTok**, **Zing Audio**, **ASMR.one**, **Jamendo Music**, **ccMixter v2** — A search or tab without a result says so instead of failing.
+- **Naver Papago v6**, **MyMemory v3** — A wrong key, a used-up quota or too many requests is reported as such.
+- **Qwen Translate v6** — A custom address works.
+
 ### Removed
 - **Radio Browser** — almost no station could play: the app only streams from hosts a plugin lists, and every station has its own server.
 - **Subsonic / Navidrome** — a home server could not be searched or played through the plugin. Connect it in the app under **Online › Cloud** instead.
