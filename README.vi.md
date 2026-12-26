@@ -48,7 +48,7 @@ Kho plugin chính thức cho [Hilody](https://github.com/hilody/hilody) — bao 
 | NhacCuaTui | Không | Lời đồng bộ LRC & văn bản (nhạc Việt) |
 | PetitLyrics | Không | Lời đồng bộ từng từ/từng dòng cho nhạc Nhật |
 | QQ Music | Không | Lời đồng bộ LRC & văn bản |
-| Spotify | Cookie `sp_dc` | Lời đồng bộ LRC & văn bản |
+| Spotify | Tài khoản đã đăng nhập trong Hilody, hoặc cookie `sp_dc` | Lời đồng bộ LRC & văn bản |
 | Unison | Không | Lời cộng đồng kèm phiên âm TTML trong dòng hoặc phần đầu |
 | Uta-Net | Không | Lời Nhật từ Uta-Net, kèm furigana khi trang có |
 | Vocaloid Lyrics Wiki | Không | Lời Vocaloid, CeVIO và Utaite kèm furigana và Romaji |
