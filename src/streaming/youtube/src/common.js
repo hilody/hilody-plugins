@@ -601,7 +601,8 @@ function extractCardMetadata(tokens, opts) {
             for (var j = 0; j < seg.length; j++) {
                 var tk = seg[j];
                 // The app splits an artist line on " x ", not on the multiplication sign.
-                var t = trimText(tk.text || "").replace(/(^|\s)\u00d7(?=\s|$)/g, "$1x");
+                var raw = String(tk.text || "").replace(/(^|\s)\u00d7(?=\s|$)/g, "$1x");
+                var t = trimText(raw);
                 if (!t) continue;
                 var isLinked = !!(tk.channelId || tk.isAvatar);
                 if (isLinked) {
@@ -639,7 +640,7 @@ function extractCardMetadata(tokens, opts) {
                             }
                         }
                         segArtist += t;
-                        pushUnlinkedArtist(segPeople, String(tk.text || ""), !!pendingSep);
+                        pushUnlinkedArtist(segPeople, raw, !!pendingSep);
                         hasSegArtist = true;
                         pendingSep = "";
                     }

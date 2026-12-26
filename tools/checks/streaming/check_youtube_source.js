@@ -171,6 +171,9 @@ test('"\u00d7" is written " x "; a lone "with" or "+" joins, it is no artist', (
     assert.strictEqual(card.artist, `A1${shown}B1`);
     assert.deepStrictEqual(card.artists, [{ id: YT_A, title: 'A1' }, { id: YT_B, title: 'B1' }]);
   }
+  const plain = ytLine(ctx, [ytArtist('A1', YT_A), { text: ' & Bob \u00d7 Carol' }]);
+  assert.strictEqual(plain.artist, 'A1 & Bob x Carol');
+  assert.deepStrictEqual(plain.artists, [{ id: YT_A, title: 'A1' }, { id: '', title: 'Bob x Carol' }]);
 });
 
 test('an owner page gives its ID only to the entry with its own name', () => {
