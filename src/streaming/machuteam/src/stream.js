@@ -5,8 +5,8 @@ function execute(input) {
     var id = trimText(input.id || "");
     if (!id) return Response.error("Missing Machu Team track ID", { kind: ERROR_KIND.UNAVAILABLE });
 
-    var audioUrl = id;
-    if (!/\.(?:mp3|m4a|aac|ogg|opus)(?:[?#]|$)/i.test(audioUrl)) {
+    var audioUrl = /\.(?:mp3|m4a|aac|ogg|opus)(?:[?#]|$)/i.test(id) ? absoluteUrl(id) : "";
+    if (!audioUrl) {
         var res = fetch(MT_BASE + "/" + extractSlug(id), {
             headers: { "User-Agent": MT_UA, "Referer": MT_BASE + "/" },
             timeout: 15000

@@ -28,6 +28,24 @@ test('plugin.json structure', () => {
   assert.strictEqual(manifest.metadata.name, 'Machu Team');
 });
 
+const answer = (script, input, body) => runScript(script, input, {
+  pluginSlug: 'machuteam',
+  mockFetch: () => ({ status: 200, text: () => body }),
+}).result;
+
+test('album ids are not addresses and stream turns them back into one', () => {
+  const chapters = '<h1>T</h1><div data-chapters="[{&quot;audio_path&quot;:&quot;a/1.mp3&quot;}]"></div>';
+  const single = '<h1>T</h1><script>p({src: "/uploads/audio/b.mp3"})</script>';
+  for (const [page, url] of [
+    [chapters, 'https://machuteam.vn/uploads/audio/a/1.mp3'],
+    [single, 'https://machuteam.vn/uploads/audio/b.mp3'],
+  ]) {
+    const [track] = answer('album.js', { id: 'truyen' }, page).data.tracks;
+    assert.ok(!track.id.includes('://') && !track.id.startsWith('//'), track.id);
+    assert.strictEqual(answer('stream.js', { id: track.id }, page).data.url, url);
+  }
+});
+
 test('Live integration: home, tabs, album -> stream, search', () => {
   const home = validateHome('machuteam');
   assert.deepStrictEqual(home.problems, []);
