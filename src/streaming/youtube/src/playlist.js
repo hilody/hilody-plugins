@@ -137,7 +137,7 @@ function execute(input) {
     }
     var next = input.next ? trimText(input.next) : "";
 
-    var cacheKey = next ? ("pl:" + id + ":n:" + next) : ("pl:" + id);
+    var cacheKey = next ? ("pl2:" + id + ":n:" + next) : ("pl2:" + id);
     var cached = cacheGet(cacheKey);
     if (cached) {
         return Response.success(cached);

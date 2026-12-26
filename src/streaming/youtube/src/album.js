@@ -9,7 +9,7 @@ function parseYtmAlbumArtists(header) {
     for (var i = 0; i < runs.length; i++) {
         var r = runs[i];
         var name = trimText(r && r.text ? String(r.text) : "");
-        if (!name || /^[,&•·\-\/]+$/.test(name)) continue;
+        if (!name || /^[,&•·\-\/]+$/.test(name) || ARTIST_SEP_TOKEN.test(name)) continue;
         var ep = r && r.navigationEndpoint && r.navigationEndpoint.browseEndpoint;
         var cid = ep && ep.browseId ? trimText(ep.browseId) : "";
         var key = (cid || name.toLowerCase());
@@ -68,7 +68,7 @@ function fetchYtmAlbum(id) {
             card.artworkUrl = artworkUrl;
         }
         if (!card.artist && primaryArtist) {
-            card.artist = primaryArtist;
+            card.artist = artists.map(function (x) { return x.title; }).join(", ");
             card.artists = artists;
         }
         if (!card.album && title) {
@@ -116,7 +116,7 @@ function execute(input) {
     }
 
     var albumId = cacheGet("albumBrowse:" + id) || id;
-    var cacheKey = "alb2:" + id + ":" + albumId;
+    var cacheKey = "alb3:" + id + ":" + albumId;
     var cached = cacheGet(cacheKey);
     if (cached) {
         return Response.success(cached);

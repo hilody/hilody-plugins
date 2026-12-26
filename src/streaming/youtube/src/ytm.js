@@ -105,6 +105,23 @@ function ytmRadioContinuationToken(json) {
     return ytmContinuationToken(json) || null;
 }
 
+// The `artists` of a track listed on `owner`'s own page: the names its line shows,
+// the owner's ID on the owner's entry (or on a lone name spelled another way).
+function artistsOnOwnerPage(card, owner) {
+    var list = card.artists || [];
+    if (!list.length || !card.artist) return [{ id: owner.id || "", title: owner.title }];
+    var found = false;
+    for (var i = 0; i < list.length; i++) {
+        // A row may link the owner's other channel: keep the page's own ID.
+        if (owner.id && list[i].title === owner.title) list[i].id = owner.id;
+        if (owner.id && list[i].id === owner.id) found = true;
+    }
+    if (!found && list.length === 1 && !list[0].id && !/[,&;、]|\s(?:x|và|and|with|ft\.?|feat\.?)\s/i.test(list[0].title)) {
+        list[0].id = owner.id || "";
+    }
+    return list;
+}
+
 function parsePlaylistPanelVideo(panel) {
     if (!panel || !panel.videoId || panel.unplayableText) return null;
     var videoId = trimText(panel.videoId);
@@ -118,7 +135,6 @@ function parsePlaylistPanelVideo(panel) {
         allowUnlinkedFallback: true
     });
     var artist = parsed.artist;
-    var channelId = parsed.channelId;
     var durationMs = parseDurationMs(getTextValue(panel.lengthText)) || parsed.durationMs;
     var thumbs = panel.thumbnail && panel.thumbnail.thumbnails ? panel.thumbnail.thumbnails : null;
     var artworkUrl = chooseArtworkUrl(thumbs, videoId);
@@ -128,7 +144,7 @@ function parsePlaylistPanelVideo(panel) {
         kind: "track",
         id: videoId,
         title: title,
-        artists: artist ? [{ id: channelId || "", title: artist }] : [],
+        artists: parsed.artists,
         artworkUrl: artworkUrl,
         webUrl: YT_BASE + "/watch?v=" + videoId
     };
@@ -316,7 +332,11 @@ function parseResponsiveListItem(item, ranked) {
     var col1Text = columns.length > 1 ? (columns[1].musicResponsiveListItemFlexColumnRenderer || {}).text : null;
     var parsedCol1 = extractCardMetadata(tokensFromRuns(col1Text), { allowYtMusic: false, allowUnlinkedFallback: true });
     var artist = parsedCol1.artist;
-    var channelId = parsedCol1.channelId || (columns.length > 1 ? channelIdFromColumn(columns[1]) : "");
+    var artists = parsedCol1.artists;
+    // The column's own link names the artist only when there is exactly one and the text had none.
+    if (artists.length === 1 && !artists[0].id && !parsedCol1.channelId && columns.length > 1) {
+        artists[0].id = channelIdFromColumn(columns[1]);
+    }
     var extraParts = parsedCol1.extraParts.slice();
     var plays = parsedCol1.plays;
     var albumInfo = parsedCol1.albumInfo;
@@ -370,7 +390,7 @@ function parseResponsiveListItem(item, ranked) {
         kind: "track",
         id: id,
         title: title,
-        artists: artist ? [{ id: channelId, title: artist }] : [],
+        artists: artists,
         artworkUrl: artworkUrl,
         webUrl: YT_BASE + "/watch?v=" + id
     };
@@ -408,17 +428,17 @@ function parseYtmTwoRow(item, owner) {
     if (videoId) {
         var parsedTrack = extractCardMetadata(tokensFromRuns(item.subtitle), { allowYtMusic: false, allowUnlinkedFallback: true });
         var artist = parsedTrack.artist || (hasOwner ? owner.title : "");
-        var trackChannelId = parsedTrack.channelId || (hasOwner ? (owner.id || "") : "");
         var trackExtra = joinExtraParts(parsedTrack.extraParts, artist);
         var trackCard = {
             kind: "track",
             id: videoId,
             title: title,
-            artists: hasOwner ? ownerArtists : (artist ? [{ id: trackChannelId, title: artist }] : []),
+            artists: parsedTrack.artists,
             artworkUrl: chooseArtworkUrl(thumbs, videoId),
             webUrl: YT_BASE + "/watch?v=" + videoId
         };
         if (artist) trackCard.artist = artist;
+        if (hasOwner) trackCard.artists = artistsOnOwnerPage(trackCard, owner);
         if (parsedTrack.albumInfo && parsedTrack.albumInfo.title) {
             trackCard.album = parsedTrack.albumInfo.title;
             if (parsedTrack.albumInfo.id) trackCard.albums = [{ id: parsedTrack.albumInfo.id, title: parsedTrack.albumInfo.title }];
@@ -476,7 +496,7 @@ function parseYtmTwoRow(item, owner) {
     };
     if (cardArtist) {
         card.artist = cardArtist;
-        card.artists = hasOwner ? ownerArtists : [{ id: parsedSub.channelId || "", title: cardArtist }];
+        card.artists = hasOwner ? ownerArtists : parsedSub.artists;
     }
     if (cardExtra) card.subtitle = cardExtra;
     return card;

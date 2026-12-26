@@ -99,6 +99,31 @@ test('plugin.json structure and fields', () => {
   assert.ok(manifest.config && manifest.config.quality);
 });
 
+// Each artist of a card is its own `artists` entry.
+test('cards carry one artists entry per person, each with its own channel', () => {
+  const ctx = vm.createContext({ localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} }, fetch: () => {} });
+  vm.runInContext(commonCode, ctx);
+  vm.runInContext(ytmCode, ctx);
+  const link = (text, id) => ({ text, navigationEndpoint: { browseEndpoint: { browseId: id, browseEndpointContextSupportedConfigs: { browseEndpointContextMusicConfig: { pageType: 'MUSIC_PAGE_TYPE_ARTIST' } } } } });
+  const a = 'UCaaaaaaaaaaaaaaaaaaaaaa';
+  const b = 'UCbbbbbbbbbbbbbbbbbbbbbb';
+  const card = (runs) => JSON.parse(JSON.stringify(ctx.parsePlaylistPanelVideo({ videoId: 'abcdefghijk', title: { runs: [{ text: 'T' }] }, longBylineText: { runs } })));
+
+  const two = card([link('Alice', a), { text: ', ' }, link('Bob', b), { text: ' & ' }, { text: 'Carol' }]);
+  assert.strictEqual(two.artist, 'Alice, Bob & Carol');
+  assert.deepStrictEqual(two.artists, [{ id: a, title: 'Alice' }, { id: b, title: 'Bob' }, { id: '', title: 'Carol' }]);
+
+  const others = card([link('Alice', a), { text: ' và 2 người khác' }]);
+  assert.deepStrictEqual(others.artists, [{ id: a, title: 'Alice' }]);
+
+  assert.deepStrictEqual(card([link('Alice', a)]).artists, [{ id: a, title: 'Alice' }]);
+  assert.deepStrictEqual(card([{ text: 'Earth, Wind & Fire' }]).artists, [{ id: '', title: 'Earth, Wind & Fire' }]);
+
+  // One avatar-stack text naming several people never gets the first one's ID.
+  const stack = ctx.extractCardMetadata(ctx.tokensFromLockupRows([{ metadataParts: [{ avatarStack: { avatarStackViewModel: { text: { content: 'Alice và Bob' }, avatars: [{}, {}] } } }] }], false), {});
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(stack.artists)), [{ id: '', title: 'Alice và Bob' }]);
+});
+
 // 2. Unit tests for common helpers
 test('common.js: duration parsing, ID extraction, balanced JSON', () => {
   const sandbox = {
@@ -1037,7 +1062,7 @@ test('artist.js opens the YouTube Music artist page of the searched artist (live
     const byTitle = (t) => data.sections.find((x) => x.title === t);
     const top = byTitle('Top Songs');
     assert.ok(top && top.items.length >= 3, `${q}: has top songs`);
-    assert.ok(top.items.every((t) => t.kind === 'track' && t.artists[0].title === data.info.title && t.artists[0].id === card.artists[0].id), `${q}: top songs belong to the artist`);
+    assert.ok(top.items.every((t) => t.kind === 'track' && t.artists.some((x) => x.id === card.artists[0].id)), `${q}: top songs belong to the artist`);
     assert.ok(top.items.every((t) => t.durationMs > 0), `${q}: top songs have durations`);
     assert.ok(top.more, `${q}: top songs have a see-all`);
     const albums = byTitle('Albums');

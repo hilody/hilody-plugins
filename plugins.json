@@ -1533,7 +1533,7 @@
     {
       "slug": "youtube",
       "name": "YouTube",
-      "version": 36,
+      "version": 37,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
