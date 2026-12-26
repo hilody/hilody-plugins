@@ -192,7 +192,7 @@
     {
       "slug": "ccmixter",
       "name": "ccMixter",
-      "version": 1,
+      "version": 2,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [

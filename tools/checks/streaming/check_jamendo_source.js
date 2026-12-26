@@ -323,6 +323,18 @@ test('autocomplete.js returns an array of strings, as the app reader requires', 
   assert.ok(Array.isArray(short.result.data) && short.result.data.length === 0);
 });
 
+test('tab.js: a discover page with nothing on it still carries an items array', () => {
+  const { runScript } = require('../../harness/source_harness');
+  for (const next of [null, '20']) {
+    const res = runScript('tab.js', { input: 'discover', next }, {
+      pluginSlug: 'jamendo',
+      mockFetch: () => ({ status: 200, ok: true, json: () => ({ headers: { status: 'success' }, results: [] }) }),
+    });
+    assert.strictEqual(res.result.status, 'ok');
+    assert.ok(Array.isArray(res.result.data.items), `no items array for next=${next}`);
+  }
+});
+
 // 8. Offline home.js tabs & tab.js tests
 test('home.js returns tabs with no fetch and tab.js parses discover/trending/new', () => {
   let fetchCalled = 0;
