@@ -168,6 +168,18 @@ function artistProblem(artist, sourceName) {
   }
   return null;
 }
+/** The app links each `artists[].title` by finding it in `artist`, in order; one miss drops every link. */
+function artistListProblem(card) {
+  if (typeof card.artist !== 'string' || !card.artist || !Array.isArray(card.artists)) return null;
+  let from = 0;
+  for (const a of card.artists) {
+    const title = a && typeof a.title === 'string' ? a.title : '';
+    const at = title ? card.artist.indexOf(title, from) : -1;
+    if (at < 0) return `artists title ${JSON.stringify(title)} is not in artist ${JSON.stringify(card.artist)} (in order)`;
+    from = at + title.length;
+  }
+  return null;
+}
 let activeSource = '';
 let activeHosts = [];
 // Sources whose upstream API genuinely omits creator/country on some records (the app falls back to "Không rõ nghệ sĩ").
@@ -255,6 +267,8 @@ function checkCard(card, where, problems) {
     const ap = artistProblem(artist, activeSource);
     if (ap) problems.push(`${where}: ${ap}`);
   }
+  const lp = artistListProblem(card);
+  if (lp) problems.push(`${where}: ${lp}`);
   if (card.subtitle != null) {
     const sub = typeof card.subtitle === 'string' ? card.subtitle.trim() : '';
     const albumNames = [];
