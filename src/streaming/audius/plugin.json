@@ -2,7 +2,7 @@
   "metadata": {
     "name": "Audius",
     "author": "Hilody Contributors",
-    "version": 19,
+    "version": 20,
     "apiVersion": 1,
     "type": "streaming",
     "description": "High-quality Audius audio streaming (MP3 320 kbps) for Hilody. Supports search, explore, genres, radio, playlists, artists, and Audius links.",

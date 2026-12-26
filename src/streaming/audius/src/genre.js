@@ -22,13 +22,12 @@ function execute(input) {
         var searchUrl = AUDIUS_API_BASE + "/v1/tracks/trending?genre=" + encodeURIComponent(genre)
             + "&limit=20&app_name=" + encodeURIComponent(appName);
         var rsp = fetch(searchUrl);
-        var json = rsp.ok ? safeJsonParse(rsp.text()) : null;
+        var got = audiusList(rsp);
+        if (got.failure) return got.failure;
         var items = [];
-        if (json && Array.isArray(json.data)) {
-            for (var i = 0; i < json.data.length; i++) {
-                var c = parseTrackCard(json.data[i]);
-                if (c) items.push(c);
-            }
+        for (var i = 0; i < got.list.length; i++) {
+            var c = parseTrackCard(got.list[i]);
+            if (c) items.push(c);
         }
         return Response.success({
             items: items,

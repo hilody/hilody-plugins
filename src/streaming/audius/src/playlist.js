@@ -32,10 +32,11 @@ function execute(input) {
 
     var tracksUrl = AUDIUS_API_BASE + "/v1/playlists/" + encodeURIComponent(id) + "/tracks?app_name=" + encodeURIComponent(appName);
     var tracksRsp = fetch(tracksUrl);
-    var tracksJson = tracksRsp.ok ? safeJsonParse(tracksRsp.text()) : null;
+    var got = audiusList(tracksRsp);
+    if (got.failure) return got.failure;
 
     var tracks = [];
-    var rawTracks = tracksJson && Array.isArray(tracksJson.data) ? tracksJson.data : [];
+    var rawTracks = got.list;
     for (var i = 0; i < rawTracks.length; i++) {
         var card = parseTrackCard(rawTracks[i]);
         if (card) tracks.push(card);

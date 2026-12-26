@@ -24,7 +24,8 @@ function execute(input) {
 
     if (isNumeric) {
         var songRes = nctGet("/search/artist/song/" + id, { pageindex: 1, pagesize: 20 });
-        if (!songRes.failure && Array.isArray(songRes.data)) {
+        if (songRes.failure) return songRes.failure;
+        if (Array.isArray(songRes.data)) {
             for (var i = 0; i < songRes.data.length; i++) {
                 var sc = parseTrackCard(songRes.data[i]);
                 if (sc) songs.push(sc);
@@ -32,6 +33,8 @@ function execute(input) {
         }
 
         var albRes = nctGet("/search/artist/album/" + id, { pageindex: 1, pagesize: 10 });
+        // The songs alone still make a page; with neither, the failure shows.
+        if (albRes.failure && !songs.length) return albRes.failure;
         if (!albRes.failure && Array.isArray(albRes.data)) {
             for (var j = 0; j < albRes.data.length; j++) {
                 var ac = parsePlaylistCard(albRes.data[j]);
@@ -48,7 +51,8 @@ function execute(input) {
     } else {
         // Search by keyword/name
         var searchRes = nctGet("/search/all", { keyword: id });
-        if (!searchRes.failure && searchRes.data) {
+        if (searchRes.failure) return searchRes.failure;
+        if (searchRes.data) {
             var rawAr = Array.isArray(searchRes.data.artists) ? searchRes.data.artists : [];
             if (rawAr.length) {
                 var first = rawAr[0];

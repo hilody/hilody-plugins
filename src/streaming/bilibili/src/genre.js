@@ -18,7 +18,14 @@ function execute(input) {
     if (genre) {
         var searchUrl = BILI_API_BASE + "/x/web-interface/search/type?search_type=video&keyword=" + encodeURIComponent(genre) + "&page=1&page_size=20";
         var rsp = fetchBili(searchUrl);
-        var json = rsp.ok ? safeJsonParse(rsp.text()) : null;
+        if (!rsp.ok) {
+            return Response.error("Bilibili HTTP " + rsp.status, { kind: ERROR_KIND.NETWORK });
+        }
+        var json = safeJsonParse(rsp.text());
+        if (!json || json.code !== 0) {
+            var err = biliApiError(json, "Invalid Bilibili genre response");
+            return Response.error(err.message, { kind: err.kind });
+        }
         var items = [];
         if (json && json.data && Array.isArray(json.data.result)) {
             for (var i = 0; i < json.data.result.length; i++) {

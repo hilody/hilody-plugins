@@ -58,7 +58,7 @@
     {
       "slug": "audius",
       "name": "Audius",
-      "version": 19,
+      "version": 20,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -76,7 +76,7 @@
     {
       "slug": "bandcamp-source",
       "name": "Bandcamp",
-      "version": 14,
+      "version": 15,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -101,7 +101,7 @@
     {
       "slug": "bilibili",
       "name": "Bilibili",
-      "version": 18,
+      "version": 19,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -159,7 +159,7 @@
     {
       "slug": "jamendo",
       "name": "Jamendo Music",
-      "version": 15,
+      "version": 16,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -237,7 +237,7 @@
     {
       "slug": "kuwo-source",
       "name": "Kuwo Music",
-      "version": 18,
+      "version": 19,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -308,7 +308,7 @@
     {
       "slug": "nhaccuatui-source",
       "name": "NhacCuaTui",
-      "version": 17,
+      "version": 18,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -423,7 +423,7 @@
     {
       "slug": "soundcloud",
       "name": "SoundCloud",
-      "version": 25,
+      "version": 26,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -488,7 +488,7 @@
     {
       "slug": "youtube",
       "name": "YouTube",
-      "version": 37,
+      "version": 38,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -530,7 +530,7 @@
     {
       "slug": "zingmp3-source",
       "name": "ZingMP3",
-      "version": 19,
+      "version": 20,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [

@@ -20,13 +20,12 @@ function execute(input) {
     if (genre) {
         var searchUrl = SC_API_BASE + "/search/tracks?q=" + encodeURIComponent(genre) + "&limit=20";
         var rsp = fetchWithAuth(searchUrl);
-        var json = rsp.ok ? safeJsonParse(rsp.text()) : null;
+        var got = scList(rsp);
+        if (got.failure) return got.failure;
         var items = [];
-        if (json && Array.isArray(json.collection)) {
-            for (var i = 0; i < json.collection.length; i++) {
-                var c = parseTrackCard(json.collection[i]);
-                if (c) items.push(c);
-            }
+        for (var i = 0; i < got.list.length; i++) {
+            var c = parseTrackCard(got.list[i]);
+            if (c) items.push(c);
         }
         return Response.success({
             items: items,

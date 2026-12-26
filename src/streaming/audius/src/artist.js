@@ -23,7 +23,8 @@ function execute(input) {
     }
 
     if (!rsp.ok) {
-        return Response.error("Failed to load Audius artist info", { kind: ERROR_KIND.UNAVAILABLE });
+        var kind = rsp.status === 404 ? ERROR_KIND.UNAVAILABLE : ERROR_KIND.NETWORK;
+        return Response.error("Failed to load Audius artist info (HTTP " + rsp.status + ")", { kind: kind });
     }
 
     var json = safeJsonParse(rsp.text());
@@ -35,10 +36,11 @@ function execute(input) {
     var numericId = user.id ? String(user.id) : id;
     var tracksUrl = AUDIUS_API_BASE + "/v1/users/" + encodeURIComponent(numericId) + "/tracks?limit=20&app_name=" + encodeURIComponent(appName);
     var tracksRsp = fetch(tracksUrl);
-    var tracksJson = tracksRsp.ok ? safeJsonParse(tracksRsp.text()) : null;
+    var got = audiusList(tracksRsp);
+    if (got.failure) return got.failure;
 
     var tracks = [];
-    var rawTracks = tracksJson && Array.isArray(tracksJson.data) ? tracksJson.data : [];
+    var rawTracks = got.list;
     for (var i = 0; i < rawTracks.length; i++) {
         var card = parseTrackCard(rawTracks[i]);
         if (card) tracks.push(card);

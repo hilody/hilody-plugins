@@ -19,6 +19,7 @@ function execute(input) {
 
     // 1. Query NCT similar songs endpoint
     var simRes = nctGet("/song/similar/" + id);
+    var failure = simRes.failure;
     if (!simRes.failure && simRes.data && Array.isArray(simRes.data.list)) {
         for (var i = 0; i < simRes.data.list.length; i++) {
             var c = parseTrackCard(simRes.data.list[i]);
@@ -32,11 +33,13 @@ function execute(input) {
     if (!items.length) {
         var detailRes = nctGet("/song/detail/" + id);
         var artist = "";
+        failure = detailRes.failure || failure;
         if (!detailRes.failure && detailRes.data) {
             artist = trimText(detailRes.data.artistName || "");
         }
         if (artist) {
             var searchRes = nctGet("/search/song", { keyword: artist, pageindex: 1, pagesize: 15, correct: "false" });
+            failure = searchRes.failure || failure;
             if (!searchRes.failure && searchRes.data && Array.isArray(searchRes.data.songs)) {
                 for (var j = 0; j < searchRes.data.songs.length; j++) {
                     var tc = parseTrackCard(searchRes.data.songs[j]);
@@ -47,6 +50,8 @@ function execute(input) {
             }
         }
     }
+
+    if (!items.length && failure) return failure;
 
     var result = {
         items: items,

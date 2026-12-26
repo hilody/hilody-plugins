@@ -246,3 +246,15 @@ function followersText(n) {
     var c = compactCount(n);
     return c ? (c + " followers") : "";
 }
+
+// The list of a good answer, or { failure }: a failed load is not an empty list.
+function audiusList(rsp) {
+    if (!rsp.ok) {
+        return { failure: Response.error("Audius HTTP " + rsp.status, { kind: ERROR_KIND.NETWORK }) };
+    }
+    var json = safeJsonParse(rsp.text());
+    if (!json || !Array.isArray(json.data)) {
+        return { failure: Response.error("Invalid Audius response", { kind: ERROR_KIND.INVALID_RESPONSE }) };
+    }
+    return { list: json.data };
+}

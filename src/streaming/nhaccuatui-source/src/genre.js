@@ -20,8 +20,9 @@ function execute(input) {
 
     if (genre) {
         var res = nctGet("/search/song", { keyword: genre, pageindex: 1, pagesize: 25, correct: "false" });
+        if (res.failure) return res.failure;
         var songs = [];
-        if (!res.failure && res.data && Array.isArray(res.data.songs)) {
+        if (res.data && Array.isArray(res.data.songs)) {
             for (var i = 0; i < res.data.songs.length; i++) {
                 var c = parseTrackCard(res.data.songs[i]);
                 if (c) songs.push(c);
