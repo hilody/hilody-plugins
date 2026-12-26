@@ -370,4 +370,9 @@ for (const b of ALL_BODIES) {
   assert.ok(!('temperature' in r.requests[0].body));
 }
 
+{
+  const r = okRun(harness({}), input({ model: 'kimi-k2-thinking' }), [{ sse: BASIC_SSE }]);
+  assert.strictEqual(r.requests[0].body.model, 'kimi-k3.2-flash');
+}
+
 console.log('ok');

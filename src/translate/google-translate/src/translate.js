@@ -10,7 +10,11 @@ load('languages.js');
 
 var FAILURE_RANK = { auth: 1, quota: 2, rateLimited: 3 };
 var FREE_HOSTS = ['translate.googleapis.com', 'translate.google.com'];
-var HAN_RUN = /[\u3400-\u9fff\uf900-\ufaff]+/g;
+// Chinese clauses joined by ，、· stay one piece.
+var HAN_RUN = /[\u3400-\u9fff\uf900-\ufaff]+(?:[，、·][\u3400-\u9fff\uf900-\ufaff]+)*/g;
+// The run stops at 30.9 s: no second pass after this, so the first answer survives.
+var SECOND_PASS_DEADLINE_MS = 20000;
+var SECOND_PASS_TIMEOUT_MS = 5000;
 
 function execute(input) {
   var lines = input && input.lines;
@@ -54,6 +58,7 @@ function execute(input) {
 
 /** Translates via the free Google Translate web endpoint. */
 function translateFree(lines, targetLangCode, serviceHost) {
+  var started = Date.now();
   var host = serviceHost || FREE_HOSTS[0];
   var result = requestFree(host, lines, targetLangCode);
   // Whatever one host refuses, the other may still answer.
@@ -66,7 +71,7 @@ function translateFree(lines, targetLangCode, serviceHost) {
     }
   }
   if (!Array.isArray(result)) return result;
-  translateLeftovers(host, lines, result, targetLangCode);
+  if (Date.now() - started <= SECOND_PASS_DEADLINE_MS) translateLeftovers(host, lines, result, targetLangCode);
   return Response.success(result);
 }
 
@@ -91,7 +96,7 @@ function translateLeftovers(host, lines, results, targetLangCode) {
   if (!pieces.length) return;
   var second;
   try {
-    second = requestFree(host, pieces, targetLangCode, 'zh-CN');
+    second = requestFree(host, pieces, targetLangCode, 'zh-CN', SECOND_PASS_TIMEOUT_MS);
   } catch (e) {
     return; // the first answer is still good
   }
@@ -111,13 +116,14 @@ function translateLeftovers(host, lines, results, targetLangCode) {
 }
 
 // Chinese is written without spaces: "love爱you" must not come back glued.
+// Han, kana, Thai, Burmese, Lao and Khmer take none.
+var WORD_END = /(?![\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Myanmar}\p{Script=Lao}\p{Script=Khmer}])[\p{L}\p{M}\p{N}]$/u;
+var WORD_START = /^(?![\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Myanmar}\p{Script=Lao}\p{Script=Khmer}])[\p{L}\p{N}]/u;
 function joinWords(left, right) {
-  var word = /[0-9A-Za-z\u00c0-\u024f\u1e00-\u1eff]/;
-  if (left && right && word.test(left.charAt(left.length - 1)) && word.test(right.charAt(0))) return left + ' ' + right;
-  return left + right;
+  return WORD_END.test(left) && WORD_START.test(right) ? left + ' ' + right : left + right;
 }
 
-function requestFree(host, lines, targetLangCode, sourceLangCode) {
+function requestFree(host, lines, targetLangCode, sourceLangCode, timeoutMs) {
   var url = 'https://' + host + '/translate_a/t?client=gtx&sl=' + (sourceLangCode || 'auto') +
     '&tl=' + encodeURIComponent(targetLangCode);
   var body = lines.map(function (line) {
@@ -127,13 +133,13 @@ function requestFree(host, lines, targetLangCode, sourceLangCode) {
   var res;
   try {
     res = fetch(url, {
-    method: 'POST',
-    headers: {
-      'content-type': 'application/x-www-form-urlencoded;charset=utf-8',
-      'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-    },
-    body: body,
-    timeout: 25000,
+      method: 'POST',
+      headers: {
+        'content-type': 'application/x-www-form-urlencoded;charset=utf-8',
+        'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+      },
+      body: body,
+      timeout: timeoutMs || 25000,
     });
   } catch (e) {
     return Response.error('Google Translate could not be reached', { kind: 'network' });

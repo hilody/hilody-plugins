@@ -44,6 +44,8 @@ function openAIRequest(systemPrompt, userJson, settings) {
     if (effort === 'auto') {
       effort = info.minEffort === 'minimal' ? 'low' : info.minEffort;
     }
+    // Astra and Sol refuse 'none'
+    if (effort === 'none' && info.minEffort !== 'none') effort = info.minEffort;
     if (effort && effort !== 'auto') {
       body.reasoning_effort = effort;
     }

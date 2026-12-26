@@ -24,6 +24,8 @@ function deepSeekRequest(systemPrompt, userJson, settings) {
       { role: 'user', content: userJson },
     ],
     max_tokens: settings.maxOutputTokens,
+    // DeepSeek thinks unless told not to
+    thinking: { type: info.thinking ? 'enabled' : 'disabled' },
   };
 
   // Thinking models do not accept temperature and require full token budget

@@ -138,11 +138,6 @@
           "value": "qwen-max",
           "title": "Qwen Max",
           "subtitle": "Flagship, best literary nuance and reasoning"
-        },
-        {
-          "value": "qwen-mt-plus",
-          "title": "Qwen MT Plus",
-          "subtitle": "Specialized translation flagship"
         }
       ]
     },

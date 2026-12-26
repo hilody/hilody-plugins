@@ -341,4 +341,9 @@ t('manifest: default prompt in sync, config valid, languages known', () => {
   assert.strictEqual(m.metadata.webPage, 'https://gemini.google.com/');
 }
 
+t('Gemini 3.1 Pro never gets minimal', () => {
+  const body = run({ lines: ['hi there'], to: 'vi' }, { replies: echo, config: { model: 'gemini-3.1-pro-preview', thinking: 'minimal' } }).calls[0].body;
+  assert.strictEqual(body.generationConfig.thinkingConfig.thinkingLevel, 'low');
+});
+
 console.log(`ok ${n} tests`);

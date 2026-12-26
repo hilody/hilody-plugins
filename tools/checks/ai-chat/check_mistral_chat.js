@@ -334,4 +334,9 @@ for (const b of ALL_BODIES) {
   assert.strictEqual(r.requests[0].body.model, 'mistral-small-latest');
 }
 
+{
+  const r = okRun(harness({}), input({ model: 'magistral-medium-latest' }), [{ sse: BASIC_SSE }]);
+  assert.strictEqual(r.requests[0].body.model, 'mistral-medium-latest');
+}
+
 console.log('ok');

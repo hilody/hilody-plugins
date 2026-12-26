@@ -33,7 +33,7 @@ function qwenRequest(systemPrompt, userJson, settings) {
     response_format: { type: 'json_object' },
   };
 
-  // Qwen 3.x and 4 think by default, which is slow and has no JSON mode.
+  // Qwen 3.x and 4 think by default, which is slow.
   if (/^qwen(3\.\d|4)/i.test(model)) body.enable_thinking = false;
 
   if (settings.temperature !== undefined) {

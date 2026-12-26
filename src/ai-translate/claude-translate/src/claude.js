@@ -7,8 +7,8 @@ var CLAUDE_ENDPOINT = 'https://api.anthropic.com/v1/messages';
 var ANTHROPIC_VERSION = '2023-06-01';
 
 var LLM_MODEL_INFO = {
-  'claude-opus-5-6': { temperature: false },
-  'claude-sonnet-5-6': { temperature: false },
+  'claude-opus-5-6': { temperature: false, effort: 'low' },
+  'claude-sonnet-5-6': { temperature: false, effort: 'low' },
   'claude-opus-5-5': { temperature: false },
   'claude-fable-5-2': { temperature: false },
   'claude-sonnet-5-5': { temperature: false },
@@ -41,6 +41,8 @@ function claudeRequest(systemPrompt, userJson, settings) {
   if (info.temperature && settings.temperature !== undefined) {
     body.temperature = settings.temperature;
   }
+  // thinking cannot be turned off and shares max_tokens with the answer
+  if (info.effort) body.output_config = { effort: info.effort };
 
   return body;
 }

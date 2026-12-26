@@ -323,7 +323,7 @@ t('Gemma 500/503 retried on the same key, Gemini not', () => {
 
 t('retired models mapped to their replacements', () => {
   const pairs = [['gemini-3.7-flash', 'gemini-3.8-flash'], ['gemini-3.5-flash', 'gemini-3.6-flash'],
-    ['gemini-2.0-flash', 'gemini-3.5-flash-lite'], ['models/gemini-flash-lite-latest', 'gemini-3.5-flash-lite']];
+    ['gemini-2.0-flash', 'gemini-3.5-flash-lite'], ['gemini-4-argon', 'gemini-4-carbon'], ['models/gemini-flash-lite-latest', 'gemini-3.5-flash-lite']];
   for (const [from, to] of pairs) {
     const r = run([answer('ok')], baseInput({ model: from }));
     success(r);

@@ -43,6 +43,7 @@ function run(input, { replies, config = {} }) {
       url,
       method: options.method,
       headers: options.headers,
+      timeout: options.timeout,
       body,
       jsonBody,
       formParams,
@@ -250,6 +251,54 @@ t('Chinese left inside a line is translated again as Chinese', () => {
 t('Japanese kanji and Chinese targets get no second pass', () => {
   assert.strictEqual(run({ lines: ['君の名は'], to: 'vi' }, { replies: [freeAnswer([['名', 'ja']])] }).calls.length, 1);
   assert.strictEqual(run({ lines: ['hello'], to: 'zh-Hans' }, { replies: [freeAnswer([['你好', 'en']])] }).calls.length, 1);
+});
+
+const texts = (r) => r.result.ok.map((x) => x.text);
+const twoPasses = (first, second, to = 'vi') => run({ lines: ['x'], to }, { replies: [freeAnswer([[first, 'en']]), second] });
+
+t('second pass that fails, miscounts or returns nothing keeps the first answer', () => {
+  const down = () => { throw new Error('net'); };
+  for (const second of [down, makeResponse(500, {}), freeAnswer([['a', 'zh-CN'], ['b', 'zh-CN']]), freeAnswer([['', 'zh-CN']])]) {
+    assert.deepStrictEqual(texts(twoPasses('yêu 你 nhiều', second)), ['yêu 你 nhiều']);
+  }
+});
+
+t('a kana line is left alone even when detected as another language', () => {
+  assert.strictEqual(run({ lines: ['君の name'], to: 'vi' }, { replies: [freeAnswer([['君 tên', 'en']])] }).calls.length, 1);
+});
+
+t('words of non-Latin scripts keep their space; Thai, Burmese, Lao, Khmer take none', () => {
+  const em = (word) => freeAnswer([[word, 'zh-CN']]);
+  assert.deepStrictEqual(texts(twoPasses('люблю你очень', em('тебя'), 'ru')), ['люблю тебя очень']);
+  assert.deepStrictEqual(texts(twoPasses('αγαπώ你πολύ', em('εσένα'), 'el')), ['αγαπώ εσένα πολύ']);
+  for (const [word, to] of [['ไทย', 'th'], ['မြန်', 'my'], ['ລາວ', 'lo'], ['ខ្មែរ', 'km']]) {
+    assert.deepStrictEqual(texts(twoPasses(word + '你' + word, em(word), 'my')), [word + word + word], to);
+  }
+});
+
+t('Chinese clauses joined by ，、· are sent whole', () => {
+  const r = twoPasses('say 你好，世界、朋友·啊 now', freeAnswer([['xin chào', 'zh-CN']]));
+  assert.deepStrictEqual(r.calls[1].formParams.q, ['你好，世界、朋友·啊']);
+});
+
+t('second pass: short timeout, skipped when the first answer came late', () => {
+  const answers = () => [freeAnswer([['yêu 你', 'en']]), freeAnswer([['em', 'zh-CN']])];
+  const timeouts = [];
+  const spy = answers().map((a) => (req) => { timeouts.push(req.timeout); return a; });
+  run({ lines: ['x'], to: 'vi' }, { replies: spy });
+  assert.deepStrictEqual(timeouts, [25000, 5000]);
+
+  const realNow = Date.now;
+  let now = 0;
+  Date.now = () => now;
+  try {
+    const [first, second] = answers();
+    const late = run({ lines: ['x'], to: 'vi' }, { replies: [() => { now = 20001; return first; }, second] });
+    assert.strictEqual(late.calls.length, 1);
+    assert.deepStrictEqual(texts(late), ['yêu 你']);
+  } finally {
+    Date.now = realNow;
+  }
 });
 
 console.log('check_google_translate: ' + n + ' tests passed');

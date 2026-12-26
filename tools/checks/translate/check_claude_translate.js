@@ -141,4 +141,22 @@ t('no credit (402 or 400) moves to the next key', () => {
   }
 });
 
+t('5.6 models: low effort, no temperature', () => {
+  const body = (model) => run({ lines: ['hi there'], to: 'vi' }, { replies: echo, config: { model } }).calls[0].body;
+  for (const model of ['claude-opus-5-6', 'claude-sonnet-5-6']) {
+    assert.deepStrictEqual(body(model).output_config, { effort: 'low' }, model);
+    assert.ok(!('temperature' in body(model)), model);
+  }
+  assert.ok(!('output_config' in body('claude-haiku-4-5')));
+});
+
+t('a plain 400 does not try the next key', () => {
+  const { result, calls } = run({ lines: ['hi there'], to: 'vi' }, {
+    replies: [makeResponse(400, { error: { message: 'bad field' } }), echo],
+    config: { apiKeys: 'a, b' },
+  });
+  assert.strictEqual(calls.length, 1);
+  assert.strictEqual(result.kind, 'invalidResponse');
+});
+
 console.log('ok ' + n + ' tests');

@@ -6,7 +6,6 @@ load('qwen.js');
 
 var MODELS = [
   'qwen-plus', 'qwen3.8-flash', 'qwen3.7-plus', 'qwen4-max', 'qwen-max',
-  'qwen-mt-plus',
   'custom',
 ];
 var DEFAULT_MODEL = 'qwen-plus';
@@ -196,6 +195,7 @@ function readApiKeys() {
 var RETIRED_MODELS = {
   'qwen-turbo': 'qwen3.8-flash',
   'qwen-mt-turbo': 'qwen-plus',
+  'qwen-mt-plus': 'qwen-plus', // Qwen-MT takes no system message
   'qwen2.5-72b-instruct': 'qwen-plus',
   'qwen2.5-32b-instruct': 'qwen-plus',
   'qwen2.5-14b-instruct': 'qwen-plus',
