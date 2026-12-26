@@ -75,6 +75,25 @@ function kuwoJson(url) {
     return { failure: Response.error("Invalid Kuwo Music response", { kind: ERROR_KIND.INVALID_RESPONSE }) };
 }
 
+// The song record of an ID as { song }, null when Kuwo has none, or { failure }.
+function kuwoSong(id) {
+    var got = kuwoJson("https://musicpay.kuwo.cn/music.pay?op=query&action=play&ids=" + encodeURIComponent(id));
+    if (got.failure) return got;
+    return { song: Array.isArray(got.json.songs) ? got.json.songs[0] || null : null };
+}
+
+// The card of a song link. Without its record the song can still play, under its number.
+function linkedTrackCard(id) {
+    return parseTrackCard(kuwoSong(id).song) || {
+        kind: "track",
+        id: id,
+        title: "Kuwo Track #" + id,
+        artists: [],
+        artworkUrl: "",
+        webUrl: "https://www.kuwo.cn/play_detail/" + id
+    };
+}
+
 // Storage helpers (Quota-safe < 64 KiB)
 var CACHE_PREFIX = "kw:";
 
@@ -197,8 +216,8 @@ function parseTrackCard(item) {
         artworkUrl = "https://img1.kuwo.cn/star/albumcover/" + item.web_albumpic_short;
     } else if (item.hts_MVPIC) {
         artworkUrl = item.hts_MVPIC;
-    } else if (item.pic || item.cover) {
-        artworkUrl = item.pic || item.cover;
+    } else if (item.pic || item.cover || item.albumPic) {
+        artworkUrl = item.pic || item.cover || item.albumPic;
     }
 
     artworkUrl = upgradeArtworkUrl(artworkUrl);

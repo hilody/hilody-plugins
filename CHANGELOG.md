@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- **Kuwo Music v20** — A song opened from a link shows its name, artist and cover instead of its number.
 - **NhacCuaTui v19** — Artist pages show the artist's own name and picture, also for artists without songs.
 - **SoundCloud v27** — The oldest songs, whose ID has fewer than five digits, play again.
 - **Failed loads** (Audius, Bilibili, Jamendo, Kuwo, NhacCuaTui, SoundCloud, YouTube, ZingMP3, Color Coded Lyrics, J-Lyric, PetitLyrics) now show an error instead of an empty page or "no lyrics".

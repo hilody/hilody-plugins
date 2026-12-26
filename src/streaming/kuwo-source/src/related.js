@@ -16,9 +16,9 @@ function execute(input) {
     }
 
     // The song record by ID names its artist; a text search for the number finds nothing.
-    var info = kuwoJson("https://musicpay.kuwo.cn/music.pay?op=query&action=play&ids=" + encodeURIComponent(id));
+    var info = kuwoSong(id);
     if (info.failure) return info.failure;
-    var song = Array.isArray(info.json.songs) ? info.json.songs[0] : null;
+    var song = info.song;
     if (!song) {
         return Response.error("Kuwo Music has no song " + id, { kind: ERROR_KIND.UNAVAILABLE });
     }
