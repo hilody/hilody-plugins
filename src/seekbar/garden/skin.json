@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "garden",
-  "version": 2,
+  "version": 3,
   "name": "Vườn hoa",
   "author": "hilody",
   "license": "CC0-1.0",
@@ -27,6 +27,10 @@
       "image": "assets/thumb.webp",
       "frames": 22,
       "fps": 12,
+      "loop": [
+        8,
+        17
+      ],
       "paused": 0,
       "size": [
         30.9,

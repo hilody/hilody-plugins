@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- `cat`, `rocket` and `garden` no longer flash their resting picture while music plays: new thumb key `loop`. Older app versions ignore it and play as before.
 - `garden` tilts the can and waters the flowers during playback. The can stands upright when paused.
 - `fish`, `rocket`, `ghost` and `sakura-strands`: the thumb bobs (`ghost` also sways).
 - `nebula-strands` pulses, `cassette` and `car` bounce, and `flame`, `heartbeat`, `notes` and `starfall` spawn particles with the music.

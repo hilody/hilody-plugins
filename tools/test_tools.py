@@ -258,6 +258,11 @@ def test_motion_checks() -> None:
 
     m, f = thumb_skin(bob=[6, 8], sway=[15, 1], bounce=[0, 0.3], pulse=0.4, grow=[0.2, 1])
     check.validate("demo", m, f, expected_part="seekbar")
+    m, f = thumb_skin(frames=4, loop=[1, 3])
+    check.validate("demo", m, f, expected_part="seekbar")
+    for loop in ([1, 4], [3, 1], [-1, 2], [1], 1, [True, 2]):
+        m, f = thumb_skin(frames=4, loop=loop)
+        expect_problem(f"loop {loop}", m, f, "seekbar.thumb.loop")
     lottie = json.dumps(
         {"v": "5.7", "fr": 30, "ip": 0, "op": 30, "w": 32, "h": 32, "layers": [{"ty": 3, "ind": 1, "ks": {}}]}
     ).encode("utf-8")

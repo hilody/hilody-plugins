@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "rocket",
-  "version": 7,
+  "version": 8,
   "name": "Tàu vũ trụ",
   "author": "hilody",
   "license": "CC0-1.0",
@@ -39,6 +39,10 @@
         0.4
       ],
       "tint": "onSurface",
+      "loop": [
+        1,
+        3
+      ],
       "paused": 0,
       "bob": [
         2,
