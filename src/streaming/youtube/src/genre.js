@@ -23,9 +23,14 @@ function execute(input) {
     if (genreQuery) {
         var searchUrl = YT_BASE + "/results?search_query=" + encodeURIComponent(genreQuery) + "&hl=" + YT_PREFERRED_HL + "&gl=" + getYoutubeGl();
         var searchRsp = fetch(searchUrl, { headers: buildPreferredHeaders() });
-        var searchHtml = searchRsp.text();
-        var initialData = extractInitialDataFromHtml(searchHtml);
-        var parsed = initialData ? parseCardsFromInitialData(initialData) : { items: [], next: null };
+        if (!searchRsp.ok) {
+            return Response.error("Failed to load YouTube genre (" + searchRsp.status + ")", { kind: ERROR_KIND.NETWORK });
+        }
+        var initialData = extractInitialDataFromHtml(searchRsp.text());
+        if (!initialData) {
+            return Response.error("Invalid YouTube genre response", { kind: ERROR_KIND.INVALID_RESPONSE });
+        }
+        var parsed = parseCardsFromInitialData(initialData);
 
         return Response.success({
             items: parsed.items,

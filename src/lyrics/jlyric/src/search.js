@@ -82,6 +82,8 @@ function execute(input) {
       if (r3.items && r3.items.length > 0) {
         return Response.success(r3.items);
       }
+      var failure = r2.failure || r3.failure;
+      if (failure) return failure;
     }
     return Response.success([]);
   }

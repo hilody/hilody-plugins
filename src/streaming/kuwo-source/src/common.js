@@ -64,6 +64,17 @@ function kuwoGet(url, headers) {
     return { res: res };
 }
 
+// The JSON of one GET, or { failure }.
+function kuwoJson(url) {
+    var got = kuwoGet(url);
+    if (got.failure) return got;
+    try {
+        var json = got.res.json();
+        if (json) return { json: json };
+    } catch (e) {}
+    return { failure: Response.error("Invalid Kuwo Music response", { kind: ERROR_KIND.INVALID_RESPONSE }) };
+}
+
 // Storage helpers (Quota-safe < 64 KiB)
 var CACHE_PREFIX = "kw:";
 

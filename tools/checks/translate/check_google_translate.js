@@ -187,7 +187,8 @@ t('cloud endpoint: used when apiKeys are provided', () => {
   });
 
   assert.strictEqual(calls.length, 1);
-  assert(calls[0].url.startsWith('https://translation.googleapis.com/language/translate/v2?key=my-key-1'));
+  assert.strictEqual(calls[0].url, 'https://translation.googleapis.com/language/translate/v2');
+  assert.strictEqual(calls[0].headers['x-goog-api-key'], 'my-key-1');
   assert.strictEqual(calls[0].jsonBody.target, 'vi');
   assert.deepStrictEqual(calls[0].jsonBody.q, ['Hello cloud', 'Another line']);
   assert.deepStrictEqual(result.ok, [
@@ -209,9 +210,16 @@ t('cloud endpoint: key rotation on 401/403 auth failure', () => {
   });
 
   assert.strictEqual(calls.length, 2);
-  assert(calls[0].url.includes('key=bad-key'));
-  assert(calls[1].url.includes('key=good-key'));
+  assert.deepStrictEqual(calls.map((c) => c.headers['x-goog-api-key']), ['bad-key', 'good-key']);
   assert.strictEqual(result.ok[0].text, 'ok Hello world');
+});
+
+t('cloud endpoint: a rate limit is shown over an earlier 400', () => {
+  const { result } = run({ lines: ['Hello world'], to: 'vi' }, {
+    replies: [makeResponse(400, { error: { message: 'API key not valid' } }), makeResponse(429, { error: { message: 'slow down' } })],
+    config: { apiKeys: 'k1, k2' },
+  });
+  assert.strictEqual(result.kind, 'rateLimited');
 });
 
 t('cloud endpoint: all keys failing returns auth error', () => {

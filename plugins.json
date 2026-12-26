@@ -78,7 +78,7 @@
     {
       "slug": "audius",
       "name": "Audius",
-      "version": 19,
+      "version": 20,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -114,7 +114,7 @@
     {
       "slug": "bandcamp-source",
       "name": "Bandcamp",
-      "version": 14,
+      "version": 15,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -139,7 +139,7 @@
     {
       "slug": "bilibili",
       "name": "Bilibili",
-      "version": 18,
+      "version": 19,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -261,7 +261,7 @@
     {
       "slug": "claude-translate",
       "name": "Claude Translate",
-      "version": 8,
+      "version": 9,
       "apiVersion": 1,
       "type": "ai-translate",
       "hosts": [
@@ -279,7 +279,7 @@
     {
       "slug": "colorcodedlyrics",
       "name": "Color Coded Lyrics",
-      "version": 6,
+      "version": 7,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [
@@ -296,7 +296,7 @@
     {
       "slug": "deepl-translate",
       "name": "DeepL Translate",
-      "version": 8,
+      "version": 9,
       "apiVersion": 1,
       "type": "translate",
       "hosts": [
@@ -386,7 +386,7 @@
     {
       "slug": "gemini-chat",
       "name": "Gemini Chat",
-      "version": 4,
+      "version": 5,
       "apiVersion": 1,
       "type": "ai-chat",
       "hosts": [
@@ -454,7 +454,7 @@
     {
       "slug": "google-translate",
       "name": "Google Translate",
-      "version": 6,
+      "version": 7,
       "apiVersion": 1,
       "type": "translate",
       "hosts": [
@@ -524,7 +524,7 @@
     {
       "slug": "immersive-translate",
       "name": "Immersive Translate",
-      "version": 6,
+      "version": 7,
       "apiVersion": 1,
       "type": "translate",
       "hosts": [
@@ -566,7 +566,7 @@
     {
       "slug": "jamendo",
       "name": "Jamendo Music",
-      "version": 15,
+      "version": 16,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -622,7 +622,7 @@
     {
       "slug": "jlyric",
       "name": "J-Lyric",
-      "version": 6,
+      "version": 7,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [
@@ -753,7 +753,7 @@
     {
       "slug": "kuwo-source",
       "name": "Kuwo Music",
-      "version": 18,
+      "version": 19,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -965,7 +965,7 @@
     {
       "slug": "musixmatch",
       "name": "Musixmatch",
-      "version": 7,
+      "version": 8,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [
@@ -1058,7 +1058,7 @@
     {
       "slug": "nhaccuatui-source",
       "name": "NhacCuaTui",
-      "version": 17,
+      "version": 18,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -1111,7 +1111,7 @@
     {
       "slug": "openai-compatible-chat",
       "name": "OpenAI-compatible",
-      "version": 3,
+      "version": 4,
       "apiVersion": 1,
       "type": "ai-chat",
       "hosts": [
@@ -1185,7 +1185,7 @@
     {
       "slug": "petitlyrics",
       "name": "PetitLyrics",
-      "version": 5,
+      "version": 6,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [
@@ -1320,7 +1320,7 @@
     {
       "slug": "soundcloud",
       "name": "SoundCloud",
-      "version": 25,
+      "version": 26,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -1340,7 +1340,7 @@
     {
       "slug": "spotify",
       "name": "Spotify",
-      "version": 7,
+      "version": 8,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [
@@ -1551,7 +1551,7 @@
     {
       "slug": "youtube",
       "name": "YouTube",
-      "version": 37,
+      "version": 38,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -1629,7 +1629,7 @@
     {
       "slug": "zingmp3-source",
       "name": "ZingMP3",
-      "version": 19,
+      "version": 20,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [

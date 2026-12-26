@@ -3,7 +3,7 @@
     "apiVersion": 1,
     "type": "translate",
     "name": "DeepL Translate",
-    "version": 8,
+    "version": 9,
     "hosts": [
       "api-free.deepl.com",
       "api.deepl.com",

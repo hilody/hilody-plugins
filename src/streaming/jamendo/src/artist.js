@@ -51,14 +51,13 @@ function execute(input) {
             order: "popularity_total",
             audioformat: getAudioQuality()
         });
-        if (!fetchByName.failure) {
-            var nameList = (fetchByName.json && Array.isArray(fetchByName.json.results)) ? fetchByName.json.results : [];
-            for (var j = 0; j < nameList.length; j++) {
-                var c = parseJamendoTrack(nameList[j]);
-                if (c) {
-                    if (!artworkUrl && c.artworkUrl) artworkUrl = c.artworkUrl;
-                    items.push(c);
-                }
+        if (fetchByName.failure) return fetchByName.failure;
+        var nameList = (fetchByName.json && Array.isArray(fetchByName.json.results)) ? fetchByName.json.results : [];
+        for (var j = 0; j < nameList.length; j++) {
+            var c = parseJamendoTrack(nameList[j]);
+            if (c) {
+                if (!artworkUrl && c.artworkUrl) artworkUrl = c.artworkUrl;
+                items.push(c);
             }
         }
     }

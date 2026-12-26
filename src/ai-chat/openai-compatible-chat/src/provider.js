@@ -23,7 +23,10 @@ var SERVER_TOOL_MODEL_RES = [
   /compound/,              // Groq compound (built-in search / code tools)
   /-search-preview/,       // OpenAI search previews
   /-search-api/,           // OpenAI search API models
-  /deep-research/          // OpenAI deep research (web search by design)
+  /deep-research/,         // OpenAI deep research (web search by design)
+  /computer-use/,
+  /web[-_]?search/,
+  /code[-_]?exec/
 ];
 
 function isServerToolModel(model) {

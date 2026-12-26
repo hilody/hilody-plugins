@@ -151,4 +151,14 @@ t('manifest: contract limits, languages map to targets, config valid', () => {
   }
 });
 
+t('a refused or spent key hands over to the next one, each with its own host', () => {
+  for (const status of [403, 456, 429]) {
+    const { result, calls } = run({ lines: ['hi there'], to: 'vi' },
+      { replies: [makeResponse(status, {}), echo], config: { apiKey: ['a:fx', ' ', 'b'] } });
+    assert.ok(result.ok, JSON.stringify(result));
+    assert.deepStrictEqual(calls.map((c) => c.headers.authorization), ['DeepL-Auth-Key a:fx', 'DeepL-Auth-Key b']);
+    assert.strictEqual(calls[1].url, 'https://api.deepl.com/v2/translate');
+  }
+});
+
 console.log(`ok ${n} tests`);

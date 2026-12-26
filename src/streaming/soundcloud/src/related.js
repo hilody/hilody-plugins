@@ -16,12 +16,9 @@ function execute(input) {
     var relUrl = SC_API_BASE + "/tracks/" + encodeURIComponent(id) + "/related?limit=20";
     var rsp = fetchWithAuth(relUrl);
 
-    if (!rsp.ok) {
-        return Response.error("Failed to load related tracks from SoundCloud (HTTP " + rsp.status + ")", { kind: ERROR_KIND.NETWORK });
-    }
-
-    var json = safeJsonParse(rsp.text());
-    var rawTracks = json && Array.isArray(json.collection) ? json.collection : [];
+    var got = scList(rsp);
+    if (got.failure) return got.failure;
+    var rawTracks = got.list;
     var items = [];
     var seen = {};
 

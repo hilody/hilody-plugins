@@ -71,7 +71,7 @@ function callClaude(request, settings, budget) {
 
     var failure = readFailure(res);
     if (!failure.nextKey) return failure;
-    if (!best || FAILURE_RANK[failure.kind] > FAILURE_RANK[best.kind]) best = failure;
+    if (!best || FAILURE_RANK[failure.kind] > (FAILURE_RANK[best.kind] || 0)) best = failure;
   }
   return best || { error: 'No usable Anthropic API key', kind: 'auth' };
 }

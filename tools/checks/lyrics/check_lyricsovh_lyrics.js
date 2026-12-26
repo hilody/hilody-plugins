@@ -1,4 +1,5 @@
 // Offline unit tests + live smoke tests for src/lyrics/lyricsovh:
+// Set LIVE=1 to run the live network tests too.
 // `node tools/checks/lyrics/check_lyricsovh_lyrics.js`
 const fs = require('fs');
 const path = require('path');
@@ -414,7 +415,7 @@ t('lyrics.js handles 404, empty lyrics, invalid ID, and HTTP errors', () => {
 
 // === Live network tests ===
 
-t('live search by text via api.lyrics.ovh/suggest', () => {
+if (process.env.LIVE) t('live search by text via api.lyrics.ovh/suggest', () => {
   const searchMod = loadModule(searchCode, { fetch: syncLiveFetch });
   const res = searchMod.execute({ text: 'Coldplay Adventure of a Lifetime' });
   assert.ok(Array.isArray(res.ok) && res.ok.length > 0, 'Expected live suggest results');
@@ -432,7 +433,7 @@ t('live search by text via api.lyrics.ovh/suggest', () => {
   assert.ok(hasMatch, 'Expected Coldplay - Adventure of a Lifetime in suggest results');
 });
 
-t('live auto-lookup + lyrics fetch end-to-end (Coldplay - Adventure of a Lifetime)', () => {
+if (process.env.LIVE) t('live auto-lookup + lyrics fetch end-to-end (Coldplay - Adventure of a Lifetime)', () => {
   const searchMod = loadModule(searchCode, { fetch: syncLiveFetch });
   const lyricsMod = loadModule(lyricsCode, { fetch: syncLiveFetch });
 
@@ -457,7 +458,7 @@ t('live auto-lookup + lyrics fetch end-to-end (Coldplay - Adventure of a Lifetim
   assert.ok(!/^Paroles de la chanson/i.test(lyrRes.ok.data), 'Boilerplate header must be stripped');
 });
 
-t('live lyrics fetch with slash in artist name (AC/DC - Back in Black)', () => {
+if (process.env.LIVE) t('live lyrics fetch with slash in artist name (AC/DC - Back in Black)', () => {
   const lyricsMod = loadModule(lyricsCode, { fetch: syncLiveFetch });
   const id = lyricsMod.encodeTrackId('AC/DC', 'Back in Black');
   assertValidId(id);
@@ -468,7 +469,7 @@ t('live lyrics fetch with slash in artist name (AC/DC - Back in Black)', () => {
   assert.ok(lyrRes.ok.data.toLowerCase().includes('back in black'));
 });
 
-t('live lyrics fetch returns null on 404 non-existent track', () => {
+if (process.env.LIVE) t('live lyrics fetch returns null on 404 non-existent track', () => {
   const lyricsMod = loadModule(lyricsCode, { fetch: syncLiveFetch });
   const id = lyricsMod.encodeTrackId('NoSuchArtist99999XYZ', 'NoSuchTrack99999XYZ');
   const lyrRes = lyricsMod.execute(id);

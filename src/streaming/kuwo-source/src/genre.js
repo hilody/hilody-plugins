@@ -20,17 +20,13 @@ function execute(input) {
         var searchUrl = "https://search.kuwo.cn/r.s?client=kt&all=" + encodeURIComponent(genre) +
             "&pn=0&rn=25&vipver=1&ft=music&encoding=utf8&rformat=json&mobi=1";
 
-        var resWrap = kuwoGet(searchUrl);
+        var got = kuwoJson(searchUrl);
+        if (got.failure) return got.failure;
+        var abslist = Array.isArray(got.json.abslist) ? got.json.abslist : [];
         var songs = [];
-        if (!resWrap.failure && resWrap.res) {
-            try {
-                var json = resWrap.res.json();
-                var abslist = (json && Array.isArray(json.abslist)) ? json.abslist : [];
-                for (var i = 0; i < abslist.length; i++) {
-                    var card = parseTrackCard(abslist[i]);
-                    if (card) songs.push(card);
-                }
-            } catch (e) {}
+        for (var i = 0; i < abslist.length; i++) {
+            var card = parseTrackCard(abslist[i]);
+            if (card) songs.push(card);
         }
         return Response.success({
             items: songs,

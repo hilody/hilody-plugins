@@ -1,4 +1,5 @@
 // Smoke test of src/lyrics/qqmusic/src/lyrics.js and search.js: `node tools/check_qqmusic_lyrics.js`.
+// Set LIVE=1 to run the live network tests too.
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
@@ -231,7 +232,7 @@ function syncLiveFetch(url, opts = {}) {
   };
 }
 
-test('live QQ Music API search and lyrics smoke test', () => {
+if (process.env.LIVE) test('live QQ Music API search and lyrics smoke test', () => {
   const Response = {
     success: (v) => ({ ok: v }),
     error: (m, o) => ({ error: m, ...o }),

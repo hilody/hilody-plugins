@@ -171,7 +171,7 @@ function requestFree(host, lines, targetLangCode, sourceLangCode, timeoutMs) {
 
 /** Translates via Google Cloud Translation API v2 with automatic key rotation. */
 function translateCloud(lines, targetLangCode, apiKeys) {
-  var urlBase = 'https://translation.googleapis.com/language/translate/v2?key=';
+  var url = 'https://translation.googleapis.com/language/translate/v2';
   var body = JSON.stringify({
     q: lines,
     target: targetLangCode,
@@ -182,9 +182,10 @@ function translateCloud(lines, targetLangCode, apiKeys) {
 
   for (var k = 0; k < apiKeys.length; k++) {
     var key = apiKeys[k];
-    var res = fetch(urlBase + encodeURIComponent(key), {
+    var res = fetch(url, {
       method: 'POST',
       headers: {
+        'x-goog-api-key': key,
         'content-type': 'application/json',
       },
       body: body,
@@ -217,7 +218,7 @@ function translateCloud(lines, targetLangCode, apiKeys) {
     var fail = failure(res, 'Google Cloud Translation');
     var isKeyError = res.status === 401 || res.status === 403 || res.status === 429 || res.status === 400;
     if (!isKeyError) return fail;
-    if (!bestFailure || FAILURE_RANK[fail.kind] > FAILURE_RANK[bestFailure.kind]) {
+    if (!bestFailure || FAILURE_RANK[fail.kind] > (FAILURE_RANK[bestFailure.kind] || 0)) {
       bestFailure = fail;
     }
   }

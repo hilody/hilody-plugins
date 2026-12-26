@@ -14,19 +14,20 @@ function execute(input) {
     }
 
     var infoRes = zingGet("/song/get/info", { id: id });
-    var artistName = "";
-    if (!infoRes.failure && infoRes.data) {
-        artistName = trimText(infoRes.data.artistsNames || (infoRes.data.artists && infoRes.data.artists[0] && infoRes.data.artists[0].name) || "");
-    }
-    if (!artistName) artistName = "V-Pop";
+    if (infoRes.failure) return infoRes.failure;
+    var info = infoRes.data || {};
+    var artistName = trimText(info.artistsNames || (info.artists && info.artists[0] && info.artists[0].name) || "");
 
-    var searchRes = zingGet("/search/multi", { q: artistName });
     var items = [];
-    var rawSongs = searchRes.data && Array.isArray(searchRes.data.songs) ? searchRes.data.songs : [];
-    for (var i = 0; i < rawSongs.length; i++) {
-        var card = parseTrackCard(rawSongs[i]);
-        if (card && card.id !== id) {
-            items.push(card);
+    if (artistName) {
+        var searchRes = zingGet("/search/multi", { q: artistName });
+        if (searchRes.failure) return searchRes.failure;
+        var rawSongs = searchRes.data && Array.isArray(searchRes.data.songs) ? searchRes.data.songs : [];
+        for (var i = 0; i < rawSongs.length; i++) {
+            var card = parseTrackCard(rawSongs[i]);
+            if (card && card.id !== id) {
+                items.push(card);
+            }
         }
     }
 

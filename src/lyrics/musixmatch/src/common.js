@@ -30,6 +30,9 @@ function cfg(key) {
   return v.trim();
 }
 
+// Set when token.get failed: the rest of this run uses the shared token.
+var sharedOnly = false;
+
 function getToken(forceRefresh) {
   var userCfg = cfg('userToken');
   if (userCfg) return userCfg;
@@ -39,6 +42,7 @@ function getToken(forceRefresh) {
     if (cached && typeof cached === 'string' && cached.trim() !== '') {
       return cached.trim();
     }
+    if (sharedOnly) return DEFAULT_TOKEN;
   }
 
   var res;
@@ -63,8 +67,13 @@ function getToken(forceRefresh) {
     } catch (e) {}
   }
 
-  localStorage.setItem('mxm_token', DEFAULT_TOKEN);
+  // Not saved: the next run asks for its own token again.
+  sharedOnly = true;
   return DEFAULT_TOKEN;
+}
+
+function userTokenRefused() {
+  return Response.error('Musixmatch refused your user token', { kind: 'auth' });
 }
 
 function mxmGet(endpoint, params, isRetry, timeout) {
@@ -95,6 +104,10 @@ function mxmGet(endpoint, params, isRetry, timeout) {
     return { failure: Response.error('rate limited by Musixmatch', { kind: 'rateLimited', retryAfterSec: retryAfter }) };
   }
 
+  if ((res.status === 401 || res.status === 402) && cfg('userToken')) {
+    return { failure: userTokenRefused() };
+  }
+
   if (res.status !== 200) {
     return { failure: Response.error('HTTP ' + res.status + ' from Musixmatch', { kind: 'server' }) };
   }
@@ -118,6 +131,10 @@ function mxmGet(endpoint, params, isRetry, timeout) {
       getToken(true);
       return mxmGet(endpoint, params, true);
     }
+  }
+
+  if ((statusCode === 401 || statusCode === 402) && cfg('userToken')) {
+    return { failure: userTokenRefused() };
   }
 
   if (statusCode === 429) {

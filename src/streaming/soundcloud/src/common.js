@@ -342,3 +342,15 @@ function followersText(n) {
     var c = compactCount(n);
     return c ? (c + " followers") : "";
 }
+
+// The collection of a good answer, or { failure }: a failed load is not an empty list.
+function scList(rsp) {
+    if (!rsp.ok) {
+        return { failure: Response.error("SoundCloud HTTP " + rsp.status, { kind: ERROR_KIND.NETWORK }) };
+    }
+    var json = safeJsonParse(rsp.text());
+    if (!json || !Array.isArray(json.collection)) {
+        return { failure: Response.error("Invalid SoundCloud response", { kind: ERROR_KIND.INVALID_RESPONSE }) };
+    }
+    return { list: json.collection };
+}

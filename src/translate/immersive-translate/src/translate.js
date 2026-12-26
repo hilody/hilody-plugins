@@ -194,6 +194,7 @@ function translateBabelFast(lines, target, token, model) {
   var results = [];
   for (var k = 0; k < lines.length; k++) {
     var translatedText = typeof byId[k] === 'string' ? byId[k].trim() : '';
+    if (!translatedText && hasWords(lines[k])) return noTranslation(model.name);
     results.push({
       text: decodeHtml(translatedText || lines[k]),
     });
@@ -235,8 +236,10 @@ function translateDeepL(lines, target, token, model) {
   var results = [];
   for (var i = 0; i < lines.length; i++) {
     var t = translations[i];
+    var translated = String((t && t.text) || '').trim();
+    if (!translated && hasWords(lines[i])) return noTranslation(model.name);
     results.push({
-      text: decodeHtml(String((t && t.text) || '').trim()),
+      text: decodeHtml(translated),
       detected: detectedTag(t && t.detected_source_language),
     });
   }
@@ -306,14 +309,23 @@ function translateLLM(lines, target, token, model) {
     }
   }
 
+  // A reply without numbers counts only when it has one line per input line.
+  var plain = outLines.filter(function (l) { return l.trim(); });
+  if (Object.keys(parsedMap).length === 0 && plain.length === lines.length) parsedMap = plain;
+
   var results = [];
   for (var k = 0; k < lines.length; k++) {
-    var text = parsedMap[k] !== undefined ? parsedMap[k] : (outLines[k] || lines[k]);
+    if (!parsedMap[k] && hasWords(lines[k])) return noTranslation(model.name);
+    var text = parsedMap[k] || lines[k];
     results.push({
       text: decodeHtml(String(text).trim()),
     });
   }
   return Response.success(results);
+}
+
+function noTranslation(name) {
+  return Response.error(name + ' left lines without a translation', { kind: 'invalidResponse' });
 }
 
 function failure(res, name) {

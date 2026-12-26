@@ -19,11 +19,11 @@ function execute(id) {
   if (got.failure) return got.failure;
 
   var xml = got.xml;
-  if (!xml) return Response.success(null);
-
+  // "No lyrics" is cached by the app, so an error answer must not look like it.
   var statusMatch = xml.match(/<status>([\s\S]*?)<\/status>/);
-  if (!statusMatch || statusMatch[1] !== '00000000') {
-    return Response.success(null);
+  if (!statusMatch) return invalidResponse('no status in the PetitLyrics answer');
+  if (statusMatch[1] !== '00000000') {
+    return Response.error('PetitLyrics status ' + statusMatch[1], { kind: 'server' });
   }
 
   var songMatch = xml.match(/<song>[\s\S]*?<\/song>/);
@@ -40,11 +40,13 @@ function execute(id) {
   var b64Data = dataMatch[1].trim();
   if (b64Data === '') return Response.success(null);
 
+  var plainFailure = null;
   var plainProvider = function() {
     var gotTxt = petitPost({
       key_lyricsId: idStr,
       lyricsType: '1'
     });
+    plainFailure = gotTxt.failure || null;
     if (gotTxt.failure || !gotTxt.xml) return null;
     var txtMatch = gotTxt.xml.match(/<lyricsData>([\s\S]*?)<\/lyricsData>/);
     if (!txtMatch) return null;
@@ -53,7 +55,7 @@ function execute(id) {
 
   var result = decodeLyricsData(typeStr, b64Data, plainProvider);
   if (!result || !result.data) {
-    return Response.success(null);
+    return plainFailure || Response.success(null);
   }
 
   return Response.success(result);
