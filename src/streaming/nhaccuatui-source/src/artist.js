@@ -7,7 +7,7 @@ function execute(input) {
         return Response.error("Thiếu mã hoặc tên nghệ sĩ", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
-    var cacheKey = "art:" + id;
+    var cacheKey = "art2:" + id;
     var cached = cacheGet(cacheKey);
     if (cached) {
         return Response.success(cached);
@@ -39,8 +39,10 @@ function execute(input) {
             }
         }
 
+        // A shared song's line names several people: take the entry with this ID.
+        var own = songs.length ? songs[0].artists.filter(function (x) { return x.id === id; })[0] : null;
         if (songs.length && songs[0].artist) {
-            artistName = songs[0].artist;
+            artistName = own ? own.title : songs[0].artist;
             artworkUrl = songs[0].artworkUrl || "";
         }
     } else {

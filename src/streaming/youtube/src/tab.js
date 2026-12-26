@@ -51,7 +51,7 @@ function parseTwoRowItem(item) {
         kind: "track",
         id: videoId,
         title: title,
-        artists: artist ? [{ id: parsed.channelId || "", title: artist }] : [],
+        artists: parsed.artists,
         artworkUrl: artworkUrl,
         webUrl: YT_BASE + "/watch?v=" + videoId
     };
@@ -308,7 +308,7 @@ function buildMorePage(which, next) {
         if (!song || seen[song.id]) continue;
         if (owner) {
             // The list belongs to the artist whose page opened it.
-            song.artists = [{ id: owner.id, title: owner.title }];
+            song.artists = artistsOnOwnerPage(song, owner);
             if (!song.artist && owner.title) song.artist = owner.title;
         }
         if (song.kind === "track" && !song.artist) continue;
@@ -340,7 +340,7 @@ function execute(input) {
         return Response.success(more.page);
     }
     var region = getChartRegion();
-    var cacheKey = "tab2:" + which + ":" + region;
+    var cacheKey = "tab3:" + which + ":" + region;
     var cached = cacheGet(cacheKey);
     if (cached) {
         return Response.success(cached);

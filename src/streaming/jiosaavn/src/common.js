@@ -428,7 +428,8 @@ function extractArtistsFromItem(item) {
 
     return {
         artist: displayNames.join(", "),
-        artists: artists
+        // The app links names it finds in `artist`: send only those that fit.
+        artists: artists.slice(0, displayNames.length)
     };
 }
 

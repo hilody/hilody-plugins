@@ -9,7 +9,7 @@ function execute(input) {
         return Response.error("Missing Kuwo Music track ID", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
-    var cacheKey = "rel:" + id;
+    var cacheKey = "rel2:" + id;
     var cached = cacheGet(cacheKey);
     if (cached) {
         return Response.success(cached);

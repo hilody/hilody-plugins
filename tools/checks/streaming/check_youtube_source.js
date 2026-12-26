@@ -99,6 +99,109 @@ test('plugin.json structure and fields', () => {
   assert.ok(manifest.config && manifest.config.quality);
 });
 
+// Each artist of a card is its own `artists` entry.
+test('cards carry one artists entry per person, each with its own channel', () => {
+  const ctx = vm.createContext({ localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} }, fetch: () => {} });
+  vm.runInContext(commonCode, ctx);
+  vm.runInContext(ytmCode, ctx);
+  const link = (text, id) => ({ text, navigationEndpoint: { browseEndpoint: { browseId: id, browseEndpointContextSupportedConfigs: { browseEndpointContextMusicConfig: { pageType: 'MUSIC_PAGE_TYPE_ARTIST' } } } } });
+  const a = 'UCaaaaaaaaaaaaaaaaaaaaaa';
+  const b = 'UCbbbbbbbbbbbbbbbbbbbbbb';
+  const card = (runs) => JSON.parse(JSON.stringify(ctx.parsePlaylistPanelVideo({ videoId: 'abcdefghijk', title: { runs: [{ text: 'T' }] }, longBylineText: { runs } })));
+
+  const two = card([link('Alice', a), { text: ', ' }, link('Bob', b), { text: ' & ' }, { text: 'Carol' }]);
+  assert.strictEqual(two.artist, 'Alice, Bob & Carol');
+  assert.deepStrictEqual(two.artists, [{ id: a, title: 'Alice' }, { id: b, title: 'Bob' }, { id: '', title: 'Carol' }]);
+
+  const others = card([link('Alice', a), { text: ' và 2 người khác' }]);
+  assert.deepStrictEqual(others.artists, [{ id: a, title: 'Alice' }]);
+
+  assert.deepStrictEqual(card([link('Alice', a)]).artists, [{ id: a, title: 'Alice' }]);
+  assert.deepStrictEqual(card([{ text: 'Earth, Wind & Fire' }]).artists, [{ id: '', title: 'Earth, Wind & Fire' }]);
+
+  // One avatar-stack text naming several people never gets the first one's ID.
+  const stack = ctx.extractCardMetadata(ctx.tokensFromLockupRows([{ metadataParts: [{ avatarStack: { avatarStackViewModel: { text: { content: 'Alice và Bob' }, avatars: [{}, {}] } } }] }], false), {});
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(stack.artists)), [{ id: '', title: 'Alice và Bob' }]);
+});
+
+// Shared setup of the artist-list cases below.
+function ytCtx() {
+  const ctx = vm.createContext({ load: () => {}, localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} }, fetch: () => {} });
+  vm.runInContext(commonCode, ctx);
+  vm.runInContext(ytmCode, ctx);
+  return ctx;
+}
+const ytPlain = (v) => JSON.parse(JSON.stringify(v));
+const ytBrowse = (id, pageType) => ({ browseEndpoint: { browseId: id, browseEndpointContextSupportedConfigs: { browseEndpointContextMusicConfig: { pageType } } } });
+const ytArtist = (text, id) => ({ text, navigationEndpoint: ytBrowse(id, 'MUSIC_PAGE_TYPE_ARTIST') });
+const ytLine = (ctx, runs) => ytPlain(ctx.parsePlaylistPanelVideo({ videoId: 'abcdefghijk', title: { runs: [{ text: 'T' }] }, longBylineText: { runs } }));
+const YT_A = 'UCaaaaaaaaaaaaaaaaaaaaaa';
+const YT_B = 'UCbbbbbbbbbbbbbbbbbbbbbb';
+
+test('an album link never becomes the ID of an unlinked artist', () => {
+  const ctx = ytCtx();
+  const column = (runs) => ({ musicResponsiveListItemFlexColumnRenderer: { text: { runs } } });
+  const card = ctx.parseResponsiveListItem({
+    playlistItemData: { videoId: 'abcdefghijk' },
+    flexColumns: [
+      column([{ text: 'T' }]),
+      column([{ text: 'Nobody Known' }, { text: ' \u2022 ' }, { text: 'Some Album', navigationEndpoint: ytBrowse('MPREb_abc123', 'MUSIC_PAGE_TYPE_ALBUM') }, { text: ' \u2022 ' }, { text: '5:05' }]),
+    ],
+  }, false);
+  assert.deepStrictEqual(ytPlain(card.artists), [{ id: '', title: 'Nobody Known' }]);
+});
+
+test('unlinked names keep their "X"; joining words and "others" are not names', () => {
+  const ctx = ytCtx();
+  const names = (runs) => ytLine(ctx, [ytArtist('Alice', YT_A), ...runs.map((text) => ({ text }))]).artists.map((x) => x.title);
+  assert.deepStrictEqual(names([' & ', 'Lil Nas X']), ['Alice', 'Lil Nas X']);
+  assert.deepStrictEqual(names([' & Lil Nas X']), ['Alice', 'Lil Nas X']);
+  assert.deepStrictEqual(names([' & ', 'X Ambassadors']), ['Alice', 'X Ambassadors']);
+  assert.deepStrictEqual(names([' & X Ambassadors']), ['Alice', 'X Ambassadors']);
+  assert.deepStrictEqual(names([' and others']), ['Alice']);
+  assert.deepStrictEqual(names([' và nhiều nghệ sĩ khác']), ['Alice']);
+  assert.deepStrictEqual(names([' x Bob']), ['Alice', 'Bob']);
+  assert.deepStrictEqual(names([' & Bob feat. ']), ['Alice', 'Bob']);
+});
+
+test('"\u00d7" is written " x "; a lone "with" or "+" joins, it is no artist', () => {
+  const ctx = ytCtx();
+  for (const [joiner, shown] of [[' \u00d7 ', ' x '], [' with ', ' with '], [' + ', ' + ']]) {
+    const card = ytLine(ctx, [ytArtist('A1', YT_A), { text: joiner }, ytArtist('B1', YT_B)]);
+    assert.strictEqual(card.artist, `A1${shown}B1`);
+    assert.deepStrictEqual(card.artists, [{ id: YT_A, title: 'A1' }, { id: YT_B, title: 'B1' }]);
+  }
+  const plain = ytLine(ctx, [ytArtist('A1', YT_A), { text: ' & Bob \u00d7 Carol' }]);
+  assert.strictEqual(plain.artist, 'A1 & Bob x Carol');
+  assert.deepStrictEqual(plain.artists, [{ id: YT_A, title: 'A1' }, { id: '', title: 'Bob x Carol' }]);
+});
+
+test('an owner page gives its ID only to the entry with its own name', () => {
+  const ctx = ytCtx();
+  const owner = { id: YT_A, title: 'Sơn Tùng M-TP' };
+  const on = (...artists) => ytPlain(ctx.artistsOnOwnerPage({ artist: artists.map((x) => x.title).join(', '), artists }, owner));
+  for (const title of ['Binz', 'Various Artists', 'VEVO Vietnam']) assert.deepStrictEqual(on({ id: '', title }), [{ id: '', title }]);
+  assert.deepStrictEqual(on({ id: '', title: 'SON TUNG M-TP' }), [{ id: YT_A, title: 'SON TUNG M-TP' }]);
+  // A shared song.
+  assert.deepStrictEqual(on({ id: '', title: 'Sơn Tùng M-TP' }, { id: '', title: 'Binz' }), [{ id: YT_A, title: 'Sơn Tùng M-TP' }, { id: '', title: 'Binz' }]);
+  // The same name, linked to the owner's other channel.
+  assert.deepStrictEqual(on({ id: YT_B, title: 'Sơn Tùng M-TP' }), [{ id: YT_A, title: 'Sơn Tùng M-TP' }]);
+});
+
+test('album header: a linked artist called "X" stays', () => {
+  const ctx = ytCtx();
+  vm.runInContext(albumCode, ctx);
+  assert.deepStrictEqual(ytPlain(ctx.parseYtmAlbumArtists({ straplineTextOne: { runs: [ytArtist('X', YT_A), { text: ' & ' }, ytArtist('Bob', YT_B)] } })),
+    [{ id: YT_A, title: 'X' }, { id: YT_B, title: 'Bob' }]);
+});
+
+test('one avatar and one linked name of two: the whole text gets no ID', () => {
+  const ctx = ytCtx();
+  const text = { content: 'Alice and Bob', commandRuns: [{ startIndex: 0, length: 5, onTap: { innertubeCommand: ytBrowse(YT_A, 'MUSIC_PAGE_TYPE_ARTIST') } }] };
+  const card = ctx.extractCardMetadata(ctx.tokensFromLockupRows([{ metadataParts: [{ avatarStack: { avatarStackViewModel: { text, avatars: [{}] } } }] }], false), {});
+  assert.deepStrictEqual(ytPlain(card.artists), [{ id: '', title: 'Alice and Bob' }]);
+});
+
 // 2. Unit tests for common helpers
 test('common.js: duration parsing, ID extraction, balanced JSON', () => {
   const sandbox = {
@@ -1037,7 +1140,7 @@ test('artist.js opens the YouTube Music artist page of the searched artist (live
     const byTitle = (t) => data.sections.find((x) => x.title === t);
     const top = byTitle('Top Songs');
     assert.ok(top && top.items.length >= 3, `${q}: has top songs`);
-    assert.ok(top.items.every((t) => t.kind === 'track' && t.artists[0].title === data.info.title && t.artists[0].id === card.artists[0].id), `${q}: top songs belong to the artist`);
+    assert.ok(top.items.every((t) => t.kind === 'track' && t.artists.some((x) => x.id === card.artists[0].id)), `${q}: top songs belong to the artist`);
     assert.ok(top.items.every((t) => t.durationMs > 0), `${q}: top songs have durations`);
     assert.ok(top.more, `${q}: top songs have a see-all`);
     const albums = byTitle('Albums');

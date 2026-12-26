@@ -368,6 +368,16 @@ function formatAuthorName(author) {
     return sanitizeSingleAuthor(full);
 }
 
+// The artist line and the authors it names: the app links a name only when the line holds it.
+function authorLine(authors) {
+    var shown = authors.slice(0, 5);
+    function join() {
+        return shown.map(function (a) { return a.title; }).join(shown.length === 2 ? " & " : ", ");
+    }
+    while (shown.length > 1 && join().length > 95) shown.pop();
+    return { artist: join() || "Unknown Author", artists: shown };
+}
+
 function extractBookAuthors(book) {
     var rawAuthors = (book && Array.isArray(book.authors)) ? book.authors : [];
     var artists = [];
@@ -387,21 +397,7 @@ function extractBookAuthors(book) {
         if (artists.length >= 5) break;
     }
 
-    var display = "";
-    if (artists.length === 0) {
-        display = "Unknown Author";
-    } else if (artists.length === 1) {
-        display = artists[0].title;
-    } else if (artists.length === 2) {
-        var combined = artists[0].title + " & " + artists[1].title;
-        display = combined.length <= 75 ? combined : artists[0].title;
-    } else {
-        var firstTwo = artists[0].title + ", " + artists[1].title;
-        display = firstTwo.length <= 75 ? firstTwo : artists[0].title;
-    }
-
-    display = sanitizeSingleAuthor(display) || "Unknown Author";
-    return { artist: display, artists: artists };
+    return authorLine(artists);
 }
 
 function formatDurationLabel(secs) {
@@ -588,6 +584,7 @@ function resolveSlugToBookId(slug) {
 
 function parseCatalogResultsHtml(html) {
     var books = [];
+    var authorIds = {}; // card id -> IDs of every author, also those the card has no room for
     var authorsMap = {};
     var authors = [];
     var seenIds = {};
@@ -648,13 +645,9 @@ function parseCatalogResultsHtml(html) {
             }
         }
 
-        var displayArtist = "Unknown Author";
-        if (cardArtists.length === 1) {
-            displayArtist = cardArtists[0].title;
-        } else if (cardArtists.length >= 2) {
-            var joined = cardArtists[0].title + " & " + cardArtists[1].title;
-            displayArtist = joined.length <= 75 ? joined : cardArtists[0].title;
-        }
+        var line = authorLine(cardArtists);
+        var displayArtist = line.artist;
+        authorIds[cardId] = cardArtists.map(function (a) { return a.id; });
 
         var lang = "";
         var metaMatch = block.match(/<p[^>]+class=["'][^"']*book-meta[^"']*["'][^>]*>([\s\S]*?)<\/p>/i);
@@ -675,14 +668,14 @@ function parseCatalogResultsHtml(html) {
             artist: displayArtist,
             webUrl: LV_BASE + "/" + encodeURIComponent(slug) + "/"
         };
-        if (cardArtists.length > 0) card.artists = cardArtists.slice(0, 5);
+        if (line.artists.length > 0) card.artists = line.artists;
         var sub = buildSubtitle(lang ? [lang] : [], displayArtist, title);
         if (sub) card.subtitle = sub;
         if (art) card.artworkUrl = art;
         books.push(card);
     }
 
-    return { books: books, authors: authors };
+    return { books: books, authors: authors, authorIds: authorIds };
 }
 
 function cacheBookChapters(bookId, map) {

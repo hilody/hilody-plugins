@@ -7,7 +7,7 @@ function execute(input) {
         return Response.error("Thiếu mã nghệ sĩ (id)", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
-    var cacheKey = "art:" + id;
+    var cacheKey = "art2:" + id;
     var cached = cacheGet(cacheKey);
     if (cached) {
         return Response.success(cached);

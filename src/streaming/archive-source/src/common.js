@@ -35,6 +35,32 @@ function decodeHtml(html) {
         .trim();
 }
 
+// `creator` is one name or a list of them: keep the names that fit a 100-character line.
+function archiveArtists(creator) {
+    var list = Array.isArray(creator) ? creator : [creator];
+    var out = [];
+    var length = 0;
+    var seen = {};
+    for (var i = 0; i < list.length && out.length < 10; i++) {
+        // Uploaders put links and translator notes in `creator`: neither names the artist.
+        var name = decodeHtml(list[i])
+            .replace(/(?:https?:\/\/|www\.)[^\s\/]*(?:\/(?![\-\u2013\u2014])[^\s\/]*)*\/?/gi, "")
+            .replace(/\s*\((?:transl\.|translated)[^)]*\)\s*$/i, "")
+            .replace(/^[\s\-\u2013\u2014]+/, "")
+            .slice(0, 100).trim();
+        if (!name || seen["=" + name.toLowerCase()]) continue;
+        seen["=" + name.toLowerCase()] = true;
+        length += name.length + (out.length ? 2 : 0);
+        if (length > 100) break;
+        out.push({ id: "", title: name });
+    }
+    return out;
+}
+
+function artistLine(artists) {
+    return artists.map(function (a) { return a.title; }).join(", ");
+}
+
 function archiveGet(url, headers) {
     var reqHeaders = {
         "User-Agent": USER_AGENT,
@@ -158,15 +184,19 @@ function parseArchiveDoc(doc) {
     if (!doc || !doc.identifier) return null;
     var id = String(doc.identifier).trim();
     var title = decodeHtml(doc.title) || id;
-    var artist = decodeHtml(doc.creator);
-    if (artist.toLowerCase() === "internet archive") artist = "";
+    var artists = archiveArtists(doc.creator);
+    var artist = artistLine(artists);
+    if (artist.toLowerCase() === "internet archive") {
+        artist = "";
+        artists = [];
+    }
     var artworkUrl = "https://archive.org/services/img/" + encodeURIComponent(id);
 
     var card = {
         kind: "track",
         id: id,
         title: title,
-        artists: artist ? [{ id: "", title: artist }] : [],
+        artists: artists,
         artworkUrl: artworkUrl,
         webUrl: "https://archive.org/details/" + encodeURIComponent(id)
     };

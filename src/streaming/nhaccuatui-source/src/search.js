@@ -16,7 +16,7 @@ function execute(input) {
         { title: "Nghệ sĩ", input: "artists" }
     ];
 
-    var cacheKey = "s:q:" + query + ":f:" + filter + (next ? (":n:" + next) : "");
+    var cacheKey = "s2:q:" + query + ":f:" + filter + (next ? (":n:" + next) : "");
     var cached = cacheGet(cacheKey);
     if (cached) {
         return Response.success(cached);

@@ -9,7 +9,7 @@ function execute(input) {
         return Response.error("Invalid Internet Archive URL", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
-    var cacheKey = "res:" + parsed.identifier + ":" + (parsed.filename || "");
+    var cacheKey = "res2:" + parsed.identifier + ":" + (parsed.filename || "");
     var cached = cacheGet(cacheKey);
     if (cached) {
         return Response.success(cached);
@@ -31,7 +31,8 @@ function execute(input) {
         return Response.error("This Internet Archive page is a collection, open one of its items", { kind: ERROR_KIND.UNSUPPORTED });
     }
     var title = decodeHtml(meta.title || parsed.identifier);
-    var artist = decodeHtml(meta.creator || "Internet Archive");
+    var artists = archiveArtists(meta.creator || "Internet Archive");
+    var artist = artistLine(artists);
     var artworkUrl = "https://archive.org/services/img/" + encodeURIComponent(parsed.identifier);
     var files = (json && Array.isArray(json.files)) ? json.files : [];
 
@@ -52,7 +53,7 @@ function execute(input) {
             id: parsed.identifier + ":" + parsed.filename,
             title: trackTitle,
             artist: artist,
-            artists: [{ id: "", title: artist }],
+            artists: artists,
             artworkUrl: artworkUrl,
             webUrl: "https://archive.org/details/" + encodeURIComponent(parsed.identifier)
         };
@@ -76,7 +77,7 @@ function execute(input) {
             id: parsed.identifier,
             title: title,
             artist: artist,
-            artists: [{ id: "", title: artist }],
+            artists: artists,
             artworkUrl: artworkUrl,
             webUrl: "https://archive.org/details/" + encodeURIComponent(parsed.identifier)
         };
@@ -88,7 +89,7 @@ function execute(input) {
             id: parsed.identifier + (firstAudio ? (":" + firstAudio.name) : ""),
             title: title,
             artist: artist,
-            artists: [{ id: "", title: artist }],
+            artists: artists,
             artworkUrl: artworkUrl,
             webUrl: "https://archive.org/details/" + encodeURIComponent(parsed.identifier)
         };

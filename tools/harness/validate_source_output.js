@@ -162,9 +162,21 @@ function artistProblem(artist, sourceName) {
   if (s.length > 100 || segs.some((seg) => seg.trim().length > 60)) {
     return `artist "${s}" is too long (looks like a description)`;
   }
-  const clean = s.replace(/\b(?:ft|feat|mr|mrs|ms|dr|jr|sr|st|vs|vol|no|inc|ltd|co|prod)\./gi, '');
+  const clean = s.replace(/\b(?:ft|feat|mr|mrs|ms|dr|jr|sr|st|vs|vol|no|inc|ltd|co|prod|edv)\./gi, '');
   if (clean.length > 25 && (/[a-z\u00C0-\u024F]{3,}\.\s+\S/i.test(clean) || /\s\S+.*\s\S+\.$/.test(clean))) {
     return `artist "${s}" looks like a description sentence`;
+  }
+  return null;
+}
+/** The app links each `artists[].title` by finding it in `artist`, in order; one miss drops every link. */
+function artistListProblem(card) {
+  if (typeof card.artist !== 'string' || !card.artist || !Array.isArray(card.artists)) return null;
+  let from = 0;
+  for (const a of card.artists) {
+    const title = a && typeof a.title === 'string' ? a.title : '';
+    const at = title ? card.artist.indexOf(title, from) : -1;
+    if (at < 0) return `artists title ${JSON.stringify(title)} is not in artist ${JSON.stringify(card.artist)} (in order)`;
+    from = at + title.length;
   }
   return null;
 }
@@ -255,6 +267,8 @@ function checkCard(card, where, problems) {
     const ap = artistProblem(artist, activeSource);
     if (ap) problems.push(`${where}: ${ap}`);
   }
+  const lp = artistListProblem(card);
+  if (lp) problems.push(`${where}: ${lp}`);
   if (card.subtitle != null) {
     const sub = typeof card.subtitle === 'string' ? card.subtitle.trim() : '';
     const albumNames = [];

@@ -84,7 +84,7 @@ test('manifest, scripts, config, and icon.png', () => {
   assert.strictEqual(meta.apiVersion, 1);
   assert.strictEqual(meta.type, 'streaming');
   assert.strictEqual(meta.name, 'LibriVox');
-  assert.strictEqual(meta.version, 2);
+  assert.strictEqual(meta.version, 3);
   assert.deepStrictEqual(meta.languages, ['en', '*']);
   assert.ok(Array.isArray(meta.hosts));
   for (const h of ['librivox.org', 'archive.org', 'www.archive.org', '*.archive.org']) {
@@ -144,6 +144,31 @@ test('common.js helpers: HTML stripping, URL normalization, author sanitization'
   assert.strictEqual(ctx.formatDurationLabel(178995), '49h 43m');
   assert.strictEqual(ctx.sanitizeSingleAuthor('Jane Austen (1775 - 1817)'), 'Jane Austen');
   assert.strictEqual(ctx.sanitizeSingleAuthor('LibriVox'), '');
+
+  const people = (...names) => names.map((title, i) => ({ id: `author:${i + 1}`, title }));
+  const line = (list) => JSON.parse(JSON.stringify(ctx.authorLine(list)));
+  assert.deepStrictEqual(line([]), { artist: 'Unknown Author', artists: [] });
+  assert.strictEqual(line(people('Jane Austen', 'Mark Twain')).artist, 'Jane Austen & Mark Twain');
+  const three = people('Charles F. Horne', 'Rossiter Johnson', 'John Rudd');
+  assert.deepStrictEqual(line(three), { artist: 'Charles F. Horne, Rossiter Johnson, John Rudd', artists: three });
+  const long = people('A'.repeat(50), 'B'.repeat(50), 'C');
+  assert.deepStrictEqual(line(long), { artist: long[0].title, artists: [long[0]] });
+});
+
+test('search results with three authors: a card names what fits, the author filter sees all of them', () => {
+  const ctx = vm.createContext({ load: () => {}, localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} } });
+  vm.runInContext(fs.readFileSync(path.join(pluginDir, 'src', 'common.js'), 'utf8'), ctx);
+  vm.runInContext(fs.readFileSync(path.join(pluginDir, 'src', 'artist.js'), 'utf8'), ctx);
+  const names = ['A'.repeat(50), 'B'.repeat(40), 'C'.repeat(40)];
+  const book = (slug, ids) => `<li class="catalog-result"><h3><a href="https://librivox.org/${slug}/">${slug}</a></h3><p class="book-author">`
+    + ids.map((id) => `<a href="https://librivox.org/author/${id}">${names[id - 1]} <span class="dod-dob">(1800 - 1900)</span></a>`).join('')
+    + '</p></li>';
+  const html = book('three-authors', [1, 2, 3]) + book('two-authors', [1, 2]);
+  const card = ctx.parseCatalogResultsHtml(html).books[0];
+  assert.strictEqual(card.artist, `${names[0]} & ${names[1]}`);
+  assert.deepStrictEqual(Array.from(card.artists, (a) => a.id), ['author:1', 'author:2']);
+  ctx.lvFetchJson = () => ({ ok: true, json: { results: html } });
+  assert.deepStrictEqual(Array.from(ctx.fallbackSearchAuthorBooks('C', '3'), (b) => b.id), ['slug:three-authors']);
 });
 
 test('Live: validateHome (0 network sends, 0 problems)', () => {
