@@ -54,7 +54,7 @@ Kho plugin chính thức cho [Hilody](https://github.com/hilody/hilody) — bao 
 | Vocaloid Lyrics Wiki | Không | Lời Vocaloid, CeVIO và Utaite kèm furigana và Romaji |
 | ZingMP3 | Không | Lời đồng bộ LRC, từng chữ nếu có (nhạc Việt) |
 
-### Phát nhạc trực tuyến — Streaming (25)
+### Phát nhạc trực tuyến — Streaming (24)
 
 | Plugin | Yêu cầu | Mô tả |
 | :--- | :--- | :--- |
@@ -77,12 +77,13 @@ Kho plugin chính thức cho [Hilody](https://github.com/hilody/hilody) — bao 
 | Podcasts | Không | Podcast toàn cầu & Việt Nam qua danh mục Apple Podcasts |
 | Relisten | Không | Kho thu âm hòa nhạc live của hơn 200 ban nhạc, MP3 |
 | SoundCloud | Không | HLS AAC 160 kbps & MP3, tìm kiếm, khám phá, thể loại |
-| Subsonic / Navidrome | URL server & tài khoản | Kết nối máy chủ tự host (Navidrome, Subsonic, Airsonic, Gonic) |
 | TikTok | Không | Khám phá & tìm kiếm âm thanh TikTok theo danh mục |
 | VOV Live | Không | Sách nói, Đọc truyện đêm khuya & podcast VOD của VOV, MP3 |
 | YouTube | Không | Phát âm thanh từ YouTube, tìm kiếm, khám phá, bảng xếp hạng |
 | Zing Audio | Không | Kho truyện audio & sách nói tiếng Việt |
 | ZingMP3 | Không | Nhạc Việt, bảng xếp hạng & playlist, MP3 128 kbps |
+
+Máy chủ Subsonic / Navidrome không cần plugin: kết nối ngay trong app ở **Trực tuyến › Cloud**.
 
 ### Dịch lời — Translate (8)
 

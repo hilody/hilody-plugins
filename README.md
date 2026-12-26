@@ -54,7 +54,7 @@ Official plugin repository for [Hilody](https://github.com/hilody/hilody) — co
 | Vocaloid Lyrics Wiki | None | Vocaloid, CeVIO and Utaite lyrics with ruby and Romaji |
 | ZingMP3 | None | Synced LRC, word-by-word when available (Vietnamese) |
 
-### Streaming (25)
+### Streaming (24)
 
 | Plugin | Setup | Notes |
 | :--- | :--- | :--- |
@@ -77,12 +77,13 @@ Official plugin repository for [Hilody](https://github.com/hilody/hilody) — co
 | Podcasts | None | Global & Vietnamese podcasts via Apple Podcasts directory |
 | Relisten | None | Live concert recordings from 200+ touring bands, MP3 |
 | SoundCloud | None | HLS AAC 160 kbps & MP3, search, explore, genres |
-| Subsonic / Navidrome | Server URL & account | Self-hosted Subsonic / Navidrome / Airsonic / Gonic |
 | TikTok | None | TikTok audio feeds, categories & search |
 | VOV Live | None | Vietnamese VOD audiobooks, stories & radio shows, MP3 |
 | YouTube | None | Audio-only streaming, search, discover, regional charts |
 | Zing Audio | None | Vietnamese audiobooks (truyện audio) |
 | ZingMP3 | None | Vietnamese catalog, charts & playlists, MP3 128 kbps |
+
+Subsonic / Navidrome servers need no plugin: connect them in the app under **Online › Cloud**.
 
 ### Translate (8)
 
