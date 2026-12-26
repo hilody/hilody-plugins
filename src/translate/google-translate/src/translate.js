@@ -15,6 +15,8 @@ var HAN_RUN = /[\u3400-\u9fff\uf900-\ufaff]+(?:[，、·][\u3400-\u9fff\uf900-\u
 // The run stops at 30.9 s: no second pass after this, so the first answer survives.
 var SECOND_PASS_DEADLINE_MS = 20000;
 var SECOND_PASS_TIMEOUT_MS = 5000;
+// Two hosts in turn must both fit in the 30.9 s run.
+var FREE_TIMEOUT_MS = 14000;
 
 function execute(input) {
   var lines = input && input.lines;
@@ -134,7 +136,7 @@ function requestFree(host, lines, targetLangCode, sourceLangCode, timeoutMs) {
         'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
       },
       body: body,
-      timeout: timeoutMs || 25000,
+      timeout: timeoutMs || FREE_TIMEOUT_MS,
     });
   } catch (e) {
     return Response.error('Google Translate could not be reached', { kind: 'network' });

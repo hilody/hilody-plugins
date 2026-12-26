@@ -286,7 +286,7 @@ t('second pass: short timeout, skipped when the first answer came late', () => {
   const timeouts = [];
   const spy = answers().map((a) => (req) => { timeouts.push(req.timeout); return a; });
   run({ lines: ['x'], to: 'vi' }, { replies: spy });
-  assert.deepStrictEqual(timeouts, [25000, 5000]);
+  assert.deepStrictEqual(timeouts, [14000, 5000]);
 
   const realNow = Date.now;
   let now = 0;
