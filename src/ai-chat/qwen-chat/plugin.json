@@ -3,11 +3,13 @@
     "apiVersion": 1,
     "type": "ai-chat",
     "name": "Qwen Chat",
-    "version": 1,
+    "version": 2,
     "hosts": [
       "dashscope-intl.aliyuncs.com",
-      "dashscope.aliyuncs.com"
+      "dashscope.aliyuncs.com",
+      "chat.qwen.ai"
     ],
+    "webPage": "https://chat.qwen.ai/",
     "author": "hilody",
     "description": "Chat with the Alibaba Cloud DashScope (Qwen) API, with tools. Needs your own API key from modelstudio.console.alibabacloud.com or dashscope.console.aliyun.com; the conversation, and any song data the assistant reads, are sent to Alibaba Cloud."
   },
@@ -31,25 +33,25 @@
         "context": 32768
       },
       {
-        "id": "qwen-turbo",
-        "title": "Qwen Turbo",
+        "id": "qwen3.8-flash",
+        "title": "Qwen 3.8 Flash",
         "tools": true,
         "vision": false,
         "context": 1000000
       },
       {
-        "id": "qwen3-235b-a22b",
-        "title": "Qwen3 235B A22B",
+        "id": "qwen3.7-plus",
+        "title": "Qwen 3.7 Plus",
         "tools": true,
         "vision": false,
-        "context": 131072
+        "context": 1000000
       },
       {
-        "id": "qwq-plus",
-        "title": "QwQ Plus",
+        "id": "qwen4-max",
+        "title": "Qwen 4 Max",
         "tools": true,
         "vision": false,
-        "context": 131072
+        "context": 1000000
       }
     ],
     "custom": {
@@ -107,19 +109,19 @@
           "subtitle": "Cao cấp nhất, chất lượng và suy luận tốt nhất"
         },
         {
-          "value": "qwen-turbo",
-          "title": "Qwen Turbo",
-          "subtitle": "Nhanh, tiết kiệm chi phí, ngữ cảnh 1M"
+          "value": "qwen3.8-flash",
+          "title": "Qwen 3.8 Flash",
+          "subtitle": "Nhanh, rẻ"
         },
         {
-          "value": "qwen3-235b-a22b",
-          "title": "Qwen3 235B A22B",
-          "subtitle": "Model MoE mạnh mẽ, hỗ trợ suy luận"
+          "value": "qwen3.7-plus",
+          "title": "Qwen 3.7 Plus",
+          "subtitle": "Cân bằng"
         },
         {
-          "value": "qwq-plus",
-          "title": "QwQ Plus",
-          "subtitle": "Chuyên sâu suy luận nhiều bước"
+          "value": "qwen4-max",
+          "title": "Qwen 4 Max",
+          "subtitle": "Mạnh nhất"
         }
       ]
     },

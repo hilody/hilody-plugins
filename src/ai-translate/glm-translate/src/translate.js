@@ -256,9 +256,12 @@ function glmRequest(systemPrompt, userJson, settings) {
   if (settings.temperature !== undefined) {
     body.temperature = settings.temperature;
   }
-  // GLM-4.5 models enable hybrid thinking by default; disable it for fast, clean JSON translation.
-  if (/^glm-4\.5/i.test(model)) {
+  // Thinking is on by default: turn it off for fast, clean JSON translation.
+  // GLM-5.3 and later cannot turn it off, only think less.
+  if (/^glm-(4\.[5-7]|5($|-|\.[0-2]))/i.test(model)) {
     body.thinking = { type: 'disabled' };
+  } else if (/^glm-5\.[3-9]/i.test(model)) {
+    body.reasoning_effort = 'low';
   }
   return body;
 }

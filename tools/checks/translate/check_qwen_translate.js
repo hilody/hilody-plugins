@@ -133,17 +133,33 @@ t('quota error recognizes insufficient_quota and advances key', () => {
 });
 
 t('model parameter supports specialized and custom models', () => {
-  const mtRun = run({ lines: ['hello world'], to: 'vi' }, {
+  const maxRun = run({ lines: ['hello world'], to: 'vi' }, {
     replies: echo,
-    config: { model: 'qwen-mt-plus' },
+    config: { model: 'qwen-max' },
   });
-  assert.strictEqual(mtRun.calls[0].body.model, 'qwen-mt-plus');
+  assert.strictEqual(maxRun.calls[0].body.model, 'qwen-max');
 
   const customRun = run({ lines: ['hello world'], to: 'vi' }, {
     replies: echo,
     config: { model: 'qwen-vl-max' },
   });
   assert.strictEqual(customRun.calls[0].body.model, 'qwen-vl-max');
+});
+
+{
+  const m = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', '..', '..', 'src', 'ai-translate/qwen-translate', 'plugin.json'), 'utf8'));
+  assert.ok(m.metadata.hosts.includes('chat.qwen.ai'));
+  assert.strictEqual(m.metadata.webPage, 'https://chat.qwen.ai/');
+}
+
+t('switched-off ids get a replacement; Qwen 3.x/4 do not think', () => {
+  const body = (model) => run({ lines: ['hi there'], to: 'vi' }, { replies: echo, config: { model } }).calls[0].body;
+  assert.strictEqual(body('qwen-turbo').model, 'qwen3.8-flash');
+  assert.strictEqual(body('qwen-mt-plus').model, 'qwen-plus');
+  assert.ok(!manifest.config.model.options.some((o) => o.value === 'qwen-mt-plus'));
+  assert.strictEqual(body('qwen2.5-7b-instruct').model, 'qwen-plus');
+  assert.strictEqual(body('qwen4-max').enable_thinking, false);
+  assert.ok(!('enable_thinking' in body('qwen-plus')));
 });
 
 console.log('check_qwen_translate: ' + n + ' tests passed');

@@ -81,10 +81,11 @@ const wellFormedStr = (s) => s.toWellFormed() === s;
   const m = JSON.parse(fs.readFileSync(path.join(DIR, 'plugin.json'), 'utf8'));
   assert.strictEqual(m.metadata.type, 'ai-chat');
   assert.strictEqual(m.metadata.name, 'Mistral Chat');
-  assert.strictEqual(m.metadata.version, 1);
+  assert.strictEqual(m.metadata.version, 2);
   assert.strictEqual(m.metadata.apiVersion, 1);
   assert.strictEqual(m.metadata.author, 'hilody');
-  assert.deepStrictEqual(m.metadata.hosts, ['api.mistral.ai']);
+  assert.deepStrictEqual(m.metadata.hosts, ['api.mistral.ai', 'chat.mistral.ai']);
+  assert.strictEqual(m.metadata.webPage, 'https://chat.mistral.ai/');
   assert.strictEqual(m.script.chat, 'chat.js');
   assert.strictEqual(m.chat.keyField, 'apiKeys');
   assert.strictEqual(m.chat.idleTimeoutSec, 90);
@@ -92,8 +93,8 @@ const wellFormedStr = (s) => s.toWellFormed() === s;
     'mistral-small-latest',
     'mistral-medium-latest',
     'mistral-large-latest',
-    'magistral-medium-latest',
-    'magistral-small-latest',
+    'mistral-5-flash',
+    'mistral-5-nano',
   ]);
   for (const mod of m.chat.models) {
     assert.strictEqual(mod.tools, true);
@@ -166,7 +167,7 @@ const wellFormedStr = (s) => s.toWellFormed() === s;
     finish('stop', { prompt_tokens: 20, completion_tokens: 12 }),
     '[DONE]',
   ]);
-  const r = okRun(harness({}), input({ model: 'magistral-medium-latest' }), [{ sse: magistralSse }]);
+  const r = okRun(harness({}), input({ model: 'my-reasoner' }), [{ sse: magistralSse }]);
   assert.deepStrictEqual(r.output, { finish: 'stop', text: 'Bonjour le monde!', usage: { input: 20, output: 12 } });
   assert.ok(r.emits.some((e) => e.value.t === 'status' && e.value.s === 'thinking'));
   assert.ok(!r.output.text.includes('Internal reasoning'));
@@ -326,6 +327,16 @@ for (const reason of ['length', 'model_length']) {
 
 for (const b of ALL_BODIES) {
   for (const t of b.tools || []) assert.strictEqual(t.type, 'function');
+}
+
+{
+  const r = okRun(harness({}), input({ model: 'magistral-small-latest' }), [{ sse: BASIC_SSE }]);
+  assert.strictEqual(r.requests[0].body.model, 'mistral-small-latest');
+}
+
+{
+  const r = okRun(harness({}), input({ model: 'magistral-medium-latest' }), [{ sse: BASIC_SSE }]);
+  assert.strictEqual(r.requests[0].body.model, 'mistral-medium-latest');
 }
 
 console.log('ok');

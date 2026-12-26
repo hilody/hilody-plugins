@@ -5,10 +5,7 @@ load('prompts.js');
 load('qwen.js');
 
 var MODELS = [
-  'qwen-plus', 'qwen-turbo', 'qwen-max',
-  'qwen-mt-plus', 'qwen-mt-turbo',
-  'qwen2.5-72b-instruct', 'qwen2.5-32b-instruct',
-  'qwen2.5-14b-instruct', 'qwen2.5-7b-instruct',
+  'qwen-plus', 'qwen3.8-flash', 'qwen3.7-plus', 'qwen4-max', 'qwen-max',
   'custom',
 ];
 var DEFAULT_MODEL = 'qwen-plus';
@@ -194,6 +191,18 @@ function readApiKeys() {
   return keys;
 }
 
+// Models the provider switched off: a saved choice keeps working.
+var RETIRED_MODELS = {
+  'qwen-turbo': 'qwen3.8-flash',
+  'qwen-mt-turbo': 'qwen-plus',
+  'qwen-mt-plus': 'qwen-plus', // Qwen-MT takes no system message
+  'qwen2.5-72b-instruct': 'qwen-plus',
+  'qwen2.5-32b-instruct': 'qwen-plus',
+  'qwen2.5-14b-instruct': 'qwen-plus',
+  'qwen2.5-7b-instruct': 'qwen-plus',
+};
+
 function normalizeModel(model) {
-  return typeof model === 'string' && model.trim() ? model.trim() : DEFAULT_MODEL;
+  var id = typeof model === 'string' && model.trim() ? model.trim() : DEFAULT_MODEL;
+  return RETIRED_MODELS.hasOwnProperty(id) ? RETIRED_MODELS[id] : id;
 }

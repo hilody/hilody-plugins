@@ -3,11 +3,13 @@
     "apiVersion": 1,
     "type": "ai-translate",
     "name": "GLM Translate",
-    "version": 2,
+    "version": 3,
     "hosts": [
       "api.z.ai",
-      "open.bigmodel.cn"
+      "open.bigmodel.cn",
+      "chat.z.ai"
     ],
+    "webPage": "https://chat.z.ai/",
     "languages": ["*"],
     "author": "hilody",
     "description": "Translates lyrics line by line with the Z.AI / Zhipu AI GLM API, keeping the singer’s voice and the lines in sync. Needs your own API key from z.ai or open.bigmodel.cn; the lines, and the title, artist and lyrics when song context is on, are sent to Z.AI / Zhipu AI. Also transliterates Japanese, Chinese and Korean lyrics."
@@ -132,6 +134,31 @@
           "value": "glm-4-flash",
           "title": "GLM-4 Flash",
           "subtitle": "Lightweight and fast GLM-4"
+        },
+        {
+          "value": "glm-5.4",
+          "title": "GLM-5.4",
+          "subtitle": "Flagship"
+        },
+        {
+          "value": "glm-5.3",
+          "title": "GLM-5.3",
+          "subtitle": "Previous flagship"
+        },
+        {
+          "value": "glm-5.3-flash",
+          "title": "GLM-5.3 Flash",
+          "subtitle": "Fast and cheap"
+        },
+        {
+          "value": "glm-4.7",
+          "title": "GLM-4.7",
+          "subtitle": "Balanced"
+        },
+        {
+          "value": "glm-4.7-flash",
+          "title": "GLM-4.7 Flash",
+          "subtitle": "Free"
         }
       ]
     },

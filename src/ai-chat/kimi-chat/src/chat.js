@@ -4,7 +4,7 @@
 
 load('openai_core.js');
 
-var DEFAULT_MODEL = 'kimi-k2-0905-preview';
+var DEFAULT_MODEL = 'kimi-k3.2-flash';
 var ENDPOINTS = {
   intl: 'https://api.moonshot.ai/v1/chat/completions',
   cn: 'https://api.moonshot.cn/v1/chat/completions'
@@ -43,7 +43,8 @@ function providerFor(config) {
 
 /** Temperature (0..1 for Moonshot AI) and max_tokens. `opts.maxTokens` already merged (options wins). */
 function applyParams(prov, body, model, opts) {
-  if (typeof opts.temperature === 'number' && isFinite(opts.temperature)) {
+  // kimi-k* models have a fixed temperature and refuse any other value.
+  if (typeof opts.temperature === 'number' && isFinite(opts.temperature) && !/^kimi-k/i.test(model)) {
     body.temperature = Math.max(0, Math.min(1, opts.temperature));
   }
   if (typeof opts.maxTokens === 'number' && isFinite(opts.maxTokens) && opts.maxTokens >= 1) {
@@ -108,10 +109,22 @@ function cleanKeys(value) {
   return keys;
 }
 
+// Models the provider switched off: a saved choice or an old conversation keeps working.
+var RETIRED_MODELS = {
+  'kimi-k2-0905-preview': 'kimi-k3.2-flash',
+  'kimi-k2-0711-preview': 'kimi-k3.2-flash',
+  'kimi-k2-turbo-preview': 'kimi-k3.2-flash',
+  'kimi-k2-thinking': 'kimi-k3.2-flash',
+  'moonshot-v1-128k': 'kimi-k3.2-flash',
+  'moonshot-v1-32k': 'kimi-k3.2-flash',
+  'moonshot-v1-8k': 'kimi-k3.2-flash',
+};
+
 function pickModel(input, config) {
   var model = typeof input.model === 'string' ? input.model.trim() : '';
   if (model === '' && typeof config.model === 'string') model = config.model.trim();
   if (model === '') model = DEFAULT_MODEL;
+  if (RETIRED_MODELS.hasOwnProperty(model)) model = RETIRED_MODELS[model];
   if (model.length > 200 || /[\x00-\x1f\x7f]/.test(model)) aiFail('bad_request');
   return model;
 }

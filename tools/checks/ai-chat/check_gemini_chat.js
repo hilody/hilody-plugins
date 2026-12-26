@@ -323,7 +323,7 @@ t('Gemma 500/503 retried on the same key, Gemini not', () => {
 
 t('retired models mapped to their replacements', () => {
   const pairs = [['gemini-3.7-flash', 'gemini-3.8-flash'], ['gemini-3.5-flash', 'gemini-3.6-flash'],
-    ['gemini-2.0-flash', 'gemini-3.5-flash-lite'], ['models/gemini-flash-lite-latest', 'gemini-3.5-flash-lite']];
+    ['gemini-2.0-flash', 'gemini-3.5-flash-lite'], ['gemini-4-argon', 'gemini-4-carbon'], ['models/gemini-flash-lite-latest', 'gemini-3.5-flash-lite']];
   for (const [from, to] of pairs) {
     const r = run([answer('ok')], baseInput({ model: from }));
     success(r);
@@ -406,8 +406,10 @@ t('thinkingConfig per model family', () => {
   assert.deepStrictEqual(cfg('gemini-3.6-flash', 'high'), { thinkingLevel: 'high' });
   assert.deepStrictEqual(cfg('gemini-4-hydrogen', 'low'), { thinkingLevel: 'low' });
   assert.deepStrictEqual(cfg('gemini-2.5-flash-lite', 'low'), { thinkingBudget: 0 });
-  assert.deepStrictEqual(cfg('gemini-2.5-pro', 'low'), { thinkingBudget: 128 });
-  assert.strictEqual(cfg('gemini-2.5-flash', 'high'), undefined);
+  // switched off: these ids now run as their replacements
+  assert.deepStrictEqual(cfg('gemini-2.5-pro', 'low'), { thinkingLevel: 'low' });
+  assert.deepStrictEqual(cfg('gemini-2.5-flash', 'high'), { thinkingLevel: 'high' });
+  assert.strictEqual(cfg('gemini-2.5-flash-lite', 'high'), undefined);
   assert.deepStrictEqual(cfg('gemma-4-31b-it', 'high'), { thinkingLevel: 'high' });
   assert.deepStrictEqual(cfg('gemma-4-31b-it', 'low'), { thinkingLevel: 'minimal' });
 });
@@ -573,5 +575,11 @@ t('no key, no model -> config; coalesced emits; settings', () => {
   // lone surrogate from the provider cannot break emit
   success(run([{ status: 200, sse: 'data: {"candidates":[{"content":{"parts":[{"text":"a\\ud800b"}]},"finishReason":"STOP"}]}\n\n' }]));
 });
+
+{
+  const m = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', '..', '..', 'src', 'ai-chat/gemini-chat', 'plugin.json'), 'utf8'));
+  assert.ok(m.metadata.hosts.includes('gemini.google.com'));
+  assert.strictEqual(m.metadata.webPage, 'https://gemini.google.com/');
+}
 
 console.log('ok');

@@ -3,10 +3,12 @@
     "apiVersion": 1,
     "type": "ai-translate",
     "name": "Mistral Translate",
-    "version": 2,
+    "version": 3,
     "hosts": [
-      "api.mistral.ai"
+      "api.mistral.ai",
+      "chat.mistral.ai"
     ],
+    "webPage": "https://chat.mistral.ai/",
     "languages": [
       "*"
     ],
@@ -106,14 +108,14 @@
           "subtitle": "Highest quality, nuanced literary translation"
         },
         {
-          "value": "magistral-medium-latest",
-          "title": "Magistral Medium",
-          "subtitle": "Reasoning model, thinks before translating"
+          "value": "mistral-5-flash",
+          "title": "Mistral 5 Flash",
+          "subtitle": "Mistral 5 generation"
         },
         {
-          "value": "magistral-small-latest",
-          "title": "Magistral Small",
-          "subtitle": "Faster reasoning model"
+          "value": "mistral-5-nano",
+          "title": "Mistral 5 Nano",
+          "subtitle": "Mistral 5 generation"
         }
       ]
     },

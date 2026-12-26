@@ -117,4 +117,46 @@ t('overloaded 529 rotates to next key', () => {
   assert.strictEqual(result.ok[0].text, '[vi] hello world');
 });
 
+{
+  const m = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', '..', '..', 'src', 'ai-translate/claude-translate', 'plugin.json'), 'utf8'));
+  assert.ok(m.metadata.hosts.includes('claude.ai'));
+  assert.strictEqual(m.metadata.webPage, 'https://claude.ai/');
+}
+
+t('new models run without temperature; retired Claude 3 ids fall back', () => {
+  const body = (model) => run({ lines: ['hi there'], to: 'vi' }, { replies: echo, config: { model } }).calls[0].body;
+  assert.strictEqual(body('claude-opus-5-6').model, 'claude-opus-5-6');
+  assert.ok(!('temperature' in body('claude-sonnet-5-6')));
+  assert.strictEqual(body('claude-3-7-sonnet-latest').model, 'claude-opus-5-5');
+});
+
+t('no credit (402 or 400) moves to the next key', () => {
+  for (const [status, message] of [[402, 'billing'], [400, 'Your credit balance is too low']]) {
+    const { result, calls } = run({ lines: ['hi there'], to: 'vi' }, {
+      replies: [makeResponse(status, { error: { message } }), echo],
+      config: { apiKeys: 'a, b' },
+    });
+    assert.strictEqual(calls.length, 2);
+    assert.ok(result.ok);
+  }
+});
+
+t('models that always think: low effort, no temperature', () => {
+  const body = (model) => run({ lines: ['hi there'], to: 'vi' }, { replies: echo, config: { model } }).calls[0].body;
+  for (const model of ['claude-opus-5-6', 'claude-sonnet-5-6', 'claude-opus-5-5']) {
+    assert.deepStrictEqual(body(model).output_config, { effort: 'low' }, model);
+    assert.ok(!('temperature' in body(model)), model);
+  }
+  assert.ok(!('output_config' in body('claude-haiku-4-5')));
+});
+
+t('a plain 400 does not try the next key', () => {
+  const { result, calls } = run({ lines: ['hi there'], to: 'vi' }, {
+    replies: [makeResponse(400, { error: { message: 'bad field' } }), echo],
+    config: { apiKeys: 'a, b' },
+  });
+  assert.strictEqual(calls.length, 1);
+  assert.strictEqual(result.kind, 'invalidResponse');
+});
+
 console.log('ok ' + n + ' tests');

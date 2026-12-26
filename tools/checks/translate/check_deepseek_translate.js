@@ -120,4 +120,23 @@ t('rate limit with retry-after header reports wait time', () => {
   assert.strictEqual(result.retryAfterSec, 20);
 });
 
+{
+  const m = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', '..', '..', 'src', 'ai-translate/deepseek-translate', 'plugin.json'), 'utf8'));
+  assert.ok(m.metadata.hosts.includes('chat.deepseek.com'));
+  assert.strictEqual(m.metadata.webPage, 'https://chat.deepseek.com/');
+}
+
+t('discontinued deepseek-chat falls back to Flash', () => {
+  const { calls } = run({ lines: ['hi there'], to: 'vi' }, { replies: echo, config: { model: 'deepseek-reasoner' } });
+  assert.strictEqual(calls[0].body.model, 'deepseek-flash');
+});
+
+t('thinking is switched on or off per model', () => {
+  const type = (model) => run({ lines: ['hi there'], to: 'vi' }, { replies: echo, config: { model } }).calls[0].body.thinking.type;
+  assert.strictEqual(type('deepseek-flash'), 'disabled');
+  assert.strictEqual(type('deepseek-v4-pro'), 'disabled');
+  assert.strictEqual(type('deepseek-flash-thinking'), 'enabled');
+  assert.strictEqual(type('deepseek-v4-pro-thinking'), 'enabled');
+});
+
 console.log('ok ' + n + ' tests');

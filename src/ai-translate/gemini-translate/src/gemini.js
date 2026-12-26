@@ -65,8 +65,8 @@ function isGemma(model) {
  * `minimal` and `low` answer faster and fit the time limit; `medium` and `high`
  * think deeper; `auto` leaves the model's default. Gemini 2.5 takes a
  * token budget (Pro cannot go to 0), Gemini 3+ models take a thinkingLevel.
- * Gemma 4 only turns thinking on (`high`) or off (`minimal`); Gemini 4
- * refuses `minimal`, so it gets `low`.
+ * Gemma 4 only turns thinking on (`high`) or off (`minimal`); Gemini 4,
+ * 3.8 Flash and 3.1 Pro refuse `minimal`, so they get `low`.
  */
 function thinkingConfig(model, level) {
   if (level === 'auto' || !level) return null;
@@ -75,7 +75,7 @@ function thinkingConfig(model, level) {
   if (isGemma(model)) return { thinkingLevel: level === 'high' ? 'high' : 'minimal' };
   var valid = { minimal: true, low: true, medium: true, high: true };
   if (!valid[level]) level = 'low';
-  if (/^gemini-4-/.test(model) && level === 'minimal') level = 'low';
+  if (/^gemini-(4-|3\.8-|3\.1-pro)/.test(model) && level === 'minimal') level = 'low';
   return { thinkingLevel: level };
 }
 

@@ -7,7 +7,6 @@ load('deepseek.js');
 var MODELS = [
   'deepseek-flash', 'deepseek-flash-thinking',
   'deepseek-v4-pro', 'deepseek-v4-pro-thinking',
-  'deepseek-chat', 'deepseek-reasoner',
 ];
 var DEFAULT_MODEL = 'deepseek-flash';
 

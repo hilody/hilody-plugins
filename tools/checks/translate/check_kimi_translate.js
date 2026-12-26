@@ -43,9 +43,10 @@ t('manifest integrity, hosts, required fields, icon, and prompt sync', () => {
   assert.strictEqual(manifest.metadata.type, 'ai-translate');
   assert.strictEqual(manifest.metadata.apiVersion, 1);
   assert.strictEqual(manifest.metadata.name, 'Kimi Translate');
-  assert.strictEqual(manifest.metadata.version, 3);
+  assert.strictEqual(manifest.metadata.version, 4);
   assert.strictEqual(manifest.metadata.author, 'hilody');
-  assert.deepStrictEqual(manifest.metadata.hosts, ['api.moonshot.ai', 'api.moonshot.cn']);
+  assert.deepStrictEqual(manifest.metadata.hosts, ['api.moonshot.ai', 'api.moonshot.cn', 'www.kimi.com']);
+  assert.strictEqual(manifest.metadata.webPage, 'https://www.kimi.com/');
   for (const h of manifest.metadata.hosts) assert.ok(!h.includes('*'));
   assert.strictEqual(manifest.script.translate, 'translate.js');
 
@@ -90,7 +91,7 @@ t('one item per line, blanks and symbols kept and not sent, default intl endpoin
   const { result, calls } = run({ lines: ['Hello there', '', '♪ ♪', 'Goodbye'], to: 'vi' }, { replies: echo });
   assert.strictEqual(calls.length, 1);
   assert.strictEqual(calls[0].url, 'https://api.moonshot.ai/v1/chat/completions');
-  assert.strictEqual(calls[0].body.model, 'kimi-k2-0905-preview');
+  assert.strictEqual(calls[0].body.model, 'kimi-k3.2-flash');
   assert.deepStrictEqual(calls[0].body.response_format, { type: 'json_object' });
   const sent = JSON.parse(calls[0].body.messages[1].content);
   assert.deepStrictEqual(sent.lines, [{ i: 0, t: 'Hello there' }, { i: 3, t: 'Goodbye' }]);
@@ -118,7 +119,7 @@ t('song context, style, customInstruction, and temperature clamping', () => {
     song: { title: 'Moonlight', artist: 'Kimi', lyrics: 'Under the moonlight\nWe dance' },
   }, {
     replies: echo,
-    config: { style: 'poetic', customInstruction: 'Keep metaphors vivid', temperature: 1.5 },
+    config: { model: 'moonshot-custom', style: 'poetic', customInstruction: 'Keep metaphors vivid', temperature: 1.5 },
   });
   assert.strictEqual(calls[0].body.temperature, 1);
   const sys = calls[0].body.messages[0].content;
@@ -149,17 +150,17 @@ t('thinking model omits response_format and custom models work', () => {
         finish_reason: 'stop',
       }],
     })],
-    config: { model: 'kimi-k2-thinking' },
+    config: { model: 'my-thinking' },
   });
-  assert.strictEqual(thinkRun.calls[0].body.model, 'kimi-k2-thinking');
+  assert.strictEqual(thinkRun.calls[0].body.model, 'my-thinking');
   assert.ok(!('response_format' in thinkRun.calls[0].body));
   assert.strictEqual(thinkRun.result.ok[0].text, 'xin chào thế giới');
 
   const customRun = run({ lines: ['hello world'], to: 'vi' }, {
     replies: echo,
-    config: { model: 'kimi-k2-custom-v1' },
+    config: { model: 'my-kimi-v1' },
   });
-  assert.strictEqual(customRun.calls[0].body.model, 'kimi-k2-custom-v1');
+  assert.strictEqual(customRun.calls[0].body.model, 'my-kimi-v1');
   assert.deepStrictEqual(customRun.calls[0].body.response_format, { type: 'json_object' });
 });
 
@@ -259,6 +260,13 @@ t('missing API keys and unknown language fail cleanly without network calls', ()
   const badLang = run({ lines: ['hello world'], to: 'xx-invalid' }, { replies: [] });
   assert.strictEqual(badLang.calls.length, 0);
   assert.strictEqual(badLang.result.ok, false);
+});
+
+t('switched-off ids run as the default; K3 takes low effort and no temperature', () => {
+  const body = run({ lines: ['hi there'], to: 'vi' }, { replies: echo, config: { model: 'moonshot-v1-8k' } }).calls[0].body;
+  assert.strictEqual(body.model, 'kimi-k3.2-flash');
+  assert.strictEqual(body.reasoning_effort, 'low');
+  assert.ok(!('temperature' in body));
 });
 
 console.log('ok ' + n + ' tests');
