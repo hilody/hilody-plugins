@@ -146,4 +146,18 @@ t('model parameter supports specialized and custom models', () => {
   assert.strictEqual(customRun.calls[0].body.model, 'qwen-vl-max');
 });
 
+{
+  const m = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', '..', '..', 'src', 'ai-translate/qwen-translate', 'plugin.json'), 'utf8'));
+  assert.ok(m.metadata.hosts.includes('chat.qwen.ai'));
+  assert.strictEqual(m.metadata.webPage, 'https://chat.qwen.ai/');
+}
+
+t('switched-off ids get a replacement; Qwen 3.x/4 do not think', () => {
+  const body = (model) => run({ lines: ['hi there'], to: 'vi' }, { replies: echo, config: { model } }).calls[0].body;
+  assert.strictEqual(body('qwen-turbo').model, 'qwen3.8-flash');
+  assert.strictEqual(body('qwen2.5-7b-instruct').model, 'qwen-plus');
+  assert.strictEqual(body('qwen4-max').enable_thinking, false);
+  assert.ok(!('enable_thinking' in body('qwen-plus')));
+});
+
 console.log('check_qwen_translate: ' + n + ' tests passed');

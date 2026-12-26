@@ -449,8 +449,14 @@ function readApiKeys() {
   return keys;
 }
 
+// Models the provider switched off: a saved choice keeps working.
+var RETIRED_MODELS = {
+  'magistral-medium-latest': 'mistral-medium-latest',
+  'magistral-small-latest': 'mistral-small-latest',
+};
+
 function normalizeModel(model) {
   var m = String(model || '').trim();
   if (!m || m.length > 200 || /[\x00-\x1f\x7f]/.test(m)) return DEFAULT_MODEL;
-  return m;
+  return RETIRED_MODELS.hasOwnProperty(m) ? RETIRED_MODELS[m] : m;
 }

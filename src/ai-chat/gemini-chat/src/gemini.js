@@ -228,6 +228,9 @@ function positiveInt(v) {
 // Models Google shut down or dropped, mapped to their replacements so a saved
 // choice (or a custom id typed earlier) keeps working.
 var RETIRED_MODELS = {
+  'gemini-4-argon': 'gemini-4-carbon',
+  'gemini-2.5-pro': 'gemini-3.8-flash',
+  'gemini-2.5-flash': 'gemini-3.5-flash-lite',
   'gemini-3.7-flash': 'gemini-3.8-flash',
   'gemini-3.5-flash': 'gemini-3.6-flash',
   'gemini-flash-lite-latest': 'gemini-3.5-flash-lite',

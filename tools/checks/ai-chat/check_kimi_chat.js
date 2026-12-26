@@ -12,13 +12,13 @@ const ALL_BODIES = [];
 
 function harness(config, opts) {
   return createChatHarness(DIR, {
-    config: Object.assign({ apiKeys: KEYS, endpointRegion: 'intl', model: 'kimi-k2-0905-preview' }, config),
+    config: Object.assign({ apiKeys: KEYS, endpointRegion: 'intl', model: 'my-k2' }, config),
     ...(opts || {}),
   });
 }
 function input(extra) {
   return Object.assign({
-    v: 1, model: 'kimi-k2-0905-preview', boundary: 'k7f3a9c2e1',
+    v: 1, model: 'my-k2', boundary: 'k7f3a9c2e1',
     system: 'You are the music assistant of a player app.',
     messages: [{ role: 'user', parts: [{ type: 'text', text: 'Find ballad songs' }] }],
     tools: [], toolChoice: 'auto', options: { maxOutputTokens: null },
@@ -65,21 +65,15 @@ const wellFormedStr = (s) => s.toWellFormed() === s;
   assert.strictEqual(m.metadata.apiVersion, 1);
   assert.strictEqual(m.metadata.type, 'ai-chat');
   assert.strictEqual(m.metadata.name, 'Kimi Chat');
-  assert.strictEqual(m.metadata.version, 1);
+  assert.strictEqual(m.metadata.version, 2);
   assert.strictEqual(m.metadata.author, 'hilody');
-  assert.deepStrictEqual(m.metadata.hosts, ['api.moonshot.ai', 'api.moonshot.cn']);
+  assert.deepStrictEqual(m.metadata.hosts, ['api.moonshot.ai', 'api.moonshot.cn', 'www.kimi.com']);
+  assert.strictEqual(m.metadata.webPage, 'https://www.kimi.com/');
   for (const h of m.metadata.hosts) assert.ok(!h.includes('*'), 'no wildcard hosts');
   assert.strictEqual(m.script.chat, 'chat.js');
   assert.strictEqual(m.chat.keyField, 'apiKeys');
   assert.strictEqual(m.chat.idleTimeoutSec, 90);
-  assert.deepStrictEqual(m.chat.models.map((x) => x.id), [
-    'kimi-k2-0905-preview',
-    'kimi-k2-turbo-preview',
-    'kimi-k2-thinking',
-    'moonshot-v1-128k',
-    'moonshot-v1-32k',
-    'moonshot-v1-8k',
-  ]);
+  assert.deepStrictEqual(m.chat.models.map((x) => x.id), ['kimi-k3.2-flash', 'kimi-k3.1-pro', 'kimi-k3']);
   for (const mod of m.chat.models) {
     assert.strictEqual(mod.tools, true);
     assert.strictEqual(mod.vision, false);
@@ -97,7 +91,7 @@ const wellFormedStr = (s) => s.toWellFormed() === s;
   assert.strictEqual(m.config.model.mode, 'select');
   assert.strictEqual(m.config.model.format, 'single');
   assert.strictEqual(m.config.model.custom, true);
-  assert.strictEqual(m.config.model.default, 'kimi-k2-0905-preview');
+  assert.strictEqual(m.config.model.default, 'kimi-k3.2-flash');
   assert.strictEqual(m.config.temperature.min, 0);
   assert.strictEqual(m.config.temperature.max, 1);
 
@@ -114,7 +108,7 @@ const wellFormedStr = (s) => s.toWellFormed() === s;
   // Default region (intl) -> api.moonshot.ai
   const r = okRun(
     harness({ temperature: 0.6, maxOutputTokens: 2048 }),
-    input({ model: 'kimi-k2-0905-preview' }),
+    input({ model: 'my-k2' }),
     [{ sse: BASIC_SSE }]
   );
   assert.deepStrictEqual(r.output, { finish: 'stop', text: 'Xin chào!', usage: { input: 12, output: 4 } });
@@ -122,7 +116,7 @@ const wellFormedStr = (s) => s.toWellFormed() === s;
   const q = r.requests[0];
   assert.strictEqual(q.url, 'https://api.moonshot.ai/v1/chat/completions');
   assert.strictEqual(q.headers.authorization, 'Bearer «key#0»');
-  assert.strictEqual(q.body.model, 'kimi-k2-0905-preview');
+  assert.strictEqual(q.body.model, 'my-k2');
   assert.strictEqual(q.body.temperature, 0.6);
   assert.strictEqual(q.body.max_tokens, 2048);
   assert.deepStrictEqual(q.body.stream_options, { include_usage: true });
@@ -131,12 +125,12 @@ const wellFormedStr = (s) => s.toWellFormed() === s;
   // CN region -> api.moonshot.cn, temperature clamped to 1, options.maxOutputTokens wins
   const r = okRun(
     harness({ endpointRegion: 'cn', temperature: 1.8, maxOutputTokens: 2048 }),
-    input({ model: 'kimi-k2-turbo-preview', options: { maxOutputTokens: 4096 }, tools: [SEARCH_TOOL], toolChoice: 'none' }),
+    input({ model: 'my-turbo', options: { maxOutputTokens: 4096 }, tools: [SEARCH_TOOL], toolChoice: 'none' }),
     [{ sse: BASIC_SSE }]
   );
   const q = r.requests[0];
   assert.strictEqual(q.url, 'https://api.moonshot.cn/v1/chat/completions');
-  assert.strictEqual(q.body.model, 'kimi-k2-turbo-preview');
+  assert.strictEqual(q.body.model, 'my-turbo');
   assert.strictEqual(q.body.temperature, 1);
   assert.strictEqual(q.body.max_tokens, 4096);
   assert.strictEqual(q.body.tool_choice, 'none');
@@ -146,16 +140,16 @@ const wellFormedStr = (s) => s.toWellFormed() === s;
   // Fallback to default model when input.model and config.model are empty; unset temperature omitted
   const r = okRun(harness({ model: '', endpointRegion: undefined }), input({ model: '' }), [{ sse: BASIC_SSE }]);
   assert.strictEqual(r.requests[0].url, 'https://api.moonshot.ai/v1/chat/completions');
-  assert.strictEqual(r.requests[0].body.model, 'kimi-k2-0905-preview');
+  assert.strictEqual(r.requests[0].body.model, 'kimi-k3.2-flash');
   assert.ok(!('temperature' in r.requests[0].body));
 }
 {
   // Custom model id passes through
-  const r = okRun(harness({}), input({ model: 'kimi-k2-0711-preview' }), [{ sse: BASIC_SSE }]);
-  assert.strictEqual(r.requests[0].body.model, 'kimi-k2-0711-preview');
+  const r = okRun(harness({}), input({ model: 'my-old' }), [{ sse: BASIC_SSE }]);
+  assert.strictEqual(r.requests[0].body.model, 'my-old');
 }
 
-// --------------------------- tool round trip with kimi-k2-thinking blob
+// --------------------------- tool round trip with my-thinking blob
 {
   const reasoningToolSse = sse([
     delta({ reasoning_content: 'Need to search ' }),
@@ -166,7 +160,7 @@ const wellFormedStr = (s) => s.toWellFormed() === s;
     usage(20, 15),
     '[DONE]',
   ]);
-  const r1 = okRun(harness({}), input({ model: 'kimi-k2-thinking', tools: [SEARCH_TOOL] }), [{ sse: reasoningToolSse }]);
+  const r1 = okRun(harness({}), input({ model: 'my-thinking', tools: [SEARCH_TOOL] }), [{ sse: reasoningToolSse }]);
   assert.strictEqual(r1.output.finish, 'tool_calls');
   assert.deepStrictEqual(r1.output.toolCalls, [{ name: 'search_library', args: { query: 'ballad' }, providerId: 'call_kimi_1' }]);
   assert.deepStrictEqual(r1.output.provider, { v: 1, p: 'kimi', rc: 'Need to search the user library.' });
@@ -178,7 +172,7 @@ const wellFormedStr = (s) => s.toWellFormed() === s;
     { role: 'assistant', parts: [{ type: 'tool_call', id: 't1-r1-0', providerId: 'call_kimi_1', name: 'search_library', args: { query: 'ballad' } }], provider: r1.output.provider },
     { role: 'tool', parts: [{ type: 'tool_result', id: 't1-r1-0', providerId: 'call_kimi_1', name: 'search_library', isError: true, content: [{ type: 'text', text: 'not found' }] }] },
   ];
-  const r2 = okRun(harness({}), input({ model: 'kimi-k2-thinking', messages: msgs, tools: [SEARCH_TOOL] }), [{ sse: BASIC_SSE }]);
+  const r2 = okRun(harness({}), input({ model: 'my-thinking', messages: msgs, tools: [SEARCH_TOOL] }), [{ sse: BASIC_SSE }]);
   const am = r2.requests[0].body.messages.find((m) => m.role === 'assistant');
   assert.strictEqual(am.reasoning_content, 'Need to search the user library.');
   const tm = r2.requests[0].body.messages.find((m) => m.role === 'tool');
@@ -290,7 +284,7 @@ for (const bad of ['sonar', 'perplexity/sonar-pro', 'kimi-k2:online', 'compound-
 // ------------------------------------------ blob oversize (rc truncated)
 {
   const hugeRc = '😀'.repeat(70000);
-  const r = okRun(harness({}), input({ model: 'kimi-k2-thinking' }), [sseOk([delta({ reasoning_content: hugeRc }), content('ok'), finish('stop')])]);
+  const r = okRun(harness({}), input({ model: 'my-thinking' }), [sseOk([delta({ reasoning_content: hugeRc }), content('ok'), finish('stop')])]);
   assert.ok(r.output.provider && r.output.provider.rc.length > 0);
   assert.ok(Buffer.byteLength(JSON.stringify(r.output.provider)) <= 262144);
   assert.ok(wellFormedStr(r.output.provider.rc));
@@ -367,6 +361,13 @@ for (const bad of ['sonar', 'perplexity/sonar-pro', 'kimi-k2:online', 'compound-
 // No provider-side tools in any request body
 for (const b of ALL_BODIES) {
   for (const t of b.tools || []) assert.strictEqual(t.type, 'function');
+}
+
+{
+  // switched-off ids run as the default; kimi-k* takes no temperature
+  const r = okRun(harness({ temperature: 0.6 }), input({ model: 'kimi-k2-0905-preview' }), [{ sse: BASIC_SSE }]);
+  assert.strictEqual(r.requests[0].body.model, 'kimi-k3.2-flash');
+  assert.ok(!('temperature' in r.requests[0].body));
 }
 
 console.log('ok');

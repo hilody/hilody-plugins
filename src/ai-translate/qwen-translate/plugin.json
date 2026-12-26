@@ -3,11 +3,13 @@
     "apiVersion": 1,
     "type": "ai-translate",
     "name": "Qwen Translate",
-    "version": 6,
+    "version": 7,
     "hosts": [
       "dashscope-intl.aliyuncs.com",
-      "dashscope.aliyuncs.com"
+      "dashscope.aliyuncs.com",
+      "chat.qwen.ai"
     ],
+    "webPage": "https://chat.qwen.ai/",
     "languages": ["*"],
     "author": "hilody",
     "description": "Translates lyrics line by line with Alibaba Cloud DashScope (Qwen) API, keeping the singer’s voice and the lines in sync. Renowned for outstanding Chinese and Japanese comprehension. Needs your DashScope API key from alibabacloud.com or dashscope.console.aliyun.com. Also transliterates Japanese, Chinese and Korean lyrics."
@@ -118,9 +120,19 @@
           "subtitle": "Default, balanced quality and cost"
         },
         {
-          "value": "qwen-turbo",
-          "title": "Qwen Turbo",
-          "subtitle": "Fast and cost-effective"
+          "value": "qwen3.8-flash",
+          "title": "Qwen 3.8 Flash",
+          "subtitle": "Fast and cheap"
+        },
+        {
+          "value": "qwen3.7-plus",
+          "title": "Qwen 3.7 Plus",
+          "subtitle": "Balanced"
+        },
+        {
+          "value": "qwen4-max",
+          "title": "Qwen 4 Max",
+          "subtitle": "Most capable"
         },
         {
           "value": "qwen-max",
@@ -131,27 +143,6 @@
           "value": "qwen-mt-plus",
           "title": "Qwen MT Plus",
           "subtitle": "Specialized translation flagship"
-        },
-        {
-          "value": "qwen-mt-turbo",
-          "title": "Qwen MT Turbo",
-          "subtitle": "Specialized fast translation"
-        },
-        {
-          "value": "qwen2.5-72b-instruct",
-          "title": "Qwen 2.5 72B Instruct"
-        },
-        {
-          "value": "qwen2.5-32b-instruct",
-          "title": "Qwen 2.5 32B Instruct"
-        },
-        {
-          "value": "qwen2.5-14b-instruct",
-          "title": "Qwen 2.5 14B Instruct"
-        },
-        {
-          "value": "qwen2.5-7b-instruct",
-          "title": "Qwen 2.5 7B Instruct"
         }
       ]
     },

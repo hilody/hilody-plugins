@@ -7,14 +7,16 @@ var OPENAI_ENDPOINT = 'https://api.openai.com/v1/chat/completions';
 
 var LLM_MODEL_INFO = {
   'gpt-6-luna': { minEffort: 'none' },
+  'gpt-6.2-sol': { minEffort: 'low' },
   'gpt-6.1-sol': { minEffort: 'low' },
   'gpt-6.1-terra': { minEffort: 'none' },
+  'gpt-6.3-astra': { minEffort: 'low' },
+  'gpt-6.2-astra': { minEffort: 'low' },
   'gpt-6-astra': { minEffort: 'low' },
   'gpt-5.5': { minEffort: 'none' },
   'gpt-5.4': { minEffort: 'none' },
   'gpt-5.4-mini': { minEffort: 'none' },
-  'gpt-5': { minEffort: 'minimal' },
-  'gpt-5-mini': { minEffort: 'minimal' },
+  'gpt-5.2': { minEffort: 'none' },
   'gpt-4.1': { minEffort: null },
   'gpt-4.1-mini': { minEffort: null },
   'gpt-4o': { minEffort: null },

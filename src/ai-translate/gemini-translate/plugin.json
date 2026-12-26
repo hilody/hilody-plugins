@@ -3,10 +3,12 @@
     "apiVersion": 1,
     "type": "ai-translate",
     "name": "Gemini Translate",
-    "version": 9,
+    "version": 10,
     "hosts": [
-      "generativelanguage.googleapis.com"
+      "generativelanguage.googleapis.com",
+      "gemini.google.com"
     ],
+    "webPage": "https://gemini.google.com/",
     "languages": ["*"],
     "author": "hilody",
     "description": "Translates lyrics line by line with the Google Gemini API, keeping the singer’s voice and the lines in sync. Needs your own API key from aistudio.google.com/app/apikey; the lines, and the title, artist and lyrics when song context is on, are sent to Google. Also transliterates Japanese, Chinese and Korean lyrics."
@@ -101,14 +103,19 @@
           "subtitle": "Smartest Flash"
         },
         {
+          "value": "gemini-helium",
+          "title": "Gemini Helium",
+          "subtitle": "Newest, has a free tier"
+        },
+        {
           "value": "gemini-4-hydrogen",
           "title": "Gemini 4 Hydrogen",
           "subtitle": "Fastest and cheapest Gemini 4, has a free tier"
         },
         {
-          "value": "gemini-4-argon",
-          "title": "Gemini 4 Argon",
-          "subtitle": "Close to Carbon but faster, paid accounts only"
+          "value": "gemini-4-neon",
+          "title": "Gemini 4 Neon",
+          "subtitle": "Faster and cheaper than Carbon, paid accounts only"
         },
         {
           "value": "gemini-4-carbon",
@@ -130,19 +137,9 @@
           "subtitle": "Shuts down 2027-05-07"
         },
         {
-          "value": "gemini-2.5-flash",
-          "title": "Gemini 2.5 Flash",
-          "subtitle": "Older accounts only; from 2026-12-01 runs as 3.5 Flash-Lite"
-        },
-        {
           "value": "gemini-2.5-flash-lite",
           "title": "Gemini 2.5 Flash-Lite",
           "subtitle": "Older accounts only"
-        },
-        {
-          "value": "gemini-2.5-pro",
-          "title": "Gemini 2.5 Pro",
-          "subtitle": "Older accounts only; from 2026-12-01 runs as 3.8 Flash"
         },
         {
           "value": "gemma-4-31b-it",

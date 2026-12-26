@@ -117,4 +117,28 @@ t('overloaded 529 rotates to next key', () => {
   assert.strictEqual(result.ok[0].text, '[vi] hello world');
 });
 
+{
+  const m = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', '..', '..', 'src', 'ai-translate/claude-translate', 'plugin.json'), 'utf8'));
+  assert.ok(m.metadata.hosts.includes('claude.ai'));
+  assert.strictEqual(m.metadata.webPage, 'https://claude.ai/');
+}
+
+t('new models run without temperature; retired Claude 3 ids fall back', () => {
+  const body = (model) => run({ lines: ['hi there'], to: 'vi' }, { replies: echo, config: { model } }).calls[0].body;
+  assert.strictEqual(body('claude-opus-5-6').model, 'claude-opus-5-6');
+  assert.ok(!('temperature' in body('claude-sonnet-5-6')));
+  assert.strictEqual(body('claude-3-7-sonnet-latest').model, 'claude-opus-5-5');
+});
+
+t('no credit (402 or 400) moves to the next key', () => {
+  for (const [status, message] of [[402, 'billing'], [400, 'Your credit balance is too low']]) {
+    const { result, calls } = run({ lines: ['hi there'], to: 'vi' }, {
+      replies: [makeResponse(status, { error: { message } }), echo],
+      config: { apiKeys: 'a, b' },
+    });
+    assert.strictEqual(calls.length, 2);
+    assert.ok(result.ok);
+  }
+});
+
 console.log('ok ' + n + ' tests');

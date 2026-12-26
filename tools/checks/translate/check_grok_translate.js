@@ -107,4 +107,10 @@ t('rate limit with retry-after header reports wait time', () => {
   assert.strictEqual(result.retryAfterSec, 12);
 });
 
+{
+  const m = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', '..', '..', 'src', 'ai-translate/grok-translate', 'plugin.json'), 'utf8'));
+  assert.ok(m.metadata.hosts.includes('grok.com'));
+  assert.strictEqual(m.metadata.webPage, 'https://grok.com/');
+}
+
 console.log('ok ' + n + ' tests');

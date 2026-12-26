@@ -2,7 +2,7 @@
 //
 // execute({lines, to, song?}) → Response.success([{text, detected?}])
 
-var DEFAULT_MODEL = 'kimi-k2-0905-preview';
+var DEFAULT_MODEL = 'kimi-k3.2-flash';
 var KIMI_INTL_ENDPOINT = 'https://api.moonshot.ai/v1/chat/completions';
 var KIMI_CN_ENDPOINT = 'https://api.moonshot.cn/v1/chat/completions';
 
@@ -139,7 +139,11 @@ function kimiRequest(systemPrompt, userJson, settings) {
   if (!isThinkingModel(model)) {
     body.response_format = { type: 'json_object' };
   }
-  if (settings.temperature !== undefined) {
+  // kimi-k* models have a fixed temperature and refuse any other value; K3
+  // reasons at "max" unless told otherwise, far too slow for lyric lines.
+  if (/^kimi-k/i.test(model)) {
+    if (/^kimi-k3/i.test(model)) body.reasoning_effort = 'low';
+  } else if (settings.temperature !== undefined) {
     body.temperature = settings.temperature;
   }
 
@@ -436,6 +440,18 @@ function readApiKeys() {
   return keys;
 }
 
+// Models the provider switched off: a saved choice keeps working.
+var RETIRED_MODELS = {
+  'kimi-k2-0905-preview': 'kimi-k3.2-flash',
+  'kimi-k2-0711-preview': 'kimi-k3.2-flash',
+  'kimi-k2-turbo-preview': 'kimi-k3.2-flash',
+  'kimi-k2-thinking': 'kimi-k3.2-flash',
+  'moonshot-v1-128k': 'kimi-k3.2-flash',
+  'moonshot-v1-32k': 'kimi-k3.2-flash',
+  'moonshot-v1-8k': 'kimi-k3.2-flash',
+};
+
 function normalizeModel(model) {
-  return typeof model === 'string' && model.trim() ? model.trim() : DEFAULT_MODEL;
+  var id = typeof model === 'string' && model.trim() ? model.trim() : DEFAULT_MODEL;
+  return RETIRED_MODELS.hasOwnProperty(id) ? RETIRED_MODELS[id] : id;
 }

@@ -3,11 +3,13 @@
     "apiVersion": 1,
     "type": "ai-chat",
     "name": "GLM Chat",
-    "version": 1,
+    "version": 2,
     "hosts": [
       "api.z.ai",
-      "open.bigmodel.cn"
+      "open.bigmodel.cn",
+      "chat.z.ai"
     ],
+    "webPage": "https://chat.z.ai/",
     "author": "hilody",
     "description": "Chat with the Z.AI / Zhipu AI GLM API, with tools. Needs your own API key from z.ai or open.bigmodel.cn; the conversation, and any song data the assistant reads, are sent to Z.AI / Zhipu AI."
   },
@@ -16,6 +18,41 @@
   },
   "chat": {
     "models": [
+      {
+        "id": "glm-5.4",
+        "title": "GLM-5.4",
+        "tools": true,
+        "vision": false,
+        "context": 1000000
+      },
+      {
+        "id": "glm-5.3",
+        "title": "GLM-5.3",
+        "tools": true,
+        "vision": false,
+        "context": 1000000
+      },
+      {
+        "id": "glm-5.3-flash",
+        "title": "GLM-5.3 Flash",
+        "tools": true,
+        "vision": false,
+        "context": 1000000
+      },
+      {
+        "id": "glm-4.7",
+        "title": "GLM-4.7",
+        "tools": true,
+        "vision": false,
+        "context": 200000
+      },
+      {
+        "id": "glm-4.7-flash",
+        "title": "GLM-4.7 Flash",
+        "tools": true,
+        "vision": false,
+        "context": 200000
+      },
       {
         "id": "glm-4.5",
         "title": "GLM-4.5",
@@ -96,6 +133,31 @@
       "custom": true,
       "default": "glm-4.5",
       "options": [
+        {
+          "value": "glm-5.4",
+          "title": "GLM-5.4",
+          "subtitle": "Mạnh nhất"
+        },
+        {
+          "value": "glm-5.3",
+          "title": "GLM-5.3",
+          "subtitle": "Đời trước"
+        },
+        {
+          "value": "glm-5.3-flash",
+          "title": "GLM-5.3 Flash",
+          "subtitle": "Nhanh, rẻ"
+        },
+        {
+          "value": "glm-4.7",
+          "title": "GLM-4.7",
+          "subtitle": "Cân bằng"
+        },
+        {
+          "value": "glm-4.7-flash",
+          "title": "GLM-4.7 Flash",
+          "subtitle": "Miễn phí"
+        },
         {
           "value": "glm-4.5",
           "title": "GLM-4.5",

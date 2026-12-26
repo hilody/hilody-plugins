@@ -3,10 +3,12 @@
     "apiVersion": 1,
     "type": "ai-chat",
     "name": "ChatGPT",
-    "version": 1,
+    "version": 2,
     "hosts": [
-      "api.openai.com"
+      "api.openai.com",
+      "chatgpt.com"
     ],
+    "webPage": "https://chatgpt.com/",
     "author": "hilody",
     "description": "Chat with the OpenAI ChatGPT API, with tools. Needs your own API key from platform.openai.com/api-keys; the conversation, and any song data the assistant reads, are sent to OpenAI."
   },
@@ -46,6 +48,13 @@
       {
         "id": "gpt-6.2-astra",
         "title": "GPT-6.2 Astra",
+        "tools": true,
+        "vision": false,
+        "context": 1050000
+      },
+      {
+        "id": "gpt-6.3-astra",
+        "title": "GPT-6.3 Astra",
         "tools": true,
         "vision": false,
         "context": 1050000
@@ -135,6 +144,11 @@
           "value": "gpt-6.2-astra",
           "title": "GPT-6.2 Astra",
           "subtitle": "Mạnh nhất hiện tại"
+        },
+        {
+          "value": "gpt-6.3-astra",
+          "title": "GPT-6.3 Astra",
+          "subtitle": "Mạnh nhất, ngữ cảnh 1.05M"
         },
         {
           "value": "gpt-6-astra",

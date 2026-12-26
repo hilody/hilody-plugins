@@ -8,11 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Removed
+- **AI Chat and AI Translate models the providers switched off**: Claude 3 aliases, `deepseek-chat` / `deepseek-reasoner`, Gemini 4 Argon and Gemini 2.5 Flash / Pro, GPT-5 and GPT-5 mini, Kimi K2 and Moonshot v1, Magistral, Qwen Turbo, QwQ, Qwen3 235B, Qwen 2.5 and Qwen MT Turbo. Where a saved choice reaches the plugin it runs on the replacement; otherwise the default.
 - **Radio Browser** — almost no station could play: the app only streams from hosts a plugin lists, and every station has its own server.
 - **Subsonic / Navidrome** — a home server could not be searched or played through the plugin. Connect it in the app under **Online › Cloud** instead.
 - **5sing Kugou** — nothing could be found: the search server has no valid https certificate, and the app only calls https.
 
 ### Added
+- **New models**: GPT-6.3 Astra (and in ChatGPT Translate GPT-6.2 Sol, 6.2 Astra, 5.2), Claude Opus 5.6 and Sonnet 5.6, Gemini Helium and 4 Neon, Kimi K3.2 Flash (the new default), K3.1 Pro and K3, GLM-5.4, 5.3, 5.3 Flash, 4.7 and 4.7 Flash, Mistral 5 Flash and Nano, Qwen 3.8 Flash, 3.7 Plus and 4 Max.
+- **Web page for AI plugins**: every AI Chat and AI Translate plugin except the OpenAI-compatible ones names the provider's chat site; the app asks for permission again because of the new host.
 - **Chat skills** — `skills.json` lists four instruction files for AI chat in `chat-skills/`: running playlist, English through lyrics, duplicate clean-up and queue continuation.
 - **Two more catalogues** — `plugins-basic.json` (everything but music sources) and `plugins-streaming.json` (music sources only); `plugins.json` stays as it was.
 - **Suggested repositories** — `suggested-repos.json` lists the repositories the app suggests, none with music sources.
@@ -52,6 +55,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Removed `seekbar` plugins (moved to [hilody/hilody-skins](https://github.com/hilody/hilody-skins)).
 
 ### Fixed
+- **AI Translate**: Kimi K2/K3 no longer get a temperature they refuse; GLM and Qwen turn off thinking where they can; Gemini 3.8 Flash gets `low` instead of the refused `minimal`; Claude moves to the next key when an account has no credit.
+- **Google Translate**: tries the other free host when one fails, and translates Chinese left inside a line.
 - **Kuwo Music v16** — Songs Kuwo lets everyone hear play again, over https. The rest are skipped as unavailable instead of playing an 11-second notice.
 - **Machu Team v3** — Stories open with their parts, and each part plays.
 - **Bilibili v17** — Picking part 2 or later of a video plays that part; `av` links open. Short `b23.tv` codes are no longer claimed.

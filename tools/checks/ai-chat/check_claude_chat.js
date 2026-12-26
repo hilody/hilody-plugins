@@ -66,15 +66,18 @@ const wellFormedStr = (s) => s.toWellFormed() === s;
   const m = JSON.parse(fs.readFileSync(path.join(DIR, 'plugin.json'), 'utf8'));
   assert.strictEqual(m.metadata.type, 'ai-chat');
   assert.strictEqual(m.metadata.name, 'Claude Chat');
-  assert.strictEqual(m.metadata.version, 1);
+  assert.strictEqual(m.metadata.version, 2);
   assert.strictEqual(m.metadata.author, 'hilody');
-  assert.deepStrictEqual(m.metadata.hosts, ['api.anthropic.com']);
+  assert.deepStrictEqual(m.metadata.hosts, ['api.anthropic.com', 'claude.ai']);
+  assert.strictEqual(m.metadata.webPage, 'https://claude.ai/');
   assert.strictEqual(m.script.chat, 'chat.js');
   assert.strictEqual(m.chat.keyField, 'apiKeys');
   assert.strictEqual(m.chat.idleTimeoutSec, 90);
   const expectedModels = [
+    ['claude-opus-5-6', 1000000],
     ['claude-opus-5-5', 1000000],
     ['claude-fable-5-2', 1000000],
+    ['claude-sonnet-5-6', 1000000],
     ['claude-sonnet-5-5', 1000000],
     ['claude-haiku-5-5', 1000000],
     ['claude-fable-5-1', 1000000],

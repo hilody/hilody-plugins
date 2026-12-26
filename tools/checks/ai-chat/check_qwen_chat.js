@@ -78,9 +78,10 @@ const wellFormedStr = (s) => s.toWellFormed() === s;
   assert.strictEqual(m.metadata.apiVersion, 1);
   assert.strictEqual(m.metadata.type, 'ai-chat');
   assert.strictEqual(m.metadata.name, 'Qwen Chat');
-  assert.strictEqual(m.metadata.version, 1);
+  assert.strictEqual(m.metadata.version, 2);
   assert.strictEqual(m.metadata.author, 'hilody');
-  assert.deepStrictEqual(m.metadata.hosts, ['dashscope-intl.aliyuncs.com', 'dashscope.aliyuncs.com']);
+  assert.deepStrictEqual(m.metadata.hosts, ['dashscope-intl.aliyuncs.com', 'dashscope.aliyuncs.com', 'chat.qwen.ai']);
+  assert.strictEqual(m.metadata.webPage, 'https://chat.qwen.ai/');
   for (const host of m.metadata.hosts) assert.ok(!host.includes('*'), 'no wildcard hosts');
   assert.strictEqual(m.script.chat, 'chat.js');
   assert.strictEqual(m.chat.keyField, 'apiKeys');
@@ -88,9 +89,9 @@ const wellFormedStr = (s) => s.toWellFormed() === s;
   assert.deepStrictEqual(m.chat.models.map((x) => [x.id, x.context]), [
     ['qwen-plus', 1000000],
     ['qwen-max', 32768],
-    ['qwen-turbo', 1000000],
-    ['qwen3-235b-a22b', 131072],
-    ['qwq-plus', 131072],
+    ['qwen3.8-flash', 1000000],
+    ['qwen3.7-plus', 1000000],
+    ['qwen4-max', 1000000],
   ]);
   for (const mod of m.chat.models) {
     assert.strictEqual(mod.tools, true);
@@ -178,7 +179,7 @@ const wellFormedStr = (s) => s.toWellFormed() === s;
 {
   const r = okRun(
     harness({}),
-    input({ model: 'qwq-plus' }),
+    input({ model: 'my-thinker' }),
     [sseOk([
       delta({ reasoning_content: 'Let me think about jazz albums.' }),
       delta({ reasoning_content: ' Miles Davis is a great pick.' }),
@@ -386,6 +387,11 @@ for (const bad of ['sonar', 'qwen-plus:online', 'compound', 'foo-search-preview'
 for (const b of ALL_BODIES) {
   assert.ok(!('enable_search' in b), 'enable_search must never be set');
   for (const t of b.tools || []) assert.strictEqual(t.type, 'function');
+}
+
+{
+  const r = okRun(harness({}), input({ model: 'qwq-plus' }), [{ sse: BASIC_SSE }]);
+  assert.strictEqual(r.requests[0].body.model, 'qwen3.8-flash');
 }
 
 console.log('ok');
