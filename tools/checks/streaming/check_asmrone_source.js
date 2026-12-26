@@ -51,6 +51,19 @@ test('lyrics answer with the text and its type', () => {
   }
 });
 
+test('WebVTT and SRT subtitles are turned into timed lyrics', () => {
+  for (const [text, lrc] of [
+    ['WEBVTT\n\n1\n00:00:06.106 --> 00:00:10.859\n<v a>one</v>\ntwo\n\n01:02:03.500 --> 01:02:04.000\nlast', '[00:06.10]one two\n[62:03.50]last'],
+    ['1\r\n00:00:01,000 --> 00:00:02,000\r\nhello\r\n', '[00:01.00]hello'],
+  ]) {
+    const res = runScript('lyrics.js', { id: 'h|sub|mp3' }, {
+      pluginSlug: 'asmrone',
+      mockFetch: () => ({ status: 200, text: () => text }),
+    });
+    assert.strictEqual(JSON.stringify(res.result.data), JSON.stringify({ data: lrc, type: 'lrc' }));
+  }
+});
+
 test('Live integration: home, tabs, genres, album -> stream, search', () => {
   const home = validateHome('asmrone');
   assert.deepStrictEqual(home.problems, []);
