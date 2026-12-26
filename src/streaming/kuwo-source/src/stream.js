@@ -36,7 +36,7 @@ function execute(input) {
         }
     }
 
-    var streamApi = "http://antiserver.kuwo.cn/anti.s?type=convert_url&rid=" + id + "&format=mp3&response=url";
+    var streamApi = "https://antiserver.kuwo.cn/anti.s?type=convert_url&rid=" + id + "&format=mp3&response=url";
     var resWrap = kuwoGet(streamApi);
     if (resWrap.failure) return resWrap.failure;
 
@@ -47,19 +47,14 @@ function execute(input) {
         return fail("Unable to read response from Kuwo audio server", ERROR_KIND.INVALID_RESPONSE);
     }
 
+    streamUrl = streamUrl.replace(/^http:\/\//i, "https://");
+
     if (!streamUrl || streamUrl.indexOf("http") !== 0 || streamUrl.indexOf("refuse") !== -1) {
         return fail("This track requires a Kuwo VIP account or is copyright-restricted", ERROR_KIND.AUTH);
     }
 
-    // Parse hex epoch timestamp from URL path (e.g. /6afb2470/)
+    // The hex segment in the path is the time the address was issued, not its expiry.
     var expiresAtMs = nowMs + 2 * 60 * 60 * 1000;
-    var hexMatch = streamUrl.match(/\/([0-9a-f]{8})\//i);
-    if (hexMatch && hexMatch[1]) {
-        var parsedSec = parseInt(hexMatch[1], 16);
-        if (parsedSec > 1600000000) {
-            expiresAtMs = parsedSec * 1000;
-        }
-    }
 
     var result = {
         url: streamUrl,
@@ -72,16 +67,7 @@ function execute(input) {
         expiresAtMs: expiresAtMs
     };
 
-    var ttlMs = 0;
-    if (expiresAtMs > nowMs + 60000) {
-        ttlMs = Math.min(30 * 60 * 1000, expiresAtMs - nowMs - 60000);
-    }
-
-    if (ttlMs > 0) {
-        cacheSet(cacheKey, result, ttlMs);
-    } else if (isFresh) {
-        cacheRemove(cacheKey);
-    }
+    cacheSet(cacheKey, result, 30 * 60 * 1000);
 
     return Response.success(result);
 }

@@ -18,7 +18,7 @@ function execute(input) {
     // Direct link resolve
     var kuwoId = extractKuwoId(query);
     if (kuwoId && /kuwo\.cn/i.test(query) && !next) {
-        var directUrl = "http://antiserver.kuwo.cn/anti.s?type=convert_url&rid=" + kuwoId + "&format=mp3&response=url";
+        var directUrl = "https://antiserver.kuwo.cn/anti.s?type=convert_url&rid=" + kuwoId + "&format=mp3&response=url";
         var dRes = kuwoGet(directUrl);
         if (!dRes.failure) {
             var item = {

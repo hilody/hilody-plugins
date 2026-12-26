@@ -112,6 +112,21 @@ test('common.js: extractKuwoId and card parsers', () => {
   assert.strictEqual(ctx.upgradeArtworkUrl(null), '');
 });
 
+test('stream, search link and playlist reach Kuwo over https only', () => {
+  const { runScript } = require('../../harness/source_harness');
+  const run = (script, input, body) => runScript(script, input, {
+    pluginSlug: 'kuwo-source',
+    mockFetch: () => ({ status: 200, text: () => body }),
+  }).result;
+
+  const stream = run('stream.js', { id: '1' }, 'http://kw-bj.kuwo.cn/h/6b2f632d/nf/1.mp3');
+  assert.strictEqual(stream.status, 'ok');
+  assert.strictEqual(stream.data.url, 'https://kw-bj.kuwo.cn/h/6b2f632d/nf/1.mp3');
+
+  assert.strictEqual(run('search.js', { query: 'https://www.kuwo.cn/play_detail/1' }, 'ok').status, 'ok');
+  assert.strictEqual(run('playlist.js', { id: '1' }, '{"musiclist":[]}').status, 'ok');
+});
+
 // 3. stream.js anti.s parsing and expiration extraction
 test('stream.js: audio stream extraction, quality selector, and expire timestamp', () => {
   let responseData = null;
@@ -121,7 +136,6 @@ test('stream.js: audio stream extraction, quality selector, and expire timestamp
   };
 
   const mockCdnUrl = 'https://kw-bj.kuwo.cn/6979ff1018c1e7a57a07545ca80b62e4/67389a80/nf/resource/320k.mp3';
-  const expectedExpire = parseInt('67389a80', 16) * 1000;
 
   const sandbox = {
     Response: mockResponse,
@@ -153,7 +167,8 @@ test('stream.js: audio stream extraction, quality selector, and expire timestamp
   assert.strictEqual(res.status, 'ok');
   assert.strictEqual(res.data.url, mockCdnUrl);
   assert.strictEqual(res.data.bitrate, 320000);
-  assert.strictEqual(res.data.expiresAtMs, expectedExpire);
+  // The hex segment is an issue time: it must not be read as the expiry.
+  assert.ok(res.data.expiresAtMs > Date.now() + 60 * 60 * 1000);
 });
 
 // 4. search.js parser & unified multi-section results
@@ -320,7 +335,7 @@ test('Kuwo live network smoke test (search + stream)', async () => {
       const rid = String(first.DC_TARGETID || first.MUSICRID || '').replace('MUSIC_', '');
       console.log(`Live track found: "${first.NAME}" by "${first.ARTIST}" (rid: ${rid})`);
 
-      const antiUrl = `http://antiserver.kuwo.cn/anti.s?type=convert_url&rid=${rid}&format=mp3&response=url`;
+      const antiUrl = `https://antiserver.kuwo.cn/anti.s?type=convert_url&rid=${rid}&format=mp3&response=url`;
       const streamResp = await fetch(antiUrl);
       if (streamResp.ok) {
         const streamUrl = (await streamResp.text()).trim();
@@ -487,9 +502,7 @@ test('lyrics.js live: synced LRC, instrumental, real no-lyrics, and bogus id', (
   }
 
   // 3. Real track without lyrics (Kiss the Rain) — verify it resolves via stream
-  // KNOWN_BROKEN: stream.js calls antiserver.kuwo.cn over http, which the app blocks.
-  const KNOWN_BROKEN = { httpHosts: ['antiserver.kuwo.cn'] };
-  const exists = runScript('stream.js', { id: '38887115' }, { pluginSlug: 'kuwo-source', deadlineSec: 20, ...KNOWN_BROKEN });
+  const exists = runScript('stream.js', { id: '38887115' }, { pluginSlug: 'kuwo-source', deadlineSec: 20 });
   const none = validateLyrics('kuwo-source', '38887115');
   if (none.skipped) {
     skipped.push(`no-lyrics(38887115): ${none.skipped}`);

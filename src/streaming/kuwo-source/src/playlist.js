@@ -15,7 +15,7 @@ function execute(input) {
         return Response.success(cached);
     }
 
-    var url = "http://nplserver.kuwo.cn/pl.svc?op=getlistinfo&pid=" + id + "&pn=0&rn=50&encode=utf-8&keyset=pl2012&identity=kuwo";
+    var url = "https://nplserver.kuwo.cn/pl.svc?op=getlistinfo&pid=" + id + "&pn=0&rn=50&encode=utf-8&keyset=pl2012&identity=kuwo";
     var resWrap = kuwoGet(url);
     if (resWrap.failure) return resWrap.failure;
 
