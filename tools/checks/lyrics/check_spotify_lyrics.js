@@ -316,6 +316,8 @@ test('the switch wins over the typed cookie, and a change of it drops the token'
 
   sandbox.getSpotifyToken(false);
   assert.strictEqual(calls.length, 1, 'the token is reused');
+  const kept = Number(sandbox.localStorage.getItem('spotify_token_expires')) - Date.now();
+  assert.ok(kept <= 6 * 60000, 'a session token is kept for minutes');
 
   delete config.webSession;
   sandbox.getSpotifyToken(false);

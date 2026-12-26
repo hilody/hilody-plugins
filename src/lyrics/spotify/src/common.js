@@ -199,6 +199,9 @@ function getSpotifyToken(forceRefresh) {
 
   var accessToken = tokenData.accessToken;
   var expiresAt = tokenData.accessTokenExpirationTimestampMs || (Date.now() + 3600000);
+  // The plugin cannot see which account is signed in: keep its token for a few
+  // minutes only, so another account takes over soon (60 s are held back above).
+  if (appSession) expiresAt = Math.min(expiresAt, Date.now() + 6 * 60000);
 
   localStorage.setItem('spotify_access_token', accessToken);
   localStorage.setItem('spotify_token_expires', String(expiresAt));
