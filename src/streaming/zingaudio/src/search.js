@@ -4,7 +4,7 @@ function execute(input) {
     input = input || {};
     var query = trimText(input.query || "");
     if (!query) {
-        return Response.success({ sections: [], next: null });
+        return Response.success({ sections: [], items: [], next: null });
     }
     var page = input.next ? parseInt(input.next, 10) : 1;
     if (!isFinite(page) || page < 1) page = 1;
@@ -21,6 +21,7 @@ function execute(input) {
     var parsed = parseBookCardsFromHtml(res.text());
     return Response.success({
         sections: parsed.items.length > 0 ? [{ title: "Truyện Audio", layout: "list", items: parsed.items }] : [],
+        items: [],
         next: parsed.hasNext ? String(page + 1) : null
     });
 }

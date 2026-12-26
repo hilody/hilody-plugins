@@ -38,6 +38,17 @@ test('a VIP part is a locked track, not a missing setting', () => {
   assert.strictEqual(res.result.opts.kind, 'unavailable');
 });
 
+test('a search with nothing found is a page with no items', () => {
+  for (const query of ['', 'zzqx']) {
+    const res = runScript('search.js', { query }, {
+      pluginSlug: 'zingaudio',
+      mockFetch: () => ({ status: 200, text: () => '<html></html>' }),
+    });
+    assert.strictEqual(res.result.status, 'ok');
+    assert.strictEqual(JSON.stringify(res.result.data.items), '[]');
+  }
+});
+
 test('Live integration: home, tabs, genres, album -> stream, search', () => {
   const home = validateHome('zingaudio');
   assert.deepStrictEqual(home.problems, []);

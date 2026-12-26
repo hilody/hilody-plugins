@@ -235,6 +235,17 @@ test('offline mocked search.js and resolve.js', () => {
   assert.strictEqual(resolveRes.result.data.artist, 'Quỳnh Hoa');
 });
 
+test('a search with nothing found is a page with no items', () => {
+  for (const query of ['', 'zzqx']) {
+    const res = runScript('search.js', { query }, {
+      pluginSlug: 'tiktok',
+      mockFetch: () => ({ status: 200, text: () => '{"itemList":[]}' }),
+    });
+    assert.strictEqual(res.result.status, 'ok');
+    assert.strictEqual(JSON.stringify(res.result.data.items), '[]');
+  }
+});
+
 test('Live integration test: home.js, tab.js, stream.js, genre.js pass app reader rules', () => {
   const home = validateHome('tiktok');
   assert.deepStrictEqual(home.problems, []);

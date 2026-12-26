@@ -30,6 +30,17 @@ test('plugin.json structure', () => {
   assert.strictEqual(manifest.script.lyrics, 'lyrics.js');
 });
 
+test('a search with nothing found is a page with no items', () => {
+  for (const query of ['', 'zzqx']) {
+    const res = runScript('search.js', { query }, {
+      pluginSlug: 'asmrone',
+      mockFetch: () => ({ status: 200, text: () => '{"works":[]}' }),
+    });
+    assert.strictEqual(res.result.status, 'ok');
+    assert.strictEqual(JSON.stringify(res.result.data.items), '[]');
+  }
+});
+
 test('Live integration: home, tabs, genres, album -> stream, search', () => {
   const home = validateHome('asmrone');
   assert.deepStrictEqual(home.problems, []);
