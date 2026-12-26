@@ -58,6 +58,17 @@ test('a folder that cannot be listed is an error, not an empty album', () => {
   assert.strictEqual(answer('album.js', { id: '/A' }, { '/A': [] }).status, 'ok');
 });
 
+test('a search without a match is an empty page, not an error', () => {
+  for (const query of ['', 'nothing']) {
+    const res = runScript('search.js', { query }, {
+      pluginSlug: 'frostedsakura',
+      mockFetch: () => ({ status: 200, text: () => '{"code":200,"data":{"content":[],"total":0}}' }),
+    });
+    // The app needs a section or an items array.
+    assert.strictEqual(res.result.data.items && res.result.data.items.length, 0);
+  }
+});
+
 test('Live integration: home, tabs, album -> stream, search', () => {
   const home = validateHome('frostedsakura');
   assert.deepStrictEqual(home.problems, []);
