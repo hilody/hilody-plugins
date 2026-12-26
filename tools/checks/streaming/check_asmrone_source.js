@@ -41,6 +41,16 @@ test('a search with nothing found is a page with no items', () => {
   }
 });
 
+test('lyrics answer with the text and its type', () => {
+  for (const [text, type] of [['[00:01.00]hello', 'lrc'], ['hello', 'txt']]) {
+    const res = runScript('lyrics.js', { id: 'h|sub|mp3' }, {
+      pluginSlug: 'asmrone',
+      mockFetch: () => ({ status: 200, text: () => text }),
+    });
+    assert.strictEqual(JSON.stringify(res.result.data), JSON.stringify({ data: text, type }));
+  }
+});
+
 test('Live integration: home, tabs, genres, album -> stream, search', () => {
   const home = validateHome('asmrone');
   assert.deepStrictEqual(home.problems, []);

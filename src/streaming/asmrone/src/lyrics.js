@@ -22,7 +22,7 @@ function execute(input) {
         return Response.error("Empty subtitle file", { kind: ERROR_KIND.UNAVAILABLE });
     }
     if (/\[\d+:\d+/.test(text)) {
-        return Response.success({ synced: text });
+        return Response.success({ data: text, type: "lrc" });
     }
-    return Response.success({ plain: text });
+    return Response.success({ data: text, type: "txt" });
 }
