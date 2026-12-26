@@ -74,7 +74,6 @@ function createHostEnvironment(options = {}) {
     mockFetch = null,
     // Loosen the app's rules for a plugin that is known to break them (tests only).
     httpHosts = [],
-    errorOptsInScript = false,
   } = options;
 
   const srcDir = path.join(pluginDir, 'src');
@@ -106,7 +105,6 @@ function createHostEnvironment(options = {}) {
       const o = opts !== null && typeof opts === 'object' ? opts : {};
       const r = o.retryAfterSec;
       finalResponse = Object.freeze({
-        ...(errorOptsInScript ? { opts: o } : {}),
         ok: false,
         message: String(message),
         kind: KINDS.includes(o.kind) ? o.kind : 'server',

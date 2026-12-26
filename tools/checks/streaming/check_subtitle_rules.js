@@ -12,14 +12,14 @@ const flagged = [
   ['Đĩa nhạc · 2025', 'YouTube'],
   ['Bài hát', 'YouTube'],
   ['15 bài hát', 'Audius'],
-  ['120 đài phát', 'Radio Browser'],
+  ['120 đài phát', 'Audius'],
   ['Audius Official · 5 bài hát', 'Audius'],
   ['YouTube Music Charts · 3 bài hát', 'YouTube'],
 ];
 const passing = [
   ['2,7 Tr người theo dõi', 'ZingMP3'],
   ['1,2 Tr lượt xem · 2 năm trước', 'YouTube'],
-  ['128 kbps · Pop', 'Radio Browser'],
+  ['128 kbps · Pop', 'Audius'],
   ['2025', 'YouTube'],
 ];
 let bad = 0;
