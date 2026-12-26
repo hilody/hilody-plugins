@@ -281,7 +281,7 @@
     {
       "id": "garden",
       "name": "Vườn hoa",
-      "version": 1,
+      "version": 2,
       "schema": 1,
       "author": "hilody",
       "description": "Bình tưới đi qua, mầm cây nở thành hoa.",
@@ -290,8 +290,8 @@
         "seekbar"
       ],
       "path": "dist/garden/skin.zip",
-      "size": 47276,
-      "sha256": "9f6fbfe671b3641faa8fd06c70c0758c16c31ac3474d99a220b14f1215755e44",
+      "size": 61862,
+      "sha256": "867f19884a790d55eb2fdfe3cbbe5802c7d601e0e6907331f7566162d5331e1d",
       "preview": {
         "seekbar": {
           "light": "dist/garden/seekbar-light.webp",
