@@ -1,4 +1,5 @@
 // Smoke test of Spotify lyrics plugin: `node tools/check_spotify_lyrics.js`.
+// Set LIVE=1 to run the live network tests too.
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
@@ -12,7 +13,6 @@ const lyricsCode = fs.readFileSync(path.join(pluginDir, 'src', 'lyrics.js'), 'ut
 
 // Load bundled CryptoJS for simulation in test environment
 const candidateCryptoPaths = [
-  path.resolve(__dirname, '..', '..', '..', '..', '..', 'rust', 'src', 'plugin_runtime', 'js', 'crypto-js.min.js'),
   path.resolve(__dirname, '../../../../hilody-community/rust/crates/hilody_plugin_runtime/src/js/crypto-js.min.js'),
 ];
 let cryptoJsCode = '';
@@ -305,7 +305,7 @@ function syncCurl(url) {
   };
 }
 
-test('live Spotify server-time smoke test', () => {
+if (process.env.LIVE) test('live Spotify server-time smoke test', () => {
   const res = syncCurl('https://open.spotify.com/api/server-time');
   assert.strictEqual(res.status, 200);
   const data = res.json();

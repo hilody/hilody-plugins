@@ -1,8 +1,9 @@
 // Smoke test of src/lyrics/netease/src/lyrics.js: `node tools/check_netease_lyrics.js`.
-// Stubs the plugin globals (load, Response, neteaseGet) and runs execute().
+// The cases stub neteaseGet; the last one stubs only fetch.
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
+const { runScript } = require('../../harness/script_runner');
 
 const src = path.join(__dirname, '..', '..', '..', 'src', 'lyrics', 'netease', 'src', 'lyrics.js');
 const code = fs.readFileSync(src, 'utf8');
@@ -216,6 +217,21 @@ t('neteaseGet passes a timeout to fetch only when given one', () => {
   get('/a', {});
   get('/b', {}, 5000);
   assert.deepStrictEqual(seen, [{ queries: {} }, { queries: {}, timeout: 5000 }]);
+});
+
+t('search.js and lyrics.js run through common.js, down to fetch', () => {
+  const song = { id: 1, name: 'T', artists: [{ name: 'A' }] };
+  const reply = (url) => ({ json: url.includes('/search/')
+    ? { code: 200, result: { songs: [song] } }
+    : lrc('[00:01.00]a') });
+  const found = runScript('lyrics/netease', 'search.js', { title: 'T', artist: 'A' }, reply);
+  assert.strictEqual(found.calls[0].url, 'https://music.163.com/api/search/get');
+  assert.strictEqual(found.calls[0].options.queries.s, 'T A');
+  assert.deepStrictEqual(found.result.data, [{ id: '1', title: 'T', artist: 'A' }]);
+  const text = runScript('lyrics/netease', 'lyrics.js', '1', reply);
+  assert.deepStrictEqual(text.result.data, { type: 'lrc', data: '[00:01.00]a' });
+  const down = runScript('lyrics/netease', 'search.js', { title: 'T' }, () => ({ status: 500, text: '' }));
+  assert.strictEqual(down.result.kind, 'server');
 });
 
 console.log(`ok: ${n} cases`);
