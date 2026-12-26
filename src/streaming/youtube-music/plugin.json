@@ -1,0 +1,129 @@
+{
+  "metadata": {
+    "name": "YouTube Music",
+    "author": "Hilody Contributors",
+    "version": 1,
+    "apiVersion": 1,
+    "type": "streaming",
+    "description": "YouTube Music songs, albums, artists, playlists, charts, moods and genres, radio and lyrics.",
+    "hosts": [
+      "www.youtube.com",
+      "*.ytimg.com",
+      "yt3.googleusercontent.com",
+      "*.googlevideo.com",
+      "music.youtube.com"
+    ],
+    "regexp": "^https?:\\/\\/music\\.youtube\\.com\\/(?:watch\\?(?:.*&)?v=[A-Za-z0-9_-]{11}|playlist\\?(?:.*&)?list=[A-Za-z0-9_-]+|channel\\/UC[A-Za-z0-9_-]{22}|browse\\/(?:MPREb_|VL|UC)[A-Za-z0-9_-]+)",
+    "webPage": "https://music.youtube.com/"
+  },
+  "script": {
+    "search": "search.js",
+    "stream": "stream.js",
+    "lyrics": "lyrics.js",
+    "home": "home.js",
+    "genre": "genre.js",
+    "album": "album.js",
+    "playlist": "playlist.js",
+    "artist": "artist.js",
+    "related": "related.js",
+    "autocomplete": "autocomplete.js",
+    "resolve": "resolve.js",
+    "tab": "tab.js"
+  },
+  "config": {
+    "chartRegion": {
+      "title": "Chart Region",
+      "subtitle": "Country or region used for the Top 100 chart and recommendations",
+      "mode": "select",
+      "format": "single",
+      "default": "ZZ",
+      "options": [
+        {
+          "value": "ZZ",
+          "title": "Global"
+        },
+        {
+          "value": "US",
+          "title": "United States"
+        },
+        {
+          "value": "GB",
+          "title": "United Kingdom"
+        },
+        {
+          "value": "JP",
+          "title": "Japan"
+        },
+        {
+          "value": "KR",
+          "title": "South Korea"
+        },
+        {
+          "value": "VN",
+          "title": "Vietnam"
+        },
+        {
+          "value": "CA",
+          "title": "Canada"
+        },
+        {
+          "value": "AU",
+          "title": "Australia"
+        },
+        {
+          "value": "DE",
+          "title": "Germany"
+        },
+        {
+          "value": "FR",
+          "title": "France"
+        },
+        {
+          "value": "ES",
+          "title": "Spain"
+        },
+        {
+          "value": "BR",
+          "title": "Brazil"
+        },
+        {
+          "value": "MX",
+          "title": "Mexico"
+        },
+        {
+          "value": "IN",
+          "title": "India"
+        },
+        {
+          "value": "ID",
+          "title": "Indonesia"
+        },
+        {
+          "value": "TH",
+          "title": "Thailand"
+        },
+        {
+          "value": "TW",
+          "title": "Taiwan"
+        }
+      ]
+    },
+    "quality": {
+      "title": "Audio Quality",
+      "subtitle": "Prefer highest bitrate or save mobile data",
+      "mode": "select",
+      "format": "single",
+      "default": "Highest",
+      "options": [
+        {
+          "value": "Highest",
+          "title": "Highest"
+        },
+        {
+          "value": "Data Saver",
+          "title": "Data Saver"
+        }
+      ]
+    }
+  }
+}
