@@ -3,11 +3,13 @@
     "apiVersion": 1,
     "type": "ai-translate",
     "name": "Kimi Translate",
-    "version": 3,
+    "version": 4,
     "hosts": [
       "api.moonshot.ai",
-      "api.moonshot.cn"
+      "api.moonshot.cn",
+      "www.kimi.com"
     ],
+    "webPage": "https://www.kimi.com/",
     "languages": ["*"],
     "author": "hilody",
     "description": "Translates lyrics line by line with the Moonshot AI (Kimi) API, keeping the singer’s voice and the lines in sync. Needs your own API key from platform.moonshot.ai or platform.moonshot.cn; the lines, and the title, artist and lyrics when song context is on, are sent to Moonshot AI. Also transliterates Japanese, Chinese and Korean lyrics."
@@ -106,37 +108,22 @@
       "mode": "select",
       "format": "single",
       "custom": true,
-      "default": "kimi-k2-0905-preview",
+      "default": "kimi-k3.2-flash",
       "options": [
         {
-          "value": "kimi-k2-0905-preview",
-          "title": "Kimi K2 (0905)",
-          "subtitle": "Default, high-quality multilingual lyrics"
+          "value": "kimi-k3.2-flash",
+          "title": "Kimi K3.2 Flash",
+          "subtitle": "Default, fast and cheap"
         },
         {
-          "value": "kimi-k2-turbo-preview",
-          "title": "Kimi K2 Turbo",
-          "subtitle": "Faster, lower latency"
+          "value": "kimi-k3.1-pro",
+          "title": "Kimi K3.1 Pro",
+          "subtitle": "Most capable"
         },
         {
-          "value": "kimi-k2-thinking",
-          "title": "Kimi K2 Thinking",
-          "subtitle": "Reasons before translating"
-        },
-        {
-          "value": "moonshot-v1-128k",
-          "title": "Moonshot v1 128K",
-          "subtitle": "128K context window"
-        },
-        {
-          "value": "moonshot-v1-32k",
-          "title": "Moonshot v1 32K",
-          "subtitle": "32K context window"
-        },
-        {
-          "value": "moonshot-v1-8k",
-          "title": "Moonshot v1 8K",
-          "subtitle": "Compact and fast"
+          "value": "kimi-k3",
+          "title": "Kimi K3",
+          "subtitle": "Previous flagship"
         }
       ]
     },

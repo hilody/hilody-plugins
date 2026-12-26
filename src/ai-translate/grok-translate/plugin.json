@@ -3,10 +3,12 @@
     "apiVersion": 1,
     "type": "ai-translate",
     "name": "Grok Translate",
-    "version": 6,
+    "version": 7,
     "hosts": [
-      "api.x.ai"
+      "api.x.ai",
+      "grok.com"
     ],
+    "webPage": "https://grok.com/",
     "languages": ["*"],
     "author": "hilody",
     "description": "Translates lyrics line by line with the xAI Grok API, keeping the singer’s voice and the lines in sync. Needs your own API key from console.x.ai; the lines, and the title, artist and lyrics when song context is on, are sent to xAI. Also transliterates Japanese, Chinese and Korean lyrics."

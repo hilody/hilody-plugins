@@ -119,4 +119,25 @@ t('rate limit with retry-after header reports wait time', () => {
   assert.strictEqual(result.retryAfterSec, 15);
 });
 
+{
+  const m = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', '..', '..', 'src', 'ai-translate/chatgpt-translate', 'plugin.json'), 'utf8'));
+  assert.ok(m.metadata.hosts.includes('chatgpt.com'));
+  assert.strictEqual(m.metadata.webPage, 'https://chatgpt.com/');
+}
+
+t('new models are sent with their lowest effort; shut-down GPT-5 falls back', () => {
+  const body = (model) => run({ lines: ['hi there'], to: 'vi' }, { replies: echo, config: { model } }).calls[0].body;
+  assert.strictEqual(body('gpt-6.2-sol').reasoning_effort, 'low');
+  assert.strictEqual(body('gpt-6.3-astra').reasoning_effort, 'low');
+  assert.strictEqual(body('gpt-6.2-astra').reasoning_effort, 'low');
+  assert.strictEqual(body('gpt-5.2').reasoning_effort, 'none');
+  assert.strictEqual(body('gpt-5').model, 'gpt-6-luna');
+});
+
+t('effort none becomes the lowest one the model takes', () => {
+  const body = (model) => run({ lines: ['hi there'], to: 'vi' }, { replies: echo, config: { model, reasoningEffort: 'none' } }).calls[0].body;
+  for (const model of ['gpt-6.3-astra', 'gpt-6.2-astra', 'gpt-6.2-sol']) assert.strictEqual(body(model).reasoning_effort, 'low', model);
+  assert.strictEqual(body('gpt-5.2').reasoning_effort, 'none');
+});
+
 console.log('ok ' + n + ' tests');

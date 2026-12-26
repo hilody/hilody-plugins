@@ -72,20 +72,22 @@ const wellFormedStr = (s) => s.toWellFormed() === s;
   assert.strictEqual(m.metadata.apiVersion, 1);
   assert.strictEqual(m.metadata.type, 'ai-chat');
   assert.strictEqual(m.metadata.name, 'GLM Chat');
-  assert.strictEqual(m.metadata.version, 1);
+  assert.strictEqual(m.metadata.version, 2);
   assert.strictEqual(m.metadata.author, 'hilody');
-  assert.deepStrictEqual(m.metadata.hosts, ['api.z.ai', 'open.bigmodel.cn']);
+  assert.deepStrictEqual(m.metadata.hosts, ['api.z.ai', 'open.bigmodel.cn', 'chat.z.ai']);
+  assert.strictEqual(m.metadata.webPage, 'https://chat.z.ai/');
   for (const host of m.metadata.hosts) assert.ok(!host.includes('*'), 'no wildcard host');
   assert.strictEqual(m.script.chat, 'chat.js');
   assert.strictEqual(m.chat.keyField, 'apiKeys');
   assert.strictEqual(m.chat.idleTimeoutSec, 90);
   assert.deepStrictEqual(m.chat.models.map((x) => x.id), [
+    'glm-5.4', 'glm-5.3', 'glm-5.3-flash', 'glm-4.7', 'glm-4.7-flash',
     'glm-4.5', 'glm-4.5-air', 'glm-4.5-flash', 'glm-4-plus', 'glm-4-flash',
   ]);
   for (const mod of m.chat.models) {
     assert.strictEqual(mod.tools, true);
     assert.strictEqual(mod.vision, false);
-    assert.strictEqual(mod.context, 131072);
+    assert.strictEqual(mod.context, /^glm-5/.test(mod.id) ? 1000000 : /^glm-4\.7/.test(mod.id) ? 200000 : 131072);
   }
   assert.strictEqual(m.chat.custom.tools, true);
   assert.deepStrictEqual(Object.keys(m.config), ['apiKeys', 'endpointRegion', 'model', 'temperature', 'maxOutputTokens']);

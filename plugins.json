@@ -213,11 +213,12 @@
     {
       "slug": "chatgpt-chat",
       "name": "ChatGPT",
-      "version": 1,
+      "version": 2,
       "apiVersion": 1,
       "type": "ai-chat",
       "hosts": [
-        "api.openai.com"
+        "api.openai.com",
+        "chatgpt.com"
       ],
       "path": "dist/chatgpt-chat/plugin.zip",
       "author": "hilody",
@@ -227,11 +228,12 @@
     {
       "slug": "chatgpt-translate",
       "name": "ChatGPT Translate",
-      "version": 7,
+      "version": 8,
       "apiVersion": 1,
       "type": "ai-translate",
       "hosts": [
-        "api.openai.com"
+        "api.openai.com",
+        "chatgpt.com"
       ],
       "path": "dist/chatgpt-translate/plugin.zip",
       "author": "hilody",
@@ -244,11 +246,12 @@
     {
       "slug": "claude-chat",
       "name": "Claude Chat",
-      "version": 1,
+      "version": 2,
       "apiVersion": 1,
       "type": "ai-chat",
       "hosts": [
-        "api.anthropic.com"
+        "api.anthropic.com",
+        "claude.ai"
       ],
       "path": "dist/claude-chat/plugin.zip",
       "author": "hilody",
@@ -258,11 +261,12 @@
     {
       "slug": "claude-translate",
       "name": "Claude Translate",
-      "version": 7,
+      "version": 8,
       "apiVersion": 1,
       "type": "ai-translate",
       "hosts": [
-        "api.anthropic.com"
+        "api.anthropic.com",
+        "claude.ai"
       ],
       "path": "dist/claude-translate/plugin.zip",
       "author": "hilody",
@@ -311,11 +315,12 @@
     {
       "slug": "deepseek-chat",
       "name": "DeepSeek Chat",
-      "version": 1,
+      "version": 2,
       "apiVersion": 1,
       "type": "ai-chat",
       "hosts": [
-        "api.deepseek.com"
+        "api.deepseek.com",
+        "chat.deepseek.com"
       ],
       "path": "dist/deepseek-chat/plugin.zip",
       "author": "hilody",
@@ -325,11 +330,12 @@
     {
       "slug": "deepseek-translate",
       "name": "DeepSeek Translate",
-      "version": 6,
+      "version": 7,
       "apiVersion": 1,
       "type": "ai-translate",
       "hosts": [
-        "api.deepseek.com"
+        "api.deepseek.com",
+        "chat.deepseek.com"
       ],
       "path": "dist/deepseek-translate/plugin.zip",
       "author": "hilody",
@@ -380,11 +386,12 @@
     {
       "slug": "gemini-chat",
       "name": "Gemini Chat",
-      "version": 3,
+      "version": 4,
       "apiVersion": 1,
       "type": "ai-chat",
       "hosts": [
-        "generativelanguage.googleapis.com"
+        "generativelanguage.googleapis.com",
+        "gemini.google.com"
       ],
       "path": "dist/gemini-chat/plugin.zip",
       "author": "hilody",
@@ -394,11 +401,12 @@
     {
       "slug": "gemini-translate",
       "name": "Gemini Translate",
-      "version": 9,
+      "version": 10,
       "apiVersion": 1,
       "type": "ai-translate",
       "hosts": [
-        "generativelanguage.googleapis.com"
+        "generativelanguage.googleapis.com",
+        "gemini.google.com"
       ],
       "path": "dist/gemini-translate/plugin.zip",
       "author": "hilody",
@@ -411,12 +419,13 @@
     {
       "slug": "glm-chat",
       "name": "GLM Chat",
-      "version": 1,
+      "version": 2,
       "apiVersion": 1,
       "type": "ai-chat",
       "hosts": [
         "api.z.ai",
-        "open.bigmodel.cn"
+        "open.bigmodel.cn",
+        "chat.z.ai"
       ],
       "path": "dist/glm-chat/plugin.zip",
       "author": "hilody",
@@ -426,12 +435,13 @@
     {
       "slug": "glm-translate",
       "name": "GLM Translate",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "ai-translate",
       "hosts": [
         "api.z.ai",
-        "open.bigmodel.cn"
+        "open.bigmodel.cn",
+        "chat.z.ai"
       ],
       "path": "dist/glm-translate/plugin.zip",
       "author": "hilody",
@@ -444,7 +454,7 @@
     {
       "slug": "google-translate",
       "name": "Google Translate",
-      "version": 5,
+      "version": 6,
       "apiVersion": 1,
       "type": "translate",
       "hosts": [
@@ -463,11 +473,12 @@
     {
       "slug": "grok-chat",
       "name": "Grok Chat",
-      "version": 1,
+      "version": 2,
       "apiVersion": 1,
       "type": "ai-chat",
       "hosts": [
-        "api.x.ai"
+        "api.x.ai",
+        "grok.com"
       ],
       "path": "dist/grok-chat/plugin.zip",
       "author": "hilody",
@@ -477,11 +488,12 @@
     {
       "slug": "grok-translate",
       "name": "Grok Translate",
-      "version": 6,
+      "version": 7,
       "apiVersion": 1,
       "type": "ai-translate",
       "hosts": [
-        "api.x.ai"
+        "api.x.ai",
+        "grok.com"
       ],
       "path": "dist/grok-translate/plugin.zip",
       "author": "hilody",
@@ -627,12 +639,13 @@
     {
       "slug": "kimi-chat",
       "name": "Kimi Chat",
-      "version": 1,
+      "version": 2,
       "apiVersion": 1,
       "type": "ai-chat",
       "hosts": [
         "api.moonshot.ai",
-        "api.moonshot.cn"
+        "api.moonshot.cn",
+        "www.kimi.com"
       ],
       "path": "dist/kimi-chat/plugin.zip",
       "author": "hilody",
@@ -642,12 +655,13 @@
     {
       "slug": "kimi-translate",
       "name": "Kimi Translate",
-      "version": 3,
+      "version": 4,
       "apiVersion": 1,
       "type": "ai-translate",
       "hosts": [
         "api.moonshot.ai",
-        "api.moonshot.cn"
+        "api.moonshot.cn",
+        "www.kimi.com"
       ],
       "path": "dist/kimi-translate/plugin.zip",
       "author": "hilody",
@@ -900,11 +914,12 @@
     {
       "slug": "mistral-chat",
       "name": "Mistral Chat",
-      "version": 1,
+      "version": 2,
       "apiVersion": 1,
       "type": "ai-chat",
       "hosts": [
-        "api.mistral.ai"
+        "api.mistral.ai",
+        "chat.mistral.ai"
       ],
       "path": "dist/mistral-chat/plugin.zip",
       "author": "hilody",
@@ -914,11 +929,12 @@
     {
       "slug": "mistral-translate",
       "name": "Mistral Translate",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "ai-translate",
       "hosts": [
-        "api.mistral.ai"
+        "api.mistral.ai",
+        "chat.mistral.ai"
       ],
       "path": "dist/mistral-translate/plugin.zip",
       "author": "hilody",
@@ -1242,12 +1258,13 @@
     {
       "slug": "qwen-chat",
       "name": "Qwen Chat",
-      "version": 1,
+      "version": 2,
       "apiVersion": 1,
       "type": "ai-chat",
       "hosts": [
         "dashscope-intl.aliyuncs.com",
-        "dashscope.aliyuncs.com"
+        "dashscope.aliyuncs.com",
+        "chat.qwen.ai"
       ],
       "path": "dist/qwen-chat/plugin.zip",
       "author": "hilody",
@@ -1257,12 +1274,13 @@
     {
       "slug": "qwen-translate",
       "name": "Qwen Translate",
-      "version": 6,
+      "version": 7,
       "apiVersion": 1,
       "type": "ai-translate",
       "hosts": [
         "dashscope-intl.aliyuncs.com",
-        "dashscope.aliyuncs.com"
+        "dashscope.aliyuncs.com",
+        "chat.qwen.ai"
       ],
       "path": "dist/qwen-translate/plugin.zip",
       "author": "hilody",

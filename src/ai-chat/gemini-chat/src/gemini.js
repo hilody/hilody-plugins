@@ -224,10 +224,12 @@ function positiveInt(v) {
   return typeof v === 'number' && isFinite(v) && v >= 1 && v % 1 === 0 ? v : null;
 }
 
-/** The model id from the input or the settings, checked for the URL and the tool ban. */
 // Models Google shut down or dropped, mapped to their replacements so a saved
 // choice (or a custom id typed earlier) keeps working.
 var RETIRED_MODELS = {
+  'gemini-4-argon': 'gemini-4-carbon',
+  'gemini-2.5-pro': 'gemini-3.8-flash',
+  'gemini-2.5-flash': 'gemini-3.5-flash-lite',
   'gemini-3.7-flash': 'gemini-3.8-flash',
   'gemini-3.5-flash': 'gemini-3.6-flash',
   'gemini-flash-lite-latest': 'gemini-3.5-flash-lite',
@@ -235,6 +237,7 @@ var RETIRED_MODELS = {
   'gemini-2.0-flash-lite': 'gemini-3.5-flash-lite',
 };
 
+/** The model id from the input or the settings, checked for the URL and the tool ban. */
 function pickModel(input, configModel) {
   var raw = typeof input.model === 'string' && input.model ? input.model : configModel;
   if (typeof raw !== 'string' || !raw) throw new Fail('config');

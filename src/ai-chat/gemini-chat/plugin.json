@@ -3,10 +3,12 @@
     "apiVersion": 1,
     "type": "ai-chat",
     "name": "Gemini Chat",
-    "version": 3,
+    "version": 4,
     "hosts": [
-      "generativelanguage.googleapis.com"
+      "generativelanguage.googleapis.com",
+      "gemini.google.com"
     ],
+    "webPage": "https://gemini.google.com/",
     "author": "hilody",
     "description": "Chat with the Google Gemini API, with tools. Needs your own API key from aistudio.google.com/app/apikey; the conversation, and any song data the assistant reads, are sent to Google."
   },
@@ -37,6 +39,13 @@
         "context": 1048576
       },
       {
+        "id": "gemini-helium",
+        "title": "Gemini Helium",
+        "tools": true,
+        "vision": false,
+        "context": 1048576
+      },
+      {
         "id": "gemini-4-hydrogen",
         "title": "Gemini 4 Hydrogen",
         "tools": true,
@@ -44,8 +53,8 @@
         "context": 1048576
       },
       {
-        "id": "gemini-4-argon",
-        "title": "Gemini 4 Argon",
+        "id": "gemini-4-neon",
+        "title": "Gemini 4 Neon",
         "tools": true,
         "vision": false,
         "context": 1048576
@@ -124,14 +133,19 @@
           "subtitle": "Flash mạnh nhất"
         },
         {
+          "value": "gemini-helium",
+          "title": "Gemini Helium",
+          "subtitle": "Mới nhất, có free tier"
+        },
+        {
           "value": "gemini-4-hydrogen",
           "title": "Gemini 4 Hydrogen",
           "subtitle": "Gemini 4 nhanh, rẻ nhất, có gói miễn phí"
         },
         {
-          "value": "gemini-4-argon",
-          "title": "Gemini 4 Argon",
-          "subtitle": "Gemini 4 cân bằng"
+          "value": "gemini-4-neon",
+          "title": "Gemini 4 Neon",
+          "subtitle": "Cần tài khoản trả phí"
         },
         {
           "value": "gemini-4-carbon",

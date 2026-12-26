@@ -44,7 +44,8 @@ t('manifest integrity, required fields, languages, default prompt & icon', () =>
   assert.strictEqual(manifest.metadata.type, 'ai-translate');
   assert.strictEqual(manifest.metadata.apiVersion, 1);
   assert.strictEqual(manifest.metadata.name, 'Mistral Translate');
-  assert.deepStrictEqual(manifest.metadata.hosts, ['api.mistral.ai']);
+  assert.deepStrictEqual(manifest.metadata.hosts, ['api.mistral.ai', 'chat.mistral.ai']);
+  assert.strictEqual(manifest.metadata.webPage, 'https://chat.mistral.ai/');
   assert.strictEqual(manifest.script.translate, 'translate.js');
 
   // Required 3 ai-translate config fields (per manifest_rules.dart)
@@ -123,7 +124,7 @@ t('custom model, temperature clamping, song context toggle, European target note
 
 t('magistral reasoning model omits response_format and extracts text from content block array', () => {
   const { result, calls } = run({ lines: ['Sous le ciel de Paris'], to: 'en' }, {
-    config: { model: 'magistral-medium-latest' },
+    config: { model: 'magistral-custom' },
     replies: [makeResponse(200, {
       choices: [{
         message: {
@@ -137,7 +138,7 @@ t('magistral reasoning model omits response_format and extracts text from conten
       }],
     })],
   });
-  assert.strictEqual(calls[0].body.model, 'magistral-medium-latest');
+  assert.strictEqual(calls[0].body.model, 'magistral-custom');
   assert.ok(!('response_format' in calls[0].body));
   assert.deepStrictEqual(result.ok, [{ text: 'Under the sky of Paris', detected: 'fr' }]);
 });
@@ -222,6 +223,12 @@ t('422 validation error and 500 server error do not rotate', () => {
   });
   assert.strictEqual(r500.calls.length, 1);
   assert.strictEqual(r500.result.kind, 'server');
+});
+
+t('retired Magistral aliases run on their replacements', () => {
+  const body = (model) => run({ lines: ['hi there'], to: 'vi' }, { replies: echo, config: { model } }).calls[0].body;
+  assert.strictEqual(body('magistral-medium-latest').model, 'mistral-medium-latest');
+  assert.strictEqual(body('magistral-small-latest').model, 'mistral-small-latest');
 });
 
 console.log('ok ' + n + ' tests');

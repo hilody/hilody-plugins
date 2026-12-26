@@ -3,10 +3,12 @@
     "apiVersion": 1,
     "type": "ai-translate",
     "name": "DeepSeek Translate",
-    "version": 6,
+    "version": 7,
     "hosts": [
-      "api.deepseek.com"
+      "api.deepseek.com",
+      "chat.deepseek.com"
     ],
+    "webPage": "https://chat.deepseek.com/",
     "languages": ["*"],
     "author": "hilody",
     "description": "Translates lyrics line by line with the DeepSeek API, keeping the singer’s voice and the lines in sync. Needs your own API key from platform.deepseek.com; the lines, and the title, artist and lyrics when song context is on, are sent to DeepSeek. Also transliterates Japanese, Chinese and Korean lyrics."
@@ -104,16 +106,6 @@
           "value": "deepseek-v4-pro-thinking",
           "title": "DeepSeek V4 Pro Thinking",
           "subtitle": "Highest quality reasoning, slower"
-        },
-        {
-          "value": "deepseek-chat",
-          "title": "DeepSeek Chat",
-          "subtitle": "V3 compatibility"
-        },
-        {
-          "value": "deepseek-reasoner",
-          "title": "DeepSeek Reasoner",
-          "subtitle": "R1 reasoning model"
         }
       ]
     },

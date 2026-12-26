@@ -7,7 +7,9 @@ var CLAUDE_ENDPOINT = 'https://api.anthropic.com/v1/messages';
 var ANTHROPIC_VERSION = '2023-06-01';
 
 var LLM_MODEL_INFO = {
-  'claude-opus-5-5': { temperature: false },
+  'claude-opus-5-6': { temperature: false, effort: 'low' },
+  'claude-sonnet-5-6': { temperature: false, effort: 'low' },
+  'claude-opus-5-5': { temperature: false, effort: 'low' },
   'claude-fable-5-2': { temperature: false },
   'claude-sonnet-5-5': { temperature: false },
   'claude-haiku-5-5': { temperature: false },
@@ -20,9 +22,6 @@ var LLM_MODEL_INFO = {
   'claude-sonnet-5': { temperature: false },
   'claude-sonnet-4-6': { temperature: true },
   'claude-haiku-4-5': { temperature: true },
-  'claude-3-7-sonnet-latest': { temperature: true },
-  'claude-3-5-sonnet-latest': { temperature: true },
-  'claude-3-5-haiku-latest': { temperature: true },
 };
 
 /** The request body; [userJson] is the JSON text of the user message. */
@@ -42,6 +41,8 @@ function claudeRequest(systemPrompt, userJson, settings) {
   if (info.temperature && settings.temperature !== undefined) {
     body.temperature = settings.temperature;
   }
+  // thinking cannot be turned off and shares max_tokens with the answer
+  if (info.effort) body.output_config = { effort: info.effort };
 
   return body;
 }
@@ -118,6 +119,10 @@ function readFailure(res) {
   var message = 'Claude HTTP ' + res.status + (info.message ? ': ' + String(info.message).slice(0, 300) : '');
   var badKey = res.status === 401 || res.status === 403;
 
+  // Billing problems come as 402, or as 400 "Your credit balance is too low".
+  if (res.status === 402 || (res.status === 400 && /credit balance/i.test(message))) {
+    return { error: message, kind: 'quota', nextKey: true };
+  }
   if (res.status === 429) {
     return { error: message, kind: 'rateLimited', retryAfterSec: retryAfter(res), nextKey: true };
   }

@@ -3,10 +3,12 @@
     "apiVersion": 1,
     "type": "ai-chat",
     "name": "Mistral Chat",
-    "version": 1,
+    "version": 2,
     "hosts": [
-      "api.mistral.ai"
+      "api.mistral.ai",
+      "chat.mistral.ai"
     ],
+    "webPage": "https://chat.mistral.ai/",
     "author": "hilody",
     "description": "Chat with the Mistral AI API, with tools. Needs your own API key from console.mistral.ai; the conversation, and any song data the assistant reads, are sent to Mistral."
   },
@@ -37,18 +39,18 @@
         "context": 131072
       },
       {
-        "id": "magistral-medium-latest",
-        "title": "Magistral Medium",
+        "id": "mistral-5-flash",
+        "title": "Mistral 5 Flash",
         "tools": true,
         "vision": false,
-        "context": 131072
+        "context": 1000000
       },
       {
-        "id": "magistral-small-latest",
-        "title": "Magistral Small",
+        "id": "mistral-5-nano",
+        "title": "Mistral 5 Nano",
         "tools": true,
         "vision": false,
-        "context": 131072
+        "context": 1000000
       }
     ],
     "custom": {
@@ -92,14 +94,14 @@
           "subtitle": "Mạnh nhất, hiểu ngữ cảnh sâu"
         },
         {
-          "value": "magistral-medium-latest",
-          "title": "Magistral Medium",
-          "subtitle": "Suy luận chất lượng cao"
+          "value": "mistral-5-flash",
+          "title": "Mistral 5 Flash",
+          "subtitle": "Ngữ cảnh 1M"
         },
         {
-          "value": "magistral-small-latest",
-          "title": "Magistral Small",
-          "subtitle": "Suy luận nhanh, gọn"
+          "value": "mistral-5-nano",
+          "title": "Mistral 5 Nano",
+          "subtitle": "Ngữ cảnh 1M"
         }
       ]
     },

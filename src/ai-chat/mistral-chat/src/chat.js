@@ -120,10 +120,17 @@ function cleanKeys(value) {
   return keys;
 }
 
+// Models the provider switched off: a saved choice or an old conversation keeps working.
+var RETIRED_MODELS = {
+  'magistral-medium-latest': 'mistral-medium-latest',
+  'magistral-small-latest': 'mistral-small-latest',
+};
+
 function pickModel(input, config) {
   var model = typeof input.model === 'string' ? input.model.trim() : '';
   if (model === '' && typeof config.model === 'string') model = config.model.trim();
   if (model === '') model = DEFAULT_MODEL;
+  if (RETIRED_MODELS.hasOwnProperty(model)) model = RETIRED_MODELS[model];
   if (model.length > 200 || /[\x00-\x1f\x7f]/.test(model)) aiFail('bad_request');
   return model;
 }

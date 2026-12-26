@@ -10,8 +10,6 @@ var LLM_MODEL_INFO = {
   'deepseek-flash-thinking': { apiModel: 'deepseek-flash', thinking: true },
   'deepseek-v4-pro': { apiModel: 'deepseek-v4-pro', thinking: false },
   'deepseek-v4-pro-thinking': { apiModel: 'deepseek-v4-pro', thinking: true },
-  'deepseek-chat': { apiModel: 'deepseek-chat', thinking: false },
-  'deepseek-reasoner': { apiModel: 'deepseek-reasoner', thinking: true },
 };
 
 /** The request body; [userJson] is the JSON text of the user message. */
@@ -26,6 +24,8 @@ function deepSeekRequest(systemPrompt, userJson, settings) {
       { role: 'user', content: userJson },
     ],
     max_tokens: settings.maxOutputTokens,
+    // DeepSeek thinks unless told not to
+    thinking: { type: info.thinking ? 'enabled' : 'disabled' },
   };
 
   // Thinking models do not accept temperature and require full token budget

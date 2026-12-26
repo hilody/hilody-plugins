@@ -44,9 +44,10 @@ t('manifest integrity, required fields, hosts, and icon', () => {
   assert.strictEqual(manifest.metadata.type, 'ai-translate');
   assert.strictEqual(manifest.metadata.apiVersion, 1);
   assert.strictEqual(manifest.metadata.name, 'GLM Translate');
-  assert.strictEqual(manifest.metadata.version, 2);
+  assert.strictEqual(manifest.metadata.version, 3);
   assert.strictEqual(manifest.metadata.author, 'hilody');
-  assert.deepStrictEqual(manifest.metadata.hosts, ['api.z.ai', 'open.bigmodel.cn']);
+  assert.deepStrictEqual(manifest.metadata.hosts, ['api.z.ai', 'open.bigmodel.cn', 'chat.z.ai']);
+  assert.strictEqual(manifest.metadata.webPage, 'https://chat.z.ai/');
   for (const h of manifest.metadata.hosts) assert.ok(!h.includes('*'), 'no wildcard host');
   assert.strictEqual(manifest.script.translate, 'translate.js');
 
@@ -236,6 +237,18 @@ t('missing apiKeys returns auth error without fetching', () => {
   });
   assert.strictEqual(calls.length, 0);
   assert.strictEqual(result.kind, 'auth');
+});
+
+t('GLM-4.6/4.7/5.x turn thinking off; 5.3+ can only think less', () => {
+  const body = (model) => run({ lines: ['hi there'], to: 'vi' }, { replies: echo, config: { model } }).calls[0].body;
+  for (const model of ['glm-4.5-air', 'glm-4.6', 'glm-4.7-flash', 'glm-5', 'glm-5.2']) {
+    assert.deepStrictEqual(body(model).thinking, { type: 'disabled' }, model);
+    assert.ok(!('reasoning_effort' in body(model)), model);
+  }
+  for (const model of ['glm-5.3', 'glm-5.3-flash', 'glm-5.4']) {
+    assert.strictEqual(body(model).thinking, undefined, model);
+    assert.strictEqual(body(model).reasoning_effort, 'low', model);
+  }
 });
 
 console.log('ok ' + n + ' tests');

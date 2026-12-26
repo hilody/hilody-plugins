@@ -3,10 +3,12 @@
     "apiVersion": 1,
     "type": "ai-translate",
     "name": "ChatGPT Translate",
-    "version": 7,
+    "version": 8,
     "hosts": [
-      "api.openai.com"
+      "api.openai.com",
+      "chatgpt.com"
     ],
+    "webPage": "https://chatgpt.com/",
     "languages": ["*"],
     "author": "hilody",
     "description": "Translates lyrics line by line with the OpenAI ChatGPT API, keeping the singer’s voice and the lines in sync. Needs your own API key from platform.openai.com/api-keys; the lines, and the title, artist and lyrics when song context is on, are sent to OpenAI. Also transliterates Japanese, Chinese and Korean lyrics."
@@ -91,6 +93,11 @@
           "subtitle": "Default, fastest and cheapest GPT-6"
         },
         {
+          "value": "gpt-6.2-sol",
+          "title": "GPT-6.2 Sol",
+          "subtitle": "Everyday flagship"
+        },
+        {
           "value": "gpt-6.1-sol",
           "title": "GPT-6.1 Sol",
           "subtitle": "Balanced high quality"
@@ -99,6 +106,16 @@
           "value": "gpt-6.1-terra",
           "title": "GPT-6.1 Terra",
           "subtitle": "Fast, between Luna and Sol"
+        },
+        {
+          "value": "gpt-6.3-astra",
+          "title": "GPT-6.3 Astra",
+          "subtitle": "Most capable, slowest and priciest"
+        },
+        {
+          "value": "gpt-6.2-astra",
+          "title": "GPT-6.2 Astra",
+          "subtitle": "Previous Astra"
         },
         {
           "value": "gpt-6-astra",
@@ -121,14 +138,9 @@
           "subtitle": "Fast and cheap"
         },
         {
-          "value": "gpt-5",
-          "title": "GPT-5",
-          "subtitle": "Shuts down 2026-12-11; use GPT-6.1 Sol"
-        },
-        {
-          "value": "gpt-5-mini",
-          "title": "GPT-5 mini",
-          "subtitle": "Shuts down 2026-12-11; use GPT-6.1 Terra"
+          "value": "gpt-5.2",
+          "title": "GPT-5.2",
+          "subtitle": "Older GPT-5"
         },
         {
           "value": "gpt-4.1",
