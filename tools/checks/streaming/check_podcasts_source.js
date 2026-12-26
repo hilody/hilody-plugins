@@ -56,7 +56,7 @@ test('Live integration: home, tabs, genres, album -> stream, search', () => {
   const ep = albumRun.result.data.tracks[0];
   const streamRun = runScript('stream.js', { id: ep.id }, {
     pluginSlug: 'podcasts',
-    initialCacheStorage: albumRun.cacheStorage,
+    initialStorage: albumRun.storage,
   });
   assert.strictEqual(streamRun.result.status, 'ok');
   assert.ok(streamRun.result.data.url.startsWith('http'));

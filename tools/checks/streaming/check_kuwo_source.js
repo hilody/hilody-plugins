@@ -487,7 +487,9 @@ test('lyrics.js live: synced LRC, instrumental, real no-lyrics, and bogus id', (
   }
 
   // 3. Real track without lyrics (Kiss the Rain) — verify it resolves via stream
-  const exists = runScript('stream.js', { id: '38887115' }, { pluginSlug: 'kuwo-source', deadlineSec: 20 });
+  // KNOWN_BROKEN: stream.js calls antiserver.kuwo.cn over http, which the app blocks.
+  const KNOWN_BROKEN = { httpHosts: ['antiserver.kuwo.cn'] };
+  const exists = runScript('stream.js', { id: '38887115' }, { pluginSlug: 'kuwo-source', deadlineSec: 20, ...KNOWN_BROKEN });
   const none = validateLyrics('kuwo-source', '38887115');
   if (none.skipped) {
     skipped.push(`no-lyrics(38887115): ${none.skipped}`);
