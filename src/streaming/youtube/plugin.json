@@ -13,7 +13,7 @@
       "*.googlevideo.com",
       "music.youtube.com"
     ],
-    "regexp": "^https?:\\/\\/(?:(?:www|m|music)\\.)?youtube\\.com\\/(?:.*[?&](?:v=[A-Za-z0-9_-]{11}|list=[A-Za-z0-9_-]+)|(?:shorts|live|embed|v)\\/(?!videoseries)[A-Za-z0-9_-]{11}|(?:channel|c|user)\\/[A-Za-z0-9_-]+|@[A-Za-z0-9_.-]+(?:[\\/?#]|$))|^https?:\\/\\/youtu\\.be\\/(?:[A-Za-z0-9_-]{11}|@[A-Za-z0-9_.-]+|.*[?&]v=[A-Za-z0-9_-]{11})",
+    "regexp": "^https?:\\/\\/(?:(?:www|m|music)\\.)?youtube\\.com\\/(?:.*[?&](?:v=[A-Za-z0-9_-]{11}|list=[A-Za-z0-9_-]+)|(?:shorts|live|embed|v)\\/(?!videoseries|live_stream)[A-Za-z0-9_-]{11}|(?:channel|c|user)\\/[A-Za-z0-9_-]+(?:[\\/?#]|$)|@[A-Za-z0-9_.-]+(?:[\\/?#]|$))|^https?:\\/\\/youtu\\.be\\/(?:[A-Za-z0-9_-]{11}|@[A-Za-z0-9_.-]+(?:[\\/?#]|$)|.*[?&]v=[A-Za-z0-9_-]{11})",
     "webPage": "https://music.youtube.com/"
   },
   "script": {

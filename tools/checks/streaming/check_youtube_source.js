@@ -51,6 +51,9 @@ const vm = require('vm');
     'https://music.youtube.com/moods_and_genres',
     'https://music.youtube.com/browse/MPREb_123',
     'https://www.youtube.com/@M%C3%BCller',
+    'https://www.youtube.com/c/M%C3%BCller',
+    'https://youtu.be/@M%C3%BCller',
+    'https://www.youtube.com/embed/live_stream?channel=UC4R8DWoMoI7CAwX8_LjQHig',
     'https://www.youtube.com/attribution_link?u=%2Fwatch%3Fv%3DdQw4w9WgXcQ',
     'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ',
   ]) require('assert').ok(!link.test(url), `regexp should not match ${url}`);
@@ -116,6 +119,9 @@ test('common.js: duration parsing, ID extraction, balanced JSON', () => {
   assert.strictEqual(ctx.extractVideoId('https://www.youtube.com/watch?v=aqz-KE-bpKQ&t=10s'), 'aqz-KE-bpKQ');
   assert.strictEqual(ctx.extractVideoId('https://youtu.be/aqz-KE-bpKQ?feature=shared'), 'aqz-KE-bpKQ');
   assert.strictEqual(ctx.extractVideoId('https://www.youtube.com/shorts/aqz-KE-bpKQ'), 'aqz-KE-bpKQ');
+  assert.strictEqual(ctx.extractVideoId('https://www.youtube.com/live/aqz-KE-bpKQ'), 'aqz-KE-bpKQ');
+  assert.strictEqual(ctx.extractVideoId('https://www.youtube.com/embed/videoseries?list=PL123'), '');
+  assert.strictEqual(ctx.extractVideoId('https://www.youtube.com/embed/live_stream?channel=UC123'), '');
   assert.strictEqual(ctx.extractVideoId('invalid query'), '');
 
   // extractPlaylistId
