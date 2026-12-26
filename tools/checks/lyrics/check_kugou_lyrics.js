@@ -126,6 +126,31 @@ test('search.js maps candidates correctly', () => {
   });
 });
 
+test('typed "title artist" is retried as "artist - title", typed text first', () => {
+  const Response = { success: (v) => ({ ok: v }), error: (m, o) => ({ error: m, ...o }) };
+  const search = (text, known) => {
+    const asked = [];
+    const fetch = (url, opts) => {
+      asked.push(opts.queries.keyword);
+      const candidates = opts.queries.keyword === known
+        ? [{ id: 1, accesskey: 'K', song: 'Shape of You', singer: 'Ed Sheeran' }]
+        : [];
+      return { status: 200, json: () => ({ candidates }) };
+    };
+    const fn = new Function('load', 'Response', 'fetch', commonCode + '\n' + searchCode + '\nreturn execute;')(() => {}, Response, fetch);
+    return { found: fn({ text }).ok.length, asked };
+  };
+
+  const known = 'Ed Sheeran - Shape of You';
+  assert.deepStrictEqual(search('Shape of You Ed Sheeran', known), {
+    found: 1,
+    asked: ['Shape of You Ed Sheeran', 'Sheeran - Shape of You Ed', known],
+  });
+  assert.deepStrictEqual(search(known, known), { found: 1, asked: [known] });
+  assert.deepStrictEqual(search('Nothing - at all', known), { found: 0, asked: ['Nothing - at all'] });
+  assert.strictEqual(search('one two three four five six', known).asked.length, 5);
+});
+
 // 4. lyrics.js execution (timed, instrumental, null)
 test('lyrics.js executes and decodes lyrics by id_accesskey', () => {
   const sampleLrc = '[00:01.00]Line One\n[00:05.00]Line Two';

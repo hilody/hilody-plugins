@@ -8,7 +8,15 @@ function execute(input) {
   var durationMs = typeof input.durationMs === 'number' && input.durationMs > 0 ? input.durationMs : null;
 
   if (typeof input.text === 'string' && input.text.trim() !== '') {
-    queries.push(input.text.trim().normalize('NFC'));
+    var text = input.text.trim().normalize('NFC');
+    queries.push(text);
+    // Kugou finds many songs only as "artist - title", while the app prefills
+    // "title artist": when the text itself finds nothing, try its last one to
+    // four words as the artist. A wrong split finds nothing.
+    var words = /\s-\s/.test(text) ? [] : text.split(/\s+/);
+    for (var k = 1; k <= 4 && k < words.length; k++) {
+      queries.push(words.slice(-k).join(' ') + ' - ' + words.slice(0, -k).join(' '));
+    }
   } else {
     var title = typeof input.title === 'string' ? input.title.trim().normalize('NFC') : '';
     if (title === '') return Response.success([]);
