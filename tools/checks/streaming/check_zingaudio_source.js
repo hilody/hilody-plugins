@@ -25,6 +25,7 @@ const { validateHome, validateTabs, checkGenres } = require('../../harness/valid
     'https://zingaudio.org/do-thi',
     'https://zingaudio.org/tac-gia/than-dong',
     'https://zingaudio.org/?s=a',
+    'https://zingaudio.org/moi-cap-nhat.html',
   ]) require('assert').ok(!link.test(url), `regexp should not match ${url}`);
   console.log('✓ regexp takes only the links resolve.js can open');
 }

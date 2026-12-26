@@ -334,6 +334,24 @@ test('resolve.js: detects archive.org URL and returns unified metadata', () => {
   assert.strictEqual(res.data.id, 'single_track_item:nocturne.mp3');
 });
 
+test('resolve.js: a collection page is refused, not opened as a track', () => {
+  const ctx = vm.createContext({
+    Response: { success: (d) => ({ status: 'ok', data: d }), error: (m, o) => ({ status: 'scriptError', message: m, opts: o }) },
+    load: () => vm.runInContext(commonCode, ctx),
+    localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    cacheStorage: null,
+    localConfig: { getItem: () => null },
+    fetch: () => ({
+      status: 200, ok: true, header: () => null,
+      json: () => ({ metadata: { identifier: 'GratefulDead', mediatype: 'collection' }, files: [] }),
+    }),
+  });
+  vm.runInContext(resolveCode, ctx);
+  const res = ctx.execute({ url: 'https://archive.org/details/GratefulDead' });
+  assert.strictEqual(res.status, 'scriptError');
+  assert.strictEqual(res.opts.kind, ctx.ERROR_KIND.UNSUPPORTED);
+});
+
 test('autocomplete.js returns an array of strings, as the app reader requires', () => {
   const { runScript } = require('../../harness/source_harness');
   const run = (input, opts) => runScript('autocomplete.js', input, { pluginSlug: 'archive-source', ...opts });

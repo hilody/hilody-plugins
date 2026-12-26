@@ -17,6 +17,7 @@ const { runScript } = require('../../harness/audius_harness');
     'https://audius.co/audio',
     'https://audius.co/Artist/playlist/hot%F0%9F%94%A5',
     'http://www.audius.co/Artist',
+    'https://audius.co/audius/',
   ]) require('assert').ok(link.test(url), `regexp should match ${url}`);
   for (const url of [
     meta.webPage,
@@ -34,6 +35,12 @@ const { runScript } = require('../../harness/audius_harness');
     'https://audius.co/Artist/reposts',
     'https://audius.co/Artist/albums',
     'https://audius.co/tracks/ZOWv4G4',
+    'https://audius.co/support',
+    'https://audius.co/developers',
+    'https://audius.co/Artist/top-supporters',
+    'https://audius.co/Artist/supporting',
+    'https://audius.co/Artist/collectibles',
+    'https://audius.co/Artist/comments',
   ]) require('assert').ok(!link.test(url), `regexp should not match ${url}`);
   console.log('✓ regexp takes only the links resolve.js can open');
 }
@@ -434,6 +441,24 @@ test('all 10 scripts exported and conform to latest source contract', () => {
   assert.strictEqual(relRes.result.status, 'ok');
   assert.ok(Array.isArray(relRes.result.data.items));
   assertCoversDeclared(relRes.result.data.items, 'related');
+});
+
+test('resolve.js: a trailing slash is not sent to the API', () => {
+  for (const [link, sent] of [['https://audius.co/name/', 'https://audius.co/name'], ['https://audius.co/name/?si=x', 'https://audius.co/name?si=x']]) {
+    const asked = [];
+    const ctx = vm.createContext({
+      Response: { success: (d) => d, error: (m) => m },
+      load: () => vm.runInContext(commonCode, ctx),
+      localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+      cacheStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+      localConfig: { getItem: () => null },
+      fetch: (url) => { asked.push(url); return { status: 404, ok: false, header: () => null, headers: {}, text: () => '' }; },
+    });
+    vm.runInContext(fs.readFileSync(path.join(pluginDir, 'src', 'resolve.js'), 'utf8'), ctx);
+    ctx.execute({ url: link });
+    const got = asked.map((u) => new URL(u).searchParams.get('url')).filter(Boolean);
+    assert.deepStrictEqual(got, [sent]);
+  }
 });
 
 // 9. Offline home.js tabs & tab.js tests

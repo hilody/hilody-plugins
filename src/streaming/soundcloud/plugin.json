@@ -15,7 +15,7 @@
       "*.media-streaming.soundcloud.cloud",
       "*.soundcloud.cloud"
     ],
-    "regexp": "^https?:\\/\\/(?:(?:www|m)\\.)?soundcloud\\.com\\/(?!(?:discover|search|you|charts|upload|pages|terms-of-use|signin|login|logout|stream|feed|settings|messages|notifications|people|imprint|download|stations|popular|mobile)(?:[\\/?#]|$))[\\w-]+(?:\\/(?!(?:albums|popular-tracks|reposts)(?:[\\/?#]|$))[\\w-]+(?:\\/[\\w-]+){0,2})?\\/?(?:[?#]|$)|^https?:\\/\\/on\\.soundcloud\\.com\\/[A-Za-z0-9]+",
+    "regexp": "^https?:\\/\\/(?:(?:www|m)\\.)?soundcloud\\.com\\/(?!(?:discover|search|you|charts|upload|pages|terms-of-use|signin|login|logout|stream|feed|settings|messages|notifications|people|imprint|download|stations|popular|mobile|tags|pro|go|checkout|creators|for-artists|community-guidelines|get-soundcloud)(?:[\\/?#]|$))[\\w-]+(?:\\/(?!(?:albums|popular-tracks|reposts|spotlight)(?:[\\/?#]|$))[\\w-]+(?:\\/[\\w-]+){0,2})?\\/?(?:[?#]|$)|^https?:\\/\\/on\\.soundcloud\\.com\\/[A-Za-z0-9]+",
     "webPage": "https://soundcloud.com/"
   },
   "script": {

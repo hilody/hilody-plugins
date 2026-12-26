@@ -20,6 +20,9 @@ const { runScript } = require('../../harness/source_harness');
     'https://m.bilibili.com/s/video/BV1GJ411x7h7',
     'https://b23.tv/BV1GJ411x7h7',
     'https://b23.tv/av170001',
+    'https://www.bilibili.com/medialist/play/ml123/BV17x411w7KC',
+    'https://www.bilibili.com/list/watchlater/BV17x411w7KC',
+    'https://www.bilibili.com/mobile/video/av170001.html',
   ]) require('assert').ok(link.test(url), `regexp should match ${url}`);
   for (const url of [
     meta.webPage,

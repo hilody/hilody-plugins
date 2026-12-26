@@ -29,6 +29,12 @@ const { runScript } = require('../../harness/source_harness');
     'https://relisten.net/about',
     'https://relisten.net/chat',
     'https://relisten.net/search?q=a',
+    'https://relisten.net/app',
+    'https://relisten.net/blog',
+    'https://relisten.net/blog/a-post',
+    'https://relisten.net/recently-played',
+    'https://relisten.net/embed/x',
+    'https://relisten.net/embed-track/x',
   ]) require('assert').ok(!link.test(url), `regexp should not match ${url}`);
   console.log('✓ regexp takes only the links resolve.js can open');
 }

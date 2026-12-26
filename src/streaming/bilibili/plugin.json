@@ -14,7 +14,7 @@
       "*.bilivideo.cn",
       "*.hdslb.com"
     ],
-    "regexp": "^https?:\\/\\/(?:(?:www|m)\\.)?bilibili\\.com\\/(?:(?:(?:s\\/)?video\\/)?|[^#]*[?&]bvid=)(?:[Bb][Vv][A-Za-z0-9]{10}|[Aa][Vv]\\d+)|^https?:\\/\\/b23\\.tv\\/(?:BV[a-zA-Z0-9]{10}|av\\d+)",
+    "regexp": "^https?:\\/\\/(?:(?:www|m)\\.)?bilibili\\.com\\/(?:.*[^A-Za-z0-9_])?(?:[Bb][Vv][A-Za-z0-9]{10}|[Aa][Vv]\\d+)\\b|^https?:\\/\\/b23\\.tv\\/(?:BV[a-zA-Z0-9]{10}|av\\d+)",
     "webPage": "https://www.bilibili.com/"
   },
   "script": {

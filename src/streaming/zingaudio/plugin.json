@@ -16,7 +16,7 @@
       "*.r2.dev",
       "*.backblazeb2.com"
     ],
-    "regexp": "^https?:\\/\\/(?:www\\.)?zingaudio\\.org\\/(?!(?:dang-nhap|dang-ky|chinh-sach-bao-mat)\\.html)[a-z0-9-]+\\.html",
+    "regexp": "^https?:\\/\\/(?:www\\.)?zingaudio\\.org\\/(?!(?:dang-nhap|dang-ky|chinh-sach-bao-mat|moi-cap-nhat)\\.html)[a-z0-9-]+\\.html",
     "webPage": "https://zingaudio.org/",
     "languages": [
       "vi"

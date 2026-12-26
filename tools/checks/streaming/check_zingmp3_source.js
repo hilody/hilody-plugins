@@ -16,6 +16,9 @@ const { runScript } = require('../../harness/source_harness');
     'https://zingmp3.vn/video-clip/Ten/ZW79ZBE8.html',
     'https://zingmp3.vn/nghe-si/Son-Tung-M-TP',
     'https://m.zingmp3.vn/bai-hat/x/ZW79ZBE8.html?st=1',
+    'https://zingmp3.vn/embed/song/ZW79ZBE8.html',
+    'https://zingmp3.vn/lyric/x/ZW79ZBE8.html',
+    'https://zingmp3.vn/karaoke/x/ZW79ZBE8.html',
   ]) require('assert').ok(link.test(url), `regexp should match ${url}`);
   for (const url of [
     meta.webPage,

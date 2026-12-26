@@ -22,6 +22,8 @@ const { runScript } = require('../../harness/soundcloud_harness');
     'https://m.soundcloud.com/artist/track?si=x',
     'https://www.soundcloud.com/artist',
     'https://on.soundcloud.com/AbC123',
+    'https://soundcloud.com/jobs',
+    'https://soundcloud.com/forss/',
   ]) require('assert').ok(link.test(url), `regexp should match ${url}`);
   for (const url of [
     meta.webPage,
@@ -36,6 +38,15 @@ const { runScript } = require('../../harness/soundcloud_harness');
     'https://soundcloud.com/artist/popular-tracks',
     'https://soundcloud.com/artist/reposts',
     'https://m.soundcloud.com/search',
+    'https://soundcloud.com/tags/rock',
+    'https://soundcloud.com/pro',
+    'https://soundcloud.com/go',
+    'https://soundcloud.com/checkout',
+    'https://soundcloud.com/creators',
+    'https://soundcloud.com/for-artists',
+    'https://soundcloud.com/community-guidelines',
+    'https://soundcloud.com/get-soundcloud',
+    'https://soundcloud.com/artist/spotlight',
   ]) require('assert').ok(!link.test(url), `regexp should not match ${url}`);
   console.log('✓ regexp takes only the links resolve.js can open');
 }
@@ -504,6 +515,24 @@ test('all 10 scripts exported and conform to latest source contract', () => {
   const resolveRes = runScript('resolve.js', { url: 'https://soundcloud.com/spinninrecords/alok-alan-walker-headlights-feat-kiddo-listen-link' }, { pluginSlug: 'soundcloud' });
   assert.strictEqual(resolveRes.result.status, 'ok');
   assert.strictEqual(resolveRes.result.data.kind, 'track');
+});
+
+test('resolve.js: a trailing slash is not sent to the API', () => {
+  for (const [link, sent] of [['https://soundcloud.com/name/', 'https://soundcloud.com/name'], ['https://soundcloud.com/name/?si=x', 'https://soundcloud.com/name?si=x']]) {
+    const asked = [];
+    const ctx = vm.createContext({
+      Response: { success: (d) => d, error: (m) => m },
+      load: () => vm.runInContext(commonCode, ctx),
+      localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+      cacheStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+      localConfig: { getItem: () => null },
+      fetch: (url) => { asked.push(url); return { status: 404, ok: false, header: () => null, headers: {}, text: () => '' }; },
+    });
+    vm.runInContext(fs.readFileSync(path.join(pluginDir, 'src', 'resolve.js'), 'utf8'), ctx);
+    ctx.execute({ url: link });
+    const got = asked.map((u) => new URL(u).searchParams.get('url')).filter(Boolean);
+    assert.deepStrictEqual(got, [sent]);
+  }
 });
 
 // 9. Offline home.js tabs & tab.js tests

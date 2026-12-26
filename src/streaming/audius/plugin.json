@@ -13,7 +13,7 @@
       "*.eeba4a6ca56a0d87af802270217c2a51.r2.cloudflarestorage.com",
       "validator.eeba4a6ca56a0d87af802270217c2a51.r2.cloudflarestorage.com"
     ],
-    "regexp": "^https?:\\/\\/(?:www\\.)?audius\\.co\\/(?!(?:tracks|playlists|users|trending|explore|search|signin|signup|settings|feed|library|upload|legal|notifications|favorites|history|dashboard|edit|deactivate|payouts|purchases|sales|messages|rewards|wallet|coins|download)(?:[\\/?#]|$))[^\\/?#]+(?:\\/(?:playlist|album)\\/[^\\/?#]+|\\/(?!(?:tracks|albums|playlists|playlist|album|reposts|followers|following)(?:[\\/?#]|$))[^\\/?#]+)?\\/?(?:[?#]|$)",
+    "regexp": "^https?:\\/\\/(?:www\\.)?audius\\.co\\/(?!(?:tracks|playlists|users|trending|explore|search|signin|signup|settings|feed|library|upload|legal|notifications|favorites|history|dashboard|edit|deactivate|payouts|purchases|sales|messages|rewards|wallet|coins|download|support|developers)(?:[\\/?#]|$))[^\\/?#]+(?:\\/(?:playlist|album)\\/[^\\/?#]+|\\/(?!(?:tracks|albums|playlists|playlist|album|reposts|followers|following|top-supporters|supporting|collectibles|comments)(?:[\\/?#]|$))[^\\/?#]+)?\\/?(?:[?#]|$)",
     "webPage": "https://audius.co/"
   },
   "script": {

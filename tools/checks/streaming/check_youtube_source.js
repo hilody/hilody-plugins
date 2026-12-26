@@ -27,6 +27,17 @@ const vm = require('vm');
     'https://music.youtube.com/watch?v=dQw4w9WgXcQ&list=RD1',
     'https://youtube.com/playlist?si=x&list=PL123',
     'http://youtu.be/dQw4w9WgXcQ?si=x',
+    'https://www.youtube.com/embed/?listType=playlist&list=PL123',
+    'https://www.youtube.com/embed?listType=playlist&list=PL123',
+    'https://www.youtube.com/embed/?v=dQw4w9WgXcQ',
+    'https://www.youtube.com/watch_popup?v=dQw4w9WgXcQ',
+    'https://www.youtube.com/?v=dQw4w9WgXcQ',
+    'https://www.youtube.com/live_chat?v=dQw4w9WgXcQ',
+    'https://www.youtube.com/show_playlist?list=PL123',
+    'https://www.youtube.com/attribution_link?u=/watch?v=dQw4w9WgXcQ',
+    'https://youtu.be/?v=dQw4w9WgXcQ',
+    'https://youtu.be/@handle',
+    'https://www.youtube.com/WATCH?v=dQw4w9WgXcQ',
   ]) require('assert').ok(link.test(url), `regexp should match ${url}`);
   for (const url of [
     meta.webPage,
@@ -39,6 +50,9 @@ const vm = require('vm');
     'https://music.youtube.com/search?q=a',
     'https://music.youtube.com/moods_and_genres',
     'https://music.youtube.com/browse/MPREb_123',
+    'https://www.youtube.com/@M%C3%BCller',
+    'https://www.youtube.com/attribution_link?u=%2Fwatch%3Fv%3DdQw4w9WgXcQ',
+    'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ',
   ]) require('assert').ok(!link.test(url), `regexp should not match ${url}`);
   console.log('✓ regexp takes only the links resolve.js can open');
 }

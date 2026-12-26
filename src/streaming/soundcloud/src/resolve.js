@@ -8,7 +8,7 @@ function execute(input) {
     }
 
     // The API knows only the bare host, not the www and mobile ones.
-    var pageUrl = url.replace(/^(https?:\/\/)(?:www|m)\.(soundcloud\.com\/)/i, "$1$2");
+    var pageUrl = url.replace(/^(https?:\/\/)(?:www|m)\.(soundcloud\.com\/)/i, "$1$2").replace(/\/+(?=[?#]|$)/, "");
     var resolveUrl = SC_API_BASE + "/resolve?url=" + encodeURIComponent(pageUrl);
     var rsp = fetchWithAuth(resolveUrl);
 

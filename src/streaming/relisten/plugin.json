@@ -18,7 +18,7 @@
       "phish.in",
       "*.phish.in"
     ],
-    "regexp": "^https?:\\/\\/(?:www\\.)?relisten\\.net\\/(?!(?:live|today|recently-performed|about|chat|search|login|settings)(?:[\\/?#]|$))[a-zA-Z0-9_-]+",
+    "regexp": "^https?:\\/\\/(?:www\\.)?relisten\\.net\\/(?!(?:live|today|recently-performed|recently-played|about|app|blog|embed|embed-track|chat|search|login|settings)(?:[\\/?#]|$))[a-zA-Z0-9_-]+",
     "webPage": "https://relisten.net/",
     "languages": [
       "en",
