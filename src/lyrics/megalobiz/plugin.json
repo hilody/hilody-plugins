@@ -3,10 +3,12 @@
     "apiVersion": 1,
     "type": "lyrics",
     "name": "Megalobiz",
-    "version": 3,
+    "version": 4,
     "hosts": [
-      "api.megalobiz.com"
+      "api.megalobiz.com",
+      "megalobiz.com"
     ],
+    "webPage": "https://megalobiz.com/",
     "languages": ["*"],
     "author": "hilody",
     "description": "Finds synchronized (LRC) lyrics from Megalobiz (megalobiz.com) using its official public API."

@@ -65,7 +65,7 @@ test('plugin.json manifest, config schema, and icon.png checks', () => {
   assert.strictEqual(manifest.metadata.apiVersion, 1);
   assert.strictEqual(manifest.metadata.type, 'lyrics');
   assert.strictEqual(manifest.metadata.name, 'Lyrical Nonsense');
-  assert.strictEqual(manifest.metadata.version, 2);
+  assert.strictEqual(manifest.metadata.version, 3);
   assert.ok(Array.isArray(manifest.metadata.hosts));
   assert.ok(manifest.metadata.hosts.includes('www.lyrical-nonsense.com'));
   assert.ok(manifest.metadata.hosts.includes('www.utatime.com'));

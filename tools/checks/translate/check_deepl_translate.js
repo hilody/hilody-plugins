@@ -135,7 +135,7 @@ t('manifest: contract limits, languages map to targets, config valid', () => {
   assert.strictEqual(manifest.metadata.type, 'translate');
   assert.strictEqual(manifest.metadata.supportUrl, undefined);
   assert.strictEqual(manifest.script.translate, 'translate.js');
-  assert.deepStrictEqual(manifest.metadata.hosts, ['api-free.deepl.com', 'api.deepl.com']);
+  assert.deepStrictEqual(manifest.metadata.hosts, ['api-free.deepl.com', 'api.deepl.com', 'www.deepl.com']);
   assert.ok(m.maxLines <= 50 && m.maxLines >= 10 && m.maxChars >= 1000 && m.timeoutSec <= 90);
   const app = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', '..', 'src', 'ai-translate', 'gemini-translate', 'plugin.json'), 'utf8')).translate.languages;
   const languages = fs.readFileSync(path.join(DIR, 'src', 'languages.js'), 'utf8');

@@ -2,7 +2,7 @@ load("common.js");
 
 function execute(input) {
     input = input || {};
-    var url = trimText(input.url || "");
+    var url = trimText(input.url || "").replace(/\/+(?=[?#]|$)/, "");
     if (!url) {
         return Response.error("Missing URL", { kind: ERROR_KIND.UNAVAILABLE });
     }

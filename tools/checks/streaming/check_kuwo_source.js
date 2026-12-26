@@ -4,6 +4,30 @@ const path = require('path');
 const assert = require('assert');
 const vm = require('vm');
 
+// The app offers the plugin on the links `metadata.regexp` matches.
+{
+  const meta = require('../../../src/streaming/kuwo-source/plugin.json').metadata;
+  const link = new RegExp(meta.regexp);
+  for (const url of [
+    'https://www.kuwo.cn/play_detail/123',
+    'https://www.kuwo.cn/album_detail/123',
+    'https://www.kuwo.cn/playlist_detail/123',
+    'https://www.kuwo.cn/singer_detail/123',
+    'https://m.kuwo.cn/newh5app/play_detail/123',
+    'https://m.kuwo.cn/yinyue?rid=123',
+  ]) require('assert').ok(link.test(url), `regexp should match ${url}`);
+  for (const url of [
+    meta.webPage,
+    'https://www.kuwo.cn/search/list?key=a',
+    'https://www.kuwo.cn/rankList',
+    'https://www.kuwo.cn/playlists',
+    'https://www.kuwo.cn/singers',
+    'https://www.kuwo.cn/download',
+    'https://m.kuwo.cn/newh5app/',
+  ]) require('assert').ok(!link.test(url), `regexp should not match ${url}`);
+  console.log('✓ regexp takes only the links resolve.js can open');
+}
+
 const pluginDir = path.join(__dirname, '..', '..', '..', 'src', 'streaming', 'kuwo-source');
 const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'), 'utf8'));
 const commonCode = fs.readFileSync(path.join(pluginDir, 'src', 'common.js'), 'utf8');

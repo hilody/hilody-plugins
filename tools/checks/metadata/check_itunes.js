@@ -39,10 +39,10 @@ function test(name, fn) {
 test('manifest', () => {
   assert.strictEqual(manifest.metadata.type, 'metadata');
   assert.strictEqual(manifest.metadata.apiVersion, 1);
-  assert.strictEqual(manifest.metadata.version, 1);
+  assert.strictEqual(manifest.metadata.version, 2);
   assert.deepStrictEqual(manifest.metadata.hosts,
     ['itunes.apple.com', 'is1-ssl.mzstatic.com', 'is2-ssl.mzstatic.com', 'is3-ssl.mzstatic.com',
-     'is4-ssl.mzstatic.com', 'is5-ssl.mzstatic.com']);
+     'is4-ssl.mzstatic.com', 'is5-ssl.mzstatic.com', 'music.apple.com']);
   assert.deepStrictEqual(manifest.script, { song: 'song.js' });
   assert.strictEqual(manifest.config, undefined);
 });

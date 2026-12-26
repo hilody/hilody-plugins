@@ -5,7 +5,7 @@
 const assert = require('assert');
 const { ok, fixture, test, plugin, errors, done } = require('./harness');
 
-const { run } = plugin('kugou-info', ['mobiles.kugou.com', 'imge.kugou.com']);
+const { run } = plugin('kugou-info', ['mobiles.kugou.com', 'imge.kugou.com', 'www.kugou.com']);
 const list = (info, total = info.length) => ({ status: 1, errcode: 0, data: { total, info } });
 const row = (id, extra) => ({ album_audio_id: id, songname: 'Song', singername: 'Band',
   album_name: `Album ${id}`, duration: 200, ...extra });

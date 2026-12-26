@@ -3,10 +3,12 @@
     "apiVersion": 1,
     "type": "lyrics",
     "name": "Lyrics.ovh",
-    "version": 2,
+    "version": 3,
     "hosts": [
-      "api.lyrics.ovh"
+      "api.lyrics.ovh",
+      "lyrics.ovh"
     ],
+    "webPage": "https://lyrics.ovh/",
     "languages": ["*"],
     "author": "Hilody Contributors",
     "description": "Finds plain text song lyrics from Lyrics.ovh (api.lyrics.ovh)."

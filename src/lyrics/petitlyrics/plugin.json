@@ -3,8 +3,9 @@
     "apiVersion": 1,
     "type": "lyrics",
     "name": "PetitLyrics",
-    "version": 4,
+    "version": 5,
     "hosts": ["on.petitlyrics.com", "petitlyrics.com"],
+    "webPage": "https://petitlyrics.com/",
     "languages": ["ja"],
     "author": "hilody",
     "description": "Finds synced (LRC) lyrics at PetitLyrics (プチリリ) through its mobile API. Supports word-synced (WSY), line-synced (LSY), and plain text lyrics. Not affiliated with SyncPower Corporation."

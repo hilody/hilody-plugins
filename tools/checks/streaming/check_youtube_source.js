@@ -4,6 +4,59 @@ const path = require('path');
 const assert = require('assert');
 const vm = require('vm');
 
+// The app offers the plugin on the links `metadata.regexp` matches.
+{
+  const meta = require('../../../src/streaming/youtube/plugin.json').metadata;
+  const link = new RegExp(meta.regexp);
+  for (const url of [
+    'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    'https://www.youtube.com/watch?feature=share&v=dQw4w9WgXcQ',
+    'https://www.youtube.com/watch?app=desktop&list=PL123',
+    'https://www.youtube.com/playlist?list=PL123',
+    'https://www.youtube.com/shorts/dQw4w9WgXcQ',
+    'https://www.youtube.com/live/dQw4w9WgXcQ',
+    'https://www.youtube.com/embed/dQw4w9WgXcQ',
+    'https://www.youtube.com/embed/videoseries?list=PL123',
+    'https://www.youtube.com/v/dQw4w9WgXcQ',
+    'https://www.youtube.com/channel/UC123',
+    'https://www.youtube.com/c/Name',
+    'https://www.youtube.com/user/Name',
+    'https://www.youtube.com/@handle',
+    'https://www.youtube.com/@handle/videos',
+    'https://m.youtube.com/watch?v=dQw4w9WgXcQ&t=1',
+    'https://music.youtube.com/watch?v=dQw4w9WgXcQ&list=RD1',
+    'https://youtube.com/playlist?si=x&list=PL123',
+    'http://youtu.be/dQw4w9WgXcQ?si=x',
+    'https://www.youtube.com/embed/?listType=playlist&list=PL123',
+    'https://www.youtube.com/embed?listType=playlist&list=PL123',
+    'https://www.youtube.com/embed/?v=dQw4w9WgXcQ',
+    'https://www.youtube.com/watch_popup?v=dQw4w9WgXcQ',
+    'https://www.youtube.com/?v=dQw4w9WgXcQ',
+    'https://www.youtube.com/live_chat?v=dQw4w9WgXcQ',
+    'https://www.youtube.com/show_playlist?list=PL123',
+    'https://www.youtube.com/attribution_link?u=/watch?v=dQw4w9WgXcQ',
+    'https://youtu.be/?v=dQw4w9WgXcQ',
+    'https://youtu.be/@handle',
+    'https://www.youtube.com/WATCH?v=dQw4w9WgXcQ',
+  ]) require('assert').ok(link.test(url), `regexp should match ${url}`);
+  for (const url of [
+    meta.webPage,
+    'https://www.youtube.com/results?search_query=a',
+    'https://www.youtube.com/feed/trending',
+    'https://www.youtube.com/account',
+    'https://www.youtube.com/watch',
+    'https://music.youtube.com/explore',
+    'https://music.youtube.com/library',
+    'https://music.youtube.com/search?q=a',
+    'https://music.youtube.com/moods_and_genres',
+    'https://music.youtube.com/browse/MPREb_123',
+    'https://www.youtube.com/@M%C3%BCller',
+    'https://www.youtube.com/attribution_link?u=%2Fwatch%3Fv%3DdQw4w9WgXcQ',
+    'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ',
+  ]) require('assert').ok(!link.test(url), `regexp should not match ${url}`);
+  console.log('✓ regexp takes only the links resolve.js can open');
+}
+
 const pluginDir = path.join(__dirname, '..', '..', '..', 'src', 'streaming', 'youtube');
 const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'), 'utf8'));
 const commonCode = fs.readFileSync(path.join(pluginDir, 'src', 'common.js'), 'utf8');

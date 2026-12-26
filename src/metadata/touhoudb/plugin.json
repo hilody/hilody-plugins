@@ -3,7 +3,7 @@
     "apiVersion": 1,
     "type": "metadata",
     "name": "TouhouDB",
-    "version": 1,
+    "version": 2,
     "hosts": [
       "touhoudb.com",
       "nicovideo.cdn.nimg.jp",
@@ -15,6 +15,7 @@
       "i1.sndcdn.com",
       "f4.bcbits.com"
     ],
+    "webPage": "https://touhoudb.com/",
     "languages": ["*"],
     "author": "hilody",
     "description": "Looks up Touhou arrangements: title, artists, albums and dates in TouhouDB (touhoudb.com)."

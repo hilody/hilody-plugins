@@ -3,13 +3,14 @@
     "apiVersion": 1,
     "type": "lyrics",
     "name": "Spotify",
-    "version": 6,
+    "version": 7,
     "hosts": [
       "open.spotify.com",
       "api.spotify.com",
       "spclient.wg.spotify.com",
       "raw.githubusercontent.com"
     ],
+    "webPage": "https://open.spotify.com/",
     "languages": ["*"],
     "author": "hilody",
     "description": "Finds synced (LRC) lyrics at Spotify (open.spotify.com) through its web player API. Requires a valid sp_dc cookie configured in plugin settings."

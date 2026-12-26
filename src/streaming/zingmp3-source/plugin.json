@@ -2,7 +2,7 @@
   "metadata": {
     "name": "ZingMP3",
     "author": "Hilody Contributors",
-    "version": 17,
+    "version": 18,
     "apiVersion": 1,
     "type": "streaming",
     "description": "Nguồn phát âm thanh ZingMP3 (trực tiếp CDN MP3 128 kbps) cho Hilody. Hỗ trợ tìm kiếm, khám phá, thể loại, radio, playlist, nghệ sĩ và dán link ZingMP3.",
@@ -11,7 +11,8 @@
       "*.zingmp3.vn",
       "*.zmdcdn.me"
     ],
-    "regexp": "^https?:\\/\\/(?:(?:www|m)\\.)?zingmp3\\.vn\\/",
+    "regexp": "^https?:\\/\\/(?:(?:www|m)\\.)?zingmp3\\.vn\\/(?:(?:bai-hat|video-clip|lyric|karaoke|embed\\/song|album|playlist)\\/(?:[^\\/?#]+\\/)?[A-Za-z0-9]{6,16}\\.html|nghe-si\\/[A-Za-z0-9_-]+)",
+    "webPage": "https://zingmp3.vn/",
     "languages": [
       "vi"
     ]

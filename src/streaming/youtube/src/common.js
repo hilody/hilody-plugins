@@ -824,7 +824,7 @@ function extractVideoId(str) {
     if (vMatch) return vMatch[1];
     var shortMatch = text.match(/youtu\.be\/([A-Za-z0-9_-]{11})/i);
     if (shortMatch) return shortMatch[1];
-    var embedMatch = text.match(/\/(?:embed|shorts|v)\/([A-Za-z0-9_-]{11})/i);
+    var embedMatch = text.match(/\/(?:embed|shorts|live|v)\/(?!videoseries)([A-Za-z0-9_-]{11})/i);
     if (embedMatch) return embedMatch[1];
     return "";
 }

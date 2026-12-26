@@ -2,7 +2,7 @@
   "metadata": {
     "name": "TikTok",
     "author": "Hilody Contributors",
-    "version": 3,
+    "version": 4,
     "apiVersion": 1,
     "type": "streaming",
     "description": "TikTok audio streaming for Hilody. Browse Explore feeds and categories, search music/videos or paste TikTok links, and play TikTok audio tracks.",
@@ -17,7 +17,8 @@
       "*.tiktokcdn-eu.com",
       "*.ttwstatic.com"
     ],
-    "regexp": "^https?:\\/\\/(?:(?:www|m)\\.)?tiktok\\.com\\/|^https?:\\/\\/(?:vt|vm)\\.tiktok\\.com\\/",
+    "regexp": "^https?:\\/\\/(?:(?:www|m)\\.)?tiktok\\.com\\/(?:[^?#]*\\/)?video\\/\\d+|^https?:\\/\\/(?:www\\.)?tiktok\\.com\\/t\\/[^\\/?#]+|^https?:\\/\\/(?:vt|vm)\\.tiktok\\.com\\/[^\\/?#]+",
+    "webPage": "https://www.tiktok.com/",
     "languages": [
       "*"
     ]

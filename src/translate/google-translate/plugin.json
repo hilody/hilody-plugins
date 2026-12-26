@@ -3,12 +3,13 @@
     "apiVersion": 1,
     "type": "translate",
     "name": "Google Translate",
-    "version": 4,
+    "version": 5,
     "hosts": [
       "translate.googleapis.com",
       "translate.google.com",
       "translation.googleapis.com"
     ],
+    "webPage": "https://translate.google.com/",
     "languages": ["*"],
     "author": "hilody",
     "description": "Translates lyrics line by line using Google Translate. Works out of the box with no API key required, or with your own Google Cloud Translation API key."

@@ -3,10 +3,12 @@
     "apiVersion": 1,
     "type": "translate",
     "name": "MyMemory Translate",
-    "version": 3,
+    "version": 4,
     "hosts": [
-      "api.mymemory.translated.net"
+      "api.mymemory.translated.net",
+      "mymemory.translated.net"
     ],
+    "webPage": "https://mymemory.translated.net/",
     "languages": ["*"],
     "author": "Hilody Contributors",
     "description": "Translates lyrics line by line using MyMemory Translation API. Works out of the box for free (5,000 chars/day), or enter an email address for up to 50,000 chars/day."

@@ -5,6 +5,38 @@ const assert = require('assert');
 const vm = require('vm');
 const { runScript } = require('../../harness/source_harness');
 
+// The app offers the plugin on the links `metadata.regexp` matches.
+{
+  const meta = require('../../../src/streaming/bilibili/plugin.json').metadata;
+  const link = new RegExp(meta.regexp);
+  for (const url of [
+    'https://www.bilibili.com/video/BV1GJ411x7h7',
+    'https://www.bilibili.com/video/BV1GJ411x7h7/?p=2',
+    'https://www.bilibili.com/video/av170001',
+    'https://www.bilibili.com/BV1GJ411x7h7',
+    'https://www.bilibili.com/list/watchlater?bvid=BV1GJ411x7h7',
+    'https://www.bilibili.com/festival/x?a=1&bvid=BV1GJ411x7h7',
+    'https://m.bilibili.com/video/BV1GJ411x7h7',
+    'https://m.bilibili.com/s/video/BV1GJ411x7h7',
+    'https://b23.tv/BV1GJ411x7h7',
+    'https://b23.tv/av170001',
+    'https://www.bilibili.com/medialist/play/ml123/BV17x411w7KC',
+    'https://www.bilibili.com/list/watchlater/BV17x411w7KC',
+    'https://www.bilibili.com/mobile/video/av170001.html',
+  ]) require('assert').ok(link.test(url), `regexp should match ${url}`);
+  for (const url of [
+    meta.webPage,
+    'https://m.bilibili.com/',
+    'https://m.bilibili.com/channel/c/music/',
+    'https://m.bilibili.com/search?keyword=a',
+    'https://m.bilibili.com/space/123',
+    'https://m.bilibili.com/bangumi/play/ep1',
+    'https://passport.bilibili.com/login',
+    'https://b23.tv/AbCd123',
+  ]) require('assert').ok(!link.test(url), `regexp should not match ${url}`);
+  console.log('✓ regexp takes only the links resolve.js can open');
+}
+
 const pluginDir = path.join(__dirname, '..', '..', '..', 'src', 'streaming', 'bilibili');
 const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'), 'utf8'));
 const commonCode = fs.readFileSync(path.join(pluginDir, 'src', 'common.js'), 'utf8');
