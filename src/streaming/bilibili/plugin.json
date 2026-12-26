@@ -14,7 +14,7 @@
       "*.bilivideo.cn",
       "*.hdslb.com"
     ],
-    "regexp": "^https?:\\/\\/(?:(?:www|m)\\.)?bilibili\\.com\\/|^https?:\\/\\/b23\\.tv\\/"
+    "regexp": "^https?:\\/\\/(?:(?:www|m)\\.)?bilibili\\.com\\/|^https?:\\/\\/b23\\.tv\\/(?:BV[a-zA-Z0-9]{10}|av\\d+)"
   },
   "script": {
     "search": "search.js",

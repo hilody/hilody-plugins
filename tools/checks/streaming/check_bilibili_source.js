@@ -66,6 +66,15 @@ test('an av number is sent as aid, and playurl gets the BV id of the answer', ()
   }
 });
 
+test('only b23.tv links that carry the video id are claimed', () => {
+  // A short code needs a redirect from a host the plugin does not declare.
+  const claims = new RegExp(manifest.metadata.regexp);
+  assert.ok(!claims.test('https://b23.tv/xYz12ab'));
+  assert.ok(claims.test('https://b23.tv/BV1oM4m1X7QB'));
+  assert.ok(claims.test('https://b23.tv/av170001'));
+  assert.ok(claims.test('https://www.bilibili.com/video/BV1oM4m1X7QB'));
+});
+
 // 1. Manifest structure check
 test('plugin.json structure and fields', () => {
   assert.strictEqual(manifest.metadata.apiVersion, 1);
