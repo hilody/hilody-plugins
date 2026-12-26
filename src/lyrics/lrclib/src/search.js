@@ -39,6 +39,7 @@ function execute(input) {
 function mapCandidates(list) {
   var out = [];
   var seen = {};
+  var tagged = [];
 
   for (var i = 0; i < list.length && out.length < 20; i++) {
     var item = list[i];
@@ -70,6 +71,9 @@ function mapCandidates(list) {
     if (item.instrumental !== true) {
       if (typeof item.syncedLyrics === 'string' && item.syncedLyrics.trim() !== '') {
         entry.lyrics = item.syncedLyrics.trim();
+        if (typeof item.lyricsfile === 'string' && item.lyricsfile.indexOf('words:') >= 0) {
+          tagged.push({ entry: entry, lyricsfile: item.lyricsfile });
+        }
       } else if (typeof item.plainLyrics === 'string' && item.plainLyrics.trim() !== '') {
         entry.lyrics = item.plainLyrics.trim();
       }
@@ -79,5 +83,23 @@ function mapCandidates(list) {
     out.push(entry);
   }
 
+  addWordTimes(out, tagged);
   return out;
+}
+
+// The host caps the whole answer at 2 MiB: an entry that would pass it keeps
+// its untagged lyrics.
+function addWordTimes(out, tagged) {
+  if (!tagged.length) return;
+  var room = 2 * 1024 * 1024 - 1024 - utf8Length(JSON.stringify(out));
+  for (var i = 0; i < tagged.length; i++) {
+    var entry = tagged[i].entry;
+    var plain = entry.lyrics;
+    var lyrics = withWordTimes(plain, tagged[i].lyricsfile);
+    var extra = utf8Length(JSON.stringify(lyrics)) - utf8Length(JSON.stringify(plain));
+    if (extra <= room) {
+      entry.lyrics = lyrics;
+      room -= extra;
+    }
+  }
 }

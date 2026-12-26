@@ -7,7 +7,8 @@ const assert = require('assert');
 const src = path.join(__dirname, '..', '..', '..', 'src', 'lyrics', 'netease', 'src', 'lyrics.js');
 const code = fs.readFileSync(src, 'utf8');
 
-function run(json) {
+// `old` and `v1` are what neteaseGet gives per endpoint; a function may throw.
+function serve({ old, v1 }, calls = []) {
   const Response = {
     success: (v) => ({ ok: v }),
     error: (m, o) => ({ error: m, ...o }),
@@ -16,11 +17,19 @@ function run(json) {
     load() {},
     Response,
     invalidResponse: (why) => Response.error(why, { kind: 'invalidResponse' }),
-    neteaseGet: (_, query) => { assert.strictEqual(query.rv, -1); return { json }; },
+    neteaseGet: (p, query, timeout) => {
+      // Only the extra request has a short timeout.
+      assert.strictEqual(timeout, p.endsWith('/v1') ? 5000 : undefined);
+      calls.push(p.endsWith('/v1') ? 'v1' : 'old');
+      assert.strictEqual(query.rv, p.endsWith('/v1') ? 0 : -1);
+      const answer = p.endsWith('/v1') ? v1 : old;
+      return typeof answer === 'function' ? answer() : answer;
+    },
   };
   const fn = new Function(...Object.keys(g), code + '\nreturn execute;')(...Object.values(g));
   return fn('1');
 }
+const run = (json) => serve({ old: { json }, v1: { json } });
 const lrc = (lyric, extra = {}) => ({ code: 200, lrc: { version: 1, lyric }, ...extra });
 
 let n = 0;
@@ -148,6 +157,65 @@ t('only Japanese readings, normalized and paired by time or position', () => {
   for (const text of ['紙箱', '고양이']) assert.strictEqual(read(text, 'test'), undefined);
   assert.strictEqual(read('ねこ', 'neko').data, 'neko');
   assert.strictEqual(read('ねこ', 'ā'.repeat(256 * 1024)), undefined);
+});
+
+// Word times. `expected` of each fixture is the output of the version before
+// word times: without the tags the new output must equal it, byte for byte.
+const fixtures = JSON.parse(fs.readFileSync(
+  path.join(__dirname, '..', '..', 'fixtures', 'netease', 'words.json'), 'utf8'));
+const TAG = /<\d{1,3}:\d{1,2}(?:[.:]\d{1,3})?>/g;
+for (const f of fixtures) {
+  t(f.name, () => {
+    const calls = [];
+    const answer = (a) => a === 'throw' ? () => { throw new Error('net'); } : a;
+    const got = serve({ old: answer(f.old), v1: answer(f.v1) }, calls);
+    assert.deepStrictEqual(calls, f.calls);
+    const bare = JSON.parse(JSON.stringify(got));
+    // A tag the source text already had is in `expected` too.
+    if (bare.ok && bare.ok.data && !f.sourceTags) bare.ok.data = bare.ok.data.replace(TAG, '');
+    assert.deepStrictEqual(bare, f.expected);
+    if (f.tagged !== undefined) assert.strictEqual(got.ok.data, f.tagged);
+  });
+}
+t('a tagged text over 1 MiB falls back to the line text', () => {
+  const lines = 1500;
+  const word = 'b'.repeat(340);
+  let lrcText = '', yrc = '';
+  for (let i = 0; i < lines; i++) {
+    const ms = i * 1000;
+    const stamp = `[${String(Math.floor(i / 60)).padStart(2, '0')}:${String(i % 60).padStart(2, '0')}.00]`;
+    lrcText += `${stamp}${word} ${word}\n`;
+    yrc += `[${ms},900](${ms},400,0)${word} (${ms + 400},500,0)${word}\n`;
+  }
+  const json = { code: 200, lrc: { lyric: lrcText }, yrc: { lyric: yrc } };
+  assert.ok(run(json).ok.data === lrcText.trimEnd(), "tagged text over the cap was returned");
+});
+
+t('more than 2000 lines get no word times', () => {
+  const count = (lines) => {
+    let lrcText = '', yrc = '';
+    for (let i = 0; i < lines; i++) {
+      lrcText += `[${Math.floor(i / 60)}:${String(i % 60).padStart(2, '0')}.00]a\n`;
+      yrc += `[${i * 1000},900](${i * 1000},400,0)a\n`;
+    }
+    return run({ code: 200, lrc: { lyric: lrcText.trimEnd() }, yrc: { lyric: yrc.trimEnd() } }).ok.data.includes('<');
+  };
+  assert.strictEqual(count(2000), true);
+  assert.strictEqual(count(2001), false);
+});
+t('a source tag cut between two words stays as it was', () => {
+  const data = '[00:10.00]a<00:05.00>b';
+  const yrc = '[10000,500](10000,100,0)a<00:(10100,100,0)05.00>b';
+  assert.deepStrictEqual(run({ code: 200, lrc: { lyric: data }, yrc: { lyric: yrc } }), { ok: { type: 'lrc', data } });
+});
+t('neteaseGet passes a timeout to fetch only when given one', () => {
+  const seen = [];
+  const fetch = (url, options) => { seen.push(options); return { status: 500 }; };
+  const common = fs.readFileSync(path.join(path.dirname(src), 'common.js'), 'utf8');
+  const get = new Function('fetch', 'Response', common + '\nreturn neteaseGet;')(fetch, { error: () => ({}) });
+  get('/a', {});
+  get('/b', {}, 5000);
+  assert.deepStrictEqual(seen, [{ queries: {} }, { queries: {}, timeout: 5000 }]);
 });
 
 console.log(`ok: ${n} cases`);

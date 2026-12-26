@@ -37,14 +37,14 @@ Kho plugin chính thức cho [Hilody](https://github.com/hilody/hilody) — bao 
 | Color Coded Lyrics | Không | Lời gốc nhạc châu Á kèm phiên âm tiếng Hàn, Nhật hoặc Trung |
 | Hợp Âm Chuẩn | Không | Lời bài hát tiếng Việt kèm hợp âm guitar |
 | J-Lyric | Không | Lời Nhật từ J-Lyric, kèm furigana khi trang có |
-| Kugou Music | Không | Lời đồng bộ LRC (nhạc Hoa & quốc tế) |
+| Kugou Music | Không | Lời đồng bộ LRC có mốc từng chữ (nhạc Hoa & quốc tế) |
 | Kuwo Music | Không | Lời đồng bộ LRC (nhạc Hoa & quốc tế) |
-| LRCLIB | Không | Kho lời đồng bộ LRC & văn bản mở của cộng đồng |
+| LRCLIB | Không | Kho lời đồng bộ LRC (từng chữ nếu có) & văn bản mở của cộng đồng |
 | Lyrical Nonsense | Không | Lời gốc J-Pop và K-Pop kèm furigana và phiên âm riêng |
 | Lyrics.ovh | Không | Lời bài hát quốc tế qua JSON API công khai |
 | Megalobiz | API key (tuỳ chọn) | Lời đồng bộ LRC qua API công khai |
-| Musixmatch | Token (tuỳ chọn) | Lời đồng bộ LRC & văn bản |
-| NetEase Cloud Music | Không | Lời đồng bộ hoặc văn bản kèm Romaji tiếng Nhật |
+| Musixmatch | Token (tuỳ chọn) | Lời đồng bộ LRC (từng chữ nếu có) & văn bản |
+| NetEase Cloud Music | Không | Lời đồng bộ (từng chữ nếu có) hoặc văn bản kèm Romaji tiếng Nhật |
 | NhacCuaTui | Không | Lời đồng bộ LRC & văn bản (nhạc Việt) |
 | PetitLyrics | Không | Lời đồng bộ từng từ/từng dòng cho nhạc Nhật |
 | QQ Music | Không | Lời đồng bộ LRC & văn bản |
@@ -52,7 +52,7 @@ Kho plugin chính thức cho [Hilody](https://github.com/hilody/hilody) — bao 
 | Unison | Không | Lời cộng đồng kèm phiên âm TTML trong dòng hoặc phần đầu |
 | Uta-Net | Không | Lời Nhật từ Uta-Net, kèm furigana khi trang có |
 | Vocaloid Lyrics Wiki | Không | Lời Vocaloid, CeVIO và Utaite kèm furigana và Romaji |
-| ZingMP3 | Không | Lời đồng bộ LRC (nhạc Việt) |
+| ZingMP3 | Không | Lời đồng bộ LRC, từng chữ nếu có (nhạc Việt) |
 
 ### Phát nhạc trực tuyến — Streaming (26)
 

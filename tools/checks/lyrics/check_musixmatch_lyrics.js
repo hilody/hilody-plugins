@@ -277,6 +277,130 @@ test('lyrics.js correctly handles timed, plain, instrumental, and 404', () => {
   }
 });
 
+// Word times. The baseline is the output of the plugin before word times.
+const fixtureDir = path.join(__dirname, '..', '..', 'fixtures', 'musixmatch');
+const fixture = JSON.parse(fs.readFileSync(path.join(fixtureDir, 'word_timing.json'), 'utf8'));
+const baseline = fs.readFileSync(path.join(fixtureDir, 'word_timing.baseline.lrc'), 'utf8');
+const stripTags = (s) => s.replace(/<\d{1,3}:\d{1,2}(?:[.:]\d{1,3})?>/g, '');
+
+function reply(body, status = 200, code = 200) {
+  return { status, header: () => null, json: () => ({ message: { header: { status_code: code }, body } }) };
+}
+
+function wordEnv({ subtitle = fixture.subtitle, rich, store = { mxm_token: 't', mxm_richsync: '["7"]' } } = {}) {
+  const calls = [];
+  const timeouts = [];
+  const g = {
+    load() {},
+    Response: { success: (v) => ({ ok: v }), error: (m, o) => ({ error: m, ...o }) },
+    localConfig: { getItem: () => null },
+    localStorage: {
+      getItem: (k) => store[k] || null,
+      setItem: (k, v) => { store[k] = String(v); },
+      removeItem: (k) => { delete store[k]; },
+    },
+    fetch: (url, o) => {
+      const name = url.split('/').pop();
+      calls.push(name);
+      timeouts.push(o.timeout);
+      if (name === 'track.subtitle.get') return reply({ subtitle: { subtitle_body: subtitle } });
+      if (rich) return rich();
+      return reply({ richsync: { richsync_body: JSON.stringify(fixture.richsync) } });
+    },
+  };
+  const run = (code) => new Function(...Object.keys(g), commonCode + '\n' + code + '\nreturn execute;')(...Object.values(g));
+  return { calls, timeouts, store, lyrics: run(lyricsCode), search: run(searchCode) };
+}
+
+test('word times: only matching lines are tagged, stripping tags gives the old text', () => {
+  const env = wordEnv();
+  const res = env.lyrics('7');
+  assert.strictEqual(res.ok.type, 'lrc');
+  assert.strictEqual(stripTags(res.ok.data.replace('Say <00:01.00>', 'Say ')), baseline.replace('Say <00:01.00>', 'Say '));
+  const got = res.ok.data.split('\n');
+  const old = baseline.split('\n');
+  assert.strictEqual(got[0], '[00:01.00] <00:01.00>Paper <00:01.45>boats<00:01.90> <00:02.20>drift<00:02.45>');
+  assert.strictEqual(got[1], '[00:03.00]<00:03.00>Under <00:03.50>tin <00:03.70>moons<00:04.00>');
+  for (const i of [2, 3, 4, 5, 6]) assert.strictEqual(got[i], old[i], 'line ' + i);
+  assert.strictEqual(got[7], '[01:01.00] <01:01.00>Ngọn <01:01.55>đèn<01:01.90> <01:02.00>🌙<01:02.50>');
+  assert.deepStrictEqual(env.calls, ['track.subtitle.get', 'track.richsync.get']);
+});
+
+test('word times: no request unless search said has_richsync and the subtitle is timed', () => {
+  for (const env of [wordEnv({ store: { mxm_token: 't' } }), wordEnv({ store: { mxm_token: 't', mxm_richsync: 'bad' } })]) {
+    assert.strictEqual(env.lyrics('7').ok.data, baseline);
+    assert.deepStrictEqual(env.calls, ['track.subtitle.get']);
+  }
+  const plain = wordEnv({ subtitle: 'No times here' });
+  assert.deepStrictEqual(plain.lyrics('7'), { ok: { data: 'No times here', type: 'txt' } });
+  assert.deepStrictEqual(plain.calls, ['track.subtitle.get']);
+});
+
+test('word times: every richsync failure keeps the old result and the token', () => {
+  const failures = [
+    () => { throw new Error('network'); },
+    () => reply({}, 500),
+    () => reply({}, 429),
+    () => reply({}, 200, 401),
+    () => reply({}, 200, 402),
+    () => reply({}, 200, 404),
+    () => reply({ richsync: { richsync_body: '{broken' } }),
+    () => reply({ richsync: { richsync_body: '{}' } }),
+  ];
+  for (const rich of failures) {
+    const env = wordEnv({ rich });
+    assert.deepStrictEqual(env.lyrics('7'), { ok: { data: baseline, type: 'lrc' } });
+    assert.strictEqual(env.store.mxm_token, 't');
+    assert.deepStrictEqual(env.calls, ['track.subtitle.get', 'track.richsync.get']);
+  }
+});
+
+test('word times: only the extra richsync request has a short timeout', () => {
+  const env = wordEnv();
+  env.lyrics('7');
+  assert.deepStrictEqual(env.timeouts, [undefined, 5000]);
+});
+
+test('word times: a line end before its last word drops only the closing tag; string times add up', () => {
+  const tagged = (line) => wordEnv({
+    subtitle: '[00:01.00] ab cd',
+    rich: () => reply({ richsync: { richsync_body: JSON.stringify([line]) } }),
+  }).lyrics('7').ok.data;
+  const l = [{ c: 'ab', o: 0 }, { c: ' ', o: 0.2 }, { c: 'cd', o: 0.5 }];
+  const x = 'ab cd';
+  assert.strictEqual(tagged({ ts: 1, te: 1.2, x, l }), '[00:01.00] <00:01.00>ab<00:01.20> <00:01.50>cd');
+  const strings = l.map((t) => ({ c: t.c, o: String(t.o) }));
+  assert.strictEqual(tagged({ ts: '1', te: '2', x, l: strings }), tagged({ ts: 1, te: 2, x, l }));
+});
+
+test('word times: a source tag cut between two words is left alone', () => {
+  const rich = () => reply({ richsync: { richsync_body: JSON.stringify(
+    [{ ts: 1, te: 2, x: 'a<00:05.00>b', l: [{ c: 'a<00:', o: 0 }, { c: '05.00>b', o: 0.5 }] }]) } });
+  const subtitle = '[00:01.00] a<00:05.00>b';
+  assert.strictEqual(wordEnv({ subtitle, rich }).lyrics('7').ok.data, subtitle);
+});
+
+test('word times: a tagged result over 1 MiB keeps the old one', () => {
+  const big = baseline + '\n[02:00.00] ' + 'é'.repeat((1024 * 1024 - Buffer.byteLength(baseline) - 40) / 2 | 0);
+  assert.strictEqual(wordEnv({ subtitle: big }).lyrics('7').ok.data, big);
+});
+
+test('search remembers has_richsync ids, at most 500, and survives a failing write', () => {
+  const tracks = [[11, 1], [12, 0]].map(([id, has]) => ({
+    track: { commontrack_id: id, track_name: 'T', artist_name: 'A', has_lyrics: 1, has_richsync: has },
+  }));
+  const old = Array.from({ length: 500 }, (_, i) => 'o' + i);
+  const env = wordEnv({ rich: () => reply({ track_list: tracks }), store: { mxm_token: 't', mxm_richsync: JSON.stringify(old) } });
+  assert.strictEqual(env.search({ text: 'x' }).ok.length, 2);
+  const kept = JSON.parse(env.store.mxm_richsync);
+  assert.strictEqual(kept.length, 500);
+  assert.deepStrictEqual([kept[0], kept[499]], ['o1', '11']);
+
+  const frozen = Object.freeze({ mxm_token: 't' });
+  const env2 = wordEnv({ rich: () => reply({ track_list: tracks }), store: new Proxy({ ...frozen }, { set() { throw new Error('full'); } }) });
+  assert.strictEqual(env2.search({ text: 'x' }).ok.length, 2);
+});
+
 // 6. Live network smoke test
 const cp = require('child_process');
 function syncLiveFetch(url, opts = {}) {

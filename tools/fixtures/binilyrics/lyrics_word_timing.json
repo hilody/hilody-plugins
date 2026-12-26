@@ -1,0 +1,28 @@
+{
+  "type": "Word",
+  "lyrics": [
+    { "time": 1000, "duration": 2000, "syllabus": [
+      { "time": 1000, "duration": 401, "text": "Blue " },
+      { "time": 1500, "duration": 300, "text": "tin " },
+      { "time": 1800, "duration": 200, "text": "blue " },
+      { "time": 2100, "duration": 401, "text": "tin" }
+    ] },
+    { "time": 4000, "duration": 1500, "syllabus": [
+      { "time": 4000, "duration": 300, "text": "青い" },
+      { "time": 4300, "duration": 300, "text": "はこ" },
+      { "time": 4700, "duration": 300, "text": "と　" },
+      { "time": 5000, "duration": 500, "text": "かみ" }
+    ] },
+    { "time": 6000, "duration": 2000, "syllabus": [
+      { "text": "oh " },
+      { "time": 6500, "duration": 200, "text": " paper" },
+      { "text": " and " },
+      { "time": 7000, "text": "string" }
+    ] },
+    { "time": 9000, "duration": 1000, "syllabus": [
+      { "time": 9500, "duration": 100, "text": "late " },
+      { "time": 9400, "duration": 100, "text": "early" }
+    ] },
+    { "time": 12000, "duration": 1000, "text": "no syllables here", "syllabus": [] }
+  ]
+}

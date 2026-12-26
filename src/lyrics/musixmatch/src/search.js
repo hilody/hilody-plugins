@@ -47,6 +47,7 @@ function execute(input) {
 function mapTracks(trackList) {
   var out = [];
   var seen = {};
+  var rich = [];
 
   for (var i = 0; i < trackList.length && out.length < 20; i++) {
     var item = trackList[i];
@@ -85,7 +86,9 @@ function mapTracks(trackList) {
 
     seen[id] = true;
     out.push(trackObj);
+    if (t.has_richsync === 1) rich.push(id);
   }
+  rememberRichsync(rich);
 
   return out;
 }

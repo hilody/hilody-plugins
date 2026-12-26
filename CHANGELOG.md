@@ -29,6 +29,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Anime Song Lyrics v3** — Return the original lyrics with furigana and separate Romaji; the section option and the English translation are gone.
 - **Unison v2** — Return transliterations, also for lyrics delivered with search results.
 - **BiniLyrics v2** — Include transliterations in lyrics and inline search results.
+- **Unison v4** — Keep word-by-word times from TTML and enhanced LRC.
+- **BiniLyrics v4** — Keep word-by-word times in synced lyrics.
+- **LRCLIB v5** — Add word-by-word times from Lyricsfile on lines that match the synced lyrics.
+- **ZingMP3 v5** — Add word-by-word times on lines that match the timed sentences.
+- **NetEase Cloud Music v8** — Add word-by-word times from YRC on lines that match the synced lyrics, using one extra request.
+- **Musixmatch v6** — Add word-by-word times from richsync on lines that match the synced lyrics.
+- **Kugou Music v5** — Add word-by-word times from KRC to synced lyrics; one extra request per song.
 - **NetEase Cloud Music v7** — Request Japanese Romaji and normalize LRC timestamps.
 - Rebranded plugin metadata, user agents, and UI copy to Hilody.
 - Organized plugin sources by type under `src/<type>/<slug>/` (`lyrics`, `streaming`, `translate`, `ai-translate`, `ai-chat`) while keeping flat `dist/<slug>/` outputs.

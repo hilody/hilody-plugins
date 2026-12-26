@@ -3,7 +3,7 @@
     "apiVersion": 1,
     "type": "lyrics",
     "name": "Kugou Music",
-    "version": 4,
+    "version": 5,
     "hosts": ["lyrics.kugou.com"],
     "languages": ["zh"],
     "author": "hilody",
@@ -12,5 +12,8 @@
   "script": {
     "search": "search.js",
     "lyrics": "lyrics.js"
+  },
+  "lyrics": {
+    "wordTimed": true
   }
 }

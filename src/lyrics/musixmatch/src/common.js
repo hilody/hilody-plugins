@@ -67,7 +67,7 @@ function getToken(forceRefresh) {
   return DEFAULT_TOKEN;
 }
 
-function mxmGet(endpoint, params, isRetry) {
+function mxmGet(endpoint, params, isRetry, timeout) {
   var token = getToken(false);
   var queries = {
     app_id: APP_ID,
@@ -81,10 +81,9 @@ function mxmGet(endpoint, params, isRetry) {
     }
   }
 
-  var res = fetch(MXM_BASE + endpoint, {
-    headers: MXM_HEADERS,
-    queries: queries
-  });
+  var options = { headers: MXM_HEADERS, queries: queries };
+  if (timeout) options.timeout = timeout;
+  var res = fetch(MXM_BASE + endpoint, options);
 
   if (res.status === 429) {
     var retryAfter = 60;
@@ -174,3 +173,124 @@ function cleanLrc(raw) {
   return real ? text : null;
 }
 
+
+// Ids whose search result said has_richsync (the subtitle answer does not say).
+var RICHSYNC_IDS_KEY = 'mxm_richsync';
+
+function richsyncIds() {
+  try {
+    var list = JSON.parse(localStorage.getItem(RICHSYNC_IDS_KEY));
+    return Array.isArray(list) ? list : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function rememberRichsync(ids) {
+  if (!ids.length) return;
+  try {
+    var list = richsyncIds().filter(function (id) { return ids.indexOf(id) < 0; });
+    localStorage.setItem(RICHSYNC_IDS_KEY, JSON.stringify(list.concat(ids).slice(-500)));
+  } catch (e) {}
+}
+
+// The word tag form Hilody reads; removing every match must give back `text`.
+var WORD_TAG = /<(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?>/g;
+
+function pad2(n) {
+  return n < 10 ? '0' + n : String(n);
+}
+
+function wordTag(ms) {
+  var cs = Math.round(ms / 10);
+  return '<' + pad2(Math.floor(cs / 6000)) + ':' + pad2(Math.floor(cs / 100) % 60) + '.' + pad2(cs % 100) + '>';
+}
+
+// One richsync line {ts, te, l: [{c, o}]} (seconds) as words; a token ends where
+// the next one (usually a space) starts. null when a time is missing.
+function richWords(lineMs, line) {
+  var words = [];
+  for (var i = 0; i < line.l.length; i++) {
+    var token = line.l[i];
+    var text = token.c.trim();
+    if (!text) continue;
+    var next = line.l[i + 1];
+    // Unary plus: a number sent as a string must add, not concatenate.
+    var begin = Math.round((+line.ts + +token.o) * 1000);
+    var end = Math.round((next ? +line.ts + +next.o : +line.te) * 1000);
+    if (!isFinite(begin)) return null;
+    words.push({
+      text: text,
+      beginMs: Math.max(lineMs, begin),
+      // An end before the word's start is bad data: no closing time.
+      endMs: end >= begin ? Math.max(lineMs, end) : null
+    });
+  }
+  return words;
+}
+
+// `text` with word times inserted, or `text` unchanged when the words do not
+// cover it or their times go backwards. Whitespace stays with the word before.
+function writeWords(text, words) {
+  // A ready-made tag may be cut between two words: leave the line alone.
+  if (text.search(WORD_TAG) >= 0) return text;
+  var out = '';
+  var pos = 0;
+  var last = 0;
+  var prevEnd = null;
+  var backwards = false;
+  function mark(ms) {
+    if (ms < last) backwards = true;
+    last = ms;
+    return wordTag(ms);
+  }
+  for (var i = 0; i < words.length; i++) {
+    var at = text.indexOf(words[i].text, pos);
+    if (at < 0 || text.slice(pos, at).trim()) return text;
+    var head = prevEnd != null && words[i].beginMs - prevEnd >= 100 ? mark(prevEnd) : '';
+    out += head + text.slice(pos, at) + mark(words[i].beginMs) + words[i].text;
+    prevEnd = words[i].endMs;
+    pos = at + words[i].text.length;
+  }
+  if (!out || text.slice(pos).trim()) return text;
+  if (prevEnd != null) out += mark(prevEnd);
+  out += text.slice(pos);
+  return !backwards && out.replace(WORD_TAG, '') === text ? out : text;
+}
+
+function utf8Length(text) {
+  var bytes = 0;
+  for (var i = 0; i < text.length; i++) {
+    var c = text.charCodeAt(i);
+    // A surrogate pair is 4 bytes: 2 for each half.
+    bytes += c < 128 ? 1 : c < 2048 || (c >= 0xd800 && c <= 0xdfff) ? 2 : 3;
+  }
+  return bytes;
+}
+
+// `lrc` with word times on the lines that richsync has with the same text at the
+// same time (within 100 ms); `lrc` itself on any failure.
+function addWordTimes(id, lrc) {
+  try {
+    // isRetry = true: a refusal here must not reset the token.
+    // A short timeout: running out of the whole run would lose the lyrics in hand.
+    var got = mxmGet('/track.richsync.get', { commontrack_id: id }, true, 5000);
+    if (!got.body || !got.body.richsync) return lrc;
+    var rich = JSON.parse(got.body.richsync.richsync_body);
+    var out = lrc.split('\n').map(function (row) {
+      var m = /^(\[(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?\] ?)(.*)$/.exec(row);
+      if (!m || !m[5].trim()) return row;
+      var lineMs = Number(m[2]) * 60000 + Number(m[3]) * 1000 + Number(((m[4] || '') + '00').slice(0, 3));
+      for (var i = 0; i < rich.length; i++) {
+        var line = rich[i];
+        if (line.x.trim() !== m[5].trim() || !(Math.abs(Math.round(line.ts * 1000) - lineMs) <= 100)) continue;
+        var words = richWords(lineMs, line);
+        return words ? m[1] + writeWords(m[5], words) : row;
+      }
+      return row;
+    }).join('\n');
+    return utf8Length(out) <= 1024 * 1024 ? out : lrc;
+  } catch (e) {
+    return lrc;
+  }
+}

@@ -181,6 +181,7 @@ function parseLyricsPlusLines(payload) {
           text: sylText,
           beginMs: sylStart != null ? sylStart : lineStart,
           endMs: sylStart != null && sylDur != null ? sylStart + sylDur : null,
+          timed: sylStart != null,
         };
         if (syl.isBackground === true) {
           bgWords.push(wordObj);
@@ -227,6 +228,54 @@ function parseLyricsPlusLines(payload) {
   return { lines: lines, isStatic: isStatic };
 }
 
+// The word tag form Hilody reads; removing every match must give back `text`.
+var WORD_TAG = /<(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?>/g;
+
+function wordTag(ms) {
+  return '<' + formatLrcTime(ms).slice(1, -1) + '>';
+}
+
+// `text` with word times inserted, or `text` unchanged when the words do not
+// cover it or their times go backwards. Whitespace stays with the word before.
+function writeWords(lineMs, text, words) {
+  // A ready-made tag may be cut between two words: leave the line alone.
+  if (text.search(WORD_TAG) >= 0) return text;
+  var out = '';
+  var pos = 0;
+  var last = 0;
+  var prevEnd = null;
+  var timed = false;
+  var backwards = false;
+  function mark(ms) {
+    if (ms < last) backwards = true;
+    last = ms;
+    return wordTag(ms);
+  }
+  for (var i = 0; i < words.length; i++) {
+    var core = words[i].text.replace(/[\r\n\t]+/g, ' ').replace(/ +/g, ' ').trim();
+    if (!core) continue;
+    var at = text.indexOf(core, pos);
+    if (at < 0 || text.slice(pos, at).trim()) return text;
+    // An untimed word joins the one before; first in the line, it takes the line time.
+    var head = '';
+    var gap = text.slice(pos, at);
+    if (words[i].timed) {
+      if (prevEnd != null && words[i].beginMs - prevEnd >= 100) head = mark(prevEnd);
+      gap += mark(words[i].beginMs);
+      prevEnd = words[i].endMs;
+      timed = true;
+    } else if (!out) {
+      gap += mark(lineMs);
+    }
+    out += head + gap + core;
+    pos = at + core.length;
+  }
+  if (!timed || text.slice(pos).trim()) return text;
+  if (prevEnd != null) out += mark(prevEnd);
+  out += text.slice(pos);
+  return !backwards && out.replace(WORD_TAG, '') === text ? out : text;
+}
+
 function formatLyricsPlus(payload) {
   var parsed = parseLyricsPlusLines(payload);
   var lines = parsed.lines;
@@ -249,7 +298,7 @@ function formatLyricsPlus(payload) {
     var line = lines[j];
     if (hasTimed && line.beginMs == null) continue;
     var prefix = hasTimed ? formatLrcTime(line.beginMs) + ' ' : '';
-    out.push(prefix + line.text);
+    out.push(prefix + (hasTimed ? writeWords(line.beginMs, line.text, line.words) : line.text));
     if (line.reading) readings.push(prefix + line.reading);
   }
 

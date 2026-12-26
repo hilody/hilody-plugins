@@ -18,14 +18,18 @@ function execute(id) {
     return invalidResponse('the id contains invalid Kugou lyric identifiers');
   }
 
-  var got = kugouGet(KUGOU_DOWNLOAD_URL, {
-    ver: 1,
-    client: 'pc',
-    id: lyricId,
-    accesskey: accessKey,
-    fmt: 'lrc',
-    charset: 'utf8'
-  });
+  function download(fmt, timeout) {
+    return kugouGet(KUGOU_DOWNLOAD_URL, {
+      ver: 1,
+      client: 'pc',
+      id: lyricId,
+      accesskey: accessKey,
+      fmt: fmt,
+      charset: 'utf8'
+    }, timeout);
+  }
+
+  var got = download('lrc');
 
   if (got.failure) return got.failure;
 
@@ -46,7 +50,21 @@ function execute(id) {
     return Response.success({ instrumental: true });
   }
 
+  // Read before stripCredits, which can drop the header lines.
+  var offset = lrcOffset(text);
   text = stripCredits(text);
   var synced = /\[\d{1,3}:\d{1,2}/.test(text);
+  if (synced) {
+    // Word times are an extra: any failure leaves the line lyrics as they are.
+    try {
+      // A short timeout: running out of the whole run would lose the lyrics in hand.
+      var krc = download('krc', 5000);
+      // Real files are under 10 KB; a huge one would hit the time or memory limit.
+      if (!krc.failure && krc.data && krc.data.status === 200 && krc.data.content &&
+          krc.data.content.length <= 256 * 1024) {
+        text = addWordTimes(text, decodeKrc(krc.data.content), offset);
+      }
+    } catch (e) {}
+  }
   return Response.success({ data: text, type: synced ? 'lrc' : 'txt' });
 }

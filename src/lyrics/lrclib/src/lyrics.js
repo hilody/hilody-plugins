@@ -28,7 +28,7 @@ function execute(id) {
 
   if (typeof item.syncedLyrics === 'string' && item.syncedLyrics.trim() !== '') {
     return Response.success({
-      data: item.syncedLyrics.trim(),
+      data: withWordTimes(item.syncedLyrics.trim(), item.lyricsfile),
       type: 'lrc',
     });
   }

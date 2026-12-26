@@ -172,7 +172,142 @@ test('lyrics.js executes and decodes lyrics by id_accesskey', () => {
   }
 });
 
-// 5. Live network test
+// 5. Word times (krc). Invented words; baseline.json is what the plugin
+// returned for song.lrc before it asked for krc.
+const zlib = require('zlib');
+const fixture = (f) => fs.readFileSync(path.join(__dirname, '..', '..', 'fixtures', 'kugou', f), 'utf8');
+const lrcText = fixture('song.lrc');
+const krcText = fixture('song.krc');
+const baseline = JSON.parse(fixture('baseline.json'));
+const KEY = [64, 71, 97, 119, 94, 50, 116, 71, 81, 54, 49, 45, 206, 210, 110, 105];
+const krcFile = (packed) => Buffer.concat([Buffer.from('krc1'), Buffer.from(packed.map((b, i) => b ^ KEY[i % 16]))]).toString('base64');
+const makeKrc = (text, opts) => krcFile(zlib.deflateSync(Buffer.from(text, 'utf8'), opts));
+const strip = (s) => s.replace(/<\d{1,3}:\d{2}\.\d{2}>/g, '');
+const lib = new Function('Response', commonCode + '\nreturn { inflate, addWordTimes, decodeKrc };')({});
+
+// `krc` is the body of the krc request, or a function that answers it.
+function run(krc, lrc = lrcText) {
+  const asked = [];
+  const timeouts = [];
+  const fetch = (url, o) => {
+    asked.push(o.queries.fmt);
+    timeouts.push(o.timeout);
+    if (o.queries.fmt === 'krc' && typeof krc === 'function') return krc();
+    const content = o.queries.fmt === 'krc' ? krc : Buffer.from(lrc).toString('base64');
+    return { status: 200, header: () => null, json: () => ({ status: 200, content }) };
+  };
+  const Response = { success: (v) => ({ ok: v }), error: (m, o) => ({ error: m, ...o }) };
+  const fn = new Function('load', 'Response', 'fetch', commonCode + '\n' + lyricsCode + '\nreturn execute;')(() => {}, Response, fetch);
+  return { res: fn('1_A').ok, asked, timeouts };
+}
+
+const lineAt = (data, time) => data.split('\n').find((l) => l.startsWith(time));
+
+test('krc adds word tags and removing them gives the old answer', () => {
+  const { res, asked } = run(makeKrc(krcText));
+  assert.deepStrictEqual(asked, ['lrc', 'krc']);
+  assert.strictEqual(res.type, 'lrc');
+  assert.strictEqual(strip(res.data), strip(baseline.data));
+  const got = (t) => lineAt(res.data, t);
+  assert.strictEqual(got('[00:01.00]'),
+    '[00:01.00]<00:01.01>Blue <00:01.41>lantern<00:01.81> <00:02.11>over <00:02.46>the <00:02.76>hill<00:03.26>');
+  assert.strictEqual(got('[00:05.23]'), '[00:05.23]<00:05.24>纸<00:05.54>风筝<00:05.84>飞过<00:06.14>屋顶<00:06.74>');
+  assert.strictEqual(got('[00:09.00]'), "[00:09.00]<00:09.00>Tom <00:09.30>& <00:09.60>Jerry's <00:09.90>teapot<00:10.20>");
+  assert.ok(got('[00:33.00]').endsWith('here<00:33.90>'));
+  // Different words, 11 ms apart, times backwards, a tag in the words, a word
+  // before its line: each stays as it was.
+  for (const t of ['[00:13.00]', '[00:17.00]', '[00:21.00]', '[00:25.00]', '[00:30.00]']) {
+    assert.strictEqual(got(t), lineAt(baseline.data, t), t);
+  }
+});
+
+test('different [offset:] leaves the old answer, the same one is tagged', () => {
+  const shifted = (s) => s.replace('[offset:0]', '[offset:500]');
+  assert.deepStrictEqual(run(makeKrc(shifted(krcText))).res, baseline);
+  assert.deepStrictEqual(run(makeKrc(krcText), shifted(lrcText)).res, baseline);
+  assert.ok(run(makeKrc(shifted(krcText)), shifted(lrcText)).res.data.includes('<00:01.01>'));
+});
+
+test('a failing krc request or a bad krc file leaves the old answer', () => {
+  const packed = zlib.deflateSync(Buffer.from(krcText));
+  const bad = Buffer.from(packed);
+  bad[bad.length - 1] ^= 1;
+  const cases = [
+    () => { throw new Error('network'); },
+    () => ({ status: 500, header: () => null }),
+    () => ({ status: 429, header: () => '5' }),
+    () => ({ status: 200, json: () => { throw new Error('json'); } }),
+    '', 'AAAA', Buffer.from(krcText).toString('base64'),
+    krcFile(packed.subarray(0, packed.length >> 1)), krcFile(bad),
+  ];
+  for (const c of cases) assert.deepStrictEqual(run(c).res, baseline);
+});
+
+test('only the extra krc request has a short timeout', () => {
+  assert.deepStrictEqual(run(makeKrc(krcText)).timeouts, [undefined, 5000]);
+});
+
+test('a source tag cut between two words stays as it was', () => {
+  const text = '[00:01.00]a<00:05.00>b';
+  const krc = '[1000,20]<0,10,0>a<00:<10,10,0>05.00>b';
+  assert.strictEqual(lib.addWordTimes(text, krc, 0), text);
+});
+
+test('an oversized or many-block krc leaves the old answer', () => {
+  const huge = makeKrc(krcText + '\n' + require('crypto').randomBytes(200 * 1024).toString('base64'));
+  assert.ok(huge.length > 256 * 1024);
+  assert.deepStrictEqual(run(huge).res, baseline);
+  // 100 empty stored blocks in front of an otherwise good stream.
+  const good = zlib.deflateSync(Buffer.from(krcText));
+  const empty = Buffer.from([0, 0, 0, 0xff, 0xff]);
+  const many = Buffer.concat([good.subarray(0, 2), ...Array(100).fill(empty), good.subarray(2)]);
+  assert.deepStrictEqual(run(krcFile(many)).res, baseline);
+});
+
+test('krc is asked only for synced lyrics', () => {
+  for (const lrc of ['', 'plain words only', '[00:00.00]纯音乐，请欣赏']) {
+    assert.deepStrictEqual(run(makeKrc(krcText), lrc).asked, ['lrc']);
+  }
+});
+
+test('a tagged answer over 1 MiB is not used', () => {
+  const lines = Array.from({ length: 6000 }, (_, i) => i);
+  const word = 'x'.repeat(150);
+  const lrc = lines.map((i) => `[00:01.00]${word}`).join('\n');
+  const krc = `[1000,10]<0,10,0>${word}`;
+  assert.ok(Buffer.byteLength(lrc) < 1048576);
+  assert.strictEqual(lib.addWordTimes(lrc, krc, 0), lrc);
+});
+
+test('inflate: stored, fixed and dynamic blocks, truncated, broken, too large', () => {
+  const inflate = (buf) => Buffer.from(lib.inflate(Array.from(buf)));
+  const words = 'amber kite river lantern teapot 纸风筝 '.split(' ');
+  let seed = 1;
+  const big = Buffer.from(Array.from({ length: 20000 }, () => words[(seed = (seed * 48271) % 2147483647) % words.length]).join(' '));
+  const kinds = [[{ level: 0 }, 0], [{ strategy: zlib.constants.Z_FIXED }, 1], [{ level: 9 }, 2]];
+  for (const [opts, type] of kinds) {
+    const packed = zlib.deflateSync(big, opts);
+    assert.strictEqual((packed[2] >> 1) & 3, type);
+    assert.ok(inflate(packed).equals(big));
+    for (const cut of [0, 3]) assert.throws(() => inflate(packed.subarray(0, cut)), /not zlib/);
+    for (const cut of [10, packed.length >> 1, packed.length - 1]) {
+      assert.throws(() => inflate(packed.subarray(0, cut)), /truncated/);
+    }
+    for (let i = 0; i < packed.length; i += 97) {
+      const broken = Buffer.from(packed);
+      broken[i] ^= 0x55;
+      // Either refused, or (a flip in unused bits) the very same bytes.
+      try { assert.ok(inflate(broken).equals(big)); } catch (e) { assert.match(e.message, /^inflate/); }
+    }
+  }
+  assert.ok(inflate(zlib.deflateSync(Buffer.alloc(1048576))).length === 1048576);
+  assert.throws(() => inflate(zlib.deflateSync(Buffer.alloc(1048577))), /too large/);
+  // Stored block with a wrong length check; a match reaching before the start.
+  assert.throws(() => inflate([0x78, 0x9c, 1, 1, 0, 0, 0, 65, 0, 0, 0, 0]), /stored/);
+  assert.throws(() => inflate([0x78, 0x9c, 0x03, 0x02, 0, 0, 0, 0]), /distance/);
+});
+
+// 6. Live network test
 function syncLiveFetch(url, opts = {}) {
   let fullUrl = url;
   if (opts.queries) {

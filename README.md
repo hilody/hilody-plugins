@@ -37,14 +37,14 @@ Official plugin repository for [Hilody](https://github.com/hilody/hilody) — co
 | Color Coded Lyrics | None | Original Asian pop lyrics with Korean, Japanese or Chinese readings |
 | Hợp Âm Chuẩn | None | Vietnamese lyrics with guitar chords |
 | J-Lyric | None | Japanese lyrics from J-Lyric, with furigana when the page has it |
-| Kugou Music | None | Synced LRC (Chinese & international) |
+| Kugou Music | None | Synced LRC with word-by-word times (Chinese & international) |
 | Kuwo Music | None | Synced LRC (Chinese & international) |
-| LRCLIB | None | Open community synced LRC & plain text database |
+| LRCLIB | None | Open community synced LRC (word-by-word when available) & plain text database |
 | Lyrical Nonsense | None | Original J-Pop and K-Pop lyrics with furigana and separate Romanization |
 | Lyrics.ovh | None | Global plain text lyrics via public JSON API |
 | Megalobiz | Optional API key | Synced LRC via public developer API |
-| Musixmatch | Optional token | Synced LRC & plain text |
-| NetEase Cloud Music | None | Synced or plain lyrics with Japanese Romaji |
+| Musixmatch | Optional token | Synced LRC (word-by-word when available) & plain text |
+| NetEase Cloud Music | None | Synced (word-by-word when available) or plain lyrics with Japanese Romaji |
 | NhacCuaTui | None | Synced LRC & plain text (Vietnamese) |
 | PetitLyrics | None | Word-synced & line-synced Japanese LRC |
 | QQ Music | None | Synced LRC & plain text |
@@ -52,7 +52,7 @@ Official plugin repository for [Hilody](https://github.com/hilody/hilody) — co
 | Unison | None | Community lyrics with inline and Apple TTML readings |
 | Uta-Net | None | Japanese lyrics from Uta-Net, with furigana when the page has it |
 | Vocaloid Lyrics Wiki | None | Vocaloid, CeVIO and Utaite lyrics with ruby and Romaji |
-| ZingMP3 | None | Synced LRC (Vietnamese) |
+| ZingMP3 | None | Synced LRC, word-by-word when available (Vietnamese) |
 
 ### Streaming (26)
 

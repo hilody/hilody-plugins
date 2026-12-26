@@ -1,0 +1,136 @@
+{
+ "lrc": "[ti:thử]\n[00:00.00]Bài hát: Bịa\n[00:01.00]mèo xanh nhảy dây\n[00:03.00] trời tím \n[00:05.00]bánh đa\n[00:08.00]la la\n[00:10.00]khác giờ\n[00:13.00]chữlạ\n[00:14.00]lùi giờ\n[00:15.00]<00:01.00> thẻ\n[00:16.00]không có câu\n[00:20.00]la la\n",
+ "sentences": [
+  {
+   "words": [
+    {
+     "startTime": 1000,
+     "endTime": 1400,
+     "data": "mèo"
+    },
+    {
+     "startTime": 1400,
+     "endTime": 1400,
+     "data": "xanh"
+    },
+    {
+     "startTime": 1900,
+     "endTime": 2300,
+     "data": "nhảy dây"
+    }
+   ]
+  },
+  {
+   "words": [
+    {
+     "startTime": 3050,
+     "endTime": 3400,
+     "data": "trời"
+    },
+    {
+     "startTime": 3600,
+     "endTime": 4000,
+     "data": "tím"
+    }
+   ]
+  },
+  {
+   "words": [
+    {
+     "startTime": 4960,
+     "endTime": 5300,
+     "data": "bánh"
+    },
+    {
+     "startTime": 5300,
+     "endTime": 5600,
+     "data": "đa"
+    }
+   ]
+  },
+  {
+   "words": [
+    {
+     "startTime": 8000,
+     "endTime": 8300,
+     "data": "la"
+    },
+    {
+     "startTime": 8300,
+     "endTime": 8800,
+     "data": "la"
+    }
+   ]
+  },
+  {
+   "words": [
+    {
+     "startTime": 11800,
+     "endTime": 12100,
+     "data": "khác"
+    },
+    {
+     "startTime": 12100,
+     "endTime": 12500,
+     "data": "giờ"
+    }
+   ]
+  },
+  {
+   "words": [
+    {
+     "startTime": 13000,
+     "endTime": 13300,
+     "data": "chữ"
+    },
+    {
+     "startTime": 13300,
+     "endTime": 13600,
+     "data": "lạ"
+    }
+   ]
+  },
+  {
+   "words": [
+    {
+     "startTime": 14050,
+     "endTime": 14300,
+     "data": "lùi"
+    },
+    {
+     "startTime": 14020,
+     "endTime": 14600,
+     "data": "giờ"
+    }
+   ]
+  },
+  {
+   "words": [
+    {
+     "startTime": 15000,
+     "endTime": 15300,
+     "data": "<00:01.00>"
+    },
+    {
+     "startTime": 15300,
+     "endTime": 15600,
+     "data": "thẻ"
+    }
+   ]
+  },
+  {
+   "words": [
+    {
+     "startTime": 20000,
+     "endTime": 20300,
+     "data": "la"
+    },
+    {
+     "startTime": 20300,
+     "endTime": 20800,
+     "data": "la"
+    }
+   ]
+  }
+ ]
+}

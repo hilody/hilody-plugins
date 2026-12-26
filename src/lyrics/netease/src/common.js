@@ -27,8 +27,10 @@ function invalidResponse(why) {
 //   { failure }   a Response.error to return from execute()
 // A failed fetch (network, blocked host, ...) throws. Not catching it is
 // right: the app records the failure and the song is asked again later.
-function neteaseGet(path, queries) {
-  var res = fetch(NETEASE + path, { queries: queries });
+function neteaseGet(path, queries, timeout) {
+  var options = { queries: queries };
+  if (timeout) options.timeout = timeout;
+  var res = fetch(NETEASE + path, options);
 
   if (res.status === 429 || res.status === 503) {
     // Retry-After as whole seconds; any other form (an HTTP date) is ignored.

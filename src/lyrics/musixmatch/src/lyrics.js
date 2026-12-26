@@ -28,6 +28,7 @@ function execute(id) {
       var clean = cleanLrc(rawLrc);
       if (clean !== null) {
         var hasSync = /\[\d{1,3}:\d{1,2}/.test(clean);
+        if (hasSync && richsyncIds().indexOf(idStr) >= 0) clean = addWordTimes(idStr, clean);
         return Response.success({ data: clean, type: hasSync ? 'lrc' : 'txt' });
       }
     }
