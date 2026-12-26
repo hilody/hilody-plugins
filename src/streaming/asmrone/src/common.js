@@ -56,17 +56,22 @@ function extractWorkId(input) {
     return m && m[1] ? m[1] : "";
 }
 
-function workArtist(w) {
-    if (!w) return "Circle";
+// Voice actors (up to 3), else the circle. ASMR.one has no artist pages: no IDs.
+function workArtists(w) {
+    if (!w) return [];
     var vas = Array.isArray(w.vas) ? w.vas : [];
-    var names = [];
-    for (var i = 0; i < vas.length && names.length < 3; i++) {
+    var list = [];
+    for (var i = 0; i < vas.length && list.length < 3; i++) {
         var n = trimText(vas[i] && vas[i].name);
-        if (n) names.push(n);
+        if (n) list.push({ title: n });
     }
-    if (names.length > 0) return names.join(", ");
     var circle = trimText(w.name || (w.circle && w.circle.name));
-    return circle || "Circle";
+    if (!list.length && circle) list.push({ title: circle });
+    return list;
+}
+
+function workArtist(w) {
+    return workArtists(w).map(function (a) { return a.title; }).join(", ") || "Circle";
 }
 
 function parseWorkCard(w) {
@@ -76,6 +81,7 @@ function parseWorkCard(w) {
         id: String(w.id),
         title: trimText(w.title),
         artist: workArtist(w),
+        artists: workArtists(w),
         artworkUrl: ASMR_API + "/api/cover/" + w.id + ".jpg?type=240x240",
         webUrl: ASMR_BASE + "/work/" + (w.source_id || ("RJ" + w.id))
     };
@@ -143,6 +149,7 @@ function walkAudioTracks(nodes, folderPath, workMeta, out) {
             id: encodeTrackId(node.hash, subHash, ext),
             title: title.replace(AUDIO_EXT, ""),
             artist: workMeta.artist,
+            artists: workMeta.artists,
             album: workMeta.title,
             albums: [{ id: workMeta.id, title: workMeta.title }],
             artworkUrl: workMeta.artworkUrl,

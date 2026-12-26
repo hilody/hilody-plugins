@@ -81,6 +81,20 @@ test('WebVTT and SRT subtitles are turned into timed lyrics', () => {
   }
 });
 
+test('a work and its tracks list each voice actor as an artist, without IDs', () => {
+  const work = { id: 1, title: 'W', name: 'Circle X', vas: [{ name: 'A' }, { name: 'B' }, { name: 'C' }, { name: 'D' }] };
+  const open = (w) => runScript('album.js', { id: '1' }, {
+    pluginSlug: 'asmrone',
+    mockFetch: (url) => ({ status: 200, text: () => JSON.stringify(url.includes('/api/tracks/') ? [{ type: 'audio', hash: 'h', title: 't.mp3' }] : w) }),
+  }).result.data;
+  const many = open(work);
+  for (const card of [many, many.tracks[0]]) {
+    assert.strictEqual(card.artist, 'A, B, C');
+    assert.strictEqual(JSON.stringify(card.artists), JSON.stringify([{ title: 'A' }, { title: 'B' }, { title: 'C' }]));
+  }
+  assert.strictEqual(JSON.stringify(open({ ...work, vas: [] }).artists), JSON.stringify([{ title: 'Circle X' }]));
+});
+
 test('Live integration: home, tabs, genres, album -> stream, search', () => {
   const home = validateHome('asmrone');
   assert.deepStrictEqual(home.problems, []);

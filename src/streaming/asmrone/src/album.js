@@ -20,6 +20,7 @@ function execute(input) {
         id: String(w.id || id),
         title: trimText(w.title || ("RJ" + id)),
         artist: workArtist(w),
+        artists: workArtists(w),
         artworkUrl: ASMR_API + "/api/cover/" + (w.id || id) + ".jpg?type=main",
         webUrl: ASMR_BASE + "/work/" + (w.source_id || ("RJ" + id))
     };
@@ -31,6 +32,7 @@ function execute(input) {
         id: workMeta.id,
         title: workMeta.title,
         artist: workMeta.artist,
+        artists: workMeta.artists,
         artworkUrl: workMeta.artworkUrl,
         webUrl: workMeta.webUrl,
         tracks: tracks

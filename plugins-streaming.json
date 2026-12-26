@@ -35,7 +35,7 @@
     {
       "slug": "asmrone",
       "name": "ASMR.one",
-      "version": 5,
+      "version": 6,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
