@@ -9,6 +9,8 @@
 load('languages.js');
 
 var FAILURE_RANK = { auth: 1, quota: 2, rateLimited: 3 };
+var FREE_HOSTS = ['translate.googleapis.com', 'translate.google.com'];
+var HAN_RUN = /[\u3400-\u9fff\uf900-\ufaff]+/g;
 
 function execute(input) {
   var lines = input && input.lines;
@@ -52,13 +54,79 @@ function execute(input) {
 
 /** Translates via the free Google Translate web endpoint. */
 function translateFree(lines, targetLangCode, serviceHost) {
-  var host = serviceHost || 'translate.googleapis.com';
-  var url = 'https://' + host + '/translate_a/t?client=gtx&sl=auto&tl=' + encodeURIComponent(targetLangCode);
+  var host = serviceHost || FREE_HOSTS[0];
+  var result = requestFree(host, lines, targetLangCode);
+  // Whatever one host refuses, the other may still answer.
+  for (var h = 0; h < FREE_HOSTS.length && !Array.isArray(result); h++) {
+    if (FREE_HOSTS[h] === serviceHost || FREE_HOSTS[h] === host) continue;
+    var other = requestFree(FREE_HOSTS[h], lines, targetLangCode);
+    if (Array.isArray(other)) {
+      host = FREE_HOSTS[h];
+      result = other;
+    }
+  }
+  if (!Array.isArray(result)) return result;
+  translateLeftovers(host, lines, result, targetLangCode);
+  return Response.success(result);
+}
+
+/**
+ * Google detects one language per line: Chinese inside a line that is mostly
+ * something else comes back as it was. Send those parts once more, as Chinese.
+ */
+function translateLeftovers(host, lines, results, targetLangCode) {
+  if (/^(zh|ja|ko)/.test(targetLangCode)) return; // Han characters belong there
+  var pieces = [];
+  var lineNumbers = [];
+  for (var i = 0; i < results.length; i++) {
+    var text = results[i].text;
+    // kana or a Japanese line: its kanji is not Chinese
+    if (/[\u3040-\u30ff]/.test(lines[i] + text) || results[i].detected === 'ja') continue;
+    var found = text.match(HAN_RUN) || [];
+    for (var j = 0; j < found.length; j++) {
+      pieces.push(found[j]);
+      lineNumbers.push(i);
+    }
+  }
+  if (!pieces.length) return;
+  var second;
+  try {
+    second = requestFree(host, pieces, targetLangCode, 'zh-CN');
+  } catch (e) {
+    return; // the first answer is still good
+  }
+  if (!Array.isArray(second)) return;
+  var rest = {};
+  for (var k = 0; k < pieces.length; k++) {
+    var n = lineNumbers[k];
+    if (rest[n] === undefined) {
+      rest[n] = results[n].text;
+      results[n].text = '';
+    }
+    var at = rest[n].indexOf(pieces[k]);
+    results[n].text = joinWords(joinWords(results[n].text, rest[n].slice(0, at)), second[k].text || pieces[k]);
+    rest[n] = rest[n].slice(at + pieces[k].length);
+  }
+  for (var line in rest) results[line].text = joinWords(results[line].text, rest[line]);
+}
+
+// Chinese is written without spaces: "love爱you" must not come back glued.
+function joinWords(left, right) {
+  var word = /[0-9A-Za-z\u00c0-\u024f\u1e00-\u1eff]/;
+  if (left && right && word.test(left.charAt(left.length - 1)) && word.test(right.charAt(0))) return left + ' ' + right;
+  return left + right;
+}
+
+function requestFree(host, lines, targetLangCode, sourceLangCode) {
+  var url = 'https://' + host + '/translate_a/t?client=gtx&sl=' + (sourceLangCode || 'auto') +
+    '&tl=' + encodeURIComponent(targetLangCode);
   var body = lines.map(function (line) {
     return 'q=' + encodeURIComponent(line);
   }).join('&');
 
-  var res = fetch(url, {
+  var res;
+  try {
+    res = fetch(url, {
     method: 'POST',
     headers: {
       'content-type': 'application/x-www-form-urlencoded;charset=utf-8',
@@ -66,7 +134,10 @@ function translateFree(lines, targetLangCode, serviceHost) {
     },
     body: body,
     timeout: 25000,
-  });
+    });
+  } catch (e) {
+    return Response.error('Google Translate could not be reached', { kind: 'network' });
+  }
 
   if (!res.ok) return failure(res, 'Google Translate');
 
@@ -92,7 +163,7 @@ function translateFree(lines, targetLangCode, serviceHost) {
       detected: detectedTag(detected),
     });
   }
-  return Response.success(results);
+  return results;
 }
 
 /** Translates via Google Cloud Translation API v2 with automatic key rotation. */

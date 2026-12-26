@@ -229,4 +229,27 @@ t('cloud endpoint: all keys failing returns auth error', () => {
   assert.strictEqual(result.kind, 'auth');
 });
 
+t('the other free host answers when one refuses or is unreachable', () => {
+  const down = () => { throw new Error('net'); };
+  for (const first of [makeResponse(403, {}), down]) {
+    const { result, calls } = run({ lines: ['hello'], to: 'vi' }, { replies: [first, freeAnswer([['xin chào', 'en']])] });
+    assert.match(calls[1].url, /^https:\/\/translate\.google\.com\//);
+    assert.strictEqual(result.ok[0].text, 'xin chào');
+  }
+});
+
+t('Chinese left inside a line is translated again as Chinese', () => {
+  const { result, calls } = run({ lines: ['I love 你 so', 'bye'], to: 'vi' }, {
+    replies: [freeAnswer([['Tôi yêu你nhiều', 'en'], ['tạm biệt', 'en']]), freeAnswer([['em', 'zh-CN']])],
+  });
+  assert.match(calls[1].url, /sl=zh-CN/);
+  assert.deepStrictEqual(calls[1].formParams.q, ['你']);
+  assert.deepStrictEqual(result.ok.map((x) => x.text), ['Tôi yêu em nhiều', 'tạm biệt']);
+});
+
+t('Japanese kanji and Chinese targets get no second pass', () => {
+  assert.strictEqual(run({ lines: ['君の名は'], to: 'vi' }, { replies: [freeAnswer([['名', 'ja']])] }).calls.length, 1);
+  assert.strictEqual(run({ lines: ['hello'], to: 'zh-Hans' }, { replies: [freeAnswer([['你好', 'en']])] }).calls.length, 1);
+});
+
 console.log('check_google_translate: ' + n + ' tests passed');
