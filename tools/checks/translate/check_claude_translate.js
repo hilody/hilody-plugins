@@ -141,9 +141,9 @@ t('no credit (402 or 400) moves to the next key', () => {
   }
 });
 
-t('5.6 models: low effort, no temperature', () => {
+t('models that always think: low effort, no temperature', () => {
   const body = (model) => run({ lines: ['hi there'], to: 'vi' }, { replies: echo, config: { model } }).calls[0].body;
-  for (const model of ['claude-opus-5-6', 'claude-sonnet-5-6']) {
+  for (const model of ['claude-opus-5-6', 'claude-sonnet-5-6', 'claude-opus-5-5']) {
     assert.deepStrictEqual(body(model).output_config, { effort: 'low' }, model);
     assert.ok(!('temperature' in body(model)), model);
   }

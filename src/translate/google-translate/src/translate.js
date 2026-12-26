@@ -94,13 +94,8 @@ function translateLeftovers(host, lines, results, targetLangCode) {
     }
   }
   if (!pieces.length) return;
-  var second;
-  try {
-    second = requestFree(host, pieces, targetLangCode, 'zh-CN', SECOND_PASS_TIMEOUT_MS);
-  } catch (e) {
-    return; // the first answer is still good
-  }
-  if (!Array.isArray(second)) return;
+  var second = requestFree(host, pieces, targetLangCode, 'zh-CN', SECOND_PASS_TIMEOUT_MS);
+  if (!Array.isArray(second)) return; // the first answer is still good
   var rest = {};
   for (var k = 0; k < pieces.length; k++) {
     var n = lineNumbers[k];

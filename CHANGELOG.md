@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Removed
-- **AI Chat and AI Translate models the providers switched off**: Claude 3 aliases, `deepseek-chat` / `deepseek-reasoner`, Gemini 4 Argon and Gemini 2.5 Flash / Pro, GPT-5 and GPT-5 mini, Kimi K2 and Moonshot v1, Magistral, Qwen Turbo, QwQ, Qwen3 235B, Qwen 2.5, Qwen MT Turbo and Qwen MT Plus. Where a saved choice reaches the plugin it runs on the replacement; otherwise the default.
+- **AI Chat and AI Translate models the providers switched off**: Claude 3 aliases, `deepseek-chat` / `deepseek-reasoner`, Gemini 4 Argon and Gemini 2.5 Flash / Pro, GPT-5 and GPT-5 mini, Kimi K2 and Moonshot v1, Magistral, Qwen Turbo, QwQ, Qwen3 235B, Qwen 2.5 and Qwen MT Turbo. Qwen MT Plus is gone too: it does not take the instructions the plugin sends. Where a saved choice reaches the plugin it runs on the replacement; otherwise the default.
 - **Radio Browser** — almost no station could play: the app only streams from hosts a plugin lists, and every station has its own server.
 - **Subsonic / Navidrome** — a home server could not be searched or played through the plugin. Connect it in the app under **Online › Cloud** instead.
 - **5sing Kugou** — nothing could be found: the search server has no valid https certificate, and the app only calls https.
