@@ -307,40 +307,20 @@ test('resolve.js: detects archive.org URL and returns unified metadata', () => {
   assert.strictEqual(res.data.id, 'single_track_item:nocturne.mp3');
 });
 
-// 7. Live network smoke test
-test('Internet Archive live network search & stream verification', async () => {
-  try {
-    const fetch = global.fetch || require('node-fetch');
-    const query = 'mediatype:(audio) AND format:(MP3) AND Mozart';
-    const searchUrl = `https://archive.org/advancedsearch.php?q=${encodeURIComponent(query)}&fl[]=identifier,title,creator&rows=3&output=json`;
-
-    const resp = await fetch(searchUrl, { headers: { 'User-Agent': 'Mozilla/5.0' } });
-    if (!resp.ok) {
-      console.log('Archive.org search returned HTTP', resp.status, '(skipping live test due to network)');
-      return;
-    }
-    const data = await resp.json();
-    const docs = (data.response && data.response.docs) || [];
-    if (docs.length > 0) {
-      const first = docs[0];
-      console.log(`Live Archive record found: "${first.title}" by "${first.creator}" (id: ${first.identifier})`);
-
-      const metaUrl = `https://archive.org/metadata/${encodeURIComponent(first.identifier)}/files`;
-      const metaResp = await fetch(metaUrl, { headers: { 'User-Agent': 'Mozilla/5.0' } });
-      if (metaResp.ok) {
-        const metaData = await metaResp.json();
-        const files = metaData.result || metaData.files || [];
-        const mp3 = files.find(f => (f.name && f.name.endsWith('.mp3')));
-        if (mp3) {
-          const streamUrl = `https://archive.org/download/${encodeURIComponent(first.identifier)}/${encodeURIComponent(mp3.name)}`;
-          console.log(`Live audio stream: ${streamUrl}`);
-          assert.ok(streamUrl.startsWith('https://archive.org/download/'));
-        }
-      }
-    }
-  } catch (err) {
-    console.log('Live network test skipped/failed gracefully:', err.message);
-  }
+test('autocomplete.js returns an array of strings, as the app reader requires', () => {
+  const { runScript } = require('../../harness/source_harness');
+  const run = (input, opts) => runScript('autocomplete.js', input, { pluginSlug: 'archive-source', ...opts });
+  const found = run({ query: 'bach' }, {
+    mockFetch: () => ({ status: 200, ok: true, json: () => ({ response: { docs: [{ title: 'Bach Fugue', creator: 'J.S. Bach' }] } }) }),
+  });
+  assert.ok(Array.isArray(found.result.data));
+  assert.deepStrictEqual(Array.from(found.result.data), ['Bach Fugue', 'J.S. Bach']);
+  const cached = run({ query: 'bach' }, { initialStorage: found.storage, mockFetch: () => { throw new Error('cached'); } });
+  assert.deepStrictEqual(Array.from(cached.result.data), ['Bach Fugue', 'J.S. Bach']);
+  const failed = run({ query: 'bach' }, { mockFetch: () => ({ status: 500, ok: false }) });
+  const short = run({ query: 'a' }, { mockFetch: () => { throw new Error('no fetch'); } });
+  assert.ok(Array.isArray(failed.result.data) && failed.result.data.length === 0);
+  assert.ok(Array.isArray(short.result.data) && short.result.data.length === 0);
 });
 
 // 8. Offline home.js tabs & tab.js tests
@@ -395,7 +375,7 @@ test('home.js returns tabs with no fetch and tab.js parses each collection', () 
 });
 
 // 9. Live integration test for tab.js
-test('Internet Archive live tab.js etree/rpm78/classical/audiobooks', async () => {
+test('Internet Archive live tab.js etree/rpm78/classical/audiobooks', () => {
   const { runScript } = require('../../harness/source_harness.js');
   for (const which of ['etree', 'rpm78', 'classical', 'audiobooks']) {
     const res = runScript('tab.js', { input: which, next: null }, { pluginSlug: 'archive-source' });

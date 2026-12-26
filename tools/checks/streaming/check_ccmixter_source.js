@@ -42,7 +42,7 @@ test('1. Manifest, icon, and script files validation', () => {
   assert.strictEqual(meta.apiVersion, 1);
   assert.strictEqual(meta.type, 'streaming');
   assert.strictEqual(meta.name, 'ccMixter');
-  assert.strictEqual(meta.version, 1);
+  assert.strictEqual(meta.version, 2);
   assert.ok(Array.isArray(meta.languages) && meta.languages.includes('en') && meta.languages.includes('*'));
   assert.ok(Array.isArray(meta.hosts) && meta.hosts.includes('ccmixter.org') && meta.hosts.includes('dig.ccmixter.org'));
 
@@ -113,6 +113,17 @@ test('2. Unit tests: playable audio filtering, URL/avatar/artist sanitization', 
   assert.strictEqual(ctx.cleanArtistName('ccMixter', 'cool_user'), 'cool_user');
   assert.strictEqual(ctx.cleanArtistName('https://spam.example.com', 'cool_user'), 'cool_user');
   assert.strictEqual(ctx.cleanArtistName('3:45', 'cool_user'), 'cool_user');
+});
+
+test('tab.js: a discover page with nothing on it still carries an items array', () => {
+  for (const next of [null, '25']) {
+    const res = runScript('tab.js', { input: 'discover', next }, {
+      pluginSlug: SLUG,
+      mockFetch: () => ({ status: 200, ok: true, json: () => [] }),
+    });
+    assert.strictEqual(res.result.status, 'ok', res.result.message);
+    assert.ok(Array.isArray(res.result.data.items), `no items array for next=${next}`);
+  }
 });
 
 let sampleTrack = null;

@@ -5,13 +5,13 @@ function execute(input) {
     var query = trimText((typeof input === "string") ? input : (input.query || ""));
 
     if (!query || query.length < 2) {
-        return Response.success({ suggestions: [] });
+        return Response.success([]);
     }
 
     var cacheKey = "auto:" + query;
     var cached = cacheGet(cacheKey);
     if (cached) {
-        return Response.success({ suggestions: cached });
+        return Response.success(cached);
     }
 
     var fetchWrap = jamendoGet("tracks/", {
@@ -21,7 +21,7 @@ function execute(input) {
     });
 
     if (fetchWrap.failure) {
-        return Response.success({ suggestions: [] });
+        return Response.success([]);
     }
 
     var suggestions = [];
@@ -42,5 +42,5 @@ function execute(input) {
     }
 
     cacheSet(cacheKey, suggestions, 120000);
-    return Response.success({ suggestions: suggestions });
+    return Response.success(suggestions);
 }

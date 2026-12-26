@@ -35,7 +35,7 @@ function sectionFromTracks(title, layout, params, moreInput) {
 // The three discover sections are one page; `offset` past 0 has nothing more.
 function buildDiscoverPage(offset) {
     if (offset > 0) {
-        return { page: { sections: [], next: null } };
+        return { page: { sections: [], items: [], next: null } };
     }
     var quality = getAudioQuality();
     var sections = [];
@@ -73,7 +73,7 @@ function buildDiscoverPage(offset) {
     }
     // A partial failure is not cached: the caller sets `cacheable: false`.
     return {
-        page: { sections: sections, next: null },
+        page: { sections: sections, items: [], next: null },
         cacheable: failures.length === 0
     };
 }

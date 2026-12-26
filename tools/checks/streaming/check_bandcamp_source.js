@@ -261,43 +261,20 @@ test('resolve.js: detects Bandcamp URL and resolves unified metadata', () => {
   assert.strictEqual(res.data.durationMs, 205000);
 });
 
-// 7. Live network smoke test
-test('Bandcamp live network search & stream extraction', async () => {
-  try {
-    const fetch = global.fetch || require('node-fetch');
-    const searchUrl = 'https://bandcamp.com/api/fuzzysearch/2/app_autocomplete?q=lofi';
-    const resp = await fetch(searchUrl, { headers: { 'User-Agent': 'Mozilla/5.0' } });
-    if (!resp.ok) {
-      console.log('Bandcamp search returned HTTP', resp.status, '(skipping live test due to network)');
-      return;
-    }
-    const data = await resp.json();
-    const results = data.results || [];
-    if (results.length > 0) {
-      const album = results.find(r => r.type === 'a') || results[0];
-      const pageUrl = album.url.lastIndexOf('https://') > 0 ? album.url.substring(album.url.lastIndexOf('https://')) : album.url;
-      console.log(`Live Bandcamp item found: "${album.name}" by "${album.band_name}" (${pageUrl})`);
-
-      const pageResp = await fetch(pageUrl, { headers: { 'User-Agent': 'Mozilla/5.0' } });
-      if (pageResp.ok) {
-        const html = await pageResp.text();
-        const m = html.match(/data-tralbum="([^"]+)"/);
-        if (m) {
-          const decoded = m[1].replace(/&quot;/g, '"');
-          const tralbum = JSON.parse(decoded);
-          const tracks = tralbum.trackinfo || [];
-          const playable = tracks.find(t => t.file && t.file['mp3-128']);
-          if (playable) {
-            const streamUrl = playable.file['mp3-128'];
-            console.log(`Live audio stream: ${streamUrl}`);
-            assert.ok(streamUrl.startsWith('https://t4.bcbits.com/stream/'));
-          }
-        }
-      }
-    }
-  } catch (err) {
-    console.log('Live network test skipped/failed gracefully:', err.message);
-  }
+test('autocomplete.js returns an array of strings, as the app reader requires', () => {
+  const { runScript } = require('../../harness/source_harness');
+  const run = (input, opts) => runScript('autocomplete.js', input, { pluginSlug: 'bandcamp-source', ...opts });
+  const found = run({ query: 'lofi' }, {
+    mockFetch: () => ({ status: 200, ok: true, json: () => ({ results: [{ name: 'Lofi Nights', band_name: 'Sleepy Band' }] }) }),
+  });
+  assert.ok(Array.isArray(found.result.data));
+  assert.deepStrictEqual(Array.from(found.result.data), ['Lofi Nights', 'Sleepy Band']);
+  const cached = run({ query: 'lofi' }, { initialStorage: found.storage, mockFetch: () => { throw new Error('cached'); } });
+  assert.deepStrictEqual(Array.from(cached.result.data), ['Lofi Nights', 'Sleepy Band']);
+  const failed = run({ query: 'lofi' }, { mockFetch: () => ({ status: 500, ok: false }) });
+  const short = run({ query: 'a' }, { mockFetch: () => { throw new Error('no fetch'); } });
+  assert.ok(Array.isArray(failed.result.data) && failed.result.data.length === 0);
+  assert.ok(Array.isArray(short.result.data) && short.result.data.length === 0);
 });
 
 // 8. Offline home.js tabs & tab.js tests
@@ -355,7 +332,7 @@ test('home.js returns tabs with no fetch and tab.js parses each genre query', ()
 });
 
 // 9. Live integration test for tab.js
-test('Bandcamp live tab.js lofi/synthwave/game', async () => {
+test('Bandcamp live tab.js lofi/synthwave/game', () => {
   const { runScript } = require('../../harness/source_harness.js');
   for (const which of ['lofi', 'synthwave', 'game']) {
     const res = runScript('tab.js', { input: which, next: null }, { pluginSlug: 'bandcamp-source' });

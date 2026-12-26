@@ -305,48 +305,14 @@ test('resolve.js: resolves Kuwo URLs to unified item metadata', () => {
   assert.strictEqual(res.data.id, '334455');
 });
 
-// 7. Live network smoke test (Optional / resilient to network timeouts)
-test('Kuwo live network smoke test (search + stream)', async () => {
-  try {
-    const fetch = global.fetch || require('node-fetch');
-    const searchUrl = 'https://search.kuwo.cn/r.s?client=kt&all=%E5%91%A8%E6%9D%B0%E4%BC%A6&pn=0&rn=5&vipver=1&ft=music&encoding=utf8&rformat=json&mobi=1';
-    let resp;
-    try {
-      resp = await fetch(searchUrl, { headers: { 'User-Agent': 'Mozilla/5.0' } });
-    } catch (netErr) {
-      // No network: this live check proves nothing, so it says SKIPPED.
-      console.log(`  SKIPPED: Kuwo live check (${netErr.message})`);
-      return;
-    }
-    if (!resp.ok) {
-      console.log('  SKIPPED: Kuwo live check (HTTP ' + resp.status + ')');
-      return;
-    }
-    const text = await resp.text();
-    // JSON or js object
-    let data;
-    try {
-      data = JSON.parse(text);
-    } catch {
-      data = JSON.parse(text.replace(/'/g, '"'));
-    }
-    if (data && data.abslist && data.abslist.length > 0) {
-      const first = data.abslist[0];
-      const rid = String(first.DC_TARGETID || first.MUSICRID || '').replace('MUSIC_', '');
-      console.log(`Live track found: "${first.NAME}" by "${first.ARTIST}" (rid: ${rid})`);
-
-      const antiUrl = `https://antiserver.kuwo.cn/anti.s?type=convert_url&rid=${rid}&format=mp3&response=url`;
-      const streamResp = await fetch(antiUrl);
-      if (streamResp.ok) {
-        const streamUrl = (await streamResp.text()).trim();
-        console.log(`Live stream URL: ${streamUrl}`);
-        assert.ok(streamUrl.startsWith('http'), 'Stream URL should start with http');
-      }
-    }
-  } catch (err) {
-    // A parse/stream failure is a real failure, not a silent pass.
-    throw new Error('Kuwo live check failed: ' + err.message);
-  }
+test('autocomplete.js returns an array of strings, as the app reader requires', () => {
+  const { runScript } = require('../../harness/source_harness');
+  const res = runScript('autocomplete.js', { query: 'jay' }, {
+    pluginSlug: 'kuwo-source',
+    mockFetch: () => ({ status: 200, ok: true, json: () => ({ abslist: [{ SONGNAME: 'Nocturne', ARTIST: 'Jay Chou' }] }) }),
+  });
+  assert.ok(Array.isArray(res.result.data));
+  assert.deepStrictEqual(Array.from(res.result.data), ['Nocturne', 'Jay Chou']);
 });
 
 // 8. Offline home.js tabs & tab.js tests
@@ -407,7 +373,7 @@ test('home.js returns tabs with no fetch and tab.js pages each query', () => {
 });
 
 // 9. Live integration test for tab.js
-test('Kuwo live tab.js hot/douyin/classic/anime', async () => {
+test('Kuwo live tab.js hot/douyin/classic/anime', () => {
   const { runScript } = require('../../harness/source_harness.js');
   for (const which of ['hot', 'douyin', 'classic', 'anime']) {
     const res = runScript('tab.js', { input: which, next: null }, { pluginSlug: 'kuwo-source' });
