@@ -354,6 +354,15 @@ test('playlist and track cards list each artist with their own id', () => {
   assert.deepStrictEqual(plain(ctx.parsePlaylistCard({ encodeId: 'P3', title: 'P', artistsNames: 'A, B' }).artists), [{ id: '', title: 'A, B' }]);
 });
 
+test('artist names match whole entries of the line, in the line order', () => {
+  const ctx = vm.createContext({ load: () => {}, localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} } });
+  vm.runInContext(commonCode, ctx);
+  const names = (line, ...list) => ctx.zingArtists(list.map((name) => ({ name })), line).map((a) => a.title).join('|');
+  assert.strictEqual(names('B, A', 'A', 'B'), 'B|A');
+  assert.strictEqual(names('A, B', 'A ', 'B'), 'A|B');
+  assert.strictEqual(names('Hương Giang, Giang', 'Hương Giang', 'Giang'), 'Hương Giang|Giang');
+});
+
 test('Live integration test: search and stream resolution', () => {
   const searchResult = runScript('search.js', { query: 'waiting for you mono' }, { pluginSlug: 'zingmp3-source' });
   assert.strictEqual(searchResult.result.status, 'ok');

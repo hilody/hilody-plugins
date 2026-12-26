@@ -219,21 +219,31 @@ function zingNames(list) {
         .filter(Boolean).join(", ");
 }
 
-// One entry per artist of the API's list that the `line` shown names, in order (a
+// Where `name` stands as a whole entry of the comma-separated `line` (not inside another
+// name), skipping the positions already `taken`; -1 when it does not.
+function listedAt(line, name, taken) {
+    for (var at = line.indexOf(name); name && at >= 0; at = line.indexOf(name, at + 1)) {
+        if (!taken[at] && /(^|,)\s*$/.test(line.slice(0, at)) && /^\s*(,|$)/.test(line.slice(at + name.length))) return at;
+    }
+    return -1;
+}
+
+// One entry per artist of the API's list that the `line` shown names, in the line's order (a
 // "Nhiều nghệ sĩ" line names none); the line itself when there is no list.
 function zingArtists(list, line) {
     var people = Array.isArray(list) ? list : [];
     if (!people.length) return line ? [{ id: "", title: line }] : [];
-    var out = [];
-    var from = 0;
+    var found = [];
+    var taken = {};
     for (var i = 0; i < people.length; i++) {
-        var name = people[i] && people[i].name;
-        var at = name ? line.indexOf(name, from) : -1;
+        var name = trimText((people[i] && people[i].name) || "");
+        var at = listedAt(line, name, taken);
         if (at < 0) continue;
-        out.push({ id: people[i].alias || people[i].id || "", title: name });
-        from = at + name.length;
+        taken[at] = true;
+        found.push({ at: at, id: people[i].alias || people[i].id || "", title: name });
     }
-    return out;
+    found.sort(function (a, b) { return a.at - b.at; });
+    return found.map(function (a) { return { id: a.id, title: a.title }; });
 }
 
 function parseTrackCard(s) {
