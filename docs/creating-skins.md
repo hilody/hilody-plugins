@@ -237,14 +237,14 @@ Loudness comes from the track's waveform, about four levels per second, so motio
 
 #### `list`: the lyrics list, restyled
 
-`{ "kind": "list" }` is exactly the plain list; every other key is optional. A list skin is one of three things: words that fill as they are sung (the default), words typed as code (`"reveal": "type"`), or pictures beside the lyrics (`scene`).
+`{ "kind": "list" }` is exactly the plain list; every other key is optional. A list skin is one of four things: words that fill as they are sung (the default), words a ball bounces on (`"reveal": "bounce"`), words typed as code (`"reveal": "type"`), or pictures beside the lyrics (`scene`).
 
 **For every list skin without a scene**
 
 | Key | Rules & Defaults |
 | :--- | :--- |
 | `align` | `start` \| `center`; default the user's setting. |
-| `reveal` | `sweep` *(default)*: filled as sung. `type`: typed out. |
+| `reveal` | `sweep` *(default)*: filled as sung. `bounce`: a ball bounces on the words, see below. `type`: typed out. |
 | `past`, `upcoming` | `dim` *(default)* \| `hide`: lines already sung, lines still to come. With `type`, `upcoming` defaults to `hide`. A hidden line keeps its place and shows again while the user scrolls. |
 | `gap` | A stretch without words: `notes` *(default)* \| `dots` (three dots filling, with the seconds left). |
 | `activeLine` | Mark of the sung line: `fill` *(default)* \| `band` (a strip with a bar; centred, only the strip) \| `marker` \| `fade` \| `none` |
@@ -256,6 +256,25 @@ Loudness comes from the track's waveform, about four levels per second, so motio
 | `colors.text`, `line`, `pattern` | `#rrggbb`: the words (default black or white, whichever reads), the fill of the sung line, the texture. |
 | `colors.comment` | `SkinColor`: translation and romanisation lines. |
 | `dark` | `{ "colors": { … } }`: only the colours that differ in the dark theme. |
+
+**The bouncing ball (`"reveal": "bounce"`)**
+
+A ball jumps from word to word and each word lights up as the ball touches it. It needs a song timed by word; a song timed by line shows each line at once, without a ball. With reduced motion there is no ball and the words still change.
+
+| Key | Rules & Defaults |
+| :--- | :--- |
+| `ball` | Needs `bounce`. `"dot"` *(default)*: a round dot. Or `{ "image": "assets/<name>.png" }` (`.png` or `.webp`, static, at most 96 px a side). |
+| `colors.primary` | The colour of the dot. With `bounce` it must also read 3:1 on the sung line (`colors.line`), which the ball crosses. |
+
+```json
+"lyrics": { "kind": "list", "reveal": "bounce" }
+```
+
+With a picture for the ball, the accent in another colour and the ground still following the cover:
+
+```json
+"lyrics": { "kind": "list", "reveal": "bounce", "ball": { "image": "assets/ball.png" }, "colors": { "primary": "tertiary" } }
+```
 
 **Only with `"reveal": "type"`**
 
@@ -284,7 +303,7 @@ With `scene` only `align`, `font`, `colors.primary` (also under `dark`) and `"re
 
 **Colours that read**
 
-Colours are checked on every ground they stand on: each background stop and the steps between, the texture, and the sung line. Words and `comment` need 4.5:1, the other colours 3:1 (`primary` on the bare background). The letters of `activeWord` need 4.5:1 on their pill, or on the grounds of the words, the part not sung yet too; an underline needs 3:1. `tools/check.py` refuses what does not read; the app would replace or drop it. Theme roles are checked by the app only. The app also keeps dimmed lines at 3:1 or more.
+Colours are checked on every ground they stand on: each background stop and the steps between, the texture, and the sung line. Words and `comment` need 4.5:1, the other colours 3:1 (`primary` on the bare background, and with `bounce` on the sung line too). The letters of `activeWord` need 4.5:1 on their pill, or on the grounds of the words, the part not sung yet too; an underline needs 3:1. `tools/check.py` refuses what does not read; the app would replace or drop it. Theme roles are checked by the app only. The app also keeps dimmed lines at 3:1 or more.
 
 **Where a skin shows**
 
@@ -295,12 +314,13 @@ Colours are checked on every ground they stand on: each background stop and the 
 
 **Adding keys later.** An older app ignores a key it does not know. Keep `"schema": 1` when the skin still works without the new key; `tools/check.py` accepts only `1` today. A skin that is pointless without it, or brings a new sort of picture, will need `"schema": 2` so that older apps ask for an update.
 
-**Five short examples**
+**Short examples**
 
 | Skin | `lyrics` |
 | :--- | :--- |
 | The plain list | `{ "kind": "list" }` |
 | Film subtitles (only the sung line) | `{ "kind": "list", "align": "center", "past": "hide", "upcoming": "hide", "activeLine": "none", "colors": { "background": "#000000", "text": "#fff3c4" } }` |
+| Bouncing ball | `{ "kind": "list", "reveal": "bounce" }` |
 | Writing code | `{ "kind": "list", "align": "start", "reveal": "type", "font": "jetbrainsMono", "statement": "{artist}.{fn}(\"{text}\");", "comment": "// {text}", "numbers": true, "activeLine": "band" }` |
 | A pill on the word | `{ "kind": "list", "activeWord": { "color": "#0a1440", "mark": "pill", "markColor": "#ffd54a" } }` |
 | A scene | `{ "kind": "list", "scene": { "rest": "assets/lyrics-rest.webp", "played": "assets/lyrics-played.webp", "tileHeight": 360 } }` |

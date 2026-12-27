@@ -237,14 +237,14 @@ Các skin cảnh trong repo này được xuất bằng [`tools/export_scenes.py
 
 #### `list`: danh sách lời, đổi giao diện
 
-`{ "kind": "list" }` đúng là danh sách thường; mọi khoá khác đều tuỳ chọn. Skin danh sách thuộc một trong ba kiểu: chữ tô dần theo lời (mặc định), chữ gõ ra như code (`"reveal": "type"`), hoặc có cảnh đứng cạnh lời (`scene`).
+`{ "kind": "list" }` đúng là danh sách thường; mọi khoá khác đều tuỳ chọn. Skin danh sách thuộc một trong bốn kiểu: chữ tô dần theo lời (mặc định), đốm nảy trên chữ (`"reveal": "bounce"`), chữ gõ ra như code (`"reveal": "type"`), hoặc có cảnh đứng cạnh lời (`scene`).
 
 **Mọi skin danh sách không có cảnh**
 
 | Khoá | Luật & mặc định |
 | :--- | :--- |
 | `align` | `start` \| `center`; mặc định theo cài đặt người dùng. |
-| `reveal` | `sweep` *(mặc định)*: tô dần. `type`: gõ ra. |
+| `reveal` | `sweep` *(mặc định)*: tô dần. `bounce`: đốm nảy trên chữ, xem bên dưới. `type`: gõ ra. |
 | `past`, `upcoming` | `dim` *(mặc định)* \| `hide`: câu đã hát, câu chưa hát. Với `type`, `upcoming` mặc định `hide`. Câu ẩn vẫn giữ chỗ và hiện lại khi người dùng tự cuộn. |
 | `gap` | Đoạn không lời: `notes` *(mặc định)* \| `dots` (ba chấm đầy dần kèm số giây). |
 | `activeLine` | Dấu câu đang hát: `fill` *(mặc định)* \| `band` (dải ngang có vạch; căn giữa thì chỉ còn dải) \| `marker` \| `fade` \| `none` |
@@ -256,6 +256,25 @@ Các skin cảnh trong repo này được xuất bằng [`tools/export_scenes.py
 | `colors.text`, `line`, `pattern` | `#rrggbb`: chữ lời (mặc định đen hoặc trắng, màu nào đọc được), nền câu đang hát, màu hoạ tiết. |
 | `colors.comment` | `SkinColor`: dòng dịch, phiên âm. |
 | `dark` | `{ "colors": { … } }`: chỉ ghi màu khác đi khi app tối. |
+
+**Bóng nảy (`"reveal": "bounce"`)**
+
+Một đốm nhảy từ chữ này sang chữ khác, đốm chạm chữ nào thì chữ đó sáng. Cần bài có giờ từng chữ; bài chỉ có giờ theo câu thì cả câu hiện một lần, không có đốm. Khi bật giảm chuyển động thì không có đốm, chữ vẫn đổi theo lời.
+
+| Khoá | Luật & mặc định |
+| :--- | :--- |
+| `ball` | Cần `bounce`. `"dot"` *(mặc định)*: đốm tròn. Hoặc `{ "image": "assets/<tên>.png" }` (`.png` hoặc `.webp`, ảnh tĩnh, mỗi cạnh tối đa 96 px). |
+| `colors.primary` | Màu của đốm. Với `bounce` còn phải đọc được 3:1 trên nền câu đang hát (`colors.line`), vì đốm đi ngang qua đó. |
+
+```json
+"lyrics": { "kind": "list", "reveal": "bounce" }
+```
+
+Đốm là ảnh, màu nhấn khác, nền vẫn theo bìa:
+
+```json
+"lyrics": { "kind": "list", "reveal": "bounce", "ball": { "image": "assets/ball.png" }, "colors": { "primary": "tertiary" } }
+```
 
 **Chỉ dùng khi `"reveal": "type"`**
 
@@ -284,7 +303,7 @@ Có `scene` thì bên cạnh chỉ được có `align`, `font`, `colors.primary
 
 **Màu phải đọc được**
 
-Màu được kiểm trên mọi nền nó đứng lên: từng màu nền và các bậc ở giữa, hoạ tiết, và câu đang hát. Chữ lời và `comment` cần 4.5:1, các màu khác 3:1 (`primary` trên nền trơn). Chữ trong `activeWord` cần 4.5:1 trên nền bo, hoặc trên nền của lời, kể cả phần chưa hát tới; gạch dưới cần 3:1. `tools/check.py` từ chối màu không đọc được; app thì tự thay hoặc bỏ. Màu theo vai của theme chỉ app kiểm được. App cũng giữ câu bị mờ ở mức từ 3:1 trở lên.
+Màu được kiểm trên mọi nền nó đứng lên: từng màu nền và các bậc ở giữa, hoạ tiết, và câu đang hát. Chữ lời và `comment` cần 4.5:1, các màu khác 3:1 (`primary` trên nền trơn, với `bounce` thì cả trên câu đang hát). Chữ trong `activeWord` cần 4.5:1 trên nền bo, hoặc trên nền của lời, kể cả phần chưa hát tới; gạch dưới cần 3:1. `tools/check.py` từ chối màu không đọc được; app thì tự thay hoặc bỏ. Màu theo vai của theme chỉ app kiểm được. App cũng giữ câu bị mờ ở mức từ 3:1 trở lên.
 
 **Skin hiện ở đâu**
 
@@ -295,12 +314,13 @@ Màu được kiểm trên mọi nền nó đứng lên: từng màu nền và c
 
 **Thêm khoá mới về sau.** App cũ bỏ qua khoá lạ. Skin vẫn ổn khi thiếu khoá mới thì giữ `"schema": 1`; hiện `tools/check.py` chỉ nhận `1`. Skin vô nghĩa khi thiếu, hoặc mang loại ảnh mới, sẽ phải ghi `"schema": 2` để app cũ báo cần bản mới.
 
-**Năm mẫu ngắn**
+**Mẫu ngắn**
 
 | Skin | `lyrics` |
 | :--- | :--- |
 | Danh sách bây giờ | `{ "kind": "list" }` |
 | Phụ đề phim (chỉ thấy câu đang hát) | `{ "kind": "list", "align": "center", "past": "hide", "upcoming": "hide", "activeLine": "none", "colors": { "background": "#000000", "text": "#fff3c4" } }` |
+| Bóng nảy | `{ "kind": "list", "reveal": "bounce" }` |
 | Viết code | `{ "kind": "list", "align": "start", "reveal": "type", "font": "jetbrainsMono", "statement": "{artist}.{fn}(\"{text}\");", "comment": "// {text}", "numbers": true, "activeLine": "band" }` |
 | Nền bo trên chữ đang hát | `{ "kind": "list", "activeWord": { "color": "#0a1440", "mark": "pill", "markColor": "#ffd54a" } }` |
 | Cảnh cạnh lời | `{ "kind": "list", "scene": { "rest": "assets/lyrics-rest.webp", "played": "assets/lyrics-played.webp", "tileHeight": 360 } }` |
