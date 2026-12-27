@@ -3,7 +3,7 @@
     "apiVersion": 1,
     "type": "lyrics",
     "name": "BiniLyrics",
-    "version": 5,
+    "version": 6,
     "hosts": [
       "lyricsplus.binimum.org",
       "lrc.red"
@@ -20,6 +20,7 @@
     "lyrics": "lyrics.js"
   },
   "lyrics": {
+    "synced": true,
     "romanized": true,
     "wordTimed": true
   }
