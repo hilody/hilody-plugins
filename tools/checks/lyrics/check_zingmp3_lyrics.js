@@ -85,5 +85,5 @@ const big = '[00:01.00]' + long;
 assert.strictEqual(run({ lrc: big, sentences: [{ words: [{ startTime: 1000, endTime: 1500, data: long }] }] }).data, big);
 
 const manifest = JSON.parse(fs.readFileSync(path.join(SRC, '..', 'plugin.json'), 'utf8'));
-assert.strictEqual(manifest.metadata.version, 6);
+assert.strictEqual(manifest.metadata.version, 7);
 console.log('ok');
