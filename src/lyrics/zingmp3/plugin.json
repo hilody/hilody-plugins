@@ -3,7 +3,7 @@
     "apiVersion": 1,
     "type": "lyrics",
     "name": "ZingMP3",
-    "version": 6,
+    "version": 7,
     "hosts": ["zingmp3.vn", "static-zmp3.zmdcdn.me"],
     "webPage": "https://zingmp3.vn/",
     "languages": ["vi"],
@@ -35,6 +35,7 @@
     }
   },
   "lyrics": {
+    "synced": true,
     "wordTimed": true
   }
 }

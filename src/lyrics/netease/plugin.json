@@ -3,7 +3,7 @@
     "apiVersion": 1,
     "type": "lyrics",
     "name": "NetEase Cloud Music",
-    "version": 9,
+    "version": 10,
     "hosts": [
       "music.163.com"
     ],
@@ -19,6 +19,7 @@
     "lyrics": "lyrics.js"
   },
   "lyrics": {
+    "synced": true,
     "romanized": true,
     "wordTimed": true
   }

@@ -3,7 +3,7 @@
     "apiVersion": 1,
     "type": "lyrics",
     "name": "Musixmatch",
-    "version": 8,
+    "version": 9,
     "hosts": ["apic-appmobile.musixmatch.com", "www.musixmatch.com"],
     "webPage": "https://www.musixmatch.com/",
     "languages": ["*"],
@@ -24,6 +24,7 @@
     }
   },
   "lyrics": {
+    "synced": true,
     "wordTimed": true
   }
 }

@@ -3,7 +3,7 @@
     "apiVersion": 1,
     "type": "lyrics",
     "name": "QQ Music",
-    "version": 5,
+    "version": 6,
     "hosts": ["c.y.qq.com", "i.y.qq.com", "u.y.qq.com", "y.qq.com"],
     "webPage": "https://y.qq.com/",
     "languages": ["zh"],
@@ -13,5 +13,8 @@
   "script": {
     "search": "search.js",
     "lyrics": "lyrics.js"
+  },
+  "lyrics": {
+    "synced": true
   }
 }
