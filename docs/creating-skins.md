@@ -213,60 +213,97 @@ Loudness comes from the track's waveform, about four levels per second, so motio
 
 ### `lyrics` Block Schema
 
-`kind` picks how the lines are drawn: `chat` (a two-sided conversation), `route` (stations on a rail line) `scene` (a picture beside the lyrics that lights up as they are sung), `code` (a code editor) or `dialog` (the box of a game). Only `code` and `dialog` skins set the text colour. A package can hold `seekbar`, `lyrics` or both; a lyrics-only skin lives under `src/lyrics/<id>/`, a pair stays under `src/seekbar/<id>/`. Released app builds do not draw lyrics skins yet.
+`kind` picks how the lines are drawn: `list` (the lyrics list, restyled), `chat` (a two-sided conversation), `route` (stations on a rail line) or `dialog` (the box of a game). A package can hold `seekbar`, `lyrics` or both; a lyrics-only skin lives under `src/lyrics/<id>/`, a pair stays under `src/seekbar/<id>/`. Released app builds do not draw lyrics skins yet.
 
 ```json
 "lyrics": { "kind": "chat", "font": "serif", "colors": { "primary": "#2b4c8c", "secondary": "#8a3b2e" } }
 ```
 
 ```json
-"lyrics": { "kind": "route", "font": "mono", "colors": { "primary": "#c2570c" } }
-```
-
-```json
-"lyrics": { "kind": "scene", "rest": "assets/lyrics-rest.webp", "played": "assets/lyrics-played.webp", "tileHeight": 360 }
+"lyrics": { "kind": "route", "font": "mono", "align": "center", "colors": { "primary": "#c2570c" } }
 ```
 
 | Key | Kinds | Rules & Defaults |
 | :--- | :--- | :--- |
-| `kind` | all, required | `chat` \| `route` \| `scene` \| `code` \| `dialog` |
-| `font` | all | `sans` \| `serif` \| `mono` \| `jetbrainsMono` \| `vt323` \| `xanhMono` \| `plexMono` \| `mplusCode` \| `alegreya` \| `itim`; default `sans` (a `code` skin: JetBrains Mono). The names after `mono` are faces the app ships, cut to Latin and Vietnamese; a letter the face lacks uses the app's font. Packages carry no font files. |
+| `kind` | all, required | `list` \| `chat` \| `route` \| `dialog` |
+| `font` | all | `sans` \| `serif` \| `mono` \| `jetbrainsMono` \| `vt323` \| `xanhMono` \| `plexMono` \| `mplusCode` \| `alegreya` \| `itim`; default `sans`, the app's font. The names after `mono` are faces the app ships, cut to Latin and Vietnamese; a letter the face lacks uses the app's font. Packages carry no font files. |
+| `align` | `list`, `route` | `start` \| `center`. When set it wins over the user's "Align lyrics" setting. |
 | `colors.primary` | `chat`, `route` | `SkinColor`: the sung bubble of side one; the rail, stations and train. Default `primary`. |
 | `colors.secondary` | `chat` | `SkinColor`: the sung bubble of side two. Default `tertiary`. |
-| `rest`, `played` | `scene`, required | `assets/<name>.png` or `.webp`, static, both the same pixel size. |
-| `tileHeight` | `scene`, required | `240..480` dp. The pictures' aspect must be `168 : tileHeight` (within 2 %, or one pixel). |
-| `restTint` | `scene` | `SkinColor`, default `onSurfaceVariant`. |
 
 ![The app's lyrics faces](images/lyrics-fonts.webp)
 
-`tools/check.py` refuses any other key, including a key of another kind.
+`tools/check.py` refuses any other key, including a key of another kind, and a key whose "needs" below is not met. The app drops such a key with a warning.
 
-#### `code`: a code editor
+#### `list`: the lyrics list, restyled
 
-Each sung line is a statement typed as it is sung. Every key is optional. The smallest one:
+`{ "kind": "list" }` is exactly the plain list; every other key is optional. A list skin is one of three things: words that fill as they are sung (the default), words typed as code (`"reveal": "type"`), or pictures beside the lyrics (`scene`).
 
-```json
-"lyrics": { "kind": "code" }
-```
+**For every list skin without a scene**
 
 | Key | Rules & Defaults |
 | :--- | :--- |
-| `colors.background` | `#rrggbb`, or a list of 1 to 3, top to bottom. Required once any colour is set. |
-| `colors.text` | `#rrggbb`; default black or white, whichever reads. |
-| `colors.primary`, `secondary`, `function`, `code`, `comment`, `accent` | `SkinColor`; default the text colour. `primary` is the singer's name, `accent` the caret and the mark of the sung line. |
-| `colors.line`, `pattern` | `#rrggbb`: fill of the sung line, colour of the texture. Default none. |
-| `dark` | Keys of `colors` laid over it in the dark theme. |
-| `statement` | At most 48 characters: `{text}` once, `{artist}` at most once, `{fn}` at most twice, no other braces, at most 32 before `{text}`. |
-| `comment` | At most 16 characters with `{text}` once. |
-| `functions` | 1 to 16 names of 1 to 12 letters or digits, for `{fn}`. |
-| `numbers` | Line numbers, default `true`. |
-| `activeLine` | `band` *(default)* \| `marker` \| `pill` \| `none` |
-| `caret` | `bar` *(default)* \| `block` \| `underline` \| `{ "image": "assets/…" }` |
-| `texture` | `halo` \| `scanlines` \| `ruled` \| `guides` \| `dots`; default none. |
-| `glow` | `0..8`, default `0`: glow of a sung line once typed. |
-| `pictures` | At most 6 images drawn after some lines. They and the caret image are at most 96 px a side. |
+| `align` | `start` \| `center`; default the user's setting. |
+| `reveal` | `sweep` *(default)*: filled as sung. `type`: typed out. |
+| `past`, `upcoming` | `dim` *(default)* \| `hide`: lines already sung, lines still to come. With `type`, `upcoming` defaults to `hide`. A hidden line keeps its place and shows again while the user scrolls. |
+| `gap` | A stretch without words: `notes` *(default)* \| `dots` (three dots filling, with the seconds left). |
+| `activeLine` | Mark of the sung line: `fill` *(default)* \| `band` (a strip with a bar; centred, only the strip) \| `marker` \| `fade` \| `none` |
+| `activeWord` | The word being sung, in songs timed by word: `color`, `mark` `none` *(default)* \| `pill` \| `underline`, `markColor` (needs a mark). |
+| `glow` | `0..8`, default `0`: glow behind the sung line. |
+| `texture` | `halo` \| `scanlines` \| `dots`; default none. Seen only with `colors.pattern`. |
+| `colors.primary` | `SkinColor`: dots, caret, bar. May stand alone: the ground still follows the cover. |
+| `colors.background` | `#rrggbb`, or a list of 1 to 3, top to bottom. Required once any colour below is set. |
+| `colors.text`, `line`, `pattern` | `#rrggbb`: the words (default black or white, whichever reads), the fill of the sung line, the texture. |
+| `colors.comment` | `SkinColor`: translation and romanisation lines. |
+| `dark` | `{ "colors": { … } }`: only the colours that differ in the dark theme. |
 
-The colours are checked for contrast on every ground they stand on: each background stop and the steps between, the texture, and the sung line. Words and comments need 4.5:1, the other colours 3:1 (`accent` on the bare background). `tools/check.py` refuses what does not read; the app would replace or drop it. Theme roles are checked by the app only.
+**Only with `"reveal": "type"`**
+
+| Key | Rules & Defaults |
+| :--- | :--- |
+| `statement` | What stands around the words. At most 48 characters: `{text}` once, `{artist}` at most once, `{fn}` at most twice, no other braces, at most 32 before `{text}`. Default the words alone. |
+| `functions` | 1 to 16 names of 1 to 12 letters or digits, for `{fn}`; default the app's. |
+| `comment` | Frame of the translation line: at most 16 characters with `{text}` once. |
+| `numbers` | Line numbers, default `false`. |
+| `caret` | `bar` *(default)* \| `block` \| `underline` \| `{ "image": "assets/…" }` |
+| `pictures` | At most 6 images drawn after some lines. They and the caret image are at most 96 px a side. |
+| `texture` | Also `ruled` (ruled paper) and `guides` (indent rules). |
+| `colors.artist`, `function`, `code` | `SkinColor`: the artist, `{fn}`, brackets and line numbers. |
+
+`align: "center"` and `gap` do not go with `type`.
+
+**A scene beside the lyrics**
+
+| Key | Rules & Defaults |
+| :--- | :--- |
+| `scene.rest`, `scene.played` | Required: `assets/<name>.png` or `.webp`, static, both the same pixel size. |
+| `scene.tileHeight` | Required: `240..480` dp. The pictures' aspect must be `168 : tileHeight` (within 2 %, or one pixel). |
+| `scene.restTint` | `SkinColor`, default `onSurfaceVariant`. |
+
+With `scene` only `align`, `font`, `colors.primary` (also under `dark`) and `"reveal": "sweep"` may stand beside it.
+
+**Colours that read**
+
+Colours are checked on every ground they stand on: each background stop and the steps between, the texture, and the sung line. Words and `comment` need 4.5:1, the other colours 3:1 (`primary` on the bare background). The letters of `activeWord` need 4.5:1 on their pill, or on the grounds of the words, the part not sung yet too; an underline needs 3:1. `tools/check.py` refuses what does not read; the app would replace or drop it. Theme roles are checked by the app only. The app also keeps dimmed lines at 3:1 or more.
+
+**Where a skin shows**
+
+- On the lyrics screen and on the lyrics page under Now Playing. Not in the lyrics over the cover, under the cover or under the title.
+- The page under Now Playing is always aligned left, even with `align: "center"`, draws no `activeLine`, and no `pictures` on the sung line.
+- Lyrics without timing keep only the ground, colours and texture; a typed line shows whole.
+- A skin cannot change the text size, the scrolling back to the sung line, the screen staying on, translation and romanisation, or the user's dimming (unless it hides the lines).
+
+**Adding keys later.** An older app ignores a key it does not know. Keep `"schema": 1` when the skin still works without the new key; `tools/check.py` accepts only `1` today. A skin that is pointless without it, or brings a new sort of picture, will need `"schema": 2` so that older apps ask for an update.
+
+**Five short examples**
+
+| Skin | `lyrics` |
+| :--- | :--- |
+| The plain list | `{ "kind": "list" }` |
+| Film subtitles (only the sung line) | `{ "kind": "list", "align": "center", "past": "hide", "upcoming": "hide", "activeLine": "none", "colors": { "background": "#000000", "text": "#fff3c4" } }` |
+| Writing code | `{ "kind": "list", "align": "start", "reveal": "type", "font": "jetbrainsMono", "statement": "{artist}.{fn}(\"{text}\");", "comment": "// {text}", "numbers": true, "activeLine": "band" }` |
+| A pill on the word | `{ "kind": "list", "activeWord": { "color": "#0a1440", "mark": "pill", "markColor": "#ffd54a" } }` |
+| A scene | `{ "kind": "list", "scene": { "rest": "assets/lyrics-rest.webp", "played": "assets/lyrics-played.webp", "tileHeight": 360 } }` |
 
 #### `dialog`: the box of a game
 

@@ -213,60 +213,97 @@ Các skin cảnh trong repo này được xuất bằng [`tools/export_scenes.py
 
 ### Cấu trúc khối `lyrics`
 
-`kind` chọn cách vẽ câu hát: `chat` (hội thoại hai phía), `route` (các ga trên đường ray), `scene` (cảnh đứng cạnh lời, hát tới đâu sáng tới đó) `code` (trình soạn mã) hoặc `dialog` (khung thoại như trong game). Chỉ skin `code` và `dialog` đặt màu chữ. Một gói có thể chứa `seekbar`, `lyrics` hoặc cả hai; skin chỉ có lời nằm ở `src/lyrics/<id>/`, bộ đôi ở lại `src/seekbar/<id>/`. Các bản app đã phát hành chưa vẽ skin lời.
+`kind` chọn cách vẽ câu hát: `list` (danh sách lời, đổi giao diện), `chat` (hội thoại hai phía), `route` (các ga trên đường ray) hoặc `dialog` (khung thoại như trong game). Một gói có thể chứa `seekbar`, `lyrics` hoặc cả hai; skin chỉ có lời nằm ở `src/lyrics/<id>/`, bộ đôi ở lại `src/seekbar/<id>/`. Các bản app đã phát hành chưa vẽ skin lời.
 
 ```json
 "lyrics": { "kind": "chat", "font": "serif", "colors": { "primary": "#2b4c8c", "secondary": "#8a3b2e" } }
 ```
 
 ```json
-"lyrics": { "kind": "route", "font": "mono", "colors": { "primary": "#c2570c" } }
-```
-
-```json
-"lyrics": { "kind": "scene", "rest": "assets/lyrics-rest.webp", "played": "assets/lyrics-played.webp", "tileHeight": 360 }
+"lyrics": { "kind": "route", "font": "mono", "align": "center", "colors": { "primary": "#c2570c" } }
 ```
 
 | Khoá | Kiểu | Luật & mặc định |
 | :--- | :--- | :--- |
-| `kind` | mọi kiểu, bắt buộc | `chat` \| `route` \| `scene` \| `code` \| `dialog` |
-| `font` | mọi kiểu | `sans` \| `serif` \| `mono` \| `jetbrainsMono` \| `vt323` \| `xanhMono` \| `plexMono` \| `mplusCode` \| `alegreya` \| `itim`; mặc định `sans` (skin `code`: JetBrains Mono). Các tên sau `mono` là phông đi kèm app, đã cắt còn chữ Latin và tiếng Việt; chữ nào phông thiếu thì lấy phông app. Gói không được mang tệp phông. |
+| `kind` | mọi kiểu, bắt buộc | `list` \| `chat` \| `route` \| `dialog` |
+| `font` | mọi kiểu | `sans` \| `serif` \| `mono` \| `jetbrainsMono` \| `vt323` \| `xanhMono` \| `plexMono` \| `mplusCode` \| `alegreya` \| `itim`; mặc định `sans`, là phông app. Các tên sau `mono` là phông đi kèm app, đã cắt còn chữ Latin và tiếng Việt; chữ nào phông thiếu thì lấy phông app. Gói không được mang tệp phông. |
+| `align` | `list`, `route` | `start` \| `center`. Có khai thì thắng cài đặt "Căn lời" của người dùng. |
 | `colors.primary` | `chat`, `route` | `SkinColor`: bong bóng đang hát phía một; ray, ga và tàu. Mặc định `primary`. |
 | `colors.secondary` | `chat` | `SkinColor`: bong bóng đang hát phía hai. Mặc định `tertiary`. |
-| `rest`, `played` | `scene`, bắt buộc | `assets/<tên>.png` hoặc `.webp`, ảnh tĩnh, hai ảnh cùng cỡ điểm ảnh. |
-| `tileHeight` | `scene`, bắt buộc | `240..480` dp. Tỉ lệ ảnh phải là `168 : tileHeight` (lệch tối đa 2 % hoặc 1 điểm ảnh). |
-| `restTint` | `scene` | `SkinColor`, mặc định `onSurfaceVariant`. |
 
 ![Các phông lời đi kèm app](images/lyrics-fonts.webp)
 
-`tools/check.py` từ chối mọi khoá khác, kể cả khoá của kiểu khác.
+`tools/check.py` từ chối mọi khoá khác, kể cả khoá của kiểu khác và khoá thiếu điều kiện "cần" dưới đây. App thì bỏ khoá đó và cảnh báo.
 
-#### `code`: trình soạn mã
+#### `list`: danh sách lời, đổi giao diện
 
-Mỗi câu hát là một lệnh, gõ dần theo lời. Mọi khoá đều tuỳ chọn. Ví dụ ngắn nhất:
+`{ "kind": "list" }` đúng là danh sách thường; mọi khoá khác đều tuỳ chọn. Skin danh sách thuộc một trong ba kiểu: chữ tô dần theo lời (mặc định), chữ gõ ra như code (`"reveal": "type"`), hoặc có cảnh đứng cạnh lời (`scene`).
 
-```json
-"lyrics": { "kind": "code" }
-```
+**Mọi skin danh sách không có cảnh**
 
 | Khoá | Luật & mặc định |
 | :--- | :--- |
-| `colors.background` | `#rrggbb`, hoặc danh sách 1 đến 3 màu, từ trên xuống. Bắt buộc khi đã đặt bất kỳ màu nào. |
-| `colors.text` | `#rrggbb`; mặc định đen hoặc trắng, màu nào đọc được. |
-| `colors.primary`, `secondary`, `function`, `code`, `comment`, `accent` | `SkinColor`; mặc định là màu chữ. `primary` là tên ca sĩ, `accent` là con trỏ và vạch của câu đang hát. |
-| `colors.line`, `pattern` | `#rrggbb`: nền câu đang hát, màu hoạ tiết. Mặc định không có. |
-| `dark` | Các khoá của `colors` đè lên trong giao diện tối. |
-| `statement` | Tối đa 48 ký tự: `{text}` đúng một lần, `{artist}` tối đa một, `{fn}` tối đa hai, không có ngoặc nhọn nào khác, tối đa 32 ký tự trước `{text}`. |
-| `comment` | Tối đa 16 ký tự, có `{text}` đúng một lần. |
-| `functions` | 1 đến 16 tên, mỗi tên 1 đến 12 chữ cái hoặc chữ số, điền vào `{fn}`. |
-| `numbers` | Số dòng, mặc định `true`. |
-| `activeLine` | `band` *(mặc định)* \| `marker` \| `pill` \| `none` |
-| `caret` | `bar` *(mặc định)* \| `block` \| `underline` \| `{ "image": "assets/…" }` |
-| `texture` | `halo` \| `scanlines` \| `ruled` \| `guides` \| `dots`; mặc định không có. |
-| `glow` | `0..8`, mặc định `0`: quầng sáng của câu đã gõ xong. |
-| `pictures` | Tối đa 6 ảnh, vẽ sau một số câu. Ảnh này và ảnh con trỏ mỗi cạnh tối đa 96 px. |
+| `align` | `start` \| `center`; mặc định theo cài đặt người dùng. |
+| `reveal` | `sweep` *(mặc định)*: tô dần. `type`: gõ ra. |
+| `past`, `upcoming` | `dim` *(mặc định)* \| `hide`: câu đã hát, câu chưa hát. Với `type`, `upcoming` mặc định `hide`. Câu ẩn vẫn giữ chỗ và hiện lại khi người dùng tự cuộn. |
+| `gap` | Đoạn không lời: `notes` *(mặc định)* \| `dots` (ba chấm đầy dần kèm số giây). |
+| `activeLine` | Dấu câu đang hát: `fill` *(mặc định)* \| `band` (dải ngang có vạch; căn giữa thì chỉ còn dải) \| `marker` \| `fade` \| `none` |
+| `activeWord` | Chữ đang hát, ở bài có giờ từng chữ: `color`, `mark` `none` *(mặc định)* \| `pill` \| `underline`, `markColor` (cần `mark`). |
+| `glow` | `0..8`, mặc định `0`: quầng sáng sau câu đang hát. |
+| `texture` | `halo` \| `scanlines` \| `dots`; mặc định không có. Cần `colors.pattern` mới thấy. |
+| `colors.primary` | `SkinColor`: đốm, con trỏ, vạch. Khai một mình được: nền vẫn theo bìa. |
+| `colors.background` | `#rrggbb`, hoặc danh sách 1 đến 3 màu, từ trên xuống. Bắt buộc khi đã đặt màu nào bên dưới. |
+| `colors.text`, `line`, `pattern` | `#rrggbb`: chữ lời (mặc định đen hoặc trắng, màu nào đọc được), nền câu đang hát, màu hoạ tiết. |
+| `colors.comment` | `SkinColor`: dòng dịch, phiên âm. |
+| `dark` | `{ "colors": { … } }`: chỉ ghi màu khác đi khi app tối. |
 
-Màu được kiểm tương phản trên mọi nền nó đứng lên: từng màu nền và các bậc ở giữa, hoạ tiết, và câu đang hát. Chữ và chú thích cần 4.5:1, các màu khác 3:1 (`accent` trên nền trơn). `tools/check.py` từ chối màu không đọc được; app thì tự thay hoặc bỏ. Màu theo vai của theme chỉ app kiểm được.
+**Chỉ dùng khi `"reveal": "type"`**
+
+| Khoá | Luật & mặc định |
+| :--- | :--- |
+| `statement` | Chữ bao quanh lời. Tối đa 48 ký tự: `{text}` đúng một lần, `{artist}` tối đa một, `{fn}` tối đa hai, không có ngoặc nhọn nào khác, tối đa 32 ký tự trước `{text}`. Mặc định chỉ có lời. |
+| `functions` | 1 đến 16 tên, mỗi tên 1 đến 12 chữ cái hoặc chữ số, điền vào `{fn}`; mặc định tên của app. |
+| `comment` | Khung của dòng dịch: tối đa 16 ký tự, có `{text}` đúng một lần. |
+| `numbers` | Số dòng, mặc định `false`. |
+| `caret` | `bar` *(mặc định)* \| `block` \| `underline` \| `{ "image": "assets/…" }` |
+| `pictures` | Tối đa 6 ảnh, vẽ sau một số câu. Ảnh này và ảnh con trỏ mỗi cạnh tối đa 96 px. |
+| `texture` | Thêm `ruled` (dòng kẻ) và `guides` (vạch thụt lề). |
+| `colors.artist`, `function`, `code` | `SkinColor`: tên nghệ sĩ, `{fn}`, dấu ngoặc và số dòng. |
+
+`align: "center"` và `gap` không đi cùng `type`.
+
+**Cảnh đứng cạnh lời**
+
+| Khoá | Luật & mặc định |
+| :--- | :--- |
+| `scene.rest`, `scene.played` | Bắt buộc: `assets/<tên>.png` hoặc `.webp`, ảnh tĩnh, hai ảnh cùng cỡ điểm ảnh. |
+| `scene.tileHeight` | Bắt buộc: `240..480` dp. Tỉ lệ ảnh phải là `168 : tileHeight` (lệch tối đa 2 % hoặc 1 điểm ảnh). |
+| `scene.restTint` | `SkinColor`, mặc định `onSurfaceVariant`. |
+
+Có `scene` thì bên cạnh chỉ được có `align`, `font`, `colors.primary` (cả trong `dark`) và `"reveal": "sweep"`.
+
+**Màu phải đọc được**
+
+Màu được kiểm trên mọi nền nó đứng lên: từng màu nền và các bậc ở giữa, hoạ tiết, và câu đang hát. Chữ lời và `comment` cần 4.5:1, các màu khác 3:1 (`primary` trên nền trơn). Chữ trong `activeWord` cần 4.5:1 trên nền bo, hoặc trên nền của lời, kể cả phần chưa hát tới; gạch dưới cần 3:1. `tools/check.py` từ chối màu không đọc được; app thì tự thay hoặc bỏ. Màu theo vai của theme chỉ app kiểm được. App cũng giữ câu bị mờ ở mức từ 3:1 trở lên.
+
+**Skin hiện ở đâu**
+
+- Ở màn lời và trang Lời dưới Đang phát. Không hiện ở lời trên bìa, dưới bìa, dưới tên.
+- Trang Lời dưới Đang phát luôn căn trái, kể cả khi khai `align: "center"`; trang này không vẽ `activeLine`, và không vẽ `pictures` ở câu đang hát.
+- Lời không có giờ chỉ còn nền, màu, hoạ tiết; câu kiểu code hiện đủ.
+- Skin không đổi được cỡ chữ, việc tự về dòng đang hát, giữ màn hình sáng, bật tắt dịch và phiên âm, mức mờ người dùng chọn (trừ khi skin ẩn hẳn câu).
+
+**Thêm khoá mới về sau.** App cũ bỏ qua khoá lạ. Skin vẫn ổn khi thiếu khoá mới thì giữ `"schema": 1`; hiện `tools/check.py` chỉ nhận `1`. Skin vô nghĩa khi thiếu, hoặc mang loại ảnh mới, sẽ phải ghi `"schema": 2` để app cũ báo cần bản mới.
+
+**Năm mẫu ngắn**
+
+| Skin | `lyrics` |
+| :--- | :--- |
+| Danh sách bây giờ | `{ "kind": "list" }` |
+| Phụ đề phim (chỉ thấy câu đang hát) | `{ "kind": "list", "align": "center", "past": "hide", "upcoming": "hide", "activeLine": "none", "colors": { "background": "#000000", "text": "#fff3c4" } }` |
+| Viết code | `{ "kind": "list", "align": "start", "reveal": "type", "font": "jetbrainsMono", "statement": "{artist}.{fn}(\"{text}\");", "comment": "// {text}", "numbers": true, "activeLine": "band" }` |
+| Nền bo trên chữ đang hát | `{ "kind": "list", "activeWord": { "color": "#0a1440", "mark": "pill", "markColor": "#ffd54a" } }` |
+| Cảnh cạnh lời | `{ "kind": "list", "scene": { "rest": "assets/lyrics-rest.webp", "played": "assets/lyrics-played.webp", "tileHeight": 360 } }` |
 
 #### `dialog`: khung thoại như trong game
 
