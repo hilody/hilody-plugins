@@ -533,7 +533,7 @@ function validateTabs(slug, tabs, opts = {}) {
       if (res.status !== 'ok') {
         const kind = res.opts && res.opts.kind;
         problems.push(`${label}: error ${res.message} (kind ${kind || 'none'})`);
-        if (kind === 'network') networkErrors++;
+        if (kind === 'network' || kind === 'server') networkErrors++;
         break;
       }
       pagesRead++;
@@ -873,7 +873,7 @@ function validateSearchFilters(slug, query, opts = {}) {
       if (res.status !== 'ok') {
         const kind = res.opts && res.opts.kind;
         problems.push(`${label}: error ${res.message} (kind ${kind || 'none'})`);
-        if (kind === 'network') networkErrors++;
+        if (kind === 'network' || kind === 'server') networkErrors++;
         break;
       }
       pagesRead++;

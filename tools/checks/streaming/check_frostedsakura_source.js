@@ -74,7 +74,11 @@ test('Live integration: home, tabs, album -> stream, search', () => {
   assert.deepStrictEqual(home.problems, []);
 
   const tabs = validateTabs('frostedsakura', home.tabs.slice(0, 2), { pages: 1 });
-  if (!tabs.skipped) assert.deepStrictEqual(tabs.problems, []);
+  if (tabs.skipped) {
+    console.log(`  SKIPPED: the server does not answer: ${tabs.problems.join('; ')}`);
+    return;
+  }
+  assert.deepStrictEqual(tabs.problems, []);
 
   const tabRun = runScript('tab.js', { input: '/Archive' }, { pluginSlug: 'frostedsakura' });
   assert.strictEqual(tabRun.result.status, 'ok');
