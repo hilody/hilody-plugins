@@ -1232,12 +1232,17 @@ test('history and subscriptions ask for the session, keep nothing and report a m
     pages.push(got.sections.map((s) => [s.title, s.items.length]));
     next = got.next;
   }
-  assert.deepStrictEqual(pages, [[['Today', 200]], [['Today', 50], ['Yesterday', 1]], [['Yesterday', 1], ['Older', 1]]]);
+  assert.deepStrictEqual(pages, [[['Today', 200]], [[undefined, 50], ['Yesterday', 1]], [['Yesterday', 1], ['Older', 1]]]);
   assert.strictEqual(calls[calls.length - 1].url, 'https://m.youtube.com/feed/history?ctoken=TOK%3D%3D&continuation=TOK%3D%3D');
+  // A row over the first slice that is read (8 KB).
+  const wide = video('wwwwwwwwwww', 'Song W');
+  wide.videoWithContextRenderer.menu = 'x'.repeat(20000);
+  answer = () => ({ status: 200, text: () => page({ contents: [day('Today', [wide])] }) });
+  assert.strictEqual(run('history').data.sections[0].items[0].title, 'Song W');
   const days = JSON.stringify({ contents: Array.from({ length: 25 }, (_, i) => day('Day ' + i, [video('d' + String(i).padStart(10, '0'), 'Song')])) });
   answer = () => ({ status: 200, text: () => `<script>var ytInitialData = ${days};</script>` });
   const first = run('history').data;
-  assert.deepStrictEqual([first.sections.length, first.next], [20, '20:']);
+  assert.deepStrictEqual([first.sections.length, first.next], [20, 'd0000000019:']);
   assert.strictEqual(ctx.execute({ input: 'history', next: first.next }).data.sections.length, 5);
   calls.length = 1;
   answer = (url) => ({ status: 200, text: () => channels });
@@ -1249,6 +1254,11 @@ test('history and subscriptions ask for the session, keep nothing and report a m
     assert.ok(!options.method);
   }
   assert.deepStrictEqual(stored, [], 'nothing of the account is stored');
+
+  calls.length = 0;
+  answer = () => ({ ok: false, status: 500, text: () => '' });
+  for (const tab of ['discover', 'chart', 'new']) run(tab);
+  assert.ok(calls.length >= 3 && calls.every((c) => !(c.options.headers && 'X-Hilody-Session' in c.options.headers)), 'other tabs never ask for the session');
 
   const signedOut = [
     () => ({ status: 200, text: () => page({ contents: [] }, false) }),

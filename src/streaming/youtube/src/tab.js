@@ -323,11 +323,12 @@ var INITIAL_DATA = /ytInitialData['"]?\]?\s*=\s*(['"{])/;
 // Calls visit(name, read) for each renderer of the page whose name matches, in page
 // order, until it returns false; read() parses that renderer. The data is never
 // parsed whole: a long history would pass the 32 MiB a script may use.
-function eachRenderer(html, names, visit) {
+// [afterId]: starts behind the row that holds this id.
+function eachRenderer(html, names, afterId, visit) {
     var data = INITIAL_DATA.exec(html);
     var quoted = data[1] !== "{";
     var key = new RegExp("(?:\\\\x22|\\\\?\")(" + names + ")(?:\\\\x22|\\\\?\"):\\s*(\\\\x7b|\\{)", "g");
-    key.lastIndex = data.index;
+    key.lastIndex = Math.max(data.index, afterId ? html.indexOf(afterId, data.index) : 0);
     var found;
     while ((found = key.exec(html))) {
         var at = key.lastIndex - found[2].length;
@@ -343,13 +344,6 @@ function readObject(html, at, quoted) {
         if (at + size >= html.length) break;
     }
     return null;
-}
-
-// The names of what a page holds, for the log when nothing in it was understood.
-function rendererNames(html) {
-    var names = {};
-    eachRenderer(html, "\\w+(?:Renderer|ViewModel)", function(name) { names[name] = true; });
-    return Object.keys(names).slice(0, 12).join(", ");
 }
 
 // The mobile site's video row, in the words of the desktop one.
@@ -373,14 +367,14 @@ function parseSubscribedChannel(row) {
     });
 }
 
-// The app takes 200 cards a page. `next` is "<cards already shown>:<token of that page>".
+// The app takes 200 cards a page. `next` is "<id of the last card shown>:<token of that page>".
 var MAX_OWN_CARDS = 200;
 
 // Walks one page of the account: visit(name, read) returns a card, null for
-// anything else, or false to leave the rest to the next page. Answers { failure } or { next, html }; `add` gets each new card.
+// anything else, or false to leave the rest to the next page. Answers { failure } or { next }; `add` gets each new card.
 function walkOwnPage(path, next, names, visit, add) {
-    var cursor = /^(\d{1,5}):([\w%=-]*)$/.exec(next || "");
-    var skip = cursor ? Number(cursor[1]) : 0;
+    var cursor = /^([\w-]*):([\w%=-]*)$/.exec(next || "");
+    var last = cursor ? cursor[1] : "";
     var token = cursor ? cursor[2] : "";
     var wrap = signedInPage(path, token);
     if (wrap.failure) return wrap;
@@ -388,26 +382,28 @@ function walkOwnPage(path, next, names, visit, add) {
     var count = 0;
     var after = null;
     var full = false;
-    eachRenderer(wrap.html, names + "|continuationItemRenderer", function(name, read) {
+    eachRenderer(wrap.html, names + "|continuationItemRenderer", last, function(name, read) {
         // Full: only the title of the last day, which follows its videos, is still needed.
         if (full && name !== "itemSectionHeaderRenderer") return name !== "itemSectionRenderer";
         if (name === "continuationItemRenderer") {
             var following = extractContinuationToken({ continuationItemRenderer: read() });
-            if (following && following !== token) after = "0:" + following;
+            if (following && following !== token) after = ":" + following;
             return true;
         }
         var card = visit(name, read);
-        if (card === false || (card && !seen[card.id] && count >= skip + MAX_OWN_CARDS)) {
-            after = count + ":" + token;
+        if (card === false || (card && !seen[card.id] && count >= MAX_OWN_CARDS)) {
+            after = last + ":" + token;
             full = true;
             return card !== false;
         }
         if (!card || seen[card.id]) return true;
         seen[card.id] = true;
-        if (++count > skip) add(card);
+        count++;
+        last = card.id;
+        add(card);
         return true;
     });
-    return { next: after, html: wrap.html };
+    return { next: after };
 }
 
 var HISTORY_PARSERS = {
@@ -448,7 +444,7 @@ function buildHistoryPage(next) {
     sections = sections.filter(hasItems);
     if (sections.length) return { page: { sections: sections, next: walk.next } };
     if (next) return { page: { items: [], next: walk.next } };
-    return { failure: Response.error("No watched videos found (" + rendererNames(walk.html) + ")", { kind: ERROR_KIND.UNAVAILABLE }) };
+    return { failure: Response.error("No watched videos found", { kind: ERROR_KIND.UNAVAILABLE }) };
 }
 
 function buildSubscriptionsPage(next) {
@@ -458,7 +454,7 @@ function buildSubscriptionsPage(next) {
         function(card) { items.push(card); });
     if (walk.failure) return walk;
     if (items.length || next) return { page: { items: items, next: walk.next } };
-    return { failure: Response.error("No subscriptions found (" + rendererNames(walk.html) + ")", { kind: ERROR_KIND.UNAVAILABLE }) };
+    return { failure: Response.error("No subscriptions found", { kind: ERROR_KIND.UNAVAILABLE }) };
 }
 
 var MAX_MORE_PAGE_CARDS = 200;
