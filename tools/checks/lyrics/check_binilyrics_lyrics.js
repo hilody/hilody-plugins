@@ -60,7 +60,7 @@ t('plugin manifest structure and hosts', () => {
   assert.strictEqual(manifest.metadata.name, 'BiniLyrics');
   assert.strictEqual(manifest.metadata.type, 'lyrics');
   assert.strictEqual(manifest.metadata.apiVersion, 1);
-  assert.strictEqual(manifest.metadata.version, 5);
+  assert.strictEqual(manifest.metadata.version, 6);
   assert.strictEqual(manifest.metadata.author, 'hilody');
   assert.deepStrictEqual(manifest.metadata.languages, ['*']);
   assert.deepStrictEqual(manifest.metadata.hosts, ['lyricsplus.binimum.org', 'lrc.red']);

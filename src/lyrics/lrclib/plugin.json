@@ -3,7 +3,7 @@
     "apiVersion": 1,
     "type": "lyrics",
     "name": "LRCLIB",
-    "version": 6,
+    "version": 7,
     "hosts": [
       "lrclib.net"
     ],
@@ -17,6 +17,7 @@
     "lyrics": "lyrics.js"
   },
   "lyrics": {
+    "synced": true,
     "wordTimed": true
   }
 }

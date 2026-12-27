@@ -3,7 +3,7 @@
     "apiVersion": 1,
     "type": "lyrics",
     "name": "Spotify",
-    "version": 10,
+    "version": 11,
     "hosts": [
       "open.spotify.com",
       "api-partner.spotify.com",
@@ -27,5 +27,8 @@
       "required": false,
       "placeholder": "AQ..."
     }
+  },
+  "lyrics": {
+    "synced": true
   }
 }
