@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **5sing Kugou** — nothing could be found: the search server has no valid https certificate, and the app only calls https.
 
 ### Added
+- **YouTube v41** — A Playlists tab for the signed-in account. The account tabs (History, Subscriptions, Playlists) now come before New Releases.
 - **YouTube v40** — Two new tabs, History and Subscriptions, for the account signed in inside Hilody. They appear after you turn on "Use the signed-in account" on the plugin page; the plugin now opens m.youtube.com in the app.
 - **Spotify v9** — can use the account signed in inside Hilody: turn on "Use the signed-in account" on the plugin page. With it off, the `sp_dc` cookie works as before.
 - **YouTube Music** — a music source of its own, next to YouTube: search by songs, videos, albums, artists and playlists, charts for 17 regions, moods and genres, radio, lyrics and `music.youtube.com` links.

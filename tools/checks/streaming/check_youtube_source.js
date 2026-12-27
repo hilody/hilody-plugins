@@ -938,7 +938,7 @@ test('home.js returns tabs with no fetch and tab.js parses discover/chart/new', 
   assert.ok(homeRes.data.every((t) => t.script === 'tab' && t.title && t.title.length <= 50));
   webSession = true;
   assert.deepStrictEqual(Array.from(homeCtx.execute({}).data.map((t) => t.input)),
-    ['discover', 'chart', 'new', 'history', 'subscriptions']);
+    ['discover', 'chart', 'history', 'subscriptions', 'playlists', 'new']);
   assert.strictEqual(fetchCalled, 0);
 
   const chartItem = {
@@ -1261,6 +1261,7 @@ test('history and subscriptions ask for the session, keep nothing and report a m
   });
   vm.runInContext(commonCode, ctx);
   vm.runInContext(fs.readFileSync(path.join(pluginDir, 'src', 'ytm.js'), 'utf8'), ctx);
+  vm.runInContext(fs.readFileSync(path.join(pluginDir, 'src', 'account.js'), 'utf8'), ctx);
   vm.runInContext(fs.readFileSync(path.join(pluginDir, 'src', 'tab.js'), 'utf8'), ctx);
   ctx.extractInitialDataFromHtml = () => { throw new Error('a long history parsed whole passes the memory limit'); };
   const run = (input) => JSON.parse(JSON.stringify(ctx.execute({ input })));
@@ -1327,6 +1328,65 @@ test('history and subscriptions ask for the session, keep nothing and report a m
   assert.strictEqual(run('history').opts.kind, 'invalidResponse');
   answer = () => ({ status: 200, text: () => page({ contents: [] }) });
   assert.strictEqual(run('subscriptions').opts.kind, 'unavailable');
+});
+
+test('playlists tab lists the account, and a private playlist opens with the session only', () => {
+  const html = (data, quoted = true) => `<script>var ytInitialData = ${quoted ? `'${JSON.stringify(data).replace(/[{}"\\]/g, (c) => '\\x' + c.charCodeAt(0).toString(16))}'` : JSON.stringify(data)};</script>`;
+  const lockup = (id, type, title, parts) => ({ lockupViewModel: {
+    contentId: id, contentType: `LOCKUP_CONTENT_TYPE_${type}`,
+    metadata: { lockupMetadataViewModel: { title: { content: title }, metadata: { contentMetadataViewModel: {
+      metadataRows: [{ metadataParts: parts.map((content) => ({ text: { content } })) }] } } } },
+  } });
+  const calls = [];
+  const stored = [];
+  let webSession = true;
+  let answer;
+  const ctx = vm.createContext({
+    Response: { success: (d) => ({ status: 'ok', data: d }), error: (m, o) => ({ status: 'scriptError', message: m, opts: o }) },
+    localConfig: { getItem: (k) => (k === 'webSession' ? webSession : null) },
+    localStorage: { getItem: () => null, setItem: (k) => stored.push(k), removeItem: () => {} },
+    fetch: (url, options) => { calls.push({ url, options }); return { ok: true, status: 200, text: () => answer(url) }; },
+  });
+  ctx.load = (name) => vm.runInContext(fs.readFileSync(path.join(pluginDir, 'src', name), 'utf8'), ctx);
+  const run = (input) => JSON.parse(JSON.stringify(ctx.execute(input)));
+  const asked = () => calls.map((c) => [c.url.split('&hl=')[0], (c.options.headers || {})['X-Hilody-Session']]);
+
+  ctx.load('tab.js');
+  answer = () => html({ contents: [
+    lockup('PLaaaaaaaaaaaa', 'PLAYLIST', 'Road trip', ['Private', 'Playlist']),
+    lockup('vvvvvvvvvvv', 'VIDEO', 'A song', ['Some Channel']),
+    { compactPlaylistRenderer: { playlistId: 'WL', title: { runs: [{ text: 'Watch later' }] } } },
+  ] });
+  const list = run({ input: 'playlists' }).data;
+  assert.deepStrictEqual(list.items.map((i) => [i.kind, i.id, i.title, i.artist, i.subtitle]),
+    [['playlist', 'PLaaaaaaaaaaaa', 'Road trip', undefined, 'Private'], ['playlist', 'WL', 'Watch later', undefined, undefined]]);
+  assert.deepStrictEqual(asked(), [['https://m.youtube.com/feed/playlists', '1']]);
+  answer = () => html({ contents: [] });
+  assert.strictEqual(run({ input: 'playlists' }).opts.kind, 'unavailable');
+
+  ctx.load('playlist.js');
+  const missing = html({ alerts: [{ alertRenderer: { type: 'ERROR', text: { simpleText: 'The playlist does not exist.' } } }] }, false);
+  const more = { continuationItemViewModel: { continuationCommand: { innertubeCommand: { continuationCommand: { token: 'TOK' } } } } };
+  answer = (url) => (url.startsWith('https://www.') ? missing : url.includes('ctoken')
+    ? html({ contents: [lockup('bbbbbbbbbbb', 'VIDEO', 'Song B', ['Artist B'])] })
+    : html({ contents: [lockup('aaaaaaaaaaa', 'VIDEO', 'Song A', ['Artist A']), more], header: { pageHeaderRenderer: { pageTitle: 'Road trip' } } }));
+  calls.length = 0;
+  const first = run({ id: 'PLaaaaaaaaaaaa' }).data;
+  assert.deepStrictEqual([first.info.title, first.tracks.map((t) => t.title), first.next], ['Road trip', ['Song A'], 'own::TOK']);
+  const second = run({ id: 'PLaaaaaaaaaaaa', next: first.next }).data;
+  assert.deepStrictEqual([second.tracks.map((t) => t.title), second.next], [['Song B'], null]);
+  assert.deepStrictEqual(asked(), [
+    ['https://www.youtube.com/playlist?list=PLaaaaaaaaaaaa', undefined],
+    ['https://m.youtube.com/playlist?list=PLaaaaaaaaaaaa', '1'],
+    ['https://m.youtube.com/playlist?list=PLaaaaaaaaaaaa&ctoken=TOK&continuation=TOK', '1'],
+  ]);
+  assert.deepStrictEqual(stored, [], 'nothing of the account is stored');
+
+  // Not allowed for this run: the answer everyone gets, and no session asked for.
+  webSession = null;
+  calls.length = 0;
+  assert.strictEqual(run({ id: 'PLaaaaaaaaaaaa' }).opts.kind, 'unavailable');
+  assert.strictEqual(calls.length, 1);
 });
 
 // The app's own reader rules for home.js and every tab (ids, layouts, card
