@@ -119,7 +119,7 @@ LYRICS_KINDS = {
     "chat": ({"colors"}, {"primary", "secondary"}),
     "route": ({"colors", "align"}, {"primary"}),
     "list": ({"align", "reveal", "past", "upcoming", "gap", "activeLine", "activeWord", "statement",
-              "comment", "functions", "numbers", "caret", "texture", "glow", "pictures", "colors",
+              "comment", "functions", "numbers", "caret", "texture", "glow", "pictures", "colors", "ball",
               "dark", "scene"}, set()),
     "dialog": ({"colors", "dark", "frame", "mark", "portrait", "scene", "corners"}, set()),
 }
@@ -127,7 +127,7 @@ LYRICS_ALIGNS = ("start", "center")
 # `list`, as the app's lyrics_list_read.dart and lyrics_spec.dart. The app drops a wrong value or a key
 # that does not go with the others and warns; here it is an error.
 LIST_CHOICES = {
-    "reveal": ("sweep", "type"),
+    "reveal": ("sweep", "type", "bounce"),
     "past": ("dim", "hide"),
     "upcoming": ("dim", "hide"),
     "gap": ("notes", "dots"),
@@ -578,7 +578,7 @@ def _hex_int(path: str, v) -> int:
     return int(v[1:], 16)
 
 
-def check_list_colours(path: str, c: dict, active_line: str, texture: str | None) -> tuple:
+def check_list_colours(path: str, c: dict, active_line: str, texture: str | None, bounces: bool) -> tuple:
     """One theme with a ground of its own, each colour against every ground it can stand on.
 
     Returns the grounds of the words (without the texture) and the words' colour.
@@ -626,7 +626,8 @@ def check_list_colours(path: str, c: dict, active_line: str, texture: str | None
             continue
         rgb = int(v[1:], 16)
         if k == "primary":
-            need(k, rgb, bare, CODE_SIDE_CONTRAST)
+            # A bouncing ball also crosses the sung line's colour.
+            need(k, rgb, bare + (line if bounces else []), CODE_SIDE_CONTRAST)
         else:
             need(k, rgb, beside, CODE_TEXT_CONTRAST if k == "comment" else CODE_SIDE_CONTRAST)
     return bare + line, words
@@ -678,6 +679,9 @@ def check_list(s: dict, files: dict, used: set) -> None:
         if key in s and s[key] not in allowed:
             bad(f"lyrics.{key}", f"must be one of {list(allowed)}")
     typed = s.get("reveal") == "type"
+    bounces = s.get("reveal") == "bounce"
+    if "ball" in s and not bounces:
+        bad("lyrics.ball", 'needs "reveal": "bounce"')
     if not typed:
         for key in TYPED_KEYS:
             if key in s:
@@ -722,7 +726,7 @@ def check_list(s: dict, files: dict, used: set) -> None:
 
     def read(path: str, own: dict, c: dict) -> tuple | None:
         if "background" in c:
-            return check_list_colours(path, c, active_line, texture)
+            return check_list_colours(path, c, active_line, texture, bounces)
         # `primary` alone stands on the ground of the cover.
         if set(own) - {"primary"}:
             bad(f"{path}.background", "required once a skin sets a colour other than primary")
@@ -753,6 +757,11 @@ def check_list(s: dict, files: dict, used: set) -> None:
             _check_code_image("lyrics.caret.image", caret["image"], files, used)
         elif caret not in CODE_CARETS:
             bad("lyrics.caret", f"must be one of {list(CODE_CARETS)} or an image")
+    if "ball" in s and s["ball"] != "dot":
+        ball = s["ball"]
+        if not isinstance(ball, dict) or set(ball) != {"image"}:
+            bad("lyrics.ball", 'must be "dot" or {"image": "assets/..."}')
+        _check_code_image("lyrics.ball.image", ball["image"], files, used)
     if "pictures" in s:
         pictures = s["pictures"]
         if not isinstance(pictures, list) or len(pictures) > CODE_PICTURE_CAP:

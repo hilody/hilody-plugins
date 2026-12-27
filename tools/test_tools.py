@@ -610,9 +610,29 @@ def test_list_checks() -> None:
     for key in ("reveal", "past", "upcoming", "gap", "activeLine", "texture", "align"):
         fails(f"lyrics.{key}: must be one of", **{key: "wave"})
         fails(f"lyrics.{key}: must be one of", **{key: []})
-    # The second wave of the contract is not in the app yet.
-    fails("lyrics.reveal", reveal="bounce")
-    fails("lyrics.ball: not a key", ball="dot")
+    # The bouncing ball.
+    ok(reveal="bounce")
+    ok(reveal="bounce", ball="dot", gap="dots", align="center")
+    for reveal in ({}, {"reveal": "sweep"}, {"reveal": "type"}):
+        fails('lyrics.ball: needs "reveal": "bounce"', ball="dot", **reveal)
+    for ball in ("square", {}, {"image": "assets/b.png", "size": 2}, []):
+        fails("lyrics.ball: must be", reveal="bounce", ball=ball)
+    for side in (96, 97):
+        m, f = list_skin(reveal="bounce", ball={"image": "assets/b.png"})
+        f["assets/b.png"] = make_png(side, side)
+        try:
+            check.validate("demo", m, f, expected_part="lyrics")
+            assert side == 96, "a 97 px ball passed"
+        except check.Problem as e:
+            assert side == 97 and "lyrics.ball.image" in str(e), e
+    for key, value in (("statement", "{text}"), ("caret", "bar")):
+        fails(f'lyrics.{key}: needs "reveal": "type"', reveal="bounce", **{key: value})
+    # The ball crosses the sung line: `primary` must read on it too.
+    crossed = {"background": "#000000", "line": "#444444", "primary": "#666666"}
+    ok(colors=crossed)
+    fails("lyrics.colors.primary", reveal="bounce", colors=crossed)
+    ok(reveal="bounce", colors=crossed, activeLine="none")
+    fails("lyrics.colors.primary", reveal="bounce", colors=crossed, activeLine="marker")
     fails("lyrics.secondary: not a key", secondary="#000000")
 
     # Keys that need typed words, and those that do not go with them.
