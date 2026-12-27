@@ -387,6 +387,54 @@ test('resolve.js: a collection page is refused, not opened as a track', () => {
   assert.strictEqual(res.opts.kind, ctx.ERROR_KIND.UNSUPPORTED);
 });
 
+// Real `files` entries of oar2006-01-14.mix.flac16 and art_of_war_librivox.
+const SONG_FILES = [
+  { name: 'oar2006-01-14d1t01.mix.flac', source: 'original', format: 'Flac', length: '96.98', title: 'Introduction' },
+  { name: 'oar2006-01-14d1t01.mix.mp3', source: 'derivative', format: 'VBR MP3', original: 'oar2006-01-14d1t01.mix.flac', length: '01:37', title: 'Introduction' },
+  { name: 'oar2006-01-14d1t01.mix.ogg', source: 'derivative', format: 'Ogg Vorbis', original: 'oar2006-01-14d1t01.mix.flac', length: '96.99' },
+  { name: 'art_of_war_01-02_sun_tzu.mp3', source: 'original', format: 'VBR MP3', length: '507.1', title: '1 Laying Plans - 2 Waging War' },
+  { name: 'art_of_war_01-02_sun_tzu.ogg', source: 'derivative', format: 'Ogg Vorbis', original: 'art_of_war_01-02_sun_tzu.mp3', length: '506.3' },
+  { name: 'art_of_war_01-02_sun_tzu_64kb.mp3', source: 'derivative', format: '64Kbps MP3', original: 'art_of_war_01-02_sun_tzu.mp3', length: '08:26' },
+];
+
+function runArchive(script, input, files, config) {
+  const { runScript } = require('../../harness/source_harness');
+  const meta = { metadata: { title: 'Al', creator: 'Band' }, files };
+  return runScript(script, input, {
+    pluginSlug: 'archive-source',
+    disableCacheStorage: true,
+    config,
+    mockFetch: () => ({ status: 200, ok: true, json: () => meta, text: () => JSON.stringify(meta) }),
+  }).result.data;
+}
+
+test('length is read as seconds or a clock, anything else is no duration', () => {
+  const ctx = vm.createContext({});
+  vm.runInContext(commonCode, ctx);
+  for (const [length, ms] of [['243.04', 243040], ['04:03', 243000], ['1:02:03', 3723000], ['', 0], [undefined, 0], ['4 min', 0], ['04:', 0], ['-3', 0]]) {
+    assert.strictEqual(ctx.parseDurationMs(length), ms, String(length));
+  }
+});
+
+test('one row per song, in the preferred format, with ids that are real files', () => {
+  for (const script of ['album.js', 'playlist.js']) {
+    const items = runArchive(script, { id: 'item' }, SONG_FILES).items;
+    assert.deepStrictEqual(Array.from(items, (t) => [t.id, t.title, t.durationMs]), [
+      ['item:oar2006-01-14d1t01.mix.mp3', 'Introduction', 97000],
+      ['item:art_of_war_01-02_sun_tzu.mp3', '1 Laying Plans - 2 Waging War', 507100],
+    ], script);
+  }
+  const flac = runArchive('album.js', { id: 'item' }, SONG_FILES, { audioFormat: 'FLAC' }).items;
+  assert.strictEqual(flac[0].id, 'item:oar2006-01-14d1t01.mix.flac');
+});
+
+test('resolve.js: one song in several formats is a track, a saved ogg link keeps its file', () => {
+  const one = runArchive('resolve.js', { url: 'https://archive.org/details/item' }, SONG_FILES.slice(0, 3));
+  assert.deepStrictEqual([one.kind, one.id, one.durationMs], ['track', 'item:oar2006-01-14d1t01.mix.mp3', 97000]);
+  const saved = runArchive('resolve.js', { url: 'https://archive.org/download/item/oar2006-01-14d1t01.mix.ogg' }, SONG_FILES);
+  assert.deepStrictEqual([saved.id, saved.durationMs], ['item:oar2006-01-14d1t01.mix.ogg', 96990]);
+});
+
 test('autocomplete.js returns an array of strings, as the app reader requires', () => {
   const { runScript } = require('../../harness/source_harness');
   const run = (input, opts) => runScript('autocomplete.js', input, { pluginSlug: 'archive-source', ...opts });

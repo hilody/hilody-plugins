@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- **Internet Archive v16** — Song lengths are right (4:03 no longer shows as 0:04), and each song is listed once instead of once per file format.
 - **YouTube v40, YouTube Music v3** — Songs no longer fail with error 403 at random: YouTube refuses the audio of some anonymous visitors, so the plugin checks the link and takes another visitor. Songs also start with less data.
 - **Spotify v10** — Finds songs again: Spotify's public API answers every web sign-in with “too many requests”, so the plugin now searches the way the web player does.
 - **Kuwo Music v20** — A song opened from a link shows its name, artist and cover instead of its number.

@@ -9,10 +9,7 @@ function execute(input) {
         return Response.error("Missing Internet Archive identifier", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
-    var preferredFormat = null;
-    if (typeof localConfig !== "undefined" && localConfig) {
-        preferredFormat = localConfig.getItem("audioFormat");
-    }
+    var preferredFormat = preferredAudioFormat();
 
     // Direct filename already provided in ID
     if (parsed.filename) {
