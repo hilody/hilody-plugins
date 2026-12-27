@@ -517,13 +517,15 @@ function extractUniversalData(html) {
     return safeJsonParse(decodeHtml(m[1]));
 }
 
-function fetchVideoDetailHtml(urlOrId) {
+// Answers { rec } or { rec: null, kind }. "unavailable" only when TikTok says the
+// video is gone; a page without data is a passing fault, asked again.
+function fetchVideoDetail(urlOrId) {
     var targetUrl = trimText(urlOrId);
     if (isTikTokShortUrl(targetUrl)) {
         targetUrl = resolveShortUrl(targetUrl);
     }
     var info = extractVideoInfo(targetUrl);
-    if (!info) return null;
+    if (!info) return { rec: null, kind: ERROR_KIND.SERVER };
 
     var headers = {
         "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
@@ -534,19 +536,39 @@ function fetchVideoDetailHtml(urlOrId) {
     var userCookie = getUserCookie();
     if (userCookie) headers["Cookie"] = userCookie;
 
-    var res = fetch(info.url, { headers: headers, timeout: 15000 });
-    if (!res || !res.ok) return null;
-    var html = String(res.text() || "");
-    var data = extractUniversalData(html);
-    if (!data || !data.__DEFAULT_SCOPE__) return null;
-    var detail = data.__DEFAULT_SCOPE__["webapp.video-detail"];
-    var item = detail && detail.itemInfo && detail.itemInfo.itemStruct ? detail.itemInfo.itemStruct : null;
-    if (!item || !item.id) return null;
+    for (var attempt = 0; attempt < 3; attempt++) {
+        var res = fetch(info.url, { headers: headers, timeout: 15000 });
+        if (res.status === 429) return { rec: null, kind: ERROR_KIND.RATE_LIMITED };
+        if (res.status === 404 || res.status === 410) return { rec: null, kind: ERROR_KIND.UNAVAILABLE };
+        if (res.status === 401 || res.status === 403) return { rec: null, kind: ERROR_KIND.AUTH_REQUIRED };
+        if (!res.ok) continue;
 
-    var chainCookie = extractChainToken(getResponseHeader(res.headers, "set-cookie"));
-    var rec = buildCompactRecord(item, chainCookie);
-    if (rec) cacheRecord(rec);
-    return rec;
+        var data = extractUniversalData(String(res.text() || ""));
+        var detail = data && data.__DEFAULT_SCOPE__ && data.__DEFAULT_SCOPE__["webapp.video-detail"];
+        if (!detail) continue;
+        // 10204 is "item doesn't exist"; a private video has its own code.
+        if (detail.statusCode) return { rec: null, kind: ERROR_KIND.UNAVAILABLE };
+        var item = detail.itemInfo && detail.itemInfo.itemStruct;
+        if (!item || !item.id) continue;
+
+        var chainCookie = extractChainToken(getResponseHeader(res.headers, "set-cookie"));
+        var rec = buildCompactRecord(item, chainCookie);
+        if (rec) cacheRecord(rec);
+        return { rec: rec };
+    }
+    return { rec: null, kind: ERROR_KIND.SERVER };
+}
+
+// The cache, then the video page, then oEmbed (which answers 200 for deleted
+// videos too, so it is not asked about one TikTok says is gone).
+function lookupVideo(url, id) {
+    var cached = readCachedRecord(id);
+    if (cached) return { rec: cached };
+    var detail = fetchVideoDetail(url);
+    if (!detail.rec && detail.kind !== ERROR_KIND.UNAVAILABLE) {
+        detail.rec = fetchOembedRecord(url);
+    }
+    return detail;
 }
 
 function fetchOembedRecord(url) {

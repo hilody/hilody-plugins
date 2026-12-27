@@ -226,6 +226,59 @@ test('a track that needs a cookie answers with the auth kind', () => {
   assert.strictEqual(res.result.opts.kind, 'auth');
 });
 
+const detailPage = (detail) => '<script id="__UNIVERSAL_DATA_FOR_REHYDRATION__" type="application/json">'
+  + JSON.stringify({ __DEFAULT_SCOPE__: detail ? { 'webapp.video-detail': detail } : {} })
+  + '</script>';
+const goodPage = detailPage({ statusCode: 0, itemInfo: { itemStruct: SAMPLE_ITEM } });
+const videoUrl = `https://www.tiktok.com/@phamquynhhoaa/video/${SAMPLE_ITEM.id}`;
+// Answers the video page with `pages` in turn (the last one again); no oEmbed.
+const serve = (...pages) => {
+  let n = 0;
+  return (url) => (url.includes('/oembed?')
+    ? { status: 404 }
+    : { status: 200, text: () => pages[Math.min(n++, pages.length - 1)] });
+};
+const run = (script, input, mockFetch, initialStorage) =>
+  runScript(script, input, { pluginSlug: 'tiktok', mockFetch, initialStorage });
+
+test('a page without data is asked again, a few times only', () => {
+  for (const [script, input] of [['resolve.js', { url: videoUrl }], ['stream.js', { id: SAMPLE_ITEM.id }]]) {
+    assert.strictEqual(run(script, input, serve(detailPage(null), goodPage)).result.status, 'ok', script);
+    const never = run(script, input, serve('<html>wait</html>'));
+    assert.strictEqual(never.result.opts.kind, 'server', `${script}: missing data is not "gone"`);
+    assert.ok(never.metrics.sends <= 4, `${script}: ${never.metrics.sends} sends`);
+  }
+});
+
+test('a pasted link in search finds the video after a page without data', () => {
+  const res = run('search.js', { query: videoUrl }, serve(detailPage(null), goodPage));
+  assert.strictEqual(res.result.data.sections[0].items[0].id, SAMPLE_ITEM.id);
+});
+
+test('only a video TikTok says is gone reads as gone', () => {
+  const gone = detailPage({ statusCode: 10204, statusMsg: "item doesn't exist" });
+  for (const [script, input] of [['resolve.js', { url: videoUrl }], ['stream.js', { id: SAMPLE_ITEM.id }]]) {
+    const res = run(script, input, serve(gone));
+    assert.strictEqual(res.result.opts.kind, 'unavailable', script);
+    assert.strictEqual(res.metrics.sends, 1, script);
+  }
+});
+
+test('fresh asks for a new link even before the old one expires', () => {
+  const stored = run('resolve.js', { url: videoUrl }, serve(goodPage)).storage;
+  const newUrl = 'https://v58.tiktokcdn.com/new/a.m4a';
+  const newPage = detailPage({
+    statusCode: 0,
+    itemInfo: { itemStruct: { ...SAMPLE_ITEM, music: { ...SAMPLE_ITEM.music, playUrl: newUrl } } },
+  });
+  // The sample link's expiry is in the past or far off depending on the day.
+  const key = `tiktok:item:${SAMPLE_ITEM.id}`;
+  const oldUrl = 'https://v77.tiktokcdn.com/old.m4a?x-expires=4000000000';
+  stored[key] = JSON.stringify({ ...JSON.parse(stored[key]), musicUrl: oldUrl });
+  assert.strictEqual(run('stream.js', { id: SAMPLE_ITEM.id }, serve(newPage), stored).result.data.url, oldUrl);
+  assert.strictEqual(run('stream.js', { id: SAMPLE_ITEM.id, fresh: true }, serve(newPage), stored).result.data.url, newUrl);
+});
+
 test('offline mocked search.js and resolve.js', () => {
   const mockFetch = (url) => {
     if (url.includes('/api/explore/item_list/')) {
