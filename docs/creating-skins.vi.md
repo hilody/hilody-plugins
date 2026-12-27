@@ -246,7 +246,7 @@ Các skin cảnh trong repo này được xuất bằng [`tools/export_scenes.py
 | `align` | `start` \| `center`; mặc định theo cài đặt người dùng. |
 | `reveal` | `sweep` *(mặc định)*: tô dần. `bounce`: đốm nảy trên chữ, xem bên dưới. `type`: gõ ra. |
 | `past`, `upcoming` | `dim` *(mặc định)* \| `hide`: câu đã hát, câu chưa hát. Với `type`, `upcoming` mặc định `hide`. Câu ẩn vẫn giữ chỗ và hiện lại khi người dùng tự cuộn. |
-| `gap` | Đoạn không lời: `notes` *(mặc định)* \| `dots` (ba chấm đầy dần kèm số giây). |
+| `gap` | Đoạn không lời: `notes` *(mặc định)* \| `dots` (ba chấm đầy dần kèm số giây; hết câu cuối thì để trống). |
 | `activeLine` | Dấu câu đang hát: `fill` *(mặc định)* \| `band` (dải ngang có vạch; căn giữa thì chỉ còn dải) \| `marker` \| `fade` \| `none` |
 | `activeWord` | Chữ đang hát, ở bài có giờ từng chữ: `color`, `mark` `none` *(mặc định)* \| `pill` \| `underline`, `markColor` (cần `mark`). |
 | `glow` | `0..8`, mặc định `0`: quầng sáng sau câu đang hát. |

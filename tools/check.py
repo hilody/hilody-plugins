@@ -51,12 +51,13 @@ THUMB_PULSE = (0, 0.4)
 # Thumb scale at the start and at the end of the song; it may shrink.
 THUMB_GROW = (0.2, 1)
 
-SKIN_ID = re.compile(r"^[a-z0-9][a-z0-9_-]{0,63}$")
+# \Z, not $: Python lets $ match before a newline at the end, the app does not.
+SKIN_ID = re.compile(r"^[a-z0-9][a-z0-9_-]{0,63}\Z")
 ROLES = {"primary", "secondary", "tertiary", "onSurface", "onSurfaceVariant"}
-HEX = re.compile(r"^#[0-9A-Fa-f]{6}$")
-ASSET = re.compile(r"^assets/[A-Za-z0-9_.-]{1,64}\.(png|webp)$")
-LOTTIE_ASSET = re.compile(r"^assets/[A-Za-z0-9_.-]{1,64}\.json$")
-PREVIEW_PATH = re.compile(r"^(?:preview/)?[A-Za-z0-9_-][A-Za-z0-9_.-]{0,63}\.(png|webp)$")
+HEX = re.compile(r"^#[0-9A-Fa-f]{6}\Z")
+ASSET = re.compile(r"^assets/[A-Za-z0-9_.-]{1,64}\.(png|webp)\Z")
+LOTTIE_ASSET = re.compile(r"^assets/[A-Za-z0-9_.-]{1,64}\.json\Z")
+PREVIEW_PATH = re.compile(r"^(?:preview/)?[A-Za-z0-9_-][A-Za-z0-9_.-]{0,63}\.(png|webp)\Z")
 
 KNOWN_PARTS = ("seekbar", "lyrics")
 PREVIEW_SIZES = {

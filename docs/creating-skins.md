@@ -246,7 +246,7 @@ Loudness comes from the track's waveform, about four levels per second, so motio
 | `align` | `start` \| `center`; default the user's setting. |
 | `reveal` | `sweep` *(default)*: filled as sung. `bounce`: a ball bounces on the words, see below. `type`: typed out. |
 | `past`, `upcoming` | `dim` *(default)* \| `hide`: lines already sung, lines still to come. With `type`, `upcoming` defaults to `hide`. A hidden line keeps its place and shows again while the user scrolls. |
-| `gap` | A stretch without words: `notes` *(default)* \| `dots` (three dots filling, with the seconds left). |
+| `gap` | A stretch without words: `notes` *(default)* \| `dots` (three dots filling, with the seconds left; empty after the last line). |
 | `activeLine` | Mark of the sung line: `fill` *(default)* \| `band` (a strip with a bar; centred, only the strip) \| `marker` \| `fade` \| `none` |
 | `activeWord` | The word being sung, in songs timed by word: `color`, `mark` `none` *(default)* \| `pill` \| `underline`, `markColor` (needs a mark). |
 | `glow` | `0..8`, default `0`: glow behind the sung line. |

@@ -607,6 +607,8 @@ def test_list_checks() -> None:
     ok()
     ok(align="center", reveal="sweep", past="hide", upcoming="hide", gap="dots", activeLine="marker",
        texture="halo", glow=8, font="itim")
+    ok(activeLine="fade")
+    fails("lyrics.colors.background", colors={"background": "#ffffff\n"})
     for key in ("reveal", "past", "upcoming", "gap", "activeLine", "texture", "align"):
         fails(f"lyrics.{key}: must be one of", **{key: "wave"})
         fails(f"lyrics.{key}: must be one of", **{key: []})
