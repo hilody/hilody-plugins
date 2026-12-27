@@ -742,6 +742,7 @@ test('stream.js: a refused visitor is replaced, a good one is kept', () => {
   const robots = new Set();
   let made = 0;
   let sends = 0;
+  assert.strictEqual(fs.readFileSync(path.join(pluginDir, '..', 'youtube-music', 'src', 'stream.js'), 'utf8'), streamCode, 'YouTube Music plays the same way');
   const ctx = vm.createContext({
     Response: { success: (d) => ({ status: 'ok', data: d }), error: (m, o) => ({ status: 'scriptError', message: m, opts: o }) },
     load: () => {}, console, localConfig: { getItem: () => null },
@@ -771,6 +772,15 @@ test('stream.js: a refused visitor is replaced, a good one is kept', () => {
   assert.ok(play('jaFE9YH3Zmk', true).data.url.includes('v=v5&'), 'fresh takes a new visitor');
   robots.add('v5');
   assert.ok(play('_4DJkOUU648').data.url.includes('v=v6&'), 'a kept visitor taken for a robot is replaced');
+  // Kept one refused, the next too, the third taken for a robot: the refused link, not a crash.
+  refusedVisitors.add('v6').add('v7');
+  robots.add('v8');
+  assert.ok(play('nabLCezmvTE').data.url.includes('v=v7&'));
+  assert.strictEqual(ctx.cacheGet('st:nabLCezmvTE'), null);
+  for (let i = 9; i < 30; i++) robots.add('v' + i);
+  assert.strictEqual(play('HUTbH6ywrXk').opts.kind, 'auth', 'a robot each time');
+  assert.ok(sends <= 10);
+  robots.clear();
   for (let i = 6; i < 30; i++) refusedVisitors.add('v' + i);
   const last = play('kJQP7kiw5Fk');
   assert.strictEqual(last.status, 'ok', 'all refused: the app gets the last link and asks again');
@@ -917,13 +927,19 @@ test('home.js returns tabs with no fetch and tab.js parses discover/chart/new', 
   const homeCtx = vm.createContext({
     Response: mockResponse,
     fetch: () => { fetchCalled++; throw new Error('home.js must not fetch'); },
+    localConfig: { getItem: (k) => (k === 'webSession' ? webSession : null) },
   });
+  let webSession = null;
   vm.runInContext(homeCode, homeCtx);
   const homeRes = homeCtx.execute({});
   assert.strictEqual(homeRes.status, 'ok');
   assert.strictEqual(fetchCalled, 0);
   assert.deepStrictEqual(Array.from(homeRes.data.map((t) => t.input)), ['discover', 'chart', 'new']);
   assert.ok(homeRes.data.every((t) => t.script === 'tab' && t.title && t.title.length <= 50));
+  webSession = true;
+  assert.deepStrictEqual(Array.from(homeCtx.execute({}).data.map((t) => t.input)),
+    ['discover', 'chart', 'new', 'history', 'subscriptions']);
+  assert.strictEqual(fetchCalled, 0);
 
   const chartItem = {
     thumbnail: { musicThumbnailRenderer: { thumbnail: { thumbnails: [
@@ -1210,6 +1226,107 @@ test('artist.js falls back to the channel page for a plain channel (live)', () =
   const bad = runScript('artist.js', { id: 'UC' + 'x'.repeat(22) }, { pluginSlug: 'youtube', deadlineSec: 40 });
   assert.strictEqual(bad.result.status, 'scriptError', 'unknown channel is an error, not an empty page');
   assert.ok(['unavailable', 'network'].includes(bad.result.opts && bad.result.opts.kind), 'error kind is unavailable or network');
+});
+
+// 11b. The tabs of the signed-in account
+test('history and subscriptions ask for the session, keep nothing and report a missing sign-in', () => {
+  const lockup = (id, title) => ({ lockupViewModel: {
+    contentId: id, contentType: 'LOCKUP_CONTENT_TYPE_VIDEO',
+    metadata: { lockupMetadataViewModel: { title: { content: title }, metadata: { contentMetadataViewModel: {
+      metadataRows: [{ metadataParts: [{ text: { content: 'Some Channel' } }] }] } } } },
+  } });
+  const day = (title, contents) => ({ itemSectionRenderer: { header: { itemSectionHeaderRenderer: { title: { runs: [{ text: title }] } } }, contents } });
+  const video = (id, title) => ({ videoWithContextRenderer: {
+    videoId: id, headline: { runs: [{ text: title }] }, shortBylineText: { runs: [{ text: 'Some Channel' }] }, lengthText: { runs: [{ text: '3:05' }] },
+  } });
+  const page = (data, signedIn = true) => `<script>ytcfg.set({"LOGGED_IN":${signedIn}});</script><script>var ytInitialData = '${JSON.stringify(data).replace(/[{}"\\]/g, (c) => '\\x' + c.charCodeAt(0).toString(16))}';</script>`;
+  const history = page({ contents: [
+    day('Today', [lockup('aaaaaaaaaaa', 'Song A'), video('bbbbbbbbbbb', 'Song "B" {')]),
+    day('Yesterday', [lockup('aaaaaaaaaaa', 'Song A'), lockup('ccccccccccc', 'Song C')]),
+    day('Older', []),
+  ] });
+  const channels = page({ contents: [
+    { channelListItemRenderer: { title: { runs: [{ text: 'Artist A' }] }, navigationEndpoint: { browseEndpoint: { browseId: 'UCaaaaaaaaaaaaaaaaaaaaaa' } } } },
+    { compactChannelRenderer: { channelId: 'UCaaaaaaaaaaaaaaaaaaaaaa', displayName: { runs: [{ text: 'Artist A' }] } } },
+    { channelRenderer: { channelId: 'UCbbbbbbbbbbbbbbbbbbbbbb', title: { simpleText: 'Artist B' } } },
+  ] });
+  const calls = [];
+  const stored = [];
+  const store = { getItem: () => null, setItem: (k) => stored.push(k), removeItem: () => {} };
+  let answer;
+  const ctx = vm.createContext({
+    Response: { success: (d) => ({ status: 'ok', data: d }), error: (m, o) => ({ status: 'scriptError', message: m, opts: o }) },
+    load: () => {}, localConfig: { getItem: () => null }, cacheStorage: store, localStorage: store,
+    fetch: (url, options) => { calls.push({ url, options }); return answer(url); },
+  });
+  vm.runInContext(commonCode, ctx);
+  vm.runInContext(fs.readFileSync(path.join(pluginDir, 'src', 'ytm.js'), 'utf8'), ctx);
+  vm.runInContext(fs.readFileSync(path.join(pluginDir, 'src', 'tab.js'), 'utf8'), ctx);
+  ctx.extractInitialDataFromHtml = () => { throw new Error('a long history parsed whole passes the memory limit'); };
+  const run = (input) => JSON.parse(JSON.stringify(ctx.execute({ input })));
+
+  answer = (url) => ({ status: 200, text: () => (url.endsWith('/feed/history') ? history : channels) });
+  const watched = run('history');
+  assert.strictEqual(watched.status, 'ok');
+  assert.deepStrictEqual(watched.data.sections.map((s) => [s.title, s.items.map((i) => i.id)]),
+    [['Today', ['aaaaaaaaaaa', 'bbbbbbbbbbb']], ['Yesterday', ['ccccccccccc']]]);
+  assert.deepStrictEqual(['title', 'artist', 'durationMs'].map((k) => watched.data.sections[0].items[1][k]),
+    ['Song "B" {', 'Some Channel', 185000]);
+  // A long history goes on: the rest of a page over the app's 200 cards, then YouTube's own next page.
+  const more = { continuationItemRenderer: { continuationEndpoint: { continuationCommand: { token: 'TOK%3D%3D' } } } };
+  const long = JSON.stringify({ contents: [
+    day('Today', Array.from({ length: 250 }, (_, i) => video('v' + String(i).padStart(10, '0'), 'Song'))),
+    day('Yesterday', [video('zzzzzzzzzzz', 'Song Z')]), more] });
+  const second = JSON.stringify({ contents: [day('Yesterday', [video('yyyyyyyyyyy', 'Song Y')]), day('Older', [video('xxxxxxxxxxx', 'Song X')])] });
+  answer = (url) => ({ status: 200, text: () => (`<script>var ytInitialData = ${url.includes('ctoken') ? second : long};</script>`) });
+  const pages = [];
+  for (let next = ''; next !== null && pages.length < 5;) {
+    const got = JSON.parse(JSON.stringify(ctx.execute({ input: 'history', next }))).data;
+    pages.push(got.sections.map((s) => [s.title, s.items.length]));
+    next = got.next;
+  }
+  assert.deepStrictEqual(pages, [[['Today', 200]], [[undefined, 50], ['Yesterday', 1]], [['Yesterday', 1], ['Older', 1]]]);
+  assert.strictEqual(calls[calls.length - 1].url, 'https://m.youtube.com/feed/history?ctoken=TOK%3D%3D&continuation=TOK%3D%3D');
+  // A row over the first slice that is read (8 KB).
+  const wide = video('wwwwwwwwwww', 'Song W');
+  wide.videoWithContextRenderer.menu = 'x'.repeat(20000);
+  answer = () => ({ status: 200, text: () => page({ contents: [day('Today', [wide])] }) });
+  assert.strictEqual(run('history').data.sections[0].items[0].title, 'Song W');
+  const days = JSON.stringify({ contents: Array.from({ length: 25 }, (_, i) => day('Day ' + i, [video('d' + String(i).padStart(10, '0'), 'Song')])) });
+  answer = () => ({ status: 200, text: () => `<script>var ytInitialData = ${days};</script>` });
+  const first = run('history').data;
+  assert.deepStrictEqual([first.sections.length, first.next], [20, 'd0000000019:']);
+  assert.strictEqual(ctx.execute({ input: 'history', next: first.next }).data.sections.length, 5);
+  calls.length = 1;
+  answer = (url) => ({ status: 200, text: () => channels });
+  const subs = run('subscriptions');
+  assert.deepStrictEqual(subs.data.items.map((i) => [i.kind, i.title]), [['artist', 'Artist A'], ['artist', 'Artist B']]);
+  assert.deepStrictEqual(calls.map((c) => c.url), ['https://m.youtube.com/feed/history', 'https://m.youtube.com/feed/channels']);
+  for (const { options } of calls) {
+    assert.strictEqual(options.headers['X-Hilody-Session'], '1');
+    assert.ok(!options.method);
+  }
+  assert.deepStrictEqual(stored, [], 'nothing of the account is stored');
+
+  calls.length = 0;
+  answer = () => ({ ok: false, status: 500, text: () => '' });
+  for (const tab of ['discover', 'chart', 'new']) run(tab);
+  assert.ok(calls.length >= 3 && calls.every((c) => !(c.options.headers && 'X-Hilody-Session' in c.options.headers)), 'other tabs never ask for the session');
+
+  const signedOut = [
+    () => ({ status: 200, text: () => page({ contents: [] }, false) }),
+    () => ({ status: 303, text: () => '' }),
+    () => { const e = new Error('no'); e.name = 'NotConsentedError'; throw e; },
+  ];
+  for (const a of signedOut) {
+    answer = a;
+    assert.strictEqual(run('history').opts.kind, 'auth');
+    assert.strictEqual(run('subscriptions').opts.kind, 'auth');
+  }
+  answer = () => ({ status: 200, text: () => '<html></html>' });
+  assert.strictEqual(run('history').opts.kind, 'invalidResponse');
+  answer = () => ({ status: 200, text: () => page({ contents: [] }) });
+  assert.strictEqual(run('subscriptions').opts.kind, 'unavailable');
 });
 
 // The app's own reader rules for home.js and every tab (ids, layouts, card

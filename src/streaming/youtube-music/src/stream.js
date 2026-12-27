@@ -154,30 +154,31 @@ function execute(input) {
     var found = null;
     var refused = false;
     var visitor = isFresh ? "" : cacheGet("visitor");
-    var kept = Boolean(visitor);
     for (var attempt = 0; attempt < 3; attempt++) {
         try {
             if (!visitor) visitor = newVisitor();
-            found = findAudio(videoId, visitor, preferLow);
-            // A kept visitor that YouTube now takes for a robot gets one replacement.
-            if (found.kind === ERROR_KIND.AUTH && kept) {
-                kept = false;
-                cacheRemove("visitor");
-                visitor = "";
-                continue;
+            var answer = findAudio(videoId, visitor, preferLow);
+            if (answer.message) {
+                if (/robot/i.test(answer.message) && attempt < 2) {
+                    visitor = "";
+                    continue;
+                }
+                if (!found) return fail(answer.message, answer.kind);
+                break;
             }
-            if (found.message) return fail(found.message, found.kind);
+            found = answer;
+            refused = true; // until the check has answered
             refused = isRefused(found);
         } catch (e) {
-            // Out of requests: the app asks again when it is refused the last link.
-            if (!found || !found.format) throw e;
+            if (!found) throw e;
             break;
         }
         if (!refused) break;
-        cacheRemove("visitor");
         visitor = "";
     }
-    if (!refused && visitor) cacheSet("visitor", visitor, 6 * 60 * 60 * 1000);
+    // Refused each time: the app is refused the last link too, and asks again.
+    if (refused) cacheRemove("visitor");
+    else cacheSet("visitor", visitor, 6 * 60 * 60 * 1000);
     var chosenFormat = found.format;
     var chosenClient = found.client;
 
