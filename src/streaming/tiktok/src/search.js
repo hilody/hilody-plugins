@@ -46,8 +46,7 @@ function execute(input) {
         var resolvedUrl = isTikTokShortUrl(query) ? resolveShortUrl(query) : query;
         var info = extractVideoInfo(resolvedUrl);
         if (info) {
-            var directRec = readCachedRecord(info.id) || fetchVideoDetailHtml(resolvedUrl) || fetchOembedRecord(resolvedUrl);
-            var directCard = recordToTrackCard(directRec);
+            var directCard = recordToTrackCard(lookupVideo(resolvedUrl, info.id).rec);
             if (directCard) {
                 return Response.success({
                     sections: [{ title: "Tracks", layout: "list", items: [directCard] }],

@@ -19,10 +19,10 @@ function execute(input) {
         return Response.error("TikTok video ID not found in URL", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
-    var rec = readCachedRecord(info.id) || fetchVideoDetailHtml(resolvedUrl) || fetchOembedRecord(resolvedUrl);
-    var card = recordToTrackCard(rec);
+    var found = lookupVideo(resolvedUrl, info.id);
+    var card = recordToTrackCard(found.rec);
     if (!card) {
-        return Response.error("Could not load TikTok video metadata", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("Could not load TikTok video metadata", { kind: found.kind || ERROR_KIND.SERVER });
     }
 
     return Response.success(card);

@@ -17,24 +17,24 @@ function execute(input) {
     var rec = readCachedRecord(id);
     var now = Date.now();
 
-    // If fresh requested and cached URL is missing or near expiry, try refreshing detail HTML
+    // `fresh` means the app was refused the last link (403 / 410): ask for a new one.
     var cachedUrl = rec ? (pref === "video" && rec.videoUrl ? rec.videoUrl : rec.musicUrl) : "";
     var cachedExpiry = cachedUrl ? parseTikTokUrlExpiryMs(cachedUrl) : 0;
-    var needsRefresh = !rec || !cachedUrl || (input.fresh && cachedExpiry > 0 && cachedExpiry - now < 5 * 60 * 1000);
+    var needsRefresh = !cachedUrl || !!input.fresh || cachedExpiry - now < 5 * 60 * 1000;
+    var failKind = ERROR_KIND.SERVER;
 
     if (needsRefresh) {
         var detailTarget = rec && rec.webUrl ? rec.webUrl : (TT_BASE_URL + "/@tiktok/video/" + id);
-        var refreshed = fetchVideoDetailHtml(detailTarget);
-        if (refreshed) {
-            rec = refreshed;
+        var refreshed = fetchVideoDetail(detailTarget);
+        if (refreshed.rec) {
+            rec = refreshed.rec;
+        } else {
+            failKind = refreshed.kind || failKind;
         }
     }
 
     if (!rec) {
-        return Response.error(
-            "TikTok track not in cache and direct detail fetch requires a TikTok browser cookie in plugin settings.",
-            { kind: ERROR_KIND.AUTH_REQUIRED }
-        );
+        return Response.error("Could not load the TikTok video", { kind: failKind });
     }
 
     var useVideo = pref === "video" && !!rec.videoUrl && !!(rec.mediaCookie || getUserCookie());
