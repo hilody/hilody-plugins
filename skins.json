@@ -237,6 +237,27 @@
       }
     },
     {
+      "id": "code",
+      "name": "Viết code",
+      "version": 1,
+      "schema": 1,
+      "author": "hilody",
+      "description": "Mỗi câu gõ ra như một dòng lệnh, có số dòng, màu theo app.",
+      "license": "CC0-1.0",
+      "parts": [
+        "lyrics"
+      ],
+      "path": "dist/code/skin.zip",
+      "size": 26017,
+      "sha256": "05bcf94ca61f282e53a69c8684b5750677eb8eaaa37f4623a08f9a37d66daf54",
+      "preview": {
+        "lyrics": {
+          "light": "dist/code/lyrics-light.webp",
+          "dark": "dist/code/lyrics-dark.webp"
+        }
+      }
+    },
+    {
       "id": "coffee",
       "name": "Tách cà phê",
       "version": 3,

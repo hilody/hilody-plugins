@@ -11,7 +11,7 @@ Hilody skins are **data-only** visual packages (`skin.json`, static images, and 
 ## Gallery
 
 <!-- skins-gallery:start -->
-47 skins available.
+48 skins available.
 
 ### Seek bar
 
@@ -61,6 +61,7 @@ Hilody skins are **data-only** visual packages (`skin.json`, static images, and 
 | <img src="dist/anime/lyrics-light.webp" alt="Anime (light)" width="240"> | <img src="dist/anime/lyrics-dark.webp" alt="Anime (dark)" width="240"> | **Anime**<br>`anime` | A game dialogue box under a rooftop sky, the singer standing behind it | 1 | [skin.zip](dist/anime/skin.zip) |
 | <img src="dist/bakery/lyrics.webp" alt="Tiệm bánh (light)" width="240"> | <img src="dist/bakery/lyrics.webp" alt="Tiệm bánh (dark)" width="240"> | **Tiệm bánh**<br>`bakery` | A code editor in warm cream: a candy around the sung line, a strawberry caret | 1 | [skin.zip](dist/bakery/skin.zip) |
 | <img src="dist/board/lyrics-light.webp" alt="Bảng giờ ga (light)" width="240"> | <img src="dist/board/lyrics-dark.webp" alt="Bảng giờ ga (dark)" width="240"> | **Bảng giờ ga**<br>`board` | Departure-board lettering on an orange rail line | 1 | [skin.zip](dist/board/skin.zip) |
+| <img src="dist/code/lyrics-light.webp" alt="Viết code (light)" width="240"> | <img src="dist/code/lyrics-dark.webp" alt="Viết code (dark)" width="240"> | **Viết code**<br>`code` | Mỗi câu gõ ra như một dòng lệnh, có số dòng, màu theo app. | 1 | [skin.zip](dist/code/skin.zip) |
 | <img src="dist/garden/lyrics-light.webp" alt="Vườn hoa (light)" width="240"> | <img src="dist/garden/lyrics-dark.webp" alt="Vườn hoa (dark)" width="240"> | **Vườn hoa**<br>`garden` | Flowers open beside the lyrics as they are sung; the seek bar is a flower bed and a watering can | 4 | [skin.zip](dist/garden/skin.zip) |
 | <img src="dist/lantern/lyrics-light.webp" alt="Đèn lồng Hội An (light)" width="240"> | <img src="dist/lantern/lyrics-dark.webp" alt="Đèn lồng Hội An (dark)" width="240"> | **Đèn lồng Hội An**<br>`lantern` | Old-town lanterns light up beside the lyrics as they are sung; the seek bar is a lamp string and a boat | 2 | [skin.zip](dist/lantern/skin.zip) |
 | <img src="dist/letter/lyrics-light.webp" alt="Thư tay (light)" width="240"> | <img src="dist/letter/lyrics-dark.webp" alt="Thư tay (dark)" width="240"> | **Thư tay**<br>`letter` | Two people writing letters: blue and red ink, serif type | 1 | [skin.zip](dist/letter/skin.zip) |
