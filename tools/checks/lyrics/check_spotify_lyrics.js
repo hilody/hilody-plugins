@@ -48,7 +48,7 @@ test('plugin.json structure and fields', () => {
   assert.strictEqual(typeof manifest.metadata.version, 'number');
   assert.ok(Array.isArray(manifest.metadata.hosts));
   assert.ok(manifest.metadata.hosts.includes('open.spotify.com'));
-  assert.ok(manifest.metadata.hosts.includes('api.spotify.com'));
+  assert.ok(manifest.metadata.hosts.includes('api-partner.spotify.com'));
   assert.ok(manifest.metadata.hosts.includes('spclient.wg.spotify.com'));
   assert.strictEqual(manifest.script.search, 'search.js');
   assert.strictEqual(manifest.script.lyrics, 'lyrics.js');
@@ -170,24 +170,19 @@ test('missing sp_dc handling in search and lyrics', () => {
 // 4. search.js candidate mapping
 test('search.js maps track results correctly', () => {
   const vm = require('vm');
-  const mockTracks = [
-    {
-      id: 'track1',
-      name: 'Yesterday - Remastered 2009',
-      artists: [{ name: 'The Beatles' }],
-      album: { name: 'Help!' },
-      duration_ms: 125666
-    },
-    {
-      id: 'track2',
-      name: 'Shape of You',
-      artists: [{ name: 'Ed Sheeran' }],
-      album: { name: '÷ (Divide)' },
-      duration_ms: 233712
-    }
+  const track = (id, name, artists, album, ms) => ({ item: { data: {
+    id, name, artists: { items: artists.map((a) => ({ profile: { name: a } })) },
+    albumOfTrack: { name: album }, duration: { totalMilliseconds: ms }
+  } } });
+  const items = [
+    track('track1', 'Yesterday - Remastered 2009', ['The Beatles'], 'Help!', 125666),
+    track('track2', 'Shape of You', ['Ed Sheeran', 'Guest'], '÷ (Divide)', 233712),
+    { item: { data: { __typename: 'NotFound' } } }
   ];
+  const searches = [];
+  let answer = { status: 200, json: () => ({ data: { searchV2: { tracksV2: { items } } } }) };
 
-  const fetchMock = (url) => {
+  const fetchMock = (url, options) => {
     if (url.includes('/api/server-time')) {
       return { status: 200, json: () => ({ serverTime: 1793511565 }) };
     }
@@ -201,15 +196,9 @@ test('search.js maps track results correctly', () => {
         })
       };
     }
-    if (url.includes('/v1/search')) {
-      return {
-        status: 200,
-        json: () => ({
-          tracks: {
-            items: mockTracks
-          }
-        })
-      };
+    if (url === 'https://api-partner.spotify.com/pathfinder/v2/query') {
+      searches.push(options);
+      return answer;
     }
     return { status: 404 };
   };
@@ -231,6 +220,20 @@ test('search.js maps track results correctly', () => {
     album: 'Help!',
     durationMs: 125666
   });
+  assert.strictEqual(res.data[1].artist, 'Ed Sheeran, Guest');
+  assert.strictEqual(searches[0].method, 'POST');
+  assert.strictEqual(searches[0].headers.Authorization, 'Bearer mock_access_token');
+  assert.strictEqual(JSON.parse(searches[0].body).variables.searchTerm, 'Yesterday The Beatles');
+
+  // Spotify's failures are errors, never "no lyrics found".
+  for (const [status, kind] of [[429, 'rateLimited'], [412, 'server'], [500, 'server']]) {
+    answer = { status, header: () => null };
+    const failed = sandbox.execute({ title: 'x' });
+    assert.strictEqual(failed.ok, false);
+    assert.strictEqual(failed.kind, kind);
+  }
+  answer = { status: 200, json: () => ({ errors: [{ message: 'changed' }] }) };
+  assert.strictEqual(sandbox.execute({ title: 'x' }).kind, 'invalidResponse');
 });
 
 // 5. lyrics.js execution (timed, not found)

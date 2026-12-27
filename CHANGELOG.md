@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- **Spotify v10** — Finds songs again: Spotify's public API answers every web sign-in with “too many requests”, so the plugin now searches the way the web player does.
 - **Kuwo Music v20** — A song opened from a link shows its name, artist and cover instead of its number.
 - **NhacCuaTui v19** — Artist pages show the artist's own name and picture, also for artists without songs.
 - **SoundCloud v27** — The oldest songs, whose ID has fewer than five digits, play again.

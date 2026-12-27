@@ -904,12 +904,12 @@
     {
       "slug": "spotify",
       "name": "Spotify",
-      "version": 9,
+      "version": 10,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [
         "open.spotify.com",
-        "api.spotify.com",
+        "api-partner.spotify.com",
         "spclient.wg.spotify.com",
         "raw.githubusercontent.com"
       ],
