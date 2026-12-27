@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
-- **YouTube v39, YouTube Music v2** — Songs no longer fail with error 403 at random: YouTube refuses the audio of some anonymous visitors, so the plugin checks the link and takes another visitor. Songs also start with less data.
+- **YouTube v40, YouTube Music v3** — Songs no longer fail with error 403 at random: YouTube refuses the audio of some anonymous visitors, so the plugin checks the link and takes another visitor. Songs also start with less data.
 - **Spotify v10** — Finds songs again: Spotify's public API answers every web sign-in with “too many requests”, so the plugin now searches the way the web player does.
 - **Kuwo Music v20** — A song opened from a link shows its name, artist and cover instead of its number.
 - **NhacCuaTui v19** — Artist pages show the artist's own name and picture, also for artists without songs.
@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **5sing Kugou** — nothing could be found: the search server has no valid https certificate, and the app only calls https.
 
 ### Added
+- **YouTube v40** — Two new tabs, History and Subscriptions, for the account signed in inside Hilody. They appear after you turn on "Use the signed-in account" on the plugin page; the plugin now opens m.youtube.com in the app.
 - **Spotify v9** — can use the account signed in inside Hilody: turn on "Use the signed-in account" on the plugin page. With it off, the `sp_dc` cookie works as before.
 - **YouTube Music** — a music source of its own, next to YouTube: search by songs, videos, albums, artists and playlists, charts for 17 regions, moods and genres, radio, lyrics and `music.youtube.com` links.
 - **New models**: GPT-6.3 Astra (and in ChatGPT Translate GPT-6.2 Sol, 6.2 Astra, 5.2), Claude Opus 5.6 and Sonnet 5.6, Gemini Helium and 4 Neon, Kimi K3.2 Flash (the new default), K3.1 Pro and K3, GLM-5.4, 5.3, 5.3 Flash, 4.7 and 4.7 Flash, Mistral 5 Flash and Nano, Qwen 3.8 Flash, 3.7 Plus and 4 Max.

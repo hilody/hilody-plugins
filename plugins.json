@@ -1551,7 +1551,7 @@
     {
       "slug": "youtube",
       "name": "YouTube",
-      "version": 39,
+      "version": 40,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -1559,7 +1559,8 @@
         "*.ytimg.com",
         "yt3.googleusercontent.com",
         "*.googlevideo.com",
-        "music.youtube.com"
+        "music.youtube.com",
+        "m.youtube.com"
       ],
       "path": "dist/youtube/plugin.zip",
       "author": "Hilody Contributors",
@@ -1569,7 +1570,7 @@
     {
       "slug": "youtube-music",
       "name": "YouTube Music",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
