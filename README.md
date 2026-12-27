@@ -78,7 +78,7 @@ Official plugin repository for [Hilody](https://github.com/hilody/hilody) — co
 | SoundCloud | None | HLS AAC 160 kbps & MP3, search, explore, genres |
 | TikTok | None | TikTok audio feeds, categories & search |
 | VOV Live | None | Vietnamese VOD audiobooks, stories & radio shows, MP3 |
-| YouTube | None (history and subscriptions: signed-in account) | Audio-only streaming, search, discover, regional charts, watch history, subscriptions |
+| YouTube | None (history, subscriptions and playlists: signed-in account) | Audio-only streaming, search, discover, regional charts, watch history, subscriptions, your playlists |
 | YouTube Music | None | Songs, albums, artists, charts, moods & genres, radio, plain lyrics |
 | Zing Audio | None | Vietnamese audiobooks (truyện audio) |
 | ZingMP3 | None | Vietnamese catalog, charts & playlists, MP3 128 kbps |
