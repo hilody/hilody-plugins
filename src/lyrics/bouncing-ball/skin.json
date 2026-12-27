@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "bouncing-ball",
+  "version": 1,
+  "name": "Bóng nảy",
+  "author": "hilody",
+  "license": "CC0-1.0",
+  "description": "Đốm tròn nảy trên từng chữ đang hát, màu theo app.",
+  "preview": {
+    "lyrics": {
+      "light": "preview/lyrics-light.webp",
+      "dark": "preview/lyrics-dark.webp"
+    }
+  },
+  "lyrics": {
+    "kind": "list",
+    "reveal": "bounce"
+  }
+}

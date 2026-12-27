@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `sakura`, `sakura-strands`, `autumn`, `matrix` and `bubble` particles now cross the whole bar; new petal, maple leaf and character rain pictures, and `matrix` / `bubble` follow the music.
 
 ### Added
+- `bouncing-ball` (Bóng nảy) lyrics skin: a ball bounces on each word as it is sung. `tools/check.py` checks `"reveal": "bounce"` and the `ball` key.
 - Game dialogue lyrics skins: `pixel`, `anime`, `scroll` and `puppet`, with `tools/export_dialog.py` to export their pictures. `tools/check.py` checks `kind: "dialog"` (with `corners`) and knows the faces `alegreya` and `itim`; `letter` is set in Alegreya.
 - Code-editor lyrics skins: `code`, `neon-night`, `terminal`, `ruled-paper`, `web-page` and `bakery`. `tools/check.py` checks `kind: "list"` (keys and what they need, the scene, templates, images, contrast, the word being sung), knows the app's lyrics faces and refuses font files; `board` is set in VT323.
 - Lyrics skins: `letter` (two-sided chat) and `board` (rail line); `lantern` and `garden` are list skins that also draw a scene beside the lyrics. The tools check, build and list the `lyrics` part.

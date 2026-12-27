@@ -132,6 +132,27 @@
       }
     },
     {
+      "id": "bouncing-ball",
+      "name": "Bóng nảy",
+      "version": 1,
+      "schema": 1,
+      "author": "hilody",
+      "description": "Đốm tròn nảy trên từng chữ đang hát, màu theo app.",
+      "license": "CC0-1.0",
+      "parts": [
+        "lyrics"
+      ],
+      "path": "dist/bouncing-ball/skin.zip",
+      "size": 24008,
+      "sha256": "8c9ead46e88c5378e5266ef8f54be7f0f5d4d043615b88bd405bcccbea0750c3",
+      "preview": {
+        "lyrics": {
+          "light": "dist/bouncing-ball/lyrics-light.webp",
+          "dark": "dist/bouncing-ball/lyrics-dark.webp"
+        }
+      }
+    },
+    {
       "id": "brushstroke",
       "name": "Nét son",
       "version": 1,
