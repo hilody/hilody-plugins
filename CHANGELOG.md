@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
-- **YouTube v39, YouTube Music v2** — Songs no longer fail with error 403 at random: YouTube refuses the audio of some anonymous visitors, so the plugin checks the link and takes another visitor. Songs also start with less data.
+- **YouTube v40, YouTube Music v3** — Songs no longer fail with error 403 at random: YouTube refuses the audio of some anonymous visitors, so the plugin checks the link and takes another visitor. Songs also start with less data.
 - **Spotify v10** — Finds songs again: Spotify's public API answers every web sign-in with “too many requests”, so the plugin now searches the way the web player does.
 - **Kuwo Music v20** — A song opened from a link shows its name, artist and cover instead of its number.
 - **NhacCuaTui v19** — Artist pages show the artist's own name and picture, also for artists without songs.

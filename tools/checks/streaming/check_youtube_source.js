@@ -742,6 +742,7 @@ test('stream.js: a refused visitor is replaced, a good one is kept', () => {
   const robots = new Set();
   let made = 0;
   let sends = 0;
+  assert.strictEqual(fs.readFileSync(path.join(pluginDir, '..', 'youtube-music', 'src', 'stream.js'), 'utf8'), streamCode, 'YouTube Music plays the same way');
   const ctx = vm.createContext({
     Response: { success: (d) => ({ status: 'ok', data: d }), error: (m, o) => ({ status: 'scriptError', message: m, opts: o }) },
     load: () => {}, console, localConfig: { getItem: () => null },
@@ -771,6 +772,15 @@ test('stream.js: a refused visitor is replaced, a good one is kept', () => {
   assert.ok(play('jaFE9YH3Zmk', true).data.url.includes('v=v5&'), 'fresh takes a new visitor');
   robots.add('v5');
   assert.ok(play('_4DJkOUU648').data.url.includes('v=v6&'), 'a kept visitor taken for a robot is replaced');
+  // Kept one refused, the next too, the third taken for a robot: the refused link, not a crash.
+  refusedVisitors.add('v6').add('v7');
+  robots.add('v8');
+  assert.ok(play('nabLCezmvTE').data.url.includes('v=v7&'));
+  assert.strictEqual(ctx.cacheGet('st:nabLCezmvTE'), null);
+  for (let i = 9; i < 30; i++) robots.add('v' + i);
+  assert.strictEqual(play('HUTbH6ywrXk').opts.kind, 'auth', 'a robot each time');
+  assert.ok(sends <= 10);
+  robots.clear();
   for (let i = 6; i < 30; i++) refusedVisitors.add('v' + i);
   const last = play('kJQP7kiw5Fk');
   assert.strictEqual(last.status, 'ok', 'all refused: the app gets the last link and asks again');
