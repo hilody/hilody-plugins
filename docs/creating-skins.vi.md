@@ -137,6 +137,7 @@ Khai báo **đúng một** trong hai khoá `image` (dải ảnh sprite) hoặc `
   - `fps`: số nguyên `1..30` (mặc định `12`).
   - `tint`: `SkinColor`.
   - `paused`: số nguyên `0..frames-1` (mặc định `0`).
+  - `loop`: `[đầu, cuối]`, các khung lặp lại khi đang phát (`0 <= đầu <= cuối <= frames-1`, mặc định là mọi khung). Khung dừng là tư thế nghỉ thì để nó ngoài khoảng này, nếu không mỗi vòng nó lại hiện một lần. App bản cũ bỏ qua khoá này và lặp mọi khung.
 - **Lottie (`lottie`)**:
   - `lottie` *(bắt buộc)*: `assets/<tên>.json` (`[A-Za-z0-9_.-]{1,64}`, ≤ 256 KiB; kiểm tra theo danh sách cho phép nghiêm ngặt trong [`tools/lottie_rules.py`](../tools/lottie_rules.py): chỉ lớp shape (`ty: 4`) và null (`ty: 3`), 1–20 lớp với `ind` nguyên duy nhất và `parent` không vòng lặp, ≤ 300 khung hình với `ip < op`, `fr` `1..60`, khung vẽ `w`/`h` `1..1024`, `ddd` bằng `0` hoặc bỏ trống, `assets`/`fonts`/`chars` rỗng, độ sâu lồng nhau ≤ 32, ≤ 20.000 nút JSON, mọi số hữu hạn `|n| <= 1e5`, chỉ cho phép mục hình dạng `gr sh rc el sr fl st gf gs tr tm`, số đỉnh sao ≤ 64, số điểm gradient `1..16`, tay cầm easing `x` trong `0..1` và `y` trong `-1..2` với ≤ 64 đường cong khác nhau, không expression, matte, effect, slot, nét đứt hay lặp khoá).
   - `recolor`: `{ "<tênNhóm>": SkinColor }` (tối đa 8 tên nhóm, mỗi tên 1..64 đơn vị UTF-16 tồn tại dưới dạng `nm` của nhóm shape trong tệp Lottie).

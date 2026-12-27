@@ -137,6 +137,7 @@ Specify **exactly one** of `image` (sprite strip) or `lottie` (Lottie JSON):
   - `fps`: integer `1..30` (default `12`).
   - `tint`: `SkinColor`.
   - `paused`: integer `0..frames-1` (default `0`).
+  - `loop`: `[first, last]`, the frames repeated while playing (`0 <= first <= last <= frames-1`, default all). Leave the paused frame out when it is a resting pose, or it flashes once per round. Older app versions ignore this key and repeat every frame.
 - **Lottie (`lottie`)**:
   - `lottie` *(required)*: `assets/<name>.json` (`[A-Za-z0-9_.-]{1,64}`, ≤ 256 KiB; validated against the strict safe-subset whitelist in [`tools/lottie_rules.py`](../tools/lottie_rules.py): shape (`ty: 4`) and null (`ty: 3`) layers only, 1–20 layers with unique integer `ind` and acyclic `parent`, ≤ 300 frames with `ip < op`, `fr` `1..60`, canvas `w`/`h` `1..1024`, `ddd` `0` or omitted, empty `assets`/`fonts`/`chars`, max nesting depth 32, ≤ 20,000 JSON nodes, finite numbers `|n| <= 1e5`, allowed shape items `gr sh rc el sr fl st gf gs tr tm`, star points ≤ 64, gradient stops `1..16`, easing handles `x` in `0..1` and `y` in `-1..2` with ≤ 64 distinct curves, and no expressions, mattes, effects, slots, dashed strokes, or duplicate keys).
   - `recolor`: `{ "<groupName>": SkinColor }` (max 8 group names, each 1..64 UTF-16 code units matching a shape group `nm` in the Lottie file).

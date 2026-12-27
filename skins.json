@@ -218,7 +218,7 @@
     {
       "id": "cat",
       "name": "Mèo đi dạo",
-      "version": 3,
+      "version": 4,
       "schema": 1,
       "author": "hilody",
       "description": "Mèo con bước thong dong trên thanh mảnh, cuộn mình nằm ngủ khi tạm dừng.",
@@ -227,8 +227,8 @@
         "seekbar"
       ],
       "path": "dist/cat/skin.zip",
-      "size": 14929,
-      "sha256": "f21a391fa9e8ebc3460bd07b57e0b98d3dbfa751ec6f1ed84ebcdaca523bdb23",
+      "size": 14940,
+      "sha256": "3272b00722d21d858eab7835e24fbe9ae6bae41d185138054746a96255c4c1f7",
       "preview": {
         "seekbar": {
           "light": "dist/cat/seekbar-light.webp",
@@ -344,7 +344,7 @@
     {
       "id": "garden",
       "name": "Vườn hoa",
-      "version": 2,
+      "version": 4,
       "schema": 1,
       "author": "hilody",
       "description": "Kệ hoa cạnh lời, hát tới đâu hoa nở tới đó. Thanh tua là luống hoa và bình tưới.",
@@ -354,8 +354,8 @@
         "lyrics"
       ],
       "path": "dist/garden/skin.zip",
-      "size": 166377,
-      "sha256": "439617aec6ed7d0b583fac191ad1c8c55101c10064ed0069608296d10a5879aa",
+      "size": 180976,
+      "sha256": "dc13621a70e001b67c05889e56ef53b09ac5e1c846bfb0ed3de4d9672de01a22",
       "preview": {
         "seekbar": {
           "light": "dist/garden/seekbar-light.webp",
@@ -711,7 +711,7 @@
     {
       "id": "rocket",
       "name": "Tàu vũ trụ",
-      "version": 7,
+      "version": 8,
       "schema": 1,
       "author": "hilody",
       "description": "Tàu thám hiểm bay lướt trên đường sóng, động cơ phụt lửa khi lướt đi.",
@@ -720,8 +720,8 @@
         "seekbar"
       ],
       "path": "dist/rocket/skin.zip",
-      "size": 10414,
-      "sha256": "148ebd13bd824ab5b2a85f3c9a477d6d35be141005d8602863988b21f0a9e876",
+      "size": 10424,
+      "sha256": "f6057cd5e827d96f32b4fc58699744008d08681128556df8cf37053f5b553d2c",
       "preview": {
         "seekbar": {
           "light": "dist/rocket/seekbar-light.webp",

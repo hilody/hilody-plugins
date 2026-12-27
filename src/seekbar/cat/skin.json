@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "cat",
-  "version": 3,
+  "version": 4,
   "name": "Mèo đi dạo",
   "author": "hilody",
   "license": "CC0-1.0",
@@ -32,6 +32,10 @@
         0.95
       ],
       "tint": "onSurface",
+      "loop": [
+        1,
+        7
+      ],
       "paused": 0
     }
   }

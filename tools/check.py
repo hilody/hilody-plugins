@@ -105,7 +105,7 @@ KIND_KEYS = {
 }
 SEEKBAR_TOP_KEYS = {"track", "colors", "baseline", "glow", "thumb", "emitter"}
 MOTION_KEYS = {*THUMB_MOTION, "pulse", "grow"}
-SPRITE_KEYS = {"image", "frames", "fps", "size", "anchor", "tint", "paused"} | MOTION_KEYS
+SPRITE_KEYS = {"image", "frames", "fps", "size", "anchor", "tint", "paused", "loop"} | MOTION_KEYS
 LOTTIE_KEYS = {"lottie", "size", "anchor", "recolor", "paused"} | MOTION_KEYS
 EMITTER_KEYS = {"image", "tint", "size", "rate", "life", "velocity", "spin", "fade", "follow", "area"}
 SCENE_KEYS = {"kind", "rest", "played", "tileWidth", "restTint"}
@@ -440,6 +440,11 @@ def check_thumb(th, files: dict, used: set) -> None:
     p = th.get("paused", 0)
     if not is_int(p) or not 0 <= p <= frames - 1:
         bad("seekbar.thumb.paused", f"integer 0..{frames - 1}")
+    if "loop" in th:
+        loop = th["loop"]
+        if (not isinstance(loop, list) or len(loop) != 2 or not all(map(is_int, loop))
+                or not 0 <= loop[0] <= loop[1] <= frames - 1):
+            bad("seekbar.thumb.loop", f"[first, last] frame, 0..{frames - 1}")
 
 
 def check_emitter(em, files: dict, used: set) -> None:
