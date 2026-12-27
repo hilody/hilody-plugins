@@ -9,7 +9,7 @@ function execute(input) {
         return Response.error("Invalid Internet Archive URL", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
-    var cacheKey = "res2:" + parsed.identifier + ":" + (parsed.filename || "");
+    var cacheKey = "res3:" + parsed.identifier + ":" + (parsed.filename || "") + ":" + preferredAudioFormat();
     var cached = cacheGet(cacheKey);
     if (cached) {
         return Response.success(cached);
@@ -46,7 +46,7 @@ function execute(input) {
             }
         }
         var trackTitle = foundFile ? decodeHtml(foundFile.title || foundFile.name) : (parsed.filename || title);
-        var durSec = foundFile ? (parseFloat(foundFile.length || "0") || 0) : 0;
+        var durationMs = foundFile ? parseDurationMs(foundFile.length) : 0;
 
         var trackItem = {
             kind: "track",
@@ -57,21 +57,15 @@ function execute(input) {
             artworkUrl: artworkUrl,
             webUrl: "https://archive.org/details/" + encodeURIComponent(parsed.identifier)
         };
-        if (durSec > 0) trackItem.durationMs = Math.round(durSec * 1000);
+        if (durationMs > 0) trackItem.durationMs = durationMs;
         cacheSet(cacheKey, trackItem, 300000);
         return Response.success(trackItem);
     }
 
-    // Check count of audio files
-    var audioFiles = [];
-    for (var j = 0; j < files.length; j++) {
-        if (isAudioFile(files[j])) {
-            audioFiles.push(files[j]);
-        }
-    }
+    var songs = groupSongs(files, preferredAudioFormat());
 
     var resolvedItem;
-    if (audioFiles.length > 1) {
+    if (songs.length > 1) {
         resolvedItem = {
             kind: "album",
             id: parsed.identifier,
@@ -82,18 +76,17 @@ function execute(input) {
             webUrl: "https://archive.org/details/" + encodeURIComponent(parsed.identifier)
         };
     } else {
-        var firstAudio = audioFiles[0];
-        var singleDur = firstAudio ? (parseFloat(firstAudio.length || "0") || 0) : 0;
+        var song = songs[0];
         resolvedItem = {
             kind: "track",
-            id: parsed.identifier + (firstAudio ? (":" + firstAudio.name) : ""),
+            id: parsed.identifier + (song ? (":" + song.name) : ""),
             title: title,
             artist: artist,
             artists: artists,
             artworkUrl: artworkUrl,
             webUrl: "https://archive.org/details/" + encodeURIComponent(parsed.identifier)
         };
-        if (singleDur > 0) resolvedItem.durationMs = Math.round(singleDur * 1000);
+        if (song && song.durationMs > 0) resolvedItem.durationMs = song.durationMs;
     }
 
     cacheSet(cacheKey, resolvedItem, 300000);

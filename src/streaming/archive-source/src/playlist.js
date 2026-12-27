@@ -9,7 +9,7 @@ function execute(input) {
         return Response.error("Missing Internet Archive playlist ID", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
-    var cacheKey = "pl2:" + parsed.identifier;
+    var cacheKey = "pl3:" + parsed.identifier + ":" + preferredAudioFormat();
     var cached = cacheGet(cacheKey);
     if (cached) {
         return Response.success(cached);
@@ -32,31 +32,7 @@ function execute(input) {
     var artist = artistLine(artists);
     var artworkUrl = "https://archive.org/services/img/" + encodeURIComponent(parsed.identifier);
     var files = (json && Array.isArray(json.files)) ? json.files : [];
-    var items = [];
-
-    for (var i = 0; i < files.length; i++) {
-        var f = files[i];
-        if (!isAudioFile(f)) continue;
-
-        var fName = f.name;
-        var trackTitle = decodeHtml(f.title || fName.replace(/\.[a-zA-Z0-9]+$/, ""));
-        var trackArtists = archiveArtists(f.creator);
-        if (!trackArtists.length) trackArtists = artists;
-        var trackArtist = artistLine(trackArtists);
-        var durSec = parseFloat(f.length || "0") || 0;
-
-        var card = {
-            kind: "track",
-            id: parsed.identifier + ":" + fName,
-            title: trackTitle,
-            artist: trackArtist,
-            artists: trackArtists,
-            artworkUrl: artworkUrl,
-            webUrl: "https://archive.org/details/" + encodeURIComponent(parsed.identifier)
-        };
-        if (durSec > 0) card.durationMs = Math.round(durSec * 1000);
-        items.push(card);
-    }
+    var items = trackCards(parsed.identifier, files, artists, artworkUrl);
 
     var result = {
         kind: "playlist",

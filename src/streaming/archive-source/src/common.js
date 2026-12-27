@@ -252,3 +252,70 @@ function findBestAudioFile(files, preferredFormat) {
 
     return audioList[0];
 }
+
+// `length` is seconds ("243.04") or a clock ("04:03", "1:02:03"). Anything else is no duration.
+function parseDurationMs(length) {
+    var match = /^(?:(?:(\d+):)?(\d+):)?(\d+(?:\.\d+)?)$/.exec(trimText(length));
+    if (!match) return 0;
+    var seconds = (Number(match[1] || 0) * 60 + Number(match[2] || 0)) * 60 + Number(match[3]);
+    return Math.round(seconds * 1000);
+}
+
+function preferredAudioFormat() {
+    if (typeof localConfig === "undefined" || !localConfig) return null;
+    return localConfig.getItem("audioFormat");
+}
+
+// One entry per song. The formats of a song share the file name up to the extension and
+// the bitrate suffix. `original` is not the key: it can name a source that was never
+// uploaded, or junk shared by unrelated files.
+function groupSongs(files, preferredFormat) {
+    var groups = {};
+    var keys = [];
+    for (var i = 0; i < files.length; i++) {
+        if (!isAudioFile(files[i])) continue;
+        var key = "=" + files[i].name.replace(/\.[a-z0-9]+$/i, "").replace(/_(?:64kb|128kb|vbr)$/i, "").toLowerCase();
+        if (!groups[key]) {
+            groups[key] = [];
+            keys.push(key);
+        }
+        groups[key].push(files[i]);
+    }
+
+    return keys.map(function (k) {
+        var group = groups[k];
+        var file = findBestAudioFile(group, preferredFormat);
+        // Ogg derivatives often carry no title: borrow what the chosen file lacks.
+        function field(name) {
+            if (file[name]) return file[name];
+            for (var j = 0; j < group.length; j++) {
+                if (group[j][name]) return group[j][name];
+            }
+            return "";
+        }
+        return {
+            name: file.name,
+            title: field("title"),
+            creator: field("creator"),
+            durationMs: parseDurationMs(field("length"))
+        };
+    });
+}
+
+function trackCards(identifier, files, albumArtists, artworkUrl) {
+    return groupSongs(files, preferredAudioFormat()).map(function (song) {
+        var artists = archiveArtists(song.creator);
+        if (!artists.length) artists = albumArtists;
+        var card = {
+            kind: "track",
+            id: identifier + ":" + song.name,
+            title: decodeHtml(song.title || song.name.replace(/\.[a-zA-Z0-9]+$/, "")),
+            artist: artistLine(artists),
+            artists: artists,
+            artworkUrl: artworkUrl,
+            webUrl: "https://archive.org/details/" + encodeURIComponent(identifier)
+        };
+        if (song.durationMs > 0) card.durationMs = song.durationMs;
+        return card;
+    });
+}
