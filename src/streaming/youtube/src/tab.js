@@ -289,10 +289,16 @@ function signInFailure() {
 }
 
 // A page of the signed-in account. Nothing of it is cached or logged.
-function signedInPage(path) {
+// `token` asks for a later page, which YouTube also answers to a plain GET.
+function signedInPage(path, token) {
+    var more = "";
+    if (token) {
+        var value = encodeURIComponent(token.replace(/%3D/gi, "="));
+        more = "?ctoken=" + value + "&continuation=" + value;
+    }
     var res;
     try {
-        res = fetch(MOBILE_BASE + path, {
+        res = fetch(MOBILE_BASE + path + more, {
             headers: { "X-Hilody-Session": "1", "User-Agent": MOBILE_USER_AGENT, "Accept-Language": YT_PREFERRED_HL }
         });
     } catch (e) {
@@ -367,7 +373,43 @@ function parseSubscribedChannel(row) {
     });
 }
 
-var MAX_HISTORY_CARDS = 100;
+// The app takes 200 cards a page. `next` is "<cards already shown>:<token of that page>".
+var MAX_OWN_CARDS = 200;
+
+// Walks one page of the account: visit(name, read) returns a card, null for
+// anything else, or false to leave the rest to the next page. Answers { failure } or { next, html }; `add` gets each new card.
+function walkOwnPage(path, next, names, visit, add) {
+    var cursor = /^(\d{1,5}):([\w%=-]*)$/.exec(next || "");
+    var skip = cursor ? Number(cursor[1]) : 0;
+    var token = cursor ? cursor[2] : "";
+    var wrap = signedInPage(path, token);
+    if (wrap.failure) return wrap;
+    var seen = {};
+    var count = 0;
+    var after = null;
+    var full = false;
+    eachRenderer(wrap.html, names + "|continuationItemRenderer", function(name, read) {
+        // Full: only the title of the last day, which follows its videos, is still needed.
+        if (full && name !== "itemSectionHeaderRenderer") return name !== "itemSectionRenderer";
+        if (name === "continuationItemRenderer") {
+            var following = extractContinuationToken({ continuationItemRenderer: read() });
+            if (following && following !== token) after = "0:" + following;
+            return true;
+        }
+        var card = visit(name, read);
+        if (card === false || (card && !seen[card.id] && count >= skip + MAX_OWN_CARDS)) {
+            after = count + ":" + token;
+            full = true;
+            return card !== false;
+        }
+        if (!card || seen[card.id]) return true;
+        seen[card.id] = true;
+        if (++count > skip) add(card);
+        return true;
+    });
+    return { next: after, html: wrap.html };
+}
+
 var HISTORY_PARSERS = {
     videoWithContextRenderer: parseMobileVideo,
     videoRenderer: parseCardFromVideoRenderer,
@@ -375,59 +417,48 @@ var HISTORY_PARSERS = {
     lockupViewModel: parseCardFromLockup
 };
 
-// Watched videos, one section per day as on the site. The first page only:
-// more needs a POST, which a signed-in request may not send.
-function buildHistoryPage() {
-    var wrap = signedInPage("/feed/history");
-    if (wrap.failure) return wrap;
-    var sections = [];
-    var day = null;
-    var seen = {};
-    var count = 0;
-    var names = ["itemSectionRenderer", "itemSectionHeaderRenderer"].concat(Object.keys(HISTORY_PARSERS)).join("|");
-    eachRenderer(wrap.html, names, function(name, read) {
-        if (name === "itemSectionRenderer" && count >= MAX_HISTORY_CARDS) return false;
-        if (name === "itemSectionRenderer" || !day) {
-            day = { title: "History", layout: "list", items: [] };
-            sections.push(day);
-        }
-        if (name === "itemSectionRenderer") return true;
-        if (name === "itemSectionHeaderRenderer") {
-            var header = read();
-            day.title = (header && getTextValue(header.title)) || day.title;
-            return true;
-        }
-        // Full: only the title of the last day, which follows its videos, is still needed.
-        if (count >= MAX_HISTORY_CARDS) return true;
-        var card = HISTORY_PARSERS[name](read());
-        if (!card || card.kind !== "track" || seen[card.id]) return true;
-        seen[card.id] = true;
-        day.items.push(card);
-        count++;
-        return true;
-    });
-    sections = sections.filter(function(section) { return section.items.length > 0; }).slice(0, 20);
-    if (!sections.length) {
-        return { failure: Response.error("No watched videos found (" + rendererNames(wrap.html) + ")", { kind: ERROR_KIND.UNAVAILABLE }) };
-    }
-    return { page: { sections: sections, next: null } };
+function hasItems(section) {
+    return section.items.length > 0;
 }
 
-function buildSubscriptionsPage() {
-    var wrap = signedInPage("/feed/channels");
-    if (wrap.failure) return wrap;
-    var items = [];
-    var seen = {};
-    eachRenderer(wrap.html, "channelListItemRenderer|compactChannelRenderer|channelRenderer", function(name, read) {
-        var card = parseSubscribedChannel(read());
-        if (!card || seen[card.id]) return true;
-        seen[card.id] = true;
-        return items.push(card) < 200;
-    });
-    if (!items.length) {
-        return { failure: Response.error("No subscriptions found (" + rendererNames(wrap.html) + ")", { kind: ERROR_KIND.UNAVAILABLE }) };
+// Watched videos, one section per day as on the site; the app takes 20 sections a page.
+function buildHistoryPage(next) {
+    var sections = [];
+    var day = null;
+    function startDay() {
+        // A later page may go on with the last day: no title of our own there.
+        day = next ? { layout: "list", items: [] } : { title: "History", layout: "list", items: [] };
+        sections.push(day);
     }
-    return { page: { items: items, next: null } };
+    var names = ["itemSectionRenderer", "itemSectionHeaderRenderer"].concat(Object.keys(HISTORY_PARSERS)).join("|");
+    var walk = walkOwnPage("/feed/history", next, names, function(name, read) {
+        if (name === "itemSectionRenderer" && sections.filter(hasItems).length >= 20) return false;
+        if (name === "itemSectionRenderer" || !day) startDay();
+        if (name === "itemSectionRenderer") return null;
+        if (name === "itemSectionHeaderRenderer") {
+            var header = read();
+            var title = header && getTextValue(header.title);
+            if (title) day.title = title;
+            return null;
+        }
+        var card = HISTORY_PARSERS[name](read());
+        return card && card.kind === "track" ? card : null;
+    }, function(card) { day.items.push(card); });
+    if (walk.failure) return walk;
+    sections = sections.filter(hasItems);
+    if (sections.length) return { page: { sections: sections, next: walk.next } };
+    if (next) return { page: { items: [], next: walk.next } };
+    return { failure: Response.error("No watched videos found (" + rendererNames(walk.html) + ")", { kind: ERROR_KIND.UNAVAILABLE }) };
+}
+
+function buildSubscriptionsPage(next) {
+    var items = [];
+    var walk = walkOwnPage("/feed/channels", next, "channelListItemRenderer|compactChannelRenderer|channelRenderer",
+        function(name, read) { return parseSubscribedChannel(read()); },
+        function(card) { items.push(card); });
+    if (walk.failure) return walk;
+    if (items.length || next) return { page: { items: items, next: walk.next } };
+    return { failure: Response.error("No subscriptions found (" + rendererNames(walk.html) + ")", { kind: ERROR_KIND.UNAVAILABLE }) };
 }
 
 var MAX_MORE_PAGE_CARDS = 200;
@@ -494,7 +525,7 @@ function execute(input) {
     }
     // Before the cache: what the user watched stays out of the plugin's storage.
     if (which === "history" || which === "subscriptions") {
-        var own = which === "history" ? buildHistoryPage() : buildSubscriptionsPage();
+        var own = (which === "history" ? buildHistoryPage : buildSubscriptionsPage)(trimText(input.next || ""));
         return own.failure || Response.success(own.page);
     }
     var region = getChartRegion();

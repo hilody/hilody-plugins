@@ -1219,10 +1219,26 @@ test('history and subscriptions ask for the session, keep nothing and report a m
     [['Today', ['aaaaaaaaaaa', 'bbbbbbbbbbb']], ['Yesterday', ['ccccccccccc']]]);
   assert.deepStrictEqual(['title', 'artist', 'durationMs'].map((k) => watched.data.sections[0].items[1][k]),
     ['Song "B" {', 'Some Channel', 185000]);
-  const many = (n) => Array.from({ length: n }, (_, i) => video('v' + String(i).padStart(10, '0'), 'Song'));
-  const long = JSON.stringify({ contents: [day('Today', many(150)), day('Yesterday', [video('zzzzzzzzzzz', 'Song Z')])] });
-  answer = () => ({ status: 200, text: () => `<script>var ytInitialData = ${long};</script>` });
-  assert.deepStrictEqual(run('history').data.sections.map((s) => [s.title, s.items.length]), [['Today', 100]]);
+  // A long history goes on: the rest of a page over the app's 200 cards, then YouTube's own next page.
+  const more = { continuationItemRenderer: { continuationEndpoint: { continuationCommand: { token: 'TOK%3D%3D' } } } };
+  const long = JSON.stringify({ contents: [
+    day('Today', Array.from({ length: 250 }, (_, i) => video('v' + String(i).padStart(10, '0'), 'Song'))),
+    day('Yesterday', [video('zzzzzzzzzzz', 'Song Z')]), more] });
+  const second = JSON.stringify({ contents: [day('Yesterday', [video('yyyyyyyyyyy', 'Song Y')]), day('Older', [video('xxxxxxxxxxx', 'Song X')])] });
+  answer = (url) => ({ status: 200, text: () => (`<script>var ytInitialData = ${url.includes('ctoken') ? second : long};</script>`) });
+  const pages = [];
+  for (let next = ''; next !== null && pages.length < 5;) {
+    const got = JSON.parse(JSON.stringify(ctx.execute({ input: 'history', next }))).data;
+    pages.push(got.sections.map((s) => [s.title, s.items.length]));
+    next = got.next;
+  }
+  assert.deepStrictEqual(pages, [[['Today', 200]], [['Today', 50], ['Yesterday', 1]], [['Yesterday', 1], ['Older', 1]]]);
+  assert.strictEqual(calls[calls.length - 1].url, 'https://m.youtube.com/feed/history?ctoken=TOK%3D%3D&continuation=TOK%3D%3D');
+  const days = JSON.stringify({ contents: Array.from({ length: 25 }, (_, i) => day('Day ' + i, [video('d' + String(i).padStart(10, '0'), 'Song')])) });
+  answer = () => ({ status: 200, text: () => `<script>var ytInitialData = ${days};</script>` });
+  const first = run('history').data;
+  assert.deepStrictEqual([first.sections.length, first.next], [20, '20:']);
+  assert.strictEqual(ctx.execute({ input: 'history', next: first.next }).data.sections.length, 5);
   calls.length = 1;
   answer = (url) => ({ status: 200, text: () => channels });
   const subs = run('subscriptions');
