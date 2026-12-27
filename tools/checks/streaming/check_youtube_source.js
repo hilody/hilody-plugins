@@ -735,6 +735,49 @@ test('stream.js: expiresAtMs, fresh bypasses cache, and fresh error evicts cache
   assert.ok(fetchCount > 0, 'Cache was evicted, must attempt network instead of returning old URL');
 });
 
+// 7b. stream.js: YouTube refuses the audio of some visitors
+test('stream.js: a refused visitor is replaced, a good one is kept', () => {
+  const store = {};
+  const refusedVisitors = new Set(['v1', 'v2']);
+  const robots = new Set();
+  let made = 0;
+  let sends = 0;
+  const ctx = vm.createContext({
+    Response: { success: (d) => ({ status: 'ok', data: d }), error: (m, o) => ({ status: 'scriptError', message: m, opts: o }) },
+    load: () => {}, console, localConfig: { getItem: () => null },
+    cacheStorage: { getItem: (k) => store[k] || null, setItem: (k, v) => { store[k] = v; }, removeItem: (k) => { delete store[k]; } },
+    fetch: (url, options) => {
+      if (++sends > 10) { const e = new Error('too many'); e.name = 'TooManyRequestsError'; throw e; }
+      const answer = (status, body) => ({ status, ok: status < 400, text: () => JSON.stringify(body) });
+      if (url.includes('/visitor_id')) return answer(200, { responseContext: { visitorData: 'v' + ++made } });
+      if (url.includes('/player')) {
+        if (robots.has(options.headers['X-Goog-Visitor-Id'])) return answer(200, { playabilityStatus: { status: 'LOGIN_REQUIRED', reason: 'not a robot' } });
+        return answer(200, { playabilityStatus: { status: 'OK' }, streamingData: { adaptiveFormats: [
+          { mimeType: 'audio/webm', bitrate: 1, contentLength: '5000', url: 'https://rr1.googlevideo.com/videoplayback?v=' + options.headers['X-Goog-Visitor-Id'] + '&expire=' + (Math.floor(Date.now() / 1000) + 21600) }] } });
+      }
+      assert.strictEqual(options.headers.Range, 'bytes=4998-4999');
+      return answer(refusedVisitors.has(/v=(v\d+)/.exec(url)[1]) ? 403 : 206, '');
+    },
+  });
+  vm.runInContext(commonCode, ctx);
+  vm.runInContext(streamCode, ctx);
+  const play = (id, fresh) => { sends = 0; return ctx.execute({ id, fresh }); };
+
+  assert.ok(play('CHw1b_1LVBA').data.url.includes('v=v3&'));
+  assert.ok(play('dQw4w9WgXcQ').data.url.includes('v=v3&'), 'the good visitor is used for the next song');
+  assert.strictEqual(sends, 2);
+  refusedVisitors.add('v3');
+  assert.ok(play('jaFE9YH3Zmk').data.url.includes('v=v4&'), 'a kept visitor that is refused later is replaced');
+  assert.ok(play('jaFE9YH3Zmk', true).data.url.includes('v=v5&'), 'fresh takes a new visitor');
+  robots.add('v5');
+  assert.ok(play('_4DJkOUU648').data.url.includes('v=v6&'), 'a kept visitor taken for a robot is replaced');
+  for (let i = 6; i < 30; i++) refusedVisitors.add('v' + i);
+  const last = play('kJQP7kiw5Fk');
+  assert.strictEqual(last.status, 'ok', 'all refused: the app gets the last link and asks again');
+  assert.strictEqual(ctx.cacheGet('st:kJQP7kiw5Fk'), null);
+  assert.strictEqual(ctx.cacheGet('visitor'), null);
+});
+
 // 8. Cache storage: cacheStorage vs localStorage and quota resilience
 test('cacheStorage vs localStorage fallback and quota handling', () => {
   const cacheStore = {};

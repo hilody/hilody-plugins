@@ -29,6 +29,80 @@ function selectBestAudioFormat(formats, preferLowQuality) {
     return audioOnly[0];
 }
 
+// A new anonymous visitor; the watch page has one too, in a far larger answer.
+function newVisitor() {
+    var rsp = fetch(YT_BASE + "/youtubei/v1/visitor_id?prettyPrint=false", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ context: { client: buildPlayerClientContext(VISIONOS_CLIENT) } })
+    });
+    var json = safeJsonParse(rsp.text());
+    var visitor = json && json.responseContext && json.responseContext.visitorData;
+    if (visitor) return visitor;
+    var page = fetch(YT_BASE + "/embed/jNQXAC9IVRw", { headers: buildPreferredHeaders() });
+    return extractWebClientConfigFromHtml(page.text()).visitorData;
+}
+
+// Whether YouTube refuses the end of this audio.
+function isRefused(found) {
+    var size = Number(found.format.contentLength) || 0;
+    if (size < 2) return false;
+    var rsp = fetch(found.format.url, {
+        headers: { "User-Agent": found.client.userAgent, "Range": "bytes=" + (size - 2) + "-" + (size - 1) }
+    });
+    return rsp.status === 403 || rsp.status === 410;
+}
+
+// The best audio of the first client that has one: { format, client } or { message, kind }.
+function findAudio(videoId, visitor, preferLow) {
+    function failure(message, kind) {
+        return { message: message, kind: kind };
+    }
+    var clients = [VISIONOS_CLIENT, ANDROID_VR_CLIENT, ANDROID_LEGACY_CLIENT];
+    var lastError = null;
+
+    for (var c = 0; c < clients.length; c++) {
+        var client = clients[c];
+        var playerResult = postPlayer(videoId, { visitorData: visitor }, client);
+        var playerJson = playerResult.json || {};
+        var playability = playerJson.playabilityStatus || {};
+        var status = playability.status || "";
+        var reason = playability.reason || "";
+
+        if (status === "LOGIN_REQUIRED") {
+            if (/tuổi|age|robot|xác nhận|sign in/i.test(reason)) {
+                return failure("Age-restricted or verification required: " + reason, ERROR_KIND.AUTH);
+            }
+            lastError = "Sign-in required: " + reason;
+            continue;
+        }
+
+        if (playerJson.videoDetails && (playerJson.videoDetails.isLive || playerJson.videoDetails.isLiveContent)) {
+            return failure("Livestream audio is not supported", ERROR_KIND.UNSUPPORTED);
+        }
+
+        if (status && status !== "OK") {
+            if (status === "UNPLAYABLE" || status === "GEO_RESTRICTED" || /chặn|vùng|quốc gia|country/i.test(reason)) {
+                return failure("Video unavailable or region-restricted: " + (reason || status), ERROR_KIND.UNAVAILABLE);
+            }
+            lastError = "YouTube playback error: " + (reason || status);
+            continue;
+        }
+
+        var streamingData = playerJson.streamingData || {};
+        var adaptive = streamingData.adaptiveFormats || [];
+        var formats = streamingData.formats || [];
+        var allFormats = adaptive.concat(formats);
+
+        var best = selectBestAudioFormat(allFormats, preferLow);
+        if (best && best.url) {
+            return { format: best, client: client };
+        }
+    }
+
+    return failure(lastError || "No playable audio stream found", ERROR_KIND.UNSUPPORTED);
+}
+
 function execute(input) {
     input = input || {};
     var isFresh = false;
@@ -66,34 +140,6 @@ function execute(input) {
         }
     }
 
-    // 1. Fetch watch context (HTML)
-    var watchUrl = YT_BASE + "/watch?v=" + videoId + "&hl=" + YT_PREFERRED_HL + "&gl=" + YT_PREFERRED_GL;
-    var watchRsp = fetch(watchUrl, { headers: buildPreferredHeaders() });
-    var watchHtml = watchRsp.text();
-    var config = extractWebClientConfigFromHtml(watchHtml);
-    var sts = Number(matchValue(watchHtml, /"STS"\s*:\s*(\d+)/) || 0);
-
-    var contextInfo = {
-        apiKey: config.apiKey,
-        visitorData: config.visitorData,
-        signatureTimestamp: sts
-    };
-
-    if (!contextInfo.apiKey || !contextInfo.visitorData) {
-        var embedUrl = YT_BASE + "/embed/" + videoId;
-        var embedRsp = fetch(embedUrl, { headers: buildPreferredHeaders() });
-        var embedHtml = embedRsp.text();
-        var embedConfig = extractWebClientConfigFromHtml(embedHtml);
-        if (!contextInfo.apiKey) contextInfo.apiKey = embedConfig.apiKey;
-        if (!contextInfo.visitorData) contextInfo.visitorData = embedConfig.visitorData;
-    }
-
-    // 2. Try Innertube player clients
-    var clients = [VISIONOS_CLIENT, ANDROID_VR_CLIENT, ANDROID_LEGACY_CLIENT];
-    var chosenFormat = null;
-    var chosenClient = null;
-    var lastError = null;
-
     var qualityPref = "";
     try {
         if (typeof localConfig !== "undefined" && localConfig.getItem) {
@@ -102,50 +148,38 @@ function execute(input) {
     } catch (e) {}
     var preferLow = /saver|tiết kiệm|low/i.test(qualityPref);
 
-    for (var c = 0; c < clients.length; c++) {
-        var client = clients[c];
-        var playerResult = postPlayer(videoId, contextInfo, client);
-        var playerJson = playerResult.json || {};
-        var playability = playerJson.playabilityStatus || {};
-        var status = playability.status || "";
-        var reason = playability.reason || "";
-
-        if (status === "LOGIN_REQUIRED") {
-            if (/tuổi|age|robot|xác nhận|sign in/i.test(reason)) {
-                return fail("Age-restricted or verification required: " + reason, ERROR_KIND.AUTH);
+    // YouTube refuses the audio of about one anonymous visitor in four, whatever the
+    // song, only past its first bytes: check the link and go on with another visitor.
+    // A visitor that works is kept.
+    var found = null;
+    var refused = false;
+    var visitor = isFresh ? "" : cacheGet("visitor");
+    var kept = Boolean(visitor);
+    for (var attempt = 0; attempt < 3; attempt++) {
+        try {
+            if (!visitor) visitor = newVisitor();
+            found = findAudio(videoId, visitor, preferLow);
+            // A kept visitor that YouTube now takes for a robot gets one replacement.
+            if (found.kind === ERROR_KIND.AUTH && kept) {
+                kept = false;
+                cacheRemove("visitor");
+                visitor = "";
+                continue;
             }
-            lastError = "Sign-in required: " + reason;
-            continue;
-        }
-
-        if (playerJson.videoDetails && (playerJson.videoDetails.isLive || playerJson.videoDetails.isLiveContent)) {
-            return fail("Livestream audio is not supported", ERROR_KIND.UNSUPPORTED);
-        }
-
-        if (status && status !== "OK") {
-            if (status === "UNPLAYABLE" || status === "GEO_RESTRICTED" || /chặn|vùng|quốc gia|country/i.test(reason)) {
-                return fail("Video unavailable or region-restricted: " + (reason || status), ERROR_KIND.UNAVAILABLE);
-            }
-            lastError = "YouTube playback error: " + (reason || status);
-            continue;
-        }
-
-        var streamingData = playerJson.streamingData || {};
-        var adaptive = streamingData.adaptiveFormats || [];
-        var formats = streamingData.formats || [];
-        var allFormats = adaptive.concat(formats);
-
-        var best = selectBestAudioFormat(allFormats, preferLow);
-        if (best && best.url) {
-            chosenFormat = best;
-            chosenClient = client;
+            if (found.message) return fail(found.message, found.kind);
+            refused = isRefused(found);
+        } catch (e) {
+            // Out of requests: the app asks again when it is refused the last link.
+            if (!found || !found.format) throw e;
             break;
         }
+        if (!refused) break;
+        cacheRemove("visitor");
+        visitor = "";
     }
-
-    if (!chosenFormat || !chosenFormat.url) {
-        return fail(lastError || "No playable audio stream found", ERROR_KIND.UNSUPPORTED);
-    }
+    if (!refused && visitor) cacheSet("visitor", visitor, 6 * 60 * 60 * 1000);
+    var chosenFormat = found.format;
+    var chosenClient = found.client;
 
     var expireMatch = String(chosenFormat.url || "").match(/[?&]expire=(\d+)/);
     var nowMs = Date.now();
@@ -174,10 +208,10 @@ function execute(input) {
         ttlMs = Math.min(30 * 60 * 1000, expiresAtMs - nowMs - 60000);
     }
 
-    if (ttlMs > 0) {
+    if (ttlMs > 0 && !refused) {
         cacheSet(cacheKey, result, ttlMs);
     } else if (isFresh) {
-        // If expired or expiring immediately, clear old entry
+        // If refused, expired or expiring immediately, clear old entry
         cacheRemove(cacheKey);
     }
 
