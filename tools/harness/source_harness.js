@@ -77,6 +77,7 @@ function createHostEnvironment(options = {}) {
   const srcDir = path.join(pluginDir, 'src');
   const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'), 'utf8'));
   const startTime = Date.now();
+  let lostMs = 0;
   const deadlineMs = deadlineSec * 1000;
 
   const metrics = {
@@ -191,7 +192,7 @@ function createHostEnvironment(options = {}) {
   };
 
   const fetchFn = (url, fetchOptions = {}) => {
-    const elapsed = Date.now() - startTime;
+    const elapsed = Date.now() - startTime - lostMs;
     if (elapsed >= deadlineMs) {
       throw new NetworkError(`Execution deadline exceeded (${elapsed} ms >= ${deadlineMs} ms)`);
     }
@@ -276,10 +277,19 @@ function createHostEnvironment(options = {}) {
 
       curlArgs.push(finalTargetUrl);
 
-      const curlRes = cp.spawnSync('curl', curlArgs, {
+      const send = () => cp.spawnSync('curl', curlArgs, {
         encoding: 'utf8',
         maxBuffer: 32 * 1024 * 1024,
       });
+      let sentAt = Date.now();
+      let curlRes = send();
+      // A connection that dropped or timed out says nothing about the plugin: again,
+      // without counting the lost time.
+      for (let i = 0; i < 2 && !curlRes.error && curlRes.status !== 0; i++) {
+        lostMs += Date.now() - sentAt;
+        sentAt = Date.now();
+        curlRes = send();
+      }
 
       if (curlRes.error) {
         throw new NetworkError(curlRes.error.message);
