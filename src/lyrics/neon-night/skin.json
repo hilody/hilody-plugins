@@ -10,7 +10,9 @@
     "lyrics": "preview/lyrics.webp"
   },
   "lyrics": {
-    "kind": "code",
+    "kind": "list",
+    "align": "start",
+    "reveal": "type",
     "font": "jetbrainsMono",
     "statement": "{artist}.{fn}(\"{text}\");",
     "comment": "// {text}",
@@ -36,19 +38,19 @@
         "#120a24"
       ],
       "text": "#fff3fb",
-      "primary": "#8fdcff",
-      "secondary": "#ffc98a",
       "function": "#ff8ed2",
       "code": "#a78cc6",
       "comment": "#c3b0e4",
       "line": "#57206c",
-      "accent": "#ff4fb4",
-      "pattern": "#7a2a86"
+      "pattern": "#7a2a86",
+      "artist": "#8fdcff",
+      "primary": "#ff4fb4"
     },
     "pictures": [
       "assets/moon.png",
       "assets/planet.png",
       "assets/bolt.png"
-    ]
+    ],
+    "numbers": true
   }
 }

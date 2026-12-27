@@ -48,9 +48,11 @@
     }
   },
   "lyrics": {
-    "kind": "scene",
-    "rest": "assets/lyrics-rest.webp",
-    "played": "assets/lyrics-played.webp",
-    "tileHeight": 360
+    "kind": "list",
+    "scene": {
+      "rest": "assets/lyrics-rest.webp",
+      "played": "assets/lyrics-played.webp",
+      "tileHeight": 360
+    }
   }
 }

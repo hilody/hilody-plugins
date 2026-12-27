@@ -117,19 +117,34 @@ FONT_FILES = (".ttf", ".otf", ".ttc", ".woff", ".woff2")
 # kind -> (its own keys besides kind and font, the colours it draws)
 LYRICS_KINDS = {
     "chat": ({"colors"}, {"primary", "secondary"}),
-    "route": ({"colors"}, {"primary"}),
-    "scene": ({"rest", "played", "tileHeight", "restTint"}, set()),
-    "code": ({"colors", "dark", "statement", "comment", "functions", "numbers", "activeLine", "caret",
-              "texture", "glow", "pictures"}, set()),
+    "route": ({"colors", "align"}, {"primary"}),
+    "list": ({"align", "reveal", "past", "upcoming", "gap", "activeLine", "activeWord", "statement",
+              "comment", "functions", "numbers", "caret", "texture", "glow", "pictures", "colors",
+              "dark", "scene"}, set()),
     "dialog": ({"colors", "dark", "frame", "mark", "portrait", "scene", "corners"}, set()),
 }
-# `code`, as the app's lyrics_code_read.dart and lyrics_spec.dart. The app swaps a wrong value for a
-# default; here it is an error.
-CODE_FIXED_COLOURS = ("background", "text", "line", "pattern")
-CODE_SIDE_COLOURS = ("primary", "secondary", "function", "code", "comment", "accent")
-CODE_ACTIVE_LINES = ("band", "marker", "pill", "none")
+LYRICS_ALIGNS = ("start", "center")
+# `list`, as the app's lyrics_list_read.dart and lyrics_spec.dart. The app drops a wrong value or a key
+# that does not go with the others and warns; here it is an error.
+LIST_CHOICES = {
+    "reveal": ("sweep", "type"),
+    "past": ("dim", "hide"),
+    "upcoming": ("dim", "hide"),
+    "gap": ("notes", "dots"),
+    "activeLine": ("fill", "band", "marker", "fade", "none"),
+    "texture": ("halo", "scanlines", "ruled", "guides", "dots"),
+}
+# Keys, textures and colours that say something only about typed words.
+TYPED_KEYS = ("statement", "functions", "comment", "numbers", "caret", "pictures")
+TYPED_TEXTURES = ("ruled", "guides")
+TYPED_COLOURS = ("artist", "function", "code")
+LIST_FIXED_COLOURS = ("background", "text", "line", "pattern")
+LIST_SIDE_COLOURS = ("primary", "comment", *TYPED_COLOURS)
+# The only keys beside a scene, and the only keys inside it.
+SCENE_SKIN_KEYS = ("kind", "font", "scene", "align", "reveal", "colors", "dark")
+LYRICS_SCENE_KEYS = ("rest", "played", "tileHeight", "restTint")
+WORD_MARKS = ("none", "pill", "underline")
 CODE_CARETS = ("bar", "block", "underline")
-CODE_TEXTURES = ("halo", "scanlines", "ruled", "guides", "dots")
 CODE_STATEMENT_CAP, CODE_HEAD_CAP, CODE_COMMENT_CAP = 48, 32, 16
 CODE_FUNCTION_CAP, CODE_FUNCTION_LETTERS, CODE_PICTURE_CAP = 16, 12, 6
 CODE_IMAGE_SIDE, CODE_GLOW_CAP = 96, 8
@@ -505,7 +520,7 @@ def check_seekbar(s, files: dict, used: set) -> None:
         check_emitter(s["emitter"], files, used)
 
 
-# ---- code skin rules --------------------------------------------------------------------------
+# ---- list skin rules --------------------------------------------------------------------------
 
 def _luminance(rgb: int) -> float:
     def linear(c: int) -> float:
@@ -563,21 +578,19 @@ def _hex_int(path: str, v) -> int:
     return int(v[1:], 16)
 
 
-def check_code_colours(path: str, c: dict, active_line: str, texture: str | None) -> None:
-    """One theme: every colour, then each against every ground it can stand on."""
-    for k in c:
-        if k not in CODE_FIXED_COLOURS + CODE_SIDE_COLOURS:
-            bad(f"{path}.{k}", "unknown colour")
-    if "background" not in c:
-        bad(f"{path}.background", "required once a skin sets a colour")
+def check_list_colours(path: str, c: dict, active_line: str, texture: str | None) -> tuple:
+    """One theme with a ground of its own, each colour against every ground it can stand on.
+
+    Returns the grounds of the words (without the texture) and the words' colour.
+    """
     stops = c["background"] if isinstance(c["background"], list) else [c["background"]]
     if not 1 <= len(stops) <= 3:
         bad(f"{path}.background", "1 to 3 colours")
     stops = [_hex_int(f"{path}.background", v) for v in stops]
     fixed = {k: _hex_int(f"{path}.{k}", c[k]) for k in ("text", "line", "pattern") if k in c}
-    for k in CODE_SIDE_COLOURS:
-        if k in c:
-            colour(f"{path}.{k}", c[k])
+    # Nothing marks the line then, so no words stand on its colour.
+    if active_line == "none":
+        fixed.pop("line", None)
 
     # Each stop and seven points on the way to the next.
     bare = []
@@ -598,21 +611,60 @@ def check_code_colours(path: str, c: dict, active_line: str, texture: str | None
             bad(f"{path}.{key}", f"contrast {worst:.2f}:1, needs {least}:1 on its grounds")
 
     if "text" in fixed:
-        need("text", fixed["text"], grounds, CODE_TEXT_CONTRAST)
-    elif max(min(contrast(ink, g) for g in grounds) for ink in (0x000000, 0xFFFFFF)) < CODE_TEXT_CONTRAST:
-        bad(f"{path}.background", f"neither black nor white reads {CODE_TEXT_CONTRAST}:1 on every ground")
+        words = fixed["text"]
+        need("text", words, grounds, CODE_TEXT_CONTRAST)
+    else:
+        words = max((0x000000, 0xFFFFFF), key=lambda ink: min(contrast(ink, g) for g in grounds))
+        if min(contrast(words, g) for g in grounds) < CODE_TEXT_CONTRAST:
+            bad(f"{path}.background", f"neither black nor white reads {CODE_TEXT_CONTRAST}:1 on every ground")
     # Under a marker only the words stand on the line's colour.
     beside = bare + ([] if active_line == "marker" else line) + patterned
-    for k in CODE_SIDE_COLOURS:
+    for k in LIST_SIDE_COLOURS:
         v = c.get(k)
         # A theme role is not known here; the app measures it when drawing.
         if not isinstance(v, str) or not HEX.match(v):
             continue
         rgb = int(v[1:], 16)
-        if k == "accent":
+        if k == "primary":
             need(k, rgb, bare, CODE_SIDE_CONTRAST)
         else:
             need(k, rgb, beside, CODE_TEXT_CONTRAST if k == "comment" else CODE_SIDE_CONTRAST)
+    return bare + line, words
+
+
+def check_word(word: dict, theme: tuple | None, primary) -> None:
+    """The colours of the word being sung, as the app's activeWordColours.
+
+    [theme] is (grounds, words) of a theme with a ground of its own, else None; [primary] its accent.
+    """
+    rgb = lambda v: int(v[1:], 16) if isinstance(v, str) and HEX.match(v) else None
+    color, mark_color, accent = rgb(word.get("color")), rgb(word.get("markColor")), rgb(primary)
+    mark = word.get("mark", "none")
+    grounds, words = theme if theme else ([], 0x000000)
+
+    def reads(ink: int, on: list[int]) -> bool:
+        return all(contrast(ink, g) >= CODE_TEXT_CONTRAST for g in on)
+
+    def fail(key: str, why: str) -> None:
+        bad(f"lyrics.activeWord.{key}", why)
+
+    if mark == "pill":
+        # A theme role is not known here: the pill is then the accent, else the words.
+        fill = next(v for v in (mark_color, accent, words) if v is not None)
+        if color is None or reads(color, [fill]):
+            return
+        if mark_color is not None:
+            fail("markColor", f"color does not read {CODE_TEXT_CONTRAST}:1 on it")
+        if accent is not None:
+            fail("color", f"does not read {CODE_TEXT_CONTRAST}:1 on the pill")
+        return
+    # Without a ground of the skin's own only a pill's is known.
+    if not theme:
+        return
+    if mark == "underline" and mark_color is not None and min(contrast(mark_color, g) for g in grounds) < CODE_SIDE_CONTRAST:
+        fail("markColor", f"contrast under {CODE_SIDE_CONTRAST}:1 on the grounds of the words")
+    if color is not None and not reads(color, grounds):
+        fail("color", f"does not read {CODE_TEXT_CONTRAST}:1 on the grounds of the words")
 
 
 def _check_code_image(path: str, img, files: dict, used: set) -> None:
@@ -621,10 +673,23 @@ def _check_code_image(path: str, img, files: dict, used: set) -> None:
         bad(path, f"{img} is {w}x{h}, each side must be at most {CODE_IMAGE_SIDE} px")
 
 
-def check_code(s: dict, files: dict, used: set) -> None:
-    for key, allowed in (("activeLine", CODE_ACTIVE_LINES), ("texture", CODE_TEXTURES)):
+def check_list(s: dict, files: dict, used: set) -> None:
+    for key, allowed in LIST_CHOICES.items():
         if key in s and s[key] not in allowed:
             bad(f"lyrics.{key}", f"must be one of {list(allowed)}")
+    typed = s.get("reveal") == "type"
+    if not typed:
+        for key in TYPED_KEYS:
+            if key in s:
+                bad(f"lyrics.{key}", 'needs "reveal": "type"')
+        if s.get("texture") in TYPED_TEXTURES:
+            bad("lyrics.texture", f'{s["texture"]} needs "reveal": "type"')
+    else:
+        if "gap" in s:
+            bad("lyrics.gap", 'does not go with "reveal": "type"')
+        if s.get("align") == "center":
+            bad("lyrics.align", 'center does not go with "reveal": "type"')
+
     if "numbers" in s and not isinstance(s["numbers"], bool):
         bad("lyrics.numbers", "must be a boolean")
     if "glow" in s and not (is_num(s["glow"]) and 0 <= s["glow"] <= CODE_GLOW_CAP):
@@ -642,16 +707,43 @@ def check_code(s: dict, files: dict, used: set) -> None:
                     or any(unicodedata.category(c)[0] not in "LMN" for c in n) or RIGHT_TO_LEFT.search(n)):
                 bad("lyrics.functions", f"{n!r}: 1 to {CODE_FUNCTION_LETTERS} letters or digits, left to right")
 
+    dark = _object("lyrics.dark", s.get("dark", {}), ("colors",))
     themes = {}
-    for key in ("colors", "dark"):
-        themes[key] = s.get(key, {})
-        if not isinstance(themes[key], dict):
-            bad(f"lyrics.{key}", "must be an object")
-    active_line, texture = s.get("activeLine", "band"), s.get("texture")
-    if themes["colors"]:
-        check_code_colours("lyrics.colors", themes["colors"], active_line, texture)
-    if themes["dark"]:
-        check_code_colours("lyrics.dark", themes["colors"] | themes["dark"], active_line, texture)
+    for path, value in (("lyrics.colors", s.get("colors", {})), ("lyrics.dark.colors", dark.get("colors", {}))):
+        themes[path] = _object(path, value, LIST_FIXED_COLOURS + LIST_SIDE_COLOURS)
+        for k, v in value.items():
+            if k in TYPED_COLOURS and not typed:
+                bad(f"{path}.{k}", 'needs "reveal": "type"')
+            if k in LIST_SIDE_COLOURS:
+                colour(f"{path}.{k}", v)
+    light, night = themes.values()
+    merged = {**light, **night}
+    active_line, texture = s.get("activeLine", "fill"), s.get("texture")
+
+    def read(path: str, own: dict, c: dict) -> tuple | None:
+        if "background" in c:
+            return check_list_colours(path, c, active_line, texture)
+        # `primary` alone stands on the ground of the cover.
+        if set(own) - {"primary"}:
+            bad(f"{path}.background", "required once a skin sets a colour other than primary")
+        return None
+
+    grounds = [(read("lyrics.colors", light, light), light.get("primary"))]
+    if night:
+        theme = read("lyrics.dark.colors", night, merged)
+        grounds.append((theme, merged.get("primary")) if theme else grounds[0])
+
+    if "activeWord" in s:
+        word = _object("lyrics.activeWord", s["activeWord"], ("color", "mark", "markColor"))
+        if "mark" in word and word["mark"] not in WORD_MARKS:
+            bad("lyrics.activeWord.mark", f"must be one of {list(WORD_MARKS)}")
+        for k in ("color", "markColor"):
+            if k in word:
+                colour(f"lyrics.activeWord.{k}", word[k])
+        if "markColor" in word and word.get("mark", "none") == "none":
+            bad("lyrics.activeWord.markColor", "needs a mark: pill or underline")
+        for theme, primary in grounds:
+            check_word(word, theme, primary if theme else light.get("primary"))
 
     if "caret" in s:
         caret = s["caret"]
@@ -809,8 +901,13 @@ def check_lyrics(s, files: dict, used: set) -> None:
     font = s.get("font", "sans")
     if not isinstance(font, str) or font not in LYRICS_FONTS:
         bad("lyrics.font", f"must be one of {sorted(LYRICS_FONTS)}")
-    if kind == "code":
-        check_code(s, files, used)
+    if "align" in s and s["align"] not in LYRICS_ALIGNS:
+        bad("lyrics.align", f"must be one of {list(LYRICS_ALIGNS)}")
+    if kind == "list":
+        if "scene" in s:
+            check_lyrics_scene(s, files, used)
+        else:
+            check_list(s, files, used)
         return
     if kind == "dialog":
         check_dialog(s, files, used)
@@ -823,16 +920,28 @@ def check_lyrics(s, files: dict, used: set) -> None:
             if k not in inks:
                 bad(f"lyrics.colors.{k}", f"not a colour of kind {kind}")
             colour(f"lyrics.colors.{k}", v)
-    if kind != "scene":
-        return
-    px = check_picture_pair("lyrics", s, files, used)
+
+
+def check_lyrics_scene(s: dict, files: dict, used: set) -> None:
+    """A `list` skin with pictures beside the lyrics: it draws its own rows."""
+    for k in s:
+        if k not in SCENE_SKIN_KEYS:
+            bad(f"lyrics.{k}", "does not go with lyrics.scene")
+    if s.get("reveal", "sweep") != "sweep":
+        bad("lyrics.reveal", "only sweep goes with lyrics.scene")
+    dark = _object("lyrics.dark", s.get("dark", {}), ("colors",))
+    for path, value in (("lyrics.colors", s.get("colors", {})), ("lyrics.dark.colors", dark.get("colors", {}))):
+        for k, v in _object(path, value, ("primary",)).items():
+            colour(f"{path}.{k}", v)
+    scene = _object("lyrics.scene", s["scene"], LYRICS_SCENE_KEYS)
+    px = check_picture_pair("lyrics.scene", scene, files, used)
     lo, hi = LYRICS_TILE_HEIGHT
-    tile = s.get("tileHeight")
+    tile = scene.get("tileHeight")
     if not is_num(tile) or not lo <= tile <= hi:
-        bad("lyrics.tileHeight", f"required number {lo}..{hi} (dp)")
-    check_aspect("lyrics.tileHeight", px, (LYRICS_SCENE_WIDTH, tile))
-    if "restTint" in s:
-        colour("lyrics.restTint", s["restTint"])
+        bad("lyrics.scene.tileHeight", f"required number {lo}..{hi} (dp)")
+    check_aspect("lyrics.scene.tileHeight", px, (LYRICS_SCENE_WIDTH, tile))
+    if "restTint" in scene:
+        colour("lyrics.scene.restTint", scene["restTint"])
 
 
 def thumb_reach(s: dict) -> tuple[float, float]:

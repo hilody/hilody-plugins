@@ -13,7 +13,9 @@
     }
   },
   "lyrics": {
-    "kind": "code",
+    "kind": "list",
+    "align": "start",
+    "reveal": "type",
     "font": "plexMono",
     "statement": "<{fn} class=\"{artist}\">{text}</{fn}>",
     "comment": "<!-- {text} -->",
@@ -31,28 +33,30 @@
         "#f6f9fd"
       ],
       "text": "#101a26",
-      "primary": "#9a4708",
-      "secondary": "#7a3aa8",
       "function": "#0a5fc0",
       "code": "#5a6878",
       "comment": "#466150",
       "line": "#dceafc",
-      "accent": "#0a6be0",
-      "pattern": "#c3d3e6"
+      "pattern": "#c3d3e6",
+      "artist": "#9a4708",
+      "primary": "#0a6be0"
     },
     "dark": {
-      "background": [
-        "#0e161f"
-      ],
-      "text": "#f3f8fd",
-      "primary": "#f3b37c",
-      "secondary": "#cfa6ff",
-      "function": "#76bdff",
-      "code": "#8b9cad",
-      "comment": "#92b79c",
-      "line": "#17304a",
-      "accent": "#4aa8ff",
-      "pattern": "#2b3f55"
-    }
+      "colors": {
+        "background": [
+          "#0e161f"
+        ],
+        "text": "#f3f8fd",
+        "function": "#76bdff",
+        "code": "#8b9cad",
+        "comment": "#92b79c",
+        "line": "#17304a",
+        "pattern": "#2b3f55",
+        "artist": "#f3b37c",
+        "primary": "#4aa8ff"
+      }
+    },
+    "numbers": true,
+    "activeLine": "band"
   }
 }

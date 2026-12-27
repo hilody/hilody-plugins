@@ -101,8 +101,8 @@
         "lyrics"
       ],
       "path": "dist/bakery/skin.zip",
-      "size": 17831,
-      "sha256": "91b9c8affc3b2990e5c761fbe9e970199ed27f9a66940999aa67b2d1db86550e",
+      "size": 17844,
+      "sha256": "0594ef69ececb1312aab0bc2b6dede5b665e153940d8d51f0d565a8798c68653",
       "preview": {
         "lyrics": {
           "light": "dist/bakery/lyrics.webp",
@@ -354,8 +354,8 @@
         "lyrics"
       ],
       "path": "dist/garden/skin.zip",
-      "size": 180976,
-      "sha256": "dc13621a70e001b67c05889e56ef53b09ac5e1c846bfb0ed3de4d9672de01a22",
+      "size": 180982,
+      "sha256": "741d9167c19d2b4819d65e9caab2750cca6493609fdc9090efb754302f7aa93f",
       "preview": {
         "seekbar": {
           "light": "dist/garden/seekbar-light.webp",
@@ -464,8 +464,8 @@
         "lyrics"
       ],
       "path": "dist/lantern/skin.zip",
-      "size": 276533,
-      "sha256": "67f0baf0df6ad02ca91262cafeacb080a457dfaf58d4d51a0e6c93220c3e088d",
+      "size": 276539,
+      "sha256": "d36a6bac94688102bfbc91e3191ae42e0f78d2ac4c36f4f594e9767ba18b98c4",
       "preview": {
         "seekbar": {
           "light": "dist/lantern/seekbar-light.webp",
@@ -594,8 +594,8 @@
         "lyrics"
       ],
       "path": "dist/neon-night/skin.zip",
-      "size": 16947,
-      "sha256": "ab1dc8916e9b15492427f57ab02c0f3e2dde88e744c98403e56f50ddb7845233",
+      "size": 16958,
+      "sha256": "e7bebcca171fb6577cea4af8269d59fa239ba81411fdc8ef882adbb6c1851eca",
       "preview": {
         "lyrics": {
           "light": "dist/neon-night/lyrics.webp",
@@ -741,8 +741,8 @@
         "lyrics"
       ],
       "path": "dist/ruled-paper/skin.zip",
-      "size": 28214,
-      "sha256": "89e57f5b8d6b9f0b2446ceb25c825ecd10cdfebfca36c355df9b9c0b45e2d700",
+      "size": 28247,
+      "sha256": "2b50f9583b639bb91b956a99229d260607b490465b76184728de39dbae675ae7",
       "preview": {
         "lyrics": {
           "light": "dist/ruled-paper/lyrics-light.webp",
@@ -951,8 +951,8 @@
         "lyrics"
       ],
       "path": "dist/terminal/skin.zip",
-      "size": 16463,
-      "sha256": "be956270e3fd12a3ebd32d00006c9fd1f32588ee1b9e20f5d80f51076c30c93d",
+      "size": 16469,
+      "sha256": "9466ce7b8ce4cce3f4a5f520c1ea454643eb072081e4116b866ede4c7f15968e",
       "preview": {
         "lyrics": {
           "light": "dist/terminal/lyrics.webp",
@@ -993,8 +993,8 @@
         "lyrics"
       ],
       "path": "dist/web-page/skin.zip",
-      "size": 27000,
-      "sha256": "06132efaa9cdda9c46e2cb1e600a8c63f0a973b3ae2583279cf2d22bb96a4f53",
+      "size": 27043,
+      "sha256": "42f88a6c2af58dd4a1ce53adc3acac45bbb25c9836718759876d59624434233c",
       "preview": {
         "lyrics": {
           "light": "dist/web-page/lyrics-light.webp",

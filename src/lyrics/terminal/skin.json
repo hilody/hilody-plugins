@@ -10,7 +10,9 @@
     "lyrics": "preview/lyrics.webp"
   },
   "lyrics": {
-    "kind": "code",
+    "kind": "list",
+    "align": "start",
+    "reveal": "type",
     "font": "vt323",
     "statement": "$ {fn} \"{text}\"",
     "comment": "# {text}",
@@ -23,8 +25,7 @@
       "call",
       "send"
     ],
-    "numbers": false,
-    "activeLine": "none",
+    "activeLine": "fade",
     "caret": "block",
     "texture": "scanlines",
     "glow": 6,
@@ -33,14 +34,13 @@
         "#040a06"
       ],
       "text": "#c8ffd4",
-      "primary": "#7ee29a",
-      "secondary": "#7ee29a",
       "function": "#5fe08a",
       "code": "#4fae6c",
       "comment": "#79c492",
       "line": "#0f2a18",
-      "accent": "#5fff97",
-      "pattern": "#0a1a0f"
+      "pattern": "#0a1a0f",
+      "artist": "#7ee29a",
+      "primary": "#5fff97"
     }
   }
 }

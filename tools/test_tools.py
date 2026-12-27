@@ -350,7 +350,8 @@ def lyrics_skin(kind: str = "scene", tile=360, px=(504, 1080)) -> tuple[dict, di
     f = {"preview/lyrics.webp": pv}
     m["lyrics"] = {"kind": kind}
     if kind == "scene":
-        m["lyrics"].update(rest="assets/r.png", played="assets/p.png", tileHeight=tile)
+        # A list skin with pictures beside the lyrics.
+        m["lyrics"] = {"kind": "list", "scene": {"rest": "assets/r.png", "played": "assets/p.png", "tileHeight": tile}}
         f["assets/r.png"] = make_png(*px)
         f["assets/p.png"] = make_png(*px)
     f["skin.json"] = json.dumps(m).encode("utf-8")
@@ -362,11 +363,14 @@ def test_lyrics_checks() -> None:
         assert check.validate("demo", m, f, expected_part="lyrics") == ["lyrics"]
 
     def fails(label: str, why: str, of: str = "scene", drop: str | None = None,
-              skin: tuple | None = None, **keys) -> None:
+              skin: tuple | None = None, pics: dict | None = None, **keys) -> None:
         m, f = skin or lyrics_skin(of)
         m["lyrics"].update(keys)
+        if pics is not None:
+            m["lyrics"]["scene"].update(pics)
         if drop:
-            del m["lyrics"][drop]
+            where = m["lyrics"] if drop == "kind" else m["lyrics"]["scene"]
+            del where[drop]
         try:
             check.validate("demo", m, f, expected_part="lyrics")
         except check.Problem as e:
@@ -379,10 +383,12 @@ def test_lyrics_checks() -> None:
         m["lyrics"].update(font=font, colors={"primary": "#2b4c8c", "secondary": "tertiary"})
         ok(m, f)
     m, f = lyrics_skin("route")
-    m["lyrics"]["colors"] = {"primary": "#c2570c"}
+    m["lyrics"].update(colors={"primary": "#c2570c"}, align="center")
     ok(m, f)
     m, f = lyrics_skin()
-    m["lyrics"]["restTint"] = "onSurface"
+    m["lyrics"]["scene"]["restTint"] = "onSurface"
+    m["lyrics"].update(align="center", reveal="sweep", font="serif", colors={"primary": "#ff0000"},
+                       dark={"colors": {"primary": "tertiary"}})
     ok(m, f)
     for tile, h in ((240, 720), (480, 1440)):
         ok(*lyrics_skin(tile=tile, px=(504, h)))
@@ -393,27 +399,36 @@ def test_lyrics_checks() -> None:
         f[name] = b"font"
         fails(name, "no font files", skin=(m, f))
 
-    fails("unknown key", "lyrics.glow: not a key", glow=1)
+    fails("unknown key", "lyrics.glow: does not go with lyrics.scene", glow=1)
     fails("unknown kind", "lyrics.kind", of="chat", kind="karaoke")
+    for old in ("scene", "code"):
+        fails(f"old kind {old}", "lyrics.kind", of="chat", kind=old)
     fails("kind list", "lyrics.kind", kind=[])
     fails("no kind", "lyrics.kind", of="chat", drop="kind")
     fails("font", "lyrics.font", font="Alegreya")
     fails("font list", "lyrics.font", font=[])
+    fails("align", "lyrics.align", of="route", align="end")
+    fails("align on chat", "lyrics.align: not a key", of="chat", align="start")
     fails("colors type", "lyrics.colors: must be an object", of="chat", colors="#000000")
     fails("colour value", "lyrics.colors.primary", of="chat", colors={"primary": "red"})
     fails("colour name", "lyrics.colors.current", of="chat", colors={"current": "#000000"})
     fails("route second colour", "lyrics.colors.secondary", of="route", colors={"secondary": "#000000"})
-    fails("scene colours", "lyrics.colors: not a key", colors={"primary": "#000000"})
-    for key, value in (("rest", "assets/r.png"), ("played", "assets/p.png"),
-                       ("tileHeight", 360), ("restTint", "onSurface")):
-        fails(f"{key} on chat", f"lyrics.{key}: not a key", of="chat", **{key: value})
+    fails("scene on chat", "lyrics.scene: not a key", of="chat", scene={})
+    for key, value in (("statement", "{text}"), ("activeWord", {}), ("gap", "dots"), ("activeLine", "fill")):
+        fails(f"scene + {key}", f"lyrics.{key}: does not go with lyrics.scene", **{key: value})
+    fails("scene + type", "lyrics.reveal", reveal="type")
+    fails("scene type", "lyrics.scene: must be an object", scene=1)
+    fails("scene key", "lyrics.scene.drift: unknown key", pics={"drift": 1})
+    fails("scene text colour", "lyrics.colors.text: unknown key", colors={"text": "#000000"})
+    fails("scene dark ground", "lyrics.dark.colors.background: unknown key",
+          dark={"colors": {"background": "#000000"}})
     fails("marker", "lyrics.marker: not a key", of="route", marker="assets/boat.png")
-    fails("no rest", "lyrics.rest", drop="rest")
-    fails("no played", "lyrics.played", drop="played")
-    fails("missing picture", "lyrics.played", played="assets/nope.png")
-    fails("tint value", "lyrics.restTint", restTint="red")
-    fails("no height", "lyrics.tileHeight", drop="tileHeight")
-    fails("height type", "lyrics.tileHeight", tileHeight="360")
+    fails("no rest", "lyrics.scene.rest", drop="rest")
+    fails("no played", "lyrics.scene.played", drop="played")
+    fails("missing picture", "lyrics.scene.played", pics={"played": "assets/nope.png"})
+    fails("tint value", "lyrics.scene.restTint", pics={"restTint": "red"})
+    fails("no height", "lyrics.scene.tileHeight", drop="tileHeight")
+    fails("height type", "lyrics.scene.tileHeight", pics={"tileHeight": "360"})
     # Pictures of the right aspect, so only the range can reject them.
     fails("too short", "240..480", skin=lyrics_skin(tile=239, px=(504, 717)))
     fails("too tall", "240..480", skin=lyrics_skin(tile=481, px=(504, 1443)))
@@ -438,10 +453,14 @@ def test_lyrics_checks() -> None:
 
 
 def code_skin() -> tuple[dict, dict[str, bytes]]:
-    """A code skin using every key, its colours readable on every ground."""
+    """A typed list skin using every key, its colours readable on every ground."""
     m, f = lyrics_skin("chat")
     m["lyrics"] = {
-        "kind": "code",
+        "kind": "list",
+        "reveal": "type",
+        "align": "start",
+        "past": "hide",
+        "upcoming": "hide",
         "font": "xanhMono",
         "statement": '{artist}.{fn}("{text}");',
         "comment": "// {text}",
@@ -453,8 +472,8 @@ def code_skin() -> tuple[dict, dict[str, bytes]]:
         "glow": 8,
         "pictures": ["assets/a.png"],
         "colors": {"background": ["#000000", "#101010"], "text": "#ffffff", "primary": "primary",
-                   "function": "#ffffff", "accent": "#ffffff", "line": "#202020", "pattern": "#181818"},
-        "dark": {"comment": "#cccccc"},
+                   "artist": "#ffffff", "function": "#ffffff", "line": "#202020", "pattern": "#181818"},
+        "dark": {"colors": {"comment": "#cccccc"}},
     }
     f["assets/c.png"] = make_png(96, 96)
     f["assets/a.png"] = make_png(8, 8)
@@ -514,12 +533,21 @@ def test_code_checks() -> None:
     fails("too many pictures", "at most 6", pictures=["assets/a.png"] * 7)
 
     black = {"background": "#000000"}
+    for key, value in (("background", "#000000"), ("secondary", "#ffffff"), ("accent", "#ffffff")):
+        fails(f"flat dark {key}", f"lyrics.dark.{key}: unknown key", dark={key: value})
+    for key in ("secondary", "accent"):
+        fails(f"old colour {key}", f"lyrics.colors.{key}: unknown key", colors=black | {key: "#ffffff"}, dark={})
+    ok(colors={"primary": "#ff0000"}, dark={})
+    ok(colors={"primary": "#000000"}, dark={})
+    fails("primary with text", "lyrics.colors.background: required",
+          colors={"primary": "#ff0000", "text": "#ffffff"}, dark={})
+    ok(colors={"primary": "#ffffff"}, dark={"colors": black})
     fails("colors type", "lyrics.colors: must be an object", colors="#000000", dark={})
     fails("dark type", "lyrics.dark: must be an object", dark=3)
     fails("colour key", "lyrics.colors.current", colors=black | {"current": "#ffffff"})
-    fails("dark colour key", "lyrics.dark.current", dark={"current": "#ffffff"})
+    fails("dark colour key", "lyrics.dark.colors.current", dark={"colors": {"current": "#ffffff"}})
     fails("no background", "lyrics.colors.background: required", colors={"text": "#ffffff"}, dark={})
-    fails("dark alone", "lyrics.dark.background: required", colors={}, dark={"text": "#ffffff"})
+    fails("dark alone", "lyrics.dark.colors.background: required", colors={}, dark={"colors": {"text": "#ffffff"}})
     for bg in ([], ["#000000"] * 4):
         fails(f"stops {len(bg)}", "1 to 3", colors={"background": bg}, dark={})
     fails("background role", "#rrggbb", colors={"background": "primary"}, dark={})
@@ -529,31 +557,109 @@ def test_code_checks() -> None:
 
     # On black: #757575 reads 4.56:1, #747474 4.49:1; #5a5a5a 3.03:1, #595959 2.98:1.
     for key, good, poor in (("text", "#757575", "#747474"), ("comment", "#757575", "#747474"),
-                            ("primary", "#5a5a5a", "#595959"), ("secondary", "#5a5a5a", "#595959"),
+                            ("primary", "#5a5a5a", "#595959"), ("artist", "#5a5a5a", "#595959"),
                             ("function", "#5a5a5a", "#595959"), ("code", "#5a5a5a", "#595959"),
-                            ("accent", "#5a5a5a", "#595959")):
+                            ):
         ok(colors=black | {key: good}, dark={})
         fails(f"{key} contrast", f"lyrics.colors.{key}: contrast", colors=black | {key: poor}, dark={})
     ok(colors=black, dark={})
     # No ink reads on both ends, and black on neither midpoint.
     fails("no ink", "neither black nor white", colors={"background": ["#000000", "#ffffff"]}, dark={})
     fails("between stops", "lyrics.colors.text", colors={"background": ["#ff0000", "#0080ff"], "text": "#000000"}, dark={})
-    fails("dark contrast", "lyrics.dark.text", dark={"text": "#111111"})
+    fails("dark contrast", "lyrics.dark.colors.text", dark={"colors": {"text": "#111111"}})
 
-    # A light line under the sung words: everything but the accent is read on it, the side colours
+    # A light line under the sung words: everything but the primary is read on it, the side colours
     # not under a marker.
     lit = black | {"text": "#ffffff", "line": "#777777"}
     fails("text on line", "lyrics.colors.text", colors=lit, dark={})
     lit = black | {"text": "#ffffff", "line": "#555555", "code": "#808080"}
     fails("side on line", "lyrics.colors.code", colors=lit, dark={})
     ok(colors=lit, dark={}, activeLine="marker")
-    ok(colors=black | {"line": "#555555", "accent": "#5a5a5a"}, dark={})
+    ok(colors=black | {"line": "#555555", "primary": "#5a5a5a"}, dark={})
+    # Without a mark nothing is drawn in the line's colour.
+    ok(colors=black | {"text": "#ffffff", "line": "#777777"}, dark={}, activeLine="none")
     # The texture's colour is a ground too, at its density; guides stand beside the words.
     dotted = black | {"text": "#ffffff", "pattern": "#999999"}
     fails("text on pattern", "lyrics.colors.text", colors=dotted, dark={})
     ok(colors=dotted, dark={}, texture="guides")
     fails("halo density", "lyrics.colors.text", colors=dotted | {"pattern": "#ffffff", "text": "#999999"}, dark={}, texture="halo")
     ok(colors=dotted, dark={}, texture="halo")
+
+
+def list_skin(**keys) -> tuple[dict, dict[str, bytes]]:
+    m, f = lyrics_skin("chat")
+    m["lyrics"] = {"kind": "list", **keys}
+    return m, f
+
+
+def test_list_checks() -> None:
+    def ok(**keys) -> None:
+        check.validate("demo", *list_skin(**keys), expected_part="lyrics")
+
+    def fails(why: str, **keys) -> None:
+        try:
+            ok(**keys)
+        except check.Problem as e:
+            assert why in str(e), f"got {e}, expected {why!r}"
+            return
+        raise AssertionError(f"passed, expected {why!r}: {keys}")
+
+    ok()
+    ok(align="center", reveal="sweep", past="hide", upcoming="hide", gap="dots", activeLine="marker",
+       texture="halo", glow=8, font="itim")
+    for key in ("reveal", "past", "upcoming", "gap", "activeLine", "texture", "align"):
+        fails(f"lyrics.{key}: must be one of", **{key: "wave"})
+        fails(f"lyrics.{key}: must be one of", **{key: []})
+    # The second wave of the contract is not in the app yet.
+    fails("lyrics.reveal", reveal="bounce")
+    fails("lyrics.ball: not a key", ball="dot")
+    fails("lyrics.secondary: not a key", secondary="#000000")
+
+    # Keys that need typed words, and those that do not go with them.
+    for key, value in (("statement", "{text}"), ("functions", ["a"]), ("comment", "{text}"),
+                       ("numbers", True), ("caret", "bar"), ("pictures", [])):
+        fails(f'lyrics.{key}: needs "reveal": "type"', **{key: value})
+    for texture in ("ruled", "guides"):
+        ok(reveal="type", texture=texture)
+        fails(f'lyrics.texture: {texture} needs', texture=texture)
+    black = {"background": "#000000"}
+    for key in ("artist", "function", "code"):
+        ok(reveal="type", colors=black | {key: "#ffffff"})
+        fails(f"lyrics.colors.{key}: needs", colors=black | {key: "#ffffff"})
+        fails(f"lyrics.dark.colors.{key}: needs", colors=black, dark={"colors": {key: "#ffffff"}})
+    fails("lyrics.align: center does not go", reveal="type", align="center")
+    fails("lyrics.gap: does not go", reveal="type", gap="notes")
+
+    # The word being sung.
+    ok(activeWord={})
+    ok(activeWord={"color": "#0a1440", "mark": "pill", "markColor": "#ffd54a"})
+    fails("lyrics.activeWord: must be an object", activeWord="pill")
+    fails("lyrics.activeWord.size: unknown key", activeWord={"size": 2})
+    fails("lyrics.activeWord.mark", activeWord={"mark": "wave"})
+    fails("lyrics.activeWord.color", activeWord={"color": "red"})
+    fails("lyrics.activeWord.markColor", activeWord={"mark": "pill", "markColor": "red"})
+    for mark in ({}, {"mark": "none"}):
+        fails("lyrics.activeWord.markColor: needs a mark", activeWord=mark | {"markColor": "#ffffff"})
+    # #757575 reads 4.56:1 on black, #747474 4.49:1.
+    pill = {"mark": "pill", "markColor": "#000000"}
+    ok(activeWord=pill | {"color": "#757575"})
+    fails("lyrics.activeWord.markColor: color does not read", activeWord=pill | {"color": "#747474"})
+    accent = {"primary": "#000000"}
+    ok(colors=accent, activeWord={"mark": "pill", "color": "#757575"})
+    fails("lyrics.activeWord.color", colors=accent, activeWord={"mark": "pill", "color": "#747474"})
+    # A pill of an accent not known here is left to the app; so are letters on the cover.
+    ok(activeWord={"mark": "pill", "color": "#747474"})
+    ok(activeWord={"color": "#000000"})
+    # On a ground of the skin's own: the letters need 4.5:1 and a rule 3:1, the sung line included.
+    ok(colors=black, activeWord={"color": "#757575"})
+    fails("lyrics.activeWord.color", colors=black, activeWord={"color": "#747474"})
+    fails("lyrics.activeWord.color", colors=black | {"line": "#222222"}, activeWord={"color": "#757575"})
+    ok(colors=black | {"line": "#222222"}, activeWord={"color": "#757575"}, activeLine="none")
+    ok(colors=black, activeWord={"mark": "underline", "markColor": "#5a5a5a"})
+    fails("lyrics.activeWord.markColor", colors=black, activeWord={"mark": "underline", "markColor": "#595959"})
+    # The dark theme is held to it too.
+    fails("lyrics.activeWord.color", colors={"background": "#ffffff"},
+          dark={"colors": {"background": "#000000"}}, activeWord={"color": "#000000"})
 
 
 def dialog_skin() -> tuple[dict, dict[str, bytes]]:
@@ -899,7 +1005,7 @@ def _two_part_skin() -> tuple[dict, dict[str, bytes]]:
     m, f = scene_skin()
     lm, lf = lyrics_skin()
     m["id"] = "duo"
-    m["lyrics"] = lm["lyrics"] | {"rest": "assets/lr.png", "played": "assets/lp.png"}
+    m["lyrics"] = lm["lyrics"] | {"scene": lm["lyrics"]["scene"] | {"rest": "assets/lr.png", "played": "assets/lp.png"}}
     m["preview"]["lyrics"] = {"light": "preview/lyrics-light.webp", "dark": "preview/lyrics-dark.webp"}
     f["preview/lyrics-light.webp"] = _make_tagged_webp(800, 320, b"LYRICS_L")
     f["preview/lyrics-dark.webp"] = _make_tagged_webp(800, 320, b"LYRICS_D")
@@ -1464,6 +1570,7 @@ def main() -> None:
     test_motion_checks()
     test_lyrics_checks()
     test_code_checks()
+    test_list_checks()
     test_dialog_checks()
     test_dialog_scene_seams()
     test_deterministic_build()

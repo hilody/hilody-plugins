@@ -10,7 +10,9 @@
     "lyrics": "preview/lyrics.webp"
   },
   "lyrics": {
-    "kind": "code",
+    "kind": "list",
+    "align": "start",
+    "reveal": "type",
     "font": "mplusCode",
     "statement": "{fn}({artist}, \"{text}\")",
     "comment": "# {text}",
@@ -24,7 +26,7 @@
       "pat",
       "share"
     ],
-    "activeLine": "pill",
+    "activeLine": "fill",
     "texture": "dots",
     "colors": {
       "background": [
@@ -32,14 +34,13 @@
         "#ffe9e0"
       ],
       "text": "#4a1f16",
-      "primary": "#a8326a",
-      "secondary": "#2f6b74",
       "function": "#a84a12",
       "code": "#94695a",
       "comment": "#7a5546",
       "line": "#ffd0d8",
-      "accent": "#e2486e",
-      "pattern": "#ffe0cc"
+      "pattern": "#ffe0cc",
+      "artist": "#a8326a",
+      "primary": "#e2486e"
     },
     "caret": {
       "image": "assets/berry.png"
@@ -48,6 +49,7 @@
       "assets/cat.png",
       "assets/cake.png",
       "assets/cup.png"
-    ]
+    ],
+    "numbers": true
   }
 }
