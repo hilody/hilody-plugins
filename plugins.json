@@ -1551,7 +1551,7 @@
     {
       "slug": "youtube",
       "name": "YouTube",
-      "version": 38,
+      "version": 39,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -1569,7 +1569,7 @@
     {
       "slug": "youtube-music",
       "name": "YouTube Music",
-      "version": 1,
+      "version": 2,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
