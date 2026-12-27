@@ -874,13 +874,19 @@ test('home.js returns tabs with no fetch and tab.js parses discover/chart/new', 
   const homeCtx = vm.createContext({
     Response: mockResponse,
     fetch: () => { fetchCalled++; throw new Error('home.js must not fetch'); },
+    localConfig: { getItem: (k) => (k === 'webSession' ? webSession : null) },
   });
+  let webSession = null;
   vm.runInContext(homeCode, homeCtx);
   const homeRes = homeCtx.execute({});
   assert.strictEqual(homeRes.status, 'ok');
   assert.strictEqual(fetchCalled, 0);
   assert.deepStrictEqual(Array.from(homeRes.data.map((t) => t.input)), ['discover', 'chart', 'new']);
   assert.ok(homeRes.data.every((t) => t.script === 'tab' && t.title && t.title.length <= 50));
+  webSession = true;
+  assert.deepStrictEqual(Array.from(homeCtx.execute({}).data.map((t) => t.input)),
+    ['discover', 'chart', 'new', 'history', 'subscriptions']);
+  assert.strictEqual(fetchCalled, 0);
 
   const chartItem = {
     thumbnail: { musicThumbnailRenderer: { thumbnail: { thumbnails: [
@@ -1167,6 +1173,70 @@ test('artist.js falls back to the channel page for a plain channel (live)', () =
   const bad = runScript('artist.js', { id: 'UC' + 'x'.repeat(22) }, { pluginSlug: 'youtube', deadlineSec: 40 });
   assert.strictEqual(bad.result.status, 'scriptError', 'unknown channel is an error, not an empty page');
   assert.ok(['unavailable', 'network'].includes(bad.result.opts && bad.result.opts.kind), 'error kind is unavailable or network');
+});
+
+// 11b. The tabs of the signed-in account
+test('history and subscriptions ask for the session, keep nothing and report a missing sign-in', () => {
+  const lockup = (id, title) => ({ lockupViewModel: {
+    contentId: id, contentType: 'LOCKUP_CONTENT_TYPE_VIDEO',
+    metadata: { lockupMetadataViewModel: { title: { content: title }, metadata: { contentMetadataViewModel: {
+      metadataRows: [{ metadataParts: [{ text: { content: 'Some Channel' } }] }] } } } },
+  } });
+  const day = (title, contents) => ({ itemSectionRenderer: { header: { itemSectionHeaderRenderer: { title: { runs: [{ text: title }] } } }, contents } });
+  const video = (id, title) => ({ videoRenderer: { videoId: id, title: { runs: [{ text: title }] }, ownerText: { runs: [{ text: 'Some Channel' }] } } });
+  const page = (data, signedIn = true) => `<script>ytcfg.set({"LOGGED_IN":${signedIn}});</script><script>var ytInitialData = ${JSON.stringify(data)};</script>`;
+  const history = page({ contents: [
+    day('Today', [lockup('aaaaaaaaaaa', 'Song A'), video('bbbbbbbbbbb', 'Song B')]),
+    day('Yesterday', [lockup('aaaaaaaaaaa', 'Song A'), lockup('ccccccccccc', 'Song C')]),
+    day('Older', []),
+  ] });
+  const channels = page({ contents: [
+    { channelRenderer: { channelId: 'UCaaaaaaaaaaaaaaaaaaaaaa', title: { simpleText: 'Artist A' } } },
+    { channelRenderer: { channelId: 'UCaaaaaaaaaaaaaaaaaaaaaa', title: { simpleText: 'Artist A' } } },
+    { channelRenderer: { channelId: 'UCbbbbbbbbbbbbbbbbbbbbbb', title: { simpleText: 'Artist B' } } },
+  ] });
+  const calls = [];
+  const stored = [];
+  const store = { getItem: () => null, setItem: (k) => stored.push(k), removeItem: () => {} };
+  let answer;
+  const ctx = vm.createContext({
+    Response: { success: (d) => ({ status: 'ok', data: d }), error: (m, o) => ({ status: 'scriptError', message: m, opts: o }) },
+    load: () => {}, localConfig: { getItem: () => null }, cacheStorage: store, localStorage: store,
+    fetch: (url, options) => { calls.push({ url, options }); return answer(url); },
+  });
+  vm.runInContext(commonCode, ctx);
+  vm.runInContext(fs.readFileSync(path.join(pluginDir, 'src', 'ytm.js'), 'utf8'), ctx);
+  vm.runInContext(fs.readFileSync(path.join(pluginDir, 'src', 'tab.js'), 'utf8'), ctx);
+  const run = (input) => JSON.parse(JSON.stringify(ctx.execute({ input })));
+
+  answer = (url) => ({ status: 200, text: () => (url.endsWith('/feed/history') ? history : channels) });
+  const watched = run('history');
+  assert.strictEqual(watched.status, 'ok');
+  assert.deepStrictEqual(watched.data.sections.map((s) => [s.title, s.items.map((i) => i.id)]),
+    [['Today', ['bbbbbbbbbbb', 'aaaaaaaaaaa']], ['Yesterday', ['ccccccccccc']]]);
+  const subs = run('subscriptions');
+  assert.deepStrictEqual(subs.data.items.map((i) => [i.kind, i.title]), [['artist', 'Artist A'], ['artist', 'Artist B']]);
+  assert.deepStrictEqual(calls.map((c) => c.url), ['https://www.youtube.com/feed/history', 'https://www.youtube.com/feed/channels']);
+  for (const { options } of calls) {
+    assert.strictEqual(options.headers['X-Hilody-Session'], '1');
+    assert.ok(!options.method);
+  }
+  assert.deepStrictEqual(stored, [], 'nothing of the account is stored');
+
+  const signedOut = [
+    () => ({ status: 200, text: () => page({ contents: [] }, false) }),
+    () => ({ status: 303, text: () => '' }),
+    () => { const e = new Error('no'); e.name = 'NotConsentedError'; throw e; },
+  ];
+  for (const a of signedOut) {
+    answer = a;
+    assert.strictEqual(run('history').opts.kind, 'auth');
+    assert.strictEqual(run('subscriptions').opts.kind, 'auth');
+  }
+  answer = () => ({ status: 200, text: () => '<html></html>' });
+  assert.strictEqual(run('history').opts.kind, 'invalidResponse');
+  answer = () => ({ status: 200, text: () => page({ contents: [] }) });
+  assert.strictEqual(run('subscriptions').opts.kind, 'unavailable');
 });
 
 // The app's own reader rules for home.js and every tab (ids, layouts, card

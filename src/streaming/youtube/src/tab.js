@@ -277,6 +277,83 @@ function buildNewReleasePage() {
     return { page: { items: items, next: null } };
 }
 
+// A desktop browser: YouTube sends other ones to its mobile site.
+var SIGNED_IN_USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+
+function signInFailure() {
+    return {
+        failure: Response.error("Sign in to YouTube under Open in app on the plugin page, then turn on the signed-in account", { kind: ERROR_KIND.AUTH })
+    };
+}
+
+// The data of a page of the signed-in account. Nothing of it is cached or logged.
+function signedInData(path) {
+    var res;
+    try {
+        res = fetch(YT_BASE + path, {
+            headers: { "X-Hilody-Session": "1", "User-Agent": SIGNED_IN_USER_AGENT, "Accept-Language": YT_PREFERRED_HL }
+        });
+    } catch (e) {
+        if (e && e.name === "NotConsentedError") return signInFailure();
+        throw e;
+    }
+    // Signed out, YouTube answers with the way to the sign-in page.
+    if ((res.status >= 300 && res.status < 400) || res.status === 401 || res.status === 403) return signInFailure();
+    if (res.status !== 200) {
+        return { failure: Response.error("YouTube HTTP " + res.status, { kind: ERROR_KIND.NETWORK }) };
+    }
+    var html = res.text();
+    if (/"LOGGED_IN":\s*false/.test(html)) return signInFailure();
+    var json = extractInitialDataFromHtml(html);
+    if (!json) {
+        return { failure: Response.error("YouTube changed this page", { kind: ERROR_KIND.INVALID_RESPONSE }) };
+    }
+    return { json: json };
+}
+
+// Watched videos, one section per day as on the site. The first page only:
+// more needs a POST, which a signed-in request may not send.
+function buildHistoryPage() {
+    var wrap = signedInData("/feed/history");
+    if (wrap.failure) return wrap;
+    var days = collectRenderers(wrap.json, "itemSectionRenderer");
+    var sections = [];
+    var seen = {};
+    for (var i = 0; i < days.length && sections.length < 20; i++) {
+        var header = days[i].header && days[i].header.itemSectionHeaderRenderer;
+        var items = parseCardsFromInitialData(days[i]).items.filter(function(card) {
+            if (card.kind !== "track" || seen[card.id]) return false;
+            seen[card.id] = true;
+            return true;
+        });
+        if (items.length) {
+            sections.push({ title: (header && getTextValue(header.title)) || "History", layout: "list", items: items });
+        }
+    }
+    if (!sections.length) {
+        return { failure: Response.error("No watched videos yet", { kind: ERROR_KIND.UNAVAILABLE }) };
+    }
+    return { page: { sections: sections, next: null } };
+}
+
+function buildSubscriptionsPage() {
+    var wrap = signedInData("/feed/channels");
+    if (wrap.failure) return wrap;
+    var channels = collectRenderers(wrap.json, "channelRenderer");
+    var items = [];
+    var seen = {};
+    for (var i = 0; i < channels.length && items.length < 200; i++) {
+        var card = parseCardFromChannelRenderer(channels[i]);
+        if (!card || seen[card.id]) continue;
+        seen[card.id] = true;
+        items.push(card);
+    }
+    if (!items.length) {
+        return { failure: Response.error("No subscriptions yet", { kind: ERROR_KIND.UNAVAILABLE }) };
+    }
+    return { page: { items: items, next: null } };
+}
+
 var MAX_MORE_PAGE_CARDS = 200;
 
 // "See all" of a YouTube / YouTube Music shelf. `which` is the JSON string
@@ -338,6 +415,11 @@ function execute(input) {
         var more = buildMorePage(which, trimText(input.next || ""));
         if (more.failure) return more.failure;
         return Response.success(more.page);
+    }
+    // Before the cache: what the user watched stays out of the plugin's storage.
+    if (which === "history" || which === "subscriptions") {
+        var own = which === "history" ? buildHistoryPage() : buildSubscriptionsPage();
+        return own.failure || Response.success(own.page);
     }
     var region = getChartRegion();
     var cacheKey = "tab3:" + which + ":" + region;

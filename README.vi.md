@@ -78,7 +78,7 @@ Kho plugin chính thức cho [Hilody](https://github.com/hilody/hilody) — bao 
 | SoundCloud | Không | HLS AAC 160 kbps & MP3, tìm kiếm, khám phá, thể loại |
 | TikTok | Không | Khám phá & tìm kiếm âm thanh TikTok theo danh mục |
 | VOV Live | Không | Sách nói, Đọc truyện đêm khuya & podcast VOD của VOV, MP3 |
-| YouTube | Không | Phát âm thanh từ YouTube, tìm kiếm, khám phá, bảng xếp hạng |
+| YouTube | Không (Đã xem và Đăng ký: tài khoản đã đăng nhập) | Phát âm thanh từ YouTube, tìm kiếm, khám phá, bảng xếp hạng, video đã xem, kênh đăng ký |
 | YouTube Music | Không | Bài hát, album, nghệ sĩ, bảng xếp hạng, tâm trạng & thể loại, radio, lời thường |
 | Zing Audio | Không | Kho truyện audio & sách nói tiếng Việt |
 | ZingMP3 | Không | Nhạc Việt, bảng xếp hạng & playlist, MP3 128 kbps |
