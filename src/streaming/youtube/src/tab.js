@@ -288,8 +288,8 @@ function signInFailure() {
     };
 }
 
-// The data of a page of the signed-in account. Nothing of it is cached or logged.
-function signedInData(path) {
+// A page of the signed-in account. Nothing of it is cached or logged.
+function signedInPage(path) {
     var res;
     try {
         res = fetch(MOBILE_BASE + path, {
@@ -306,17 +306,43 @@ function signedInData(path) {
     }
     var html = res.text();
     if (/"LOGGED_IN":\s*false/.test(html)) return signInFailure();
-    var json = extractInitialDataFromHtml(html);
-    if (!json) {
+    if (!INITIAL_DATA.test(html)) {
         return { failure: Response.error("YouTube changed this page", { kind: ERROR_KIND.INVALID_RESPONSE }) };
     }
-    return { json: json };
+    return { html: html };
+}
+
+var INITIAL_DATA = /ytInitialData['"]?\]?\s*=\s*(['"{])/;
+
+// Calls visit(name, read) for each renderer of the page whose name matches, in page
+// order, until it returns false; read() parses that renderer. The data is never
+// parsed whole: a long history would pass the 32 MiB a script may use.
+function eachRenderer(html, names, visit) {
+    var data = INITIAL_DATA.exec(html);
+    var quoted = data[1] !== "{";
+    var key = new RegExp("(?:\\\\x22|\\\\?\")(" + names + ")(?:\\\\x22|\\\\?\"):\\s*(\\\\x7b|\\{)", "g");
+    key.lastIndex = data.index;
+    var found;
+    while ((found = key.exec(html))) {
+        var at = key.lastIndex - found[2].length;
+        if (visit(found[1], function() { return readObject(html, at, quoted); }) === false) return;
+    }
+}
+
+function readObject(html, at, quoted) {
+    for (var size = 8192; size <= 1048576; size *= 2) {
+        var part = html.slice(at, at + size);
+        var raw = extractBalancedJson(quoted ? decodeJsStringLiteral("'" + part + "'") : part, 0);
+        if (raw) return safeJsonParse(raw);
+        if (at + size >= html.length) break;
+    }
+    return null;
 }
 
 // The names of what a page holds, for the log when nothing in it was understood.
-function rendererNames(json) {
+function rendererNames(html) {
     var names = {};
-    JSON.stringify(json).replace(/"(\w+(?:Renderer|ViewModel))":/g, function(all, name) { names[name] = true; return all; });
+    eachRenderer(html, "\\w+(?:Renderer|ViewModel)", function(name) { names[name] = true; });
     return Object.keys(names).slice(0, 12).join(", ");
 }
 
@@ -341,49 +367,65 @@ function parseSubscribedChannel(row) {
     });
 }
 
+var MAX_HISTORY_CARDS = 100;
+var HISTORY_PARSERS = {
+    videoWithContextRenderer: parseMobileVideo,
+    videoRenderer: parseCardFromVideoRenderer,
+    compactVideoRenderer: parseCardFromVideoRenderer,
+    lockupViewModel: parseCardFromLockup
+};
+
 // Watched videos, one section per day as on the site. The first page only:
 // more needs a POST, which a signed-in request may not send.
 function buildHistoryPage() {
-    var wrap = signedInData("/feed/history");
+    var wrap = signedInPage("/feed/history");
     if (wrap.failure) return wrap;
-    var days = collectRenderers(wrap.json, "itemSectionRenderer");
     var sections = [];
+    var day = null;
     var seen = {};
-    for (var i = 0; i < days.length && sections.length < 20; i++) {
-        var header = days[i].header && days[i].header.itemSectionHeaderRenderer;
-        var rows = collectRenderers(days[i], "videoWithContextRenderer").map(parseMobileVideo);
-        var items = rows.concat(parseCardsFromInitialData(days[i]).items).filter(function(card) {
-            if (!card || card.kind !== "track" || seen[card.id]) return false;
-            seen[card.id] = true;
-            return true;
-        });
-        if (items.length) {
-            sections.push({ title: (header && getTextValue(header.title)) || "History", layout: "list", items: items });
+    var count = 0;
+    var names = ["itemSectionRenderer", "itemSectionHeaderRenderer"].concat(Object.keys(HISTORY_PARSERS)).join("|");
+    eachRenderer(wrap.html, names, function(name, read) {
+        if (name === "itemSectionRenderer" && count >= MAX_HISTORY_CARDS) return false;
+        if (name === "itemSectionRenderer" || !day) {
+            day = { title: "History", layout: "list", items: [] };
+            sections.push(day);
         }
-    }
+        if (name === "itemSectionRenderer") return true;
+        if (name === "itemSectionHeaderRenderer") {
+            var header = read();
+            day.title = (header && getTextValue(header.title)) || day.title;
+            return true;
+        }
+        // Full: only the title of the last day, which follows its videos, is still needed.
+        if (count >= MAX_HISTORY_CARDS) return true;
+        var card = HISTORY_PARSERS[name](read());
+        if (!card || card.kind !== "track" || seen[card.id]) return true;
+        seen[card.id] = true;
+        day.items.push(card);
+        count++;
+        return true;
+    });
+    sections = sections.filter(function(section) { return section.items.length > 0; }).slice(0, 20);
     if (!sections.length) {
-        return { failure: Response.error("No watched videos found (" + rendererNames(wrap.json) + ")", { kind: ERROR_KIND.UNAVAILABLE }) };
+        return { failure: Response.error("No watched videos found (" + rendererNames(wrap.html) + ")", { kind: ERROR_KIND.UNAVAILABLE }) };
     }
     return { page: { sections: sections, next: null } };
 }
 
 function buildSubscriptionsPage() {
-    var wrap = signedInData("/feed/channels");
+    var wrap = signedInPage("/feed/channels");
     if (wrap.failure) return wrap;
-    var channels = [];
-    ["channelListItemRenderer", "compactChannelRenderer", "channelRenderer"].forEach(function(name) {
-        channels = channels.concat(collectRenderers(wrap.json, name));
-    });
     var items = [];
     var seen = {};
-    for (var i = 0; i < channels.length && items.length < 200; i++) {
-        var card = parseSubscribedChannel(channels[i]);
-        if (!card || seen[card.id]) continue;
+    eachRenderer(wrap.html, "channelListItemRenderer|compactChannelRenderer|channelRenderer", function(name, read) {
+        var card = parseSubscribedChannel(read());
+        if (!card || seen[card.id]) return true;
         seen[card.id] = true;
-        items.push(card);
-    }
+        return items.push(card) < 200;
+    });
     if (!items.length) {
-        return { failure: Response.error("No subscriptions found (" + rendererNames(wrap.json) + ")", { kind: ERROR_KIND.UNAVAILABLE }) };
+        return { failure: Response.error("No subscriptions found (" + rendererNames(wrap.html) + ")", { kind: ERROR_KIND.UNAVAILABLE }) };
     }
     return { page: { items: items, next: null } };
 }

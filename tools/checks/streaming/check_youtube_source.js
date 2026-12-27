@@ -1188,7 +1188,7 @@ test('history and subscriptions ask for the session, keep nothing and report a m
   } });
   const page = (data, signedIn = true) => `<script>ytcfg.set({"LOGGED_IN":${signedIn}});</script><script>var ytInitialData = '${JSON.stringify(data).replace(/[{}"\\]/g, (c) => '\\x' + c.charCodeAt(0).toString(16))}';</script>`;
   const history = page({ contents: [
-    day('Today', [lockup('aaaaaaaaaaa', 'Song A'), video('bbbbbbbbbbb', 'Song B')]),
+    day('Today', [lockup('aaaaaaaaaaa', 'Song A'), video('bbbbbbbbbbb', 'Song "B" {')]),
     day('Yesterday', [lockup('aaaaaaaaaaa', 'Song A'), lockup('ccccccccccc', 'Song C')]),
     day('Older', []),
   ] });
@@ -1209,15 +1209,22 @@ test('history and subscriptions ask for the session, keep nothing and report a m
   vm.runInContext(commonCode, ctx);
   vm.runInContext(fs.readFileSync(path.join(pluginDir, 'src', 'ytm.js'), 'utf8'), ctx);
   vm.runInContext(fs.readFileSync(path.join(pluginDir, 'src', 'tab.js'), 'utf8'), ctx);
+  ctx.extractInitialDataFromHtml = () => { throw new Error('a long history parsed whole passes the memory limit'); };
   const run = (input) => JSON.parse(JSON.stringify(ctx.execute({ input })));
 
   answer = (url) => ({ status: 200, text: () => (url.endsWith('/feed/history') ? history : channels) });
   const watched = run('history');
   assert.strictEqual(watched.status, 'ok');
   assert.deepStrictEqual(watched.data.sections.map((s) => [s.title, s.items.map((i) => i.id)]),
-    [['Today', ['bbbbbbbbbbb', 'aaaaaaaaaaa']], ['Yesterday', ['ccccccccccc']]]);
-  assert.deepStrictEqual([watched.data.sections[0].items[0].title, watched.data.sections[0].items[0].artist, watched.data.sections[0].items[0].durationMs],
-    ['Song B', 'Some Channel', 185000]);
+    [['Today', ['aaaaaaaaaaa', 'bbbbbbbbbbb']], ['Yesterday', ['ccccccccccc']]]);
+  assert.deepStrictEqual(['title', 'artist', 'durationMs'].map((k) => watched.data.sections[0].items[1][k]),
+    ['Song "B" {', 'Some Channel', 185000]);
+  const many = (n) => Array.from({ length: n }, (_, i) => video('v' + String(i).padStart(10, '0'), 'Song'));
+  const long = JSON.stringify({ contents: [day('Today', many(150)), day('Yesterday', [video('zzzzzzzzzzz', 'Song Z')])] });
+  answer = () => ({ status: 200, text: () => `<script>var ytInitialData = ${long};</script>` });
+  assert.deepStrictEqual(run('history').data.sections.map((s) => [s.title, s.items.length]), [['Today', 100]]);
+  calls.length = 1;
+  answer = (url) => ({ status: 200, text: () => channels });
   const subs = run('subscriptions');
   assert.deepStrictEqual(subs.data.items.map((i) => [i.kind, i.title]), [['artist', 'Artist A'], ['artist', 'Artist B']]);
   assert.deepStrictEqual(calls.map((c) => c.url), ['https://m.youtube.com/feed/history', 'https://m.youtube.com/feed/channels']);
