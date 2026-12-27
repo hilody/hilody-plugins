@@ -1183,16 +1183,18 @@ test('history and subscriptions ask for the session, keep nothing and report a m
       metadataRows: [{ metadataParts: [{ text: { content: 'Some Channel' } }] }] } } } },
   } });
   const day = (title, contents) => ({ itemSectionRenderer: { header: { itemSectionHeaderRenderer: { title: { runs: [{ text: title }] } } }, contents } });
-  const video = (id, title) => ({ videoRenderer: { videoId: id, title: { runs: [{ text: title }] }, ownerText: { runs: [{ text: 'Some Channel' }] } } });
-  const page = (data, signedIn = true) => `<script>ytcfg.set({"LOGGED_IN":${signedIn}});</script><script>var ytInitialData = ${JSON.stringify(data)};</script>`;
+  const video = (id, title) => ({ videoWithContextRenderer: {
+    videoId: id, headline: { runs: [{ text: title }] }, shortBylineText: { runs: [{ text: 'Some Channel' }] }, lengthText: { runs: [{ text: '3:05' }] },
+  } });
+  const page = (data, signedIn = true) => `<script>ytcfg.set({"LOGGED_IN":${signedIn}});</script><script>var ytInitialData = '${JSON.stringify(data).replace(/[{}"\\]/g, (c) => '\\x' + c.charCodeAt(0).toString(16))}';</script>`;
   const history = page({ contents: [
     day('Today', [lockup('aaaaaaaaaaa', 'Song A'), video('bbbbbbbbbbb', 'Song B')]),
     day('Yesterday', [lockup('aaaaaaaaaaa', 'Song A'), lockup('ccccccccccc', 'Song C')]),
     day('Older', []),
   ] });
   const channels = page({ contents: [
-    { channelRenderer: { channelId: 'UCaaaaaaaaaaaaaaaaaaaaaa', title: { simpleText: 'Artist A' } } },
-    { channelRenderer: { channelId: 'UCaaaaaaaaaaaaaaaaaaaaaa', title: { simpleText: 'Artist A' } } },
+    { channelListItemRenderer: { title: { runs: [{ text: 'Artist A' }] }, navigationEndpoint: { browseEndpoint: { browseId: 'UCaaaaaaaaaaaaaaaaaaaaaa' } } } },
+    { compactChannelRenderer: { channelId: 'UCaaaaaaaaaaaaaaaaaaaaaa', displayName: { runs: [{ text: 'Artist A' }] } } },
     { channelRenderer: { channelId: 'UCbbbbbbbbbbbbbbbbbbbbbb', title: { simpleText: 'Artist B' } } },
   ] });
   const calls = [];
@@ -1214,9 +1216,11 @@ test('history and subscriptions ask for the session, keep nothing and report a m
   assert.strictEqual(watched.status, 'ok');
   assert.deepStrictEqual(watched.data.sections.map((s) => [s.title, s.items.map((i) => i.id)]),
     [['Today', ['bbbbbbbbbbb', 'aaaaaaaaaaa']], ['Yesterday', ['ccccccccccc']]]);
+  assert.deepStrictEqual([watched.data.sections[0].items[0].title, watched.data.sections[0].items[0].artist, watched.data.sections[0].items[0].durationMs],
+    ['Song B', 'Some Channel', 185000]);
   const subs = run('subscriptions');
   assert.deepStrictEqual(subs.data.items.map((i) => [i.kind, i.title]), [['artist', 'Artist A'], ['artist', 'Artist B']]);
-  assert.deepStrictEqual(calls.map((c) => c.url), ['https://www.youtube.com/feed/history', 'https://www.youtube.com/feed/channels']);
+  assert.deepStrictEqual(calls.map((c) => c.url), ['https://m.youtube.com/feed/history', 'https://m.youtube.com/feed/channels']);
   for (const { options } of calls) {
     assert.strictEqual(options.headers['X-Hilody-Session'], '1');
     assert.ok(!options.method);

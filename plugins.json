@@ -1559,7 +1559,8 @@
         "*.ytimg.com",
         "yt3.googleusercontent.com",
         "*.googlevideo.com",
-        "music.youtube.com"
+        "music.youtube.com",
+        "m.youtube.com"
       ],
       "path": "dist/youtube/plugin.zip",
       "author": "Hilody Contributors",

@@ -277,8 +277,10 @@ function buildNewReleasePage() {
     return { page: { items: items, next: null } };
 }
 
-// A desktop browser: YouTube sends other ones to its mobile site.
-var SIGNED_IN_USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+// The mobile site: its pages are a few hundred KB, while the history page of the
+// desktop site passes the 4 MiB a plugin may receive.
+var MOBILE_BASE = "https://m.youtube.com";
+var MOBILE_USER_AGENT = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
 
 function signInFailure() {
     return {
@@ -290,8 +292,8 @@ function signInFailure() {
 function signedInData(path) {
     var res;
     try {
-        res = fetch(YT_BASE + path, {
-            headers: { "X-Hilody-Session": "1", "User-Agent": SIGNED_IN_USER_AGENT, "Accept-Language": YT_PREFERRED_HL }
+        res = fetch(MOBILE_BASE + path, {
+            headers: { "X-Hilody-Session": "1", "User-Agent": MOBILE_USER_AGENT, "Accept-Language": YT_PREFERRED_HL }
         });
     } catch (e) {
         if (e && e.name === "NotConsentedError") return signInFailure();
@@ -311,6 +313,34 @@ function signedInData(path) {
     return { json: json };
 }
 
+// The names of what a page holds, for the log when nothing in it was understood.
+function rendererNames(json) {
+    var names = {};
+    JSON.stringify(json).replace(/"(\w+(?:Renderer|ViewModel))":/g, function(all, name) { names[name] = true; return all; });
+    return Object.keys(names).slice(0, 12).join(", ");
+}
+
+// The mobile site's video row, in the words of the desktop one.
+function parseMobileVideo(row) {
+    return row && parseCardFromVideoRenderer({
+        videoId: row.videoId,
+        title: row.headline,
+        shortBylineText: row.shortBylineText,
+        lengthText: row.lengthText,
+        thumbnail: row.thumbnail,
+        shortViewCountText: row.shortViewCountText
+    });
+}
+
+function parseSubscribedChannel(row) {
+    var browse = row && row.navigationEndpoint && row.navigationEndpoint.browseEndpoint;
+    return row && parseCardFromChannelRenderer({
+        channelId: row.channelId || (browse && browse.browseId),
+        title: row.title || row.displayName,
+        thumbnail: row.thumbnail
+    });
+}
+
 // Watched videos, one section per day as on the site. The first page only:
 // more needs a POST, which a signed-in request may not send.
 function buildHistoryPage() {
@@ -321,8 +351,9 @@ function buildHistoryPage() {
     var seen = {};
     for (var i = 0; i < days.length && sections.length < 20; i++) {
         var header = days[i].header && days[i].header.itemSectionHeaderRenderer;
-        var items = parseCardsFromInitialData(days[i]).items.filter(function(card) {
-            if (card.kind !== "track" || seen[card.id]) return false;
+        var rows = collectRenderers(days[i], "videoWithContextRenderer").map(parseMobileVideo);
+        var items = rows.concat(parseCardsFromInitialData(days[i]).items).filter(function(card) {
+            if (!card || card.kind !== "track" || seen[card.id]) return false;
             seen[card.id] = true;
             return true;
         });
@@ -331,7 +362,7 @@ function buildHistoryPage() {
         }
     }
     if (!sections.length) {
-        return { failure: Response.error("No watched videos yet", { kind: ERROR_KIND.UNAVAILABLE }) };
+        return { failure: Response.error("No watched videos found (" + rendererNames(wrap.json) + ")", { kind: ERROR_KIND.UNAVAILABLE }) };
     }
     return { page: { sections: sections, next: null } };
 }
@@ -339,17 +370,20 @@ function buildHistoryPage() {
 function buildSubscriptionsPage() {
     var wrap = signedInData("/feed/channels");
     if (wrap.failure) return wrap;
-    var channels = collectRenderers(wrap.json, "channelRenderer");
+    var channels = [];
+    ["channelListItemRenderer", "compactChannelRenderer", "channelRenderer"].forEach(function(name) {
+        channels = channels.concat(collectRenderers(wrap.json, name));
+    });
     var items = [];
     var seen = {};
     for (var i = 0; i < channels.length && items.length < 200; i++) {
-        var card = parseCardFromChannelRenderer(channels[i]);
+        var card = parseSubscribedChannel(channels[i]);
         if (!card || seen[card.id]) continue;
         seen[card.id] = true;
         items.push(card);
     }
     if (!items.length) {
-        return { failure: Response.error("No subscriptions yet", { kind: ERROR_KIND.UNAVAILABLE }) };
+        return { failure: Response.error("No subscriptions found (" + rendererNames(wrap.json) + ")", { kind: ERROR_KIND.UNAVAILABLE }) };
     }
     return { page: { items: items, next: null } };
 }
