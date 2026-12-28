@@ -52,7 +52,7 @@ AREA_ART = (
     ("matrix", "rain", (9, 26), "rain.webp"),  # black, tinted by the app
 )
 # Lyrics scenes: skin -> tileHeight in dp, the numbers of _lyrics-skin-scene.js.
-LYRICS = {"garden": 372}
+LYRICS = {"lantern": 360, "garden": 372}
 LYRICS_WIDTH = 168
 # Only the drawings of that file: the rest of it needs a whole page to run.
 LYRICS_JS = r"""

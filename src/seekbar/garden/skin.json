@@ -1,19 +1,15 @@
 {
   "schema": 1,
   "id": "garden",
-  "version": 4,
+  "version": 3,
   "name": "Vườn hoa",
   "author": "hilody",
   "license": "CC0-1.0",
-  "description": "Kệ hoa cạnh lời, hát tới đâu hoa nở tới đó. Thanh tua là luống hoa và bình tưới.",
+  "description": "Bình tưới đi qua, mầm cây nở thành hoa.",
   "preview": {
     "seekbar": {
       "light": "preview/seekbar-light.webp",
       "dark": "preview/seekbar-dark.webp"
-    },
-    "lyrics": {
-      "light": "preview/lyrics-light.webp",
-      "dark": "preview/lyrics-dark.webp"
     }
   },
   "seekbar": {
@@ -44,14 +40,6 @@
         0.48,
         0.98
       ]
-    }
-  },
-  "lyrics": {
-    "kind": "list",
-    "scene": {
-      "rest": "assets/lyrics-rest.webp",
-      "played": "assets/lyrics-played.webp",
-      "tileHeight": 372
     }
   }
 }

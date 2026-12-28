@@ -50,7 +50,7 @@ EN_DESCRIPTIONS: dict[str, str] = {
     "firefly-strands": "Two warm golden strands converging with rising fireflies",
     "fish": "Swimming fish riding a gentle wave",
     "flame": "Height-colored fire bars with rising sparks",
-    "garden": "Flowers open beside the lyrics as they are sung; the seek bar is a flower bed and a watering can",
+    "garden": "Buds bloom as a watering can passes",
     "ghost": "Cute floating ghost on a wavy track",
     "glass": "Stained glass windows lit by a passing candle",
     "hanoi": "Ink sketch of a Hanoi street, coloured in by a flower bicycle",
