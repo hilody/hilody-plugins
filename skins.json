@@ -496,26 +496,21 @@
     {
       "id": "lantern",
       "name": "Đèn lồng Hội An",
-      "version": 2,
+      "version": 1,
       "schema": 1,
       "author": "hilody",
-      "description": "Phố cổ cạnh lời, hát tới đâu đèn sáng tới đó. Thanh tua là dây đèn cùng con thuyền.",
+      "description": "Dây đèn lồng trên phố cổ, bài chạy tới đâu đèn sáng tới đó.",
       "license": "CC0-1.0",
       "parts": [
-        "seekbar",
-        "lyrics"
+        "seekbar"
       ],
       "path": "dist/lantern/skin.zip",
-      "size": 276539,
-      "sha256": "d36a6bac94688102bfbc91e3191ae42e0f78d2ac4c36f4f594e9767ba18b98c4",
+      "size": 83897,
+      "sha256": "a48cba732361c41b294b18606ac8b3ae9487039595b1f600750c07d90c680a48",
       "preview": {
         "seekbar": {
           "light": "dist/lantern/seekbar-light.webp",
           "dark": "dist/lantern/seekbar-dark.webp"
-        },
-        "lyrics": {
-          "light": "dist/lantern/lyrics-light.webp",
-          "dark": "dist/lantern/lyrics-dark.webp"
         }
       }
     },

@@ -55,7 +55,7 @@ EN_DESCRIPTIONS: dict[str, str] = {
     "glass": "Stained glass windows lit by a passing candle",
     "hanoi": "Ink sketch of a Hanoi street, coloured in by a flower bicycle",
     "heartbeat": "Rhythmic wave with floating hearts",
-    "lantern": "Old-town lanterns light up beside the lyrics as they are sung; the seek bar is a lamp string and a boat",
+    "lantern": "Old-town lanterns that light up behind a drifting boat",
     "letter": "Two people writing letters: blue and red ink, serif type",
     "lotus": "Lotus buds open behind a swimming koi",
     "matrix": "Cyberpunk neon-green bars with character rain that follows the music",
