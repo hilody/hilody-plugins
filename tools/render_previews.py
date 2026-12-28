@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Render seek bar preview images with the Hilody app's off-screen renderer.
+"""Render skin preview images with the Hilody app's off-screen renderer.
 
 Workflow:
   1. Build fresh dist/<id>/skin.zip packages via build.build_all().
   2. Run `nix develop -c nice -n 19 tool/skin_preview/render.sh <zips...> --out <dir>`
      inside --app. A non-zero exit fails the whole batch without modifying src/.
-  3. For each selected skin, read preview.seekbar from src/seekbar/<id>/skin.json:
-     - {"light": "...", "dark": "..."} writes both files from seekbar-{light,dark}.png.
-     - "<path>" (single shared preview) writes one file from seekbar-dark.png.
+  3. For each selected skin and each part in RENDERED_PARTS it has, read preview.<part>:
+     - {"light": "...", "dark": "..."} writes both files from <part>-{light,dark}.png.
+     - "<path>" (single shared preview) writes one file from <part>-dark.png.
      Exact filenames and extensions from skin.json are preserved (.webp encoded via
      cwebp; .png copied as-is).
   4. Validate image headers, 800x320 dimensions, and <= 100 KiB file size
@@ -42,7 +42,9 @@ check = build.check
 
 KIB: int = check.KIB
 MAX_PREVIEW_BYTES: int = check.MAX_PREVIEW_BYTES
-EXPECTED_PREVIEW_SIZE: tuple[int, int] = check.PREVIEW_SIZES["seekbar"]
+# Parts the app's render.sh draws today. Add "lyrics" once a released app draws that part,
+# until then the lyrics pictures in src/ come from the preview export of a development build.
+RENDERED_PARTS: tuple[str, ...] = ("seekbar",)
 WEBP_QUALITIES: tuple[int, ...] = (90, 80, 70)
 RENDER_SCRIPT_REL = pathlib.Path("tool/skin_preview/render.sh")
 
@@ -57,6 +59,7 @@ class PreviewTarget:
     skin_dir: pathlib.Path
     rel_path: str
     source_mode: str  # "light" or "dark"
+    part: str = "seekbar"
 
 
 @dataclass(frozen=True)
@@ -180,24 +183,26 @@ def _targets_for_manifest(
     manifest: dict,
 ) -> list[PreviewTarget]:
     preview = manifest.get("preview")
-    if not isinstance(preview, dict) or "seekbar" not in preview:
-        raise RenderError(f"{skin_id}: skin.json is missing preview.seekbar")
-
-    raw_pv = preview["seekbar"]
     targets: list[PreviewTarget] = []
-    if isinstance(raw_pv, str):
-        # Single shared preview path uses the rendered dark-theme PNG.
-        targets.append(PreviewTarget(skin_id, skin_dir, raw_pv, "dark"))
-    elif isinstance(raw_pv, dict):
-        for mode in ("light", "dark"):
-            rel = raw_pv.get(mode)
-            if not isinstance(rel, str):
-                raise RenderError(f"{skin_id}: preview.seekbar.{mode} must be a string path")
-            targets.append(PreviewTarget(skin_id, skin_dir, rel, mode))
-    else:
-        raise RenderError(
-            f'{skin_id}: preview.seekbar must be a path string or {{"light", "dark"}} object'
-        )
+    for part in RENDERED_PARTS:
+        if part not in manifest:
+            continue
+        if not isinstance(preview, dict) or part not in preview:
+            raise RenderError(f"{skin_id}: skin.json is missing preview.{part}")
+        raw_pv = preview[part]
+        if isinstance(raw_pv, str):
+            # Single shared preview path uses the rendered dark-theme PNG.
+            targets.append(PreviewTarget(skin_id, skin_dir, raw_pv, "dark", part))
+        elif isinstance(raw_pv, dict):
+            for mode in ("light", "dark"):
+                rel = raw_pv.get(mode)
+                if not isinstance(rel, str):
+                    raise RenderError(f"{skin_id}: preview.{part}.{mode} must be a string path")
+                targets.append(PreviewTarget(skin_id, skin_dir, rel, mode, part))
+        else:
+            raise RenderError(
+                f'{skin_id}: preview.{part} must be a path string or {{"light", "dark"}} object'
+            )
 
     for target in targets:
         if not check.PREVIEW_PATH.match(target.rel_path) or ".." in pathlib.PurePosixPath(target.rel_path).parts:
@@ -205,32 +210,31 @@ def _targets_for_manifest(
     return targets
 
 
-def discover_seekbar_targets(
+def discover_targets(
     root: pathlib.Path,
     skin_ids: list[str] | None = None,
 ) -> list[tuple[str, pathlib.Path, list[PreviewTarget]]]:
     src_dir = root / "src"
     discovered = check.discover_skin_dirs(src_dir)
-    seekbar_dirs: dict[str, pathlib.Path] = {
-        skin_dir.name: skin_dir
-        for part_name, skin_dir in discovered
-        if part_name == "seekbar"
+    # A package the app cannot draw at all would fail the whole batch, so leave it out.
+    skin_dirs: dict[str, pathlib.Path] = {
+        skin_dir.name: skin_dir for part, skin_dir in discovered if part in RENDERED_PARTS
     }
-    if not seekbar_dirs:
-        raise RenderError(f"No seekbar skins found under {src_dir / 'seekbar'}")
+    if not skin_dirs:
+        raise RenderError(f"No {'/'.join(RENDERED_PARTS)} skins found under {src_dir}")
 
     if skin_ids:
         requested = list(dict.fromkeys(skin_ids))
-        missing = [sid for sid in requested if sid not in seekbar_dirs]
+        missing = [sid for sid in requested if sid not in skin_dirs]
         if missing:
-            raise RenderError(f"Unknown seekbar skin id(s): {', '.join(missing)}")
+            raise RenderError(f"Unknown skin id(s) the app can draw: {', '.join(missing)}")
         selected_ids = requested
     else:
-        selected_ids = sorted(seekbar_dirs)
+        selected_ids = sorted(skin_dirs)
 
     selected: list[tuple[str, pathlib.Path, list[PreviewTarget]]] = []
     for sid in selected_ids:
-        skin_dir = seekbar_dirs[sid]
+        skin_dir = skin_dirs[sid]
         manifest_bytes = (skin_dir / "skin.json").read_bytes()
         try:
             manifest = check.parse_manifest_bytes(manifest_bytes)
@@ -247,7 +251,7 @@ def _process_target(
     staged_root: pathlib.Path,
     webp_converter: WebpConverter | None,
 ) -> FileResult:
-    src_png = render_dir / target.skin_id / f"seekbar-{target.source_mode}.png"
+    src_png = render_dir / target.skin_id / f"{target.part}-{target.source_mode}.png"
     if not src_png.is_file():
         return FileResult(
             skin_id=target.skin_id,
@@ -263,6 +267,7 @@ def _process_target(
     staged_path = staged_root / target.skin_id / target.rel_path
     staged_path.parent.mkdir(parents=True, exist_ok=True)
     max_kib = MAX_PREVIEW_BYTES // KIB
+    expected_size = check.PREVIEW_SIZES[target.part]
 
     if ext == ".png":
         data = src_png.read_bytes()
@@ -280,9 +285,9 @@ def _process_target(
                 error=str(e),
                 staged_path=staged_path,
             )
-        if dims != EXPECTED_PREVIEW_SIZE:
+        if dims != expected_size:
             w, h = dims
-            ew, eh = EXPECTED_PREVIEW_SIZE
+            ew, eh = expected_size
             return FileResult(
                 skin_id=target.skin_id,
                 skin_dir=target.skin_dir,
@@ -348,9 +353,9 @@ def _process_target(
                     error=str(e),
                     staged_path=staged_path,
                 )
-            if dims != EXPECTED_PREVIEW_SIZE:
+            if dims != expected_size:
                 w, h = dims
-                ew, eh = EXPECTED_PREVIEW_SIZE
+                ew, eh = expected_size
                 return FileResult(
                     skin_id=target.skin_id,
                     skin_dir=target.skin_dir,
@@ -456,7 +461,7 @@ def render_previews(
     if render_fn is None and not (app_dir / RENDER_SCRIPT_REL).is_file():
         raise RenderError(f"App preview renderer not found: {app_dir / RENDER_SCRIPT_REL}")
 
-    selected = discover_seekbar_targets(root, skin_ids)
+    selected = discover_targets(root, skin_ids)
     all_targets = [t for _, _, targets in selected for t in targets]
     needs_webp = any(pathlib.Path(t.rel_path).suffix.lower() == ".webp" for t in all_targets)
 
@@ -534,7 +539,7 @@ def render_previews(
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description=(
-            "Render canonical 800x320 seekbar previews with the Hilody app renderer, "
+            "Render canonical 800x320 skin previews with the Hilody app renderer, "
             "convert/check against the 100 KiB limit, and rebuild the skins catalog."
         )
     )
@@ -558,7 +563,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "ids",
         nargs="*",
-        help="Optional skin IDs to render (defaults to all seekbar skins in src/seekbar/).",
+        help="Optional skin IDs to render (defaults to every skin the app can draw).",
     )
     return parser.parse_args(argv)
 

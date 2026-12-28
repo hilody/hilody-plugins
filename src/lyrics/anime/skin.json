@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "id": "anime",
+  "version": 1,
+  "name": "Anime",
+  "author": "hilody",
+  "license": "CC0-1.0",
+  "description": "Chiều sân thượng: khung trong, chân dung lớn đứng sau khung, trời mây.",
+  "preview": {
+    "lyrics": {
+      "light": "preview/lyrics-light.webp",
+      "dark": "preview/lyrics-dark.webp"
+    }
+  },
+  "lyrics": {
+    "kind": "dialog",
+    "colors": {
+      "background": "#ffffff",
+      "text": "#2c2350",
+      "primary": "#c23a70",
+      "secondary": "#2f6fd0"
+    },
+    "frame": {
+      "image": "assets/frame.webp",
+      "slice": 24,
+      "inset": 2
+    },
+    "mark": {
+      "image": "assets/petal.webp",
+      "spin": true
+    },
+    "portrait": {
+      "place": "stand",
+      "shape": "soft",
+      "cells": 0
+    },
+    "scene": [
+      {
+        "image": "assets/sky.webp"
+      },
+      {
+        "image": "assets/clouds.webp",
+        "drift": 3
+      }
+    ],
+    "dark": {
+      "colors": {
+        "background": "#1d1b3a",
+        "text": "#f3eeff",
+        "primary": "#ff9cc4",
+        "secondary": "#9cc7ff"
+      },
+      "frame": {
+        "image": "assets/frame-dark.webp"
+      },
+      "scene": [
+        {
+          "image": "assets/night.webp"
+        },
+        {
+          "image": "assets/clouds-dark.webp"
+        }
+      ]
+    }
+  }
+}

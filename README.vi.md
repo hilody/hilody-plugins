@@ -6,12 +6,14 @@
 
 Kho skin chính thức cho [Hilody](https://github.com/hilody/hilody).
 
-Skin của Hilody là gói giao diện **thuần dữ liệu** (`skin.json`, hình ảnh tĩnh và tuỳ chọn hoạt ảnh Lottie) — không chạy mã, không gọi mạng và không cần xin quyền. Đợt đầu hỗ trợ skin thanh tua; skin bìa và skin toàn ứng dụng sẽ được bổ sung ở các bản cập nhật sau.
+Skin của Hilody là gói giao diện **thuần dữ liệu** (`skin.json`, hình ảnh tĩnh và tuỳ chọn hoạt ảnh Lottie) — không chạy mã, không gọi mạng và không cần xin quyền. Skin đổi giao diện thanh tua và lời bài hát (skin lời cần bản app vẽ được phần này); skin bìa và skin toàn ứng dụng sẽ được bổ sung ở các bản cập nhật sau.
 
 ## Thư viện skin
 
 <!-- skins-gallery:start -->
-Hiện có 36 skin.
+Hiện có 49 skin.
+
+### Thanh tua
 
 | Sáng | Tối | Skin | Mô tả | Phiên bản | Tải gói |
 | :---: | :---: | :--- | :--- | :---: | :---: |
@@ -51,6 +53,24 @@ Hiện có 36 skin.
 | <img src="dist/starfall/seekbar-light.webp" alt="Mưa sao băng (sáng)" width="240"> | <img src="dist/starfall/seekbar-dark.webp" alt="Mưa sao băng (tối)" width="240"> | **Mưa sao băng**<br>`starfall` | Đường sóng vàng kim cùng những ngôi sao lấp lánh bay ra khi phát nhạc. | 5 | [skin.zip](dist/starfall/skin.zip) |
 | <img src="dist/sunset/seekbar-light.webp" alt="Hoàng hôn (sáng)" width="240"> | <img src="dist/sunset/seekbar-dark.webp" alt="Hoàng hôn (tối)" width="240"> | **Hoàng hôn**<br>`sunset` | Dãy đồi hoàng hôn rực rỡ chuyển sắc từ đỏ thẫm lên vàng nắng, tỏa ánh chiều ấm áp. | 2 | [skin.zip](dist/sunset/skin.zip) |
 | <img src="dist/vinyl/seekbar-light.webp" alt="Đĩa than (sáng)" width="240"> | <img src="dist/vinyl/seekbar-dark.webp" alt="Đĩa than (tối)" width="240"> | **Đĩa than**<br>`vinyl` | Đĩa than (Lottie) quay ở đầu thanh, nhãn theo màu theme. | 2 | [skin.zip](dist/vinyl/skin.zip) |
+
+### Lời bài hát
+
+| Sáng | Tối | Skin | Mô tả | Phiên bản | Tải gói |
+| :---: | :---: | :--- | :--- | :---: | :---: |
+| <img src="dist/anime/lyrics-light.webp" alt="Anime (sáng)" width="240"> | <img src="dist/anime/lyrics-dark.webp" alt="Anime (tối)" width="240"> | **Anime**<br>`anime` | Chiều sân thượng: khung trong, chân dung lớn đứng sau khung, trời mây. | 1 | [skin.zip](dist/anime/skin.zip) |
+| <img src="dist/bakery/lyrics.webp" alt="Tiệm bánh (sáng)" width="240"> | <img src="dist/bakery/lyrics.webp" alt="Tiệm bánh (tối)" width="240"> | **Tiệm bánh**<br>`bakery` | Kem ấm, dòng đang hát là viên kẹo, con trỏ quả dâu. | 1 | [skin.zip](dist/bakery/skin.zip) |
+| <img src="dist/board/lyrics-light.webp" alt="Bảng giờ ga (sáng)" width="240"> | <img src="dist/board/lyrics-dark.webp" alt="Bảng giờ ga (tối)" width="240"> | **Bảng giờ ga**<br>`board` | Chữ đều cột như bảng giờ tàu, đường ray cam. | 1 | [skin.zip](dist/board/skin.zip) |
+| <img src="dist/bouncing-ball/lyrics-light.webp" alt="Bóng nảy (sáng)" width="240"> | <img src="dist/bouncing-ball/lyrics-dark.webp" alt="Bóng nảy (tối)" width="240"> | **Bóng nảy**<br>`bouncing-ball` | Đốm tròn nảy trên từng chữ đang hát, màu theo app. | 1 | [skin.zip](dist/bouncing-ball/skin.zip) |
+| <img src="dist/code/lyrics-light.webp" alt="Viết code (sáng)" width="240"> | <img src="dist/code/lyrics-dark.webp" alt="Viết code (tối)" width="240"> | **Viết code**<br>`code` | Mỗi câu gõ ra như một dòng lệnh, có số dòng, màu theo app. | 1 | [skin.zip](dist/code/skin.zip) |
+| <img src="dist/letter/lyrics-light.webp" alt="Thư tay (sáng)" width="240"> | <img src="dist/letter/lyrics-dark.webp" alt="Thư tay (tối)" width="240"> | **Thư tay**<br>`letter` | Hai người viết thư cho nhau: mực xanh và mực đỏ, chữ có chân. | 1 | [skin.zip](dist/letter/skin.zip) |
+| <img src="dist/neon-night/lyrics.webp" alt="Đêm neon (sáng)" width="240"> | <img src="dist/neon-night/lyrics.webp" alt="Đêm neon (tối)" width="240"> | **Đêm neon**<br>`neon-night` | Tím hồng, có quầng sáng và hình pixel. | 1 | [skin.zip](dist/neon-night/skin.zip) |
+| <img src="dist/pixel/lyrics.webp" alt="Pixel (sáng)" width="240"> | <img src="dist/pixel/lyrics.webp" alt="Pixel (tối)" width="240"> | **Pixel**<br>`pixel` | Đêm tám bit: khung bậc thang, chân dung trong khung, phố đồi ban đêm. | 1 | [skin.zip](dist/pixel/skin.zip) |
+| <img src="dist/puppet/lyrics.webp" alt="Rối bóng (sáng)" width="240"> | <img src="dist/puppet/lyrics.webp" alt="Rối bóng (tối)" width="240"> | **Rối bóng**<br>`puppet` | Sân khấu rối bóng: hình cắt đen trên màn đèn, chân dung hai màu, khung sơn mài. | 1 | [skin.zip](dist/puppet/skin.zip) |
+| <img src="dist/ruled-paper/lyrics-light.webp" alt="Giấy kẻ (sáng)" width="240"> | <img src="dist/ruled-paper/lyrics-dark.webp" alt="Giấy kẻ (tối)" width="240"> | **Giấy kẻ**<br>`ruled-paper` | Mực xanh trên giấy vở, câu đang hát tô bút dạ. | 1 | [skin.zip](dist/ruled-paper/skin.zip) |
+| <img src="dist/scroll/lyrics-light.webp" alt="Giấy da (sáng)" width="240"> | <img src="dist/scroll/lyrics-dark.webp" alt="Giấy da (tối)" width="240"> | **Giấy da**<br>`scroll` | Giấy da lữ khách: khung giấy mép rách, chân dung một màu mực, nền là bản đồ vẽ tay. | 1 | [skin.zip](dist/scroll/skin.zip) |
+| <img src="dist/terminal/lyrics.webp" alt="Dòng lệnh (sáng)" width="240"> | <img src="dist/terminal/lyrics.webp" alt="Dòng lệnh (tối)" width="240"> | **Dòng lệnh**<br>`terminal` | Xanh lá trên đen, con trỏ khối, không số dòng. | 1 | [skin.zip](dist/terminal/skin.zip) |
+| <img src="dist/web-page/lyrics-light.webp" alt="Trang web (sáng)" width="240"> | <img src="dist/web-page/lyrics-dark.webp" alt="Trang web (tối)" width="240"> | **Trang web**<br>`web-page` | Mỗi câu là một thẻ, có vạch thụt lề. | 1 | [skin.zip](dist/web-page/skin.zip) |
 <!-- skins-gallery:end -->
 
 ## Cài đặt

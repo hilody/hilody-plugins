@@ -6,12 +6,14 @@
 
 Official skin repository for [Hilody](https://github.com/hilody/hilody).
 
-Hilody skins are **data-only** visual packages (`skin.json`, static images, and optional Lottie animations) — they carry no executable code, make no network requests, and need no permissions. Seek bar skins are available first, with cover and full-app skins planned for future updates.
+Hilody skins are **data-only** visual packages (`skin.json`, static images, and optional Lottie animations) — they carry no executable code, make no network requests, and need no permissions. Skins style the seek bar and the lyrics (lyrics skins need an app release that draws them), with cover and full-app skins planned for future updates.
 
 ## Gallery
 
 <!-- skins-gallery:start -->
-36 skins available.
+49 skins available.
+
+### Seek bar
 
 | Light | Dark | Skin | Description | Version | Download |
 | :---: | :---: | :--- | :--- | :---: | :---: |
@@ -51,6 +53,24 @@ Hilody skins are **data-only** visual packages (`skin.json`, static images, and 
 | <img src="dist/starfall/seekbar-light.webp" alt="Mưa sao băng (light)" width="240"> | <img src="dist/starfall/seekbar-dark.webp" alt="Mưa sao băng (dark)" width="240"> | **Mưa sao băng**<br>`starfall` | Golden wave with sparkling falling stars | 5 | [skin.zip](dist/starfall/skin.zip) |
 | <img src="dist/sunset/seekbar-light.webp" alt="Hoàng hôn (light)" width="240"> | <img src="dist/sunset/seekbar-dark.webp" alt="Hoàng hôn (dark)" width="240"> | **Hoàng hôn**<br>`sunset` | Red-to-gold sunset hills with warm glow | 2 | [skin.zip](dist/sunset/skin.zip) |
 | <img src="dist/vinyl/seekbar-light.webp" alt="Đĩa than (light)" width="240"> | <img src="dist/vinyl/seekbar-dark.webp" alt="Đĩa than (dark)" width="240"> | **Đĩa than**<br>`vinyl` | Spinning Lottie vinyl record tinted to your theme | 2 | [skin.zip](dist/vinyl/skin.zip) |
+
+### Lyrics
+
+| Light | Dark | Skin | Description | Version | Download |
+| :---: | :---: | :--- | :--- | :---: | :---: |
+| <img src="dist/anime/lyrics-light.webp" alt="Anime (light)" width="240"> | <img src="dist/anime/lyrics-dark.webp" alt="Anime (dark)" width="240"> | **Anime**<br>`anime` | A game dialogue box under a rooftop sky, the singer standing behind it | 1 | [skin.zip](dist/anime/skin.zip) |
+| <img src="dist/bakery/lyrics.webp" alt="Tiệm bánh (light)" width="240"> | <img src="dist/bakery/lyrics.webp" alt="Tiệm bánh (dark)" width="240"> | **Tiệm bánh**<br>`bakery` | A code editor in warm cream: a candy around the sung line, a strawberry caret | 1 | [skin.zip](dist/bakery/skin.zip) |
+| <img src="dist/board/lyrics-light.webp" alt="Bảng giờ ga (light)" width="240"> | <img src="dist/board/lyrics-dark.webp" alt="Bảng giờ ga (dark)" width="240"> | **Bảng giờ ga**<br>`board` | Departure-board lettering on an orange rail line | 1 | [skin.zip](dist/board/skin.zip) |
+| <img src="dist/bouncing-ball/lyrics-light.webp" alt="Bóng nảy (light)" width="240"> | <img src="dist/bouncing-ball/lyrics-dark.webp" alt="Bóng nảy (dark)" width="240"> | **Bóng nảy**<br>`bouncing-ball` | A dot bounces from word to word as they are sung, in the colours of the app | 1 | [skin.zip](dist/bouncing-ball/skin.zip) |
+| <img src="dist/code/lyrics-light.webp" alt="Viết code (light)" width="240"> | <img src="dist/code/lyrics-dark.webp" alt="Viết code (dark)" width="240"> | **Viết code**<br>`code` | Each line is typed as a line of code, numbered, in the colours of the app | 1 | [skin.zip](dist/code/skin.zip) |
+| <img src="dist/letter/lyrics-light.webp" alt="Thư tay (light)" width="240"> | <img src="dist/letter/lyrics-dark.webp" alt="Thư tay (dark)" width="240"> | **Thư tay**<br>`letter` | Two people writing letters: blue and red ink, serif type | 1 | [skin.zip](dist/letter/skin.zip) |
+| <img src="dist/neon-night/lyrics.webp" alt="Đêm neon (light)" width="240"> | <img src="dist/neon-night/lyrics.webp" alt="Đêm neon (dark)" width="240"> | **Đêm neon**<br>`neon-night` | Lyrics typed as code on a violet night, with glow and pixel pictures | 1 | [skin.zip](dist/neon-night/skin.zip) |
+| <img src="dist/pixel/lyrics.webp" alt="Pixel (light)" width="240"> | <img src="dist/pixel/lyrics.webp" alt="Pixel (dark)" width="240"> | **Pixel**<br>`pixel` | An eight-bit dialogue box over a town at night | 1 | [skin.zip](dist/pixel/skin.zip) |
+| <img src="dist/puppet/lyrics.webp" alt="Rối bóng (light)" width="240"> | <img src="dist/puppet/lyrics.webp" alt="Rối bóng (dark)" width="240"> | **Rối bóng**<br>`puppet` | A shadow-puppet stage with a lacquered dialogue box | 1 | [skin.zip](dist/puppet/skin.zip) |
+| <img src="dist/ruled-paper/lyrics-light.webp" alt="Giấy kẻ (light)" width="240"> | <img src="dist/ruled-paper/lyrics-dark.webp" alt="Giấy kẻ (dark)" width="240"> | **Giấy kẻ**<br>`ruled-paper` | Lyrics in blue ink on ruled paper, the sung line marked with a highlighter | 1 | [skin.zip](dist/ruled-paper/skin.zip) |
+| <img src="dist/scroll/lyrics-light.webp" alt="Giấy da (light)" width="240"> | <img src="dist/scroll/lyrics-dark.webp" alt="Giấy da (dark)" width="240"> | **Giấy da**<br>`scroll` | A traveller's parchment with torn edges over a hand-drawn map | 1 | [skin.zip](dist/scroll/skin.zip) |
+| <img src="dist/terminal/lyrics.webp" alt="Dòng lệnh (light)" width="240"> | <img src="dist/terminal/lyrics.webp" alt="Dòng lệnh (dark)" width="240"> | **Dòng lệnh**<br>`terminal` | Lyrics typed into a green-on-black terminal with a block caret | 1 | [skin.zip](dist/terminal/skin.zip) |
+| <img src="dist/web-page/lyrics-light.webp" alt="Trang web (light)" width="240"> | <img src="dist/web-page/lyrics-dark.webp" alt="Trang web (dark)" width="240"> | **Trang web**<br>`web-page` | Each lyrics line is a markup tag, with indent guides | 1 | [skin.zip](dist/web-page/skin.zip) |
 <!-- skins-gallery:end -->
 
 ## Install

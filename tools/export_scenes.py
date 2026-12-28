@@ -12,6 +12,10 @@ Needs `node`, `rsvg-convert` (librsvg) and `magick` (ImageMagick) on PATH:
 
   nix shell 'nixpkgs#nodejs' 'nixpkgs#librsvg' 'nixpkgs#imagemagick' -c python3 -I tools/export_scenes.py /path/to/mockups
 
+With --lyrics it writes only the two pictures of each lyrics scene
+(assets/lyrics-{rest,played}.webp, 168 dp wide, three times that in pixels), from
+_lyrics-skin-scene.js, also run as code by node.
+
 The mockups folder holds _seekbar-scene.js, _seekbar-scene-art.js and
 _seekbar-area.js (only particle drawings are read from the last). The first two are
 run as code by node: point this only at a checkout you trust.
@@ -47,6 +51,17 @@ AREA_ART = (
     ("autumn", "maple", (14, 14), "maple.webp"),
     ("matrix", "rain", (9, 26), "rain.webp"),  # black, tinted by the app
 )
+# Lyrics scenes: skin -> tileHeight in dp, the numbers of _lyrics-skin-scene.js.
+LYRICS = {"lantern": 360, "garden": 372}
+LYRICS_WIDTH = 168
+# Only the drawings of that file: the rest of it needs a whole page to run.
+LYRICS_JS = r"""
+const src=require("fs").readFileSync(process.argv[1]+"/_lyrics-skin-scene.js","utf8");
+const art=src.slice(src.indexOf("const TAU="),src.indexOf("const THUMB="));
+const ART=new Function(art+";return ART")();
+console.log(JSON.stringify(Object.fromEntries(JSON.parse(process.argv[2]).map(
+  id=>[id,{rest:ART[id+"V"](false),played:ART[id+"V"](true)}]))));
+"""
 # The app's smallest particle box; a smaller flake is drawn centred in it.
 MIN_PARTICLE = 4
 
@@ -168,10 +183,29 @@ def area_drawing(mockups: pathlib.Path, name: str) -> str:
     return found[1]
 
 
+def export_lyrics(mockups: pathlib.Path) -> None:
+    out = subprocess.run(
+        ["node", "-e", LYRICS_JS, "--", str(mockups.resolve()), json.dumps(list(LYRICS))],
+        check=True, capture_output=True, text=True,
+    )
+    for skin_id, pictures in json.loads(out.stdout).items():
+        assets = ROOT / "src" / "seekbar" / skin_id / "assets"
+        for name, svg in pictures.items():
+            rasterize(
+                svg, LYRICS_WIDTH * SCALE, LYRICS[skin_id] * SCALE,
+                assets / f"lyrics-{name}.webp", black=name == "rest",
+            )
+
+
 def main(argv: list) -> None:
+    lyrics = "--lyrics" in argv
+    argv = [a for a in argv if a != "--lyrics"]
     if len(argv) != 1:
         raise SystemExit(__doc__)
     mockups = pathlib.Path(argv[0])
+    if lyrics:
+        export_lyrics(mockups)
+        return
     for skin_id, d in read_drawings(mockups).items():
         print(skin_id, json.dumps(export(skin_id, d, ROOT / "src" / "seekbar" / skin_id / "assets")))
     for skin_id, name, (w, h), file in AREA_ART:

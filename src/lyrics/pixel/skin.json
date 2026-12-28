@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "id": "pixel",
+  "version": 1,
+  "name": "Pixel",
+  "author": "hilody",
+  "license": "CC0-1.0",
+  "description": "Đêm tám bit: khung bậc thang, chân dung trong khung, phố đồi ban đêm.",
+  "preview": {
+    "lyrics": "preview/lyrics.webp"
+  },
+  "lyrics": {
+    "kind": "dialog",
+    "corners": "square",
+    "font": "vt323",
+    "colors": {
+      "background": "#1b2250",
+      "text": "#ffffff",
+      "primary": "#ffd23f",
+      "secondary": "#7ce0c3"
+    },
+    "frame": {
+      "image": "assets/frame.png",
+      "slice": 18
+    },
+    "mark": {
+      "image": "assets/mark.png"
+    },
+    "portrait": {
+      "place": "inside",
+      "shape": "square",
+      "cells": 16
+    },
+    "scene": [
+      {
+        "image": "assets/town.png",
+        "pixelated": true
+      },
+      {
+        "image": "assets/clouds.png",
+        "drift": 5,
+        "pixelated": true
+      }
+    ]
+  }
+}

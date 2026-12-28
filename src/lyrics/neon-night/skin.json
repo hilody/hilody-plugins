@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "id": "neon-night",
+  "version": 1,
+  "name": "Đêm neon",
+  "author": "hilody",
+  "license": "CC0-1.0",
+  "description": "Tím hồng, có quầng sáng và hình pixel.",
+  "preview": {
+    "lyrics": "preview/lyrics.webp"
+  },
+  "lyrics": {
+    "kind": "list",
+    "align": "start",
+    "reveal": "type",
+    "font": "jetbrainsMono",
+    "statement": "{artist}.{fn}(\"{text}\");",
+    "comment": "// {text}",
+    "functions": [
+      "glow",
+      "drift",
+      "spark",
+      "orbit",
+      "pulse",
+      "linger",
+      "shine",
+      "replay",
+      "float",
+      "burn"
+    ],
+    "activeLine": "band",
+    "texture": "halo",
+    "glow": 6,
+    "colors": {
+      "background": [
+        "#1a0c2e",
+        "#2b0f3f",
+        "#120a24"
+      ],
+      "text": "#fff3fb",
+      "function": "#ff8ed2",
+      "code": "#a78cc6",
+      "comment": "#c3b0e4",
+      "line": "#57206c",
+      "pattern": "#7a2a86",
+      "artist": "#8fdcff",
+      "primary": "#ff4fb4"
+    },
+    "pictures": [
+      "assets/moon.png",
+      "assets/planet.png",
+      "assets/bolt.png"
+    ],
+    "numbers": true
+  }
+}

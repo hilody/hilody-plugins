@@ -16,6 +16,7 @@ Tài liệu này trình bày định dạng `skin.json`, giới hạn gói và t
   - [Cảnh](#cảnh)
   - [Chuyển động](#chuyển-động)
   - [Cỡ theo vị trí bài](#cỡ-theo-vị-trí-bài)
+  - [Cấu trúc khối `lyrics`](#cấu-trúc-khối-lyrics)
 - [Giới hạn gói & tài nguyên](#giới-hạn-gói--tài-nguyên)
 - [Quy tắc ảnh preview](#quy-tắc-ảnh-preview)
   - [Ảnh xem trước](#ảnh-xem-trước)
@@ -28,7 +29,7 @@ Tài liệu này trình bày định dạng `skin.json`, giới hạn gói và t
 
 Skin của Hilody là gói giao diện **thuần dữ liệu** (`skin.json` + hình ảnh tĩnh và/hoặc tệp Lottie JSON). Skin **không chạy mã**, **không gọi mạng** và **không cần màn xin quyền**.
 
-Đợt đầu hỗ trợ skin thanh tua (`seekbar`); skin bìa (`cover`) và skin cả ứng dụng (`app`) sẽ được bổ sung ở các phiên bản sau song song với `seekbar`.
+Một skin có một hoặc hai phần: `seekbar` và `lyrics`; skin bìa (`cover`) và skin cả ứng dụng (`app`) sẽ được bổ sung ở các phiên bản sau.
 
 ## Cấu trúc thư mục
 
@@ -86,8 +87,9 @@ Ví dụ (`src/seekbar/neon/skin.json`):
 | `author` | Có* | Một đoạn văn ngắn `1..40` điểm mã Unicode (*bắt buộc với `tools/check.py` trong kho này; tuỳ chọn ở ứng dụng Hilody). |
 | `license` | Có | Một đoạn văn ngắn `1..64` điểm mã Unicode (vd `CC0-1.0`). |
 | `description` | Không | Một đoạn văn ngắn `0..200` điểm mã Unicode. |
-| `preview` | Có* | Đối tượng trỏ ảnh preview cho từng phần (`seekbar`: `{ "light": "...", "dark": "..." }` hoặc một chuỗi đường dẫn dùng chung cho cả hai theme; *bắt buộc với `tools/check.py` trong kho này, tuỳ chọn ở ứng dụng Hilody — xem [Quy tắc ảnh preview](#quy-tắc-ảnh-preview)). |
-| `seekbar` | Có† | Khai báo giao diện thanh tua (†bắt buộc với skin thanh tua). |
+| `preview` | Có* | Đối tượng trỏ ảnh preview cho từng phần (`seekbar`, `lyrics`: `{ "light": "...", "dark": "..." }` hoặc một chuỗi đường dẫn dùng chung cho cả hai theme; *bắt buộc với `tools/check.py` trong kho này, tuỳ chọn ở ứng dụng Hilody — xem [Quy tắc ảnh preview](#quy-tắc-ảnh-preview)). |
+| `seekbar` | † | Khai báo giao diện thanh tua. |
+| `lyrics` | † | [Khai báo phần lời](#cấu-trúc-khối-lyrics) (†skin có ít nhất một trong hai). |
 
 > **Đơn vị đếm độ dài văn bản**: Độ dài của `name`, `author`, `license` và `description` được đếm theo **điểm mã Unicode** (Unicode code points — khớp `len()` trong Python và `runes.length` trong Dart).
 >
@@ -209,6 +211,154 @@ Các skin cảnh trong repo này được xuất bằng [`tools/export_scenes.py
 
 `thumb.grow` là `[từ, tới]`: cỡ con trỏ, tính theo phần của `size`, ở đầu bài và ở cuối bài, ở giữa thay đổi đều theo vị trí. `[0.375, 1]` làm quả cầu tuyết 32 dp lớn dần từ 12 dp lên 32 dp; `[1, 0.5]` thì nhỏ dần. Con trỏ co giãn quanh `anchor`, nên đặt neo ở đáy thì nó luôn chạm đất. Cỡ đi theo vị trí chứ không theo thời gian: tạm dừng thì giữ nguyên, kéo tua thì đổi ngay, bật Giảm chuyển động vẫn đổi. `check.py` xét con trỏ có ra ngoài dải hay không theo cỡ lớn nhất. Bản app chưa có `grow` bỏ qua khoá này và vẽ con trỏ đủ cỡ `size`.
 
+### Cấu trúc khối `lyrics`
+
+`kind` chọn cách vẽ câu hát: `list` (danh sách lời, đổi giao diện), `chat` (hội thoại hai phía), `route` (các ga trên đường ray) hoặc `dialog` (khung thoại như trong game). Một gói có thể chứa `seekbar`, `lyrics` hoặc cả hai; skin chỉ có lời nằm ở `src/lyrics/<id>/`, bộ đôi ở lại `src/seekbar/<id>/`. Các bản app đã phát hành chưa vẽ skin lời.
+
+```json
+"lyrics": { "kind": "chat", "font": "serif", "colors": { "primary": "#2b4c8c", "secondary": "#8a3b2e" } }
+```
+
+```json
+"lyrics": { "kind": "route", "font": "mono", "align": "center", "colors": { "primary": "#c2570c" } }
+```
+
+| Khoá | Kiểu | Luật & mặc định |
+| :--- | :--- | :--- |
+| `kind` | mọi kiểu, bắt buộc | `list` \| `chat` \| `route` \| `dialog` |
+| `font` | mọi kiểu | `sans` \| `serif` \| `mono` \| `jetbrainsMono` \| `vt323` \| `xanhMono` \| `plexMono` \| `mplusCode` \| `alegreya` \| `itim`; mặc định `sans`, là phông app. Các tên sau `mono` là phông đi kèm app, đã cắt còn chữ Latin và tiếng Việt; chữ nào phông thiếu thì lấy phông app. Gói không được mang tệp phông. |
+| `align` | `list`, `route` | `start` \| `center`. Có khai thì thắng cài đặt "Căn lời" của người dùng. |
+| `colors.primary` | `chat`, `route` | `SkinColor`: bong bóng đang hát phía một; ray, ga và tàu. Mặc định `primary`. |
+| `colors.secondary` | `chat` | `SkinColor`: bong bóng đang hát phía hai. Mặc định `tertiary`. |
+
+![Các phông lời đi kèm app](images/lyrics-fonts.webp)
+
+`tools/check.py` từ chối mọi khoá khác, kể cả khoá của kiểu khác và khoá thiếu điều kiện "cần" dưới đây. App thì bỏ khoá đó và cảnh báo.
+
+#### `list`: danh sách lời, đổi giao diện
+
+`{ "kind": "list" }` đúng là danh sách thường; mọi khoá khác đều tuỳ chọn. Skin danh sách thuộc một trong bốn kiểu: chữ tô dần theo lời (mặc định), đốm nảy trên chữ (`"reveal": "bounce"`), chữ gõ ra như code (`"reveal": "type"`), hoặc có cảnh đứng cạnh lời (`scene`).
+
+**Mọi skin danh sách không có cảnh**
+
+| Khoá | Luật & mặc định |
+| :--- | :--- |
+| `align` | `start` \| `center`; mặc định theo cài đặt người dùng. |
+| `reveal` | `sweep` *(mặc định)*: tô dần. `bounce`: đốm nảy trên chữ, xem bên dưới. `type`: gõ ra. |
+| `past`, `upcoming` | `dim` *(mặc định)* \| `hide`: câu đã hát, câu chưa hát. Với `type`, `upcoming` mặc định `hide`. Câu ẩn vẫn giữ chỗ và hiện lại khi người dùng tự cuộn. |
+| `gap` | Đoạn không lời: `notes` *(mặc định)* \| `dots` (ba chấm đầy dần kèm số giây; hết câu cuối thì để trống). |
+| `activeLine` | Dấu câu đang hát: `fill` *(mặc định)* \| `band` (dải ngang có vạch; căn giữa thì chỉ còn dải) \| `marker` \| `fade` \| `none` |
+| `activeWord` | Chữ đang hát, ở bài có giờ từng chữ: `color`, `mark` `none` *(mặc định)* \| `pill` \| `underline`, `markColor` (cần `mark`). |
+| `glow` | `0..8`, mặc định `0`: quầng sáng sau câu đang hát. |
+| `texture` | `halo` \| `scanlines` \| `dots`; mặc định không có. Cần `colors.pattern` mới thấy. |
+| `colors.primary` | `SkinColor`: đốm, con trỏ, vạch. Khai một mình được: nền vẫn theo bìa. |
+| `colors.background` | `#rrggbb`, hoặc danh sách 1 đến 3 màu, từ trên xuống. Bắt buộc khi đã đặt màu nào bên dưới. |
+| `colors.text`, `line`, `pattern` | `#rrggbb`: chữ lời (mặc định đen hoặc trắng, màu nào đọc được), nền câu đang hát, màu hoạ tiết. |
+| `colors.comment` | `SkinColor`: dòng dịch, phiên âm. |
+| `dark` | `{ "colors": { … } }`: chỉ ghi màu khác đi khi app tối. |
+
+**Bóng nảy (`"reveal": "bounce"`)**
+
+Một đốm nhảy từ chữ này sang chữ khác, đốm chạm chữ nào thì chữ đó sáng. Cần bài có giờ từng chữ; bài chỉ có giờ theo câu thì cả câu hiện một lần, không có đốm. Khi bật giảm chuyển động thì không có đốm, chữ vẫn đổi theo lời.
+
+| Khoá | Luật & mặc định |
+| :--- | :--- |
+| `ball` | Cần `bounce`. `"dot"` *(mặc định)*: đốm tròn. Hoặc `{ "image": "assets/<tên>.png" }` (`.png` hoặc `.webp`, ảnh tĩnh, mỗi cạnh tối đa 96 px). |
+| `colors.primary` | Màu của đốm. Với `bounce` còn phải đọc được 3:1 trên nền câu đang hát (`colors.line`), vì đốm đi ngang qua đó. |
+
+```json
+"lyrics": { "kind": "list", "reveal": "bounce" }
+```
+
+Đốm là ảnh, màu nhấn khác, nền vẫn theo bìa:
+
+```json
+"lyrics": { "kind": "list", "reveal": "bounce", "ball": { "image": "assets/ball.png" }, "colors": { "primary": "tertiary" } }
+```
+
+**Chỉ dùng khi `"reveal": "type"`**
+
+| Khoá | Luật & mặc định |
+| :--- | :--- |
+| `statement` | Chữ bao quanh lời. Tối đa 48 ký tự: `{text}` đúng một lần, `{artist}` tối đa một, `{fn}` tối đa hai, không có ngoặc nhọn nào khác, tối đa 32 ký tự trước `{text}`. Mặc định chỉ có lời. |
+| `functions` | 1 đến 16 tên, mỗi tên 1 đến 12 chữ cái hoặc chữ số, điền vào `{fn}`; mặc định tên của app. |
+| `comment` | Khung của dòng dịch: tối đa 16 ký tự, có `{text}` đúng một lần. |
+| `numbers` | Số dòng, mặc định `false`. |
+| `caret` | `bar` *(mặc định)* \| `block` \| `underline` \| `{ "image": "assets/…" }` |
+| `pictures` | Tối đa 6 ảnh, vẽ sau một số câu. Ảnh này và ảnh con trỏ mỗi cạnh tối đa 96 px. |
+| `texture` | Thêm `ruled` (dòng kẻ) và `guides` (vạch thụt lề). |
+| `colors.artist`, `function`, `code` | `SkinColor`: tên nghệ sĩ, `{fn}`, dấu ngoặc và số dòng. |
+
+`align: "center"` và `gap` không đi cùng `type`.
+
+**Cảnh đứng cạnh lời**
+
+| Khoá | Luật & mặc định |
+| :--- | :--- |
+| `scene.rest`, `scene.played` | Bắt buộc: `assets/<tên>.png` hoặc `.webp`, ảnh tĩnh, hai ảnh cùng cỡ điểm ảnh. |
+| `scene.tileHeight` | Bắt buộc: `240..480` dp. Tỉ lệ ảnh phải là `168 : tileHeight` (lệch tối đa 2 % hoặc 1 điểm ảnh). |
+| `scene.restTint` | `SkinColor`, mặc định `onSurfaceVariant`. |
+
+Có `scene` thì bên cạnh chỉ được có `align`, `font`, `colors.primary` (cả trong `dark`) và `"reveal": "sweep"`.
+
+**Màu phải đọc được**
+
+Màu được kiểm trên mọi nền nó đứng lên: từng màu nền và các bậc ở giữa, hoạ tiết, và câu đang hát. Chữ lời và `comment` cần 4.5:1, các màu khác 3:1 (`primary` trên nền trơn, với `bounce` thì cả trên câu đang hát). Chữ trong `activeWord` cần 4.5:1 trên nền bo, hoặc trên nền của lời, kể cả phần chưa hát tới; gạch dưới cần 3:1. `tools/check.py` từ chối màu không đọc được; app thì tự thay hoặc bỏ. Màu theo vai của theme chỉ app kiểm được. App cũng giữ câu bị mờ ở mức từ 3:1 trở lên.
+
+**Skin hiện ở đâu**
+
+- Ở màn lời và trang Lời dưới Đang phát. Không hiện ở lời trên bìa, dưới bìa, dưới tên.
+- Trang Lời dưới Đang phát luôn căn trái, kể cả khi khai `align: "center"`; trang này không vẽ `activeLine`, và không vẽ `pictures` ở câu đang hát.
+- Lời không có giờ chỉ còn nền, màu, hoạ tiết; câu kiểu code hiện đủ.
+- Skin không đổi được cỡ chữ, việc tự về dòng đang hát, giữ màn hình sáng, bật tắt dịch và phiên âm, mức mờ người dùng chọn (trừ khi skin ẩn hẳn câu).
+
+**Thêm khoá mới về sau.** App cũ bỏ qua khoá lạ. Skin vẫn ổn khi thiếu khoá mới thì giữ `"schema": 1`; hiện `tools/check.py` chỉ nhận `1`. Skin vô nghĩa khi thiếu, hoặc mang loại ảnh mới, sẽ phải ghi `"schema": 2` để app cũ báo cần bản mới.
+
+**Mẫu ngắn**
+
+| Skin | `lyrics` |
+| :--- | :--- |
+| Danh sách bây giờ | `{ "kind": "list" }` |
+| Phụ đề phim (chỉ thấy câu đang hát) | `{ "kind": "list", "align": "center", "past": "hide", "upcoming": "hide", "activeLine": "none", "colors": { "background": "#000000", "text": "#fff3c4" } }` |
+| Bóng nảy | `{ "kind": "list", "reveal": "bounce" }` |
+| Viết code | `{ "kind": "list", "align": "start", "reveal": "type", "font": "jetbrainsMono", "statement": "{artist}.{fn}(\"{text}\");", "comment": "// {text}", "numbers": true, "activeLine": "band" }` |
+| Nền bo trên chữ đang hát | `{ "kind": "list", "activeWord": { "color": "#0a1440", "mark": "pill", "markColor": "#ffd54a" } }` |
+| Cảnh cạnh lời | `{ "kind": "list", "scene": { "rest": "assets/lyrics-rest.webp", "played": "assets/lyrics-played.webp", "tileHeight": 360 } }` |
+
+#### `dialog`: khung thoại như trong game
+
+Lời hiện trong khung thoại của game, có chân dung và cảnh phía sau. Mọi khoá đều tuỳ chọn. Ví dụ ngắn nhất:
+
+```json
+"lyrics": { "kind": "dialog" }
+```
+
+| Khoá | Luật & mặc định |
+| :--- | :--- |
+| `colors.background` | `#rrggbb`: khung, hàng và Nhật ký. Bắt buộc khi đã đặt bất kỳ màu nào. |
+| `colors.text` | `#rrggbb`; mặc định đen hoặc trắng, màu nào đọc được. |
+| `colors.primary`, `secondary` | `SkinColor`: ô tên, viền chân dung, dấu (`secondary` chưa được vẽ). Mặc định là màu chữ. |
+| `dark` | Cho giao diện tối: `colors` (đè lên `colors`), `frame.image` (cần có `frame`), `scene[].image` theo thứ tự. |
+| `corners` | `round` *(mặc định)* \| `square`: góc của ô tên, chân dung `square` và các ô câu cạnh khung. |
+| `frame` | `image` (bắt buộc), `slice` `8..40` dp (mặc định `18`), `edge` `stretch` *(mặc định)* \| `repeat`, `inset` `0..16` dp (mặc định `9`): nền bắt đầu tô cách mép bao xa. |
+| `mark` | Dấu cuối câu: `image` (bắt buộc), thêm `bob` `[dp 0..6, giây 1..8]` hoặc `spin: true`; không có cả hai thì nhấp nháy. |
+| `portrait` | `place` `inside` \| `above` *(mặc định)* \| `stand`, `shape` `square` *(mặc định)* \| `round` \| `arch` \| `soft`, `cells` `0` hoặc `8..48` (mặc định `16`, `0` là ảnh mịn), `duotone` `["#tối", "#sáng"]`, `hard`. Ảnh của ai do app chọn. |
+| `scene` | 1 hoặc 2 lớp `{ "image", "drift": -8..8 dp/s, "pixelated": bool }`: ô 480 x 520 dp lặp ngang, đứng trên đáy vùng lời. Mặc định là bìa bài đang phát. |
+
+Ảnh: khung vẽ **hai điểm ảnh một dp**, mỗi cạnh tối đa 384 px và phải lớn hơn `slice x 4` px, mảnh giữa không bao giờ được vẽ. Dấu mỗi cạnh tối đa 96 px, một lớp cảnh tối đa 1440 x 1560 (gấp ba ô; hình pixel cứ để nhỏ và đặt `pixelated`).
+
+Chữ cần 4.5:1 trên nền khung và trên nền khung đặc 86 % phủ lên đen và trắng (hàng nằm trên cảnh); `primary` và `secondary` cần 3:1 trên nền khung. `tools/check.py` từ chối màu không đọc được.
+
+Ảnh của `pixel`, `anime`, `scroll` và `puppet` xuất từ hình vẽ mockup bằng `tools/export_dialog.py`.
+
+#### Vẽ cảnh cho lời
+
+- Một ô ảnh rộng 168 dp, cao `tileHeight`; app lặp ô theo chiều dọc nên **mép trên và mép dưới phải khớp nhau**.
+- Dải cảnh đứng ở mép phải màn hình. Phần chính nằm trong **88 dp sát mép ngoài**: dưới chữ app chỉ để lại **10 %** ảnh.
+- **Không vẽ chữ trong ảnh**, vì ảnh có thể bị lật.
+- `rest` chỉ tính độ mờ (đen kèm alpha) vì app tự tô màu. `played` mới có màu.
+- Xuất ở cỡ gấp ba: `504 × tileHeight × 3` điểm ảnh.
+
 ## Giới hạn gói & tài nguyên
 
 Mọi giới hạn dung lượng đều dùng **đơn vị nhị phân** (KiB = 1.024 byte, MiB = 1.048.576 byte):
@@ -225,11 +375,13 @@ Mọi giới hạn dung lượng đều dùng **đơn vị nhị phân** (KiB = 
 - **Tuỳ chọn ở ứng dụng Hilody**: Ảnh preview là tuỳ chọn trong `skin.json` khi bạn cài từ tệp `.zip` hoặc tự mở repository riêng — nếu skin không có preview (hoặc ảnh preview bị lỗi), Hilody vẫn cài và chạy bình thường, chỉ hiện ô trống giữ chỗ (placeholder) trong danh sách. Riêng trong kho chính thức `hilody-skins` này, `tools/check.py` yêu cầu có `preview` để mọi skin đăng tải đều hiển thị đầy đủ trên Cửa hàng skin và bảng thư viện README.
 - **Hai theme sáng/tối hoặc ảnh dùng chung**: Trong `preview.seekbar`, có thể khai báo đủ cả hai theme (`{ "light": "preview/seekbar-light.webp", "dark": "preview/seekbar-dark.webp" }`) hoặc **một chuỗi đường dẫn duy nhất** (vd `"preview/seekbar.webp"`) nếu skin dùng chung một kiểu cho cả hai theme. Ảnh có thể đặt trong `preview/` (khuyến nghị) hoặc ngay thư mục gốc của skin.
 - **Định dạng**: WebP hoặc PNG tĩnh (đuôi tệp khớp phần đầu tệp; không cho phép ảnh động).
-- **Kích thước**: **Đúng `800 × 320` px** (tỉ lệ 5:2) cho `seekbar` (và không vượt quá 2048 px mỗi cạnh).
+- **Kích thước**: **Đúng `800 × 320` px** (tỉ lệ 5:2) cho `seekbar` và `lyrics` (và không vượt quá 2048 px mỗi cạnh).
 - **Dung lượng**: **≤ 100 KiB (`102.400` byte)** mỗi ảnh (KiB nhị phân).
 - **Nơi lưu ảnh**: Ảnh nằm ở cả hai nơi — bên trong `skin.zip` (để xem mục Skin đã cài khi mất mạng) và được `tools/build.py` tách riêng ra `dist/<id>/` (cho danh sách Cửa hàng mà không cần tải gói, cũng như bảng thư viện trong README). Với dạng một đường dẫn duy nhất, `tools/build.py` chỉ tách một tệp (`dist/<id>/seekbar.<đuôi>`) và gán cả `light` lẫn `dark` trong `skins.json` cùng trỏ tới tệp đó để ứng dụng luôn đọc một cấu trúc thống nhất.
 
 ### Ảnh xem trước
+
+`preview.lyrics` theo cùng luật (`lyrics-light` / `lyrics-dark`). Trình vẽ dưới đây chưa vẽ phần lời.
 
 Có hai cách tạo ảnh xem trước `800 × 320` vẽ trực tiếp bằng ứng dụng Hilody:
 

@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "id": "ruled-paper",
+  "version": 1,
+  "name": "Giấy kẻ",
+  "author": "hilody",
+  "license": "CC0-1.0",
+  "description": "Mực xanh trên giấy vở, câu đang hát tô bút dạ.",
+  "preview": {
+    "lyrics": {
+      "light": "preview/lyrics-light.webp",
+      "dark": "preview/lyrics-dark.webp"
+    }
+  },
+  "lyrics": {
+    "kind": "list",
+    "align": "start",
+    "reveal": "type",
+    "font": "xanhMono",
+    "statement": "{fn} “{text}”",
+    "comment": "— {text}",
+    "functions": [
+      "hát",
+      "ngân",
+      "kể",
+      "gọi",
+      "nhớ",
+      "chép",
+      "giữ",
+      "gửi"
+    ],
+    "activeLine": "marker",
+    "caret": "underline",
+    "texture": "ruled",
+    "colors": {
+      "background": [
+        "#fdf9ee"
+      ],
+      "text": "#1c2a63",
+      "function": "#a13a2a",
+      "code": "#6d6a78",
+      "comment": "#5a5f6b",
+      "line": "#ffe88a",
+      "pattern": "#cfdceb",
+      "artist": "#8c3b2c",
+      "primary": "#d9574a"
+    },
+    "dark": {
+      "colors": {
+        "background": [
+          "#20242b"
+        ],
+        "text": "#f3ecd9",
+        "function": "#f2a08c",
+        "code": "#a3a0a8",
+        "comment": "#b8b6b0",
+        "line": "#5a4c14",
+        "pattern": "#323945",
+        "artist": "#f0a58f",
+        "primary": "#e8776a"
+      }
+    },
+    "pictures": [
+      "assets/pencil.png",
+      "assets/leaf.png"
+    ],
+    "numbers": true
+  }
+}

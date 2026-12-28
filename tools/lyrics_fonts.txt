@@ -1,0 +1,10 @@
+sans
+serif
+mono
+jetbrainsMono
+vt323
+xanhMono
+plexMono
+mplusCode
+alegreya
+itim

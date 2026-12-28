@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "letter",
+  "version": 1,
+  "name": "Thư tay",
+  "author": "hilody",
+  "license": "CC0-1.0",
+  "description": "Hai người viết thư cho nhau: mực xanh và mực đỏ, chữ có chân.",
+  "preview": {
+    "lyrics": {
+      "light": "preview/lyrics-light.webp",
+      "dark": "preview/lyrics-dark.webp"
+    }
+  },
+  "lyrics": {
+    "kind": "chat",
+    "font": "alegreya",
+    "colors": {
+      "primary": "#2b4c8c",
+      "secondary": "#8a3b2e"
+    }
+  }
+}
