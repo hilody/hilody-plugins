@@ -412,6 +412,23 @@
       "icon": "dist/itunes/icon.png"
     },
     {
+      "slug": "jiosaavn-info",
+      "name": "JioSaavn Info",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "metadata",
+      "hosts": [
+        "www.jiosaavn.com",
+        "c.saavncdn.com",
+        "c.sop.saavncdn.com"
+      ],
+      "path": "dist/jiosaavn-info/plugin.zip",
+      "description": "Experimental JioSaavn song credits, album, year and duration. Requires service permission.",
+      "languages": [
+        "*"
+      ]
+    },
+    {
       "slug": "jlyric",
       "name": "J-Lyric",
       "version": 7,

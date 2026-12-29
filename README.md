@@ -131,12 +131,13 @@ All ten also transliterate Japanese, Chinese and Korean lyrics (romaji with furi
 | OpenAI-compatible | Preset & API key | OpenAI, DeepSeek, OpenRouter, Groq, Gemini, or custom URL |
 | Qwen Chat | API key | Alibaba Cloud DashScope Qwen API with tool support (Intl & China) |
 
-### Metadata (11)
+### Metadata (12)
 
 | Plugin | Setup | Notes |
 | :--- | :--- | :--- |
 | Bugs | None | Korean catalog; unofficial API |
 | iTunes | None | Apple's iTunes Search API: album, date, track numbers |
+| JioSaavn Info | None | Experimental JioSaavn song credits, album, year and duration. Requires service permission. |
 | KuGou | None | Chinese catalog; unofficial API, no dates or track numbers |
 | LRCLIB Info | None | Title, artist, album and duration via LRCLIB v2 beta |
 | MusicBrainz | None | Open music database: album, date, track numbers |
