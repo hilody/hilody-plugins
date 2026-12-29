@@ -188,13 +188,17 @@ function test(name, fn) {
 }
 
 // Runs a script against a two-part video and records the URLs it asked for.
-function runParts(script, input, storage) {
+function runParts(script, input, storage, quality) {
   const urls = [];
   const view = { code: 0, data: { bvid: 'BV1oM4m1X7QB', cid: 111, title: 'T', pages: [{ page: 1, cid: 111 }, { page: 2, cid: 222 }] } };
-  const play = { code: 0, data: { dash: { audio: [{ baseUrl: 'https://a.bilivideo.com/a.m4a', bandwidth: 1 }] } } };
+  const play = { code: 0, data: { dash: { audio: [
+    { baseUrl: 'https://a.bilivideo.com/a.m4a', bandwidth: 128000 },
+    { baseUrl: 'https://a.bilivideo.com/b.m4a', bandwidth: 64000 },
+  ] } } };
   const run = runScript(script, input, {
     pluginSlug: 'bilibili',
     initialStorage: storage,
+    config: { quality },
     mockFetch: (url) => {
       urls.push(url);
       return { status: 200, text: () => JSON.stringify(url.includes('/playurl') ? play : view) };
@@ -202,6 +206,13 @@ function runParts(script, input, storage) {
   });
   return { urls: urls.filter((u) => u.includes('api.bilibili.com')), result: run.result, storage: run.storage };
 }
+
+test('stream.js uses the quality option value and ignores the old translated label', () => {
+  const bitrate = (quality) => runParts('stream.js', { id: 'BV1oM4m1X7QB' }, {}, quality).result.data.bitrate;
+  assert.strictEqual(bitrate('highest'), 128000);
+  for (const value of ['data_saver', 'saver', 'low']) assert.strictEqual(bitrate(value), 64000);
+  assert.strictEqual(bitrate('Tiết kiệm'), 128000);
+});
 
 test('stream.js plays the asked part, and remembers each part apart', () => {
   const cidOf = (urls) => urls.find((u) => u.includes('/playurl')).match(/cid=(\d+)/)[1];

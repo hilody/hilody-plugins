@@ -86,8 +86,6 @@ function missingSpDcError() {
 }
 
 function getSpotifyToken(forceRefresh) {
-  // Older versions kept the raw cookie here.
-  localStorage.removeItem('spotify_cached_sp_dc');
   // The switch wins over the typed cookie, and never falls back to it.
   var appSession = usesAppSession();
   var spDc = appSession ? null : getSpDc();
