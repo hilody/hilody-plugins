@@ -1,5 +1,21 @@
 load("common.js");
 
+// One section per kind, from the whole answer: its first page is often all one kind.
+// Other result types (fans, ...) are in no section, as no filter returns them.
+function kindSections(results) {
+    var sections = [];
+    [["t", "Tracks", "list", "track"], ["a", "Albums", "list", "album"], ["b", "Artists / Labels", "shelf", "artist"]].forEach(function (kind) {
+        var cards = [];
+        for (var i = 0; i < results.length && cards.length < 10; i++) {
+            var item = results[i];
+            var card = item && item.url && item.type === kind[0] ? parseBandcampSearchItem(item) : null;
+            if (card) cards.push(card);
+        }
+        if (cards.length) sections.push({ title: kind[1], layout: kind[2], items: cards, more: { filter: kind[3] } });
+    });
+    return sections;
+}
+
 function execute(input) {
     input = input || {};
     var query = trimText((typeof input === "string") ? input : (input.query || ""));
@@ -33,7 +49,8 @@ function execute(input) {
     }
 
     var offset = next ? (parseInt(next, 10) || 0) : 0;
-    var cacheKey = "search:" + query + ":" + filter + ":" + offset;
+    // The unfiltered page has its own prefix: its sections changed shape.
+    var cacheKey = (filter || offset ? "search:" : "search2:") + query + ":" + filter + ":" + offset;
     var cached = cacheGet(cacheKey);
     if (cached) {
         return Response.success(cached);
@@ -92,6 +109,13 @@ function execute(input) {
         pageResult = {
             filters: filters,
             sections: pagedItems.length ? [{ title: "Artists / Labels", layout: "list", items: pagedItems }] : [],
+            items: pagedItems,
+            next: nextCursor
+        };
+    } else if (!offset) {
+        pageResult = {
+            filters: filters,
+            sections: kindSections(rawResults),
             items: pagedItems,
             next: nextCursor
         };
