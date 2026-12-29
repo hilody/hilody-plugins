@@ -139,7 +139,7 @@
     {
       "slug": "deezer",
       "name": "Deezer",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -153,6 +153,7 @@
       "languages": [
         "*"
       ],
+      "icon": "dist/deezer/icon.png",
       "features": [
         "browse-only"
       ]
@@ -180,7 +181,7 @@
     {
       "slug": "genie",
       "name": "Genie",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -193,6 +194,7 @@
       "languages": [
         "*"
       ],
+      "icon": "dist/genie/icon.png",
       "features": [
         "browse-only"
       ]
@@ -228,7 +230,7 @@
     {
       "slug": "jellyfin",
       "name": "Jellyfin",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [],
@@ -238,6 +240,7 @@
       "languages": [
         "*"
       ],
+      "icon": "dist/jellyfin/icon.png",
       "features": [
         "browse-only"
       ]
@@ -366,7 +369,7 @@
     {
       "slug": "melon",
       "name": "Melon",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -380,6 +383,7 @@
       "languages": [
         "*"
       ],
+      "icon": "dist/melon/icon.png",
       "features": [
         "browse-only"
       ]

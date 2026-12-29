@@ -4,7 +4,7 @@
     "type": "streaming",
     "name": "Deezer",
     "author": "Hilody Contributors",
-    "version": 2,
+    "version": 3,
     "hosts": [
       "www.deezer.com",
       "api.deezer.com",

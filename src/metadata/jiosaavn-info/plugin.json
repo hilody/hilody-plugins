@@ -4,7 +4,7 @@
     "type": "metadata",
     "name": "JioSaavn Info",
     "author": "hilody",
-    "version": 2,
+    "version": 3,
     "hosts": [
       "www.jiosaavn.com",
       "c.saavncdn.com",

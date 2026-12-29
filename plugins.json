@@ -348,7 +348,7 @@
     {
       "slug": "deezer",
       "name": "Deezer",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -362,6 +362,7 @@
       "languages": [
         "*"
       ],
+      "icon": "dist/deezer/icon.png",
       "features": [
         "browse-only"
       ]
@@ -369,7 +370,7 @@
     {
       "slug": "deezer-info",
       "name": "Deezer Info",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "metadata",
       "hosts": [
@@ -382,7 +383,8 @@
       "description": "Experimental Deezer credits and album artwork. Developer approval required.",
       "languages": [
         "*"
-      ]
+      ],
+      "icon": "dist/deezer-info/icon.png"
     },
     {
       "slug": "edge-translate",
@@ -458,7 +460,7 @@
     {
       "slug": "genie",
       "name": "Genie",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -471,6 +473,7 @@
       "languages": [
         "*"
       ],
+      "icon": "dist/genie/icon.png",
       "features": [
         "browse-only"
       ]
@@ -478,7 +481,7 @@
     {
       "slug": "genie-info",
       "name": "Genie Info",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "metadata",
       "hosts": [
@@ -490,7 +493,8 @@
       "description": "Experimental Genie search with album, duration and release date when available.",
       "languages": [
         "*"
-      ]
+      ],
+      "icon": "dist/genie-info/icon.png"
     },
     {
       "slug": "glm-chat",
@@ -670,7 +674,7 @@
     {
       "slug": "jellyfin",
       "name": "Jellyfin",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [],
@@ -680,6 +684,7 @@
       "languages": [
         "*"
       ],
+      "icon": "dist/jellyfin/icon.png",
       "features": [
         "browse-only"
       ]
@@ -715,7 +720,7 @@
     {
       "slug": "jiosaavn-info",
       "name": "JioSaavn Info",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "metadata",
       "hosts": [
@@ -728,7 +733,8 @@
       "description": "Experimental JioSaavn song credits, album, year and duration. Requires service permission.",
       "languages": [
         "*"
-      ]
+      ],
+      "icon": "dist/jiosaavn-info/icon.png"
     },
     {
       "slug": "jlyric",
@@ -950,7 +956,7 @@
     {
       "slug": "lrclib-info",
       "name": "LRCLIB Info",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "metadata",
       "hosts": [
@@ -961,7 +967,8 @@
       "description": "Finds song titles, artists, album names and durations in LRCLIB using its metadata-only search.",
       "languages": [
         "*"
-      ]
+      ],
+      "icon": "dist/lrclib-info/icon.png"
     },
     {
       "slug": "lyricalnonsense",
@@ -1041,7 +1048,7 @@
     {
       "slug": "melon",
       "name": "Melon",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -1055,6 +1062,7 @@
       "languages": [
         "*"
       ],
+      "icon": "dist/melon/icon.png",
       "features": [
         "browse-only"
       ]
@@ -1062,7 +1070,7 @@
     {
       "slug": "melon-info",
       "name": "Melon Info",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "metadata",
       "hosts": [
@@ -1075,7 +1083,8 @@
       "description": "Experimental Melon search with album, duration and release date when available.",
       "languages": [
         "*"
-      ]
+      ],
+      "icon": "dist/melon-info/icon.png"
     },
     {
       "slug": "mistral-chat",

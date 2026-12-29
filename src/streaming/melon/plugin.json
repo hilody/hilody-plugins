@@ -4,7 +4,7 @@
     "type": "streaming",
     "name": "Melon",
     "author": "Hilody Contributors",
-    "version": 2,
+    "version": 3,
     "hosts": [
       "www.melon.com",
       "m2.melon.com",
