@@ -555,6 +555,21 @@
       "icon": "dist/lrclib/icon.png"
     },
     {
+      "slug": "lrclib-info",
+      "name": "LRCLIB Info",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "metadata",
+      "hosts": [
+        "lrclib.net"
+      ],
+      "path": "dist/lrclib-info/plugin.zip",
+      "description": "Finds song titles, artists, album names and durations in LRCLIB using its metadata-only search.",
+      "languages": [
+        "*"
+      ]
+    },
+    {
       "slug": "lyricalnonsense",
       "name": "Lyrical Nonsense",
       "version": 3,
