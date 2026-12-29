@@ -156,7 +156,7 @@ Cả mười plugin còn phiên âm được lời tiếng Nhật, Trung, Hàn (
 
 ## Phát triển Plugin
 
-**Chỉ thử nghiệm trên nhánh riêng.** Deezer, Genie, Jellyfin và Melon cần bản Hilody hỗ trợ nguồn chỉ xem. Nguồn không có `script.stream` là nguồn chỉ xem: `tools/build.py` tự ghi `"features": ["browse-only"]`, còn `tools/checks/catalog/check_packages.js` giữ danh sách những nguồn được phép chỉ xem. Xem [báo cáo tích hợp](CATALOGUE-TRIAL.md) trước khi phát hành.
+**Tạm chưa có trong kho.** Deezer, Genie, Jellyfin và Melon vẫn được đóng gói nhưng không nằm trong danh mục (`HIDDEN` trong `tools/build.py`), cho tới khi ứng dụng phát được bài của chúng từ nguồn khác. Bốn nguồn này cần bản Hilody hỗ trợ nguồn chỉ xem. Nguồn không có `script.stream` là nguồn chỉ xem: `tools/build.py` tự ghi `"features": ["browse-only"]`, còn `tools/checks/catalog/check_packages.js` giữ danh sách những nguồn được phép chỉ xem. Xem [báo cáo tích hợp](CATALOGUE-TRIAL.md) trước khi phát hành.
 
 Mỗi plugin nằm trong `src/<type>/<slug>/`, trong đó `<type>` trùng với `metadata.type` (`lyrics`, `streaming`, `translate`, `ai-translate`, `ai-chat`, `metadata`). Gói sau khi build được xuất phẳng vào `dist/<slug>/` cùng ba tệp danh mục ở gốc: [`plugins.json`](./plugins.json) (tất cả), [`plugins-basic.json`](./plugins-basic.json) (trừ streaming) và [`plugins-streaming.json`](./plugins-streaming.json) (chỉ streaming).
 

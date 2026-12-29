@@ -16,6 +16,10 @@ CATALOGS = {
     "plugins-streaming.json": ("Hilody music sources", lambda e: e["type"] == "streaming"),
 }
 
+# Built and checked like the others, but not offered in the catalogues: their songs cannot be played yet.
+HIDDEN = {"deezer", "genie", "jellyfin", "melon"}
+
+
 def build_one(plugin_dir: pathlib.Path) -> dict:
     manifest = json.loads((plugin_dir / "plugin.json").read_text(encoding="utf-8"))
     meta = manifest["metadata"]
@@ -145,9 +149,9 @@ def build_skills() -> None:
 def main() -> None:
     data = [build_one(d) for d in plugin_dirs()]
     for file, (name, holds) in CATALOGS.items():
-        catalog = {"metadata": {"name": name, "author": "hilody"}, "data": [e for e in data if holds(e)]}
+        catalog = {"metadata": {"name": name, "author": "hilody"}, "data": [e for e in data if holds(e) and e["slug"] not in HIDDEN]}
         (ROOT / file).write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"{len(data)} plugin(s) built")
+    print(f"{len(data)} plugin(s) built, {len(HIDDEN)} of them not listed")
     build_skills()
 
 

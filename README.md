@@ -156,7 +156,7 @@ All ten also transliterate Japanese, Chinese and Korean lyrics (romaji with furi
 
 ## Developing Plugins
 
-**Branch previews only.** Deezer, Genie, Jellyfin and Melon require a Hilody version that supports browsing without playback. A source without `script.stream` is view only: `tools/build.py` writes `"features": ["browse-only"]` for it, and `tools/checks/catalog/check_packages.js` holds the list of the sources meant to be view only. See the [integration report](CATALOGUE-TRIAL.md) before distributing any preview.
+**Not in the store for now.** Deezer, Genie, Jellyfin and Melon are built but left out of the catalogues (`HIDDEN` in `tools/build.py`) until the app can play their songs from another source. They require a Hilody version that supports browsing without playback. A source without `script.stream` is view only: `tools/build.py` writes `"features": ["browse-only"]` for it, and `tools/checks/catalog/check_packages.js` holds the list of the sources meant to be view only. See the [integration report](CATALOGUE-TRIAL.md) before distributing any preview.
 
 Each plugin lives in `src/<type>/<slug>/`, where `<type>` matches `metadata.type` (`lyrics`, `streaming`, `translate`, `ai-translate`, `ai-chat`, `metadata`). Built packages are output flat into `dist/<slug>/` alongside three root catalogues: [`plugins.json`](./plugins.json) (everything), [`plugins-basic.json`](./plugins-basic.json) (all but streaming) and [`plugins-streaming.json`](./plugins-streaming.json) (streaming only).
 
