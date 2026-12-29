@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - **Audius v21** — Search also shows playlists and artists, each with its own “see all”.
+- **SoundCloud v28** — Search also shows playlists and albums, and artists, each with its own “see all”.
 
 ### Fixed
 - **Internet Archive v16** — Song lengths are right (4:03 no longer shows as 0:04), and each song is listed once instead of once per file format.
