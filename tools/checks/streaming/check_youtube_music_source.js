@@ -74,6 +74,18 @@ console.log('✓ regexp takes only YouTube Music links');
   assert.deepStrictEqual([album.kind, album.id, album.artist, album.subtitle], ['album', 'MPREb_sky', 'Sơn Tùng M-TP', '2020']);
   assert.deepStrictEqual([list.kind, list.id, list.artist], ['playlist', 'RDCLAK5uy_x', undefined], 'the service is not an artist');
   assert.strictEqual(calls.length, 2);
+
+  const shelf = reply('').contents[0];
+  const other = row([[{ text: 'Other' }], [{ text: 'Artist' }]], { navigationEndpoint: page('UCother', 'ARTIST') });
+  const two = run('search.js', { query: 'two' }, () => ({ contents: [shelf, other] })).data;
+  assert.deepStrictEqual(two.sections.filter((s) => s.more && s.more.filter === 'artists').map((s) => s.title), ['Artists'], 'one section names a filter');
+  const onlySong = { musicCardShelfRenderer: {
+    title: { runs: [{ text: 'Song', navigationEndpoint: { watchEndpoint: { videoId: 'fffffffffff' } } }] },
+    onTap: { watchEndpoint: { videoId: 'fffffffffff' } }, thumbnail: cover('https://yt3.googleusercontent.com/a=w120-h120'),
+    subtitle: { runs: [{ text: 'Song' }, dot, artistRun, dot, { text: '3:00' }] },
+  } };
+  const one = run('search.js', { query: 'one' }, () => ({ contents: [onlySong] })).data;
+  assert.deepStrictEqual(one.sections.map((s) => [s.title, s.more]), [['Top Result', { filter: 'songs' }]]);
   console.log('✓ search groups songs, videos, albums and playlists');
 }
 
