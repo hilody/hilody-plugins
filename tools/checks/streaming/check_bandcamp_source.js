@@ -18,7 +18,7 @@ const vm = require('vm');
   const run = (input, list = results) => runScript('streaming/bandcamp-source', 'search.js', input, () => ({ json: { results: list } }));
 
   const all = run({ query: 'a' });
-  assert.deepStrictEqual(shape(all.result.data), [['list', 'track', 10, 'track'], ['list', 'album', 10, 'album'], ['shelf', 'artist', 10, 'artist']]);
+  assert.deepStrictEqual(shape(all.result.data), [['list', 'track', 20, 'track'], ['list', 'album', 10, 'album'], ['shelf', 'artist', 10, 'artist']]);
   assert.deepStrictEqual(chips(all.result.data), all.result.data.filters.map((f) => f.input));
   assert.strictEqual(all.result.data.items.length, 20);
   assert.strictEqual(all.result.data.next, '20');
@@ -36,6 +36,17 @@ const vm = require('vm');
   }
   const second = run({ query: 'a', next: '20' }).result.data;
   assert.deepStrictEqual(second.sections.map((s) => [s.title, s.items.length, s.more]), [['Bandcamp Results', 20, undefined]]);
+  // Scrolling through every page shows every card, one kind past 10 on the first page too.
+  for (const list of [results, [...many(5, hit('t')), ...many(15, hit('a')), ...many(10, hit('b'))]]) {
+    const first = run({ query: 'a' }, list).result.data;
+    const seen = new Set(first.sections.flatMap((s) => s.items).map((c) => c.webUrl));
+    for (let next = first.next; next;) {
+      const page = run({ query: 'a', next }, list).result.data;
+      page.items.forEach((c) => seen.add(c.webUrl));
+      next = page.next;
+    }
+    assert.deepStrictEqual(list.filter((r) => r.type !== 'f' && !seen.has(r.url)), []);
+  }
   console.log('✓ search: one section per chip, chips and pages unchanged');
 }
 
