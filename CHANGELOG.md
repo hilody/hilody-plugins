@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Spotify v10** — Finds songs again: Spotify's public API answers every web sign-in with “too many requests”, so the plugin now searches the way the web player does.
 - **Kuwo Music v20** — A song opened from a link shows its name, artist and cover instead of its number.
 - **NhacCuaTui v19** — Artist pages show the artist's own name and picture, also for artists without songs.
+- **YouTube v42, YouTube Music v4** — When the top result is the only artist, playlist or album found, the app still knows how to list more of them.
 - **SoundCloud v28** — Songs whose upload failed at SoundCloud, which can never play, are no longer listed.
 - **SoundCloud v27** — The oldest songs, whose ID has fewer than five digits, play again.
 - **Failed loads** (Audius, Bilibili, Jamendo, Kuwo, NhacCuaTui, SoundCloud, YouTube, ZingMP3, Color Coded Lyrics, J-Lyric, PetitLyrics) now show an error instead of an empty page or "no lyrics".

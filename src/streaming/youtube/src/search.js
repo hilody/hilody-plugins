@@ -125,6 +125,14 @@ function buildPageResult(items, playlists, channels, continuationToken, filter, 
         });
     }
 
+    // The app learns which filter lists a kind from a section of that kind: when
+    // the top result is the only one of its kind, it has to say so itself.
+    if (sections.length > 0) {
+        var topFilter = { track: "videos", playlist: "playlists", artist: "channels" }[sections[0].items[0].kind];
+        var listed = sections.some(function(s) { return s.more && s.more.filter === topFilter && s.items.length > 0; });
+        if (topFilter && !listed) sections[0].more = { filter: topFilter };
+    }
+
     if (sections.length === 0 && items.length > 0) {
         sections.push({
             title: "Results",

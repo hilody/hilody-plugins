@@ -94,6 +94,10 @@ function overviewPage(json) {
     fillDurations(tracks);
 
     var sections = top ? [{ title: "Top Result", layout: "top", items: [top] }] : [];
+    // The app learns which filter lists a kind from a section of that kind: when
+    // the top result is the only one of its kind, it has to say so itself.
+    var topFilter = top && (top.kind === "track" ? "songs" : top.kind + "s");
+    if (top && groups[topFilter] && !groups[topFilter].length) sections[0].more = { filter: topFilter };
     for (var f = 0; f < SEARCH_FILTERS.length; f++) {
         var name = SEARCH_FILTERS[f].input;
         if (!groups[name].length) continue;

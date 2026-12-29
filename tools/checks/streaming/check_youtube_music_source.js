@@ -65,6 +65,7 @@ console.log('✓ regexp takes only YouTube Music links');
   assert.deepStrictEqual(data.sections.map((s) => s.title), ['Top Result', 'Songs', 'Videos', 'Albums', 'Playlists'], 'no podcasts, episodes or profiles');
   const [top, song, clip, album, list] = data.sections.map((s) => s.items[0]);
   assert.strictEqual(top.kind, 'artist');
+  assert.deepStrictEqual(data.sections[0].more, { filter: 'artists' }, 'the only artist still tells which filter lists artists');
   assert.strictEqual(song.artist, 'Sơn Tùng M-TP', 'a song under the artist result gets the name');
   assert.strictEqual(song.durationMs, 155000);
   assert.strictEqual(song.plays, 12000000);
