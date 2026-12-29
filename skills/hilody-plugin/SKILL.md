@@ -18,7 +18,7 @@ Work in this order. Do not skip 2, 5 and 6: they are what makes the plugin work 
 | Lyrics for songs | `lyrics` | `templates/lyrics` | `search`, `lyrics` |
 | Lyrics translated by a translation service | `translate` | `templates/translate` | `translate` |
 | Lyrics translated by an AI model | `ai-translate` | `templates/ai-translate` | `translate` |
-| Search and play music from an online service | `streaming` | `templates/streaming` | `search`, `stream`, and pages such as `home` |
+| Search and play music from an online service | `streaming` | `templates/streaming` | `search`, `stream`, and pages such as `home`; without `stream` it is a view-only source |
 | Song information to fill in tags | `metadata` | `templates/metadata` | `song` |
 | An AI service to chat with | `ai-chat` | `templates/ai-chat` | `chat` |
 

@@ -45,6 +45,9 @@ def build_one(plugin_dir: pathlib.Path) -> dict:
     if (plugin_dir / "icon.png").exists():
         (out / "icon.png").write_bytes((plugin_dir / "icon.png").read_bytes())
         entry["icon"] = f"dist/{slug}/icon.png"
+    if meta["type"] == "streaming" and "stream" not in manifest["script"]:
+        # A view-only source: older apps then ask for a newer Hilody instead of failing to install it.
+        entry["features"] = ["browse-only"]
     return entry
 
 

@@ -32,7 +32,7 @@ const KINDS = {
   lyrics: ['search', 'lyrics'],
   translate: ['translate'],
   'ai-translate': ['translate'],
-  streaming: ['search', 'stream'],
+  streaming: ['search'], // without `stream` it is a view-only source
   metadata: ['song'],
   'ai-chat': ['chat'],
 };

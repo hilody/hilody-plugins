@@ -26,6 +26,15 @@ for (const type of fs.readdirSync(SRC, { withFileTypes: true }).filter((d) => d.
 }
 assert.deepStrictEqual(errors, []);
 
+// The catalogues mark a source without `stream` as view only, and no other plugin.
+for (const file of ['plugins.json', 'plugins-streaming.json']) {
+  for (const entry of JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8')).data) {
+    const { script } = JSON.parse(fs.readFileSync(path.join(SRC, entry.type, entry.slug, 'plugin.json'), 'utf8'));
+    const viewOnly = entry.type === 'streaming' && !('stream' in script);
+    assert.deepStrictEqual(entry.features || [], viewOnly ? ['browse-only'] : [], `${file}: ${entry.slug}`);
+  }
+}
+
 // podcasts repeats its host list in a script, to leave out what it may not play.
 const podcasts = path.join(SRC, 'streaming', 'podcasts');
 const context = vm.createContext({});
