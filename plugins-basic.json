@@ -216,7 +216,7 @@
     {
       "slug": "deezer-info",
       "name": "Deezer Info",
-      "version": 1,
+      "version": 2,
       "apiVersion": 1,
       "type": "metadata",
       "hosts": [
@@ -225,6 +225,7 @@
         "cdn-images.dzcdn.net"
       ],
       "path": "dist/deezer-info/plugin.zip",
+      "author": "hilody",
       "description": "Experimental Deezer credits and album artwork. Developer approval required.",
       "languages": [
         "*"
@@ -284,7 +285,7 @@
     {
       "slug": "genie-info",
       "name": "Genie Info",
-      "version": 1,
+      "version": 2,
       "apiVersion": 1,
       "type": "metadata",
       "hosts": [
@@ -292,6 +293,7 @@
         "image.genie.co.kr"
       ],
       "path": "dist/genie-info/plugin.zip",
+      "author": "hilody",
       "description": "Experimental Genie search with album, duration and release date when available.",
       "languages": [
         "*"
@@ -447,7 +449,7 @@
     {
       "slug": "jiosaavn-info",
       "name": "JioSaavn Info",
-      "version": 1,
+      "version": 2,
       "apiVersion": 1,
       "type": "metadata",
       "hosts": [
@@ -456,6 +458,7 @@
         "c.sop.saavncdn.com"
       ],
       "path": "dist/jiosaavn-info/plugin.zip",
+      "author": "hilody",
       "description": "Experimental JioSaavn song credits, album, year and duration. Requires service permission.",
       "languages": [
         "*"
@@ -607,13 +610,14 @@
     {
       "slug": "lrclib-info",
       "name": "LRCLIB Info",
-      "version": 1,
+      "version": 2,
       "apiVersion": 1,
       "type": "metadata",
       "hosts": [
         "lrclib.net"
       ],
       "path": "dist/lrclib-info/plugin.zip",
+      "author": "hilody",
       "description": "Finds song titles, artists, album names and durations in LRCLIB using its metadata-only search.",
       "languages": [
         "*"
@@ -678,7 +682,7 @@
     {
       "slug": "melon-info",
       "name": "Melon Info",
-      "version": 1,
+      "version": 2,
       "apiVersion": 1,
       "type": "metadata",
       "hosts": [
@@ -687,6 +691,7 @@
         "cdnimg.melon.co.kr"
       ],
       "path": "dist/melon-info/plugin.zip",
+      "author": "hilody",
       "description": "Experimental Melon search with album, duration and release date when available.",
       "languages": [
         "*"

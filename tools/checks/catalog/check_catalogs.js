@@ -89,4 +89,10 @@ if (found.length) {
   console.error(`Catalogue check failed (run python3 tools/build.py):\n  ${found.join('\n  ')}`);
   process.exit(1);
 }
+for (const entry of all) {
+  const manifest = path.join(ROOT, 'src', entry.type, entry.slug, 'plugin.json');
+  const { metadata } = JSON.parse(fs.readFileSync(manifest, 'utf8'));
+  assert(typeof metadata.author === 'string' && metadata.author.trim(), `${entry.slug}: missing author`);
+  assert.strictEqual(entry.author, metadata.author, `${entry.slug}: catalogue author differs from manifest`);
+}
 console.log(`ok   catalogues: ${all.length} = ${basic.length} basic + ${streaming.length} streaming`);
