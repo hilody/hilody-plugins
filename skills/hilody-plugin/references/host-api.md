@@ -298,7 +298,7 @@ ignored and preserved in raw stored `plugin.json`.
 | `metadata` › `slug` | Ignored by app |
 | `metadata.regexp` | Optional Dart `RegExp`, <= 500 code points (`streaming` `resolve`) |
 | `metadata.webPage` | Optional `https` URL of the plugin's site, <= 2000 chars, no userinfo (no `@` before the path), no written port (`:443` included); the host is a public DNS name (no IP or local name). Older app versions also require a plain entry of `metadata.hosts`. Only meant to be opened in a WebView: the app never fetches it itself. A bad value refuses an install or update; in an already stored manifest it is ignored |
-| `script` | Required object (<= 50 entries), key `^[A-Za-z0-9_.-]{1,64}$` -> file `^[A-Za-z0-9_.-]{1,100}\.js$` under `src/`. Required keys: `lyrics` (`search`, `lyrics`), `translate`/`ai-translate` (`translate`), `streaming` (`search`, `stream`), `metadata` (`song`), `ai-chat` (`chat`) |
+| `script` | Required object (<= 50 entries), key `^[A-Za-z0-9_.-]{1,64}$` -> file `^[A-Za-z0-9_.-]{1,100}\.js$` under `src/`. Required keys: `lyrics` (`search`, `lyrics`), `translate`/`ai-translate` (`translate`), `streaming` (`search`; `stream` is optional, see [view-only sources](#view-only-sources)), `metadata` (`song`), `ai-chat` (`chat`) |
 | `lyrics` | Optional object `{romanized?: bool, synced?: bool, wordTimed?: bool}` allowed on `lyrics` plugins and `streaming` plugins declaring `script.lyrics` (non-null refused on other kinds or `streaming` without `script.lyrics`). `romanized` is advisory for listing only; the host still accepts romanized/ruby output when omitted. `synced`: the plugin can answer with a time for each line (listing only, not inferred from `wordTimed`). `wordTimed`: the plugin can answer with word times (Enhanced LRC); only plugins with it are asked again for the word times of a song whose saved lyrics have line times only |
 | `translate` | Required on `translate`/`ai-translate`; ignored on others |
 | `romanize` | Optional on `ai-translate`; non-null refused on all others. Needs `script.romanize` ([Romanize scripts](#romanize-scripts)) |
@@ -481,12 +481,21 @@ Latin-script language from a transliteration.
 
 ## Streaming scripts
 
-Type `streaming` declares `search` and `stream`, and may declare
+Type `streaming` declares `search`, and may declare `stream`,
 `autocomplete`, `lyrics`, and browse scripts (`home`, `genre`, `album`,
 `playlist`, `artist`, `related`, `resolve`, plus custom non-fixed scripts).
 All inputs are JSON objects. Text lengths count Unicode code points unless
 noted; text is cleaned (control, bidi, and zero-width characters removed,
 trimmed). Invalid items are dropped individually with fixed-reason notes.
+
+### View-only sources
+
+A `streaming` plugin without `script.stream` can be browsed and searched but
+not played: the app writes none of its songs, offers no radio, hides it from
+the AI, and does not count it in the Free limit. Its catalog entry must carry
+`"features": ["browse-only"]`: older apps then list it as needing a newer
+Hilody (installing the zip from a file or link there reports a broken
+`plugin.json`).
 
 **Ids** are passed back untouched (never trimmed): 1-200 code points, no
 control chars, not `.` or `..`, not URL-shaped (`://` or leading `//`), no
