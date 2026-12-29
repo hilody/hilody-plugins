@@ -131,11 +131,12 @@ Cả mười plugin còn phiên âm được lời tiếng Nhật, Trung, Hàn (
 | OpenAI-compatible | Preset & API key | OpenAI, DeepSeek, OpenRouter, Groq, Gemini hoặc URL tuỳ chỉnh |
 | Qwen Chat | API key | Alibaba Cloud DashScope Qwen API, hỗ trợ gọi công cụ (Quốc tế & Trung Quốc) |
 
-### Thông tin bài hát — Metadata (12)
+### Thông tin bài hát — Metadata (13)
 
 | Plugin | Yêu cầu | Mô tả |
 | :--- | :--- | :--- |
 | Bugs | Không | Kho nhạc Hàn; API không chính thức |
+| Deezer Info | Không | Thử nghiệm tra nghệ sĩ và bìa album. Cần Deezer phê duyệt. |
 | iTunes | Không | iTunes Search API của Apple: album, ngày, số bài |
 | JioSaavn Info | Không | Thử nghiệm tra nghệ sĩ, album, năm và thời lượng. Cần JioSaavn cho phép. |
 | KuGou | Không | Kho nhạc Hoa; API không chính thức, không có ngày và số bài |
