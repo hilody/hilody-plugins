@@ -136,21 +136,56 @@ function wildcardDenied(base) {
   return registry || SHARED_HOSTING.some((d) => base === d || base.endsWith(`.${d}`));
 }
 
-/** Whether a request to `host` is covered by one of the manifest's `entries`. */
-function hostAllowed(host, entries) {
-  const name = host.toLowerCase();
-  if (!name || name.endsWith('.')) return false;
-  return entries.some((entry) => {
-    if (!entry.startsWith('*.')) return name === entry;
-    const dot = name.indexOf('.');
-    return dot > 0 && name.slice(dot + 1) === entry.slice(2)
-      && /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/.test(name.slice(0, dot));
-  });
+// HTTP is decided on resolved addresses. Node's BlockList also matches
+// IPv4-mapped IPv6 addresses against the IPv4 subnets.
+const local = new net.BlockList();
+for (const [address, bits] of [
+  ['127.0.0.0', 8], ['10.0.0.0', 8], ['172.16.0.0', 12], ['192.168.0.0', 16],
+  ['169.254.0.0', 16], ['100.64.0.0', 10],
+]) local.addSubnet(address, bits);
+local.addAddress('::1', 'ipv6');
+local.addSubnet('fc00::', 7, 'ipv6');
+local.addSubnet('fe80::', 10, 'ipv6');
+
+function localAddress(address) {
+  return local.check(address, net.isIPv6(address) ? 'ipv6' : 'ipv4');
+}
+
+// Offline checks have no DNS. Only localhost and local literals are known
+// local unless a test supplies resolved addresses.
+function localHost(name) {
+  return name === 'localhost' || localAddress(name.replace(/^\[|\]$/g, ''));
+}
+
+function networkUrl(value) {
+  if (typeof value !== 'string' || !/^https?:\/\/[^/?#\\]/i.test(value)
+      || /^https?:\/\/[^/?#]*[@\\\x00-\x20\x7f\uff00-\uffef]/i.test(value)) return null;
+  try {
+    const u = new URL(value);
+    if (u.username || u.password || u.port === '0') return null;
+    if (!net.isIP(u.hostname.replace(/^\[|\]$/g, '')) &&
+        !u.hostname.split('.').every((label) => /^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/i.test(label))) return null;
+    return u;
+  } catch {
+    return null;
+  }
+}
+
+function mediaUrl(value, artwork = false) {
+  if (artwork && (typeof value !== 'string' || value.length > 2000 || !/^[\x21-\x7e]+$/.test(value))) return null;
+  const u = networkUrl(value);
+  return u && (u.protocol === 'https:' || localHost(u.hostname)) ? u : null;
+}
+
+function webPageFits(value) {
+  if (typeof value !== 'string' || !urlFits(value) || value.includes('\\')) return false;
+  const authority = value.split('/')[2].split(/[?#]/)[0].toLowerCase();
+  return !publicHostProblem(authority) && networkUrl(value)?.hostname === authority;
 }
 
 function readHosts(value, kind) {
   const place = 'metadata.hosts';
-  if (!Array.isArray(value) || value.length < 1 || value.length > 20) refuse(place, 'must list 1 to 20 host names');
+  if (!Array.isArray(value) || value.length > 20) refuse(place, 'must list at most 20 host names');
   const hosts = [...new Set(value.map((item) => {
     if (typeof item !== 'string') refuse(place, 'every entry must be a string');
     return trim(item).toLowerCase();
@@ -411,7 +446,10 @@ function parseManifest(text) {
   readText(get(metadata, 'name'), 'metadata.name', { min: 1, max: 80 });
   const version = get(metadata, 'version');
   if (!isInt(version) || version < 1 || version > 1000000) refuse('metadata.version', 'must be a whole number 1 to 1000000');
-  const hosts = readHosts(get(metadata, 'hosts'), kind);
+  const hosts = has(metadata, 'hosts') ? readHosts(metadata.hosts, kind) : [];
+  if (has(metadata, 'webPage') && !webPageFits(metadata.webPage)) {
+    refuse('metadata.webPage', 'expected an https URL on a public DNS name without user info or a port');
+  }
   readText(get(metadata, 'author'), 'metadata.author', { max: 80, optional: true });
   readText(get(metadata, 'description'), 'metadata.description', { max: 500, optional: true, keepNewlines: true });
   const regexp = get(metadata, 'regexp');
@@ -766,12 +804,6 @@ function checkScripts({ manifest, scripts }, error, warn) {
   const checkUrl = (literal, name, file) => {
     const found = /^(https?):\/\/([^/?#\s]*)/i.exec(literal.value);
     if (!found || !found[2] || found[2].includes('${')) return;
-    let url;
-    try {
-      url = new URL(`https://${found[2]}`);
-    } catch (e) {
-      return;
-    }
     const before = file.code.slice(Math.max(0, literal.at - 40), literal.at);
     // A Referer or Origin header names a site, it requests nothing from it.
     if (/(?<![\w$])(referer|origin)(['"]?\s*:|['"]\s*\]\s*=)\s*$/i.test(before)) return;
@@ -779,13 +811,13 @@ function checkScripts({ manifest, scripts }, error, warn) {
     const fetched = /(?<![\w$])fetch\s*\(\s*$/.test(before);
     const report = fetched ? error : warn;
     const where = at(name, file.code, literal.at);
-    const host = url.hostname.toLowerCase();
-    if (found[1].toLowerCase() === 'http' && fetched) error(where, 'fetch() only reaches https URLs');
-    if (url.username || url.password) report(where, 'a URL with a user or password is blocked');
-    // A written port is refused, ":443" included.
-    if (/(\]|^[^[\]]*):\d+$/.test(found[2])) report(where, 'a URL with a port is blocked (only a "url" setting of the user may have one)');
-    if (net.isIP(host.replace(/^\[|\]$/g, ''))) report(where, `the app never requests an IP address ("${host}")`);
-    else if (/^[a-z0-9.-]+$/.test(host) && !hostAllowed(host, manifest.hosts)) report(where, `the host "${host}" is not in metadata.hosts; a request to it is blocked`);
+    if (found[2].includes('@')) return report(where, 'a URL with a user or password is blocked');
+    const url = networkUrl(found[0]);
+    if (!url) return report(where, 'invalid URL');
+    if (fetched && url.protocol === 'http:' && !localHost(url.hostname)) {
+      const ip = net.isIP(url.hostname.replace(/^\[|\]$/g, ''));
+      (ip ? error : warn)(where, 'http requires a local address after DNS lookup, use https for public addresses');
+    }
   };
   for (const [name, file] of lexed) {
     loadsOf.set(name, []);
@@ -873,7 +905,7 @@ function check(target) {
 }
 
 module.exports = {
-  check, parseManifest, readPackage, valueFits, hostAllowed, publicHostProblem, urlFits, cleanText, lex, Refused, Dbl,
+  check, parseManifest, readPackage, valueFits, localAddress, localHost, networkUrl, mediaUrl, webPageFits, publicHostProblem, urlFits, cleanText, lex, Refused, Dbl,
 };
 
 if (require.main === module) {

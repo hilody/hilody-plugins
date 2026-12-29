@@ -22,7 +22,7 @@ Work in this order. Do not skip 2, 5 and 6: they are what makes the plugin work 
 | Song information to fill in tags | `metadata` | `templates/metadata` | `song` |
 | An AI service to chat with | `ai-chat` | `templates/ai-chat` | `chat` |
 
-Music on the user's own server: Hilody connects to Subsonic / Navidrome and WebDAV itself (**Online**, then **Cloud**), no plugin needed. For another server a plugin works only when it has a public `https` name without a port, listed in `hosts`: a `url` setting opens `fetch`, not playback, and home network addresses are always blocked.
+Music on the user's own server: Hilody connects to Subsonic / Navidrome and WebDAV itself (**Online**, then **Cloud**), no plugin needed. For other servers, plugins can fetch and play from a name or IP address on any port. Use HTTPS for public addresses.
 
 Ask only what you cannot find out: which service, and whether the user has an account or key when it needs one. The look of the seek bar is a skin, not a plugin: https://hilody.site/skins/.
 
@@ -32,7 +32,8 @@ Ask only what you cannot find out: which service, and whether the user has an ac
 - Read the limits before you test: the documentation and the `x-ratelimit-…` / `retry-after` headers. Some services allow only a few requests a day without a key: test with saved replies, and when what is left is too little for normal use, tell the user before you build, with what an account or key would change.
 - For music sources look at the audio itself: the app plays MP3, M4A (AAC inside MP4, not a bare `.aac` file), FLAC, Ogg (Vorbis, Opus) and WebM, by the `mimeType` you return (the list is under "Streaming scripts" in the reference). HLS works only as a finished playlist (`#EXT-X-ENDLIST`) of fMP4 segments (`#EXT-X-MAP`) with AAC: no MPEG-TS (`.ts`), live stream or DRM. `run.js` cannot see this: open the playlist yourself.
 - Save the replies. Cut them down, remove keys and personal data, and keep them as fake replies for step 6. Save one "nothing found" and one error reply too.
-- Note every host that is called. Only `https` hosts that are listed can be reached.
+- Use absolute HTTP(S) URLs without user info for fetch, streaming media and card artwork. HTTP may connect only to loopback, private, link-local, CGNAT or unique-local addresses. DNS decides this at connection time. With mixed answers only local addresses are used. Fetch returns redirects to the script. Media and artwork must never redirect from HTTPS to HTTP.
+- Keep card webUrl links HTTPS without a written port (even :443). Card artwork and web links must be printable ASCII, at most 2000 characters. Metadata plugin pictures require HTTPS and at most 2048 characters.
 - Use an API the user is allowed to use. Do not get around logins, payment, copy protection or bot checks; say so when the service offers no other way.
 
 ## 3. Copy the template and fill in `plugin.json`
@@ -41,7 +42,8 @@ Copy the folder out of the skill and keep the layout (`plugin.json`, `src/*.js`)
 
 - `name`, `author`: together they identify the plugin. Never change them later, or the app sees a new plugin. When the user gives no author, leave the field out and say so; do not invent one.
 - `version`: a whole number. The app refuses a zip whose version is not higher than the installed one.
-- `hosts`: exactly the hosts from step 2, without `https://` and without a path. The user agrees to this list when installing, so list nothing extra.
+- `metadata.hosts` is optional information. It limits neither fetch nor media nor artwork. Keep existing entries for older apps. List up to 20 public DNS names without scheme, port or path. Only streaming plugins can use single-label `*.` wildcards (up to 10, no shared hosting or registries).
+- Optional `metadata.webPage` opens the service in a WebView. Use an HTTPS URL of at most 2000 characters with a public DNS name, no user info and no written port (even `:443`). Older versions also need its exact host in `metadata.hosts`.
 - `config`: only settings a script reads. There is no field type for secrets: a key goes into `input` / `text`, several keys into `list` / `text`, and is stored as plain text. Say that in `subtitle`.
 - `description`: what it does, in one sentence.
 
@@ -74,7 +76,7 @@ It applies the rules of the app's installer. Fix every `error`. Read every `warn
 
 ## 6. Run every script
 
-First with the saved replies, no network needed:
+First with the saved replies, no network needed. Without DNS, the runner treats only localhost and local IP literals as local for HTTP. Use a local IP for offline examples.
 
 ```sh
 node <skill>/scripts/run.js my-plugin search '{"title":"Song","artist":"Singer"}' --fake replies.json --config settings.json
@@ -114,7 +116,7 @@ Add `icon.png` (PNG, at most 256 × 256 pixels and 64 KiB) if there is one. `plu
 Tell the user:
 
 1. Copy the zip to the device, open **Settings › Plugins**, then **More options › Install from file…**.
-2. Read the list of hosts on the install screen, then **Install**.
+2. Review the plugin on the install screen, then **Install**.
 3. Where it shows up: a music source in **Online**; lyrics and translation in **Settings › Lyrics**, where a lyrics plugin installed from a file has to be switched on first; song info under **Find info** when editing a song; AI chat in the settings of the AI chat.
 4. Its settings are on the plugin's own page in **Settings › Plugins**.
 5. If something fails, open the plugin's page, then **Log**, and send you what it says.

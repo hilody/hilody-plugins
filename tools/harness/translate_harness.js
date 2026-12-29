@@ -1,7 +1,7 @@
 // Runs a translate plugin's `execute(input)` in Node with the Hilody host
 // globals stubbed: Response, load (reads src/<name>.js into the same scope),
 // localConfig, console and a fetch you pass in. Hilody's own runtime is
-// QuickJS; this only approximates it. fetch has the app's send limit and hosts.
+// QuickJS; this only approximates it. fetch has the app's send limit and URL rules.
 const fs = require('fs');
 const path = require('path');
 const nodeCrypto = require('crypto');
@@ -56,7 +56,7 @@ function loadPlugin(pluginDir, { fetch, config = {}, logs = [], script = 'transl
   const limitedFetch = (url, options) => {
     if (sends >= MAX_SENDS) throw appError('TooManyRequestsError', 'too many requests in one run');
     sends++;
-    checkUrl(url, manifest, config);
+    checkUrl(url);
     return fetch(url, options);
   };
   const factory = new Function('Response', 'fetch', 'localConfig', 'console', 'sleep', 'load', 'CryptoJS',

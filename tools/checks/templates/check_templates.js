@@ -4,7 +4,7 @@
  * with them.
  *
  * manifest_verdicts.json holds manifests at and past each limit with the
- * verdict of the app's own parser (hilody-community at "appCommit"); check.js
+ * baseline from the app parser at "appCommit", updated for host-api.md. check.js
  * has to give the same one.
  */
 'use strict';
@@ -54,7 +54,9 @@ const disagree = results.cases.filter((c) => {
   validate(manifest, c.reader === 'lyricsSearch' ? 'search' : c.reader,
     { manifest, input: c.input || {}, host: manifest, out }, data, JSON.stringify(data));
   const accept = !out.refused.length;
-  return accept !== c.accept || (c.drops && !out.dropped.length);
+  // The baseline only recorded some drops. URL cases also assert retention.
+  const checkDrops = c.drops || /artworkUrl|webUrl|^picture /.test(c.name);
+  return accept !== c.accept || (checkDrops && c.drops !== !!out.dropped.length);
 });
 assert.deepStrictEqual(disagree.map((c) => `${c.reader}: ${c.name}`), [], 'run.js disagrees with the app');
 
@@ -306,12 +308,12 @@ function retries(name, script, input, config) {
     metadata: { apiVersion: 1, type: 'metadata', name: 'N', version: 1, hosts: ['api.example.com'] },
     script: { song: 'song.js', extra: 'extra.js' },
   }));
-  write('src/song.js', 'load("gone.js");\nfunction execute() {\n  localConfig.getItem("key");\n  fetch("https://other.example.com/x");\n}\n');
+  write('src/song.js', 'load("gone.js");\nfunction execute() {\n  localConfig.getItem("key");\n  fetch("http://8.8.8.8/x");\n}\n');
   write('src/extra.js', 'var x = ;\n');
   const problems = check(dir).map((p) => `${p.level} ${p.place}: ${p.what}`).join('\n');
   assert.match(problems, /error src\/song\.js:1: load\("gone\.js"\)/);
   assert.match(problems, /warning src\/song\.js:3: reads the setting "key"/);
-  assert.match(problems, /error src\/song\.js:4: the host "other\.example\.com"/);
+  assert.match(problems, /error src\/song\.js:4: http requires a local address/);
   assert.match(problems, /error src\/extra\.js:1: syntax error/);
 
   const script = (body, fake = []) => {
@@ -323,7 +325,7 @@ function retries(name, script, input, config) {
   assert.strictEqual(out.outcome, 'cannot');
   out = script('try { load("crypto.js"); } catch (e) {} return Response.success([]);');
   assert.strictEqual(out.outcome, 'cannot');
-  out = script('fetch("https://other.example.com/x"); return Response.success([]);');
+  out = script('fetch("http://8.8.8.8/x"); return Response.success([]);');
   assert.match(out.refused.join(), /BlockedHostError/);
   out = script('for (var i = 0; i < 11; i++) fetch("https://api.example.com/x"); return Response.success([]);', reply(''));
   assert.match(out.refused.join(), /TooManyRequestsError/);
@@ -551,13 +553,13 @@ function plugin(name, manifest, script) {
   clean(body('localConfig.getItem("a", "b");'));
   found(body('localConfig.getItem("a");'), 'warning', /does not declare/);
 
-  found(body('fetch("https://other.example.org/")'), 'error', /not in metadata\.hosts/);
-  found(body('var u = "https://other.example.org/";'), 'warning', /not in metadata\.hosts/);
-  found(body('fetch("http://api.example.com/")'), 'error', /only reaches https/);
-  found(body('fetch("https://api.example.com:8443/")'), 'error', /port/);
-  found(body('fetch("https://api.example.com:443/")'), 'error', /port/);
-  found(body('fetch("https://[::1]/")'), 'error', /IP address/);
-  found(body('fetch("https://127.0.0.1/")'), 'error', /IP address/);
+  clean(body('var u = "https://other.example.org/";'));
+  for (const url of ['https://other.example.org/', 'https://api.example.com:8443/', 'https://api.example.com:443/',
+    'https://[::1]/', 'https://127.0.0.1/', 'http://10.0.0.1:80/', 'http://localhost/']) {
+    clean(body('fetch("' + url + '")'));
+  }
+  found(body('fetch("http://api.example.com/")'), 'warning', /local address/);
+  found(body('fetch("http://8.8.8.8/")'), 'error', /local address/);
   found(body('fetch("https://a:b@api.example.com/")'), 'error', /user or password/);
   clean(body('fetch("https://api.example.com/", { headers: { Referer: "https://a.example.org/", "origin": "https://b.example.org" } });'));
 
@@ -581,7 +583,12 @@ function plugin(name, manifest, script) {
     return Response.success([]);
   }`);
   // The app's verdict on each URL, with these hosts and saved "url" settings.
+  const { checkUrl } = require('../../harness/app_rules');
+  assert.strictEqual(checkUrl('http://nas.lan/', () => ['8.8.8.8', '10.1.2.3']), '10.1.2.3');
+  assert.throws(() => checkUrl('http://localhost/', () => ['8.8.8.8']), { name: 'BlockedHostError' });
   const differ = results.urls.filter((c) => {
+    if (c.accept) assert.doesNotThrow(() => checkUrl(c.url), c.url);
+    else assert.throws(() => checkUrl(c.url), { name: 'BlockedHostError' }, c.url);
     const out = run(dir, 'stream', c.url, { config: { server: results.userUrls }, fake: reply('') });
     return (out.requests.length === 1 && !out.requests[0].blocked) !== c.accept;
   });
@@ -678,15 +685,27 @@ function plugin(name, manifest, script) {
   assert.match(help.stdout, /not checked here:/);
 }
 
-// A name that resolves to the user's own network is never connected to (the
-// lookup is replaced, so nothing leaves this machine).
-for (const [address, family] of [['127.0.0.1', 4], ['10.1.2.3', 4], ['192.168.1.1', 4], ['169.254.1.1', 4], ['::1', 6], ['fd00::1', 6], ['fe80::1', 6], ['::ffff:127.0.0.1', 6], ['64:ff9b::a00:1', 6]]) {
-  const fake = `require('dns').promises.lookup = async () => [{ address: '${address}', family: ${family} }];`;
+// DNS answers are pinned. Only HTTP filters the result, including mixed answers.
+for (const [protocol, answers, expected] of [
+  ['http', ['8.8.8.8', '198.18.0.1', '64:ff9b::a00:1', '2001:db8::1'], []],
+  ['http', ['8.8.8.8', '10.1.2.3', 'fd00::1', '2001:db8::1'], ['10.1.2.3', 'fd00::1']],
+  ['https', ['8.8.8.8', '127.0.0.1', '::1'], ['8.8.8.8', '127.0.0.1', '::1']],
+]) {
+  const fake = `
+    const addresses = ${JSON.stringify(answers)}.map(address => ({ address, family: require('net').isIP(address) }));
+    require('dns').promises.lookup = async () => addresses;
+    require('${protocol}').request = (url, options) => {
+      options.lookup('nas.lan', { all: true }, (e, rows) => {
+        process.stdout.write(JSON.stringify(rows.map(r => r.address)));
+        process.exit(0);
+      });
+    };`;
   const child = spawnSync(process.execPath, ['-e', fake + CHILD], {
-    input: JSON.stringify({ url: 'https://api.example.com/', host: 'api.example.com', method: 'GET', headers: {}, body: null, timeout: 100 }),
+    input: JSON.stringify({ url: protocol + '://nas.lan:8080/', host: 'nas.lan', method: 'GET', headers: {}, timeout: 100 }),
     encoding: 'utf8',
   });
-  assert.deepStrictEqual(JSON.parse(child.stdout), { error: 'BlockedHostError' }, address);
+  assert.strictEqual(child.status, 0, child.stderr);
+  assert.deepStrictEqual(JSON.parse(child.stdout), expected.length ? expected : { error: 'BlockedHostError' });
 }
 
 // A real request names itself like the app, unpacks gzip and goes to the address that was checked.
@@ -714,4 +733,4 @@ for (const [own, agent] of [[{}, /^Hilody /], [{ 'User-Agent': 'Mine/1' }, /^Min
   assert.strictEqual(seen.address, '93.184.216.34');
 }
 
-console.log(`ok templates (${verdicts.cases.length} manifest and ${results.cases.length} result verdicts of the app at ${verdicts.appCommit})`);
+console.log(`ok templates (${verdicts.cases.length} manifest and ${results.cases.length} result verdicts, baseline ${verdicts.appCommit})`);

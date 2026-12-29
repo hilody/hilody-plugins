@@ -75,7 +75,6 @@ function createHostEnvironment(options = {}) {
   } = options;
 
   const srcDir = path.join(pluginDir, 'src');
-  const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'), 'utf8'));
   const startTime = Date.now();
   let lostMs = 0;
   const deadlineMs = deadlineSec * 1000;
@@ -202,7 +201,12 @@ function createHostEnvironment(options = {}) {
     }
 
     metrics.sends++;
-    checkUrl(url, manifest, config);
+    const pinned = checkUrl(url, typeof mockFetch === 'function' ? undefined : (name) => {
+      const lookup = "require('dns').promises.lookup(process.argv[1], { all: true }).then(rows => console.log(JSON.stringify(rows.map(r => r.address))))";
+      const result = cp.spawnSync(process.execPath, ['-e', lookup, '--', name], { timeout: deadlineMs - elapsed });
+      if (result.status !== 0) throw new NetworkError('DNS lookup failed');
+      return JSON.parse(result.stdout);
+    });
 
     if (typeof mockFetch === 'function') {
       const m = mockFetch(url, fetchOptions);
@@ -221,7 +225,7 @@ function createHostEnvironment(options = {}) {
 
     try {
       const curlArgs = [
-        '-s', '-S',
+        '-q', '--globoff', '-s', '-S',
         '-D', headerFile,
         '-o', bodyFile,
         '-w', '\n%{http_code}\n%{url_effective}',
@@ -255,7 +259,15 @@ function createHostEnvironment(options = {}) {
       }
 
       // Add query params if provided
-      let finalTargetUrl = url;
+      const target = new URL(url);
+      if (target.protocol === 'http:') {
+        curlArgs.push('--noproxy', '*');
+        if (pinned) {
+          const address = pinned.includes(':') ? '[' + pinned + ']' : pinned;
+          curlArgs.push('--resolve', target.hostname + ':' + (target.port || '80') + ':' + address);
+        }
+      }
+      let finalTargetUrl = target.href;
       if (fetchOptions.queries && typeof fetchOptions.queries === 'object') {
         const u = new URL(finalTargetUrl);
         for (const [qk, qv] of Object.entries(fetchOptions.queries)) {
