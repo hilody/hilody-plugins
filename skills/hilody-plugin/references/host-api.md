@@ -146,14 +146,18 @@ headers, body, or `localConfig`): `NetworkError` (connection/TLS/timeout),
 #### Signed-in requests
 
 A plugin with `metadata.webPage` gets the switch "Use the signed-in account" on
-its page (Android and iOS, off by default). Signing in happens on the site, in
-"Open in app". No manifest field is involved.
+its page (Android and iOS, off by default; not `ai-translate` or `ai-chat`,
+which never get the session). Signing in happens on the site, in "Open in app".
+No manifest field is involved.
 
 - `localConfig.getItem('webSession') === true` when the user allowed it for this
-  run; otherwise `null` (also on Linux and older apps). Only the user's own
-  `home` and `tab`, and `search` and `lyrics` of a `lyrics` plugin, can be
-  allowed: never a run the AI makes, `stream` or any other script. A setting of
-  the plugin with that key never reaches the script.
+  run; otherwise `null` (also on Linux and older apps). Every script the user
+  runs (their playback and automatic lookups included) can be allowed: never a
+  run the AI makes, and never an `ai-translate` or `ai-chat` plugin. A setting
+  of the plugin with that key never reaches the script.
+- Ask for the session only on a request that really needs it, and never keep
+  private content in `localStorage` or a cache: a later run the AI makes has no
+  session but reads them back.
 - Add the header `X-Hilody-Session: 1` to one `fetch` to send the site's
   cookies with it. The header itself is never sent. A cookie no HTTP header can
   carry (non-ASCII, control characters) is left out. The user may switch the
@@ -494,8 +498,9 @@ App contract output `{sections?, items?, filters?, next?}`:
 - Requires non-empty `sections` (max 20) or an `items` array (empty `[]` allowed); `sections` wins when non-empty (otherwise `items` becomes one untitled `list` section). Both `sections` and `items` are type-checked as arrays whenever non-null, even if `sections` wins.
 - Section: `{title? (cut at 100), layout? ('top'|'list'|'shelf', else 'list'), items, more?}`. Lazy sections (no `items` array), empty sections, and `more.script` are dropped on `search`. `more.filter` (1 B..8 KiB) switches to that filter.
 - Max 200 cards across all sections per page; repeated card ids within a section are dropped.
-- `filters`: max 20 `{title (1-50), input (1 B..8 KiB)}`. Do not include an "All" chip (the app adds it automatically for the unfiltered query).
+- `filters`: max 20 `{title (1-50), input (1 B..8 KiB), kind?}`. `kind` (`track` | `album` | `artist` | `playlist`, the card values) says the filter returns that kind only; any other value is ignored (the filter stays). Do not include an "All" chip (the app adds it automatically for the unfiltered query).
 - `next`: optional string or `null` (a non-null non-string `next` rejects the whole page or detail); empty, `> 8 KiB`, or equal to input `next` string tokens are dropped as absent.
+- **Chips by kind.** The results page has its own chips (songs, albums, artists, playlists) and groups the cards of the unfiltered answer by `kind`; section titles are not shown (the `top` section gets the app's own title). A filter that returns one kind should declare it with `kind`: the kind's chip is then shown even when the unfiltered answer has cards of other kinds only, and asks `search` with that filter. Declared filters are used first, in list order; the first of a kind wins, and a filter declared as one kind is never read as another. Apps older than this field ignore it, so also keep the sections below: for each filter that returns one kind, the unfiltered answer should hold a section of that kind only with `more: {filter}` equal to the filter's `input`: the kind's chip then asks `search` with that filter and adds what it returns under the cards already seen (cards of other kinds are not shown there). Without `kind` or such a section the app cannot tell which kind the filter is (names are never guessed): the chip shows only what was seen, plus further unfiltered pages as the user scrolls, and the filter stays a chip of its own after the kinds. A second filter of the same kind also stays its own chip.
 
 **Card.** `{kind?, id, title, subtitle?, artist?, artists?, album?, albums?, durationMs?, artworkUrl?, webUrl?, plays?, hasLyrics?}`:
 
