@@ -346,6 +346,26 @@
       "icon": "dist/deepseek-translate/icon.png"
     },
     {
+      "slug": "deezer",
+      "name": "Deezer",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "streaming",
+      "hosts": [
+        "www.deezer.com",
+        "api.deezer.com",
+        "cdn-images.dzcdn.net"
+      ],
+      "path": "dist/deezer/plugin.zip",
+      "description": "Browse-only preview of Deezer charts, songs, albums, artists and playlists. Developer approval required.",
+      "languages": [
+        "*"
+      ],
+      "features": [
+        "browse-only"
+      ]
+    },
+    {
       "slug": "deezer-info",
       "name": "Deezer Info",
       "version": 1,

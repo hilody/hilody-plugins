@@ -54,7 +54,7 @@ Kho plugin chính thức cho [Hilody](https://github.com/hilody/hilody) — bao 
 | Vocaloid Lyrics Wiki | Không | Lời Vocaloid, CeVIO và Utaite kèm furigana và Romaji |
 | ZingMP3 | Không | Lời đồng bộ LRC, từng chữ nếu có (nhạc Việt) |
 
-### Phát nhạc trực tuyến — Streaming (27)
+### Phát nhạc trực tuyến — Streaming (28)
 
 | Plugin | Yêu cầu | Mô tả |
 | :--- | :--- | :--- |
@@ -63,6 +63,7 @@ Kho plugin chính thức cho [Hilody](https://github.com/hilody/hilody) — bao 
 | Bandcamp | Không | Khám phá nhạc Indie & điện tử, MP3 128 kbps |
 | Bilibili | Không | Âm thanh DASH AAC, tìm kiếm, khám phá, thể loại |
 | ccMixter | Không | Nhạc Creative Commons, remix & điện tử, MP3 trực tiếp |
+| Deezer | Không | Bản thử nghiệm chỉ xem bảng xếp hạng, bài hát, album, nghệ sĩ và danh sách phát. Cần Deezer phê duyệt. |
 | Frostedsakura Stash | Không | Kho VTuber ASMR & audio (OpenList API) |
 | Genie | Không | Bản thử nghiệm chỉ xem, có tìm kiếm, bảng xếp hạng, album và nghệ sĩ. |
 | Internet Archive | Không | Bản thu lịch sử, hòa nhạc, nhạc cổ điển, podcast, sách nói |
@@ -155,7 +156,7 @@ Cả mười plugin còn phiên âm được lời tiếng Nhật, Trung, Hàn (
 
 ## Phát triển Plugin
 
-**Jellyfin chỉ thử nghiệm trên nhánh riêng.** Sau khi build, thêm lại `"features": ["browse-only"]` cho Jellyfin trong `plugins.json` và `plugins-streaming.json`. Chạy `node tools/checks/streaming/check_jellyfin.js` để kiểm cả hai. Công cụ kiểm gói hiện vẫn yêu cầu `script.stream`. Chưa đưa lên kho cho đến khi app và công cụ hỗ trợ.
+**Chỉ thử nghiệm trên nhánh riêng.** Deezer, Genie, Jellyfin và Melon cần bản Hilody hỗ trợ nguồn chỉ xem. Sau mỗi lần build, thêm lại `"features": ["browse-only"]` cho cả bốn nguồn trong `plugins.json` và `plugins-streaming.json`. Test từng nguồn kiểm tra hai mục tương ứng. Công cụ kiểm gói vẫn yêu cầu `script.stream`. Xem [báo cáo tích hợp](CATALOGUE-TRIAL.md) trước khi phát hành.
 
 Mỗi plugin nằm trong `src/<type>/<slug>/`, trong đó `<type>` trùng với `metadata.type` (`lyrics`, `streaming`, `translate`, `ai-translate`, `ai-chat`, `metadata`). Gói sau khi build được xuất phẳng vào `dist/<slug>/` cùng ba tệp danh mục ở gốc: [`plugins.json`](./plugins.json) (tất cả), [`plugins-basic.json`](./plugins-basic.json) (trừ streaming) và [`plugins-streaming.json`](./plugins-streaming.json) (chỉ streaming).
 

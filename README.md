@@ -54,7 +54,7 @@ Official plugin repository for [Hilody](https://github.com/hilody/hilody) — co
 | Vocaloid Lyrics Wiki | None | Vocaloid, CeVIO and Utaite lyrics with ruby and Romaji |
 | ZingMP3 | None | Synced LRC, word-by-word when available (Vietnamese) |
 
-### Streaming (27)
+### Streaming (28)
 
 | Plugin | Setup | Notes |
 | :--- | :--- | :--- |
@@ -63,6 +63,7 @@ Official plugin repository for [Hilody](https://github.com/hilody/hilody) — co
 | Bandcamp | None | Indie & electronic discovery, MP3 128 kbps |
 | Bilibili | None | DASH AAC audio, search, explore, genres |
 | ccMixter | None | Creative Commons remixes, vocals & electronic MP3 |
+| Deezer | None | Browse-only preview of Deezer charts, songs, albums, artists and playlists. Developer approval required. |
 | Frostedsakura Stash | None | VTuber ASMR & audio archive (OpenList API) |
 | Genie | None | Browse-only preview of Genie search, charts, albums and artists. |
 | Internet Archive | None | Live concerts, classical, podcasts, audiobooks |
@@ -155,7 +156,7 @@ All ten also transliterate Japanese, Chinese and Korean lyrics (romaji with furi
 
 ## Developing Plugins
 
-**Jellyfin is a branch-only preview.** After rebuilding, restore `"features": ["browse-only"]` on its entries in `plugins.json` and `plugins-streaming.json`. Run `node tools/checks/streaming/check_jellyfin.js` to verify both. The current package checker still requires `script.stream`. Keep the preview out of the published store until the app and tools support it.
+**Branch previews only.** Deezer, Genie, Jellyfin and Melon require a Hilody version that supports browsing without playback. After each build restore `"features": ["browse-only"]` on all four entries in both `plugins.json` and `plugins-streaming.json`. Each source test checks these flags. The package checker still requires `script.stream`. See the [integration report](CATALOGUE-TRIAL.md) before distributing any preview.
 
 Each plugin lives in `src/<type>/<slug>/`, where `<type>` matches `metadata.type` (`lyrics`, `streaming`, `translate`, `ai-translate`, `ai-chat`, `metadata`). Built packages are output flat into `dist/<slug>/` alongside three root catalogues: [`plugins.json`](./plugins.json) (everything), [`plugins-basic.json`](./plugins-basic.json) (all but streaming) and [`plugins-streaming.json`](./plugins-streaming.json) (streaming only).
 
