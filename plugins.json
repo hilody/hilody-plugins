@@ -139,7 +139,7 @@
     {
       "slug": "bilibili",
       "name": "Bilibili",
-      "version": 19,
+      "version": 20,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
