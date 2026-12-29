@@ -97,14 +97,15 @@ function uniqueCards(list, parse) {
     return items;
 }
 
-// The unfiltered page's playlists and artists, both from one request. Best effort: the songs stand without them.
+// The unfiltered page's playlists and artists, both from one request. Four of each: ten made a body
+// over twice as big and a slightly slower answer. Best effort: the songs stand without them.
 function extraSections(query, deadline) {
     var timeout = Math.min(EXTRA_MS, deadline - Date.now());
     var sections = [];
     if (timeout < 1000) return sections;
     try {
         var rsp = fetch(AUDIUS_API_BASE + "/v1/search/autocomplete?query=" + encodeURIComponent(query)
-            + "&limit=10&app_name=" + encodeURIComponent(getAppName()), { timeout: timeout });
+            + "&limit=4&app_name=" + encodeURIComponent(getAppName()), { timeout: timeout });
         var json = rsp.ok ? safeJsonParse(rsp.text()) : null;
         var data = (json && json.data) || {};
         var layouts = { playlists: "list", users: "shelf" };

@@ -38,7 +38,7 @@ const { runScript } = require('../../harness/audius_harness');
   assert.deepStrictEqual(chips(all.result.data), all.result.data.filters.map((f) => f.input));
   assert.strictEqual(all.result.data.items.length, 3);
   assert.strictEqual(all.calls.filter((c) => isApi(c.url)).length, 2);
-  assert.match(all.calls.filter((c) => isApi(c.url))[1].url, /\/v1\/search\/autocomplete\?query=a&limit=10&/);
+  assert.match(all.calls.filter((c) => isApi(c.url))[1].url, /\/v1\/search\/autocomplete\?query=a&limit=4&/);
   const one = run({ query: 'a' }, { tracks: many(1, raw.tracks) });
   assert.deepStrictEqual(shape(one.result.data)[0], ['top', 'track', 1, 'tracks']);
   assert.strictEqual(chips(one.result.data).filter((f) => f === 'tracks').length, 1);
