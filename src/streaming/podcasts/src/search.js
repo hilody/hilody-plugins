@@ -22,7 +22,9 @@ function execute(input) {
                 if (sc) shows.push(sc);
             }
             if (shows.length > 0) {
-                sections.push({ title: "Shows", layout: "shelf", items: shows });
+                var showsSection = { title: "Shows", layout: "shelf", items: shows };
+                if (filter === "all") showsSection.more = { filter: "shows" };
+                sections.push(showsSection);
             }
         }
     }
@@ -38,7 +40,9 @@ function execute(input) {
                 if (ec) eps.push(ec);
             }
             if (eps.length > 0) {
-                sections.push({ title: "Episodes", layout: "list", items: eps });
+                var episodesSection = { title: "Episodes", layout: "list", items: eps };
+                if (filter === "all") episodesSection.more = { filter: "episodes" };
+                sections.push(episodesSection);
             }
         }
     }
