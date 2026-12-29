@@ -278,39 +278,23 @@ function cryptoStubFn(n) {
 }
 
 // ------------------------------------------------------------------ URL judging
-const { localHost } = require('../../skills/hilody-plugin/scripts/check');
-
-/**
- * Splits a URL like Dart's Uri.tryParse does for the host rules: scheme and `//`
- * are required (`https:host` has no authority), a numeric top label is just a
- * name (WHATWG `new URL` would call it an IPv4 address). null = not a URL.
- * port: '' when absent, else the digits.
- */
-function parseUrl(text) {
-  const m = /^([a-zA-Z][a-zA-Z0-9+.-]*):\/\/([^\/?#]*)/.exec(String(text));
-  if (!m) return null;
-  let auth = m[2];
-  let username = '';
-  const at = auth.lastIndexOf('@');
-  if (at >= 0) { username = auth.slice(0, at); auth = auth.slice(at + 1); }
-  let hostname = auth;
-  let port = '';
-  const pm = /^(.*):(\d*)$/.exec(auth);
-  if (pm && !/^\[[^\]]*$/.test(pm[1])) { hostname = pm[1]; port = pm[2]; }
-  else if (/:/.test(auth) && !/^\[.*\]$/.test(auth)) return null;
-  if (!hostname) return null;
-  return { protocol: m[1].toLowerCase() + ':', username, password: '', hostname: hostname.toLowerCase(), port };
-}
-
-function portOk(u) { return u.port === '' || (Number(u.port) >= 1 && Number(u.port) <= 65535); }
+const { checkUrl } = require('./app_rules');
 
 function judgeUrl(urlText) {
-  const u = parseUrl(urlText);
-  if (!u || /[^/]*[\x00-\x20\x7f\\\uff00-\uffef]/.test(u.hostname)) return { error: 'InvalidRequestError', reason: 'not a URL' };
-  if (!portOk(u)) return { error: 'BlockedHostError', reason: 'invalid port' };
-  if (/^[^/]+\/\/[^/?#]*@/.test(urlText)) return { error: 'BlockedHostError', reason: 'user info in URL' };
-  if (u.protocol === 'https:' || (u.protocol === 'http:' && localHost(u.hostname))) return null;
-  return { error: 'BlockedHostError', reason: 'requires https or local http' };
+  const match = /^([a-z][a-z\d+.-]*):\/\/([^/?#]+)/i.exec(urlText);
+  if (!match || (match[2].startsWith('[') && !match[2].includes(']'))) {
+    return { error: 'InvalidRequestError', reason: 'not a URL' };
+  }
+  // Dart accepts DNS names such as foo.123 that WHATWG parses as
+  // malformed IPv4. This harness only matches fixtures, never dials DNS.
+  if (match[1].toLowerCase() === 'https' && /[a-z]/i.test(match[2])
+      && /^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+\d+$/i.test(match[2])) return null;
+  try {
+    checkUrl(urlText);
+    return null;
+  } catch (e) {
+    return { error: e.name, reason: e.message };
+  }
 }
 
 // ------------------------------------------------------------------ SSE helper
@@ -917,7 +901,7 @@ function execute(input) {
       port0: 'BlockedHostError', portBig: 'BlockedHostError', noSlashes: 'InvalidRequestError',
       numLabel: null, corp: null,
     });
-    assert.ok(r.violations.some((v) => v.kind === 'url' && v.detail === 'requires https or local http'));
+    assert.ok(r.violations.some((v) => v.kind === 'url' && v.detail.includes('local address')));
 
     // key in a URL query fails the check (and in a stray header or the body); auth header is fine
     r = run('keyquery', [{ body: '{}' }]);

@@ -152,7 +152,7 @@ function localAddress(address) {
 }
 
 // Offline checks have no DNS. Only localhost and local literals are known
-// local unless a test supplies resolved addresses.
+// local when no resolver is available.
 function localHost(name) {
   return name === 'localhost' || localAddress(name.replace(/^\[|\]$/g, ''));
 }
@@ -802,13 +802,14 @@ function checkScripts({ manifest, scripts }, error, warn) {
   const config = manifest.config.map((f) => f.key);
   const allBare = [...lexed.values()].map((f) => f.bare).join('\n');
   const checkUrl = (literal, name, file) => {
-    const found = /^(https?):\/\/([^/?#\s]*)/i.exec(literal.value);
+    const found = /^([a-z][a-z\d+.-]*):\/\/([^/?#\s]*)/i.exec(literal.value);
     if (!found || !found[2] || found[2].includes('${')) return;
     const before = file.code.slice(Math.max(0, literal.at - 40), literal.at);
     // A Referer or Origin header names a site, it requests nothing from it.
     if (/(?<![\w$])(referer|origin)(['"]?\s*:|['"]\s*\]\s*=)\s*$/i.test(before)) return;
     // Only a URL written straight into fetch() is certain to be requested.
     const fetched = /(?<![\w$])fetch\s*\(\s*$/.test(before);
+    if (!fetched && !/^https?$/i.test(found[1])) return;
     const report = fetched ? error : warn;
     const where = at(name, file.code, literal.at);
     if (found[2].includes('@')) return report(where, 'a URL with a user or password is blocked');

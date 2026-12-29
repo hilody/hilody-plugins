@@ -560,6 +560,7 @@ function plugin(name, manifest, script) {
   }
   found(body('fetch("http://api.example.com/")'), 'warning', /local address/);
   found(body('fetch("http://8.8.8.8/")'), 'error', /local address/);
+  found(body('fetch("ftp://localhost/")'), 'error', /invalid URL/);
   found(body('fetch("https://a:b@api.example.com/")'), 'error', /user or password/);
   clean(body('fetch("https://api.example.com/", { headers: { Referer: "https://a.example.org/", "origin": "https://b.example.org" } });'));
 
