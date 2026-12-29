@@ -212,9 +212,9 @@ function parseDurationMs(duration) {
 
 // SoundCloud lists a "SNIP" track (Go+ only) with duration 30000: only a 30 s
 // preview exists and stream.js refuses it, so it must not appear as a song.
-// "BLOCK" tracks cannot be played in the region either.
+// "BLOCK" tracks cannot be played in the region either; a "failed" upload has no audio at all.
 function isPlayableTrack(track) {
-    return !(track && (track.policy === "SNIP" || track.policy === "BLOCK"));
+    return !(track && (track.policy === "SNIP" || track.policy === "BLOCK" || track.state === "failed"));
 }
 
 // A playlist / album response fully describes only its first few tracks; the

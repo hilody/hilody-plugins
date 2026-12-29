@@ -571,6 +571,8 @@ test('parseTrackCard drops SNIP and BLOCK tracks, keeps ALLOW', () => {
   vm.runInContext(commonCode, ctx);
   assert.strictEqual(ctx.parseTrackCard({ id: 1, title: 'a', duration: 30000, full_duration: 170000, policy: 'SNIP' }), null);
   assert.strictEqual(ctx.parseTrackCard({ id: 2, title: 'b', duration: 1000, policy: 'BLOCK' }), null);
+  // An upload SoundCloud could not process: no length, no stream.
+  assert.strictEqual(ctx.parseTrackCard({ id: 4, title: 'd', duration: 0, policy: 'ALLOW', state: 'failed' }), null);
   const ok = ctx.parseTrackCard({ id: 3, title: 'c', duration: 200000, full_duration: 199990, policy: 'ALLOW' });
   assert.strictEqual(ok.durationMs, 200000);
 });
