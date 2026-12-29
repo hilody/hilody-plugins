@@ -32,7 +32,7 @@ const KINDS = {
   lyrics: ['search', 'lyrics'],
   translate: ['translate'],
   'ai-translate': ['translate'],
-  streaming: ['search', 'stream'],
+  streaming: ['search'], // without `stream` it is a view-only source
   metadata: ['song'],
   'ai-chat': ['chat'],
 };
@@ -879,6 +879,7 @@ function checkScripts({ manifest, scripts }, error, warn) {
     if (!read.has(key) && !(dynamicRead && literals.has(key))) warn(`config.${key}`, 'is declared but no script reads it');
   }
   if (manifest.kind === 'streaming') {
+    if (!has(manifest.scripts, 'stream')) warn('script.stream', 'is missing: the app takes this as a view-only source, which plays nothing');
     const resolve = has(manifest.scripts, 'resolve');
     if (manifest.regexp !== null && !resolve) warn('metadata.regexp', 'does nothing without a "resolve" script');
     if (manifest.regexp === null && resolve) warn('script.resolve', 'is never called without metadata.regexp');

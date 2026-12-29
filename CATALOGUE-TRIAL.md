@@ -38,4 +38,4 @@ Không thấy hạn mức số yêu cầu trong các phản hồi tìm kiếm đ
 
 Các plugin có test riêng ở `tools/checks/metadata/check_<slug>.js` và `tools/checks/streaming/check_<slug>.js`. Dữ liệu kiểm thử được rút gọn. Kiểm API thật dùng Node và bộ đọc kết quả của repo. Chưa kiểm trên điện thoại, tài khoản đăng nhập hoặc toàn bộ vùng địa lý.
 
-Sau `python3 tools/build.py`, phải khôi phục cờ `browse-only` ở hai danh mục như README hướng dẫn. `node tools/check.js` còn vướng yêu cầu `script.stream` của công cụ kiểm gói cũ. Không thêm script phát nhạc cho nguồn chỉ xem.
+`python3 tools/build.py` tự ghi cờ `browse-only` cho nguồn không có `script.stream`. Không thêm script phát nhạc cho nguồn chỉ xem.
