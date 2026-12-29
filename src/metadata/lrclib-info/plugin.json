@@ -1,0 +1,13 @@
+{
+  "metadata": {
+    "apiVersion": 1,
+    "type": "metadata",
+    "name": "LRCLIB Info",
+    "version": 1,
+    "hosts": ["lrclib.net"],
+    "webPage": "https://lrclib.net/",
+    "languages": ["*"],
+    "description": "Finds song titles, artists, album names and durations in LRCLIB using its metadata-only search."
+  },
+  "script": { "song": "song.js" }
+}

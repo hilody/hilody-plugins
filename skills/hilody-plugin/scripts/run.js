@@ -26,7 +26,7 @@ const fs = require('fs');
 const vm = require('vm');
 const { execFileSync } = require('child_process');
 const {
-  readPackage, valueFits, hostAllowed, publicHostProblem, urlFits, cleanText, Refused,
+  readPackage, valueFits, networkUrl, mediaUrl, localHost, urlFits, cleanText, Refused,
 } = require('./check.js');
 
 const MIB = 1024 * 1024;
@@ -55,14 +55,14 @@ process.stdin.on('data', (c) => chunks.push(c)).on('end', async () => {
   const q = JSON.parse(Buffer.concat(chunks));
   const out = (o) => process.stdout.write(JSON.stringify(o));
   try {
-    const found = await require('dns').promises.lookup(q.host, { all: true });
-    const net = require('net');
-    const blocked = new net.BlockList();
-    for (const [a, p] of [['0.0.0.0', 8], ['10.0.0.0', 8], ['100.64.0.0', 10], ['127.0.0.0', 8], ['169.254.0.0', 16], ['172.16.0.0', 12], ['192.168.0.0', 16], ['224.0.0.0', 3]]) blocked.addSubnet(a, p, 'ipv4');
-    for (const [a, p] of [['::', 96], ['64:ff9b::', 96], ['2002::', 16], ['fc00::', 7], ['fe80::', 9], ['ff00::', 8]]) blocked.addSubnet(a, p, 'ipv6');
-    if (found.some((f) => blocked.check(f.address, f.family === 6 ? 'ipv6' : 'ipv4'))) return out({ error: 'BlockedHostError' });
+    const { localAddress } = require(${JSON.stringify(require.resolve('./check.js'))});
+    const url = new URL(q.url);
+    const http = url.protocol === 'http:';
+    const addresses = await require('dns').promises.lookup(q.host, { all: true });
+    const found = http ? addresses.filter((a) => localAddress(a.address)) : addresses;
+    if (!found.length) return out({ error: 'BlockedHostError' });
     const pinned = (host, options, done) => (options.all ? done(null, found) : done(null, found[0].address, found[0].family));
-    const req = require('https').request(q.url, { method: q.method, headers: q.headers, lookup: pinned, agent: false, signal: AbortSignal.timeout(q.timeout) });
+    const req = (http ? require('http') : require('https')).request(q.url, { method: q.method, headers: q.headers, lookup: pinned, agent: false, signal: AbortSignal.timeout(q.timeout) });
     // The app names itself and unpacks gzip.
     if (!req.hasHeader('user-agent')) req.setHeader('user-agent', 'Hilody (+https://github.com/hilody/hilody)');
     req.setHeader('accept-encoding', 'gzip');
@@ -96,11 +96,6 @@ const MESSAGES = {
   TooManyRequestsError: 'too many requests in one run',
 };
 
-/** A public host name: at least two plain labels and not a local-looking one. */
-function publicName(host) {
-  return /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/.test(host) && publicHostProblem(host) !== 'local name';
-}
-
 function makeFetch(host) {
   const fail = (name) => ({ error: name, message: MESSAGES[name] });
   return function send(url, options) {
@@ -123,12 +118,11 @@ function makeFetch(host) {
     if (options.bodyIsJson && !names['content-type']) headers['content-type'] = 'application/json';
     if (method === 'GET' && body) return fail('InvalidRequestError');
     if (body !== null && Buffer.byteLength(body) > MAX_REQUEST_BODY) return fail('InvalidRequestError');
-    let parsed;
-    try {
-      // The app reads no leading space, "https:host" or full-width host as a URL.
-      if (!/^https?:\/\/(?![^/?#]*[\x00-\x20\x7f\uff00-\uffef])/i.test(url)) throw new Error('not a URL');
-      parsed = new URL(url);
-    } catch (e) {
+    const parsed = networkUrl(url);
+    if (!parsed) {
+      if (/^[a-z][a-z\d+.-]*:\/\//i.test(url) && (!/^https?:/i.test(url) || /^[^/]+\/\/[^/?#]*@/.test(url))) {
+        return fail('BlockedHostError');
+      }
       return fail('InvalidRequestError');
     }
     if (options.queries.length) {
@@ -139,14 +133,9 @@ function makeFetch(host) {
     }
     if (host.sends >= MAX_SENDS) return fail('TooManyRequestsError');
     host.sends++;
-    const name = parsed.hostname;
-    const port = parsed.port || '443';
-    const userUrl = host.userUrls.some((u) => u.hostname === name && (u.port || '443') === port);
-    const ip = /^\[|^\d+\.\d+\.\d+\.\d+$/.test(name);
-    if (parsed.protocol !== 'https:' || parsed.username || parsed.password || ip || !publicName(name)
-      || !(userUrl || (!parsed.port && hostAllowed(name, host.hosts)))) {
+    const name = parsed.hostname.replace(/^\[|\]$/g, '');
+    if (host.fake && parsed.protocol === 'http:' && !localHost(parsed.hostname)) {
       host.requests.push({ method, url: parsed.href, headers, body, blocked: true });
-      host.notes.push(`blocked: ${parsed.protocol}//${parsed.host} is not allowed (https, a host in metadata.hosts, no port)`);
       return fail('BlockedHostError');
     }
     host.requests.push({ method, url: parsed.href, headers, body });
@@ -175,6 +164,7 @@ function makeFetch(host) {
       } catch (e) {
         return fail('NetworkError');
       }
+      if (reply.error === 'BlockedHostError') host.requests.at(-1).blocked = true;
       if (reply.error) return fail(reply.error);
     }
     if (Buffer.from(reply.body, 'base64').length > MAX_RESPONSE) return fail('InvalidResponseError');
@@ -346,7 +336,6 @@ function wallTime(manifest, key) {
 /** Settings as a script reads them: the saved value, else the manifest default. */
 function settings(manifest, saved, notes) {
   const values = {};
-  const userUrls = [];
   for (const field of manifest.config) {
     const own = Object.prototype.hasOwnProperty.call(saved, field.key) && saved[field.key] !== null;
     let value = own ? saved[field.key] : manifest.root.config[field.key].default;
@@ -358,9 +347,6 @@ function settings(manifest, saved, notes) {
       value = null;
     }
     values[field.key] = value;
-    if (own && field.format === 'url') {
-      for (const u of [].concat(value)) if (typeof u === 'string' && urlFits(u)) userUrls.push(new URL(u));
-    }
   }
   for (const key of Object.keys(saved)) {
     if (!manifest.config.some((f) => f.key === key)) notes.push(`config: "${key}" is not a setting of this plugin`);
@@ -369,7 +355,7 @@ function settings(manifest, saved, notes) {
     const v = values[f.key];
     return v === null || (typeof v === 'string' && !v.trim()) || (typeof v === 'object' && !Object.keys(v).length);
   }).map((f) => f.key);
-  return { values, userUrls, missing };
+  return { values, missing };
 }
 
 // ----------------------------------------------------- what the app accepts
@@ -390,7 +376,7 @@ function webLink(value, max) {
   if (typeof value !== 'string' || value.length > max || !/^[\x21-\x7e]+$/.test(value) || !urlFits(value)) return null;
   // A written port is refused, ":443" included.
   if (/^https:\/\/(\[[^\]]*\]|[^/?#:]*):/i.test(value)) return null;
-  return new URL(value);
+  return networkUrl(value);
 }
 
 /** Why the app drops this card, or null. */
@@ -413,9 +399,9 @@ function cardFields(card, where, host, out) {
   if (isSet(card.durationMs) && !isWhole(card.durationMs, 1, 86400000)) drop('"durationMs" is ignored (whole milliseconds, 24 h at most)');
   for (const name of ['artworkUrl', 'webUrl']) {
     if (!isSet(card[name]) || card[name] === '') continue;
-    const url = webLink(card[name], 2000);
-    if (!url) drop(`"${name}" is ignored (https, no port, printable ASCII)`);
-    else if (name === 'artworkUrl' && !hostAllowed(url.hostname, host.hosts)) drop(`"artworkUrl" is ignored: ${url.hostname} is not in metadata.hosts`);
+    if (name === 'artworkUrl') {
+      if (!mediaUrl(card[name], true)) drop('"artworkUrl" is ignored (printable ASCII, no user info, http only locally)');
+    } else if (!webLink(card[name], 2000)) drop('"webUrl" is ignored (https, no port, printable ASCII)');
   }
 }
 
@@ -653,26 +639,15 @@ function checkGenre(data, ctx) {
   if (!good) out.refused.push('no genre is valid');
 }
 
-/** The URL of `stream`: absolute https, no user or written port; spaces and non-ASCII pass. */
-function streamUrl(value) {
-  if (!isToken(value) || !/^https:\/\/[^/]/i.test(value) || /^https:\/\/(\[[^\]]*\]|[^/?#:]*):/i.test(value)) return null;
-  try {
-    const url = new URL(value);
-    return url.username || url.password || url.port ? null : url;
-  } catch (e) {
-    return null;
-  }
-}
-
 const HEADER_NAME = /^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/;
 const HEADER_VALUE = /^[\t\x20-\x7e]*$/;
 
 function checkStream(data, ctx) {
   const { out, host } = ctx;
   if (!isObject(data)) return void out.refused.push('stream output must be an object');
-  const url = streamUrl(data.url);
-  if (!url) out.refused.push('"url" must be an absolute https URL without a port or user');
-  else if (!hostAllowed(url.hostname, host.hosts)) out.refused.push(`"url": ${url.hostname} is not in metadata.hosts`);
+  if (!isToken(data.url) || !mediaUrl(data.url)) {
+    out.refused.push('"url" must be an absolute http or https URL without user info (http only locally)');
+  }
   if (isSet(data.headers)) {
     const entries = isObject(data.headers) ? Object.entries(data.headers) : null;
     if (!entries || entries.length > 20 || entries.some(([k, v]) => typeof v !== 'string' || !HEADER_NAME.test(k) || !HEADER_VALUE.test(v))) {
@@ -760,16 +735,8 @@ function songExtras(song, where, host, out, { text, names, tooLong }) {
   if (isSet(song.durationMs) && !isWhole(song.durationMs, 1, 86399999)) drop('"durationMs" is ignored');
   const picture = (url, name) => {
     if (!isSet(url)) return;
-    let parsed = null;
-    if (typeof url === 'string' && url.length <= 2048) {
-      try {
-        parsed = new URL(url);
-      } catch (e) {
-        parsed = null;
-      }
-    }
-    if (!parsed || parsed.protocol !== 'https:' || parsed.username || parsed.password || parsed.port || !hostAllowed(parsed.hostname, host.hosts)) {
-      drop(`${name} is not shown (https on a host in metadata.hosts)`);
+    if (typeof url !== 'string' || url.length > 2048 || networkUrl(url)?.protocol !== 'https:') {
+      drop(name + ' is not shown (https without user info required)');
     }
   };
   picture(song.artworkUrl, '"artworkUrl"');
@@ -859,14 +826,14 @@ function run(target, key, input, { config = {}, fake = null } = {}) {
     out.refused.push(`plugin.json has no script "${key}" (it has: ${Object.keys(manifest.scripts).join(', ')})`);
     return out;
   }
-  const { values, userUrls, missing } = settings(manifest, config, out.notes);
+  const { values, missing } = settings(manifest, config, out.notes);
   if (missing.length) {
     out.refused.push(`the app does not run a plugin whose required settings are empty: ${missing.join(', ')}`);
     return out;
   }
 
   const host = {
-    kind: manifest.kind, hosts: manifest.hosts, userUrls, requests: out.requests, notes: out.notes,
+    kind: manifest.kind, requests: out.requests, notes: out.notes,
     fake: fake && fake.map((f) => ({ ...f })), unanswered: [], bodies: [], sends: 0,
     deadline: Date.now() + wallTime(manifest, key),
   };

@@ -54,7 +54,7 @@ Kho plugin chính thức cho [Hilody](https://github.com/hilody/hilody) — bao 
 | Vocaloid Lyrics Wiki | Không | Lời Vocaloid, CeVIO và Utaite kèm furigana và Romaji |
 | ZingMP3 | Không | Lời đồng bộ LRC, từng chữ nếu có (nhạc Việt) |
 
-### Phát nhạc trực tuyến — Streaming (24)
+### Phát nhạc trực tuyến — Streaming (28)
 
 | Plugin | Yêu cầu | Mô tả |
 | :--- | :--- | :--- |
@@ -63,14 +63,18 @@ Kho plugin chính thức cho [Hilody](https://github.com/hilody/hilody) — bao 
 | Bandcamp | Không | Khám phá nhạc Indie & điện tử, MP3 128 kbps |
 | Bilibili | Không | Âm thanh DASH AAC, tìm kiếm, khám phá, thể loại |
 | ccMixter | Không | Nhạc Creative Commons, remix & điện tử, MP3 trực tiếp |
+| Deezer | Không | Bản thử nghiệm chỉ xem bảng xếp hạng, bài hát, album, nghệ sĩ và danh sách phát. Cần Deezer phê duyệt. |
 | Frostedsakura Stash | Không | Kho VTuber ASMR & audio (OpenList API) |
+| Genie | Không | Bản thử nghiệm chỉ xem, có tìm kiếm, bảng xếp hạng, album và nghệ sĩ. |
 | Internet Archive | Không | Bản thu lịch sử, hòa nhạc, nhạc cổ điển, podcast, sách nói |
 | Jamendo Music | Không | Nhạc độc lập Creative Commons, MP3 320 kbps |
+| Jellyfin | Máy chủ HTTPS và token người dùng (lưu dạng văn bản) | Chỉ xem, cần Hilody mới hơn. Dùng tài khoản không có quyền quản trị và xoá token trước khi đổi máy chủ. |
 | JioSaavn | Không | Kho nhạc quốc tế, US-UK, K-Pop & Ấn Độ, MP4/AAC 320 kbps & lời bài hát |
 | Koemimi | Không | Kho audio giọng nói & ASMR đa ngôn ngữ, M4A |
 | Kuwo Music | Không | Nhạc Hoa, Anime & Âu Mỹ, MP3 320 kbps |
 | LibriVox | Không | Hơn 20.000 sách nói miền công cộng miễn phí, MP3 64/128 kbps |
 | Machu Team | Không | Podcast trinh thám, kinh dị & bình phim tiếng Việt |
+| Melon | Không | Bản thử nghiệm chỉ xem, có tìm kiếm, bảng xếp hạng, album và nghệ sĩ. |
 | NhacCuaTui | Không | Nhạc Việt, bảng xếp hạng & playlist, MP3 128/320 kbps |
 | NicoNico Douga | Không | Vocaloid, Utaite & nhạc Nhật, HLS AAC 192 kbps |
 | Podcasts | Không | Podcast toàn cầu & Việt Nam qua danh mục Apple Podcasts |
@@ -130,13 +134,18 @@ Cả mười plugin còn phiên âm được lời tiếng Nhật, Trung, Hàn (
 | OpenAI-compatible | Preset & API key | OpenAI, DeepSeek, OpenRouter, Groq, Gemini hoặc URL tuỳ chỉnh |
 | Qwen Chat | API key | Alibaba Cloud DashScope Qwen API, hỗ trợ gọi công cụ (Quốc tế & Trung Quốc) |
 
-### Thông tin bài hát — Metadata (10)
+### Thông tin bài hát — Metadata (15)
 
 | Plugin | Yêu cầu | Mô tả |
 | :--- | :--- | :--- |
 | Bugs | Không | Kho nhạc Hàn; API không chính thức |
+| Deezer Info | Không | Thử nghiệm tra nghệ sĩ và bìa album. Cần Deezer phê duyệt. |
+| Genie Info | Không | Thử nghiệm tra bài trên Genie, kèm album, thời lượng và ngày phát hành nếu có. |
 | iTunes | Không | iTunes Search API của Apple: album, ngày, số bài |
+| JioSaavn Info | Không | Thử nghiệm tra nghệ sĩ, album, năm và thời lượng. Cần JioSaavn cho phép. |
 | KuGou | Không | Kho nhạc Hoa; API không chính thức, không có ngày và số bài |
+| LRCLIB Info | Không | Tên bài, nghệ sĩ, album và thời lượng qua LRCLIB v2 beta |
+| Melon Info | Không | Thử nghiệm tra bài trên Melon, kèm album, thời lượng và ngày phát hành nếu có. |
 | MusicBrainz | Không | Cơ sở dữ liệu nhạc mở: album, ngày, số bài |
 | NetEase Cloud Music | Không | API web không chính thức: album, ngày, số bài |
 | TheAudioDB | Không | Cần tên nghệ sĩ; album, số đĩa và số bài |
@@ -146,6 +155,8 @@ Cả mười plugin còn phiên âm được lời tiếng Nhật, Trung, Hàn (
 | ZingMP3 | Không | Kho nhạc Việt; API web không chính thức |
 
 ## Phát triển Plugin
+
+**Chỉ thử nghiệm trên nhánh riêng.** Deezer, Genie, Jellyfin và Melon cần bản Hilody hỗ trợ nguồn chỉ xem. Sau mỗi lần build, thêm lại `"features": ["browse-only"]` cho cả bốn nguồn trong `plugins.json` và `plugins-streaming.json`. Test từng nguồn kiểm tra hai mục tương ứng. Công cụ kiểm gói vẫn yêu cầu `script.stream`. Xem [báo cáo tích hợp](CATALOGUE-TRIAL.md) trước khi phát hành.
 
 Mỗi plugin nằm trong `src/<type>/<slug>/`, trong đó `<type>` trùng với `metadata.type` (`lyrics`, `streaming`, `translate`, `ai-translate`, `ai-chat`, `metadata`). Gói sau khi build được xuất phẳng vào `dist/<slug>/` cùng ba tệp danh mục ở gốc: [`plugins.json`](./plugins.json) (tất cả), [`plugins-basic.json`](./plugins-basic.json) (trừ streaming) và [`plugins-streaming.json`](./plugins-streaming.json) (chỉ streaming).
 

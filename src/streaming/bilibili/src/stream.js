@@ -96,14 +96,14 @@ function execute(input) {
         return fail("This video has no separate audio stream", ERROR_KIND.UNSUPPORTED);
     }
 
-    // Quality preference (backwards-compatible with old Vietnamese config value)
+    // Quality preference
     var qualityPref = "";
     try {
         if (typeof localConfig !== "undefined" && localConfig.getItem) {
             qualityPref = String(localConfig.getItem("quality") || "");
         }
     } catch (e) {}
-    var preferLow = /ti\u1ebft ki\u1ec7m|data_saver|saver|low/i.test(qualityPref);
+    var preferLow = /data_saver|saver|low/i.test(qualityPref);
 
     // Sort by bandwidth descending
     audioStreams.sort(function(a, b) {

@@ -3,7 +3,7 @@
     "apiVersion": 1,
     "type": "lyrics",
     "name": "Spotify",
-    "version": 11,
+    "version": 12,
     "hosts": [
       "open.spotify.com",
       "api-partner.spotify.com",

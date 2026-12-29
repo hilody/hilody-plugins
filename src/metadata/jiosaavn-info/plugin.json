@@ -1,0 +1,21 @@
+{
+  "metadata": {
+    "apiVersion": 1,
+    "type": "metadata",
+    "name": "JioSaavn Info",
+    "version": 1,
+    "hosts": [
+      "www.jiosaavn.com",
+      "c.saavncdn.com",
+      "c.sop.saavncdn.com"
+    ],
+    "webPage": "https://www.jiosaavn.com/",
+    "languages": [
+      "*"
+    ],
+    "description": "Experimental JioSaavn song credits, album, year and duration. Requires service permission."
+  },
+  "script": {
+    "song": "song.js"
+  }
+}

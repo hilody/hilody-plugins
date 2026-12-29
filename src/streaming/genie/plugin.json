@@ -1,0 +1,24 @@
+{
+  "metadata": {
+    "apiVersion": 1,
+    "type": "streaming",
+    "name": "Genie",
+    "version": 1,
+    "hosts": [
+      "www.genie.co.kr",
+      "image.genie.co.kr"
+    ],
+    "webPage": "https://www.genie.co.kr/",
+    "languages": [
+      "*"
+    ],
+    "description": "Browse-only preview of Genie search, charts, albums and artists."
+  },
+  "script": {
+    "search": "search.js",
+    "home": "home.js",
+    "tab": "tab.js",
+    "album": "album.js",
+    "artist": "artist.js"
+  }
+}

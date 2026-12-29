@@ -139,7 +139,7 @@
     {
       "slug": "bilibili",
       "name": "Bilibili",
-      "version": 20,
+      "version": 21,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -346,6 +346,43 @@
       "icon": "dist/deepseek-translate/icon.png"
     },
     {
+      "slug": "deezer",
+      "name": "Deezer",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "streaming",
+      "hosts": [
+        "www.deezer.com",
+        "api.deezer.com",
+        "cdn-images.dzcdn.net"
+      ],
+      "path": "dist/deezer/plugin.zip",
+      "description": "Browse-only preview of Deezer charts, songs, albums, artists and playlists. Developer approval required.",
+      "languages": [
+        "*"
+      ],
+      "features": [
+        "browse-only"
+      ]
+    },
+    {
+      "slug": "deezer-info",
+      "name": "Deezer Info",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "metadata",
+      "hosts": [
+        "www.deezer.com",
+        "api.deezer.com",
+        "cdn-images.dzcdn.net"
+      ],
+      "path": "dist/deezer-info/plugin.zip",
+      "description": "Experimental Deezer credits and album artwork. Developer approval required.",
+      "languages": [
+        "*"
+      ]
+    },
+    {
       "slug": "edge-translate",
       "name": "Edge Translate",
       "version": 4,
@@ -366,7 +403,7 @@
     {
       "slug": "frostedsakura",
       "name": "Frostedsakura Stash",
-      "version": 5,
+      "version": 6,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -415,6 +452,41 @@
         "*"
       ],
       "icon": "dist/gemini-translate/icon.png"
+    },
+    {
+      "slug": "genie",
+      "name": "Genie",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "streaming",
+      "hosts": [
+        "www.genie.co.kr",
+        "image.genie.co.kr"
+      ],
+      "path": "dist/genie/plugin.zip",
+      "description": "Browse-only preview of Genie search, charts, albums and artists.",
+      "languages": [
+        "*"
+      ],
+      "features": [
+        "browse-only"
+      ]
+    },
+    {
+      "slug": "genie-info",
+      "name": "Genie Info",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "metadata",
+      "hosts": [
+        "www.genie.co.kr",
+        "image.genie.co.kr"
+      ],
+      "path": "dist/genie-info/plugin.zip",
+      "description": "Experimental Genie search with album, duration and release date when available.",
+      "languages": [
+        "*"
+      ]
     },
     {
       "slug": "glm-chat",
@@ -592,6 +664,22 @@
       "icon": "dist/jamendo/icon.png"
     },
     {
+      "slug": "jellyfin",
+      "name": "Jellyfin",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "streaming",
+      "hosts": [],
+      "path": "dist/jellyfin/plugin.zip",
+      "description": "Browse recently added songs, albums and artists on your own Jellyfin server. View only.",
+      "languages": [
+        "*"
+      ],
+      "features": [
+        "browse-only"
+      ]
+    },
+    {
       "slug": "jiosaavn",
       "name": "JioSaavn",
       "version": 4,
@@ -618,6 +706,23 @@
         "*"
       ],
       "icon": "dist/jiosaavn/icon.png"
+    },
+    {
+      "slug": "jiosaavn-info",
+      "name": "JioSaavn Info",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "metadata",
+      "hosts": [
+        "www.jiosaavn.com",
+        "c.saavncdn.com",
+        "c.sop.saavncdn.com"
+      ],
+      "path": "dist/jiosaavn-info/plugin.zip",
+      "description": "Experimental JioSaavn song credits, album, year and duration. Requires service permission.",
+      "languages": [
+        "*"
+      ]
     },
     {
       "slug": "jlyric",
@@ -837,6 +942,21 @@
       "icon": "dist/lrclib/icon.png"
     },
     {
+      "slug": "lrclib-info",
+      "name": "LRCLIB Info",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "metadata",
+      "hosts": [
+        "lrclib.net"
+      ],
+      "path": "dist/lrclib-info/plugin.zip",
+      "description": "Finds song titles, artists, album names and durations in LRCLIB using its metadata-only search.",
+      "languages": [
+        "*"
+      ]
+    },
+    {
       "slug": "lyricalnonsense",
       "name": "Lyrical Nonsense",
       "version": 3,
@@ -910,6 +1030,43 @@
         "*"
       ],
       "icon": "dist/megalobiz/icon.png"
+    },
+    {
+      "slug": "melon",
+      "name": "Melon",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "streaming",
+      "hosts": [
+        "www.melon.com",
+        "m2.melon.com",
+        "cdnimg.melon.co.kr"
+      ],
+      "path": "dist/melon/plugin.zip",
+      "description": "Browse-only preview of Melon search, charts, albums and artists.",
+      "languages": [
+        "*"
+      ],
+      "features": [
+        "browse-only"
+      ]
+    },
+    {
+      "slug": "melon-info",
+      "name": "Melon Info",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "metadata",
+      "hosts": [
+        "www.melon.com",
+        "m2.melon.com",
+        "cdnimg.melon.co.kr"
+      ],
+      "path": "dist/melon-info/plugin.zip",
+      "description": "Experimental Melon search with album, duration and release date when available.",
+      "languages": [
+        "*"
+      ]
     },
     {
       "slug": "mistral-chat",
@@ -1203,7 +1360,7 @@
     {
       "slug": "podcasts",
       "name": "Podcasts",
-      "version": 7,
+      "version": 8,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -1340,7 +1497,7 @@
     {
       "slug": "spotify",
       "name": "Spotify",
-      "version": 11,
+      "version": 12,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [

@@ -1,0 +1,21 @@
+{
+  "metadata": {
+    "apiVersion": 1,
+    "type": "metadata",
+    "name": "Deezer Info",
+    "version": 1,
+    "hosts": [
+      "www.deezer.com",
+      "api.deezer.com",
+      "cdn-images.dzcdn.net"
+    ],
+    "webPage": "https://www.deezer.com/",
+    "languages": [
+      "*"
+    ],
+    "description": "Experimental Deezer credits and album artwork. Developer approval required."
+  },
+  "script": {
+    "song": "song.js"
+  }
+}

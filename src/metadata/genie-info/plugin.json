@@ -1,0 +1,20 @@
+{
+  "metadata": {
+    "apiVersion": 1,
+    "type": "metadata",
+    "name": "Genie Info",
+    "version": 1,
+    "hosts": [
+      "www.genie.co.kr",
+      "image.genie.co.kr"
+    ],
+    "webPage": "https://www.genie.co.kr/",
+    "languages": [
+      "*"
+    ],
+    "description": "Experimental Genie search with album, duration and release date when available."
+  },
+  "script": {
+    "song": "song.js"
+  }
+}

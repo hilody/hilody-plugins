@@ -13,7 +13,7 @@ const blocks = fs.readdirSync(DIR).map((slug) => {
   return code.includes(MARK) ? [slug, code.slice(code.indexOf(MARK))] : null;
 }).filter(Boolean);
 
-assert.deepStrictEqual(['bugs', 'itunes', 'kugou-info', 'netease-info', 'theaudiodb', 'touhoudb', 'utaitedb', 'vocadb', 'zingmp3-info'].filter((s) => !blocks.some(([slug]) => slug === s)), []);
+assert.deepStrictEqual(['bugs', 'deezer-info', 'genie-info', 'itunes', 'jiosaavn-info', 'kugou-info', 'lrclib-info', 'melon-info', 'netease-info', 'theaudiodb', 'touhoudb', 'utaitedb', 'vocadb', 'zingmp3-info'].filter((s) => !blocks.some(([slug]) => slug === s)), []);
 for (const [slug, block] of blocks) assert.strictEqual(block, blocks[0][1], `${slug}: the shared block differs`);
 
 const { versionOf, ranked } = new Function(`${blocks[0][1]}\nreturn { versionOf, ranked };`)();

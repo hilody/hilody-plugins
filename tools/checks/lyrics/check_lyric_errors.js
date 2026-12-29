@@ -32,9 +32,10 @@ test('spotify reports a missing, refused or anonymous cookie as auth', () => {
 });
 
 test('spotify stores a hash of the cookie, never the cookie', () => {
-  const storage = { spotify_cached_sp_dc: 'secret-cookie' };
+  const storage = { spotify_cached_sp_dc: 'legacy-value' };
   spotify({ spDc: 'secret-cookie' }, { json: { accessToken: 't' } }, storage);
   assert.ok(!Object.values(storage).some((v) => v.includes('secret-cookie')), JSON.stringify(storage));
+  assert.strictEqual(storage.spotify_cached_sp_dc, 'legacy-value');
   assert.strictEqual(storage.spotify_sp_dc_hash, 'sha:13');
 });
 

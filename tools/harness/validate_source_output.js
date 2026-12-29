@@ -81,7 +81,6 @@ function readManifest(slug) {
   );
   const meta = manifest.metadata || {};
   activeSource = String(meta.name || manifest.name || '');
-  activeHosts = Array.isArray(meta.hosts) ? meta.hosts : [];
   return manifest;
 }
 
@@ -181,24 +180,13 @@ function artistListProblem(card) {
   return null;
 }
 let activeSource = '';
-let activeHosts = [];
+const { mediaUrl } = require('../../skills/hilody-plugin/scripts/check');
 // Sources whose upstream API genuinely omits creator/country on some records (the app falls back to "Không rõ nghệ sĩ").
 const MISSING_ARTIST_OPT_OUT = new Set(['archive-source']);
 let activeSlug = '';
 
-/** Problem text when an artwork URL host is not in the manifest hosts (exact or one-label `*.` wildcard), else null. */
-function artworkHostProblem(url, hosts) {
-  let host;
-  try { host = new URL(url).hostname.toLowerCase(); } catch (_) { return null; }
-  const ok = (hosts || []).some((h) => {
-    h = String(h).toLowerCase();
-    if (h.startsWith('*.')) {
-      const rest = host.slice(0, host.length - h.length + 1);
-      return host.endsWith(h.slice(1)) && rest.length > 0 && !rest.includes('.');
-    }
-    return h === host;
-  });
-  return ok ? null : `artworkUrl host "${host}" is not in the manifest hosts (the app would show a placeholder)`;
+function artworkHostProblem(url) {
+  return mediaUrl(url, true) ? null : 'invalid artworkUrl (printable ASCII, no user info, http only locally)';
 }
 
 /** Problem text for a subtitle that repeats what the app shows itself, else null. */
@@ -237,11 +225,8 @@ function checkCard(card, where, problems) {
     return null;
   }
   if (card.artworkUrl) {
-    const hp = artworkHostProblem(card.artworkUrl, activeHosts);
+    const hp = artworkHostProblem(card.artworkUrl);
     if (hp) problems.push(`${where}: ${hp}`);
-  }
-  if (card.artworkUrl && !/^https:\/\//i.test(card.artworkUrl)) {
-    problems.push(`${where}: artworkUrl is not https (${card.artworkUrl.slice(0, 60)})`);
   }
   if (card.durationMs != null) {
     const ok = Number.isInteger(card.durationMs) && card.durationMs > 0;
@@ -651,10 +636,9 @@ function validateDetail(slug, id, opts = {}) {
     }
   }
   if (header.artworkUrl) {
-    const hp = artworkHostProblem(header.artworkUrl, activeHosts);
+    const hp = artworkHostProblem(header.artworkUrl);
     if (hp) problems.push(`${script}: ${hp}`);
   }
-  if (header.artworkUrl && !/^https:\/\//i.test(header.artworkUrl)) problems.push(`${script}: artworkUrl is not https`);
   if (typeof header.description === 'string' && runes(header.description) > 5000) problems.push(`${script}: description over 5000 characters (the app cuts it)`);
   const ids = checkPage({ sections: data.sections || [], items: data.tracks ?? data.items }, null, script, problems);
   if (!ids.length) problems.push(`${script}: no card`);

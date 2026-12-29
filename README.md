@@ -54,7 +54,7 @@ Official plugin repository for [Hilody](https://github.com/hilody/hilody) — co
 | Vocaloid Lyrics Wiki | None | Vocaloid, CeVIO and Utaite lyrics with ruby and Romaji |
 | ZingMP3 | None | Synced LRC, word-by-word when available (Vietnamese) |
 
-### Streaming (24)
+### Streaming (28)
 
 | Plugin | Setup | Notes |
 | :--- | :--- | :--- |
@@ -63,14 +63,18 @@ Official plugin repository for [Hilody](https://github.com/hilody/hilody) — co
 | Bandcamp | None | Indie & electronic discovery, MP3 128 kbps |
 | Bilibili | None | DASH AAC audio, search, explore, genres |
 | ccMixter | None | Creative Commons remixes, vocals & electronic MP3 |
+| Deezer | None | Browse-only preview of Deezer charts, songs, albums, artists and playlists. Developer approval required. |
 | Frostedsakura Stash | None | VTuber ASMR & audio archive (OpenList API) |
+| Genie | None | Browse-only preview of Genie search, charts, albums and artists. |
 | Internet Archive | None | Live concerts, classical, podcasts, audiobooks |
 | Jamendo Music | None | Independent Creative Commons music, MP3 320 kbps |
+| Jellyfin | HTTPS server and user access token (plain text) | Browse only, requires a newer Hilody. Use a non-admin account and clear the token before changing servers. |
 | JioSaavn | None | Global, Hindi & international catalog, MP4/AAC 320 kbps & lyrics |
 | Koemimi | None | Multilingual voice & ASMR audio clips, M4A |
 | Kuwo Music | None | Chinese, Anime & Western catalog, MP3 320 kbps |
 | LibriVox | None | 20,000+ public domain audiobooks, MP3 64/128 kbps |
 | Machu Team | None | Vietnamese mystery, true crime & horror podcasts |
+| Melon | None | Browse-only preview of Melon search, charts, albums and artists. |
 | NhacCuaTui | None | Vietnamese catalog, charts & playlists, MP3 128/320 kbps |
 | NicoNico Douga | None | Vocaloid, Utaite & Japanese catalog, HLS AAC 192 kbps |
 | Podcasts | None | Global & Vietnamese podcasts via Apple Podcasts directory |
@@ -130,13 +134,18 @@ All ten also transliterate Japanese, Chinese and Korean lyrics (romaji with furi
 | OpenAI-compatible | Preset & API key | OpenAI, DeepSeek, OpenRouter, Groq, Gemini, or custom URL |
 | Qwen Chat | API key | Alibaba Cloud DashScope Qwen API with tool support (Intl & China) |
 
-### Metadata (10)
+### Metadata (15)
 
 | Plugin | Setup | Notes |
 | :--- | :--- | :--- |
 | Bugs | None | Korean catalog; unofficial API |
+| Deezer Info | None | Experimental Deezer credits and album artwork. Developer approval required. |
+| Genie Info | None | Experimental Genie search with album, duration and release date when available. |
 | iTunes | None | Apple's iTunes Search API: album, date, track numbers |
+| JioSaavn Info | None | Experimental JioSaavn song credits, album, year and duration. Requires service permission. |
 | KuGou | None | Chinese catalog; unofficial API, no dates or track numbers |
+| LRCLIB Info | None | Title, artist, album and duration via LRCLIB v2 beta |
+| Melon Info | None | Experimental Melon search with album, duration and release date when available. |
 | MusicBrainz | None | Open music database: album, date, track numbers |
 | NetEase Cloud Music | None | Unofficial web API: album, date, track numbers |
 | TheAudioDB | None | Needs the artist; album, disc and track numbers |
@@ -146,6 +155,8 @@ All ten also transliterate Japanese, Chinese and Korean lyrics (romaji with furi
 | ZingMP3 | None | Vietnamese catalog; unofficial web API |
 
 ## Developing Plugins
+
+**Branch previews only.** Deezer, Genie, Jellyfin and Melon require a Hilody version that supports browsing without playback. After each build restore `"features": ["browse-only"]` on all four entries in both `plugins.json` and `plugins-streaming.json`. Each source test checks these flags. The package checker still requires `script.stream`. See the [integration report](CATALOGUE-TRIAL.md) before distributing any preview.
 
 Each plugin lives in `src/<type>/<slug>/`, where `<type>` matches `metadata.type` (`lyrics`, `streaming`, `translate`, `ai-translate`, `ai-chat`, `metadata`). Built packages are output flat into `dist/<slug>/` alongside three root catalogues: [`plugins.json`](./plugins.json) (everything), [`plugins-basic.json`](./plugins-basic.json) (all but streaming) and [`plugins-streaming.json`](./plugins-streaming.json) (streaming only).
 
