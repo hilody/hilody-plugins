@@ -1,7 +1,56 @@
 load("common.js");
 
+// The app stops a search after 20 s, songs and all: the extra requests end well before.
+var EXTRA_UNTIL_MS = 12000;
+
+var KINDS = {
+    playlists: { title: "Playlist & Album", type: "playlist", parse: parsePlaylistCard },
+    artists: { title: "Nghệ sĩ", type: "artist", parse: parseArtistCard }
+};
+
+function kindCards(raw, filter) {
+    var items = [];
+    var seen = {};
+    var list = Array.isArray(raw) ? raw : [];
+    for (var i = 0; i < list.length; i++) {
+        var card = KINDS[filter].parse(list[i]);
+        if (card && !seen[card.id]) {
+            seen[card.id] = true;
+            items.push(card);
+        }
+    }
+    return items;
+}
+
+// One page of playlists or artists: { items, next }, or { failure }.
+function searchKind(filter, query, page) {
+    var res = zingGet("/search", { q: query, type: KINDS[filter].type, page: page, count: 20 });
+    if (res.failure) return res;
+    var raw = (res.data && Array.isArray(res.data.items)) ? res.data.items : [];
+    return { items: kindCards(raw, filter), next: raw.length >= 20 ? String(page + 1) : null };
+}
+
+// The unfiltered page's playlists and artists, both from one request. It holds too few
+// songs, without pages, to replace the song search. Best effort: the songs stand without it.
+function extraSections(query, deadline) {
+    var sections = [];
+    var left = deadline - Date.now();
+    if (left < 1000) return sections;
+    try {
+        var res = zingGet("/search/multi", { q: query }, left);
+        if (res.failure) return sections;
+        [["playlists", "list"], ["artists", "shelf"]].forEach(function (pair) {
+            var filter = pair[0];
+            var items = kindCards(res.data[filter], filter).slice(0, 10);
+            if (items.length) sections.push({ title: KINDS[filter].title, layout: pair[1], items: items, more: { filter: filter } });
+        });
+    } catch (e) {}
+    return sections;
+}
+
 function execute(input) {
     input = input || {};
+    var extraDeadline = Date.now() + EXTRA_UNTIL_MS;
     var query = trimText(input.query || "");
     var filter = trimText(input.filter || "");
     var next = input.next ? trimText(input.next) : null;
@@ -16,7 +65,8 @@ function execute(input) {
         { title: "Nghệ sĩ", input: "artists" }
     ];
 
-    var cacheKey = "s2:q:" + query + ":f:" + filter + (next ? (":n:" + next) : "");
+    // The unfiltered page has its own prefix: its sections changed shape.
+    var cacheKey = (filter || next ? "s2:q:" : "s3:q:") + query + ":f:" + filter + (next ? (":n:" + next) : "");
     var cached = cacheGet(cacheKey);
     if (cached) {
         return Response.success(cached);
@@ -46,54 +96,17 @@ function execute(input) {
     var page = next ? (parseInt(next, 10) || 1) : 1;
 
     // Filter-specific searches
-    if (filter === "playlists") {
-        var plRes = zingGet("/search", { q: query, type: "playlist", page: page, count: 20 });
-        if (plRes.failure) {
-            return plRes.failure;
-        }
-        var playlists = [];
-        var plSeen = {};
-        var rawPlaylists = (plRes.data && Array.isArray(plRes.data.items)) ? plRes.data.items : [];
-        for (var j = 0; j < rawPlaylists.length; j++) {
-            var pc = parsePlaylistCard(rawPlaylists[j]);
-            if (pc && !plSeen[pc.id]) {
-                plSeen[pc.id] = true;
-                playlists.push(pc);
-            }
-        }
-        var plPage = {
+    if (filter === "playlists" || filter === "artists") {
+        var found = searchKind(filter, query, page);
+        if (found.failure) return found.failure;
+        var kindPage = {
             filters: filters,
-            sections: playlists.length ? [{ title: "Playlist & Album", layout: "list", items: playlists }] : [],
-            items: playlists,
-            next: rawPlaylists.length >= 20 ? String(page + 1) : null
+            sections: found.items.length ? [{ title: KINDS[filter].title, layout: "list", items: found.items }] : [],
+            items: found.items,
+            next: found.next
         };
-        cacheSet(cacheKey, plPage, 60000);
-        return Response.success(plPage);
-    }
-
-    if (filter === "artists") {
-        var arRes = zingGet("/search", { q: query, type: "artist", page: page, count: 20 });
-        if (arRes.failure) {
-            return arRes.failure;
-        }
-        var artists = [];
-        var arSeen = {};
-        var rawArtists = (arRes.data && Array.isArray(arRes.data.items)) ? arRes.data.items : [];
-        for (var k = 0; k < rawArtists.length; k++) {
-            var ac = parseArtistCard(rawArtists[k]);
-            if (ac && !arSeen[ac.id]) {
-                arSeen[ac.id] = true;
-                artists.push(ac);
-            }
-        }
-        var arPage = {
-            filters: filters,
-            sections: artists.length ? [{ title: "Nghệ sĩ", layout: "list", items: artists }] : [],
-            items: artists,
-            next: rawArtists.length >= 20 ? String(page + 1) : null
-        };
-        cacheSet(cacheKey, arPage, 60000);
-        return Response.success(arPage);
+        cacheSet(cacheKey, kindPage, 60000);
+        return Response.success(kindPage);
     }
 
     // Default: song search via /search (supports pagination with page number)
@@ -131,13 +144,13 @@ function execute(input) {
                 layout: "top",
                 items: [items[0]]
             });
-            sections.push({
-                title: "Bài hát",
-                layout: "list",
-                items: items.slice(1),
-                more: { filter: "songs" }
-            });
+            if (items.length > 1) {
+                sections.push({ title: "Bài hát", layout: "list", items: items.slice(1), more: { filter: "songs" } });
+            } else {
+                sections[0].more = { filter: "songs" };
+            }
         }
+        if (!filter) sections = sections.concat(extraSections(query, extraDeadline));
         result = {
             filters: filters,
             sections: sections,

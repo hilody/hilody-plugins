@@ -133,7 +133,7 @@ function zingSession(force) {
     return { rqid: m[1], cached: false };
 }
 
-function zingGet(path, params) {
+function zingGet(path, params, timeout) {
     var apiKey = cfg("apiKey", "X5BM3w8N7MKozC0B85o4KMlzLZKhV00y");
     var secret = cfg("secretKey", "acOrvUS15XRW2o9JksiK1KgQ6Vbds8ZW");
     var version = cfg("version", "1.22.4");
@@ -151,6 +151,7 @@ function zingGet(path, params) {
         queries.apiKey = apiKey;
 
         var res = fetch(ZING_API + path, {
+            timeout: timeout,
             queries: queries,
             headers: {
                 "Cookie": "zmp3_rqid=" + session.rqid,
