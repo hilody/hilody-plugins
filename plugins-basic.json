@@ -282,6 +282,22 @@
       "icon": "dist/gemini-translate/icon.png"
     },
     {
+      "slug": "genie-info",
+      "name": "Genie Info",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "metadata",
+      "hosts": [
+        "www.genie.co.kr",
+        "image.genie.co.kr"
+      ],
+      "path": "dist/genie-info/plugin.zip",
+      "description": "Experimental Genie search with album, duration and release date when available.",
+      "languages": [
+        "*"
+      ]
+    },
+    {
       "slug": "glm-chat",
       "name": "GLM Chat",
       "version": 2,
