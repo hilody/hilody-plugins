@@ -92,6 +92,24 @@ const { runScript } = require('../../harness/source_harness');
     }, { globals: { Date: { now: () => clock } } });
     assert.deepStrictEqual(seen, [undefined, undefined, 6000, 3000]);
   }
+  // The unfiltered page never reads what the old version remembered under its key.
+  {
+    const storage = { 'bili:s:q:a:f:': JSON.stringify({ e: 4e12, v: { items: [] } }) };
+    const got = runScript('streaming/bilibili', 'search.js', { query: 'a' }, serve(), { storage });
+    assert.ok(got.calls.length > 0);
+    assert.ok(got.result.data.sections.length > 0);
+  }
+  // A chip with a full page offers the next one, and that one asks from there.
+  for (const [filter, first, second] of [['users', '2', '3']]) {
+    const full = { extra: { json: list(many(20, raw[filter])) } };
+    const page = run({ query: 'a', filter }, full);
+    assert.strictEqual(page.result.data.next, first);
+    const after = run({ query: 'a', filter, next: first }, full);
+    assert.strictEqual(after.result.data.next, second);
+    const asked = (got) => got.calls.find((c) => isApi(c.url)).url;
+    assert.match(asked(page), /&page=1&page_size=20$/);
+    assert.match(asked(after), /&page=2&page_size=20$/);
+  }
   console.log('✓ search: one section per chip, extras are best effort, chips and pages unchanged');
 }
 

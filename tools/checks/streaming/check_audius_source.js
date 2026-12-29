@@ -93,6 +93,23 @@ const { runScript } = require('../../harness/audius_harness');
     assert.deepStrictEqual([...new Set(got.result.data.items.map((c) => c.kind))], ['track']);
     assert.strictEqual(got.calls.filter((c) => isApi(c.url)).length, 1);
   }
+  // The unfiltered page never reads what the old version remembered under its key.
+  {
+    const storage = { 'ad:s:q:a:f:': JSON.stringify({ e: 4e12, v: { items: [] } }) };
+    const got = runScript('streaming/audius', 'search.js', { query: 'a' }, serve(), { storage });
+    assert.ok(got.calls.length > 0);
+    assert.ok(got.result.data.sections.length > 0);
+  }
+  // A chip with a full page offers the next one, and that one asks from there.
+  for (const [filter, first, second] of [['playlists', '20', '40'], ['users', '20', '40']]) {
+    const full = { extra: { json: list(many(20, raw[filter])) } };
+    const page = run({ query: 'a', filter }, full);
+    assert.strictEqual(page.result.data.next, first);
+    const after = run({ query: 'a', filter, next: first }, full);
+    assert.strictEqual(after.result.data.next, second);
+    assert.match(page.calls[0].url, /&limit=20&offset=0&/);
+    assert.match(after.calls[0].url, /&limit=20&offset=20&/);
+  }
   console.log('✓ search: one section per chip, extras are best effort, chips and pages unchanged');
 }
 

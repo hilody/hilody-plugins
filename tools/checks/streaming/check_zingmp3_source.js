@@ -106,6 +106,23 @@ const { runScript } = require('../../harness/source_harness');
     }, { storage: { zmp3_rqid: 'old', zmp3_rqidAt: '1' }, globals: { CryptoJS: { SHA256: () => hex, HmacSHA512: () => hex }, Date: { now: () => clock } } });
     assert.deepStrictEqual(seen, [12000, 8000, 4000]);
   }
+  // The unfiltered page never reads what the old version remembered under its key.
+  {
+    const storage = { 'zmp3:s2:q:a:f:': JSON.stringify({ e: 4e12, v: { items: [] } }) };
+    const got = runScript('streaming/zingmp3-source', 'search.js', { query: 'a' }, serve(), { globals: { CryptoJS: { SHA256: () => hex, HmacSHA512: () => hex } }, storage });
+    assert.ok(got.calls.length > 0);
+    assert.ok(got.result.data.sections.length > 0);
+  }
+  // A chip with a full page offers the next one, and that one asks from there.
+  for (const [filter, first, second] of [['playlists', '2', '3'], ['artists', '2', '3']]) {
+    const full = { extra: { json: list(many(20, raw[filter])) } };
+    const page = run({ query: 'a', filter }, full);
+    assert.strictEqual(page.result.data.next, first);
+    const after = run({ query: 'a', filter, next: first }, full);
+    assert.strictEqual(after.result.data.next, second);
+    const asked = (got) => got.calls.find((c) => isApi(c.url)).options.queries.page;
+    assert.deepStrictEqual([asked(page), asked(after)], [1, 2]);
+  }
   console.log('✓ search: one section per chip, extras are best effort, chips and pages unchanged');
 }
 

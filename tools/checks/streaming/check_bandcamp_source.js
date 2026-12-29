@@ -47,6 +47,21 @@ const vm = require('vm');
     }
     assert.deepStrictEqual(list.filter((r) => r.type !== 'f' && !seen.has(r.url)), []);
   }
+  // The unfiltered page never reads what the old version remembered under its key.
+  {
+    const storage = { 'bc:search:a::0': JSON.stringify({ e: 4e12, v: { items: [] } }) };
+    const got = runScript('streaming/bandcamp-source', 'search.js', { query: 'a' }, () => ({ json: { results } }), { storage });
+    assert.ok(got.calls.length > 0);
+    assert.ok(got.result.data.sections.length > 0);
+  }
+  // A chip with more than a page offers the next one, and that one starts from there.
+  for (const filter of ['album', 'artist']) {
+    const list = many(25, hit(filter === 'album' ? 'a' : 'b'));
+    const page = run({ query: 'a', filter }, list).result.data;
+    assert.deepStrictEqual([page.items.length, page.next], [20, '20']);
+    const after = run({ query: 'a', filter, next: page.next }, list).result.data;
+    assert.deepStrictEqual([after.items.length, after.items[0].title, after.next], [5, `${list[20].type}21`, null]);
+  }
   console.log('✓ search: one section per chip, chips and pages unchanged');
 }
 
