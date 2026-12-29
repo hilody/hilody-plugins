@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Audius v21** — Search also shows playlists and artists, each with its own “see all”.
+
 ### Fixed
 - **Internet Archive v16** — Song lengths are right (4:03 no longer shows as 0:04), and each song is listed once instead of once per file format.
 - **YouTube v40, YouTube Music v3** — Songs no longer fail with error 403 at random: YouTube refuses the audio of some anonymous visitors, so the plugin checks the link and takes another visitor. Songs also start with less data.

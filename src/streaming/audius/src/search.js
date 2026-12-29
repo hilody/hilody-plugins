@@ -56,8 +56,58 @@ function resolveAudiusUrl(url) {
     return { error: "Failed to resolve Audius URL", kind: ERROR_KIND.INVALID_RESPONSE };
 }
 
+// The app stops a search after 20 s, songs and all: the extra requests end well before.
+var EXTRA_UNTIL_MS = 12000;
+
+var KINDS = {
+    playlists: { title: "Playlists", many: "playlists", one: "playlist", path: "/v1/playlists/search", parse: parsePlaylistCard },
+    users: { title: "Artists", many: "artists", one: "artist", path: "/v1/users/search", parse: parseUserCard }
+};
+
+// One page of playlists or artists: { items, next }, or { failure }.
+function searchKind(filter, query, offset, limit, timeout) {
+    var kind = KINDS[filter];
+    var url = AUDIUS_API_BASE + kind.path + "?query=" + encodeURIComponent(query)
+        + "&limit=" + limit + "&offset=" + offset + "&app_name=" + encodeURIComponent(getAppName());
+    var rsp = fetch(url, timeout ? { timeout: timeout } : {});
+    if (rsp.status >= 500) {
+        return { failure: Response.error("Audius server error (HTTP " + rsp.status + ")", { kind: ERROR_KIND.NETWORK }) };
+    }
+    if (!rsp.ok) {
+        return { failure: Response.error("Failed to load Audius " + kind.many + " (HTTP " + rsp.status + ")", { kind: ERROR_KIND.INVALID_RESPONSE }) };
+    }
+    var json = safeJsonParse(rsp.text());
+    if (!json || !Array.isArray(json.data)) {
+        return { failure: Response.error("Invalid Audius " + kind.one + " search response", { kind: ERROR_KIND.INVALID_RESPONSE }) };
+    }
+    var items = [];
+    var seen = {};
+    for (var i = 0; i < json.data.length; i++) {
+        var card = kind.parse(json.data[i]);
+        if (card && !seen[card.id]) {
+            seen[card.id] = true;
+            items.push(card);
+        }
+    }
+    return { items: items, next: json.data.length >= limit ? String(offset + limit) : null };
+}
+
+// The unfiltered page's section of one more kind. Best effort: the songs stand without it.
+function extraSection(filter, layout, query, deadline) {
+    var left = deadline - Date.now();
+    if (left < 1000) return null;
+    try {
+        var found = searchKind(filter, query, 0, 20, left);
+        if (!found.failure && found.items.length) {
+            return { title: KINDS[filter].title, layout: layout, items: found.items.slice(0, 10), more: { filter: filter } };
+        }
+    } catch (e) {}
+    return null;
+}
+
 function execute(input) {
     input = input || {};
+    var extraDeadline = Date.now() + EXTRA_UNTIL_MS;
     var query = trimText(input.query || "");
     var filter = trimText(input.filter || "");
     var next = input.next ? trimText(input.next) : null;
@@ -72,7 +122,8 @@ function execute(input) {
         { title: "Artists", input: "users" }
     ];
 
-    var cacheKey = "s:q:" + query + ":f:" + filter + (next ? (":n:" + next) : "");
+    // The unfiltered page has its own prefix: its sections changed shape.
+    var cacheKey = (filter || next ? "s:q:" : "s2:q:") + query + ":f:" + filter + (next ? (":n:" + next) : "");
     var cached = cacheGet(cacheKey);
     if (cached) {
         return Response.success(cached);
@@ -92,72 +143,18 @@ function execute(input) {
     var limit = 20;
     var appName = getAppName();
 
-    if (filter === "playlists") {
-        var plUrl = AUDIUS_API_BASE + "/v1/playlists/search?query=" + encodeURIComponent(query)
-            + "&limit=" + limit + "&offset=" + offset + "&app_name=" + encodeURIComponent(appName);
-        var plRsp = fetch(plUrl);
-        if (plRsp.status >= 500) {
-            return Response.error("Audius server error (HTTP " + plRsp.status + ")", { kind: ERROR_KIND.NETWORK });
-        }
-        if (!plRsp.ok) {
-            return Response.error("Failed to load Audius playlists (HTTP " + plRsp.status + ")", { kind: ERROR_KIND.INVALID_RESPONSE });
-        }
-        var plJson = safeJsonParse(plRsp.text());
-        if (!plJson || !Array.isArray(plJson.data)) {
-            return Response.error("Invalid Audius playlist search response", { kind: ERROR_KIND.INVALID_RESPONSE });
-        }
-        var plItems = [];
-        var plSeen = {};
-        for (var p = 0; p < plJson.data.length; p++) {
-            var pCard = parsePlaylistCard(plJson.data[p]);
-            if (pCard && !plSeen[pCard.id]) {
-                plSeen[pCard.id] = true;
-                plItems.push(pCard);
-            }
-        }
-        var plNext = (plJson.data.length >= limit) ? String(offset + limit) : null;
-        var plPage = {
+    // Filter-specific searches
+    if (filter === "playlists" || filter === "users") {
+        var found = searchKind(filter, query, offset, limit);
+        if (found.failure) return found.failure;
+        var kindPage = {
             filters: filters,
-            sections: plItems.length ? [{ title: "Playlists", layout: "list", items: plItems }] : [],
-            items: plItems,
-            next: plNext
+            sections: found.items.length ? [{ title: KINDS[filter].title, layout: "list", items: found.items }] : [],
+            items: found.items,
+            next: found.next
         };
-        cacheSet(cacheKey, plPage, 60000);
-        return Response.success(plPage);
-    }
-
-    if (filter === "users") {
-        var uUrl = AUDIUS_API_BASE + "/v1/users/search?query=" + encodeURIComponent(query)
-            + "&limit=" + limit + "&offset=" + offset + "&app_name=" + encodeURIComponent(appName);
-        var uRsp = fetch(uUrl);
-        if (uRsp.status >= 500) {
-            return Response.error("Audius server error (HTTP " + uRsp.status + ")", { kind: ERROR_KIND.NETWORK });
-        }
-        if (!uRsp.ok) {
-            return Response.error("Failed to load Audius artists (HTTP " + uRsp.status + ")", { kind: ERROR_KIND.INVALID_RESPONSE });
-        }
-        var uJson = safeJsonParse(uRsp.text());
-        if (!uJson || !Array.isArray(uJson.data)) {
-            return Response.error("Invalid Audius artist search response", { kind: ERROR_KIND.INVALID_RESPONSE });
-        }
-        var uItems = [];
-        var uSeen = {};
-        for (var u = 0; u < uJson.data.length; u++) {
-            var uCard = parseUserCard(uJson.data[u]);
-            if (uCard && !uSeen[uCard.id]) {
-                uSeen[uCard.id] = true;
-                uItems.push(uCard);
-            }
-        }
-        var uNext = (uJson.data.length >= limit) ? String(offset + limit) : null;
-        var uPage = {
-            filters: filters,
-            sections: uItems.length ? [{ title: "Artists", layout: "list", items: uItems }] : [],
-            items: uItems,
-            next: uNext
-        };
-        cacheSet(cacheKey, uPage, 60000);
-        return Response.success(uPage);
+        cacheSet(cacheKey, kindPage, 60000);
+        return Response.success(kindPage);
     }
 
     // Default: Tracks search
@@ -205,16 +202,20 @@ function execute(input) {
                 layout: "top",
                 items: [items[0]]
             });
-            sections.push({
-                title: "Top Tracks",
-                layout: "list",
-                items: items.slice(1),
-                more: { filter: "tracks" }
-            });
+            if (items.length > 1) {
+                sections.push({ title: "Top Tracks", layout: "list", items: items.slice(1), more: { filter: "tracks" } });
+            } else {
+                sections[0].more = { filter: "tracks" };
+            }
+        }
+        if (!filter) {
+            // Artists first: the slower playlist search must not use up their time.
+            var artists = extraSection("users", "shelf", query, extraDeadline);
+            sections.push(extraSection("playlists", "list", query, extraDeadline), artists);
         }
         result = {
             filters: filters,
-            sections: sections,
+            sections: sections.filter(Boolean),
             items: items,
             next: nextToken
         };
