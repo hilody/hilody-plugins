@@ -1,0 +1,30 @@
+{
+  "metadata": {
+    "apiVersion": 1,
+    "type": "streaming",
+    "name": "Jellyfin",
+    "version": 1,
+    "languages": ["*"],
+    "hosts": [],
+    "description": "Browse recently added songs, albums and artists on your own Jellyfin server. View only."
+  },
+  "script": {
+    "search": "search.js",
+    "home": "home.js",
+    "tab": "tab.js",
+    "album": "album.js",
+    "artist": "artist.js"
+  },
+  "config": {
+    "server": {
+      "mode": "input", "format": "url", "required": true,
+      "title": "Jellyfin HTTPS server",
+      "subtitle": "Include the base path if present. No query, login or fragment."
+    },
+    "accessToken": {
+      "mode": "input", "format": "text", "required": true,
+      "title": "Jellyfin user access token",
+      "subtitle": "Stored as plain text. Use a dedicated non-admin user's token. Clear it before changing servers."
+    }
+  }
+}

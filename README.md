@@ -54,7 +54,7 @@ Official plugin repository for [Hilody](https://github.com/hilody/hilody) — co
 | Vocaloid Lyrics Wiki | None | Vocaloid, CeVIO and Utaite lyrics with ruby and Romaji |
 | ZingMP3 | None | Synced LRC, word-by-word when available (Vietnamese) |
 
-### Streaming (24)
+### Streaming (25)
 
 | Plugin | Setup | Notes |
 | :--- | :--- | :--- |
@@ -66,6 +66,7 @@ Official plugin repository for [Hilody](https://github.com/hilody/hilody) — co
 | Frostedsakura Stash | None | VTuber ASMR & audio archive (OpenList API) |
 | Internet Archive | None | Live concerts, classical, podcasts, audiobooks |
 | Jamendo Music | None | Independent Creative Commons music, MP3 320 kbps |
+| Jellyfin | HTTPS server and user access token (plain text) | Browse only, requires a newer Hilody. Use a non-admin account and clear the token before changing servers. |
 | JioSaavn | None | Global, Hindi & international catalog, MP4/AAC 320 kbps & lyrics |
 | Koemimi | None | Multilingual voice & ASMR audio clips, M4A |
 | Kuwo Music | None | Chinese, Anime & Western catalog, MP3 320 kbps |
@@ -147,6 +148,8 @@ All ten also transliterate Japanese, Chinese and Korean lyrics (romaji with furi
 | ZingMP3 | None | Vietnamese catalog; unofficial web API |
 
 ## Developing Plugins
+
+**Jellyfin is a branch-only preview.** After rebuilding, restore `"features": ["browse-only"]` on its entries in `plugins.json` and `plugins-streaming.json`. Run `node tools/checks/streaming/check_jellyfin.js` to verify both. The current package checker still requires `script.stream`. Keep the preview out of the published store until the app and tools support it.
 
 Each plugin lives in `src/<type>/<slug>/`, where `<type>` matches `metadata.type` (`lyrics`, `streaming`, `translate`, `ai-translate`, `ai-chat`, `metadata`). Built packages are output flat into `dist/<slug>/` alongside three root catalogues: [`plugins.json`](./plugins.json) (everything), [`plugins-basic.json`](./plugins-basic.json) (all but streaming) and [`plugins-streaming.json`](./plugins-streaming.json) (streaming only).
 

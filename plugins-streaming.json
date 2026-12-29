@@ -185,6 +185,22 @@
       "icon": "dist/jamendo/icon.png"
     },
     {
+      "slug": "jellyfin",
+      "name": "Jellyfin",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "streaming",
+      "hosts": [],
+      "path": "dist/jellyfin/plugin.zip",
+      "description": "Browse recently added songs, albums and artists on your own Jellyfin server. View only.",
+      "languages": [
+        "*"
+      ],
+      "features": [
+        "browse-only"
+      ]
+    },
+    {
       "slug": "jiosaavn",
       "name": "JioSaavn",
       "version": 4,

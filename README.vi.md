@@ -54,7 +54,7 @@ Kho plugin chính thức cho [Hilody](https://github.com/hilody/hilody) — bao 
 | Vocaloid Lyrics Wiki | Không | Lời Vocaloid, CeVIO và Utaite kèm furigana và Romaji |
 | ZingMP3 | Không | Lời đồng bộ LRC, từng chữ nếu có (nhạc Việt) |
 
-### Phát nhạc trực tuyến — Streaming (24)
+### Phát nhạc trực tuyến — Streaming (25)
 
 | Plugin | Yêu cầu | Mô tả |
 | :--- | :--- | :--- |
@@ -66,6 +66,7 @@ Kho plugin chính thức cho [Hilody](https://github.com/hilody/hilody) — bao 
 | Frostedsakura Stash | Không | Kho VTuber ASMR & audio (OpenList API) |
 | Internet Archive | Không | Bản thu lịch sử, hòa nhạc, nhạc cổ điển, podcast, sách nói |
 | Jamendo Music | Không | Nhạc độc lập Creative Commons, MP3 320 kbps |
+| Jellyfin | Máy chủ HTTPS và token người dùng (lưu dạng văn bản) | Chỉ xem, cần Hilody mới hơn. Dùng tài khoản không có quyền quản trị và xoá token trước khi đổi máy chủ. |
 | JioSaavn | Không | Kho nhạc quốc tế, US-UK, K-Pop & Ấn Độ, MP4/AAC 320 kbps & lời bài hát |
 | Koemimi | Không | Kho audio giọng nói & ASMR đa ngôn ngữ, M4A |
 | Kuwo Music | Không | Nhạc Hoa, Anime & Âu Mỹ, MP3 320 kbps |
@@ -147,6 +148,8 @@ Cả mười plugin còn phiên âm được lời tiếng Nhật, Trung, Hàn (
 | ZingMP3 | Không | Kho nhạc Việt; API web không chính thức |
 
 ## Phát triển Plugin
+
+**Jellyfin chỉ thử nghiệm trên nhánh riêng.** Sau khi build, thêm lại `"features": ["browse-only"]` cho Jellyfin trong `plugins.json` và `plugins-streaming.json`. Chạy `node tools/checks/streaming/check_jellyfin.js` để kiểm cả hai. Công cụ kiểm gói hiện vẫn yêu cầu `script.stream`. Chưa đưa lên kho cho đến khi app và công cụ hỗ trợ.
 
 Mỗi plugin nằm trong `src/<type>/<slug>/`, trong đó `<type>` trùng với `metadata.type` (`lyrics`, `streaming`, `translate`, `ai-translate`, `ai-chat`, `metadata`). Gói sau khi build được xuất phẳng vào `dist/<slug>/` cùng ba tệp danh mục ở gốc: [`plugins.json`](./plugins.json) (tất cả), [`plugins-basic.json`](./plugins-basic.json) (trừ streaming) và [`plugins-streaming.json`](./plugins-streaming.json) (chỉ streaming).
 

@@ -1,0 +1,109 @@
+'use strict';
+const assert = require('assert');
+const { runScript } = require('../../harness/script_runner');
+const { checkPage } = require('../../harness/validate_source_output');
+const { validate } = require('../../../skills/hilody-plugin/scripts/run');
+const { script, metadata } = require('../../../src/streaming/jellyfin/plugin.json');
+assert.strictEqual(metadata.type, 'streaming');
+assert.deepStrictEqual(Object.keys(script).sort(), ['album', 'artist', 'home', 'search', 'tab']);
+const manifest = { kind: metadata.type, scripts: script };
+const config = { server: 'https://library.example.org:8443/base/', accessToken: require('crypto').randomUUID() };
+const artist = { Id: '6330eeddf969d120c0c4c054770f0ee0', Name: 'Joshua Boniface', Type: 'MusicArtist' };
+const album = { Id: '9f4119bdf8257b3f75141745432d0171', Name: 'Thraximundar', Type: 'MusicAlbum',
+  Artists: [artist.Name], ArtistItems: [artist], ProductionYear: 2013 };
+const song = { Id: '84f8c616561f3d3d5c82ae6796be204b', Name: 'Thraximundar (He Who Paints The Earth Red)',
+  Type: 'Audio', Artists: [artist.Name], ArtistItems: [artist], RunTimeTicks: 3254508839,
+  Album: album.Name, AlbumId: album.Id, AlbumPrimaryImageTag: 'picture', Path: 'private', MediaSources: [{}] };
+const rows = { Audio: song, MusicArtist: artist, MusicAlbum: album };
+const page = (Items, TotalRecordCount = Items.length) => ({ json: { Items, TotalRecordCount } });
+function serve(url, options) {
+  if (url.endsWith('/Items')) return page([rows[options.queries.IncludeItemTypes]]);
+  return { json: url.endsWith(artist.Id) ? artist : album };
+}
+function run(key, input, reply = serve, settings = config) {
+  const { result, calls, storage } = runScript('streaming/jellyfin', script[key], input, reply, { config: settings });
+  assert.deepStrictEqual(storage, {});
+  assert(!JSON.stringify(result).includes(config.accessToken));
+  for (const call of calls) {
+    assert(call.url.startsWith(config.server + 'Items'));
+    assert(!call.url.includes(config.accessToken));
+    assert(call.options.headers.Authorization.includes(config.accessToken));
+  }
+  if (result.ok) {
+    const out = { refused: [], dropped: [], notes: [] };
+    validate(manifest, key, { manifest, input, host: manifest, out }, result.data, JSON.stringify(result.data));
+    assert.deepStrictEqual([...out.refused, ...out.dropped], []);
+    assert(!/"(?:url|stream|preview|Path|MediaSources)"\s*:/.test(JSON.stringify(result.data)));
+    if (key === 'search' || key === 'tab') {
+      const problems = [];
+      checkPage(result.data, input.next, key, problems);
+      assert.deepStrictEqual(problems, []);
+    }
+  }
+  return { ...result, calls };
+}
+
+const home = run('home', {});
+assert.strictEqual(home.calls.length, 0);
+assert.strictEqual(home.data.length, 3);
+for (const tab of home.data) {
+  const r = run(tab.script, { input: tab.input });
+  assert.strictEqual(r.data.items[0].kind, tab.input);
+  assert.strictEqual(r.calls[0].options.queries.SortBy, tab.input === 'track' ? 'DateCreated' : 'SortName');
+}
+const query = { query: 'Thraximundar' };
+const all = run('search', query);
+assert.strictEqual(all.calls.length, 3);
+assert.deepStrictEqual(all.data.filters.map(f => f.kind), ['track', 'album', 'artist']);
+for (const f of all.data.filters) {
+  const section = all.data.sections.find(s => s.more.filter === f.input);
+  assert.strictEqual(section.items[0].kind, f.kind);
+  const r = run('search', { ...query, filter: f.input });
+  assert.deepStrictEqual(r.data.items, section.items);
+  assert.strictEqual(r.calls.length, 1);
+  assert.strictEqual(r.calls[0].options.queries.SearchTerm, query.query);
+}
+const track = all.data.sections[0].items[0];
+assert.strictEqual(track.durationMs, 325451);
+assert.strictEqual(track.artist, artist.Name);
+assert.strictEqual(track.artists[0].id, artist.Id);
+assert.strictEqual(track.albums[0].id, album.Id);
+assert.strictEqual(track.artworkUrl, config.server + 'Items/' + album.Id + '/Images/Primary?maxWidth=600');
+assert.deepStrictEqual(run('search', query, () => page([])).data.items, []);
+for (const [kind, row, field] of [['artist', artist, 'ArtistIds'], ['album', album, 'ParentId']]) {
+  const r = run(kind, { id: row.Id });
+  assert.strictEqual(r.data.info.title, row.Name);
+  assert.deepStrictEqual(r.data.tracks, [track]);
+  assert.strictEqual(r.calls[1].options.queries[field], row.Id);
+  const more = run(kind, { id: row.Id, next: '20' }, () => page([song], 21));
+  assert.strictEqual(more.calls.length, 1);
+  assert.strictEqual(more.calls[0].options.queries.StartIndex, 20);
+  assert.strictEqual(more.data.next, null);
+  assert.strictEqual(more.data.info, undefined);
+  assert.strictEqual(run(kind, { id: '../Users' }).calls.length, 0);
+}
+const songs = { ...query, filter: 'track' };
+const paged = run('search', songs, () => page([null, song, song], 8));
+assert.strictEqual(paged.data.next, '3');
+assert.deepStrictEqual(paged.data.items, [track]);
+for (const [reply, kind] of [
+  [{ status: 401 }, 'auth'], [{ status: 404 }, 'unavailable'], [{ status: 500 }, 'server'],
+  [{ status: 302 }, 'server'], [{ text: '<html>' }, 'invalidResponse'],
+  [page([{}]), 'invalidResponse'], [{ json: {} }, 'invalidResponse']
+]) assert.strictEqual(run('search', songs, () => reply).kind, kind);
+assert.strictEqual(run('search', query, () => { throw new Error('offline'); }).kind, 'network');
+const busy = run('search', query, () => ({ status: 429, headers: { 'retry-after': '17' } }));
+assert.strictEqual(busy.kind, 'rateLimited');
+assert.strictEqual(busy.retryAfterSec, 17);
+for (const server of ['http://example.org', 'https://u@site.com', 'https://site.com/?x', 'https://site.com/#x']) {
+  assert.strictEqual(run('search', query, serve, { ...config, server }).calls.length, 0);
+}
+assert.strictEqual(run('search', { ...query, filter: '__proto__' }).calls.length, 0);
+assert.strictEqual(run('tab', { input: 'track', next: 'bad' }).calls.length, 0);
+assert.strictEqual(run('search', query, serve, {}).kind, 'auth');
+for (const file of ['plugins.json', 'plugins-streaming.json']) {
+  const entries = require('../../../' + file).data.filter(entry => entry.slug === 'jellyfin');
+  assert.strictEqual(entries.length, 1, file);
+  assert.deepStrictEqual(entries[0].features, ['browse-only'], file + ' needs the browse-only flag after build');
+}
+console.log('ok Jellyfin browse-only');
