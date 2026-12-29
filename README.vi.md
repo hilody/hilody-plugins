@@ -54,7 +54,7 @@ Kho plugin chính thức cho [Hilody](https://github.com/hilody/hilody) — bao 
 | Vocaloid Lyrics Wiki | Không | Lời Vocaloid, CeVIO và Utaite kèm furigana và Romaji |
 | ZingMP3 | Không | Lời đồng bộ LRC, từng chữ nếu có (nhạc Việt) |
 
-### Phát nhạc trực tuyến — Streaming (25)
+### Phát nhạc trực tuyến — Streaming (26)
 
 | Plugin | Yêu cầu | Mô tả |
 | :--- | :--- | :--- |
@@ -72,6 +72,7 @@ Kho plugin chính thức cho [Hilody](https://github.com/hilody/hilody) — bao 
 | Kuwo Music | Không | Nhạc Hoa, Anime & Âu Mỹ, MP3 320 kbps |
 | LibriVox | Không | Hơn 20.000 sách nói miền công cộng miễn phí, MP3 64/128 kbps |
 | Machu Team | Không | Podcast trinh thám, kinh dị & bình phim tiếng Việt |
+| Melon | Không | Bản thử nghiệm chỉ xem, có tìm kiếm, bảng xếp hạng, album và nghệ sĩ. |
 | NhacCuaTui | Không | Nhạc Việt, bảng xếp hạng & playlist, MP3 128/320 kbps |
 | NicoNico Douga | Không | Vocaloid, Utaite & nhạc Nhật, HLS AAC 192 kbps |
 | Podcasts | Không | Podcast toàn cầu & Việt Nam qua danh mục Apple Podcasts |

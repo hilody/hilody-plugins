@@ -993,6 +993,26 @@
       "icon": "dist/megalobiz/icon.png"
     },
     {
+      "slug": "melon",
+      "name": "Melon",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "streaming",
+      "hosts": [
+        "www.melon.com",
+        "m2.melon.com",
+        "cdnimg.melon.co.kr"
+      ],
+      "path": "dist/melon/plugin.zip",
+      "description": "Browse-only preview of Melon search, charts, albums and artists.",
+      "languages": [
+        "*"
+      ],
+      "features": [
+        "browse-only"
+      ]
+    },
+    {
       "slug": "melon-info",
       "name": "Melon Info",
       "version": 1,

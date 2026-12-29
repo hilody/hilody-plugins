@@ -54,7 +54,7 @@ Official plugin repository for [Hilody](https://github.com/hilody/hilody) — co
 | Vocaloid Lyrics Wiki | None | Vocaloid, CeVIO and Utaite lyrics with ruby and Romaji |
 | ZingMP3 | None | Synced LRC, word-by-word when available (Vietnamese) |
 
-### Streaming (25)
+### Streaming (26)
 
 | Plugin | Setup | Notes |
 | :--- | :--- | :--- |
@@ -72,6 +72,7 @@ Official plugin repository for [Hilody](https://github.com/hilody/hilody) — co
 | Kuwo Music | None | Chinese, Anime & Western catalog, MP3 320 kbps |
 | LibriVox | None | 20,000+ public domain audiobooks, MP3 64/128 kbps |
 | Machu Team | None | Vietnamese mystery, true crime & horror podcasts |
+| Melon | None | Browse-only preview of Melon search, charts, albums and artists. |
 | NhacCuaTui | None | Vietnamese catalog, charts & playlists, MP3 128/320 kbps |
 | NicoNico Douga | None | Vocaloid, Utaite & Japanese catalog, HLS AAC 192 kbps |
 | Podcasts | None | Global & Vietnamese podcasts via Apple Podcasts directory |
