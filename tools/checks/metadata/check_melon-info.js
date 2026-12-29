@@ -1,0 +1,51 @@
+'use strict';
+const assert = require('assert');
+const { runScript } = require('../../harness/script_runner');
+const manifest = require('../../../src/metadata/melon-info/plugin.json');
+assert.strictEqual(manifest.metadata.type, 'metadata');
+assert.strictEqual(manifest.config, undefined);
+assert(!manifest.metadata.hosts.some(h => h.includes('*')));
+const input = {"title":"Dear my crazy soulmate","artist":"아이유"};
+function run(reply, query = input) {
+  const { result, calls } = runScript('metadata/melon-info', 'song.js', query, (url, opts) => {
+    if (!reply) throw new Error('offline');
+    return typeof reply === 'function' ? reply(url, opts) : reply;
+  }, { globals: { sleep: () => {} } });
+  assert(calls.length >= 1 && calls.length <= 3);
+  assert(calls.every(c => c.url.startsWith('https://') && manifest.metadata.hosts.includes(new URL(c.url).hostname)));
+  assert(!/preview|encrypted_media|streamUrl|track_token/i.test(JSON.stringify(result)));
+  return result;
+}
+assert.strictEqual(run(null).kind, 'network');
+assert.strictEqual(run({ status: 500 }).kind, 'server');
+assert.strictEqual(run({ status: 403 }).kind, 'unavailable');
+const busy = run({ status: 429, headers: { 'retry-after': '23' } });
+assert.strictEqual(busy.kind, 'rateLimited');
+assert.strictEqual(busy.retryAfterSec, 23);
+assert.strictEqual(run({ text: '<html>blocked</html>' }).kind, 'invalidResponse');
+const row = "<tr><td><a href=\"javascript:melon.play.playSong('26020103',603052340);\">Dear my crazy soulmate</a>\n<a href=\"javascript:melon.link.goArtistDetail('261143');\">아이유</a>\n<a href=\"javascript:melon.link.goArtistDetail('261143');\">아이유</a>\n<a href=\"javascript:melon.link.goAlbumDetail('14535765');\">이&nbsp;별로부터</a></td></tr>";
+const html = '<table class="list-wrap">' + row + row + '</table>';
+const details = { json: { response: { RESULTCODE: '0',
+  SONGINFO: { SONGID: '603052340', PLAYTIME: '156' },
+  ALBUMINFO: { ALBUMID: '14535765', ISSUEDATE: '2026.09.10', ALBUMIMGLARGE: 'https://cdnimg.melon.co.kr/cm2/cover.jpg' } } } };
+const result = run((url, opts) => {
+  if (url.includes('/search/')) {
+    assert.strictEqual(opts.queries.q, input.title + ' ' + input.artist);
+    return { text: html };
+  }
+  if (url.includes('albumInfo')) return { text: '<span><img alt="발매일" /></span><span class="value">2026.09.10</span>' + html };
+  return details;
+});
+assert.strictEqual(result.data.length, 1);
+const song = result.data[0];
+assert.strictEqual(song.title, input.title);
+assert.deepStrictEqual(song.artists, ['아이유']);
+assert.strictEqual(song.durationMs, 156000);
+assert.strictEqual(song.releases[0].album, '이 별로부터');
+assert.strictEqual(song.releases[0].date, '2026-09-10');
+assert(song.releases[0].artworkUrl.startsWith('https://cdnimg.melon.co.kr/'));
+assert.deepStrictEqual(run({ text: '<p>검색 결과가 없습니다.</p>' }).data, []);
+assert.strictEqual(run({ text: '<table><tr>broken</tr></table>' }).kind, 'invalidResponse');
+assert.strictEqual(run(url => url.includes('/search/') ? { text: html } : { status: 503 }).data[0].title, input.title);
+
+console.log('ok melon-info');

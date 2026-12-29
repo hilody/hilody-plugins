@@ -131,7 +131,7 @@ Cả mười plugin còn phiên âm được lời tiếng Nhật, Trung, Hàn (
 | OpenAI-compatible | Preset & API key | OpenAI, DeepSeek, OpenRouter, Groq, Gemini hoặc URL tuỳ chỉnh |
 | Qwen Chat | API key | Alibaba Cloud DashScope Qwen API, hỗ trợ gọi công cụ (Quốc tế & Trung Quốc) |
 
-### Thông tin bài hát — Metadata (13)
+### Thông tin bài hát — Metadata (14)
 
 | Plugin | Yêu cầu | Mô tả |
 | :--- | :--- | :--- |
@@ -141,6 +141,7 @@ Cả mười plugin còn phiên âm được lời tiếng Nhật, Trung, Hàn (
 | JioSaavn Info | Không | Thử nghiệm tra nghệ sĩ, album, năm và thời lượng. Cần JioSaavn cho phép. |
 | KuGou | Không | Kho nhạc Hoa; API không chính thức, không có ngày và số bài |
 | LRCLIB Info | Không | Tên bài, nghệ sĩ, album và thời lượng qua LRCLIB v2 beta |
+| Melon Info | Không | Thử nghiệm tra bài trên Melon, kèm album, thời lượng và ngày phát hành nếu có. |
 | MusicBrainz | Không | Cơ sở dữ liệu nhạc mở: album, ngày, số bài |
 | NetEase Cloud Music | Không | API web không chính thức: album, ngày, số bài |
 | TheAudioDB | Không | Cần tên nghệ sĩ; album, số đĩa và số bài |
