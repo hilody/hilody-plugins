@@ -10,6 +10,42 @@ const { validateHome, validateTabs, checkGenres } = require('../../harness/valid
 const pluginDir = path.join(__dirname, '..', '..', '..', 'src', 'streaming', 'podcasts');
 const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'), 'utf8'));
 
+// Search result kinds: the app maps its chips to filters by a section's `more.filter` alone.
+{
+  const assert = require('assert');
+  const { runScript } = require('../../harness/script_runner');
+  const many = (n, make) => Array.from({ length: n }, (_, i) => make(i + 1));
+  const shape = (data) => (data.sections || []).map((s) => [s.layout,
+    [...new Set(s.items.map((c) => c.kind))].join('+'), s.items.length, s.more ? s.more.filter : null]);
+  const chips = (data) => data.sections.filter((s) => s.more).map((s) => s.more.filter);
+  const show = (i) => ({ collectionId: i, collectionName: `S${i}`, artistName: 'A' });
+  const episode = (i) => ({ collectionId: 1, trackId: i, trackName: `E${i}`, episodeUrl: `https://anchor.fm/${i}.mp3` });
+  const run = (input, bad = {}) => runScript('streaming/podcasts', 'search.js', input, (url) => {
+    const which = url.includes('entity=podcastEpisode') ? 'episodes' : 'shows';
+    return bad[which] || { json: { results: many(2, which === 'shows' ? show : episode) } };
+  });
+
+  const all = run({ query: 'a' }).result.data;
+  assert.deepStrictEqual(shape(all), [['shelf', 'album', 2, 'shows'], ['list', 'track', 2, 'episodes']]);
+  assert.deepStrictEqual(chips(all), all.filters.map((f) => f.input));
+  require('../../harness/assert_filter_kinds').assertFilterKinds(
+    { shows: 'album', episodes: 'track' },
+    (filter) => run({ query: 'a', filter }).result.data);
+
+  for (const bad of [{ status: 500 }, { status: 429 }, { text: '{' }]) {
+    assert.deepStrictEqual(chips(run({ query: 'a' }, { shows: bad }).result.data), ['episodes']);
+    assert.deepStrictEqual(chips(run({ query: 'a' }, { episodes: bad }).result.data), ['shows']);
+  }
+
+  // A chip: one request, no `more`.
+  for (const [filter, expected] of [['shows', ['shelf', 'album', 2, null]], ['episodes', ['list', 'track', 2, null]]]) {
+    const got = run({ query: 'a', filter });
+    assert.deepStrictEqual(shape(got.result.data), [expected]);
+    assert.strictEqual(got.calls.length, 1);
+  }
+  console.log('✓ search: one section per chip, chips unchanged');
+}
+
 let passed = 0;
 function test(name, fn) {
   try {

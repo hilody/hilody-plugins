@@ -5,6 +5,175 @@ const assert = require('assert');
 const vm = require('vm');
 const { runScript } = require('../../harness/soundcloud_harness');
 
+// Search result kinds: the app maps its chips to filters by a section's `more.filter` alone.
+{
+  const assert = require('assert');
+  const { runScript } = require('../../harness/script_runner');
+  const many = (n, make) => Array.from({ length: n }, (_, i) => make(i + 1));
+  const shape = (data) => (data.sections || []).map((s) => [s.layout,
+    [...new Set(s.items.map((c) => c.kind))].join('+'), s.items.length, s.more ? s.more.filter : null]);
+  const chips = (data) => data.sections.filter((s) => s.more).map((s) => s.more.filter);
+  const raw = {
+    tracks: (i) => ({ id: i, title: `T${i}`, user: { username: 'A' } }),
+    // Albums come as playlists too: one card kind.
+    playlists: (i) => ({ id: 100 + i, title: `P${i}`, is_album: i % 2 === 0 }),
+    users: (i) => ({ id: 200 + i, username: `U${i}` }),
+  };
+  const isApi = (url) => url.includes('api-v2.soundcloud.com');
+  const list = (collection) => ({ collection });
+  const serve = (over = {}) => (url, options) => {
+    if (!isApi(url)) return { text: '', headers: { 'set-cookie': 'zmp3_rqid=x; buvid3=x' } };
+    const kind = url.split('/search/')[1].split('?')[0];
+    if (kind === 'tracks') return over.tracksReply || { json: list(over.tracks || many(3, raw.tracks)) };
+    if (over.extra === 'throw') throw new Error('down');
+    return over.extra || { json: kind === 'multi'
+      ? listMulti()
+      : list(many(12, raw[kind])) };
+  };
+  const known = () => ({ 'sc:client_id': JSON.stringify({ e: 4e12, v: 'k'.repeat(32) }) });
+  const search = (input, answer) => runScript('streaming/soundcloud', 'search.js', input, answer, { storage: known() });
+  const run = (input, over) => search(input, serve(over));
+  const songs = ['list', 'track', 2, 'tracks'];
+  const top = ['top', 'track', 1, null];
+
+  const all = run({ query: 'a' });
+  assert.deepStrictEqual(shape(all.result.data), [top, songs, ['list', 'playlist', 10, 'playlists'], ['shelf', 'artist', 10, 'users']]);
+  assert.deepStrictEqual(chips(all.result.data), all.result.data.filters.map((f) => f.input));
+  require('../../harness/assert_filter_kinds').assertFilterKinds(
+    { tracks: 'track', playlists: 'playlist', users: 'artist' },
+    (filter) => run({ query: 'a', filter }).result.data);
+  assert.strictEqual(all.result.data.items.length, 3);
+  assert.strictEqual(all.calls.filter((c) => isApi(c.url)).length, 3);
+  // Ten are shown, so ten are asked for: twenty playlists are a body of over 400 KB.
+  for (const c of all.calls.slice(1)) assert.match(c.url, /&limit=10&/);
+  const one = run({ query: 'a' }, { tracks: many(1, raw.tracks) });
+  assert.deepStrictEqual(shape(one.result.data)[0], ['top', 'track', 1, 'tracks']);
+  assert.strictEqual(chips(one.result.data).filter((f) => f === 'tracks').length, 1);
+
+  // A failed, refused, garbled or thrown extra search drops only its own sections.
+  for (const bad of [{ status: 500 }, { status: 429 }, { text: '{' }, 'throw']) {
+    const got = run({ query: 'a' }, { extra: bad });
+    assert.strictEqual(got.result.ok, true);
+    assert.deepStrictEqual(shape(got.result.data), [top, songs]);
+  }
+  assert.strictEqual(run({ query: 'a' }, { tracksReply: { status: 500 } }).result.ok, false);
+
+  // The extras get 3 s, less near second 12, and are not asked once it is gone.
+  for (const [songsTook, timeout] of [[0, 3000], [10000, 2000], [11500, null]]) {
+    let clock = 0;
+    const got = runScript('streaming/soundcloud', 'search.js', { query: 'a' }, (url, options) => {
+      const reply = serve()(url, options);
+      if (isApi(url) && options.timeout === undefined) clock += songsTook;
+      return reply;
+    }, { storage: known(), globals: { Date: { now: () => clock } } });
+    const extras = got.calls.filter((c) => isApi(c.url)).slice(1);
+    assert.strictEqual(extras.length > 0, timeout !== null);
+    assert.ok(extras.every((c) => c.options.timeout === timeout));
+    assert.deepStrictEqual(shape(got.result.data).slice(0, 2), [top, songs]);
+  }
+
+  // A hung extra request costs at most 3 s, and the songs stay.
+  {
+    let clock = 0;
+    let songsAt = null;
+    const got = runScript('streaming/soundcloud', 'search.js', { query: 'a' }, (url, options) => {
+      if (songsAt === null && url.includes('/search/tracks')) {
+        clock += 1000;
+        songsAt = clock;
+        return serve()(url, options);
+      }
+      if (songsAt === null) throw new Error('down');
+      clock += options.timeout || 90000;
+      throw new Error('timeout');
+    }, { storage: known(), globals: { Date: { now: () => clock } } });
+    assert.ok(clock - songsAt <= 3001, `extras took ${clock - songsAt} ms`);
+    assert.deepStrictEqual(shape(got.result.data), [top, songs]);
+  }
+  // Without a known client id the songs come alone; the next search has the extras,
+  // asked with the id that worked: the built-in one, or the one found after a 401.
+  for (const [refused, id] of [[false, '39AVoiZVrdvJEMFLH8T0c5WGshQaAPRJ'], [true, 'x'.repeat(32)]]) {
+    const storage = {};
+    let refuse = refused;
+    const answer = (url, options) => {
+      if (url === 'https://soundcloud.com') return { text: '<script src="https://a-v2.sndcdn.com/assets/app.js">' };
+      if (url.includes('sndcdn.com')) return { text: `client_id:"${'x'.repeat(32)}"` };
+      if (refuse) { refuse = false; return { status: 401, text: '' }; }
+      return serve()(url, options);
+    };
+    const first = runScript('streaming/soundcloud', 'search.js', { query: 'a' }, answer, { storage });
+    assert.deepStrictEqual(shape(first.result.data), [top, songs]);
+    const second = runScript('streaming/soundcloud', 'search.js', { query: 'b' }, answer, { storage });
+    assert.strictEqual(second.result.data.sections.length, 4);
+    for (const c of second.calls) assert.ok(c.url.includes(`client_id=${id}`), c.url);
+  }
+  // The user's own client id counts as known.
+  {
+    const got = runScript('streaming/soundcloud', 'search.js', { query: 'a' }, serve(), { config: { clientId: 'mine' } });
+    assert.strictEqual(got.result.data.sections.length, 4);
+  }
+
+  // A chip and a later page: one request, no extra sections.
+  {
+    const got = run({ query: 'a', filter: 'playlists' });
+    assert.deepStrictEqual(shape(got.result.data), [['list', 'playlist', 12, null]]);
+    assert.strictEqual(got.result.data.sections[0].title, 'Playlists & Albums');
+    assert.deepStrictEqual(got.result.data.items, got.result.data.sections[0].items);
+    assert.strictEqual(got.result.data.next, null);
+    assert.strictEqual(got.calls.filter((c) => isApi(c.url)).length, 1);
+    assert.strictEqual(run({ query: 'a', filter: 'playlists' }, { extra: { status: 500 } }).result.ok, false);
+  }
+  {
+    const got = run({ query: 'a', filter: 'users' });
+    assert.deepStrictEqual(shape(got.result.data), [['list', 'artist', 12, null]]);
+    assert.strictEqual(got.result.data.sections[0].title, 'Artists');
+    assert.deepStrictEqual(got.result.data.items, got.result.data.sections[0].items);
+    assert.strictEqual(got.result.data.next, null);
+    assert.strictEqual(got.calls.filter((c) => isApi(c.url)).length, 1);
+    assert.strictEqual(run({ query: 'a', filter: 'users' }, { extra: { status: 500 } }).result.ok, false);
+  }
+  for (const input of [{ query: 'a', filter: 'tracks' }, { query: 'a', next: '20' }]) {
+    const got = run(input);
+    assert.strictEqual(got.result.data.sections, undefined);
+    assert.deepStrictEqual([...new Set(got.result.data.items.map((c) => c.kind))], ['track']);
+    assert.strictEqual(got.calls.filter((c) => isApi(c.url)).length, 1);
+  }
+  // A new client id for an extra search, and its retry, end inside the same 3 s.
+  for (const [took, timeouts] of [[1000, [3000, 2000, 1000, 1]], [2000, [3000, 1000, 1, 1]]]) {
+    let clock = 0;
+    let refused = false;
+    const seen = [];
+    runScript('streaming/soundcloud', 'search.js', { query: 'a' }, (url, options) => {
+      if (url.includes('/search/tracks')) return serve()(url, options);
+      seen.push(options.timeout);
+      clock += took;
+      if (url === 'https://soundcloud.com') return { text: '<script src="https://a-v2.sndcdn.com/assets/app.js">' };
+      if (url.includes('sndcdn.com')) return { text: `client_id:"${'x'.repeat(32)}"` };
+      if (!refused) { refused = true; return { status: 401, text: '' }; }
+      return serve()(url, options);
+    }, { storage: known(), globals: { Date: { now: () => clock } } });
+    assert.deepStrictEqual(seen, timeouts);
+  }
+  // The unfiltered page never reads what the old version remembered under its key.
+  {
+    const storage = { 'sc:s:q:a:f:': JSON.stringify({ e: 4e12, v: { items: [] } }) };
+    Object.assign(storage, known());
+    const got = runScript('streaming/soundcloud', 'search.js', { query: 'a' }, serve(), { storage });
+    assert.ok(got.calls.length > 0);
+    assert.ok(got.result.data.sections.length > 0);
+  }
+  // A chip with a full page offers the next one, and that one asks from there.
+  for (const [filter, first, second] of [['playlists', '20', '40'], ['users', '20', '40']]) {
+    const full = { extra: { json: list(many(20, raw[filter])) } };
+    const page = run({ query: 'a', filter }, full);
+    assert.strictEqual(page.result.data.next, first);
+    const after = run({ query: 'a', filter, next: first }, full);
+    assert.strictEqual(after.result.data.next, second);
+    assert.match(page.calls[0].url, /&limit=20&offset=0&/);
+    assert.match(after.calls[0].url, /&limit=20&offset=20&/);
+  }
+  console.log('✓ search: one section per chip, extras are best effort, chips and pages unchanged');
+}
+
 // The app offers the plugin on the links `metadata.regexp` matches.
 {
   const meta = require('../../../src/streaming/soundcloud/plugin.json').metadata;
@@ -449,6 +618,8 @@ test('parseTrackCard drops SNIP and BLOCK tracks, keeps ALLOW', () => {
   vm.runInContext(commonCode, ctx);
   assert.strictEqual(ctx.parseTrackCard({ id: 1, title: 'a', duration: 30000, full_duration: 170000, policy: 'SNIP' }), null);
   assert.strictEqual(ctx.parseTrackCard({ id: 2, title: 'b', duration: 1000, policy: 'BLOCK' }), null);
+  // An upload SoundCloud could not process: no length, no stream.
+  assert.strictEqual(ctx.parseTrackCard({ id: 4, title: 'd', duration: 0, policy: 'ALLOW', state: 'failed' }), null);
   const ok = ctx.parseTrackCard({ id: 3, title: 'c', duration: 200000, full_duration: 199990, policy: 'ALLOW' });
   assert.strictEqual(ok.durationMs, 200000);
 });
@@ -474,7 +645,8 @@ test('resolve.js: the API gets the bare host and no trailing slash', () => {
 // 7. Live integration test with real SoundCloud API
 test('Live integration test: search and stream resolution', () => {
   // Search live tracks
-  const searchResult = runScript('search.js', { query: 'alan walker' });
+  // Three searches in one run, and this harness ignores `fetch`'s timeout: more than its 15 s.
+  const searchResult = runScript('search.js', { query: 'alan walker' }, { deadlineSec: 40 });
   assert.strictEqual(searchResult.result.status, 'ok');
   const items = searchResult.result.data.items;
   assert.ok(items.length > 0, 'Live search should return at least 1 track');

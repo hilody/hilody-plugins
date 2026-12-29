@@ -1,8 +1,8 @@
 load("common.js");
 
 var SEARCH_FILTERS = [
-    { title: "Titles", input: "titles" },
-    { title: "Authors", input: "authors" }
+    { title: "Titles", input: "titles", kind: "album" },
+    { title: "Authors", input: "authors", kind: "artist" }
 ];
 
 function advancedSearch(titleQuery, authorQuery, page) {

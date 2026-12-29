@@ -65,6 +65,7 @@ console.log('✓ regexp takes only YouTube Music links');
   assert.deepStrictEqual(data.sections.map((s) => s.title), ['Top Result', 'Songs', 'Videos', 'Albums', 'Playlists'], 'no podcasts, episodes or profiles');
   const [top, song, clip, album, list] = data.sections.map((s) => s.items[0]);
   assert.strictEqual(top.kind, 'artist');
+  assert.deepStrictEqual(data.sections[0].more, { filter: 'artists' }, 'the only artist still tells which filter lists artists');
   assert.strictEqual(song.artist, 'Sơn Tùng M-TP', 'a song under the artist result gets the name');
   assert.strictEqual(song.durationMs, 155000);
   assert.strictEqual(song.plays, 12000000);
@@ -73,7 +74,33 @@ console.log('✓ regexp takes only YouTube Music links');
   assert.deepStrictEqual([album.kind, album.id, album.artist, album.subtitle], ['album', 'MPREb_sky', 'Sơn Tùng M-TP', '2020']);
   assert.deepStrictEqual([list.kind, list.id, list.artist], ['playlist', 'RDCLAK5uy_x', undefined], 'the service is not an artist');
   assert.strictEqual(calls.length, 2);
+
+  const shelf = reply('').contents[0];
+  const other = row([[{ text: 'Other' }], [{ text: 'Artist' }]], { navigationEndpoint: page('UCother', 'ARTIST') });
+  const two = run('search.js', { query: 'two' }, () => ({ contents: [shelf, other] })).data;
+  assert.deepStrictEqual(two.sections.filter((s) => s.more && s.more.filter === 'artists').map((s) => s.title), ['Artists'], 'one section names a filter');
+  const onlySong = { musicCardShelfRenderer: {
+    title: { runs: [{ text: 'Song', navigationEndpoint: { watchEndpoint: { videoId: 'fffffffffff' } } }] },
+    onTap: { watchEndpoint: { videoId: 'fffffffffff' } }, thumbnail: cover('https://yt3.googleusercontent.com/a=w120-h120'),
+    subtitle: { runs: [{ text: 'Song' }, dot, artistRun, dot, { text: '3:00' }] },
+  } };
+  const one = run('search.js', { query: 'one' }, () => ({ contents: [onlySong] })).data;
+  assert.deepStrictEqual(one.sections.map((s) => [s.title, s.more]), [['Top Result', { filter: 'songs' }]]);
   console.log('✓ search groups songs, videos, albums and playlists');
+}
+
+{
+  const rows = {
+    songs: row([[{ text: 'S' }], [artistRun]], video('ddddddddddd')),
+    videos: row([[{ text: 'V' }], [{ text: 'Video' }, dot, artistRun]], video('eeeeeeeeeee')),
+    albums: row([[{ text: 'A' }], [{ text: 'Album' }, dot, artistRun]], { navigationEndpoint: page('MPREb_sky', 'ALBUM') }),
+    artists: row([[{ text: 'N' }], [{ text: 'Artist' }]], { navigationEndpoint: page(ARTIST, 'ARTIST') }),
+    playlists: row([[{ text: 'P' }], [{ text: 'Playlist' }]], { navigationEndpoint: page('VLPL123', 'PLAYLIST') }),
+  };
+  require('../../harness/assert_filter_kinds').assertFilterKinds(
+    { songs: 'track', videos: 'track', albums: 'album', artists: 'artist', playlists: 'playlist' },
+    (filter) => run('search.js', { query: 'x', filter }, () => ({ shelf: [rows[filter]] })).data);
+  console.log('✓ each search filter declares the card it returns');
 }
 
 // Filter, paging, errors

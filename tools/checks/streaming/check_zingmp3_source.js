@@ -5,6 +5,148 @@ const assert = require('assert');
 const vm = require('vm');
 const { runScript } = require('../../harness/source_harness');
 
+// Search result kinds: the app maps its chips to filters by a section's `more.filter` alone.
+{
+  const assert = require('assert');
+  const { runScript } = require('../../harness/script_runner');
+  const many = (n, make) => Array.from({ length: n }, (_, i) => make(i + 1));
+  const shape = (data) => (data.sections || []).map((s) => [s.layout,
+    [...new Set(s.items.map((c) => c.kind))].join('+'), s.items.length, s.more ? s.more.filter : null]);
+  const chips = (data) => data.sections.filter((s) => s.more).map((s) => s.more.filter);
+  const raw = {
+    tracks: (i) => ({ encodeId: `t${i}`, title: `T${i}`, artistsNames: 'A' }),
+    // Albums come as playlists too: one card kind.
+    playlists: (i) => ({ encodeId: `p${i}`, title: `P${i}`, isAlbum: i % 2 === 0 }),
+    artists: (i) => ({ alias: `u${i}`, name: `U${i}` }),
+  };
+  const isApi = (url) => url.includes('/api/v2/');
+  const list = (items) => ({ err: 0, data: { items } });
+  const hex = { toString: () => 'x' };
+  const serve = (over = {}) => (url, options) => {
+    if (!isApi(url)) return { text: '', headers: { 'set-cookie': 'zmp3_rqid=x' } };
+    const type = url.endsWith('/search/multi') ? 'multi' : options.queries.type;
+    if (type === 'song') return over.tracksReply || { json: list(over.tracks || many(3, raw.tracks)) };
+    if (over.extra === 'throw') throw new Error('down');
+    if (over.extra) return over.extra;
+    if (type === 'multi') return { json: { err: 0, data: { playlists: many(12, raw.playlists), artists: many(12, raw.artists) } } };
+    return { json: list(many(12, raw[`${type}s`])) };
+  };
+  const search = (input, answer) => runScript('streaming/zingmp3-source', 'search.js', input, answer, { globals: { CryptoJS: { SHA256: () => hex, HmacSHA512: () => hex } } });
+  const run = (input, over) => search(input, serve(over));
+  const songs = ['list', 'track', 2, 'songs'];
+  const top = ['top', 'track', 1, null];
+
+  const all = run({ query: 'a' });
+  assert.deepStrictEqual(shape(all.result.data), [top, songs, ['list', 'playlist', 10, 'playlists'], ['shelf', 'artist', 10, 'artists']]);
+  assert.deepStrictEqual(chips(all.result.data), all.result.data.filters.map((f) => f.input));
+  require('../../harness/assert_filter_kinds').assertFilterKinds(
+    { songs: 'track', playlists: 'playlist', artists: 'artist' },
+    (filter) => run({ query: 'a', filter }).result.data);
+  assert.strictEqual(all.result.data.items.length, 3);
+  assert.strictEqual(all.calls.filter((c) => isApi(c.url)).length, 2);
+  const one = run({ query: 'a' }, { tracks: many(1, raw.tracks) });
+  assert.deepStrictEqual(shape(one.result.data)[0], ['top', 'track', 1, 'songs']);
+  assert.strictEqual(chips(one.result.data).filter((f) => f === 'songs').length, 1);
+
+  // A failed, refused, garbled or thrown extra search drops only its own sections.
+  for (const bad of [{ status: 500 }, { status: 429 }, { text: '{' }, 'throw']) {
+    const got = run({ query: 'a' }, { extra: bad });
+    assert.strictEqual(got.result.ok, true);
+    assert.deepStrictEqual(shape(got.result.data), [top, songs]);
+  }
+  assert.strictEqual(run({ query: 'a' }, { tracksReply: { status: 500 } }).result.ok, false);
+
+  // The extras get 3 s, less near second 12, and are not asked once it is gone.
+  for (const [songsTook, timeout] of [[0, 3000], [10000, 2000], [11500, null]]) {
+    let clock = 0;
+    const got = runScript('streaming/zingmp3-source', 'search.js', { query: 'a' }, (url, options) => {
+      const reply = serve()(url, options);
+      if (isApi(url) && options.timeout === undefined) clock += songsTook;
+      return reply;
+    }, { globals: { CryptoJS: { SHA256: () => hex, HmacSHA512: () => hex }, Date: { now: () => clock } } });
+    const extras = got.calls.filter((c) => isApi(c.url)).slice(1);
+    assert.strictEqual(extras.length > 0, timeout !== null);
+    assert.ok(extras.every((c) => c.options.timeout === timeout));
+    assert.deepStrictEqual(shape(got.result.data).slice(0, 2), [top, songs]);
+  }
+
+  // A hung extra request costs at most 3 s, and the songs stay.
+  {
+    let clock = 0;
+    let songsAt = null;
+    const got = runScript('streaming/zingmp3-source', 'search.js', { query: 'a' }, (url, options) => {
+      if (songsAt === null && options.queries && options.queries.type === 'song') {
+        clock += 1000;
+        songsAt = clock;
+        return serve()(url, options);
+      }
+      if (songsAt === null) return serve()(url, options);
+      clock += options.timeout || 90000;
+      throw new Error('timeout');
+    }, { globals: { CryptoJS: { SHA256: () => hex, HmacSHA512: () => hex }, Date: { now: () => clock } } });
+    assert.ok(clock - songsAt <= 3001, `extras took ${clock - songsAt} ms`);
+    assert.deepStrictEqual(shape(got.result.data), [top, songs]);
+  }
+
+  // A chip and a later page: one request, no extra sections.
+  {
+    const got = run({ query: 'a', filter: 'playlists' });
+    assert.deepStrictEqual(shape(got.result.data), [['list', 'playlist', 12, null]]);
+    assert.strictEqual(got.result.data.sections[0].title, 'Playlist & Album');
+    assert.deepStrictEqual(got.result.data.items, got.result.data.sections[0].items);
+    assert.strictEqual(got.result.data.next, null);
+    assert.strictEqual(got.calls.filter((c) => isApi(c.url)).length, 1);
+    assert.strictEqual(run({ query: 'a', filter: 'playlists' }, { extra: { status: 500 } }).result.ok, false);
+  }
+  {
+    const got = run({ query: 'a', filter: 'artists' });
+    assert.deepStrictEqual(shape(got.result.data), [['list', 'artist', 12, null]]);
+    assert.strictEqual(got.result.data.sections[0].title, 'Nghệ sĩ');
+    assert.deepStrictEqual(got.result.data.items, got.result.data.sections[0].items);
+    assert.strictEqual(got.result.data.next, null);
+    assert.strictEqual(got.calls.filter((c) => isApi(c.url)).length, 1);
+    assert.strictEqual(run({ query: 'a', filter: 'artists' }, { extra: { status: 500 } }).result.ok, false);
+  }
+  for (const input of [{ query: 'a', filter: 'songs' }, { query: 'a', next: '2' }]) {
+    const got = run(input);
+    assert.strictEqual(got.result.data.sections, undefined);
+    assert.deepStrictEqual([...new Set(got.result.data.items.map((c) => c.kind))], ['track']);
+    assert.strictEqual(got.calls.filter((c) => isApi(c.url)).length, 1);
+  }
+  // A new session for the extra search, and its retry, end inside the same 3 s.
+  {
+    let clock = 1000;
+    let refused = false;
+    const seen = [];
+    runScript('streaming/zingmp3-source', 'search.js', { query: 'a' }, (url, options) => {
+      if (options.queries && options.queries.type === 'song') return serve()(url, options);
+      seen.push(options.timeout);
+      clock += 1000;
+      if (url.endsWith('/search/multi') && !refused) { refused = true; return { json: { err: -201 } }; }
+      return serve()(url, options);
+    }, { storage: { zmp3_rqid: 'old', zmp3_rqidAt: '1' }, globals: { CryptoJS: { SHA256: () => hex, HmacSHA512: () => hex }, Date: { now: () => clock } } });
+    assert.deepStrictEqual(seen, [3000, 2000, 1000]);
+  }
+  // The unfiltered page never reads what the old version remembered under its key.
+  {
+    const storage = { 'zmp3:s2:q:a:f:': JSON.stringify({ e: 4e12, v: { items: [] } }) };
+    const got = runScript('streaming/zingmp3-source', 'search.js', { query: 'a' }, serve(), { globals: { CryptoJS: { SHA256: () => hex, HmacSHA512: () => hex } }, storage });
+    assert.ok(got.calls.length > 0);
+    assert.ok(got.result.data.sections.length > 0);
+  }
+  // A chip with a full page offers the next one, and that one asks from there.
+  for (const [filter, first, second] of [['playlists', '2', '3'], ['artists', '2', '3']]) {
+    const full = { extra: { json: list(many(20, raw[filter])) } };
+    const page = run({ query: 'a', filter }, full);
+    assert.strictEqual(page.result.data.next, first);
+    const after = run({ query: 'a', filter, next: first }, full);
+    assert.strictEqual(after.result.data.next, second);
+    const asked = (got) => got.calls.find((c) => isApi(c.url)).options.queries.page;
+    assert.deepStrictEqual([asked(page), asked(after)], [1, 2]);
+  }
+  console.log('✓ search: one section per chip, extras are best effort, chips and pages unchanged');
+}
+
 // The app offers the plugin on the links `metadata.regexp` matches.
 {
   const meta = require('../../../src/streaming/zingmp3-source/plugin.json').metadata;

@@ -153,7 +153,12 @@ function stripHtml(html) {
     return String(html || "").replace(/<[^>]+>/g, "");
 }
 
-function getBilibiliCookie() {
+// The `timeout` left until `until`; none without a limit. The host ignores one under 1 ms.
+function timeLeft(until) {
+    return until ? Math.max(1, until - Date.now()) : undefined;
+}
+
+function getBilibiliCookie(until) {
     var store = getStorage();
     if (store) {
         var cached = store.getItem("bili_cookie");
@@ -162,6 +167,7 @@ function getBilibiliCookie() {
 
     try {
         var res = fetch(BILI_WEB_BASE + "/", {
+            timeout: timeLeft(until),
             headers: {
                 "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
             }
@@ -183,8 +189,11 @@ function fetchBili(url, options) {
     var headers = options.headers || {};
     headers["User-Agent"] = headers["User-Agent"] || "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
     headers["Referer"] = headers["Referer"] || (BILI_WEB_BASE + "/");
+    // A caller's `timeout` covers the cookie request too.
+    var until = options.timeout ? Date.now() + options.timeout : 0;
     if (!headers["Cookie"]) {
-        headers["Cookie"] = getBilibiliCookie();
+        headers["Cookie"] = getBilibiliCookie(until);
+        if (until) options.timeout = timeLeft(until);
     }
     options.headers = headers;
     return fetch(url, options);

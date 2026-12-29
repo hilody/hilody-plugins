@@ -5,6 +5,135 @@ const assert = require('assert');
 const vm = require('vm');
 const { runScript } = require('../../harness/source_harness');
 
+// Search result kinds: the app maps its chips to filters by a section's `more.filter` alone.
+{
+  const assert = require('assert');
+  const { runScript } = require('../../harness/script_runner');
+  const many = (n, make) => Array.from({ length: n }, (_, i) => make(i + 1));
+  const shape = (data) => (data.sections || []).map((s) => [s.layout,
+    [...new Set(s.items.map((c) => c.kind))].join('+'), s.items.length, s.more ? s.more.filter : null]);
+  const chips = (data) => data.sections.filter((s) => s.more).map((s) => s.more.filter);
+  const raw = {
+    tracks: (i) => ({ bvid: `BV${i}`, title: `T${i}`, author: 'A' }),
+    users: (i) => ({ mid: i, uname: `U${i}` }),
+  };
+  const isApi = (url) => url.includes('api.bilibili.com');
+  const list = (result) => ({ code: 0, data: { result } });
+  const serve = (over = {}) => (url, options) => {
+    if (!isApi(url)) return { text: '', headers: { 'set-cookie': 'zmp3_rqid=x; buvid3=x' } };
+    const kind = url.includes('search_type=video') ? 'tracks' : 'users';
+    if (kind === 'tracks') return over.tracksReply || { json: list(over.tracks || many(3, raw.tracks)) };
+    if (over.extra === 'throw') throw new Error('down');
+    return over.extra || { json: kind === 'multi'
+      ? listMulti()
+      : list(many(12, raw[kind])) };
+  };
+  const search = (input, answer) => runScript('streaming/bilibili', 'search.js', input, answer);
+  const run = (input, over) => search(input, serve(over));
+  const songs = ['list', 'track', 2, 'videos'];
+  const top = ['top', 'track', 1, null];
+
+  const all = run({ query: 'a' });
+  assert.deepStrictEqual(shape(all.result.data), [top, songs, ['shelf', 'artist', 10, 'users']]);
+  assert.deepStrictEqual(chips(all.result.data), all.result.data.filters.map((f) => f.input));
+  require('../../harness/assert_filter_kinds').assertFilterKinds(
+    { videos: 'track', users: 'artist' },
+    (filter) => run({ query: 'a', filter }).result.data);
+  assert.strictEqual(all.result.data.items.length, 3);
+  assert.strictEqual(all.calls.filter((c) => isApi(c.url)).length, 2);
+  const one = run({ query: 'a' }, { tracks: many(1, raw.tracks) });
+  assert.deepStrictEqual(shape(one.result.data)[0], ['top', 'track', 1, 'videos']);
+  assert.strictEqual(chips(one.result.data).filter((f) => f === 'videos').length, 1);
+
+  // A failed, refused, garbled or thrown extra search drops only its own sections.
+  for (const bad of [{ status: 500 }, { status: 429 }, { text: '{' }, 'throw']) {
+    const got = run({ query: 'a' }, { extra: bad });
+    assert.strictEqual(got.result.ok, true);
+    assert.deepStrictEqual(shape(got.result.data), [top, songs]);
+  }
+  assert.strictEqual(run({ query: 'a' }, { tracksReply: { status: 500 } }).result.ok, false);
+
+  // The extras get 3 s, less near second 12, and are not asked once it is gone.
+  for (const [songsTook, timeout] of [[0, 3000], [10000, 2000], [11500, null]]) {
+    let clock = 0;
+    const got = runScript('streaming/bilibili', 'search.js', { query: 'a' }, (url, options) => {
+      const reply = serve()(url, options);
+      if (isApi(url) && options.timeout === undefined) clock += songsTook;
+      return reply;
+    }, { globals: { Date: { now: () => clock } } });
+    const extras = got.calls.filter((c) => isApi(c.url)).slice(1);
+    assert.strictEqual(extras.length > 0, timeout !== null);
+    assert.ok(extras.every((c) => c.options.timeout === timeout));
+    assert.deepStrictEqual(shape(got.result.data).slice(0, 2), [top, songs]);
+  }
+
+  // A hung extra request costs at most 3 s, and the songs stay.
+  {
+    let clock = 0;
+    let songsAt = null;
+    const got = runScript('streaming/bilibili', 'search.js', { query: 'a' }, (url, options) => {
+      if (songsAt === null && url.includes('api.bilibili.com')) {
+        clock += 1000;
+        songsAt = clock;
+        return serve()(url, options);
+      }
+      if (songsAt === null) throw new Error('down');
+      clock += options.timeout || 90000;
+      throw new Error('timeout');
+    }, { globals: { Date: { now: () => clock } } });
+    assert.ok(clock - songsAt <= 3001, `extras took ${clock - songsAt} ms`);
+    assert.deepStrictEqual(shape(got.result.data), [top, songs]);
+  }
+
+  // A chip and a later page: one request, no extra sections.
+  {
+    const got = run({ query: 'a', filter: 'users' });
+    assert.deepStrictEqual(shape(got.result.data), [['list', 'artist', 12, null]]);
+    assert.strictEqual(got.result.data.sections[0].title, 'Creators / Artists');
+    assert.deepStrictEqual(got.result.data.items, got.result.data.sections[0].items);
+    assert.strictEqual(got.result.data.next, null);
+    assert.strictEqual(got.calls.filter((c) => isApi(c.url)).length, 1);
+    assert.strictEqual(run({ query: 'a', filter: 'users' }, { extra: { status: 500 } }).result.ok, false);
+  }
+  for (const input of [{ query: 'a', filter: 'videos' }, { query: 'a', next: '2' }]) {
+    const got = run(input);
+    assert.strictEqual(got.result.data.sections, undefined);
+    assert.deepStrictEqual([...new Set(got.result.data.items.map((c) => c.kind))], ['track']);
+    assert.strictEqual(got.calls.filter((c) => isApi(c.url)).length, 1);
+  }
+  // Without a cookie the home page is asked again for the extra search, inside the same 3 s.
+  {
+    let clock = 0;
+    const seen = [];
+    runScript('streaming/bilibili', 'search.js', { query: 'a' }, (url, options) => {
+      clock += 1000;
+      seen.push(options.timeout);
+      if (!isApi(url)) throw new Error('down');
+      return serve()(url, options);
+    }, { globals: { Date: { now: () => clock } } });
+    assert.deepStrictEqual(seen, [undefined, undefined, 3000, 2000]);
+  }
+  // The unfiltered page never reads what the old version remembered under its key.
+  {
+    const storage = { 'bili:s:q:a:f:': JSON.stringify({ e: 4e12, v: { items: [] } }) };
+    const got = runScript('streaming/bilibili', 'search.js', { query: 'a' }, serve(), { storage });
+    assert.ok(got.calls.length > 0);
+    assert.ok(got.result.data.sections.length > 0);
+  }
+  // A chip with a full page offers the next one, and that one asks from there.
+  for (const [filter, first, second] of [['users', '2', '3']]) {
+    const full = { extra: { json: list(many(20, raw[filter])) } };
+    const page = run({ query: 'a', filter }, full);
+    assert.strictEqual(page.result.data.next, first);
+    const after = run({ query: 'a', filter, next: first }, full);
+    assert.strictEqual(after.result.data.next, second);
+    const asked = (got) => got.calls.find((c) => isApi(c.url)).url;
+    assert.match(asked(page), /&page=1&page_size=20$/);
+    assert.match(asked(after), /&page=2&page_size=20$/);
+  }
+  console.log('✓ search: one section per chip, extras are best effort, chips and pages unchanged');
+}
+
 // The app offers the plugin on the links `metadata.regexp` matches.
 {
   const meta = require('../../../src/streaming/bilibili/plugin.json').metadata;

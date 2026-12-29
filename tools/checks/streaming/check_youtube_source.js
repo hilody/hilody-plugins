@@ -441,6 +441,17 @@ test('search.js: card parsing from videoRenderer and lockupViewModel', () => {
   assert.strictEqual(pageWithArtist.sections[0].items[0].id, 'UClyA28-01x4z60eWQ2kiNbA');
   assert.strictEqual(pageWithArtist.sections[1].title, 'Songs & Videos');
   assert.strictEqual(pageWithArtist.sections[1].items[0].id, 'CHw1b_1LVBA');
+  // The only channel found is the top result: it still tells which filter lists channels.
+  assert.deepStrictEqual({ ...pageWithArtist.sections[0].more }, { filter: 'channels' });
+  const other = { kind: 'artist', id: 'UCother', title: 'Other' };
+  const twoChannels = ctx.buildPageResult(parsedInitial.items, [], [parsedInitial.officialArtist, other], null, '', parsedInitial.officialArtist);
+  assert.strictEqual(twoChannels.sections[0].more, undefined, 'the Channels section has the filter');
+  const oneSong = ctx.buildPageResult(parsedInitial.items.slice(0, 1), [], [], null, '', null);
+  assert.deepStrictEqual({ ...oneSong.sections[0].more }, { filter: 'videos' });
+  const mixed = [...parsedInitial.items, { kind: 'playlist', id: 'PL1', title: 'P' }, other];
+  require('../../harness/assert_filter_kinds').assertFilterKinds(
+    { videos: 'track', playlists: 'playlist', channels: 'artist' },
+    (filter) => JSON.parse(JSON.stringify(ctx.buildPageResult(mixed, [], [], null, filter))));
 });
 
 // 4. stream.js format selection tests

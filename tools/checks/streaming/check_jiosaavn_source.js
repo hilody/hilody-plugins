@@ -50,6 +50,16 @@ const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'),
 const commonCode = fs.readFileSync(path.join(pluginDir, 'src', 'common.js'), 'utf8');
 
 let passed = 0;
+// Each search filter declares the card its run returns.
+{
+  const { runScript } = require('../../harness/script_runner');
+  const answer = () => ({ json: { results: [{ id: 'x1', title: 'T' }], total: 1 } });
+  require('../../harness/assert_filter_kinds').assertFilterKinds(
+    { songs: 'track', albums: 'album', playlists: 'playlist', artists: 'artist' },
+    (filter) => runScript('streaming/jiosaavn', 'search.js', { query: 'a', filter }, answer).result.data);
+  console.log('✓ each search filter declares the card it returns');
+}
+
 function test(name, fn) {
   try {
     fn();
@@ -87,7 +97,7 @@ test('1. Manifest, icon, config, and HTML entity decoding unit tests', () => {
   assert.strictEqual(manifest.metadata.apiVersion, 1);
   assert.strictEqual(manifest.metadata.type, 'streaming');
   assert.strictEqual(manifest.metadata.name, 'JioSaavn');
-  assert.strictEqual(manifest.metadata.version, 3);
+  assert.strictEqual(manifest.metadata.version, 4);
   assert.ok(Array.isArray(manifest.metadata.hosts) && manifest.metadata.hosts.includes('aac.saavncdn.com'));
   assert.ok(manifest.metadata.hosts.includes('c.saavncdn.com'));
   assert.ok(manifest.metadata.hosts.includes('www.jiosaavn.com'));

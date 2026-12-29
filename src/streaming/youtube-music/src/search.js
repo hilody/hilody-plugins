@@ -10,11 +10,11 @@ var SEARCH_PARAMS = {
     playlists: "EgeKAQQoAEABahIQBRAQEAQQAxAJEAoQFRAOEBE%3D"
 };
 var SEARCH_FILTERS = [
-    { title: "Songs", input: "songs" },
-    { title: "Videos", input: "videos" },
-    { title: "Albums", input: "albums" },
-    { title: "Artists", input: "artists" },
-    { title: "Playlists", input: "playlists" }
+    { title: "Songs", input: "songs", kind: "track" },
+    { title: "Videos", input: "videos", kind: "track" },
+    { title: "Albums", input: "albums", kind: "album" },
+    { title: "Artists", input: "artists", kind: "artist" },
+    { title: "Playlists", input: "playlists", kind: "playlist" }
 ];
 
 function columnText(row, index) {
@@ -94,6 +94,10 @@ function overviewPage(json) {
     fillDurations(tracks);
 
     var sections = top ? [{ title: "Top Result", layout: "top", items: [top] }] : [];
+    // The app learns which filter lists a kind from a section of that kind: when
+    // the top result is the only one of its kind, it has to say so itself.
+    var topFilter = top && (top.kind === "track" ? "songs" : top.kind + "s");
+    if (top && groups[topFilter] && !groups[topFilter].length) sections[0].more = { filter: topFilter };
     for (var f = 0; f < SEARCH_FILTERS.length; f++) {
         var name = SEARCH_FILTERS[f].input;
         if (!groups[name].length) continue;

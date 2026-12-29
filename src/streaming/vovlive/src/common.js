@@ -47,11 +47,13 @@ var VOV_GENRES = [
     { title: "Âm nhạc Âu Mỹ", group: "Âm nhạc", input: "ch:15" }
 ];
 
+// Audiobooks, podcasts and music are all albums here: only music declares the
+// kind, so that the Album chip asks for music and the others keep their own.
 var VOV_SEARCH_FILTERS = [
-    { title: "Tập phát thanh", input: "files" },
+    { title: "Tập phát thanh", input: "files", kind: "track" },
     { title: "Sách nói", input: "book" },
     { title: "Podcast", input: "podcast" },
-    { title: "Âm nhạc", input: "music" }
+    { title: "Âm nhạc", input: "music", kind: "album" }
 ];
 
 function trimText(v) {

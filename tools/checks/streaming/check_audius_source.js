@@ -5,6 +5,135 @@ const assert = require('assert');
 const vm = require('vm');
 const { runScript } = require('../../harness/audius_harness');
 
+// Search result kinds: the app maps its chips to filters by a section's `more.filter` alone.
+{
+  const assert = require('assert');
+  const { runScript } = require('../../harness/script_runner');
+  const many = (n, make) => Array.from({ length: n }, (_, i) => make(i + 1));
+  const shape = (data) => (data.sections || []).map((s) => [s.layout,
+    [...new Set(s.items.map((c) => c.kind))].join('+'), s.items.length, s.more ? s.more.filter : null]);
+  const chips = (data) => data.sections.filter((s) => s.more).map((s) => s.more.filter);
+  const raw = {
+    tracks: (i) => ({ id: `t${i}`, title: `T${i}`, user: { name: 'A' } }),
+    playlists: (i) => ({ id: `p${i}`, playlist_name: `P${i}` }),
+    users: (i) => ({ id: `u${i}`, name: `U${i}` }),
+  };
+  const isApi = (url) => url.includes('api.audius.co');
+  const list = (data) => ({ data });
+  const serve = (over = {}) => (url, options) => {
+    if (!isApi(url)) return { text: '', headers: { 'set-cookie': 'zmp3_rqid=x; buvid3=x' } };
+    const kind = url.split('/v1/')[1].split('/')[0];
+    if (kind === 'tracks') return over.tracksReply || { json: list(over.tracks || many(3, raw.tracks)) };
+    if (over.extra === 'throw') throw new Error('down');
+    if (kind !== 'search') return over.extra || { json: list(many(12, raw[kind])) };
+    return over.extra || { json: { data: over.both || { playlists: many(12, raw.playlists), users: many(12, raw.users) } } };
+  };
+  const search = (input, answer) => runScript('streaming/audius', 'search.js', input, answer);
+  const run = (input, over) => search(input, serve(over));
+  const songs = ['list', 'track', 2, 'tracks'];
+  const top = ['top', 'track', 1, null];
+
+  const all = run({ query: 'a' });
+  assert.deepStrictEqual(shape(all.result.data), [top, songs, ['list', 'playlist', 10, 'playlists'], ['shelf', 'artist', 10, 'users']]);
+  assert.deepStrictEqual(chips(all.result.data), all.result.data.filters.map((f) => f.input));
+  require('../../harness/assert_filter_kinds').assertFilterKinds(
+    { tracks: 'track', playlists: 'playlist', users: 'artist' },
+    (filter) => run({ query: 'a', filter }).result.data);
+  assert.strictEqual(all.result.data.items.length, 3);
+  assert.strictEqual(all.calls.filter((c) => isApi(c.url)).length, 2);
+  assert.match(all.calls.filter((c) => isApi(c.url))[1].url, /\/v1\/search\/autocomplete\?query=a&limit=4&/);
+  const one = run({ query: 'a' }, { tracks: many(1, raw.tracks) });
+  assert.deepStrictEqual(shape(one.result.data)[0], ['top', 'track', 1, 'tracks']);
+  assert.strictEqual(chips(one.result.data).filter((f) => f === 'tracks').length, 1);
+
+  // A kind the answer lacks has no section.
+  assert.deepStrictEqual(shape(run({ query: 'a' }, { both: { users: many(2, raw.users), playlists: [] } }).result.data),
+    [top, songs, ['shelf', 'artist', 2, 'users']]);
+
+  // A failed, refused, garbled or thrown extra request drops only its sections.
+  for (const bad of [{ status: 500 }, { status: 429 }, { text: '{' }, 'throw']) {
+    const got = run({ query: 'a' }, { extra: bad });
+    assert.strictEqual(got.result.ok, true);
+    assert.deepStrictEqual(shape(got.result.data), [top, songs]);
+  }
+  assert.strictEqual(run({ query: 'a' }, { tracksReply: { status: 500 } }).result.ok, false);
+
+  // The extra request gets 3 s, less near second 12, and is not sent after it.
+  for (const [songsTook, timeout] of [[0, 3000], [10000, 2000], [11500, null]]) {
+    let clock = 0;
+    const got = runScript('streaming/audius', 'search.js', { query: 'a' }, (url, options) => {
+      const reply = serve()(url, options);
+      if (isApi(url) && url.includes('/v1/tracks/')) clock += songsTook;
+      return reply;
+    }, { globals: { Date: { now: () => clock } } });
+    const extras = got.calls.filter((c) => isApi(c.url)).slice(1);
+    assert.deepStrictEqual(extras.map((c) => c.options.timeout), timeout ? [timeout] : []);
+    assert.deepStrictEqual(shape(got.result.data).slice(0, 2), [top, songs]);
+  }
+
+  // A hung extra request costs at most 3 s, and the songs stay.
+  {
+    let clock = 0;
+    let songsAt = null;
+    const got = runScript('streaming/audius', 'search.js', { query: 'a' }, (url, options) => {
+      if (songsAt === null && url.includes('/v1/tracks/')) {
+        clock += 1000;
+        songsAt = clock;
+        return serve()(url, options);
+      }
+      if (songsAt === null) throw new Error('down');
+      clock += options.timeout || 90000;
+      throw new Error('timeout');
+    }, { globals: { Date: { now: () => clock } } });
+    assert.ok(clock - songsAt <= 3001, `extras took ${clock - songsAt} ms`);
+    assert.deepStrictEqual(shape(got.result.data), [top, songs]);
+  }
+
+  // A chip and a later page: one request, no extra sections.
+  {
+    const got = run({ query: 'a', filter: 'playlists' });
+    assert.deepStrictEqual(shape(got.result.data), [['list', 'playlist', 12, null]]);
+    assert.strictEqual(got.result.data.sections[0].title, 'Playlists');
+    assert.deepStrictEqual(got.result.data.items, got.result.data.sections[0].items);
+    assert.strictEqual(got.result.data.next, null);
+    assert.strictEqual(got.calls.filter((c) => isApi(c.url)).length, 1);
+    assert.strictEqual(run({ query: 'a', filter: 'playlists' }, { extra: { status: 500 } }).result.ok, false);
+  }
+  {
+    const got = run({ query: 'a', filter: 'users' });
+    assert.deepStrictEqual(shape(got.result.data), [['list', 'artist', 12, null]]);
+    assert.strictEqual(got.result.data.sections[0].title, 'Artists');
+    assert.deepStrictEqual(got.result.data.items, got.result.data.sections[0].items);
+    assert.strictEqual(got.result.data.next, null);
+    assert.strictEqual(got.calls.filter((c) => isApi(c.url)).length, 1);
+    assert.strictEqual(run({ query: 'a', filter: 'users' }, { extra: { status: 500 } }).result.ok, false);
+  }
+  for (const input of [{ query: 'a', filter: 'tracks' }, { query: 'a', next: '20' }]) {
+    const got = run(input);
+    assert.strictEqual(got.result.data.sections, undefined);
+    assert.deepStrictEqual([...new Set(got.result.data.items.map((c) => c.kind))], ['track']);
+    assert.strictEqual(got.calls.filter((c) => isApi(c.url)).length, 1);
+  }
+  // The unfiltered page never reads what the old version remembered under its key.
+  {
+    const storage = { 'ad:s:q:a:f:': JSON.stringify({ e: 4e12, v: { items: [] } }) };
+    const got = runScript('streaming/audius', 'search.js', { query: 'a' }, serve(), { storage });
+    assert.ok(got.calls.length > 0);
+    assert.ok(got.result.data.sections.length > 0);
+  }
+  // A chip with a full page offers the next one, and that one asks from there.
+  for (const [filter, first, second] of [['playlists', '20', '40'], ['users', '20', '40']]) {
+    const full = { extra: { json: list(many(20, raw[filter])) } };
+    const page = run({ query: 'a', filter }, full);
+    assert.strictEqual(page.result.data.next, first);
+    const after = run({ query: 'a', filter, next: first }, full);
+    assert.strictEqual(after.result.data.next, second);
+    assert.match(page.calls[0].url, /&limit=20&offset=0&/);
+    assert.match(after.calls[0].url, /&limit=20&offset=20&/);
+  }
+  console.log('✓ search: one section per chip, extras are best effort, chips and pages unchanged');
+}
+
 // The app offers the plugin on the links `metadata.regexp` matches.
 {
   const meta = require('../../../src/streaming/audius/plugin.json').metadata;
@@ -402,7 +531,8 @@ test('common.js: handles QuotaExceededError without crashing', () => {
 // 7. Live integration test with real Audius API
 test('Live integration test: search and stream resolution', () => {
   // Search live tracks
-  const searchResult = runScript('search.js', { query: 'skrillex' });
+  // Two searches in one run, and this harness ignores `fetch`'s timeout: more than its 15 s.
+  const searchResult = runScript('search.js', { query: 'skrillex' }, { deadlineSec: 40 });
   assert.strictEqual(searchResult.result.status, 'ok');
   const items = searchResult.result.data.items;
   assert.ok(items.length > 0, 'Live search should return at least 1 track');

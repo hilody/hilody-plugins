@@ -321,6 +321,9 @@ function checkCardList(list, where, problems) {
   return ids;
 }
 
+// The card a filter's run returns, when it returns only one.
+const FILTER_KINDS = ['track', 'album', 'artist', 'playlist'];
+
 function checkFilters(filters, where, problems) {
   if (filters == null) return [];
   if (!Array.isArray(filters)) {
@@ -355,9 +358,13 @@ function checkFilters(filters, where, problems) {
       problems.push(`${loc} (${title || '?'}): duplicate input ${JSON.stringify(f.input)}`);
       ok = false;
     }
+    if (f.kind != null && !FILTER_KINDS.includes(f.kind)) {
+      problems.push(`${loc} (${title || '?'}): unknown kind ${JSON.stringify(f.kind)}`);
+      ok = false;
+    }
     if (ok) {
       seen.add(f.input);
-      out.push({ title, input: f.input });
+      out.push({ title, input: f.input, kind: f.kind });
     }
   }
   return out;

@@ -55,6 +55,16 @@ const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'),
 const commonCode = fs.readFileSync(path.join(pluginDir, 'src', 'common.js'), 'utf8');
 
 let passed = 0;
+// Each search filter declares the card its run returns.
+{
+  const { runScript } = require('../../harness/script_runner');
+  const answer = () => ({ json: { Artists: [{ slug: 'gd', name: 'GD' }], Shows: [{ display_date: '1977-05-08', slim_artist: { slug: 'gd' } }] } });
+  require('../../harness/assert_filter_kinds').assertFilterKinds(
+    { artists: 'artist', shows: 'album' },
+    (filter) => runScript('streaming/relisten', 'search.js', { query: 'a', filter }, answer).result.data);
+  console.log('✓ each search filter declares the card it returns');
+}
+
 function test(name, fn) {
   try {
     fn();
@@ -93,7 +103,7 @@ test('1. Manifest, icon, and common.js unit tests', () => {
   assert.strictEqual(manifest.metadata.apiVersion, 1);
   assert.strictEqual(manifest.metadata.type, 'streaming');
   assert.strictEqual(manifest.metadata.name, 'Relisten');
-  assert.strictEqual(manifest.metadata.version, 2);
+  assert.strictEqual(manifest.metadata.version, 3);
   assert.deepStrictEqual(manifest.metadata.languages, ['en', '*']);
 
   for (const host of ['api.relisten.net', 'audio.relisten.net', 'relisten.net', 'archive.org', '*.archive.org', 'phish.in']) {

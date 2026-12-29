@@ -35,8 +35,57 @@ function resolveBilibiliUrl(url) {
     };
 }
 
+// The extra requests get 3 s after the songs, and end by second 12: the app stops the whole search, songs and all, at 20 s.
+var EXTRA_MS = 3000;
+var EXTRA_UNTIL_MS = 12000;
+
+var KINDS = { users: { title: "Creators / Artists" } };
+
+// One page of creators: { items, next }, or { failure }.
+function searchUsers(query, page, pageSize, timeout) {
+    var url = BILI_API_BASE + "/x/web-interface/search/type?search_type=bili_user&keyword=" + encodeURIComponent(query)
+        + "&page=" + page + "&page_size=" + pageSize;
+    var rsp = fetchBili(url, timeout ? { timeout: timeout } : {});
+    if (rsp.status === 412 || rsp.status === 429 || rsp.status >= 500) {
+        return { failure: Response.error("Bilibili request blocked or server error (HTTP " + rsp.status + ")", { kind: ERROR_KIND.NETWORK }) };
+    }
+    if (!rsp.ok) {
+        return { failure: Response.error("Failed to load Bilibili creators (HTTP " + rsp.status + ")", { kind: ERROR_KIND.INVALID_RESPONSE }) };
+    }
+    var json = safeJsonParse(rsp.text());
+    if (!json || json.code !== 0 || !json.data) {
+        var err = biliApiError(json, "Invalid Bilibili creator search response");
+        return { failure: Response.error(err.message, { kind: err.kind }) };
+    }
+    var items = [];
+    var seen = {};
+    var raw = Array.isArray(json.data.result) ? json.data.result : [];
+    for (var i = 0; i < raw.length; i++) {
+        var card = parseUserCard(raw[i]);
+        if (card && !seen[card.id]) {
+            seen[card.id] = true;
+            items.push(card);
+        }
+    }
+    return { items: items, next: raw.length >= pageSize ? String(page + 1) : null };
+}
+
+// The unfiltered page's section of one more kind. Best effort: the songs stand without it.
+function extraSection(filter, layout, query, deadline) {
+    var left = deadline - Date.now();
+    if (left < 1000) return null;
+    try {
+        var found = searchUsers(query, 1, 20, left);
+        if (!found.failure && found.items.length) {
+            return { title: KINDS[filter].title, layout: layout, items: found.items.slice(0, 10), more: { filter: filter } };
+        }
+    } catch (e) {}
+    return null;
+}
+
 function execute(input) {
     input = input || {};
+    var extraDeadline = Date.now() + EXTRA_UNTIL_MS;
     var query = trimText(input.query || "");
     var filter = trimText(input.filter || "");
     var next = input.next ? trimText(input.next) : null;
@@ -46,11 +95,12 @@ function execute(input) {
     }
 
     var filters = [
-        { title: "Videos & Music", input: "videos" },
-        { title: "Creators / Artists", input: "users" }
+        { title: "Videos & Music", input: "videos", kind: "track" },
+        { title: "Creators / Artists", input: "users", kind: "artist" }
     ];
 
-    var cacheKey = "s:q:" + query + ":f:" + filter + (next ? (":n:" + next) : "");
+    // The unfiltered page has its own prefix: its sections changed shape.
+    var cacheKey = (filter || next ? "s:q:" : "s2:q:") + query + ":f:" + filter + (next ? (":n:" + next) : "");
     var cached = cacheGet(cacheKey);
     if (cached) {
         return Response.success(cached);
@@ -69,40 +119,18 @@ function execute(input) {
     var page = next ? (parseInt(next, 10) || 1) : 1;
     var pageSize = 20;
 
+    // Filter-specific searches
     if (filter === "users") {
-        var uUrl = BILI_API_BASE + "/x/web-interface/search/type?search_type=bili_user&keyword=" + encodeURIComponent(query)
-            + "&page=" + page + "&page_size=" + pageSize;
-        var uRsp = fetchBili(uUrl);
-        if (uRsp.status === 412 || uRsp.status === 429 || uRsp.status >= 500) {
-            return Response.error("Bilibili request blocked or server error (HTTP " + uRsp.status + ")", { kind: ERROR_KIND.NETWORK });
-        }
-        if (!uRsp.ok) {
-            return Response.error("Failed to load Bilibili creators (HTTP " + uRsp.status + ")", { kind: ERROR_KIND.INVALID_RESPONSE });
-        }
-        var uJson = safeJsonParse(uRsp.text());
-        if (!uJson || uJson.code !== 0 || !uJson.data) {
-            var uErr = biliApiError(uJson, "Invalid Bilibili creator search response");
-            return Response.error(uErr.message, { kind: uErr.kind });
-        }
-        var uItems = [];
-        var uSeen = {};
-        var rawUsers = Array.isArray(uJson.data.result) ? uJson.data.result : [];
-        for (var u = 0; u < rawUsers.length; u++) {
-            var uCard = parseUserCard(rawUsers[u]);
-            if (uCard && !uSeen[uCard.id]) {
-                uSeen[uCard.id] = true;
-                uItems.push(uCard);
-            }
-        }
-        var uNext = (rawUsers.length >= pageSize) ? String(page + 1) : null;
-        var uPage = {
+        var found = searchUsers(query, page, pageSize);
+        if (found.failure) return found.failure;
+        var kindPage = {
             filters: filters,
-            sections: uItems.length ? [{ title: "Creators / Artists", layout: "list", items: uItems }] : [],
-            items: uItems,
-            next: uNext
+            sections: found.items.length ? [{ title: KINDS[filter].title, layout: "list", items: found.items }] : [],
+            items: found.items,
+            next: found.next
         };
-        cacheSet(cacheKey, uPage, 60000);
-        return Response.success(uPage);
+        cacheSet(cacheKey, kindPage, 60000);
+        return Response.success(kindPage);
     }
 
     // Default: Video search
@@ -151,16 +179,16 @@ function execute(input) {
                 layout: "top",
                 items: [items[0]]
             });
-            sections.push({
-                title: "Videos & Songs",
-                layout: "list",
-                items: items.slice(1),
-                more: { filter: "videos" }
-            });
+            if (items.length > 1) {
+                sections.push({ title: "Videos & Songs", layout: "list", items: items.slice(1), more: { filter: "videos" } });
+            } else {
+                sections[0].more = { filter: "videos" };
+            }
         }
+        if (!filter) sections.push(extraSection("users", "shelf", query, Math.min(extraDeadline, Date.now() + EXTRA_MS)));
         result = {
             filters: filters,
-            sections: sections,
+            sections: sections.filter(Boolean),
             items: items,
             next: nextToken
         };

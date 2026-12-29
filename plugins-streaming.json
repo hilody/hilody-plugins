@@ -58,7 +58,7 @@
     {
       "slug": "audius",
       "name": "Audius",
-      "version": 20,
+      "version": 21,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -76,7 +76,7 @@
     {
       "slug": "bandcamp-source",
       "name": "Bandcamp",
-      "version": 15,
+      "version": 16,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -101,7 +101,7 @@
     {
       "slug": "bilibili",
       "name": "Bilibili",
-      "version": 19,
+      "version": 20,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -187,7 +187,7 @@
     {
       "slug": "jiosaavn",
       "name": "JioSaavn",
-      "version": 3,
+      "version": 4,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -266,7 +266,7 @@
     {
       "slug": "librivox",
       "name": "LibriVox",
-      "version": 3,
+      "version": 4,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -308,7 +308,7 @@
     {
       "slug": "nhaccuatui-source",
       "name": "NhacCuaTui",
-      "version": 20,
+      "version": 21,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -361,7 +361,7 @@
     {
       "slug": "podcasts",
       "name": "Podcasts",
-      "version": 6,
+      "version": 7,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -396,7 +396,7 @@
     {
       "slug": "relisten",
       "name": "Relisten",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -423,7 +423,7 @@
     {
       "slug": "soundcloud",
       "name": "SoundCloud",
-      "version": 27,
+      "version": 28,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -468,7 +468,7 @@
     {
       "slug": "vovlive",
       "name": "VOV Live",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -488,7 +488,7 @@
     {
       "slug": "youtube",
       "name": "YouTube",
-      "version": 41,
+      "version": 42,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -507,7 +507,7 @@
     {
       "slug": "youtube-music",
       "name": "YouTube Music",
-      "version": 3,
+      "version": 4,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -549,7 +549,7 @@
     {
       "slug": "zingmp3-source",
       "name": "ZingMP3",
-      "version": 21,
+      "version": 22,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [

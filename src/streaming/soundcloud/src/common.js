@@ -102,9 +102,15 @@ function extractTrackId(input) {
     return "";
 }
 
-function scrapeClientIdFromWeb() {
+// The `timeout` left until `until`; none without a limit. The host ignores one under 1 ms.
+function timeLeft(until) {
+    return until ? Math.max(1, until - Date.now()) : undefined;
+}
+
+function scrapeClientIdFromWeb(until) {
     try {
         var rsp = fetch(SC_WEB_BASE, {
+            timeout: timeLeft(until),
             headers: {
                 "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
             }
@@ -120,6 +126,7 @@ function scrapeClientIdFromWeb() {
         // Inspect in reverse order (app/vendor scripts containing client_id are near the end)
         for (var i = urls.length - 1; i >= 0 && i >= urls.length - 4; i--) {
             var jsRsp = fetch(urls[i], {
+                timeout: timeLeft(until),
                 headers: {
                     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
                 }
@@ -136,7 +143,8 @@ function scrapeClientIdFromWeb() {
     return null;
 }
 
-function getClientId(forceFresh) {
+// The user's own client id, or one that worked before (unless `forceFresh`); "" when neither.
+function rememberedClientId(forceFresh) {
     // 1. Check user override in settings
     try {
         if (typeof localConfig !== "undefined" && localConfig.getItem) {
@@ -152,10 +160,16 @@ function getClientId(forceFresh) {
             return cached;
         }
     }
+    return "";
+}
+
+function getClientId(forceFresh, until) {
+    var known = rememberedClientId(forceFresh);
+    if (known) return known;
 
     // 3. Dynamic scrape from soundcloud.com if forceFresh
     if (forceFresh) {
-        var scraped = scrapeClientIdFromWeb();
+        var scraped = scrapeClientIdFromWeb(until);
         if (scraped) {
             cacheSet("client_id", scraped, 24 * 60 * 60 * 1000); // 24 hours
             return scraped;
@@ -172,6 +186,8 @@ function fetchWithAuth(url, options, trackAuth) {
     headers["User-Agent"] = headers["User-Agent"] || "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
     headers["Referer"] = headers["Referer"] || (SC_WEB_BASE + "/");
     options.headers = headers;
+    // A caller's `timeout` covers the new client id and the retry too.
+    var until = options.timeout ? Date.now() + options.timeout : 0;
 
     var clientId = getClientId(false);
     var delimiter = url.indexOf("?") === -1 ? "?" : "&";
@@ -184,13 +200,16 @@ function fetchWithAuth(url, options, trackAuth) {
     // If 401 Unauthorized, client_id likely expired -> scrape fresh and retry once
     if (rsp.status === 401) {
         cacheRemove("client_id");
-        var freshCid = getClientId(true);
-        var retryUrl = url + delimiter + "client_id=" + encodeURIComponent(freshCid);
+        clientId = getClientId(true, until);
+        var retryUrl = url + delimiter + "client_id=" + encodeURIComponent(clientId);
         if (trackAuth) {
             retryUrl += "&track_authorization=" + encodeURIComponent(trackAuth);
         }
+        if (until) options.timeout = timeLeft(until);
         rsp = fetch(retryUrl, options);
     }
+    // The built-in id has worked: remember it, as a scraped one already is.
+    if (rsp.ok && clientId === FALLBACK_CLIENT_ID) cacheSet("client_id", clientId, 24 * 60 * 60 * 1000);
     return rsp;
 }
 
@@ -202,9 +221,9 @@ function parseDurationMs(duration) {
 
 // SoundCloud lists a "SNIP" track (Go+ only) with duration 30000: only a 30 s
 // preview exists and stream.js refuses it, so it must not appear as a song.
-// "BLOCK" tracks cannot be played in the region either.
+// "BLOCK" tracks cannot be played in the region either; a "failed" upload has no audio at all.
 function isPlayableTrack(track) {
-    return !(track && (track.policy === "SNIP" || track.policy === "BLOCK"));
+    return !(track && (track.policy === "SNIP" || track.policy === "BLOCK" || track.state === "failed"));
 }
 
 // A playlist / album response fully describes only its first few tracks; the

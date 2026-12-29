@@ -95,8 +95,8 @@ function execute(input) {
     var page = input.next ? (parseInt(input.next, 10) || 1) : 1;
 
     var filters = [
-        { title: "Bands", input: "artists" },
-        { title: "Concerts", input: "shows" }
+        { title: "Bands", input: "artists", kind: "artist" },
+        { title: "Concerts", input: "shows", kind: "album" }
     ];
 
     var wrap = relistenGetJson("/search?q=" + encodeURIComponent(query));

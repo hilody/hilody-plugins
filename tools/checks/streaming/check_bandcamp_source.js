@@ -4,6 +4,70 @@ const path = require('path');
 const assert = require('assert');
 const vm = require('vm');
 
+// Search result kinds: the app maps its chips to filters by a section's `more.filter` alone.
+{
+  const assert = require('assert');
+  const { runScript } = require('../../harness/script_runner');
+  const many = (n, make) => Array.from({ length: n }, (_, i) => make(i + 1));
+  const shape = (data) => (data.sections || []).map((s) => [s.layout,
+    [...new Set(s.items.map((c) => c.kind))].join('+'), s.items.length, s.more ? s.more.filter : null]);
+  const chips = (data) => data.sections.filter((s) => s.more).map((s) => s.more.filter);
+  const hit = (type) => (i) => ({ type, id: i, name: `${type}${i}`, band_name: 'A', url: `https://a.bandcamp.com/${type}/${i}` });
+  // The first page is all tracks: albums and artists sit further down, a fan last.
+  const results = [...many(25, hit('t')), ...many(12, hit('a')), ...many(12, hit('b')), hit('f')(1)];
+  const run = (input, list = results) => runScript('streaming/bandcamp-source', 'search.js', input, () => ({ json: { results: list } }));
+
+  const all = run({ query: 'a' });
+  assert.deepStrictEqual(shape(all.result.data), [['list', 'track', 20, 'track'], ['list', 'album', 10, 'album'], ['shelf', 'artist', 10, 'artist']]);
+  assert.deepStrictEqual(chips(all.result.data), all.result.data.filters.map((f) => f.input));
+  require('../../harness/assert_filter_kinds').assertFilterKinds(
+    { track: 'track', album: 'album', artist: 'artist' },
+    (filter) => run({ query: 'a', filter }).result.data);
+  assert.strictEqual(all.result.data.items.length, 20);
+  assert.strictEqual(all.result.data.next, '20');
+  assert.strictEqual(all.calls.length, 1);
+  assert.deepStrictEqual(chips(run({ query: 'a' }, [hit('b')(1)]).result.data), ['artist']);
+
+  // A chip and a later page: as before.
+  const tracks = run({ query: 'a', filter: 'track' }).result.data;
+  assert.strictEqual(tracks.sections, undefined);
+  assert.deepStrictEqual([tracks.items.length, tracks.next], [20, '20']);
+  for (const [filter, title] of [['album', 'Albums'], ['artist', 'Artists / Labels']]) {
+    const data = run({ query: 'a', filter }).result.data;
+    assert.deepStrictEqual(shape(data), [['list', filter, 12, null]]);
+    assert.strictEqual(data.sections[0].title, title);
+  }
+  const second = run({ query: 'a', next: '20' }).result.data;
+  assert.deepStrictEqual(second.sections.map((s) => [s.title, s.items.length, s.more]), [['Bandcamp Results', 20, undefined]]);
+  // Scrolling through every page shows every card, one kind past 10 on the first page too.
+  for (const list of [results, [...many(5, hit('t')), ...many(15, hit('a')), ...many(10, hit('b'))]]) {
+    const first = run({ query: 'a' }, list).result.data;
+    const seen = new Set(first.sections.flatMap((s) => s.items).map((c) => c.webUrl));
+    for (let next = first.next; next;) {
+      const page = run({ query: 'a', next }, list).result.data;
+      page.items.forEach((c) => seen.add(c.webUrl));
+      next = page.next;
+    }
+    assert.deepStrictEqual(list.filter((r) => r.type !== 'f' && !seen.has(r.url)), []);
+  }
+  // The unfiltered page never reads what the old version remembered under its key.
+  {
+    const storage = { 'bc:search:a::0': JSON.stringify({ e: 4e12, v: { items: [] } }) };
+    const got = runScript('streaming/bandcamp-source', 'search.js', { query: 'a' }, () => ({ json: { results } }), { storage });
+    assert.ok(got.calls.length > 0);
+    assert.ok(got.result.data.sections.length > 0);
+  }
+  // A chip with more than a page offers the next one, and that one starts from there.
+  for (const filter of ['album', 'artist']) {
+    const list = many(25, hit(filter === 'album' ? 'a' : 'b'));
+    const page = run({ query: 'a', filter }, list).result.data;
+    assert.deepStrictEqual([page.items.length, page.next], [20, '20']);
+    const after = run({ query: 'a', filter, next: page.next }, list).result.data;
+    assert.deepStrictEqual([after.items.length, after.items[0].title, after.next], [5, `${list[20].type}21`, null]);
+  }
+  console.log('✓ search: one section per chip, chips and pages unchanged');
+}
+
 // The app offers the plugin on the links `metadata.regexp` matches.
 {
   const meta = require('../../../src/streaming/bandcamp-source/plugin.json').metadata;
