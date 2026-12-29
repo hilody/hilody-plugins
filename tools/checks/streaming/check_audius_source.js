@@ -25,9 +25,8 @@ const { runScript } = require('../../harness/audius_harness');
     const kind = url.split('/v1/')[1].split('/')[0];
     if (kind === 'tracks') return over.tracksReply || { json: list(over.tracks || many(3, raw.tracks)) };
     if (over.extra === 'throw') throw new Error('down');
-    return over.extra || { json: kind === 'multi'
-      ? listMulti()
-      : list(many(12, raw[kind])) };
+    if (kind !== 'search') return over.extra || { json: list(many(12, raw[kind])) };
+    return over.extra || { json: { data: over.both || { playlists: many(12, raw.playlists), users: many(12, raw.users) } } };
   };
   const search = (input, answer) => runScript('streaming/audius', 'search.js', input, answer);
   const run = (input, over) => search(input, serve(over));
@@ -38,12 +37,17 @@ const { runScript } = require('../../harness/audius_harness');
   assert.deepStrictEqual(shape(all.result.data), [top, songs, ['list', 'playlist', 10, 'playlists'], ['shelf', 'artist', 10, 'users']]);
   assert.deepStrictEqual(chips(all.result.data), all.result.data.filters.map((f) => f.input));
   assert.strictEqual(all.result.data.items.length, 3);
-  assert.strictEqual(all.calls.filter((c) => isApi(c.url)).length, 3);
+  assert.strictEqual(all.calls.filter((c) => isApi(c.url)).length, 2);
+  assert.match(all.calls.filter((c) => isApi(c.url))[1].url, /\/v1\/search\/autocomplete\?query=a&limit=10&/);
   const one = run({ query: 'a' }, { tracks: many(1, raw.tracks) });
   assert.deepStrictEqual(shape(one.result.data)[0], ['top', 'track', 1, 'tracks']);
   assert.strictEqual(chips(one.result.data).filter((f) => f === 'tracks').length, 1);
 
-  // A failed, refused, garbled or thrown extra search drops only its own sections.
+  // A kind the answer lacks has no section.
+  assert.deepStrictEqual(shape(run({ query: 'a' }, { both: { users: many(2, raw.users), playlists: [] } }).result.data),
+    [top, songs, ['shelf', 'artist', 2, 'users']]);
+
+  // A failed, refused, garbled or thrown extra request drops only its sections.
   for (const bad of [{ status: 500 }, { status: 429 }, { text: '{' }, 'throw']) {
     const got = run({ query: 'a' }, { extra: bad });
     assert.strictEqual(got.result.ok, true);
@@ -51,17 +55,16 @@ const { runScript } = require('../../harness/audius_harness');
   }
   assert.strictEqual(run({ query: 'a' }, { tracksReply: { status: 500 } }).result.ok, false);
 
-  // The extras get what is left of 12 s, and are not asked once it is gone.
-  for (const [songsTook, asked] of [[0, true], [11500, false]]) {
+  // The extra request gets 5 s, less near second 12, and is not sent after it.
+  for (const [songsTook, timeout] of [[0, 5000], [9000, 3000], [11500, null]]) {
     let clock = 0;
     const got = runScript('streaming/audius', 'search.js', { query: 'a' }, (url, options) => {
       const reply = serve()(url, options);
-      if (isApi(url) && options.timeout === undefined) clock += songsTook;
+      if (isApi(url) && url.includes('/v1/tracks/')) clock += songsTook;
       return reply;
     }, { globals: { Date: { now: () => clock } } });
     const extras = got.calls.filter((c) => isApi(c.url)).slice(1);
-    assert.strictEqual(extras.length > 0, asked);
-    assert.ok(extras.every((c) => c.options.timeout === 12000));
+    assert.deepStrictEqual(extras.map((c) => c.options.timeout), timeout ? [timeout] : []);
     assert.deepStrictEqual(shape(got.result.data).slice(0, 2), [top, songs]);
   }
 
@@ -490,7 +493,7 @@ test('common.js: handles QuotaExceededError without crashing', () => {
 // 7. Live integration test with real Audius API
 test('Live integration test: search and stream resolution', () => {
   // Search live tracks
-  // Three searches in one run, and this harness ignores `fetch`'s timeout: more than its 15 s.
+  // Two searches in one run, and this harness ignores `fetch`'s timeout: more than its 15 s.
   const searchResult = runScript('search.js', { query: 'skrillex' }, { deadlineSec: 40 });
   assert.strictEqual(searchResult.result.status, 'ok');
   const items = searchResult.result.data.items;

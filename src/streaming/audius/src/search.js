@@ -56,7 +56,8 @@ function resolveAudiusUrl(url) {
     return { error: "Failed to resolve Audius URL", kind: ERROR_KIND.INVALID_RESPONSE };
 }
 
-// The app stops a search after 20 s, songs and all: the extra requests end well before.
+// The extra request gets 5 s, and ends by second 12: the app stops the whole search, songs and all, at 20 s.
+var EXTRA_MS = 5000;
 var EXTRA_UNTIL_MS = 12000;
 
 var KINDS = {
@@ -65,11 +66,11 @@ var KINDS = {
 };
 
 // One page of playlists or artists: { items, next }, or { failure }.
-function searchKind(filter, query, offset, limit, timeout) {
+function searchKind(filter, query, offset, limit) {
     var kind = KINDS[filter];
     var url = AUDIUS_API_BASE + kind.path + "?query=" + encodeURIComponent(query)
         + "&limit=" + limit + "&offset=" + offset + "&app_name=" + encodeURIComponent(getAppName());
-    var rsp = fetch(url, timeout ? { timeout: timeout } : {});
+    var rsp = fetch(url);
     if (rsp.status >= 500) {
         return { failure: Response.error("Audius server error (HTTP " + rsp.status + ")", { kind: ERROR_KIND.NETWORK }) };
     }
@@ -80,29 +81,41 @@ function searchKind(filter, query, offset, limit, timeout) {
     if (!json || !Array.isArray(json.data)) {
         return { failure: Response.error("Invalid Audius " + kind.one + " search response", { kind: ERROR_KIND.INVALID_RESPONSE }) };
     }
+    return { items: uniqueCards(json.data, kind.parse), next: json.data.length >= limit ? String(offset + limit) : null };
+}
+
+function uniqueCards(list, parse) {
     var items = [];
     var seen = {};
-    for (var i = 0; i < json.data.length; i++) {
-        var card = kind.parse(json.data[i]);
+    for (var i = 0; i < list.length; i++) {
+        var card = parse(list[i]);
         if (card && !seen[card.id]) {
             seen[card.id] = true;
             items.push(card);
         }
     }
-    return { items: items, next: json.data.length >= limit ? String(offset + limit) : null };
+    return items;
 }
 
-// The unfiltered page's section of one more kind. Best effort: the songs stand without it.
-function extraSection(filter, layout, query, deadline) {
-    var left = deadline - Date.now();
-    if (left < 1000) return null;
+// The unfiltered page's playlists and artists, both from one request. Best effort: the songs stand without them.
+function extraSections(query, deadline) {
+    var timeout = Math.min(EXTRA_MS, deadline - Date.now());
+    var sections = [];
+    if (timeout < 1000) return sections;
     try {
-        var found = searchKind(filter, query, 0, 20, left);
-        if (!found.failure && found.items.length) {
-            return { title: KINDS[filter].title, layout: layout, items: found.items.slice(0, 10), more: { filter: filter } };
+        var rsp = fetch(AUDIUS_API_BASE + "/v1/search/autocomplete?query=" + encodeURIComponent(query)
+            + "&limit=10&app_name=" + encodeURIComponent(getAppName()), { timeout: timeout });
+        var json = rsp.ok ? safeJsonParse(rsp.text()) : null;
+        var data = (json && json.data) || {};
+        var layouts = { playlists: "list", users: "shelf" };
+        for (var filter in layouts) {
+            var found = Array.isArray(data[filter]) ? uniqueCards(data[filter], KINDS[filter].parse) : [];
+            if (found.length) {
+                sections.push({ title: KINDS[filter].title, layout: layouts[filter], items: found.slice(0, 10), more: { filter: filter } });
+            }
         }
     } catch (e) {}
-    return null;
+    return sections;
 }
 
 function execute(input) {
@@ -209,13 +222,11 @@ function execute(input) {
             }
         }
         if (!filter) {
-            // Artists first: the slower playlist search must not use up their time.
-            var artists = extraSection("users", "shelf", query, extraDeadline);
-            sections.push(extraSection("playlists", "list", query, extraDeadline), artists);
+            sections = sections.concat(extraSections(query, extraDeadline));
         }
         result = {
             filters: filters,
-            sections: sections.filter(Boolean),
+            sections: sections,
             items: items,
             next: nextToken
         };
