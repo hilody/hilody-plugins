@@ -35,7 +35,8 @@ function resolveBilibiliUrl(url) {
     };
 }
 
-// The app stops a search after 20 s, songs and all: the extra requests end well before.
+// The extra requests get 3 s after the songs, and end by second 12: the app stops the whole search, songs and all, at 20 s.
+var EXTRA_MS = 3000;
 var EXTRA_UNTIL_MS = 12000;
 
 var KINDS = { users: { title: "Creators / Artists" } };
@@ -184,7 +185,7 @@ function execute(input) {
                 sections[0].more = { filter: "videos" };
             }
         }
-        if (!filter) sections.push(extraSection("users", "shelf", query, extraDeadline));
+        if (!filter) sections.push(extraSection("users", "shelf", query, Math.min(extraDeadline, Date.now() + EXTRA_MS)));
         result = {
             filters: filters,
             sections: sections.filter(Boolean),

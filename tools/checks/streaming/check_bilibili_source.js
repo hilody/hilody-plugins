@@ -53,8 +53,8 @@ const { runScript } = require('../../harness/source_harness');
   }
   assert.strictEqual(run({ query: 'a' }, { tracksReply: { status: 500 } }).result.ok, false);
 
-  // The extras get what is left of 12 s, and are not asked once it is gone.
-  for (const [songsTook, asked] of [[0, true], [11500, false]]) {
+  // The extras get 3 s, less near second 12, and are not asked once it is gone.
+  for (const [songsTook, timeout] of [[0, 3000], [10000, 2000], [11500, null]]) {
     let clock = 0;
     const got = runScript('streaming/bilibili', 'search.js', { query: 'a' }, (url, options) => {
       const reply = serve()(url, options);
@@ -62,9 +62,27 @@ const { runScript } = require('../../harness/source_harness');
       return reply;
     }, { globals: { Date: { now: () => clock } } });
     const extras = got.calls.filter((c) => isApi(c.url)).slice(1);
-    assert.strictEqual(extras.length > 0, asked);
-    assert.ok(extras.every((c) => c.options.timeout === 12000));
+    assert.strictEqual(extras.length > 0, timeout !== null);
+    assert.ok(extras.every((c) => c.options.timeout === timeout));
     assert.deepStrictEqual(shape(got.result.data).slice(0, 2), [top, songs]);
+  }
+
+  // A hung extra request costs at most 3 s, and the songs stay.
+  {
+    let clock = 0;
+    let songsAt = null;
+    const got = runScript('streaming/bilibili', 'search.js', { query: 'a' }, (url, options) => {
+      if (songsAt === null && url.includes('api.bilibili.com')) {
+        clock += 1000;
+        songsAt = clock;
+        return serve()(url, options);
+      }
+      if (songsAt === null) throw new Error('down');
+      clock += options.timeout || 90000;
+      throw new Error('timeout');
+    }, { globals: { Date: { now: () => clock } } });
+    assert.ok(clock - songsAt <= 3001, `extras took ${clock - songsAt} ms`);
+    assert.deepStrictEqual(shape(got.result.data), [top, songs]);
   }
 
   // A chip and a later page: one request, no extra sections.
@@ -83,17 +101,17 @@ const { runScript } = require('../../harness/source_harness');
     assert.deepStrictEqual([...new Set(got.result.data.items.map((c) => c.kind))], ['track']);
     assert.strictEqual(got.calls.filter((c) => isApi(c.url)).length, 1);
   }
-  // Without a cookie the home page is asked again for the extra search, inside the same 12 s.
+  // Without a cookie the home page is asked again for the extra search, inside the same 3 s.
   {
     let clock = 0;
     const seen = [];
     runScript('streaming/bilibili', 'search.js', { query: 'a' }, (url, options) => {
-      clock += 3000;
+      clock += 1000;
       seen.push(options.timeout);
       if (!isApi(url)) throw new Error('down');
       return serve()(url, options);
     }, { globals: { Date: { now: () => clock } } });
-    assert.deepStrictEqual(seen, [undefined, undefined, 6000, 3000]);
+    assert.deepStrictEqual(seen, [undefined, undefined, 3000, 2000]);
   }
   // The unfiltered page never reads what the old version remembered under its key.
   {

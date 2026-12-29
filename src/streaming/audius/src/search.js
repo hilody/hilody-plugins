@@ -56,8 +56,8 @@ function resolveAudiusUrl(url) {
     return { error: "Failed to resolve Audius URL", kind: ERROR_KIND.INVALID_RESPONSE };
 }
 
-// The extra request gets 5 s, and ends by second 12: the app stops the whole search, songs and all, at 20 s.
-var EXTRA_MS = 5000;
+// The extra request gets 3 s after the songs, and ends by second 12: the app stops the whole search, songs and all, at 20 s.
+var EXTRA_MS = 3000;
 var EXTRA_UNTIL_MS = 12000;
 
 var KINDS = {

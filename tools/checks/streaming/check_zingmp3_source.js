@@ -56,8 +56,8 @@ const { runScript } = require('../../harness/source_harness');
   }
   assert.strictEqual(run({ query: 'a' }, { tracksReply: { status: 500 } }).result.ok, false);
 
-  // The extras get what is left of 12 s, and are not asked once it is gone.
-  for (const [songsTook, asked] of [[0, true], [11500, false]]) {
+  // The extras get 3 s, less near second 12, and are not asked once it is gone.
+  for (const [songsTook, timeout] of [[0, 3000], [10000, 2000], [11500, null]]) {
     let clock = 0;
     const got = runScript('streaming/zingmp3-source', 'search.js', { query: 'a' }, (url, options) => {
       const reply = serve()(url, options);
@@ -65,9 +65,27 @@ const { runScript } = require('../../harness/source_harness');
       return reply;
     }, { globals: { CryptoJS: { SHA256: () => hex, HmacSHA512: () => hex }, Date: { now: () => clock } } });
     const extras = got.calls.filter((c) => isApi(c.url)).slice(1);
-    assert.strictEqual(extras.length > 0, asked);
-    assert.ok(extras.every((c) => c.options.timeout === 12000));
+    assert.strictEqual(extras.length > 0, timeout !== null);
+    assert.ok(extras.every((c) => c.options.timeout === timeout));
     assert.deepStrictEqual(shape(got.result.data).slice(0, 2), [top, songs]);
+  }
+
+  // A hung extra request costs at most 3 s, and the songs stay.
+  {
+    let clock = 0;
+    let songsAt = null;
+    const got = runScript('streaming/zingmp3-source', 'search.js', { query: 'a' }, (url, options) => {
+      if (songsAt === null && options.queries && options.queries.type === 'song') {
+        clock += 1000;
+        songsAt = clock;
+        return serve()(url, options);
+      }
+      if (songsAt === null) return serve()(url, options);
+      clock += options.timeout || 90000;
+      throw new Error('timeout');
+    }, { globals: { CryptoJS: { SHA256: () => hex, HmacSHA512: () => hex }, Date: { now: () => clock } } });
+    assert.ok(clock - songsAt <= 3001, `extras took ${clock - songsAt} ms`);
+    assert.deepStrictEqual(shape(got.result.data), [top, songs]);
   }
 
   // A chip and a later page: one request, no extra sections.
@@ -95,7 +113,7 @@ const { runScript } = require('../../harness/source_harness');
     assert.deepStrictEqual([...new Set(got.result.data.items.map((c) => c.kind))], ['track']);
     assert.strictEqual(got.calls.filter((c) => isApi(c.url)).length, 1);
   }
-  // A new session for the extra search, and its retry, end inside the same 12 s.
+  // A new session for the extra search, and its retry, end inside the same 3 s.
   {
     let clock = 1000;
     let refused = false;
@@ -103,11 +121,11 @@ const { runScript } = require('../../harness/source_harness');
     runScript('streaming/zingmp3-source', 'search.js', { query: 'a' }, (url, options) => {
       if (options.queries && options.queries.type === 'song') return serve()(url, options);
       seen.push(options.timeout);
-      clock += 4000;
+      clock += 1000;
       if (url.endsWith('/search/multi') && !refused) { refused = true; return { json: { err: -201 } }; }
       return serve()(url, options);
     }, { storage: { zmp3_rqid: 'old', zmp3_rqidAt: '1' }, globals: { CryptoJS: { SHA256: () => hex, HmacSHA512: () => hex }, Date: { now: () => clock } } });
-    assert.deepStrictEqual(seen, [12000, 8000, 4000]);
+    assert.deepStrictEqual(seen, [3000, 2000, 1000]);
   }
   // The unfiltered page never reads what the old version remembered under its key.
   {

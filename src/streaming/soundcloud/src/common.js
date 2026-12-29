@@ -143,7 +143,8 @@ function scrapeClientIdFromWeb(until) {
     return null;
 }
 
-function getClientId(forceFresh, until) {
+// The user's own client id, or one that worked before (unless `forceFresh`); "" when neither.
+function rememberedClientId(forceFresh) {
     // 1. Check user override in settings
     try {
         if (typeof localConfig !== "undefined" && localConfig.getItem) {
@@ -159,6 +160,12 @@ function getClientId(forceFresh, until) {
             return cached;
         }
     }
+    return "";
+}
+
+function getClientId(forceFresh, until) {
+    var known = rememberedClientId(forceFresh);
+    if (known) return known;
 
     // 3. Dynamic scrape from soundcloud.com if forceFresh
     if (forceFresh) {
@@ -193,14 +200,16 @@ function fetchWithAuth(url, options, trackAuth) {
     // If 401 Unauthorized, client_id likely expired -> scrape fresh and retry once
     if (rsp.status === 401) {
         cacheRemove("client_id");
-        var freshCid = getClientId(true, until);
-        var retryUrl = url + delimiter + "client_id=" + encodeURIComponent(freshCid);
+        clientId = getClientId(true, until);
+        var retryUrl = url + delimiter + "client_id=" + encodeURIComponent(clientId);
         if (trackAuth) {
             retryUrl += "&track_authorization=" + encodeURIComponent(trackAuth);
         }
         if (until) options.timeout = timeLeft(until);
         rsp = fetch(retryUrl, options);
     }
+    // The built-in id has worked: remember it, as a scraped one already is.
+    if (rsp.ok && clientId === FALLBACK_CLIENT_ID) cacheSet("client_id", clientId, 24 * 60 * 60 * 1000);
     return rsp;
 }
 

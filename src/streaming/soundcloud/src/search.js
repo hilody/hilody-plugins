@@ -45,7 +45,8 @@ function resolveSoundCloudUrl(url) {
     };
 }
 
-// The app stops a search after 20 s, songs and all: the extra requests end well before.
+// The extra requests share 3 s after the songs, and end by second 12: the app stops the whole search, songs and all, at 20 s.
+var EXTRA_MS = 3000;
 var EXTRA_UNTIL_MS = 12000;
 
 var KINDS = {
@@ -85,7 +86,7 @@ function extraSection(filter, layout, query, deadline) {
     var left = deadline - Date.now();
     if (left < 1000) return null;
     try {
-        var found = searchKind(filter, query, 0, 20, left);
+        var found = searchKind(filter, query, 0, 10, left);
         if (!found.failure && found.items.length) {
             return { title: KINDS[filter].title, layout: layout, items: found.items.slice(0, 10), more: { filter: filter } };
         }
@@ -99,6 +100,8 @@ function execute(input) {
     var query = trimText(input.query || "");
     var filter = trimText(input.filter || "");
     var next = input.next ? trimText(input.next) : null;
+    // Without a known client id this search may first have to find one: no extras on top of that.
+    var hadClientId = !!rememberedClientId();
 
     if (!query && !next) {
         return Response.success({ filters: [], sections: [], items: [], next: null });
@@ -195,10 +198,11 @@ function execute(input) {
                 sections[0].more = { filter: "tracks" };
             }
         }
-        if (!filter) {
+        if (!filter && hadClientId) {
+            var deadline = Math.min(extraDeadline, Date.now() + EXTRA_MS);
             // Artists first: the slower playlist search must not use up their time.
-            var artists = extraSection("users", "shelf", query, extraDeadline);
-            sections.push(extraSection("playlists", "list", query, extraDeadline), artists);
+            var artists = extraSection("users", "shelf", query, deadline);
+            sections.push(extraSection("playlists", "list", query, deadline), artists);
         }
         result = {
             filters: filters,

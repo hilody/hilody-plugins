@@ -58,8 +58,8 @@ const { runScript } = require('../../harness/audius_harness');
   }
   assert.strictEqual(run({ query: 'a' }, { tracksReply: { status: 500 } }).result.ok, false);
 
-  // The extra request gets 5 s, less near second 12, and is not sent after it.
-  for (const [songsTook, timeout] of [[0, 5000], [9000, 3000], [11500, null]]) {
+  // The extra request gets 3 s, less near second 12, and is not sent after it.
+  for (const [songsTook, timeout] of [[0, 3000], [10000, 2000], [11500, null]]) {
     let clock = 0;
     const got = runScript('streaming/audius', 'search.js', { query: 'a' }, (url, options) => {
       const reply = serve()(url, options);
@@ -69,6 +69,24 @@ const { runScript } = require('../../harness/audius_harness');
     const extras = got.calls.filter((c) => isApi(c.url)).slice(1);
     assert.deepStrictEqual(extras.map((c) => c.options.timeout), timeout ? [timeout] : []);
     assert.deepStrictEqual(shape(got.result.data).slice(0, 2), [top, songs]);
+  }
+
+  // A hung extra request costs at most 3 s, and the songs stay.
+  {
+    let clock = 0;
+    let songsAt = null;
+    const got = runScript('streaming/audius', 'search.js', { query: 'a' }, (url, options) => {
+      if (songsAt === null && url.includes('/v1/tracks/')) {
+        clock += 1000;
+        songsAt = clock;
+        return serve()(url, options);
+      }
+      if (songsAt === null) throw new Error('down');
+      clock += options.timeout || 90000;
+      throw new Error('timeout');
+    }, { globals: { Date: { now: () => clock } } });
+    assert.ok(clock - songsAt <= 3001, `extras took ${clock - songsAt} ms`);
+    assert.deepStrictEqual(shape(got.result.data), [top, songs]);
   }
 
   // A chip and a later page: one request, no extra sections.
