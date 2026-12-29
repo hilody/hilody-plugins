@@ -105,9 +105,9 @@ function execute(input) {
     }
 
     var filters = [
-        { title: "Tracks", input: "tracks" },
-        { title: "Playlists & Albums", input: "playlists" },
-        { title: "Artists", input: "users" }
+        { title: "Tracks", input: "tracks", kind: "track" },
+        { title: "Playlists & Albums", input: "playlists", kind: "playlist" },
+        { title: "Artists", input: "users", kind: "artist" }
     ];
 
     // Cache check

@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Bilibili v20** — Search also shows creators, with their own “see all”.
 - **Bandcamp v16** — Search results are split into tracks, albums, and artists or labels.
 - **Podcasts v7** — Shows and episodes in search each have their own “see all”.
+- **JioSaavn v4, LibriVox v4, NhacCuaTui v21, Relisten v3, VOV Live v3** and the plugins above — Each search filter now says what it lists (songs, albums, artists or playlists), for newer Hilody versions.
 
 ### Fixed
 - **Internet Archive v16** — Song lengths are right (4:03 no longer shows as 0:04), and each song is listed once instead of once per file format.

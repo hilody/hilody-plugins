@@ -28,6 +28,9 @@ const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'),
   const all = run({ query: 'a' }).result.data;
   assert.deepStrictEqual(shape(all), [['shelf', 'album', 2, 'shows'], ['list', 'track', 2, 'episodes']]);
   assert.deepStrictEqual(chips(all), all.filters.map((f) => f.input));
+  require('../../harness/assert_filter_kinds').assertFilterKinds(
+    { shows: 'album', episodes: 'track' },
+    (filter) => run({ query: 'a', filter }).result.data);
 
   for (const bad of [{ status: 500 }, { status: 429 }, { text: '{' }]) {
     assert.deepStrictEqual(chips(run({ query: 'a' }, { shows: bad }).result.data), ['episodes']);

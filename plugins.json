@@ -594,7 +594,7 @@
     {
       "slug": "jiosaavn",
       "name": "JioSaavn",
-      "version": 3,
+      "version": 4,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -799,7 +799,7 @@
     {
       "slug": "librivox",
       "name": "LibriVox",
-      "version": 3,
+      "version": 4,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -1058,7 +1058,7 @@
     {
       "slug": "nhaccuatui-source",
       "name": "NhacCuaTui",
-      "version": 20,
+      "version": 21,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -1293,7 +1293,7 @@
     {
       "slug": "relisten",
       "name": "Relisten",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -1531,7 +1531,7 @@
     {
       "slug": "vovlive",
       "name": "VOV Live",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [

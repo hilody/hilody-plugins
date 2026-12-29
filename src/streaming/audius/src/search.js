@@ -131,9 +131,9 @@ function execute(input) {
     }
 
     var filters = [
-        { title: "Tracks", input: "tracks" },
-        { title: "Playlists", input: "playlists" },
-        { title: "Artists", input: "users" }
+        { title: "Tracks", input: "tracks", kind: "track" },
+        { title: "Playlists", input: "playlists", kind: "playlist" },
+        { title: "Artists", input: "users", kind: "artist" }
     ];
 
     // The unfiltered page has its own prefix: its sections changed shape.

@@ -43,6 +43,17 @@ const pluginDir = path.join(__dirname, '..', '..', '..', 'src', 'streaming', 'vo
 const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'), 'utf8'));
 
 let passed = 0;
+// Each search filter declares the card its run returns.
+{
+  const { runScript } = require('../../harness/script_runner');
+  const files = '<ul class="fAjax"><li data-id="1"><a class="audio-file" data-title="T" data-source="https://a/b.mp3"></a></li></ul>';
+  const answer = (url) => (url.includes('/media/search') ? { text: files } : { json: [{ AlbumId: 1, Title: 'A' }] });
+  require('../../harness/assert_filter_kinds').assertFilterKinds(
+    { files: 'track', book: 'album', podcast: 'album', music: 'album' },
+    (filter) => runScript('streaming/vovlive', 'search.js', { query: 'a', filter }, answer).result.data);
+  console.log('✓ each search filter declares the card it returns');
+}
+
 function test(name, fn) {
   try {
     fn();
@@ -80,7 +91,7 @@ test('manifest, scripts, and icon.png', () => {
   assert.strictEqual(meta.apiVersion, 1);
   assert.strictEqual(meta.type, 'streaming');
   assert.strictEqual(meta.name, 'VOV Live');
-  assert.strictEqual(meta.version, 2);
+  assert.strictEqual(meta.version, 3);
   assert.deepStrictEqual(meta.languages, ['vi']);
   assert.ok(Array.isArray(meta.hosts));
   for (const h of ['vovlive.vn', 'www.vovlive.vn', 'cdn.vovlive.vn', '*.vovlive.vn']) {

@@ -2,9 +2,9 @@ load("common.js");
 
 function buildPageResult(items, playlists, channels, continuationToken, filter, topCard) {
     var filters = [
-        { title: "Songs & Videos", input: "videos" },
-        { title: "Playlists", input: "playlists" },
-        { title: "Channels", input: "channels" }
+        { title: "Songs & Videos", input: "videos", kind: "track" },
+        { title: "Playlists", input: "playlists", kind: "playlist" },
+        { title: "Channels", input: "channels", kind: "artist" }
     ];
 
     items = items || [];

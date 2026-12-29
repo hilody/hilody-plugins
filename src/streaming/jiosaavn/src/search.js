@@ -1,10 +1,10 @@
 load("common.js");
 
 var SEARCH_FILTERS = [
-    { title: "Songs", input: "songs" },
-    { title: "Albums", input: "albums" },
-    { title: "Playlists", input: "playlists" },
-    { title: "Artists", input: "artists" }
+    { title: "Songs", input: "songs", kind: "track" },
+    { title: "Albums", input: "albums", kind: "album" },
+    { title: "Playlists", input: "playlists", kind: "playlist" },
+    { title: "Artists", input: "artists", kind: "artist" }
 ];
 
 var PAGE_SIZE = 20;

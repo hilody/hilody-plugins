@@ -51,7 +51,7 @@ function execute(input) {
     if (failed && sections.length === 0) return Response.error(failed.error, { kind: failed.kind });
 
     return Response.success({
-        filters: [{ title: "Shows", input: "shows" }, { title: "Episodes", input: "episodes" }],
+        filters: [{ title: "Shows", input: "shows", kind: "album" }, { title: "Episodes", input: "episodes", kind: "track" }],
         sections: sections,
         items: [],
         next: null

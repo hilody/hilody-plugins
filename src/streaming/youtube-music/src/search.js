@@ -10,11 +10,11 @@ var SEARCH_PARAMS = {
     playlists: "EgeKAQQoAEABahIQBRAQEAQQAxAJEAoQFRAOEBE%3D"
 };
 var SEARCH_FILTERS = [
-    { title: "Songs", input: "songs" },
-    { title: "Videos", input: "videos" },
-    { title: "Albums", input: "albums" },
-    { title: "Artists", input: "artists" },
-    { title: "Playlists", input: "playlists" }
+    { title: "Songs", input: "songs", kind: "track" },
+    { title: "Videos", input: "videos", kind: "track" },
+    { title: "Albums", input: "albums", kind: "album" },
+    { title: "Artists", input: "artists", kind: "artist" },
+    { title: "Playlists", input: "playlists", kind: "playlist" }
 ];
 
 function columnText(row, index) {

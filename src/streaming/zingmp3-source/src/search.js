@@ -60,9 +60,9 @@ function execute(input) {
     }
 
     var filters = [
-        { title: "Bài hát", input: "songs" },
-        { title: "Playlist & Album", input: "playlists" },
-        { title: "Nghệ sĩ", input: "artists" }
+        { title: "Bài hát", input: "songs", kind: "track" },
+        { title: "Playlist & Album", input: "playlists", kind: "playlist" },
+        { title: "Nghệ sĩ", input: "artists", kind: "artist" }
     ];
 
     // The unfiltered page has its own prefix: its sections changed shape.

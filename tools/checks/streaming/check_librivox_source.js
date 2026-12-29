@@ -50,6 +50,18 @@ const pluginDir = path.join(__dirname, '..', '..', '..', 'src', 'streaming', 'li
 const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'), 'utf8'));
 
 let passed = 0;
+// Each search filter declares the card its run returns.
+{
+  const { runScript } = require('../../harness/script_runner');
+  // The web search fails, so both filters read the API.
+  const answer = (url) => (url.includes('advanced_search') ? { status: 500 }
+    : { json: { books: [{ id: '1', title: 'Emma', authors: [{ id: '2', first_name: 'Jane', last_name: 'Austen' }] }] } });
+  require('../../harness/assert_filter_kinds').assertFilterKinds(
+    { titles: 'album', authors: 'artist' },
+    (filter) => runScript('streaming/librivox', 'search.js', { query: 'Austen', filter }, answer).result.data);
+  console.log('✓ each search filter declares the card it returns');
+}
+
 function test(name, fn) {
   try {
     fn();
@@ -84,7 +96,7 @@ test('manifest, scripts, config, and icon.png', () => {
   assert.strictEqual(meta.apiVersion, 1);
   assert.strictEqual(meta.type, 'streaming');
   assert.strictEqual(meta.name, 'LibriVox');
-  assert.strictEqual(meta.version, 3);
+  assert.strictEqual(meta.version, 4);
   assert.deepStrictEqual(meta.languages, ['en', '*']);
   assert.ok(Array.isArray(meta.hosts));
   for (const h of ['librivox.org', 'archive.org', 'www.archive.org', '*.archive.org']) {

@@ -39,6 +39,9 @@ const { runScript } = require('../../harness/source_harness');
   const all = run({ query: 'a' });
   assert.deepStrictEqual(shape(all.result.data), [top, songs, ['list', 'playlist', 10, 'playlists'], ['shelf', 'artist', 10, 'artists']]);
   assert.deepStrictEqual(chips(all.result.data), all.result.data.filters.map((f) => f.input));
+  require('../../harness/assert_filter_kinds').assertFilterKinds(
+    { songs: 'track', playlists: 'playlist', artists: 'artist' },
+    (filter) => run({ query: 'a', filter }).result.data);
   assert.strictEqual(all.result.data.items.length, 3);
   assert.strictEqual(all.calls.filter((c) => isApi(c.url)).length, 2);
   const one = run({ query: 'a' }, { tracks: many(1, raw.tracks) });

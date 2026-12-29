@@ -20,6 +20,17 @@ const resolveCode = fs.readFileSync(path.join(pluginDir, 'src', 'resolve.js'), '
 const autocompleteCode = fs.readFileSync(path.join(pluginDir, 'src', 'autocomplete.js'), 'utf8');
 
 let passedTests = 0;
+// Each search filter declares the card its run returns.
+{
+  const { runScript } = require('../../harness/script_runner');
+  const card = [{ key: 'k1', name: 'N' }];
+  const answer = () => ({ json: { code: 0, data: { songs: card, playlists: card, artists: card } } });
+  require('../../harness/assert_filter_kinds').assertFilterKinds(
+    { songs: 'track', playlists: 'playlist', artists: 'artist' },
+    (filter) => runScript('streaming/nhaccuatui-source', 'search.js', { query: 'a', filter }, answer).result.data);
+  console.log('✓ each search filter declares the card it returns');
+}
+
 function test(name, fn) {
   try {
     fn();

@@ -92,9 +92,9 @@ function execute(input) {
     var nextCursor = (offset + PAGE_SIZE < filtered.length) ? String(offset + PAGE_SIZE) : null;
 
     var filters = [
-        { title: "Tracks", input: "track" },
-        { title: "Albums", input: "album" },
-        { title: "Artists / Labels", input: "artist" }
+        { title: "Tracks", input: "track", kind: "track" },
+        { title: "Albums", input: "album", kind: "album" },
+        { title: "Artists / Labels", input: "artist", kind: "artist" }
     ];
     var pageResult;
     if (filter === "track") {

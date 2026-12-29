@@ -11,9 +11,9 @@ function execute(input) {
     }
 
     var filters = [
-        { title: "Bài hát", input: "songs" },
-        { title: "Danh sách phát", input: "playlists" },
-        { title: "Nghệ sĩ", input: "artists" }
+        { title: "Bài hát", input: "songs", kind: "track" },
+        { title: "Danh sách phát", input: "playlists", kind: "playlist" },
+        { title: "Nghệ sĩ", input: "artists", kind: "artist" }
     ];
 
     var cacheKey = "s2:q:" + query + ":f:" + filter + (next ? (":n:" + next) : "");

@@ -89,6 +89,20 @@ console.log('✓ regexp takes only YouTube Music links');
   console.log('✓ search groups songs, videos, albums and playlists');
 }
 
+{
+  const rows = {
+    songs: row([[{ text: 'S' }], [artistRun]], video('ddddddddddd')),
+    videos: row([[{ text: 'V' }], [{ text: 'Video' }, dot, artistRun]], video('eeeeeeeeeee')),
+    albums: row([[{ text: 'A' }], [{ text: 'Album' }, dot, artistRun]], { navigationEndpoint: page('MPREb_sky', 'ALBUM') }),
+    artists: row([[{ text: 'N' }], [{ text: 'Artist' }]], { navigationEndpoint: page(ARTIST, 'ARTIST') }),
+    playlists: row([[{ text: 'P' }], [{ text: 'Playlist' }]], { navigationEndpoint: page('VLPL123', 'PLAYLIST') }),
+  };
+  require('../../harness/assert_filter_kinds').assertFilterKinds(
+    { songs: 'track', videos: 'track', albums: 'album', artists: 'artist', playlists: 'playlist' },
+    (filter) => run('search.js', { query: 'x', filter }, () => ({ shelf: [rows[filter]] })).data);
+  console.log('✓ each search filter declares the card it returns');
+}
+
 // Filter, paging, errors
 {
   const calls = [];

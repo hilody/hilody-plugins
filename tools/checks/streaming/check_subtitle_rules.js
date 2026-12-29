@@ -137,3 +137,14 @@ if (g3.length || goodGenres.genres.length !== 1) { console.error('valid genre fl
 
 if (bad) process.exit(1);
 console.log('ok');
+
+// A filter may declare the card its run returns; another value is a problem.
+{
+  const assert = require('assert');
+  const { checkFilters } = require('../../harness/validate_source_output');
+  const problems = [];
+  const filters = checkFilters([{ title: 'A', input: 'a', kind: 'song' }, { title: 'B', input: 'b', kind: 'album' }, { title: 'C', input: 'c' }], 'x', problems);
+  assert.deepStrictEqual(problems, ['x filter #1 (A): unknown kind "song"']);
+  assert.deepStrictEqual(filters.map((f) => f.input), ['b', 'c']);
+  console.log('✓ filter kinds are checked');
+}

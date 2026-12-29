@@ -94,8 +94,8 @@ function execute(input) {
     }
 
     var filters = [
-        { title: "Videos & Music", input: "videos" },
-        { title: "Creators / Artists", input: "users" }
+        { title: "Videos & Music", input: "videos", kind: "track" },
+        { title: "Creators / Artists", input: "users", kind: "artist" }
     ];
 
     // The unfiltered page has its own prefix: its sections changed shape.

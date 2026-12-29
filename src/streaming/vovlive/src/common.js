@@ -48,10 +48,10 @@ var VOV_GENRES = [
 ];
 
 var VOV_SEARCH_FILTERS = [
-    { title: "Tập phát thanh", input: "files" },
-    { title: "Sách nói", input: "book" },
-    { title: "Podcast", input: "podcast" },
-    { title: "Âm nhạc", input: "music" }
+    { title: "Tập phát thanh", input: "files", kind: "track" },
+    { title: "Sách nói", input: "book", kind: "album" },
+    { title: "Podcast", input: "podcast", kind: "album" },
+    { title: "Âm nhạc", input: "music", kind: "album" }
 ];
 
 function trimText(v) {

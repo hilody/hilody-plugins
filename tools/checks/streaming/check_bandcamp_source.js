@@ -20,6 +20,9 @@ const vm = require('vm');
   const all = run({ query: 'a' });
   assert.deepStrictEqual(shape(all.result.data), [['list', 'track', 20, 'track'], ['list', 'album', 10, 'album'], ['shelf', 'artist', 10, 'artist']]);
   assert.deepStrictEqual(chips(all.result.data), all.result.data.filters.map((f) => f.input));
+  require('../../harness/assert_filter_kinds').assertFilterKinds(
+    { track: 'track', album: 'album', artist: 'artist' },
+    (filter) => run({ query: 'a', filter }).result.data);
   assert.strictEqual(all.result.data.items.length, 20);
   assert.strictEqual(all.result.data.next, '20');
   assert.strictEqual(all.calls.length, 1);
