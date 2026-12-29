@@ -80,6 +80,18 @@ const { runScript } = require('../../harness/source_harness');
     assert.deepStrictEqual([...new Set(got.result.data.items.map((c) => c.kind))], ['track']);
     assert.strictEqual(got.calls.filter((c) => isApi(c.url)).length, 1);
   }
+  // Without a cookie the home page is asked again for the extra search, inside the same 12 s.
+  {
+    let clock = 0;
+    const seen = [];
+    runScript('streaming/bilibili', 'search.js', { query: 'a' }, (url, options) => {
+      clock += 3000;
+      seen.push(options.timeout);
+      if (!isApi(url)) throw new Error('down');
+      return serve()(url, options);
+    }, { globals: { Date: { now: () => clock } } });
+    assert.deepStrictEqual(seen, [undefined, undefined, 6000, 3000]);
+  }
   console.log('✓ search: one section per chip, extras are best effort, chips and pages unchanged');
 }
 

@@ -99,7 +99,12 @@ function zingSig(path, params, secret) {
     return CryptoJS.HmacSHA512(message, secret).toString();
 }
 
-function zingSession(force) {
+// The `timeout` left until `until`; none without a limit. The host ignores one under 1 ms.
+function timeLeft(until) {
+    return until ? Math.max(1, until - Date.now()) : undefined;
+}
+
+function zingSession(force, until) {
     var store = getStorage();
     if (!force && store) {
         var cached = store.getItem("zmp3_rqid");
@@ -110,6 +115,7 @@ function zingSession(force) {
     }
 
     var res = fetch(ZING_HOME, {
+        timeout: timeLeft(until),
         headers: {
             "Accept": "text/html",
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
@@ -138,7 +144,10 @@ function zingGet(path, params, timeout) {
     var secret = cfg("secretKey", "acOrvUS15XRW2o9JksiK1KgQ6Vbds8ZW");
     var version = cfg("version", "1.22.4");
 
-    var session = zingSession(false);
+    // `timeout` covers the session requests too.
+    var until = timeout ? Date.now() + timeout : 0;
+
+    var session = zingSession(false, until);
     if (session.failure) return session;
 
     var retried = false;
@@ -151,7 +160,7 @@ function zingGet(path, params, timeout) {
         queries.apiKey = apiKey;
 
         var res = fetch(ZING_API + path, {
-            timeout: timeout,
+            timeout: timeLeft(until),
             queries: queries,
             headers: {
                 "Cookie": "zmp3_rqid=" + session.rqid,
@@ -173,7 +182,7 @@ function zingGet(path, params, timeout) {
 
         if (json.err === -201 && session.cached && !retried) {
             retried = true;
-            session = zingSession(true);
+            session = zingSession(true, until);
             if (session.failure) return session;
             continue;
         }

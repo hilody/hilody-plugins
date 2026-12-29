@@ -91,6 +91,22 @@ const { runScript } = require('../../harness/soundcloud_harness');
     assert.deepStrictEqual([...new Set(got.result.data.items.map((c) => c.kind))], ['track']);
     assert.strictEqual(got.calls.filter((c) => isApi(c.url)).length, 1);
   }
+  // A new client id for an extra search, and its retry, end inside the same 12 s.
+  for (const [took, timeouts] of [[3000, [12000, 9000, 6000, 3000]], [7000, [12000, 5000, 1, 1]]]) {
+    let clock = 0;
+    let refused = false;
+    const seen = [];
+    runScript('streaming/soundcloud', 'search.js', { query: 'a' }, (url, options) => {
+      if (url.includes('/search/tracks')) return serve()(url, options);
+      seen.push(options.timeout);
+      clock += took;
+      if (url === 'https://soundcloud.com') return { text: '<script src="https://a-v2.sndcdn.com/assets/app.js">' };
+      if (url.includes('sndcdn.com')) return { text: `client_id:"${'x'.repeat(32)}"` };
+      if (!refused) { refused = true; return { status: 401, text: '' }; }
+      return serve()(url, options);
+    }, { globals: { Date: { now: () => clock } } });
+    assert.deepStrictEqual(seen, timeouts);
+  }
   console.log('✓ search: one section per chip, extras are best effort, chips and pages unchanged');
 }
 

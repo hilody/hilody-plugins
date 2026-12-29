@@ -102,9 +102,15 @@ function extractTrackId(input) {
     return "";
 }
 
-function scrapeClientIdFromWeb() {
+// The `timeout` left until `until`; none without a limit. The host ignores one under 1 ms.
+function timeLeft(until) {
+    return until ? Math.max(1, until - Date.now()) : undefined;
+}
+
+function scrapeClientIdFromWeb(until) {
     try {
         var rsp = fetch(SC_WEB_BASE, {
+            timeout: timeLeft(until),
             headers: {
                 "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
             }
@@ -120,6 +126,7 @@ function scrapeClientIdFromWeb() {
         // Inspect in reverse order (app/vendor scripts containing client_id are near the end)
         for (var i = urls.length - 1; i >= 0 && i >= urls.length - 4; i--) {
             var jsRsp = fetch(urls[i], {
+                timeout: timeLeft(until),
                 headers: {
                     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
                 }
@@ -136,7 +143,7 @@ function scrapeClientIdFromWeb() {
     return null;
 }
 
-function getClientId(forceFresh) {
+function getClientId(forceFresh, until) {
     // 1. Check user override in settings
     try {
         if (typeof localConfig !== "undefined" && localConfig.getItem) {
@@ -155,7 +162,7 @@ function getClientId(forceFresh) {
 
     // 3. Dynamic scrape from soundcloud.com if forceFresh
     if (forceFresh) {
-        var scraped = scrapeClientIdFromWeb();
+        var scraped = scrapeClientIdFromWeb(until);
         if (scraped) {
             cacheSet("client_id", scraped, 24 * 60 * 60 * 1000); // 24 hours
             return scraped;
@@ -172,6 +179,8 @@ function fetchWithAuth(url, options, trackAuth) {
     headers["User-Agent"] = headers["User-Agent"] || "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
     headers["Referer"] = headers["Referer"] || (SC_WEB_BASE + "/");
     options.headers = headers;
+    // A caller's `timeout` covers the new client id and the retry too.
+    var until = options.timeout ? Date.now() + options.timeout : 0;
 
     var clientId = getClientId(false);
     var delimiter = url.indexOf("?") === -1 ? "?" : "&";
@@ -184,11 +193,12 @@ function fetchWithAuth(url, options, trackAuth) {
     // If 401 Unauthorized, client_id likely expired -> scrape fresh and retry once
     if (rsp.status === 401) {
         cacheRemove("client_id");
-        var freshCid = getClientId(true);
+        var freshCid = getClientId(true, until);
         var retryUrl = url + delimiter + "client_id=" + encodeURIComponent(freshCid);
         if (trackAuth) {
             retryUrl += "&track_authorization=" + encodeURIComponent(trackAuth);
         }
+        if (until) options.timeout = timeLeft(until);
         rsp = fetch(retryUrl, options);
     }
     return rsp;

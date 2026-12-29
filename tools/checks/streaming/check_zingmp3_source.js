@@ -92,6 +92,20 @@ const { runScript } = require('../../harness/source_harness');
     assert.deepStrictEqual([...new Set(got.result.data.items.map((c) => c.kind))], ['track']);
     assert.strictEqual(got.calls.filter((c) => isApi(c.url)).length, 1);
   }
+  // A new session for the extra search, and its retry, end inside the same 12 s.
+  {
+    let clock = 1000;
+    let refused = false;
+    const seen = [];
+    runScript('streaming/zingmp3-source', 'search.js', { query: 'a' }, (url, options) => {
+      if (options.queries && options.queries.type === 'song') return serve()(url, options);
+      seen.push(options.timeout);
+      clock += 4000;
+      if (url.endsWith('/search/multi') && !refused) { refused = true; return { json: { err: -201 } }; }
+      return serve()(url, options);
+    }, { storage: { zmp3_rqid: 'old', zmp3_rqidAt: '1' }, globals: { CryptoJS: { SHA256: () => hex, HmacSHA512: () => hex }, Date: { now: () => clock } } });
+    assert.deepStrictEqual(seen, [12000, 8000, 4000]);
+  }
   console.log('✓ search: one section per chip, extras are best effort, chips and pages unchanged');
 }
 
