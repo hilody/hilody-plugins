@@ -26,11 +26,14 @@ for (const type of fs.readdirSync(SRC, { withFileTypes: true }).filter((d) => d.
 }
 assert.deepStrictEqual(errors, []);
 
-// The catalogues mark a source without `stream` as view only, and no other plugin.
+// The catalogues mark a source without `stream` as view only, and no other plugin. The list is
+// written out: a playing source that loses its `stream` by mistake must not pass as view only.
+const VIEW_ONLY = ['deezer', 'genie', 'jellyfin', 'melon'];
 for (const file of ['plugins.json', 'plugins-streaming.json']) {
   for (const entry of JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8')).data) {
     const { script } = JSON.parse(fs.readFileSync(path.join(SRC, entry.type, entry.slug, 'plugin.json'), 'utf8'));
-    const viewOnly = entry.type === 'streaming' && !('stream' in script);
+    const viewOnly = VIEW_ONLY.includes(entry.slug);
+    if (entry.type === 'streaming') assert.strictEqual('stream' in script, !viewOnly, `${entry.slug}: script.stream`);
     assert.deepStrictEqual(entry.features || [], viewOnly ? ['browse-only'] : [], `${file}: ${entry.slug}`);
   }
 }
