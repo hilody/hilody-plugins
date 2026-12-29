@@ -434,6 +434,25 @@
       "icon": "dist/gemini-translate/icon.png"
     },
     {
+      "slug": "genie",
+      "name": "Genie",
+      "version": 1,
+      "apiVersion": 1,
+      "type": "streaming",
+      "hosts": [
+        "www.genie.co.kr",
+        "image.genie.co.kr"
+      ],
+      "path": "dist/genie/plugin.zip",
+      "description": "Browse-only preview of Genie search, charts, albums and artists.",
+      "languages": [
+        "*"
+      ],
+      "features": [
+        "browse-only"
+      ]
+    },
+    {
       "slug": "genie-info",
       "name": "Genie Info",
       "version": 1,

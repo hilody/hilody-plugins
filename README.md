@@ -54,7 +54,7 @@ Official plugin repository for [Hilody](https://github.com/hilody/hilody) — co
 | Vocaloid Lyrics Wiki | None | Vocaloid, CeVIO and Utaite lyrics with ruby and Romaji |
 | ZingMP3 | None | Synced LRC, word-by-word when available (Vietnamese) |
 
-### Streaming (26)
+### Streaming (27)
 
 | Plugin | Setup | Notes |
 | :--- | :--- | :--- |
@@ -64,6 +64,7 @@ Official plugin repository for [Hilody](https://github.com/hilody/hilody) — co
 | Bilibili | None | DASH AAC audio, search, explore, genres |
 | ccMixter | None | Creative Commons remixes, vocals & electronic MP3 |
 | Frostedsakura Stash | None | VTuber ASMR & audio archive (OpenList API) |
+| Genie | None | Browse-only preview of Genie search, charts, albums and artists. |
 | Internet Archive | None | Live concerts, classical, podcasts, audiobooks |
 | Jamendo Music | None | Independent Creative Commons music, MP3 320 kbps |
 | Jellyfin | HTTPS server and user access token (plain text) | Browse only, requires a newer Hilody. Use a non-admin account and clear the token before changing servers. |

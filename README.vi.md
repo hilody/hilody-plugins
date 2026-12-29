@@ -54,7 +54,7 @@ Kho plugin chính thức cho [Hilody](https://github.com/hilody/hilody) — bao 
 | Vocaloid Lyrics Wiki | Không | Lời Vocaloid, CeVIO và Utaite kèm furigana và Romaji |
 | ZingMP3 | Không | Lời đồng bộ LRC, từng chữ nếu có (nhạc Việt) |
 
-### Phát nhạc trực tuyến — Streaming (26)
+### Phát nhạc trực tuyến — Streaming (27)
 
 | Plugin | Yêu cầu | Mô tả |
 | :--- | :--- | :--- |
@@ -64,6 +64,7 @@ Kho plugin chính thức cho [Hilody](https://github.com/hilody/hilody) — bao 
 | Bilibili | Không | Âm thanh DASH AAC, tìm kiếm, khám phá, thể loại |
 | ccMixter | Không | Nhạc Creative Commons, remix & điện tử, MP3 trực tiếp |
 | Frostedsakura Stash | Không | Kho VTuber ASMR & audio (OpenList API) |
+| Genie | Không | Bản thử nghiệm chỉ xem, có tìm kiếm, bảng xếp hạng, album và nghệ sĩ. |
 | Internet Archive | Không | Bản thu lịch sử, hòa nhạc, nhạc cổ điển, podcast, sách nói |
 | Jamendo Music | Không | Nhạc độc lập Creative Commons, MP3 320 kbps |
 | Jellyfin | Máy chủ HTTPS và token người dùng (lưu dạng văn bản) | Chỉ xem, cần Hilody mới hơn. Dùng tài khoản không có quyền quản trị và xoá token trước khi đổi máy chủ. |
