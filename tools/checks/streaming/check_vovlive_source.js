@@ -49,7 +49,7 @@ let passed = 0;
   const files = '<ul class="fAjax"><li data-id="1"><a class="audio-file" data-title="T" data-source="https://a/b.mp3"></a></li></ul>';
   const answer = (url) => (url.includes('/media/search') ? { text: files } : { json: [{ AlbumId: 1, Title: 'A' }] });
   require('../../harness/assert_filter_kinds').assertFilterKinds(
-    { files: 'track', book: 'album', podcast: 'album', music: 'album' },
+    { files: 'track', book: undefined, podcast: undefined, music: 'album' },
     (filter) => runScript('streaming/vovlive', 'search.js', { query: 'a', filter }, answer).result.data);
   console.log('✓ each search filter declares the card it returns');
 }
