@@ -29,6 +29,16 @@ assert.deepStrictEqual(errors, []);
 // The catalogues mark a source without `stream` as view only, and no other plugin. The list is
 // written out: a playing source that loses its `stream` by mistake must not pass as view only.
 const VIEW_ONLY = ['deezer', 'genie', 'jellyfin', 'melon'];
+// Not offered in any catalogue while their songs cannot be played (HIDDEN in tools/build.py).
+const HIDDEN = ['deezer', 'genie', 'jellyfin', 'melon'];
+for (const slug of VIEW_ONLY) {
+  const { script } = JSON.parse(fs.readFileSync(path.join(SRC, 'streaming', slug, 'plugin.json'), 'utf8'));
+  assert.ok(!('stream' in script), `${slug}: script.stream`);
+}
+for (const file of ['plugins.json', 'plugins-basic.json', 'plugins-streaming.json']) {
+  const listed = JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8')).data.map((entry) => entry.slug);
+  assert.deepStrictEqual(listed.filter((slug) => HIDDEN.includes(slug)), [], `${file}: hidden sources`);
+}
 for (const file of ['plugins.json', 'plugins-streaming.json']) {
   for (const entry of JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8')).data) {
     const { script } = JSON.parse(fs.readFileSync(path.join(SRC, entry.type, entry.slug, 'plugin.json'), 'utf8'));
