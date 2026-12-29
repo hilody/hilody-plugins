@@ -4,7 +4,7 @@
     "type": "metadata",
     "name": "LRCLIB Info",
     "author": "hilody",
-    "version": 2,
+    "version": 3,
     "hosts": ["lrclib.net"],
     "webPage": "https://lrclib.net/",
     "languages": ["*"],
