@@ -4,8 +4,8 @@
     {
       "name": "Hilody skin",
       "description": {
-        "vi": "Kiểu thanh tua do Hilody làm.",
-        "en": "Seek bar styles made by Hilody."
+        "vi": "Kiểu thanh tua và kiểu lời bài hát do Hilody làm.",
+        "en": "Seek bar and lyrics styles made by Hilody."
       },
       "contains": ["skin"],
       "url": "https://raw.githubusercontent.com/hilody/hilody-plugins/main/skins/skins.json",
