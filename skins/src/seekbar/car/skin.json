@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "id": "car",
-  "version": 5,
+  "version": 6,
   "name": "Xe dạo phố",
   "author": "hilody",
-  "license": "CC0-1.0",
+  "license": "MIT",
   "description": "Chiếc xe hơi cổ điển bon bon trên thanh mảnh, bánh xe quay tròn theo bài hát.",
   "preview": {
     "seekbar": {

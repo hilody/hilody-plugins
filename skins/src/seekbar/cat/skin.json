@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "id": "cat",
-  "version": 4,
+  "version": 5,
   "name": "Mèo đi dạo",
   "author": "hilody",
-  "license": "CC0-1.0",
+  "license": "MIT",
   "description": "Mèo con bước thong dong trên thanh mảnh, cuộn mình nằm ngủ khi tạm dừng.",
   "preview": {
     "seekbar": {

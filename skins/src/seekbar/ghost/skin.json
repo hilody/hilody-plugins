@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "id": "ghost",
-  "version": 4,
+  "version": 5,
   "name": "Bóng ma nhỏ",
   "author": "hilody",
-  "license": "CC0-1.0",
+  "license": "MIT",
   "description": "Bóng ma đáng yêu nhấp nhô bay lơ lửng trên đường sóng lượn huyền bí.",
   "preview": {
     "seekbar": {

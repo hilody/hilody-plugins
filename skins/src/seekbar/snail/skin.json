@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "id": "snail",
-  "version": 3,
+  "version": 4,
   "name": "Ốc sên",
   "author": "hilody",
-  "license": "CC0-1.0",
+  "license": "MIT",
   "description": "Ốc sên bò để lại vệt nhầy, màu cố định không theo theme.",
   "preview": {
     "seekbar": {

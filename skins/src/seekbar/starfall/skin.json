@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "id": "starfall",
-  "version": 5,
+  "version": 6,
   "name": "Mưa sao băng",
   "author": "hilody",
-  "license": "CC0-1.0",
+  "license": "MIT",
   "description": "Đường sóng vàng kim cùng những ngôi sao lấp lánh bay ra khi phát nhạc.",
   "preview": {
     "seekbar": {

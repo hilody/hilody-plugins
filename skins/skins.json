@@ -8,17 +8,17 @@
     {
       "id": "anime",
       "name": "Anime",
-      "version": 1,
+      "version": 2,
       "schema": 1,
       "author": "hilody",
       "description": "Chiều sân thượng: khung trong, chân dung lớn đứng sau khung, trời mây.",
-      "license": "CC0-1.0",
+      "license": "MIT",
       "parts": [
         "lyrics"
       ],
       "path": "dist/anime/skin.zip",
-      "size": 92957,
-      "sha256": "6968bd6fdebc825063b3215c3cecf97cb6a6ccc17af4123450d554071b62c88c",
+      "size": 92959,
+      "sha256": "283fac095438dc7c9f1bdf3e8883697b41c231c7f9636266b1af0da7a2c354e2",
       "preview": {
         "lyrics": {
           "light": "dist/anime/lyrics-light.webp",
@@ -29,17 +29,17 @@
     {
       "id": "aurora",
       "name": "Cực quang",
-      "version": 2,
+      "version": 3,
       "schema": 1,
       "author": "hilody",
       "description": "Dạng sóng phản chiếu hai cực, chuyển màu xanh ngọc sang tím, phát sáng huyền ảo.",
-      "license": "CC0-1.0",
+      "license": "MIT",
       "parts": [
         "seekbar"
       ],
       "path": "dist/aurora/skin.zip",
-      "size": 17365,
-      "sha256": "65e772ca4321d8e2493f46eb88ec1004c9d9a536b88b5ca9e77eca4cf06f787b",
+      "size": 17366,
+      "sha256": "a3ca0dbe3f8454f27350653791e39084bd4ce87e9ff35df259eea14339b2fee3",
       "preview": {
         "seekbar": {
           "light": "dist/aurora/seekbar-light.webp",
@@ -50,17 +50,17 @@
     {
       "id": "aurora-strands",
       "name": "Dải cực quang",
-      "version": 1,
+      "version": 2,
       "schema": 1,
       "author": "hilody",
       "description": "Bốn sợi sóng phát sáng chuyển màu xanh ngọc sang tím, nhún nhịp theo âm nhạc.",
-      "license": "CC0-1.0",
+      "license": "MIT",
       "parts": [
         "seekbar"
       ],
       "path": "dist/aurora-strands/skin.zip",
-      "size": 13137,
-      "sha256": "ff8eb286ec29a67c5ac59b8b6e5bd8ace43cf21f01a616d0bb266f38bf933aa6",
+      "size": 13139,
+      "sha256": "2c21f356c27a62da6b36b3eeee269a993ca009322eaaec69d62c81e837b9987b",
       "preview": {
         "seekbar": {
           "light": "dist/aurora-strands/seekbar-light.webp",
@@ -71,17 +71,17 @@
     {
       "id": "autumn",
       "name": "Mùa thu lá bay",
-      "version": 4,
+      "version": 5,
       "schema": 1,
       "author": "hilody",
       "description": "Thanh phát sắc màu mùa thu ấm áp cùng những chiếc lá phong khẽ chao liệng.",
-      "license": "CC0-1.0",
+      "license": "MIT",
       "parts": [
         "seekbar"
       ],
       "path": "dist/autumn/skin.zip",
-      "size": 7610,
-      "sha256": "3605fef4dcf0c85970a79497a7d4660049f1ac4c7bd304f4b6b869f690c9b8dc",
+      "size": 7606,
+      "sha256": "10a1f0d5a6629b23a94e2c55b177373c0a020d42017cea1d2cdb6d6a5766add7",
       "preview": {
         "seekbar": {
           "light": "dist/autumn/seekbar-light.webp",
@@ -92,17 +92,17 @@
     {
       "id": "bakery",
       "name": "Tiệm bánh",
-      "version": 1,
+      "version": 2,
       "schema": 1,
       "author": "hilody",
       "description": "Kem ấm, dòng đang hát là viên kẹo, con trỏ quả dâu.",
-      "license": "CC0-1.0",
+      "license": "MIT",
       "parts": [
         "lyrics"
       ],
       "path": "dist/bakery/skin.zip",
-      "size": 17844,
-      "sha256": "0594ef69ececb1312aab0bc2b6dede5b665e153940d8d51f0d565a8798c68653",
+      "size": 17845,
+      "sha256": "76554346067e2b570cbcada184e9f416d638d3daad84464465340d2216f8fb6a",
       "preview": {
         "lyrics": {
           "light": "dist/bakery/lyrics.webp",
@@ -113,17 +113,17 @@
     {
       "id": "board",
       "name": "Bảng giờ ga",
-      "version": 1,
+      "version": 2,
       "schema": 1,
       "author": "hilody",
       "description": "Chữ đều cột như bảng giờ tàu, đường ray cam.",
-      "license": "CC0-1.0",
+      "license": "MIT",
       "parts": [
         "lyrics"
       ],
       "path": "dist/board/skin.zip",
-      "size": 27543,
-      "sha256": "25b56f03d66485437294c0df5c9e954c1052229baf410039daf5e634bb4e45b6",
+      "size": 27545,
+      "sha256": "009e85c72288868e454adbbe6b3a2659acc00cc9315acb982f852619568a2e85",
       "preview": {
         "lyrics": {
           "light": "dist/board/lyrics-light.webp",
@@ -134,17 +134,17 @@
     {
       "id": "bouncing-ball",
       "name": "Bóng nảy",
-      "version": 1,
+      "version": 2,
       "schema": 1,
       "author": "hilody",
       "description": "Đốm tròn nảy trên từng chữ đang hát, màu theo app.",
-      "license": "CC0-1.0",
+      "license": "MIT",
       "parts": [
         "lyrics"
       ],
       "path": "dist/bouncing-ball/skin.zip",
-      "size": 24008,
-      "sha256": "8c9ead46e88c5378e5266ef8f54be7f0f5d4d043615b88bd405bcccbea0750c3",
+      "size": 24011,
+      "sha256": "ee5aa749ddc68d8fb73c4841728c41d3e3fe16a2ae901ffc302aa0c4838a8e5b",
       "preview": {
         "lyrics": {
           "light": "dist/bouncing-ball/lyrics-light.webp",
@@ -155,17 +155,17 @@
     {
       "id": "brushstroke",
       "name": "Nét son",
-      "version": 1,
+      "version": 2,
       "schema": 1,
       "author": "hilody",
       "description": "Bút lông phủ màu ngọc lên nét phác núi và điểm một mặt trời son.",
-      "license": "CC0-1.0",
+      "license": "MIT",
       "parts": [
         "seekbar"
       ],
       "path": "dist/brushstroke/skin.zip",
-      "size": 35467,
-      "sha256": "fa028adc7c2686f04f00c81a5ca13a176d7ad50c70cdd300f5aafcaa60be2c14",
+      "size": 35466,
+      "sha256": "012f54acaafe824352b8929aa6b62d91af7b39f451cd5d2a8fb35e7a258dbe6d",
       "preview": {
         "seekbar": {
           "light": "dist/brushstroke/seekbar-light.webp",
@@ -176,17 +176,17 @@
     {
       "id": "bubble",
       "name": "Bọt khí",
-      "version": 4,
+      "version": 5,
       "schema": 1,
       "author": "hilody",
       "description": "Hàng chấm ngọc bích, bọt khí trong trẻo nổi lên từ thanh phát nhạc.",
-      "license": "CC0-1.0",
+      "license": "MIT",
       "parts": [
         "seekbar"
       ],
       "path": "dist/bubble/skin.zip",
-      "size": 26531,
-      "sha256": "035450e089cb3cb1d0f1bf862a70d35671ccff88c22d3a2fbb551914c7d190a9",
+      "size": 26530,
+      "sha256": "f59ff5cdd4ec9d4e63e6242d6ce94e774c69fbddc368735956cd7bff038e57bd",
       "preview": {
         "seekbar": {
           "light": "dist/bubble/seekbar-light.webp",
@@ -197,17 +197,17 @@
     {
       "id": "car",
       "name": "Xe dạo phố",
-      "version": 5,
+      "version": 6,
       "schema": 1,
       "author": "hilody",
       "description": "Chiếc xe hơi cổ điển bon bon trên thanh mảnh, bánh xe quay tròn theo bài hát.",
-      "license": "CC0-1.0",
+      "license": "MIT",
       "parts": [
         "seekbar"
       ],
       "path": "dist/car/skin.zip",
-      "size": 6712,
-      "sha256": "89aec91d0891137bb91cb5df003b2ce2771527c07bdb6afa5d684a05659e7a52",
+      "size": 6710,
+      "sha256": "5ae47cb030c4e6ec9ac91b77374302163b458f442223b8b099aef5ca8d7aacef",
       "preview": {
         "seekbar": {
           "light": "dist/car/seekbar-light.webp",
@@ -218,17 +218,17 @@
     {
       "id": "cassette",
       "name": "Băng cát-xét",
-      "version": 4,
+      "version": 5,
       "schema": 1,
       "author": "hilody",
       "description": "Cuộn băng cát-xét hoài niệm quay bánh răng khi phát nhạc, đứng lại khi dừng.",
-      "license": "CC0-1.0",
+      "license": "MIT",
       "parts": [
         "seekbar"
       ],
       "path": "dist/cassette/skin.zip",
-      "size": 7148,
-      "sha256": "a23e41bb8b4140eb51887dd87ce67fb06a85f57723dcc7210792eefcaee6bf21",
+      "size": 7146,
+      "sha256": "d08f219454940378f22c3828a19f7b1a9c7a3952d89ad575913765fa2943fb06",
       "preview": {
         "seekbar": {
           "light": "dist/cassette/seekbar-light.webp",
@@ -239,17 +239,17 @@
     {
       "id": "cat",
       "name": "Mèo đi dạo",
-      "version": 4,
+      "version": 5,
       "schema": 1,
       "author": "hilody",
       "description": "Mèo con bước thong dong trên thanh mảnh, cuộn mình nằm ngủ khi tạm dừng.",
-      "license": "CC0-1.0",
+      "license": "MIT",
       "parts": [
         "seekbar"
       ],
       "path": "dist/cat/skin.zip",
-      "size": 14940,
-      "sha256": "3272b00722d21d858eab7835e24fbe9ae6bae41d185138054746a96255c4c1f7",
+      "size": 14937,
+      "sha256": "cf994a4b990c7b1c33acee53d24c3dff8c9e0038b9cdcc7aae4c06bab709d299",
       "preview": {
         "seekbar": {
           "light": "dist/cat/seekbar-light.webp",
@@ -260,17 +260,17 @@
     {
       "id": "code",
       "name": "Viết code",
-      "version": 1,
+      "version": 2,
       "schema": 1,
       "author": "hilody",
       "description": "Mỗi câu gõ ra như một dòng lệnh, có số dòng, màu theo app.",
-      "license": "CC0-1.0",
+      "license": "MIT",
       "parts": [
         "lyrics"
       ],
       "path": "dist/code/skin.zip",
       "size": 26017,
-      "sha256": "05bcf94ca61f282e53a69c8684b5750677eb8eaaa37f4623a08f9a37d66daf54",
+      "sha256": "1569fd0eb680b5133698da99d538c64301aead35c3bd18a9e79174405dc14f20",
       "preview": {
         "lyrics": {
           "light": "dist/code/lyrics-light.webp",
@@ -281,17 +281,17 @@
     {
       "id": "coffee",
       "name": "Tách cà phê",
-      "version": 3,
+      "version": 4,
       "schema": 1,
       "author": "hilody",
       "description": "Tách cà phê ấm áp trượt trên thanh phát, làn khói thơm dịu nhẹ toả lên.",
-      "license": "CC0-1.0",
+      "license": "MIT",
       "parts": [
         "seekbar"
       ],
       "path": "dist/coffee/skin.zip",
-      "size": 4653,
-      "sha256": "fa7d3382a80db615105a777a3e6380eda38c5e070123adf7ab0d4d6d1319ec45",
+      "size": 4650,
+      "sha256": "ff2f44851e26c999fc9432d5a9332144cfca9b075914e27aef015464f47ee4a4",
       "preview": {
         "seekbar": {
           "light": "dist/coffee/seekbar-light.webp",
@@ -302,17 +302,17 @@
     {
       "id": "firefly",
       "name": "Đom đóm",
-      "version": 3,
+      "version": 4,
       "schema": 1,
       "author": "hilody",
       "description": "Hàng chấm ngọc phát sáng cùng đàn đom đóm dạ quang lập loè bay lượn.",
-      "license": "CC0-1.0",
+      "license": "MIT",
       "parts": [
         "seekbar"
       ],
       "path": "dist/firefly/skin.zip",
-      "size": 18511,
-      "sha256": "4874ef46752b840177555d489e6e4fbad8357f866d9542e874893189edddb451",
+      "size": 18510,
+      "sha256": "f14ef8e51b9429e815c292448f38c4c800459afab5e3cc1b2a84074714b689aa",
       "preview": {
         "seekbar": {
           "light": "dist/firefly/seekbar-light.webp",
@@ -323,17 +323,17 @@
     {
       "id": "firefly-strands",
       "name": "Dải đom đóm",
-      "version": 1,
+      "version": 2,
       "schema": 1,
       "author": "hilody",
       "description": "Hai sợi ánh sáng vàng ấm gom vào điểm tròn nhún theo nhạc cùng đàn đom đóm bay lên.",
-      "license": "CC0-1.0",
+      "license": "MIT",
       "parts": [
         "seekbar"
       ],
       "path": "dist/firefly-strands/skin.zip",
-      "size": 13386,
-      "sha256": "c03d2243dab2fd732752a37bb66e7cbe35fd6e28702257cb3fb8141133d1e33f",
+      "size": 13387,
+      "sha256": "189fc83f5109dd380ae49573ec7862a68107b4e28565a595874a656e943cd070",
       "preview": {
         "seekbar": {
           "light": "dist/firefly-strands/seekbar-light.webp",
@@ -344,17 +344,17 @@
     {
       "id": "fish",
       "name": "Cá bơi",
-      "version": 4,
+      "version": 5,
       "schema": 1,
       "author": "hilody",
       "description": "Chú cá nhỏ vẫy đuôi bơi lượn trên dòng nước êm đềm theo điệu nhạc.",
-      "license": "CC0-1.0",
+      "license": "MIT",
       "parts": [
         "seekbar"
       ],
       "path": "dist/fish/skin.zip",
-      "size": 11596,
-      "sha256": "6e3bc57a69bf09679cfea257793a7b25162d4b1df92941a1016b1ac5f624318e",
+      "size": 11598,
+      "sha256": "64d32bd64d049364d69c5a1aa45b4dec4a64c2c07b8ba4a7e9c5be5470704e73",
       "preview": {
         "seekbar": {
           "light": "dist/fish/seekbar-light.webp",
@@ -365,17 +365,17 @@
     {
       "id": "flame",
       "name": "Ngọn lửa",
-      "version": 4,
+      "version": 5,
       "schema": 1,
       "author": "hilody",
       "description": "Vạch sóng đổi màu theo độ cao từ vàng sang đỏ rực, tia lửa bập bùng bay lên.",
-      "license": "CC0-1.0",
+      "license": "MIT",
       "parts": [
         "seekbar"
       ],
       "path": "dist/flame/skin.zip",
-      "size": 16832,
-      "sha256": "83ec3014fb890c478b612a970409de2499d1361118bce69ddce358ccac0c6aee",
+      "size": 16831,
+      "sha256": "1a4cc849e31b1e4fcf597e3c321bfcde7c5dcc067e1911c8bd99b241a7825ac1",
       "preview": {
         "seekbar": {
           "light": "dist/flame/seekbar-light.webp",
@@ -386,17 +386,17 @@
     {
       "id": "garden",
       "name": "Vườn hoa",
-      "version": 3,
+      "version": 4,
       "schema": 1,
       "author": "hilody",
       "description": "Bình tưới đi qua, mầm cây nở thành hoa.",
-      "license": "CC0-1.0",
+      "license": "MIT",
       "parts": [
         "seekbar"
       ],
       "path": "dist/garden/skin.zip",
-      "size": 61873,
-      "sha256": "14ac3110aee95625615d5cb67043eb8326a7612a32676e33a2791767cbb5dee2",
+      "size": 61872,
+      "sha256": "833c7b0266c1e07886db9e0396894477251a778c0d7a7cb9cf648e02c121ac21",
       "preview": {
         "seekbar": {
           "light": "dist/garden/seekbar-light.webp",
@@ -407,17 +407,17 @@
     {
       "id": "ghost",
       "name": "Bóng ma nhỏ",
-      "version": 4,
+      "version": 5,
       "schema": 1,
       "author": "hilody",
       "description": "Bóng ma đáng yêu nhấp nhô bay lơ lửng trên đường sóng lượn huyền bí.",
-      "license": "CC0-1.0",
+      "license": "MIT",
       "parts": [
         "seekbar"
       ],
       "path": "dist/ghost/skin.zip",
-      "size": 11155,
-      "sha256": "5e33cac650171a35cdaeb3374c4d8b2a3c38a1144a556daa22388645ad196b04",
+      "size": 11153,
+      "sha256": "9231277c421f9343695cfdc250a16d3f4787ed65f6172175067c09ca3763b06c",
       "preview": {
         "seekbar": {
           "light": "dist/ghost/seekbar-light.webp",
@@ -428,17 +428,17 @@
     {
       "id": "glass",
       "name": "Kính màu",
-      "version": 1,
+      "version": 2,
       "schema": 1,
       "author": "hilody",
       "description": "Ngọn nến đi tới đâu, cửa kính rực màu tới đó.",
-      "license": "CC0-1.0",
+      "license": "MIT",
       "parts": [
         "seekbar"
       ],
       "path": "dist/glass/skin.zip",
       "size": 53117,
-      "sha256": "f9c15e2e910ecb3a69e091aee50683b4d7c544423fffd7ed6c2d85b86c7c48cf",
+      "sha256": "5b92c49b9ea92977b0ba0528b1610522c7f177c275b33d300e60aa0df3a6cd5c",
       "preview": {
         "seekbar": {
           "light": "dist/glass/seekbar-light.webp",
@@ -449,17 +449,17 @@
     {
       "id": "hanoi",
       "name": "Phố Hà Nội",
-      "version": 1,
+      "version": 2,
       "schema": 1,
       "author": "hilody",
       "description": "Xe hoa đi qua, phố nét mực được tô màu.",
-      "license": "CC0-1.0",
+      "license": "MIT",
       "parts": [
         "seekbar"
       ],
       "path": "dist/hanoi/skin.zip",
-      "size": 47588,
-      "sha256": "0e1f6343df99f2fd6f5309a02e5df291a2f157e29c7572ce8c997c1d708cdac6",
+      "size": 47586,
+      "sha256": "e7156e4c4ede8c810fc6c1b8892e451c0ef9f1fd4ab1a8c4435dac1fe7fd3927",
       "preview": {
         "seekbar": {
           "light": "dist/hanoi/seekbar-light.webp",
@@ -470,17 +470,17 @@
     {
       "id": "heartbeat",
       "name": "Nhịp tim",
-      "version": 4,
+      "version": 5,
       "schema": 1,
       "author": "hilody",
       "description": "Đường lượn nhịp nhàng theo điệu nhạc, trái tim nhỏ bay bổng.",
-      "license": "CC0-1.0",
+      "license": "MIT",
       "parts": [
         "seekbar"
       ],
       "path": "dist/heartbeat/skin.zip",
-      "size": 10947,
-      "sha256": "6cd24fd008e29321a8e42a6aba2fc6256d7a35c7bf6c2f2df6cc065e436ace25",
+      "size": 10945,
+      "sha256": "3fdef84a08011426b2752b06932e917d9309328bb4a60f453f14d246e2773977",
       "preview": {
         "seekbar": {
           "light": "dist/heartbeat/seekbar-light.webp",
@@ -491,17 +491,17 @@
     {
       "id": "lantern",
       "name": "Đèn lồng Hội An",
-      "version": 1,
+      "version": 2,
       "schema": 1,
       "author": "hilody",
       "description": "Dây đèn lồng trên phố cổ, bài chạy tới đâu đèn sáng tới đó.",
-      "license": "CC0-1.0",
+      "license": "MIT",
       "parts": [
         "seekbar"
       ],
       "path": "dist/lantern/skin.zip",
-      "size": 83897,
-      "sha256": "a48cba732361c41b294b18606ac8b3ae9487039595b1f600750c07d90c680a48",
+      "size": 83898,
+      "sha256": "9622401640afb33328067afe846e75e8d4fac0f4b9eebc4df5e1b098d027c175",
       "preview": {
         "seekbar": {
           "light": "dist/lantern/seekbar-light.webp",
@@ -512,17 +512,17 @@
     {
       "id": "letter",
       "name": "Thư tay",
-      "version": 1,
+      "version": 2,
       "schema": 1,
       "author": "hilody",
       "description": "Hai người viết thư cho nhau: mực xanh và mực đỏ, chữ có chân.",
-      "license": "CC0-1.0",
+      "license": "MIT",
       "parts": [
         "lyrics"
       ],
       "path": "dist/letter/skin.zip",
-      "size": 32605,
-      "sha256": "5245e2e25c850467ff07e186f7c1ef60ef04f67b8e825bb58623b058dc014b2f",
+      "size": 32603,
+      "sha256": "f9487254542214bbaf19130ca34ff8239165c0d9215ffe6113bb7b65b40beb51",
       "preview": {
         "lyrics": {
           "light": "dist/letter/lyrics-light.webp",
@@ -533,17 +533,17 @@
     {
       "id": "lotus",
       "name": "Hồ sen",
-      "version": 1,
+      "version": 2,
       "schema": 1,
       "author": "hilody",
       "description": "Cá koi bơi tới đâu, nụ sen nở tới đó.",
-      "license": "CC0-1.0",
+      "license": "MIT",
       "parts": [
         "seekbar"
       ],
       "path": "dist/lotus/skin.zip",
-      "size": 33520,
-      "sha256": "b2b541ed2c802c20a291f7695ba229810a2ef06e148abb952c2188e935fc2dbf",
+      "size": 33521,
+      "sha256": "02946a4f40f8a320a753a39dc90c7af29e97ad683a50790d065726803cff6143",
       "preview": {
         "seekbar": {
           "light": "dist/lotus/seekbar-light.webp",
@@ -554,17 +554,17 @@
     {
       "id": "matrix",
       "name": "Ma trận xanh",
-      "version": 4,
+      "version": 5,
       "schema": 1,
       "author": "hilody",
       "description": "Vạch sóng phong cách cyberpunk xanh neon rực rỡ, mưa ký tự rơi khắp thanh theo nhạc.",
-      "license": "CC0-1.0",
+      "license": "MIT",
       "parts": [
         "seekbar"
       ],
       "path": "dist/matrix/skin.zip",
-      "size": 24023,
-      "sha256": "4c18cccdb051837f1e9bf3589e275fa273b7bb60cf242156fb689d0e6e9662c0",
+      "size": 24020,
+      "sha256": "47b2b9c12b9d1eff1c9dc2272e590d41e4854e53a5ac3f46d1cd83ff48eb6a7d",
       "preview": {
         "seekbar": {
           "light": "dist/matrix/seekbar-light.webp",
@@ -575,17 +575,17 @@
     {
       "id": "nebula-strands",
       "name": "Tinh vân",
-      "version": 3,
+      "version": 4,
       "schema": 1,
       "author": "hilody",
       "description": "Bốn sợi sóng đổi sắc từng sợi gom qua ngôi sao phát sáng cùng bụi sao lấp lánh.",
-      "license": "CC0-1.0",
+      "license": "MIT",
       "parts": [
         "seekbar"
       ],
       "path": "dist/nebula-strands/skin.zip",
-      "size": 125706,
-      "sha256": "705ffbbea9f868242c90ffdf7fd5c77604713996932d7cd5fe21f637d6d364ae",
+      "size": 125704,
+      "sha256": "4b010dde0f5020c59dd4dfed39590bd5ce81fa2fedce3f35ad463b47f91d9224",
       "preview": {
         "seekbar": {
           "light": "dist/nebula-strands/seekbar-light.webp",
@@ -596,17 +596,17 @@
     {
       "id": "neon",
       "name": "Neon",
-      "version": 2,
+      "version": 3,
       "schema": 1,
       "author": "hilody",
       "description": "Vạch dày, hồng sang xanh, phát sáng. Không có ảnh, chỉ khai báo.",
-      "license": "CC0-1.0",
+      "license": "MIT",
       "parts": [
         "seekbar"
       ],
       "path": "dist/neon/skin.zip",
-      "size": 14676,
-      "sha256": "234f7c84e374a6c2f6ec66121f5feee1b45c1bcf64a2bb529d8b450822e8f8fe",
+      "size": 14673,
+      "sha256": "8e4f8bdd70ab8a3cbe2399101f0ca180f9152ab5a7a4daefded56aa798bc72d8",
       "preview": {
         "seekbar": {
           "light": "dist/neon/seekbar-light.webp",
@@ -617,17 +617,17 @@
     {
       "id": "neon-night",
       "name": "Đêm neon",
-      "version": 1,
+      "version": 2,
       "schema": 1,
       "author": "hilody",
       "description": "Tím hồng, có quầng sáng và hình pixel.",
-      "license": "CC0-1.0",
+      "license": "MIT",
       "parts": [
         "lyrics"
       ],
       "path": "dist/neon-night/skin.zip",
-      "size": 16958,
-      "sha256": "e7bebcca171fb6577cea4af8269d59fa239ba81411fdc8ef882adbb6c1851eca",
+      "size": 16957,
+      "sha256": "4c2b8bd8df33884215f6b1779eeb14a747b260649275a8978ef3e5ca1787d433",
       "preview": {
         "lyrics": {
           "light": "dist/neon-night/lyrics.webp",
@@ -638,17 +638,17 @@
     {
       "id": "notes",
       "name": "Nốt nhạc",
-      "version": 4,
+      "version": 5,
       "schema": 1,
       "author": "hilody",
       "description": "Đường lượn theo nhạc, nốt nhạc bay ra từ đầu thanh.",
-      "license": "CC0-1.0",
+      "license": "MIT",
       "parts": [
         "seekbar"
       ],
       "path": "dist/notes/skin.zip",
-      "size": 8110,
-      "sha256": "e7a5f15be4f59797ec230416d048b477dbcea6c5a55da72290acc1a132d3a225",
+      "size": 8108,
+      "sha256": "36de4b0bdf9f4f551fdbea751d3e98292fb9a0ec1048eb6fb4795a0d6651edea",
       "preview": {
         "seekbar": {
           "light": "dist/notes/seekbar-light.webp",
@@ -659,17 +659,17 @@
     {
       "id": "ocean",
       "name": "Sóng biển",
-      "version": 2,
+      "version": 3,
       "schema": 1,
       "author": "hilody",
       "description": "Con sóng đại dương chuyển sắc từ xanh thẳm lên bọt sóng sáng, tung bọt nước khi phát nhạc.",
-      "license": "CC0-1.0",
+      "license": "MIT",
       "parts": [
         "seekbar"
       ],
       "path": "dist/ocean/skin.zip",
       "size": 16697,
-      "sha256": "b611a78498da5c330c6dcdb90164e0dc28de0be121b85d7ace172c276d26c54c",
+      "sha256": "a3fad3828dd8439f4a399ffc446fb33d4820117f47b1fe0cf9c6164907af3f5b",
       "preview": {
         "seekbar": {
           "light": "dist/ocean/seekbar-light.webp",
@@ -680,17 +680,17 @@
     {
       "id": "pixel",
       "name": "Pixel",
-      "version": 1,
+      "version": 2,
       "schema": 1,
       "author": "hilody",
       "description": "Đêm tám bit: khung bậc thang, chân dung trong khung, phố đồi ban đêm.",
-      "license": "CC0-1.0",
+      "license": "MIT",
       "parts": [
         "lyrics"
       ],
       "path": "dist/pixel/skin.zip",
-      "size": 15263,
-      "sha256": "e23a72b52c5e3afee78d2c16eb8e8023a2904bf5230a7d27e74e5866abb5ccd7",
+      "size": 15264,
+      "sha256": "8205a6aff74418e9c30936c49e35b3e74bb0c3b33516132be585211e6a612233",
       "preview": {
         "lyrics": {
           "light": "dist/pixel/lyrics.webp",
@@ -701,17 +701,17 @@
     {
       "id": "puppet",
       "name": "Rối bóng",
-      "version": 1,
+      "version": 2,
       "schema": 1,
       "author": "hilody",
       "description": "Sân khấu rối bóng: hình cắt đen trên màn đèn, chân dung hai màu, khung sơn mài.",
-      "license": "CC0-1.0",
+      "license": "MIT",
       "parts": [
         "lyrics"
       ],
       "path": "dist/puppet/skin.zip",
       "size": 85261,
-      "sha256": "654e274bdf4c8a67a4618877d51362785244ca88e9e964fb647f44f4fecb6e0e",
+      "sha256": "d11369525f56216028c8f30706faa7688cdad9e8b94ec51126f99f6bedd683dc",
       "preview": {
         "lyrics": {
           "light": "dist/puppet/lyrics.webp",
@@ -722,17 +722,17 @@
     {
       "id": "rainbow",
       "name": "Cầu vồng",
-      "version": 2,
+      "version": 3,
       "schema": 1,
       "author": "hilody",
       "description": "Dải sóng phản chiếu đa sắc rực rỡ, phát sáng viền neon như cầu vồng ban đêm.",
-      "license": "CC0-1.0",
+      "license": "MIT",
       "parts": [
         "seekbar"
       ],
       "path": "dist/rainbow/skin.zip",
-      "size": 20071,
-      "sha256": "af50d22e90253a60f85f0a0ff6d1609e856e1678c098bce3e88c0ea4bfb82f65",
+      "size": 20073,
+      "sha256": "4dc988d3743f2e3db1ac1b51b4a39c359101ce3ebccbca80bdcb575b8a6fe3f0",
       "preview": {
         "seekbar": {
           "light": "dist/rainbow/seekbar-light.webp",
@@ -743,17 +743,17 @@
     {
       "id": "rocket",
       "name": "Tàu vũ trụ",
-      "version": 8,
+      "version": 9,
       "schema": 1,
       "author": "hilody",
       "description": "Tàu thám hiểm bay lướt trên đường sóng, động cơ phụt lửa khi lướt đi.",
-      "license": "CC0-1.0",
+      "license": "MIT",
       "parts": [
         "seekbar"
       ],
       "path": "dist/rocket/skin.zip",
-      "size": 10424,
-      "sha256": "f6057cd5e827d96f32b4fc58699744008d08681128556df8cf37053f5b553d2c",
+      "size": 10422,
+      "sha256": "ff48abf8350eadf2e1699ac485d9a8d0279b9f82fd8048e42bf0a4c2988ea2e7",
       "preview": {
         "seekbar": {
           "light": "dist/rocket/seekbar-light.webp",
@@ -764,17 +764,17 @@
     {
       "id": "ruled-paper",
       "name": "Giấy kẻ",
-      "version": 1,
+      "version": 2,
       "schema": 1,
       "author": "hilody",
       "description": "Mực xanh trên giấy vở, câu đang hát tô bút dạ.",
-      "license": "CC0-1.0",
+      "license": "MIT",
       "parts": [
         "lyrics"
       ],
       "path": "dist/ruled-paper/skin.zip",
-      "size": 28247,
-      "sha256": "2b50f9583b639bb91b956a99229d260607b490465b76184728de39dbae675ae7",
+      "size": 28245,
+      "sha256": "0bc50342c82ad780fe1c907fab7ae02e9110bde2925d5636f89a511198f92c86",
       "preview": {
         "lyrics": {
           "light": "dist/ruled-paper/lyrics-light.webp",
@@ -785,17 +785,17 @@
     {
       "id": "runner",
       "name": "Người chạy",
-      "version": 3,
+      "version": 4,
       "schema": 1,
       "author": "hilody",
       "description": "Một người que chạy trên thanh mảnh, đứng lại khi tạm dừng.",
-      "license": "CC0-1.0",
+      "license": "MIT",
       "parts": [
         "seekbar"
       ],
       "path": "dist/runner/skin.zip",
-      "size": 9829,
-      "sha256": "3f65297d32c9dc5f2b829fd6ca9a8f3666aef80c9b87876ad24e1082ea2d6b54",
+      "size": 9827,
+      "sha256": "f2d90387ffe494303b0ea9f0bb11b9c0b10165e14ee4512d0d609afd1176e18e",
       "preview": {
         "seekbar": {
           "light": "dist/runner/seekbar-light.webp",
@@ -806,17 +806,17 @@
     {
       "id": "sakura",
       "name": "Hoa anh đào",
-      "version": 4,
+      "version": 5,
       "schema": 1,
       "author": "hilody",
       "description": "Đường lượn màu hồng phấn dịu dàng, từng cánh hoa đào khẽ rơi theo gió.",
-      "license": "CC0-1.0",
+      "license": "MIT",
       "parts": [
         "seekbar"
       ],
       "path": "dist/sakura/skin.zip",
-      "size": 7857,
-      "sha256": "81e149f14fb7820827b1ac54d5e8514967c3232d7fe6b8992ad7d15dd3be8c4c",
+      "size": 7856,
+      "sha256": "cf7096f357c6b92802ff73c1028baa44ce50316c734f7680dce483e465a200df",
       "preview": {
         "seekbar": {
           "light": "dist/sakura/seekbar-light.webp",
@@ -827,17 +827,17 @@
     {
       "id": "sakura-strands",
       "name": "Dải anh đào",
-      "version": 3,
+      "version": 4,
       "schema": 1,
       "author": "hilody",
       "description": "Ba sợi lụa hồng phấn trôi êm, thu gom qua cánh hoa đào cùng những cánh hoa khẽ rơi.",
-      "license": "CC0-1.0",
+      "license": "MIT",
       "parts": [
         "seekbar"
       ],
       "path": "dist/sakura-strands/skin.zip",
-      "size": 78408,
-      "sha256": "7e01c995722f4c0344619d774b131812291b8f7392dd367ff3ba889191c6b6f4",
+      "size": 78409,
+      "sha256": "705f352f15b1f07e2eaa28472c2758ce74b04aec2882c7766d9c1ca13f632912",
       "preview": {
         "seekbar": {
           "light": "dist/sakura-strands/seekbar-light.webp",
@@ -848,17 +848,17 @@
     {
       "id": "scroll",
       "name": "Giấy da",
-      "version": 1,
+      "version": 2,
       "schema": 1,
       "author": "hilody",
       "description": "Giấy da lữ khách: khung giấy mép rách, chân dung một màu mực, nền là bản đồ vẽ tay.",
-      "license": "CC0-1.0",
+      "license": "MIT",
       "parts": [
         "lyrics"
       ],
       "path": "dist/scroll/skin.zip",
-      "size": 175686,
-      "sha256": "a57d52422e6758eec718a83f3b9d085a38ce02c1563d315adfcab79f045e3559",
+      "size": 175687,
+      "sha256": "a177d4a60517d408d39c36d43767313fa8816b2fd8edd6bcf2cde2c61940204d",
       "preview": {
         "lyrics": {
           "light": "dist/scroll/lyrics-light.webp",
@@ -869,17 +869,17 @@
     {
       "id": "snail",
       "name": "Ốc sên",
-      "version": 3,
+      "version": 4,
       "schema": 1,
       "author": "hilody",
       "description": "Ốc sên bò để lại vệt nhầy, màu cố định không theo theme.",
-      "license": "CC0-1.0",
+      "license": "MIT",
       "parts": [
         "seekbar"
       ],
       "path": "dist/snail/skin.zip",
-      "size": 12571,
-      "sha256": "dd5fb98b6435e4ead6acb4ac154db54df0fcbc8560893d38ed9c72dcf2ef6b67",
+      "size": 12569,
+      "sha256": "0bbeb8b6b628ed5354968b07a8695acdfba2454c7e58addaa6d940d8ae3857fd",
       "preview": {
         "seekbar": {
           "light": "dist/snail/seekbar-light.webp",
@@ -890,17 +890,17 @@
     {
       "id": "snowball",
       "name": "Quả cầu tuyết",
-      "version": 1,
+      "version": 2,
       "schema": 1,
       "author": "hilody",
       "description": "Quả cầu lăn mãi, càng về cuối bài càng to.",
-      "license": "CC0-1.0",
+      "license": "MIT",
       "parts": [
         "seekbar"
       ],
       "path": "dist/snowball/skin.zip",
-      "size": 114189,
-      "sha256": "a42003c16ac34d1e5251deb76f9a69872d635f1ffff645a72b5f65a6274b7cec",
+      "size": 114190,
+      "sha256": "c9e91cf1c9402fd5a20e33949b0c7d5cd2281376f36afeb7fc8d3702643af0d7",
       "preview": {
         "seekbar": {
           "light": "dist/snowball/seekbar-light.webp",
@@ -911,17 +911,17 @@
     {
       "id": "snowplow",
       "name": "Xe đẩy tuyết",
-      "version": 1,
+      "version": 2,
       "schema": 1,
       "author": "hilody",
       "description": "Xe ủi đi qua, đường phủ tuyết được dọn sạch.",
-      "license": "CC0-1.0",
+      "license": "MIT",
       "parts": [
         "seekbar"
       ],
       "path": "dist/snowplow/skin.zip",
-      "size": 54767,
-      "sha256": "13a8377129a321b9c121cbcbff92681833dbe00c4500f5e015e4e5eb1b9b65a8",
+      "size": 54768,
+      "sha256": "94d0917ce76317b547c1c859cccbd7c25b17227f0885b304aa9dc538bcdfc604",
       "preview": {
         "seekbar": {
           "light": "dist/snowplow/seekbar-light.webp",
@@ -932,17 +932,17 @@
     {
       "id": "starfall",
       "name": "Mưa sao băng",
-      "version": 5,
+      "version": 6,
       "schema": 1,
       "author": "hilody",
       "description": "Đường sóng vàng kim cùng những ngôi sao lấp lánh bay ra khi phát nhạc.",
-      "license": "CC0-1.0",
+      "license": "MIT",
       "parts": [
         "seekbar"
       ],
       "path": "dist/starfall/skin.zip",
-      "size": 22740,
-      "sha256": "7fe72796f4ad940211b081abdb0460fa70180184e32ff601bf26a7f5cc031c4a",
+      "size": 22738,
+      "sha256": "b3cdfed9f6261598f608330fd5eb70000713b551024eab1b31cdad3fd0ac2e28",
       "preview": {
         "seekbar": {
           "light": "dist/starfall/seekbar-light.webp",
@@ -953,17 +953,17 @@
     {
       "id": "sunset",
       "name": "Hoàng hôn",
-      "version": 2,
+      "version": 3,
       "schema": 1,
       "author": "hilody",
       "description": "Dãy đồi hoàng hôn rực rỡ chuyển sắc từ đỏ thẫm lên vàng nắng, tỏa ánh chiều ấm áp.",
-      "license": "CC0-1.0",
+      "license": "MIT",
       "parts": [
         "seekbar"
       ],
       "path": "dist/sunset/skin.zip",
-      "size": 14634,
-      "sha256": "68e7a05b361fd9fb04423f60ada054dd38110367f25f3934d75011b615032c96",
+      "size": 14633,
+      "sha256": "5ab6e5076b8e268aabde60bf11fd7b5d8f47de788618e00234d7ab14def32e09",
       "preview": {
         "seekbar": {
           "light": "dist/sunset/seekbar-light.webp",
@@ -974,17 +974,17 @@
     {
       "id": "terminal",
       "name": "Dòng lệnh",
-      "version": 1,
+      "version": 2,
       "schema": 1,
       "author": "hilody",
       "description": "Xanh lá trên đen, con trỏ khối, không số dòng.",
-      "license": "CC0-1.0",
+      "license": "MIT",
       "parts": [
         "lyrics"
       ],
       "path": "dist/terminal/skin.zip",
       "size": 16469,
-      "sha256": "9466ce7b8ce4cce3f4a5f520c1ea454643eb072081e4116b866ede4c7f15968e",
+      "sha256": "dd5fbebb5733c9ad6a2d4daa456e4acb24c60e77e52fcde00ac49803d45c0ff0",
       "preview": {
         "lyrics": {
           "light": "dist/terminal/lyrics.webp",
@@ -995,17 +995,17 @@
     {
       "id": "vinyl",
       "name": "Đĩa than",
-      "version": 2,
+      "version": 3,
       "schema": 1,
       "author": "hilody",
       "description": "Đĩa than (Lottie) quay ở đầu thanh, nhãn theo màu theme.",
-      "license": "CC0-1.0",
+      "license": "MIT",
       "parts": [
         "seekbar"
       ],
       "path": "dist/vinyl/skin.zip",
-      "size": 4373,
-      "sha256": "62cd2f565367bc82e3fbfb275a045df6a9304e3ff77e869aa77eb2b397e6fb62",
+      "size": 4370,
+      "sha256": "3548d66f3582aefdd5a8609fcdd9d86104fdc2d17ba1e263425d662e250837a2",
       "preview": {
         "seekbar": {
           "light": "dist/vinyl/seekbar-light.webp",
@@ -1016,17 +1016,17 @@
     {
       "id": "web-page",
       "name": "Trang web",
-      "version": 1,
+      "version": 2,
       "schema": 1,
       "author": "hilody",
       "description": "Mỗi câu là một thẻ, có vạch thụt lề.",
-      "license": "CC0-1.0",
+      "license": "MIT",
       "parts": [
         "lyrics"
       ],
       "path": "dist/web-page/skin.zip",
-      "size": 27043,
-      "sha256": "42f88a6c2af58dd4a1ce53adc3acac45bbb25c9836718759876d59624434233c",
+      "size": 27042,
+      "sha256": "3e34c8adf119ec484307aa8bc6347ee8ca8b8bdec79be5ffc01e69bf0660a8d0",
       "preview": {
         "lyrics": {
           "light": "dist/web-page/lyrics-light.webp",

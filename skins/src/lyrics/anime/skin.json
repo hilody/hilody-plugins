@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "id": "anime",
-  "version": 1,
+  "version": 2,
   "name": "Anime",
   "author": "hilody",
-  "license": "CC0-1.0",
+  "license": "MIT",
   "description": "Chiều sân thượng: khung trong, chân dung lớn đứng sau khung, trời mây.",
   "preview": {
     "lyrics": {

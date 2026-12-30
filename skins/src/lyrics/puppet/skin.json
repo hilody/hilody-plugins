@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "id": "puppet",
-  "version": 1,
+  "version": 2,
   "name": "Rối bóng",
   "author": "hilody",
-  "license": "CC0-1.0",
+  "license": "MIT",
   "description": "Sân khấu rối bóng: hình cắt đen trên màn đèn, chân dung hai màu, khung sơn mài.",
   "preview": {
     "lyrics": "preview/lyrics.webp"

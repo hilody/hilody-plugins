@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "id": "aurora-strands",
-  "version": 1,
+  "version": 2,
   "name": "Dải cực quang",
   "author": "hilody",
-  "license": "CC0-1.0",
+  "license": "MIT",
   "description": "Bốn sợi sóng phát sáng chuyển màu xanh ngọc sang tím, nhún nhịp theo âm nhạc.",
   "preview": {
     "seekbar": {

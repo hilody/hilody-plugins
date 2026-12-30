@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "id": "pixel",
-  "version": 1,
+  "version": 2,
   "name": "Pixel",
   "author": "hilody",
-  "license": "CC0-1.0",
+  "license": "MIT",
   "description": "Đêm tám bit: khung bậc thang, chân dung trong khung, phố đồi ban đêm.",
   "preview": {
     "lyrics": "preview/lyrics.webp"

@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "id": "terminal",
-  "version": 1,
+  "version": 2,
   "name": "Dòng lệnh",
   "author": "hilody",
-  "license": "CC0-1.0",
+  "license": "MIT",
   "description": "Xanh lá trên đen, con trỏ khối, không số dòng.",
   "preview": {
     "lyrics": "preview/lyrics.webp"

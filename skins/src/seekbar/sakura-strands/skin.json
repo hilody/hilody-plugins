@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "id": "sakura-strands",
-  "version": 3,
+  "version": 4,
   "name": "Dải anh đào",
   "author": "hilody",
-  "license": "CC0-1.0",
+  "license": "MIT",
   "description": "Ba sợi lụa hồng phấn trôi êm, thu gom qua cánh hoa đào cùng những cánh hoa khẽ rơi.",
   "preview": {
     "seekbar": {

@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "id": "rainbow",
-  "version": 2,
+  "version": 3,
   "name": "Cầu vồng",
   "author": "hilody",
-  "license": "CC0-1.0",
+  "license": "MIT",
   "description": "Dải sóng phản chiếu đa sắc rực rỡ, phát sáng viền neon như cầu vồng ban đêm.",
   "preview": {
     "seekbar": {

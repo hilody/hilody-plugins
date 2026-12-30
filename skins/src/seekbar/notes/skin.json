@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "id": "notes",
-  "version": 4,
+  "version": 5,
   "name": "Nốt nhạc",
   "author": "hilody",
-  "license": "CC0-1.0",
+  "license": "MIT",
   "description": "Đường lượn theo nhạc, nốt nhạc bay ra từ đầu thanh.",
   "preview": {
     "seekbar": {

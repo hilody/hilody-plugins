@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "id": "sunset",
-  "version": 2,
+  "version": 3,
   "name": "Hoàng hôn",
   "author": "hilody",
-  "license": "CC0-1.0",
+  "license": "MIT",
   "description": "Dãy đồi hoàng hôn rực rỡ chuyển sắc từ đỏ thẫm lên vàng nắng, tỏa ánh chiều ấm áp.",
   "preview": {
     "seekbar": {

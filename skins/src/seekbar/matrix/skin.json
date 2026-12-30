@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "id": "matrix",
-  "version": 4,
+  "version": 5,
   "name": "Ma trận xanh",
   "author": "hilody",
-  "license": "CC0-1.0",
+  "license": "MIT",
   "description": "Vạch sóng phong cách cyberpunk xanh neon rực rỡ, mưa ký tự rơi khắp thanh theo nhạc.",
   "preview": {
     "seekbar": {

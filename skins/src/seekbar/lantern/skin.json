@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "id": "lantern",
-  "version": 1,
+  "version": 2,
   "name": "Đèn lồng Hội An",
   "author": "hilody",
-  "license": "CC0-1.0",
+  "license": "MIT",
   "description": "Dây đèn lồng trên phố cổ, bài chạy tới đâu đèn sáng tới đó.",
   "preview": {
     "seekbar": {

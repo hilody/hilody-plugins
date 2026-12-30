@@ -4,7 +4,7 @@
 
 # Hướng dẫn tạo skin cho Hilody
 
-Tài liệu này trình bày định dạng `skin.json`, giới hạn gói và tài nguyên, quy tắc ảnh preview, các lệnh kiểm tra/đóng gói, cách cài tệp `.zip` để thử cục bộ trong Hilody và quy trình gửi skin mới vào `hilody-skins`.
+Tài liệu này trình bày định dạng `skin.json`, giới hạn gói và tài nguyên, quy tắc ảnh preview, các lệnh kiểm tra/đóng gói, cách cài tệp `.zip` để thử cục bộ trong Hilody và quy trình gửi skin mới vào `hilody-skins`. Kho skin là thư mục `skins/` của `hilody-plugins`; đường dẫn và lệnh dưới đây tính từ `skins/`.
 
 ## Mục lục
 
@@ -60,7 +60,7 @@ Ví dụ (`src/seekbar/neon/skin.json`):
   "version": 2,
   "name": "Neon",
   "author": "hilody",
-  "license": "CC0-1.0",
+  "license": "MIT",
   "description": "Vạch dày, hồng sang xanh, phát sáng. Không có ảnh, chỉ khai báo.",
   "preview": {
     "seekbar": {
@@ -85,7 +85,7 @@ Ví dụ (`src/seekbar/neon/skin.json`):
 | `version` | Có | Số nguyên `1..1.000.000` (tăng dần mỗi lần cập nhật; ứng dụng Hilody chấp nhận tới `2.147.483.647`). |
 | `name` | Có | Một đoạn văn ngắn `1..40` điểm mã Unicode (không xuống dòng, không ký tự điều khiển, không khoảng trắng đầu/cuối hay lặp). |
 | `author` | Có* | Một đoạn văn ngắn `1..40` điểm mã Unicode (*bắt buộc với `tools/check.py` trong kho này; tuỳ chọn ở ứng dụng Hilody). |
-| `license` | Có | Một đoạn văn ngắn `1..64` điểm mã Unicode (vd `CC0-1.0`). |
+| `license` | Có | Một đoạn văn ngắn `1..64` điểm mã Unicode (vd `MIT`). Skin của riêng bạn thì bạn tự chọn giấy phép; skin trong kho này đều là `MIT`. |
 | `description` | Không | Một đoạn văn ngắn `0..200` điểm mã Unicode. |
 | `preview` | Có* | Đối tượng trỏ ảnh preview cho từng phần (`seekbar`, `lyrics`: `{ "light": "...", "dark": "..." }` hoặc một chuỗi đường dẫn dùng chung cho cả hai theme; *bắt buộc với `tools/check.py` trong kho này, tuỳ chọn ở ứng dụng Hilody — xem [Quy tắc ảnh preview](#quy-tắc-ảnh-preview)). |
 | `seekbar` | † | Khai báo giao diện thanh tua. |
@@ -424,7 +424,7 @@ python3 -I tools/import_from_plugins.py /path/to/hilody-plugins
 
 1. Fork kho này và tạo một nhánh mới từ `main`.
 2. Thêm thư mục skin tại `src/seekbar/<id>/` gồm `skin.json`, `preview/` và `assets/` (nếu có).
-   - Khai báo rõ `license` trong `skin.json` và đảm bảo bạn sở hữu hoặc có quyền phân phối mọi hình ảnh/tệp Lottie đi kèm.
+   - Ghi `license` là `MIT` (skin trong kho này dùng MIT; đăng nơi khác thì bạn tự chọn) và đảm bảo bạn sở hữu hoặc có quyền phân phối mọi hình ảnh/tệp Lottie đi kèm.
 3. Chạy đóng gói và tự kiểm thử để `dist/<id>/`, `skins.json`, `README.md` và `README.vi.md` đều khớp nhau:
    ```bash
    python3 -I tools/build.py

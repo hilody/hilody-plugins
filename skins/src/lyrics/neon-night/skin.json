@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "id": "neon-night",
-  "version": 1,
+  "version": 2,
   "name": "Đêm neon",
   "author": "hilody",
-  "license": "CC0-1.0",
+  "license": "MIT",
   "description": "Tím hồng, có quầng sáng và hình pixel.",
   "preview": {
     "lyrics": "preview/lyrics.webp"

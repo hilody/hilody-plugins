@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "id": "bakery",
-  "version": 1,
+  "version": 2,
   "name": "Tiệm bánh",
   "author": "hilody",
-  "license": "CC0-1.0",
+  "license": "MIT",
   "description": "Kem ấm, dòng đang hát là viên kẹo, con trỏ quả dâu.",
   "preview": {
     "lyrics": "preview/lyrics.webp"

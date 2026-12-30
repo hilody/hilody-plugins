@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "id": "hanoi",
-  "version": 1,
+  "version": 2,
   "name": "Phố Hà Nội",
   "author": "hilody",
-  "license": "CC0-1.0",
+  "license": "MIT",
   "description": "Xe hoa đi qua, phố nét mực được tô màu.",
   "preview": {
     "seekbar": {

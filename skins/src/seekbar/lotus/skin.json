@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "id": "lotus",
-  "version": 1,
+  "version": 2,
   "name": "Hồ sen",
   "author": "hilody",
-  "license": "CC0-1.0",
+  "license": "MIT",
   "description": "Cá koi bơi tới đâu, nụ sen nở tới đó.",
   "preview": {
     "seekbar": {

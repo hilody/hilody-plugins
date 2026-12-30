@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "id": "glass",
-  "version": 1,
+  "version": 2,
   "name": "Kính màu",
   "author": "hilody",
-  "license": "CC0-1.0",
+  "license": "MIT",
   "description": "Ngọn nến đi tới đâu, cửa kính rực màu tới đó.",
   "preview": {
     "seekbar": {

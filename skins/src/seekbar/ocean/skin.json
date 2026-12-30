@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "id": "ocean",
-  "version": 2,
+  "version": 3,
   "name": "Sóng biển",
   "author": "hilody",
-  "license": "CC0-1.0",
+  "license": "MIT",
   "description": "Con sóng đại dương chuyển sắc từ xanh thẳm lên bọt sóng sáng, tung bọt nước khi phát nhạc.",
   "preview": {
     "seekbar": {

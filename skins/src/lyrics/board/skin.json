@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "id": "board",
-  "version": 1,
+  "version": 2,
   "name": "Bảng giờ ga",
   "author": "hilody",
-  "license": "CC0-1.0",
+  "license": "MIT",
   "description": "Chữ đều cột như bảng giờ tàu, đường ray cam.",
   "preview": {
     "lyrics": {

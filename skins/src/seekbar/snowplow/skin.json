@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "id": "snowplow",
-  "version": 1,
+  "version": 2,
   "name": "Xe đẩy tuyết",
   "author": "hilody",
-  "license": "CC0-1.0",
+  "license": "MIT",
   "description": "Xe ủi đi qua, đường phủ tuyết được dọn sạch.",
   "preview": {
     "seekbar": {

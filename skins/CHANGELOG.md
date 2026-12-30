@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to `hilody-skins` will be documented in this file.
+All notable changes to the Hilody skins (`skins/` in `hilody-plugins`, formerly the `hilody-skins` repository) are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- The skins moved to `skins/` in `hilody-plugins`. Catalog: `https://raw.githubusercontent.com/hilody/hilody-plugins/main/skins/skins.json`.
+- All skins are now MIT licensed (were `CC0-1.0`); every skin goes up one version.
 - `cat`, `rocket` and `garden` no longer flash their resting picture while music plays: new thumb key `loop`. Older app versions ignore it and play as before.
 - `garden` tilts the can and waters the flowers during playback. The can stands upright when paused.
 - `fish`, `rocket`, `ghost` and `sakura-strands`: the thumb bobs (`ghost` also sways).

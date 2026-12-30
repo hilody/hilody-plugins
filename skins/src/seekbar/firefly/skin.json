@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "id": "firefly",
-  "version": 3,
+  "version": 4,
   "name": "Đom đóm",
   "author": "hilody",
-  "license": "CC0-1.0",
+  "license": "MIT",
   "description": "Hàng chấm ngọc phát sáng cùng đàn đom đóm dạ quang lập loè bay lượn.",
   "preview": {
     "seekbar": {

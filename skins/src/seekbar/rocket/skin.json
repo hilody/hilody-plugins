@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "id": "rocket",
-  "version": 8,
+  "version": 9,
   "name": "Tàu vũ trụ",
   "author": "hilody",
-  "license": "CC0-1.0",
+  "license": "MIT",
   "description": "Tàu thám hiểm bay lướt trên đường sóng, động cơ phụt lửa khi lướt đi.",
   "preview": {
     "seekbar": {

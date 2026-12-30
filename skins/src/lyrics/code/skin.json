@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "id": "code",
-  "version": 1,
+  "version": 2,
   "name": "Viết code",
   "author": "hilody",
-  "license": "CC0-1.0",
+  "license": "MIT",
   "description": "Mỗi câu gõ ra như một dòng lệnh, có số dòng, màu theo app.",
   "preview": {
     "lyrics": {

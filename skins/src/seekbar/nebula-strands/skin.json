@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "id": "nebula-strands",
-  "version": 3,
+  "version": 4,
   "name": "Tinh vân",
   "author": "hilody",
-  "license": "CC0-1.0",
+  "license": "MIT",
   "description": "Bốn sợi sóng đổi sắc từng sợi gom qua ngôi sao phát sáng cùng bụi sao lấp lánh.",
   "preview": {
     "seekbar": {

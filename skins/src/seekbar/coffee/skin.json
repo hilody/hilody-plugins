@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "id": "coffee",
-  "version": 3,
+  "version": 4,
   "name": "Tách cà phê",
   "author": "hilody",
-  "license": "CC0-1.0",
+  "license": "MIT",
   "description": "Tách cà phê ấm áp trượt trên thanh phát, làn khói thơm dịu nhẹ toả lên.",
   "preview": {
     "seekbar": {

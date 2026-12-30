@@ -4,7 +4,7 @@
 
 # Creating Hilody Skins
 
-This guide covers the `skin.json` format, asset and package limits, preview rules, local validation/build tooling, testing a `.zip` skin in Hilody, and submitting a skin to `hilody-skins`.
+This guide covers the `skin.json` format, asset and package limits, preview rules, local validation/build tooling, testing a `.zip` skin in Hilody, and submitting a skin to the `skins/` folder of `hilody-plugins`. Paths and commands below are relative to `skins/`.
 
 ## Contents
 
@@ -60,7 +60,7 @@ Example (`src/seekbar/neon/skin.json`):
   "version": 2,
   "name": "Neon",
   "author": "hilody",
-  "license": "CC0-1.0",
+  "license": "MIT",
   "description": "Thick glowing bars transitioning from pink to blue.",
   "preview": {
     "seekbar": {
@@ -85,7 +85,7 @@ Example (`src/seekbar/neon/skin.json`):
 | `version` | Yes | Integer `1..1,000,000` (monotonically incremented on updates; the Hilody app accepts up to `2,147,483,647`). |
 | `name` | Yes | Single-paragraph text, `1..40` Unicode code points (no line breaks, control chars, leading/trailing spaces, or repeated spaces). |
 | `author` | Yes* | Single-paragraph text, `1..40` Unicode code points (*required by `tools/check.py` in this repository; optional in the Hilody app). |
-| `license` | Yes | Single-paragraph text, `1..64` Unicode code points (e.g. `CC0-1.0`). |
+| `license` | Yes | Single-paragraph text, `1..64` Unicode code points (e.g. `MIT`). You choose the license of your own skins; the skins in this repository are all `MIT`. |
 | `description` | No | Single-paragraph text, `0..200` Unicode code points. |
 | `preview` | Yes* | Object mapping each skin part (`seekbar`, `lyrics`) to `{ "light": "...", "dark": "..." }` or a single path string used for both themes (*required by `tools/check.py` in this repository; optional in the Hilody app — see [Preview Rules](#preview-rules)). |
 | `seekbar` | † | Declarative seek bar definition. |
@@ -424,7 +424,7 @@ To test your skin on-device before opening a pull request:
 
 1. Fork this repository and create a new branch from `main`.
 2. Add your skin under `src/seekbar/<id>/` with `skin.json`, `preview/`, and any optional `assets/`.
-   - Declare a clear `license` in `skin.json` and make sure you own or have permission to distribute all images/Lottie assets.
+   - Set `license` to `MIT` (skins of this repository are MIT; elsewhere the choice is yours) and make sure you own or have permission to distribute all images/Lottie assets.
 3. Run the build and self-tests so `dist/<id>/`, `skins.json`, `README.md`, and `README.vi.md` are all generated and in sync:
    ```bash
    python3 -I tools/build.py

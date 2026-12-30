@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "id": "cassette",
-  "version": 4,
+  "version": 5,
   "name": "Băng cát-xét",
   "author": "hilody",
-  "license": "CC0-1.0",
+  "license": "MIT",
   "description": "Cuộn băng cát-xét hoài niệm quay bánh răng khi phát nhạc, đứng lại khi dừng.",
   "preview": {
     "seekbar": {

@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "id": "brushstroke",
-  "version": 1,
+  "version": 2,
   "name": "Nét son",
   "author": "hilody",
-  "license": "CC0-1.0",
+  "license": "MIT",
   "description": "Bút lông phủ màu ngọc lên nét phác núi và điểm một mặt trời son.",
   "preview": {
     "seekbar": {

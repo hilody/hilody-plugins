@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "id": "vinyl",
-  "version": 2,
+  "version": 3,
   "name": "Đĩa than",
   "author": "hilody",
-  "license": "CC0-1.0",
+  "license": "MIT",
   "description": "Đĩa than (Lottie) quay ở đầu thanh, nhãn theo màu theme.",
   "preview": {
     "seekbar": {

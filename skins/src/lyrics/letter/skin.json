@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "id": "letter",
-  "version": 1,
+  "version": 2,
   "name": "Thư tay",
   "author": "hilody",
-  "license": "CC0-1.0",
+  "license": "MIT",
   "description": "Hai người viết thư cho nhau: mực xanh và mực đỏ, chữ có chân.",
   "preview": {
     "lyrics": {

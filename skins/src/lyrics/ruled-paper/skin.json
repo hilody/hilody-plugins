@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "id": "ruled-paper",
-  "version": 1,
+  "version": 2,
   "name": "Giấy kẻ",
   "author": "hilody",
-  "license": "CC0-1.0",
+  "license": "MIT",
   "description": "Mực xanh trên giấy vở, câu đang hát tô bút dạ.",
   "preview": {
     "lyrics": {

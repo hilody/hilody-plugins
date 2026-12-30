@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "id": "scroll",
-  "version": 1,
+  "version": 2,
   "name": "Giấy da",
   "author": "hilody",
-  "license": "CC0-1.0",
+  "license": "MIT",
   "description": "Giấy da lữ khách: khung giấy mép rách, chân dung một màu mực, nền là bản đồ vẽ tay.",
   "preview": {
     "lyrics": {

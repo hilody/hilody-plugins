@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "id": "snowball",
-  "version": 1,
+  "version": 2,
   "name": "Quả cầu tuyết",
   "author": "hilody",
-  "license": "CC0-1.0",
+  "license": "MIT",
   "description": "Quả cầu lăn mãi, càng về cuối bài càng to.",
   "preview": {
     "seekbar": {
