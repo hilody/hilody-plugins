@@ -158,7 +158,7 @@
     {
       "slug": "binilyrics",
       "name": "BiniLyrics",
-      "version": 6,
+      "version": 7,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [

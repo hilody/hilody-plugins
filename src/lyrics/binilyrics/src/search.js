@@ -127,6 +127,15 @@ function mapCandidates(list) {
     if (album) entry.album = album;
     if (durationMs != null) entry.durationMs = durationMs;
 
+    var art = item.albumArtUrl;
+    if (typeof art === 'string' && art.length <= 2048) {
+      if (/^https:\/\/is1-ssl\.mzstatic\.com\/image\/thumb\/Music\d+\/v4\/[\w/-]+\.jpg\/300x300bb\.jpg$/.test(art)) {
+        entry.artworkUrl = art;
+      } else if (/^https:\/\/cdn-images\.dzcdn\.net\/images\/cover\/(?!0{32})[a-f0-9]{32}\/1000x1000-000000-80-0-0\.jpg$/.test(art)) {
+        entry.artworkUrl = art.replace('1000x1000', '250x250');
+      }
+    }
+
     seen[id] = true;
     out.push(entry);
   }
