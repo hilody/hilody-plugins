@@ -2,7 +2,7 @@
 load('common.js');
 
 function fetchPosts(params) {
-  var url = CCL_HOST + '/wp-json/wp/v2/posts?' + params;
+  var url = CCL_HOST + '/wp-json/wp/v2/posts?' + params + '&_embed=wp:featuredmedia';
   var res = fetch(url, {
     headers: {
       'User-Agent': USER_AGENT,
@@ -49,11 +49,20 @@ function toCandidates(posts) {
     var parsed = parsePostTitle(rawTitle);
     if (!parsed.title) continue;
 
-    items.push({
+    var item = {
       id: idStr,
       title: parsed.title,
       artist: parsed.artist || 'Unknown'
-    });
+    };
+    var media = post._embedded && post._embedded['wp:featuredmedia'];
+    var details = media && media[0] && media[0].media_details;
+    var medium = details && details.sizes && details.sizes.medium;
+    var art = medium && medium.source_url;
+    if (typeof art === 'string' && art.length <= 2048 &&
+        /^https:\/\/i0\.wp\.com\/colorcodedlyrics\.com\/wp-content\/uploads\/\d{4}\/\d{2}\/[\w%-]+\.(?:jpe?g|png|webp)\?fit=\d+%2C\d+&ssl=1$/i.test(art)) {
+      item.artworkUrl = art;
+    }
+    items.push(item);
 
     if (items.length >= 20) break;
   }
