@@ -49,11 +49,14 @@ function parseSearchHtml(html) {
     if (!artist) artist = 'Unknown';
 
     seen[id] = true;
-    items.push({
-      id: id,
-      title: title,
-      artist: artist
-    });
+    var item = { id: id, title: title, artist: artist };
+    var img = a.selectFirst('.search-thumbnail img');
+    var art = img && img.attr('src');
+    if (typeof art === 'string' && art.indexOf(LN_BASE_URL + '/') === 0 &&
+        !/\/(?:default|no-image|placeholder)[._-]/i.test(art)) {
+      item.artworkUrl = art.replace(/-90x90(?=\.)/, '-300x300');
+    }
+    items.push(item);
   }
 
   return items;

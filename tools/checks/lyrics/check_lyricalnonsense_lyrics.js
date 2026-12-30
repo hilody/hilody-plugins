@@ -65,7 +65,7 @@ test('plugin.json manifest, config schema, and icon.png checks', () => {
   assert.strictEqual(manifest.metadata.apiVersion, 1);
   assert.strictEqual(manifest.metadata.type, 'lyrics');
   assert.strictEqual(manifest.metadata.name, 'Lyrical Nonsense');
-  assert.strictEqual(manifest.metadata.version, 3);
+  assert.strictEqual(manifest.metadata.version, 4);
   assert.ok(Array.isArray(manifest.metadata.hosts));
   assert.ok(manifest.metadata.hosts.includes('www.lyrical-nonsense.com'));
   assert.ok(manifest.metadata.hosts.includes('www.utatime.com'));
@@ -197,6 +197,24 @@ test('search.js parses lyric results, deduplicates, ignores artists, and decodes
     artist: 'Hikaru Utada & Friends',
   });
   assert.ok(requestedUrls[0].includes('q=Idol%20YOASOBI&site=global'));
+});
+
+test('search uses the song thumbnail without requesting images', () => {
+  const art = 'https://www.utatime.com/wp-content/uploads/2023/04/YOASOBI-Idol-90x90.jpg';
+  const images = [art, art.replace('YOASOBI-Idol', 'no-image'), art.replace('www.utatime.com', 'example.org'), ''];
+  const html = images.map((src, i) =>
+    '<a class="search-result-lyric" href="https://www.utatime.com/global/lyrics/a/song-' + i + '/">' +
+    '<div class="search-title">Song</div><img src="' + art + '">' +
+    '<div class="search-thumbnail"><img src="' + src + '"></div></a>').join('');
+  let calls = 0;
+  const mod = createRunner(searchCode, { fetch: () => {
+    calls++;
+    return mockRes(200, JSON.stringify({ html }));
+  } });
+  const res = mod.execute({ text: 'Song' });
+  assert.strictEqual(calls, 1);
+  assert.deepStrictEqual(res.data.map(i => i.artworkUrl),
+    [art.replace('90x90', '300x300'), undefined, undefined, undefined]);
 });
 
 // 5. Offline lyrics extraction: multi-version Japanese with furigana, ads, credits

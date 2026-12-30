@@ -630,7 +630,7 @@
     {
       "slug": "lyricalnonsense",
       "name": "Lyrical Nonsense",
-      "version": 3,
+      "version": 4,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [
