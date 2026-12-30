@@ -156,6 +156,12 @@ function mergeCandidates(directCandidates, suggestItems) {
     var entry = buildCandidate(itemArtist, itemTitle, itemAlbum, itemDurationMs);
     if (!entry) continue;
 
+    var cover = item.album && item.album.cover_medium;
+    if (typeof cover === 'string' &&
+        /^https?:\/\/cdn-images\.dzcdn\.net\/images\/cover\/(?!0{32})[a-f0-9]{32}\/250x250-000000-80-0-0\.jpg$/.test(cover)) {
+      entry.artworkUrl = cover.replace(/^http:/, 'https:');
+    }
+
     byKey[key] = entry;
     out.push(entry);
   }
