@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "id": "snail",
+  "version": 3,
+  "name": "Ốc sên",
+  "author": "hilody",
+  "license": "CC0-1.0",
+  "description": "Ốc sên bò để lại vệt nhầy, màu cố định không theo theme.",
+  "preview": {
+    "seekbar": {
+      "light": "preview/seekbar-light.webp",
+      "dark": "preview/seekbar-dark.webp"
+    }
+  },
+  "seekbar": {
+    "baseline": 0.72,
+    "track": {
+      "kind": "flat",
+      "thickness": "thick",
+      "thumb": "none"
+    },
+    "colors": {
+      "primary": "#9ccf8c",
+      "secondary": "#9ccf8c"
+    },
+    "thumb": {
+      "image": "assets/snail.png",
+      "frames": 2,
+      "fps": 3,
+      "size": [
+        32,
+        24
+      ],
+      "anchor": [
+        0.15,
+        0.85
+      ],
+      "paused": 0
+    }
+  }
+}

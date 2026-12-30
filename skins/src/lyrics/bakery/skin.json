@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "id": "bakery",
+  "version": 1,
+  "name": "Tiệm bánh",
+  "author": "hilody",
+  "license": "CC0-1.0",
+  "description": "Kem ấm, dòng đang hát là viên kẹo, con trỏ quả dâu.",
+  "preview": {
+    "lyrics": "preview/lyrics.webp"
+  },
+  "lyrics": {
+    "kind": "list",
+    "align": "start",
+    "reveal": "type",
+    "font": "mplusCode",
+    "statement": "{fn}({artist}, \"{text}\")",
+    "comment": "# {text}",
+    "functions": [
+      "hug",
+      "bake",
+      "sip",
+      "nap",
+      "giggle",
+      "wiggle",
+      "pat",
+      "share"
+    ],
+    "activeLine": "fill",
+    "texture": "dots",
+    "colors": {
+      "background": [
+        "#fff4e4",
+        "#ffe9e0"
+      ],
+      "text": "#4a1f16",
+      "function": "#a84a12",
+      "code": "#94695a",
+      "comment": "#7a5546",
+      "line": "#ffd0d8",
+      "pattern": "#ffe0cc",
+      "artist": "#a8326a",
+      "primary": "#e2486e"
+    },
+    "caret": {
+      "image": "assets/berry.png"
+    },
+    "pictures": [
+      "assets/cat.png",
+      "assets/cake.png",
+      "assets/cup.png"
+    ],
+    "numbers": true
+  }
+}

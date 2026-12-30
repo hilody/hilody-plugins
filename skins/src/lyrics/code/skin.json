@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "id": "code",
+  "version": 1,
+  "name": "Viết code",
+  "author": "hilody",
+  "license": "CC0-1.0",
+  "description": "Mỗi câu gõ ra như một dòng lệnh, có số dòng, màu theo app.",
+  "preview": {
+    "lyrics": {
+      "light": "preview/lyrics-light.webp",
+      "dark": "preview/lyrics-dark.webp"
+    }
+  },
+  "lyrics": {
+    "kind": "list",
+    "align": "start",
+    "reveal": "type",
+    "font": "jetbrainsMono",
+    "statement": "{artist}.{fn}(\"{text}\");",
+    "comment": "// {text}",
+    "numbers": true,
+    "activeLine": "band"
+  }
+}

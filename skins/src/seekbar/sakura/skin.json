@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "id": "sakura",
+  "version": 4,
+  "name": "Hoa anh đào",
+  "author": "hilody",
+  "license": "CC0-1.0",
+  "description": "Đường lượn màu hồng phấn dịu dàng, từng cánh hoa đào khẽ rơi theo gió.",
+  "preview": {
+    "seekbar": {
+      "light": "preview/seekbar-light.webp",
+      "dark": "preview/seekbar-dark.webp"
+    }
+  },
+  "seekbar": {
+    "track": {
+      "kind": "squig",
+      "amplitude": "low",
+      "wavelength": "long",
+      "motion": "drift",
+      "thumb": "none"
+    },
+    "colors": {
+      "primary": "#ffb3c6",
+      "secondary": "#ff758f"
+    },
+    "glow": 4,
+    "emitter": {
+      "image": "assets/petal.webp",
+      "size": [
+        13,
+        13
+      ],
+      "rate": 2.5,
+      "life": [
+        2.9,
+        3
+      ],
+      "velocity": {
+        "x": [
+          -14,
+          -3
+        ],
+        "y": [
+          28,
+          33
+        ]
+      },
+      "spin": [
+        -70,
+        70
+      ],
+      "fade": false,
+      "area": "bar"
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "id": "car",
+  "version": 5,
+  "name": "Xe dạo phố",
+  "author": "hilody",
+  "license": "CC0-1.0",
+  "description": "Chiếc xe hơi cổ điển bon bon trên thanh mảnh, bánh xe quay tròn theo bài hát.",
+  "preview": {
+    "seekbar": {
+      "light": "preview/seekbar-light.webp",
+      "dark": "preview/seekbar-dark.webp"
+    }
+  },
+  "seekbar": {
+    "baseline": 0.82,
+    "track": {
+      "kind": "flat",
+      "thickness": "thin",
+      "thumb": "none"
+    },
+    "colors": {
+      "primary": "#e63946",
+      "secondary": "#457b9d"
+    },
+    "thumb": {
+      "image": "assets/car.png",
+      "frames": 4,
+      "fps": 12,
+      "size": [
+        32,
+        20
+      ],
+      "anchor": [
+        0.5,
+        0.9
+      ],
+      "tint": "onSurface",
+      "paused": 0,
+      "bounce": [
+        2,
+        0.4
+      ]
+    }
+  }
+}

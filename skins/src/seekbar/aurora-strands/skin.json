@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "id": "aurora-strands",
+  "version": 1,
+  "name": "Dải cực quang",
+  "author": "hilody",
+  "license": "CC0-1.0",
+  "description": "Bốn sợi sóng phát sáng chuyển màu xanh ngọc sang tím, nhún nhịp theo âm nhạc.",
+  "preview": {
+    "seekbar": {
+      "light": "preview/seekbar-light.webp",
+      "dark": "preview/seekbar-dark.webp"
+    }
+  },
+  "seekbar": {
+    "track": {
+      "kind": "strands",
+      "count": 4,
+      "amplitude": "mid",
+      "motion": "music",
+      "thumb": "bar",
+      "color": "grad"
+    },
+    "colors": {
+      "primary": "#00ffc8",
+      "secondary": "#7b2cbf"
+    },
+    "glow": 10
+  }
+}

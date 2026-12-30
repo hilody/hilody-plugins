@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "id": "snowplow",
+  "version": 1,
+  "name": "Xe đẩy tuyết",
+  "author": "hilody",
+  "license": "CC0-1.0",
+  "description": "Xe ủi đi qua, đường phủ tuyết được dọn sạch.",
+  "preview": {
+    "seekbar": {
+      "light": "preview/seekbar-light.webp",
+      "dark": "preview/seekbar-dark.webp"
+    }
+  },
+  "seekbar": {
+    "baseline": 0.86,
+    "track": {
+      "kind": "scene",
+      "rest": "assets/rest.webp",
+      "played": "assets/played.webp",
+      "tileWidth": 120,
+      "restTint": "#5f93c4"
+    },
+    "colors": {
+      "primary": "#ff8a1f"
+    },
+    "thumb": {
+      "image": "assets/thumb.webp",
+      "size": [
+        32,
+        27.4
+      ],
+      "anchor": [
+        0.6,
+        0.98
+      ],
+      "frames": 8,
+      "fps": 12,
+      "bounce": [
+        1.5,
+        0.4
+      ]
+    },
+    "emitter": {
+      "image": "assets/flake.webp",
+      "size": [
+        5,
+        5
+      ],
+      "rate": 20,
+      "life": [
+        0.4,
+        0.75
+      ],
+      "velocity": {
+        "x": [
+          30,
+          75
+        ],
+        "y": [
+          -52,
+          -14
+        ]
+      },
+      "fade": true
+    }
+  }
+}

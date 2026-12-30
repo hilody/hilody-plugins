@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "id": "vinyl",
+  "version": 2,
+  "name": "Đĩa than",
+  "author": "hilody",
+  "license": "CC0-1.0",
+  "description": "Đĩa than (Lottie) quay ở đầu thanh, nhãn theo màu theme.",
+  "preview": {
+    "seekbar": {
+      "light": "preview/seekbar-light.webp",
+      "dark": "preview/seekbar-dark.webp"
+    }
+  },
+  "seekbar": {
+    "track": {
+      "kind": "flat",
+      "thickness": "mid",
+      "thumb": "none"
+    },
+    "thumb": {
+      "lottie": "assets/vinyl.json",
+      "size": [
+        30,
+        30
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "recolor": {
+        "label": "primary"
+      },
+      "paused": "freeze"
+    }
+  }
+}

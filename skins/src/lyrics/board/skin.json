@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "board",
+  "version": 1,
+  "name": "Bảng giờ ga",
+  "author": "hilody",
+  "license": "CC0-1.0",
+  "description": "Chữ đều cột như bảng giờ tàu, đường ray cam.",
+  "preview": {
+    "lyrics": {
+      "light": "preview/lyrics-light.webp",
+      "dark": "preview/lyrics-dark.webp"
+    }
+  },
+  "lyrics": {
+    "kind": "route",
+    "font": "vt323",
+    "colors": {
+      "primary": "#c2570c"
+    }
+  }
+}

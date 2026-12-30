@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "id": "rainbow",
+  "version": 2,
+  "name": "Cầu vồng",
+  "author": "hilody",
+  "license": "CC0-1.0",
+  "description": "Dải sóng phản chiếu đa sắc rực rỡ, phát sáng viền neon như cầu vồng ban đêm.",
+  "preview": {
+    "seekbar": {
+      "light": "preview/seekbar-light.webp",
+      "dark": "preview/seekbar-dark.webp"
+    }
+  },
+  "seekbar": {
+    "track": {
+      "kind": "mirror",
+      "density": "loose",
+      "color": "grad",
+      "rest": "outline"
+    },
+    "colors": {
+      "primary": "#ff007f",
+      "secondary": "#00f0ff"
+    },
+    "glow": 14
+  }
+}

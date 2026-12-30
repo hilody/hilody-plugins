@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "id": "lantern",
+  "version": 1,
+  "name": "Đèn lồng Hội An",
+  "author": "hilody",
+  "license": "CC0-1.0",
+  "description": "Dây đèn lồng trên phố cổ, bài chạy tới đâu đèn sáng tới đó.",
+  "preview": {
+    "seekbar": {
+      "light": "preview/seekbar-light.webp",
+      "dark": "preview/seekbar-dark.webp"
+    }
+  },
+  "seekbar": {
+    "baseline": 0.86,
+    "track": {
+      "kind": "scene",
+      "rest": "assets/rest.webp",
+      "played": "assets/played.webp",
+      "tileWidth": 128
+    },
+    "colors": {
+      "primary": "#ffb03a"
+    },
+    "thumb": {
+      "image": "assets/thumb.webp",
+      "size": [
+        30,
+        26
+      ],
+      "anchor": [
+        0.5,
+        0.73
+      ],
+      "bob": [
+        1,
+        3.4
+      ],
+      "sway": [
+        5,
+        3.4
+      ]
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "id": "autumn",
+  "version": 4,
+  "name": "Mùa thu lá bay",
+  "author": "hilody",
+  "license": "CC0-1.0",
+  "description": "Thanh phát sắc màu mùa thu ấm áp cùng những chiếc lá phong khẽ chao liệng.",
+  "preview": {
+    "seekbar": {
+      "light": "preview/seekbar-light.webp",
+      "dark": "preview/seekbar-dark.webp"
+    }
+  },
+  "seekbar": {
+    "track": {
+      "kind": "flat",
+      "thickness": "mid",
+      "thumb": "none",
+      "color": "grad"
+    },
+    "colors": {
+      "primary": "#e76f51",
+      "secondary": "#f4a261"
+    },
+    "glow": 4,
+    "emitter": {
+      "image": "assets/maple.webp",
+      "size": [
+        14,
+        14
+      ],
+      "rate": 2.2,
+      "life": [
+        2.9,
+        3
+      ],
+      "velocity": {
+        "x": [
+          -16,
+          -4
+        ],
+        "y": [
+          28,
+          33
+        ]
+      },
+      "spin": [
+        -80,
+        80
+      ],
+      "fade": false,
+      "area": "bar"
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "id": "firefly-strands",
+  "version": 1,
+  "name": "Dải đom đóm",
+  "author": "hilody",
+  "license": "CC0-1.0",
+  "description": "Hai sợi ánh sáng vàng ấm gom vào điểm tròn nhún theo nhạc cùng đàn đom đóm bay lên.",
+  "preview": {
+    "seekbar": {
+      "light": "preview/seekbar-light.webp",
+      "dark": "preview/seekbar-dark.webp"
+    }
+  },
+  "seekbar": {
+    "track": {
+      "kind": "strands",
+      "count": 2,
+      "amplitude": "mid",
+      "motion": "music",
+      "thumb": "dot",
+      "color": "grad",
+      "pinch": true
+    },
+    "colors": {
+      "primary": "#fde047",
+      "secondary": "#f59e0b"
+    },
+    "glow": 8,
+    "emitter": {
+      "image": "assets/firefly.png",
+      "tint": "primary",
+      "size": [
+        14,
+        14
+      ],
+      "rate": 3.2,
+      "life": [
+        1.2,
+        2.4
+      ],
+      "velocity": {
+        "x": [
+          -18,
+          18
+        ],
+        "y": [
+          -26,
+          -6
+        ]
+      },
+      "spin": [
+        -10,
+        10
+      ],
+      "fade": true
+    }
+  }
+}

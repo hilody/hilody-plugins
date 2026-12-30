@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "id": "scroll",
+  "version": 1,
+  "name": "Giấy da",
+  "author": "hilody",
+  "license": "CC0-1.0",
+  "description": "Giấy da lữ khách: khung giấy mép rách, chân dung một màu mực, nền là bản đồ vẽ tay.",
+  "preview": {
+    "lyrics": {
+      "light": "preview/lyrics-light.webp",
+      "dark": "preview/lyrics-dark.webp"
+    }
+  },
+  "lyrics": {
+    "kind": "dialog",
+    "corners": "square",
+    "font": "alegreya",
+    "colors": {
+      "background": "#efdcb0",
+      "text": "#3a2412",
+      "primary": "#8c2f22",
+      "secondary": "#2f5a4a"
+    },
+    "frame": {
+      "image": "assets/frame.webp",
+      "slice": 30,
+      "edge": "repeat"
+    },
+    "mark": {
+      "image": "assets/point.webp",
+      "bob": [
+        3,
+        1.8
+      ]
+    },
+    "portrait": {
+      "place": "above",
+      "shape": "round",
+      "cells": 0,
+      "duotone": [
+        "#3a2412",
+        "#f0dcae"
+      ]
+    },
+    "scene": [
+      {
+        "image": "assets/map.webp"
+      }
+    ],
+    "dark": {
+      "colors": {
+        "background": "#3b2a19",
+        "text": "#f3e2bb",
+        "primary": "#e0a35a",
+        "secondary": "#8fc0a4"
+      },
+      "frame": {
+        "image": "assets/frame-dark.webp"
+      },
+      "scene": [
+        {
+          "image": "assets/map-dark.webp"
+        }
+      ]
+    }
+  }
+}

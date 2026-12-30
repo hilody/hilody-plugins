@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "id": "hanoi",
+  "version": 1,
+  "name": "Phố Hà Nội",
+  "author": "hilody",
+  "license": "CC0-1.0",
+  "description": "Xe hoa đi qua, phố nét mực được tô màu.",
+  "preview": {
+    "seekbar": {
+      "light": "preview/seekbar-light.webp",
+      "dark": "preview/seekbar-dark.webp"
+    }
+  },
+  "seekbar": {
+    "baseline": 0.86,
+    "track": {
+      "kind": "scene",
+      "rest": "assets/rest.webp",
+      "played": "assets/played.webp",
+      "tileWidth": 120
+    },
+    "colors": {
+      "primary": "#e0563f"
+    },
+    "thumb": {
+      "image": "assets/thumb.webp",
+      "size": [
+        32,
+        29.2
+      ],
+      "anchor": [
+        0.5,
+        0.94
+      ]
+    }
+  }
+}

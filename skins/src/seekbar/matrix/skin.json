@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "id": "matrix",
+  "version": 4,
+  "name": "Ma trận xanh",
+  "author": "hilody",
+  "license": "CC0-1.0",
+  "description": "Vạch sóng phong cách cyberpunk xanh neon rực rỡ, mưa ký tự rơi khắp thanh theo nhạc.",
+  "preview": {
+    "seekbar": {
+      "light": "preview/seekbar-light.webp",
+      "dark": "preview/seekbar-dark.webp"
+    }
+  },
+  "seekbar": {
+    "track": {
+      "kind": "bars",
+      "density": "dense",
+      "color": "grad",
+      "rest": "outline"
+    },
+    "colors": {
+      "primary": "#00ff66",
+      "secondary": "#004b23"
+    },
+    "glow": 10,
+    "emitter": {
+      "image": "assets/rain.webp",
+      "tint": "primary",
+      "size": [
+        9,
+        26
+      ],
+      "rate": 8,
+      "life": [
+        1.2,
+        1.8
+      ],
+      "velocity": {
+        "x": [
+          0,
+          0
+        ],
+        "y": [
+          42,
+          60
+        ]
+      },
+      "spin": [
+        0,
+        0
+      ],
+      "fade": true,
+      "follow": "music",
+      "area": "bar"
+    }
+  }
+}

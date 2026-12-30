@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "id": "neon",
+  "version": 2,
+  "name": "Neon",
+  "author": "hilody",
+  "license": "CC0-1.0",
+  "description": "Vạch dày, hồng sang xanh, phát sáng. Không có ảnh, chỉ khai báo.",
+  "preview": {
+    "seekbar": {
+      "light": "preview/seekbar-light.webp",
+      "dark": "preview/seekbar-dark.webp"
+    }
+  },
+  "seekbar": {
+    "track": {
+      "kind": "bars",
+      "density": "loose",
+      "color": "grad",
+      "rest": "outline"
+    },
+    "colors": {
+      "primary": "#ff4fd8",
+      "secondary": "#4fd8ff"
+    },
+    "glow": 8
+  }
+}

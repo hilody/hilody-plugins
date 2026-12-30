@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "brushstroke",
+  "version": 1,
+  "name": "Nét son",
+  "author": "hilody",
+  "license": "CC0-1.0",
+  "description": "Bút lông phủ màu ngọc lên nét phác núi và điểm một mặt trời son.",
+  "preview": {
+    "seekbar": {
+      "light": "preview/seekbar-light.webp",
+      "dark": "preview/seekbar-dark.webp"
+    }
+  },
+  "seekbar": {
+    "baseline": 0.764,
+    "colors": {
+      "primary": "#267D81",
+      "secondary": "#E45A43"
+    },
+    "track": {
+      "kind": "scene",
+      "rest": "assets/rest.webp",
+      "played": "assets/played.webp",
+      "tileWidth": 120
+    },
+    "thumb": {
+      "image": "assets/thumb.webp",
+      "size": [
+        32,
+        32
+      ],
+      "anchor": [
+        0.5,
+        0.969
+      ],
+      "sway": [
+        5,
+        3
+      ]
+    }
+  }
+}

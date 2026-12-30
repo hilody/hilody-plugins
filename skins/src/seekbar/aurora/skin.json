@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "id": "aurora",
+  "version": 2,
+  "name": "Cực quang",
+  "author": "hilody",
+  "license": "CC0-1.0",
+  "description": "Dạng sóng phản chiếu hai cực, chuyển màu xanh ngọc sang tím, phát sáng huyền ảo.",
+  "preview": {
+    "seekbar": {
+      "light": "preview/seekbar-light.webp",
+      "dark": "preview/seekbar-dark.webp"
+    }
+  },
+  "seekbar": {
+    "track": {
+      "kind": "mirror",
+      "density": "mid",
+      "color": "grad",
+      "rest": "dim"
+    },
+    "colors": {
+      "primary": "#00ffc8",
+      "secondary": "#7b2cbf"
+    },
+    "glow": 10
+  }
+}

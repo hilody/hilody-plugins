@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "id": "puppet",
+  "version": 1,
+  "name": "Rối bóng",
+  "author": "hilody",
+  "license": "CC0-1.0",
+  "description": "Sân khấu rối bóng: hình cắt đen trên màn đèn, chân dung hai màu, khung sơn mài.",
+  "preview": {
+    "lyrics": "preview/lyrics.webp"
+  },
+  "lyrics": {
+    "kind": "dialog",
+    "corners": "square",
+    "font": "itim",
+    "colors": {
+      "background": "#21130b",
+      "text": "#ffe9c4",
+      "primary": "#f2b13c",
+      "secondary": "#e8694a"
+    },
+    "frame": {
+      "image": "assets/frame.webp",
+      "slice": 28
+    },
+    "mark": {
+      "image": "assets/flame.webp"
+    },
+    "portrait": {
+      "place": "above",
+      "shape": "arch",
+      "cells": 0,
+      "duotone": [
+        "#1a0d06",
+        "#ffc766"
+      ],
+      "hard": true
+    },
+    "scene": [
+      {
+        "image": "assets/stage.webp"
+      },
+      {
+        "image": "assets/boat.webp",
+        "drift": 4
+      }
+    ]
+  }
+}
