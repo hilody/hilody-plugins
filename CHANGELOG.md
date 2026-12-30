@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
-- **Lyrics.ovh v4, Kuwo v7, BiniLyrics v7, Color Coded Lyrics v8, NetEase v11** — Lyrics search results now include cover art when available.
+- **Lyrics.ovh v4, Kuwo v7, BiniLyrics v7, Color Coded Lyrics v8, NetEase v11, Musixmatch v10** — Lyrics search results now include cover art when available.
 - **Audius v21** — Search also shows playlists and artists, each with its own “see all”.
 - **SoundCloud v28** — Search also shows playlists and albums, and artists, each with its own “see all”.
 - **ZingMP3 v22** — Search also shows playlists and albums, and artists, each with its own “see all”.
