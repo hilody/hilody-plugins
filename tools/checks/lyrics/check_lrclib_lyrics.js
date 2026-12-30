@@ -1,4 +1,4 @@
-// Offline unit tests for src/lyrics/lrclib: `node tools/check_lrclib_lyrics.js`.
+// Offline unit tests for src/lyrics/lrclib: `node tools/checks/lyrics/check_lrclib_lyrics.js`.
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');

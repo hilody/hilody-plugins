@@ -1,4 +1,4 @@
-// Offline tests of src/ai-translate/grok-translate/: `node tools/check_grok_translate.js`.
+// Offline tests of src/ai-translate/grok-translate/: `node tools/checks/translate/check_grok_translate.js`.
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');

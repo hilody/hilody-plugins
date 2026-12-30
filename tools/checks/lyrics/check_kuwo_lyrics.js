@@ -1,4 +1,4 @@
-// Offline unit tests for src/lyrics/kuwo: `node tools/check_kuwo_lyrics.js`.
+// Offline unit tests for src/lyrics/kuwo: `node tools/checks/lyrics/check_kuwo_lyrics.js`.
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');

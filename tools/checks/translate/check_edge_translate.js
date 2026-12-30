@@ -1,4 +1,4 @@
-// Offline tests for src/translate/edge-translate/: `node tools/check_edge_translate.js`.
+// Offline tests for src/translate/edge-translate/: `node tools/checks/translate/check_edge_translate.js`.
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');

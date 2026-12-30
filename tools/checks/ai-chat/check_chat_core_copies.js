@@ -1,6 +1,6 @@
 // Ensures every plugin copy of `openai_core.js` is byte-identical to the
 // canonical copy in `src/ai-chat/openai-compatible-chat/src/openai_core.js`.
-//   node tools/check_chat_core_copies.js   -> prints `ok`
+//   node tools/checks/ai-chat/check_chat_core_copies.js   -> prints `ok`
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');

@@ -1,4 +1,4 @@
-// Offline tests of src/translate/deepl-translate/: `node tools/check_deepl_translate.js`.
+// Offline tests of src/translate/deepl-translate/: `node tools/checks/translate/check_deepl_translate.js`.
 // DeepL is stubbed; each test scripts the HTTP answers the plugin gets.
 const fs = require('fs');
 const path = require('path');

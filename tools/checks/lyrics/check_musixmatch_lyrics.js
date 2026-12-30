@@ -1,4 +1,4 @@
-// Smoke test of src/lyrics/musixmatch/src/lyrics.js and search.js: `node tools/check_musixmatch_lyrics.js`.
+// Smoke test of src/lyrics/musixmatch/src/lyrics.js and search.js: `node tools/checks/lyrics/check_musixmatch_lyrics.js`.
 // Set LIVE=1 to run the live network tests too.
 const fs = require('fs');
 const path = require('path');

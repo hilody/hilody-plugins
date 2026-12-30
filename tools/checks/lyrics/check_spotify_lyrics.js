@@ -1,4 +1,4 @@
-// Smoke test of Spotify lyrics plugin: `node tools/check_spotify_lyrics.js`.
+// Smoke test of Spotify lyrics plugin: `node tools/checks/lyrics/check_spotify_lyrics.js`.
 // Set LIVE=1 to run the live network tests too.
 const fs = require('fs');
 const path = require('path');

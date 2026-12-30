@@ -1,4 +1,4 @@
-// Smoke test and offline unit test for Kuwo Music source plugin: `node tools/check_kuwo_source.js`
+// Smoke test and offline unit test for Kuwo Music source plugin: `node tools/checks/streaming/check_kuwo_source.js`
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');

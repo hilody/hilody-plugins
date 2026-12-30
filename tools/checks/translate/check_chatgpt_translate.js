@@ -1,4 +1,4 @@
-// Offline tests of src/ai-translate/chatgpt-translate/: `node tools/check_chatgpt_translate.js`.
+// Offline tests of src/ai-translate/chatgpt-translate/: `node tools/checks/translate/check_chatgpt_translate.js`.
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');

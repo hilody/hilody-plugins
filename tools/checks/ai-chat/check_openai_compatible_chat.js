@@ -1,5 +1,5 @@
 // Check for src/ai-chat/openai-compatible-chat on the QuickJS-faithful chat harness.
-//   node tools/check_openai_compatible_chat.js   -> prints `ok`
+//   node tools/checks/ai-chat/check_openai_compatible_chat.js   -> prints `ok`
 // Every normal run also asserts: no harness violations, no contract problems,
 // every opened stream closed, no unused fixtures.
 const assert = require('assert');

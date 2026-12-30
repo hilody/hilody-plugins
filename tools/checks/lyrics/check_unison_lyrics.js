@@ -1,4 +1,4 @@
-// Offline unit tests for src/lyrics/unison: `node tools/check_unison_lyrics.js`.
+// Offline unit tests for src/lyrics/unison: `node tools/checks/lyrics/check_unison_lyrics.js`.
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');

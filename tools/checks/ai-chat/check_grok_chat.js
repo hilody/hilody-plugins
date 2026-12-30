@@ -1,5 +1,5 @@
 // Check for src/ai-chat/grok-chat on the QuickJS-faithful chat harness.
-//   node tools/check_grok_chat.js   -> prints `ok`
+//   node tools/checks/ai-chat/check_grok_chat.js   -> prints `ok`
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');

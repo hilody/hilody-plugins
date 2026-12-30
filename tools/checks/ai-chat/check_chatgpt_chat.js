@@ -1,5 +1,5 @@
 // Check for src/ai-chat/chatgpt-chat (OpenAI Responses API) on the chat harness.
-//   node tools/check_chatgpt_chat.js   -> prints `ok`
+//   node tools/checks/ai-chat/check_chatgpt_chat.js   -> prints `ok`
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');

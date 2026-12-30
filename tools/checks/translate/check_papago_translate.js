@@ -1,4 +1,4 @@
-// Offline tests for src/translate/papago-translate/: `node tools/check_papago_translate.js`.
+// Offline tests for src/translate/papago-translate/: `node tools/checks/translate/check_papago_translate.js`.
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');

@@ -1,4 +1,4 @@
-// Offline unit tests for src/lyrics/vocaloidlyrics: `node tools/check_vocaloidlyrics_lyrics.js`.
+// Offline unit tests for src/lyrics/vocaloidlyrics: `node tools/checks/lyrics/check_vocaloidlyrics_lyrics.js`.
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');

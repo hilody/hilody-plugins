@@ -1,4 +1,4 @@
-// Smoke test of src/lyrics/nhaccuatui/src/lyrics.js and search.js: `node tools/check_nhaccuatui_lyrics.js`.
+// Smoke test of src/lyrics/nhaccuatui/src/lyrics.js and search.js: `node tools/checks/lyrics/check_nhaccuatui_lyrics.js`.
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');

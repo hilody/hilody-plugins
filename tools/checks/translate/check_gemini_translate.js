@@ -1,4 +1,4 @@
-// Offline tests of src/ai-translate/gemini-translate/: `node tools/check_gemini_translate.js`.
+// Offline tests of src/ai-translate/gemini-translate/: `node tools/checks/translate/check_gemini_translate.js`.
 // Gemini is stubbed; each test scripts the HTTP answers the plugin gets.
 const fs = require('fs');
 const path = require('path');

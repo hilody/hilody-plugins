@@ -1,4 +1,4 @@
-// Smoke test and offline unit test for NicoNico Douga source plugin: `node tools/check_niconico_source.js`
+// Smoke test and offline unit test for NicoNico Douga source plugin: `node tools/checks/streaming/check_niconico_source.js`
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');

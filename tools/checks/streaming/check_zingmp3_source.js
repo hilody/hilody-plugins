@@ -1,4 +1,4 @@
-// Smoke test and offline unit test for ZingMP3 source plugin: `node tools/check_zingmp3_source.js`
+// Smoke test and offline unit test for ZingMP3 source plugin: `node tools/checks/streaming/check_zingmp3_source.js`
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');

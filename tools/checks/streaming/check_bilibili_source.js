@@ -1,4 +1,4 @@
-// Smoke test and offline unit test for Bilibili source plugin: `node tools/check_bilibili_source.js`
+// Smoke test and offline unit test for Bilibili source plugin: `node tools/checks/streaming/check_bilibili_source.js`
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');

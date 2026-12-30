@@ -1,4 +1,4 @@
-// Offline tests of src/ai-translate/openai-compatible-translate/: `node tools/check_openai_compatible_translate.js`.
+// Offline tests of src/ai-translate/openai-compatible-translate/: `node tools/checks/translate/check_openai_compatible_translate.js`.
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
