@@ -61,7 +61,7 @@ Trước đây skin nằm ở [hilody/hilody-skins](https://github.com/hilody/hi
 | Vocaloid Lyrics Wiki | Không | Lời Vocaloid, CeVIO và Utaite kèm furigana và Romaji |
 | ZingMP3 | Không | Lời đồng bộ LRC, từng chữ nếu có (nhạc Việt) |
 
-### Phát nhạc trực tuyến — Streaming (28)
+### Phát nhạc trực tuyến — Streaming (26)
 
 | Plugin | Yêu cầu | Mô tả |
 | :--- | :--- | :--- |
@@ -80,7 +80,6 @@ Trước đây skin nằm ở [hilody/hilody-skins](https://github.com/hilody/hi
 | Koemimi | Không | Kho audio giọng nói & ASMR đa ngôn ngữ, M4A |
 | Kuwo Music | Không | Nhạc Hoa, Anime & Âu Mỹ, MP3 320 kbps |
 | LibriVox | Không | Hơn 20.000 sách nói miền công cộng miễn phí, MP3 64/128 kbps |
-| Machu Team | Không | Podcast trinh thám, kinh dị & bình phim tiếng Việt |
 | Melon | Không | Bản thử nghiệm chỉ xem, có tìm kiếm, bảng xếp hạng, album và nghệ sĩ. |
 | NhacCuaTui | Không | Nhạc Việt, bảng xếp hạng & playlist, MP3 128/320 kbps |
 | NicoNico Douga | Không | Vocaloid, Utaite & nhạc Nhật, HLS AAC 192 kbps |
@@ -91,7 +90,6 @@ Trước đây skin nằm ở [hilody/hilody-skins](https://github.com/hilody/hi
 | VOV Live | Không | Sách nói, Đọc truyện đêm khuya & podcast VOD của VOV, MP3 |
 | YouTube | Không (Đã xem, Đăng ký và Playlist: tài khoản đã đăng nhập) | Phát âm thanh từ YouTube, tìm kiếm, khám phá, bảng xếp hạng, video đã xem, kênh đăng ký, playlist của bạn |
 | YouTube Music | Không | Bài hát, album, nghệ sĩ, bảng xếp hạng, tâm trạng & thể loại, radio, lời thường |
-| Zing Audio | Không | Kho truyện audio & sách nói tiếng Việt |
 | ZingMP3 | Không | Nhạc Việt, bảng xếp hạng & playlist, MP3 128 kbps |
 
 Máy chủ Subsonic / Navidrome không cần plugin: kết nối ngay trong app ở **Trực tuyến › Cloud**.

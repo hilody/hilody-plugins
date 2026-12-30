@@ -61,7 +61,7 @@ Skins used to live in [hilody/hilody-skins](https://github.com/hilody/hilody-ski
 | Vocaloid Lyrics Wiki | None | Vocaloid, CeVIO and Utaite lyrics with ruby and Romaji |
 | ZingMP3 | None | Synced LRC, word-by-word when available (Vietnamese) |
 
-### Streaming (28)
+### Streaming (26)
 
 | Plugin | Setup | Notes |
 | :--- | :--- | :--- |
@@ -80,7 +80,6 @@ Skins used to live in [hilody/hilody-skins](https://github.com/hilody/hilody-ski
 | Koemimi | None | Multilingual voice & ASMR audio clips, M4A |
 | Kuwo Music | None | Chinese, Anime & Western catalog, MP3 320 kbps |
 | LibriVox | None | 20,000+ public domain audiobooks, MP3 64/128 kbps |
-| Machu Team | None | Vietnamese mystery, true crime & horror podcasts |
 | Melon | None | Browse-only preview of Melon search, charts, albums and artists. |
 | NhacCuaTui | None | Vietnamese catalog, charts & playlists, MP3 128/320 kbps |
 | NicoNico Douga | None | Vocaloid, Utaite & Japanese catalog, HLS AAC 192 kbps |
@@ -91,7 +90,6 @@ Skins used to live in [hilody/hilody-skins](https://github.com/hilody/hilody-ski
 | VOV Live | None | Vietnamese VOD audiobooks, stories & radio shows, MP3 |
 | YouTube | None (history, subscriptions and playlists: signed-in account) | Audio-only streaming, search, discover, regional charts, watch history, subscriptions, your playlists |
 | YouTube Music | None | Songs, albums, artists, charts, moods & genres, radio, plain lyrics |
-| Zing Audio | None | Vietnamese audiobooks (truyện audio) |
 | ZingMP3 | None | Vietnamese catalog, charts & playlists, MP3 128 kbps |
 
 Subsonic / Navidrome servers need no plugin: connect them in the app under **Online › Cloud**.
