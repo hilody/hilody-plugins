@@ -84,6 +84,26 @@ const long = 'ơ'.repeat(524280);
 const big = '[00:01.00]' + long;
 assert.strictEqual(run({ lrc: big, sentences: [{ words: [{ startTime: 1000, endTime: 1500, data: long }] }] }).data, big);
 
+// Search uses the existing response even for songs without artwork.
+{
+  const { runScript } = require('../../harness/script_runner');
+  const art = 'https://photo-resize-zmp3.zmdcdn.me/w240_r1x1_jpeg/covers/9/8/album.jpg';
+  const images = [art, '', undefined, 'https://photo-resize-zmp3.zmdcdn.me/w240_r1x1_jpeg/covers/9/8/default.jpg',
+    art.replace('https:', 'http:'), art.replace('photo-resize-zmp3.zmdcdn.me', 'example.org')];
+  const rows = images.map((thumbnailM, i) => ({
+    encodeId: String(i), title: 'T', artistsNames: 'A', hasLyric: true, thumbnailM
+  }));
+  const found = runScript('lyrics/zingmp3', 'search.js', { text: 'T' },
+    () => ({ headers: { 'content-type': 'application/json' }, json: { err: 0, data: { items: rows } } }), {
+      storage: { rqid: 'test', rqidAt: Date.now() },
+      config: { apiKey: 'test', secretKey: 'test', version: 'test' },
+      globals: { CryptoJS: { SHA256: () => 'h', HmacSHA512: () => 'h' } },
+    });
+  assert.strictEqual(found.calls.length, 1);
+  assert.deepStrictEqual(found.result.data.map(i => i.artworkUrl),
+    [art, undefined, undefined, undefined, undefined, undefined]);
+}
+
 const manifest = JSON.parse(fs.readFileSync(path.join(SRC, '..', 'plugin.json'), 'utf8'));
-assert.strictEqual(manifest.metadata.version, 7);
+assert.strictEqual(manifest.metadata.version, 8);
 console.log('ok');
