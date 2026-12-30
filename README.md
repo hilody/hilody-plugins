@@ -4,9 +4,16 @@
 
 # hilody-plugins
 
-Official plugin repository for [Hilody](https://github.com/hilody/hilody) — covering lyrics sources, audio streaming, lyrics translation, AI chat assistants, and song metadata.
+Official content repository for [Hilody](https://github.com/hilody/hilody): plugins, skins and skills.
 
-> Seekbar skins have moved to [hilody/hilody-skins](https://github.com/hilody/hilody-skins).
+| Part | Folder | Add to the app | Check |
+| :--- | :--- | :--- | :--- |
+| Plugins: lyrics, streaming, translation, AI chat, song metadata | [`src/`](./src/), built into [`dist/`](./dist/) | [Installation](#installation) below | `node tools/check.js` |
+| Skins: seek bar and lyrics styles | [`skins/`](./skins/README.md) | **Skin store › Repositories**: `https://raw.githubusercontent.com/hilody/hilody-plugins/main/skins/skins.json` | `cd skins && python3 -I tools/check.py && python3 -I tools/test_tools.py` |
+| Chat skills: instructions for AI chat | [`chat-skills/`](./chat-skills/) | the **Hilody skill** suggestion, or `https://raw.githubusercontent.com/hilody/hilody-plugins/main/skills.json` | `node tools/check.js` |
+| Agent skill for writing plugins | [`skills/hilody-plugin/`](./skills/hilody-plugin/) | not added to the app: give it to your coding agent | `node tools/check.js templates` |
+
+Skins used to live in [hilody/hilody-skins](https://github.com/hilody/hilody-skins); that repository stays for older app versions.
 
 ## Installation
 
@@ -215,6 +222,18 @@ Two common mistakes: `data` must always be there (`[]` when you publish no plugi
 
 - **Agent skill for writing plugins**: [`skills/hilody-plugin/`](./skills/hilody-plugin/): starter plugins for every kind, a checker and a runner; people can follow its [`SKILL.md`](./skills/hilody-plugin/SKILL.md) as well
 - **Host API Reference**: [`docs/plugin-host-api.md`](https://github.com/hilody/hilody/blob/main/docs/plugin-host-api.md) in the main Hilody repository
+
+## License
+
+[MIT](./LICENSE). The names and logos of third-party services, including those in plugin icons, belong to their owners and are not covered by that license.
+
+## Credits
+
+Some plugins were ported from, or written with reference to, these vBook extension repositories:
+
+- [Darkrai9x/vbook-extensions](https://github.com/Darkrai9x/vbook-extensions): the ChatGPT, Claude, DeepSeek, Gemini and Grok translate and chat plugins; DeepL, Google, Edge and Baidu Translate
+- [Moleys/vbook-ext](https://github.com/Moleys/vbook-ext): OpenAI-compatible Translate
+- [BaoBao666888/ext-vbook-w](https://github.com/BaoBao666888/ext-vbook-w): TikTok, Immersive Translate
 
 ## Disclaimer
 

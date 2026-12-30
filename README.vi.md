@@ -4,9 +4,16 @@
 
 # hilody-plugins
 
-Kho plugin chính thức cho [Hilody](https://github.com/hilody/hilody) — bao gồm nguồn lời bài hát, phát nhạc trực tuyến, dịch lời, trợ lý AI và thông tin bài hát.
+Kho nội dung chính thức của [Hilody](https://github.com/hilody/hilody): plugin, skin và skill.
 
-> Skin thanh tua (seekbar) giờ nằm ở [hilody/hilody-skins](https://github.com/hilody/hilody-skins).
+| Phần | Thư mục | Thêm vào app | Chạy kiểm |
+| :--- | :--- | :--- | :--- |
+| Plugin: lời bài hát, phát nhạc, dịch, chat AI, thông tin bài | [`src/`](./src/), đóng gói vào [`dist/`](./dist/) | mục cài đặt bên dưới | `node tools/check.js` |
+| Skin: kiểu thanh tua và lời bài hát | [`skins/`](./skins/README.vi.md) | **Cửa hàng skin › Kho**: `https://raw.githubusercontent.com/hilody/hilody-plugins/main/skins/skins.json` | `cd skins && python3 -I tools/check.py && python3 -I tools/test_tools.py` |
+| Skill cho chat: lời dặn dùng lại cho Trò chuyện AI | [`chat-skills/`](./chat-skills/) | gợi ý **Hilody skill**, hoặc `https://raw.githubusercontent.com/hilody/hilody-plugins/main/skills.json` | `node tools/check.js` |
+| Skill cho agent viết plugin | [`skills/hilody-plugin/`](./skills/hilody-plugin/) | không thêm vào app: đưa cho agent viết mã | `node tools/check.js templates` |
+
+Trước đây skin nằm ở [hilody/hilody-skins](https://github.com/hilody/hilody-skins); kho đó được giữ cho bản app cũ.
 
 ## Cài đặt
 
@@ -215,6 +222,18 @@ Hai điều hay sai: `data` luôn phải có (không đăng plugin thì ghi `[]`
 
 - **Agent skill để viết plugin**: [`skills/hilody-plugin/`](./skills/hilody-plugin/): mẫu cho mọi loại plugin, công cụ kiểm tra và công cụ chạy thử; người viết tay cũng làm theo [`SKILL.md`](./skills/hilody-plugin/SKILL.md) được
 - **Tài liệu Host API**: [`docs/plugin-host-api.md`](https://github.com/hilody/hilody/blob/main/docs/plugin-host-api.md) ở kho mã nguồn chính của Hilody
+
+## Giấy phép
+
+[MIT](./LICENSE). Tên và logo của dịch vụ bên thứ ba, kể cả trong biểu tượng plugin, thuộc về chủ sở hữu của chúng và không nằm trong giấy phép này.
+
+## Ghi công
+
+Một số plugin được chuyển từ, hoặc viết có tham khảo, các kho tiện ích vBook sau:
+
+- [Darkrai9x/vbook-extensions](https://github.com/Darkrai9x/vbook-extensions): plugin dịch và chat ChatGPT, Claude, DeepSeek, Gemini, Grok; DeepL, Google, Edge và Baidu Translate
+- [Moleys/vbook-ext](https://github.com/Moleys/vbook-ext): OpenAI-compatible Translate
+- [BaoBao666888/ext-vbook-w](https://github.com/BaoBao666888/ext-vbook-w): TikTok, Immersive Translate
 
 ## Lưu ý
 

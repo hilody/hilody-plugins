@@ -8,8 +8,10 @@
         "en": "Seek bar styles made by Hilody."
       },
       "contains": ["skin"],
-      "url": "https://raw.githubusercontent.com/hilody/hilody-skins/main/skins.json",
+      "url": "https://raw.githubusercontent.com/hilody/hilody-plugins/main/skins/skins.json",
       "coveredBy": [
+        "https://raw.githubusercontent.com/hilody/hilody-plugins/refs/heads/main/skins/skins.json",
+        "https://raw.githubusercontent.com/hilody/hilody-skins/main/skins.json",
         "https://raw.githubusercontent.com/hilody/hilody-skins/refs/heads/main/skins.json"
       ]
     },

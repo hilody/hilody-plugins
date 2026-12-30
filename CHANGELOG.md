@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- **One content repository**: the skins of `hilody-skins` now live in `skins/`, with their history. Skin catalogue: `https://raw.githubusercontent.com/hilody/hilody-plugins/main/skins/skins.json`; the suggested repositories point there.
+- **License**: the repository and every official skin are MIT (skins were `CC0-1.0`); every skin goes up one version.
 - **Lyrics.ovh v4, Kuwo v7, BiniLyrics v7, Color Coded Lyrics v8, NetEase v11, Musixmatch v10, ZingMP3 v8, NhacCuaTui v8, Lyrical Nonsense v4** — Lyrics search results now include cover art when available.
 - **Audius v21** — Search also shows playlists and artists, each with its own “see all”.
 - **SoundCloud v28** — Search also shows playlists and albums, and artists, each with its own “see all”.
