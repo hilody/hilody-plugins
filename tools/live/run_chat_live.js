@@ -1,9 +1,9 @@
 // Live runner for `ai-chat` plugins: runs a scripted 3-turn conversation with a fake
 // `search_library` tool against the real provider, through the same QuickJS-like
-// harness as the offline checks (tools/chat_harness.js), with REAL streaming over
+// harness as the offline checks (tools/harness/chat_harness.js), with REAL streaming over
 // node `https`.
 //
-//   node tools/run_chat_live.js --help
+//   node tools/live/run_chat_live.js --help
 //
 // Safety: keys come from environment variables only (never argv, never files).
 // Nothing is printed except codes, HTTP status, finish reasons, tool-call names,
@@ -20,7 +20,7 @@ const { Worker, isMainThread, parentPort, workerData, MessageChannel, receiveMes
 const fs = require('fs');
 const path = require('path');
 
-const USAGE = `usage: node tools/run_chat_live.js --plugin <dir> --model <id> --key-env <VAR>[,<VAR2>...] [options]
+const USAGE = `usage: node tools/live/run_chat_live.js --plugin <dir> --model <id> --key-env <VAR>[,<VAR2>...] [options]
 
   --plugin <dir>        plugin folder (e.g. src/ai-chat/gemini-chat)
   --model <id>          model id passed in input.model (and config.model)

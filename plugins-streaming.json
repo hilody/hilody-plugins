@@ -443,7 +443,7 @@
     {
       "slug": "tiktok",
       "name": "TikTok",
-      "version": 5,
+      "version": 6,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [

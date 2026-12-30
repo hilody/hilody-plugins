@@ -227,14 +227,6 @@ Hai điều hay sai: `data` luôn phải có (không đăng plugin thì ghi `[]`
 
 [MIT](./LICENSE). Tên và logo của dịch vụ bên thứ ba, kể cả trong biểu tượng plugin, thuộc về chủ sở hữu của chúng và không nằm trong giấy phép này.
 
-## Ghi công
-
-Một số plugin được chuyển từ, hoặc viết có tham khảo, các kho tiện ích vBook sau:
-
-- [Darkrai9x/vbook-extensions](https://github.com/Darkrai9x/vbook-extensions): plugin dịch và chat ChatGPT, Claude, DeepSeek, Gemini, Grok; DeepL, Google, Edge và Baidu Translate
-- [Moleys/vbook-ext](https://github.com/Moleys/vbook-ext): OpenAI-compatible Translate
-- [BaoBao666888/ext-vbook-w](https://github.com/BaoBao666888/ext-vbook-w): TikTok, Immersive Translate
-
 ## Lưu ý
 
 Một số plugin kết nối tới dịch vụ bên thứ ba qua API không chính thức và không có liên kết hay được bảo chứng bởi các dịch vụ đó. Người dùng tự chịu trách nhiệm khi sử dụng và tuân thủ điều khoản của từng nhà cung cấp.
