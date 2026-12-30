@@ -1,4 +1,4 @@
-// Offline tests for src/translate/baidu-translate/: `node tools/check_baidu_translate.js`.
+// Offline tests for src/translate/baidu-translate/: `node tools/checks/translate/check_baidu_translate.js`.
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');

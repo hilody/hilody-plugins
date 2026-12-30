@@ -1,6 +1,6 @@
 // QuickJS-faithful harness for `ai-chat` plugins (phases 2 and 3 `require` it).
 //
-//   node tools/chat_harness.js --self-test     -> prints `ok`
+//   node tools/harness/chat_harness.js --self-test     -> prints `ok`
 //
 // The plugin runs in `vm.createContext` with ONLY the Hilody host globals
 // (Response, fetch, sleep, emit, console/Log, localConfig, localStorage, load,
@@ -942,6 +942,6 @@ if (require.main === module) {
   if (process.argv.includes('--self-test')) {
     try { selfTest(); } catch (e) { console.error('FAIL: ' + (e && e.stack || e)); process.exit(1); }
   } else {
-    console.log('usage: node tools/chat_harness.js --self-test  (the module is required by check_*_chat.js)');
+    console.log('usage: node tools/harness/chat_harness.js --self-test  (the module is required by check_*_chat.js)');
   }
 }

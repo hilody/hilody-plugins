@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "id": "sakura-strands",
+  "version": 4,
+  "name": "Dải anh đào",
+  "author": "hilody",
+  "license": "MIT",
+  "description": "Ba sợi lụa hồng phấn trôi êm, thu gom qua cánh hoa đào cùng những cánh hoa khẽ rơi.",
+  "preview": {
+    "seekbar": {
+      "light": "preview/seekbar-light.webp",
+      "dark": "preview/seekbar-dark.webp"
+    }
+  },
+  "seekbar": {
+    "track": {
+      "kind": "strands",
+      "count": 3,
+      "amplitude": "low",
+      "motion": "drift",
+      "thumb": "none",
+      "color": "grad",
+      "pinch": true
+    },
+    "colors": {
+      "primary": "#ffb3c6",
+      "secondary": "#ff758f"
+    },
+    "glow": 5,
+    "thumb": {
+      "image": "assets/blossom_thumb.png",
+      "frames": 16,
+      "fps": 10,
+      "size": [
+        24,
+        24
+      ],
+      "bob": [
+        2,
+        3.6
+      ]
+    },
+    "emitter": {
+      "image": "assets/petal.webp",
+      "size": [
+        13,
+        13
+      ],
+      "rate": 2.2,
+      "life": [
+        2.9,
+        3
+      ],
+      "velocity": {
+        "x": [
+          -14,
+          -3
+        ],
+        "y": [
+          28,
+          33
+        ]
+      },
+      "spin": [
+        -70,
+        70
+      ],
+      "fade": false,
+      "area": "bar"
+    }
+  }
+}

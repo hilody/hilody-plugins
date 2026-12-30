@@ -1,6 +1,5 @@
 /**
  * Shared helpers for the Hilody TikTok streaming plugin.
- * Ported from vBook TikTok v3 extension logic for Hilody's QuickJS runtime.
  */
 
 var TT_BASE_URL = "https://www.tiktok.com";

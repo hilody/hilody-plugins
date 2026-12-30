@@ -4,9 +4,16 @@
 
 # hilody-plugins
 
-Official plugin repository for [Hilody](https://github.com/hilody/hilody) — covering lyrics sources, audio streaming, lyrics translation, AI chat assistants, and song metadata.
+Official content repository for [Hilody](https://github.com/hilody/hilody): plugins, skins and skills.
 
-> Seekbar skins have moved to [hilody/hilody-skins](https://github.com/hilody/hilody-skins).
+| Part | Folder | Add to the app | Check |
+| :--- | :--- | :--- | :--- |
+| Plugins: lyrics, streaming, translation, AI chat, song metadata | [`src/`](./src/), built into [`dist/`](./dist/) | [Installation](#installation) below | `node tools/check.js` |
+| Skins: seek bar and lyrics styles | [`skins/`](./skins/README.md) | **Skin store › Repositories**: `https://raw.githubusercontent.com/hilody/hilody-plugins/main/skins/skins.json` | `cd skins && python3 -I tools/check.py && python3 -I tools/test_tools.py` |
+| Chat skills: instructions for AI chat | [`chat-skills/`](./chat-skills/) | the **Hilody skill** suggestion, or `https://raw.githubusercontent.com/hilody/hilody-plugins/main/skills.json` | `node tools/check.js` |
+| Agent skill for writing plugins | [`skills/hilody-plugin/`](./skills/hilody-plugin/) | not added to the app: give it to your coding agent | `node tools/check.js templates` |
+
+Skins used to live in [hilody/hilody-skins](https://github.com/hilody/hilody-skins); that repository stays for older app versions.
 
 ## Installation
 
@@ -54,7 +61,7 @@ Official plugin repository for [Hilody](https://github.com/hilody/hilody) — co
 | Vocaloid Lyrics Wiki | None | Vocaloid, CeVIO and Utaite lyrics with ruby and Romaji |
 | ZingMP3 | None | Synced LRC, word-by-word when available (Vietnamese) |
 
-### Streaming (28)
+### Streaming (26)
 
 | Plugin | Setup | Notes |
 | :--- | :--- | :--- |
@@ -73,7 +80,6 @@ Official plugin repository for [Hilody](https://github.com/hilody/hilody) — co
 | Koemimi | None | Multilingual voice & ASMR audio clips, M4A |
 | Kuwo Music | None | Chinese, Anime & Western catalog, MP3 320 kbps |
 | LibriVox | None | 20,000+ public domain audiobooks, MP3 64/128 kbps |
-| Machu Team | None | Vietnamese mystery, true crime & horror podcasts |
 | Melon | None | Browse-only preview of Melon search, charts, albums and artists. |
 | NhacCuaTui | None | Vietnamese catalog, charts & playlists, MP3 128/320 kbps |
 | NicoNico Douga | None | Vocaloid, Utaite & Japanese catalog, HLS AAC 192 kbps |
@@ -84,7 +90,6 @@ Official plugin repository for [Hilody](https://github.com/hilody/hilody) — co
 | VOV Live | None | Vietnamese VOD audiobooks, stories & radio shows, MP3 |
 | YouTube | None (history, subscriptions and playlists: signed-in account) | Audio-only streaming, search, discover, regional charts, watch history, subscriptions, your playlists |
 | YouTube Music | None | Songs, albums, artists, charts, moods & genres, radio, plain lyrics |
-| Zing Audio | None | Vietnamese audiobooks (truyện audio) |
 | ZingMP3 | None | Vietnamese catalog, charts & playlists, MP3 128 kbps |
 
 Subsonic / Navidrome servers need no plugin: connect them in the app under **Online › Cloud**.
@@ -215,6 +220,10 @@ Two common mistakes: `data` must always be there (`[]` when you publish no plugi
 
 - **Agent skill for writing plugins**: [`skills/hilody-plugin/`](./skills/hilody-plugin/): starter plugins for every kind, a checker and a runner; people can follow its [`SKILL.md`](./skills/hilody-plugin/SKILL.md) as well
 - **Host API Reference**: [`docs/plugin-host-api.md`](https://github.com/hilody/hilody/blob/main/docs/plugin-host-api.md) in the main Hilody repository
+
+## License
+
+[MIT](./LICENSE). The names and logos of third-party services, including those in plugin icons, belong to their owners and are not covered by that license.
 
 ## Disclaimer
 

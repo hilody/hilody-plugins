@@ -1,4 +1,4 @@
-// Offline tests of src/ai-translate/claude-translate/: `node tools/check_claude_translate.js`.
+// Offline tests of src/ai-translate/claude-translate/: `node tools/checks/translate/check_claude_translate.js`.
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');

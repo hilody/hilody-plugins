@@ -1,4 +1,4 @@
-// Smoke test of Color Coded Lyrics plugin: `node tools/check_colorcodedlyrics_lyrics.js`.
+// Smoke test of Color Coded Lyrics plugin: `node tools/checks/lyrics/check_colorcodedlyrics_lyrics.js`.
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');

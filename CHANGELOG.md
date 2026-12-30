@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- **One content repository**: the skins of `hilody-skins` now live in `skins/`, with their history. Skin catalogue: `https://raw.githubusercontent.com/hilody/hilody-plugins/main/skins/skins.json`; the suggested repositories point there.
+- **License**: the repository and every official skin are MIT (skins were `CC0-1.0`); every skin goes up one version.
 - **Lyrics.ovh v4, Kuwo v7, BiniLyrics v7, Color Coded Lyrics v8, NetEase v11, Musixmatch v10, ZingMP3 v8, NhacCuaTui v8, Lyrical Nonsense v4** — Lyrics search results now include cover art when available.
 - **Audius v21** — Search also shows playlists and artists, each with its own “see all”.
 - **SoundCloud v28** — Search also shows playlists and albums, and artists, each with its own “see all”.
@@ -35,6 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 - **AI Chat and AI Translate models the providers switched off**: Claude 3 aliases, `deepseek-chat` / `deepseek-reasoner`, Gemini 4 Argon and Gemini 2.5 Flash / Pro, GPT-5 and GPT-5 mini, Kimi K2 and Moonshot v1, Magistral, Qwen Turbo, QwQ, Qwen3 235B, Qwen 2.5 and Qwen MT Turbo. Qwen MT Plus is gone too: it does not take the instructions the plugin sends. Where a saved choice reaches the plugin it runs on the replacement; otherwise the default.
+- **Zing Audio**, **Machu Team** — no longer offered; installed copies keep working without updates.
 - **Radio Browser** — almost no station could play: the app only streams from hosts a plugin lists, and every station has its own server.
 - **Subsonic / Navidrome** — a home server could not be searched or played through the plugin. Connect it in the app under **Online › Cloud** instead.
 - **5sing Kugou** — nothing could be found: the search server has no valid https certificate, and the app only calls https.

@@ -1,4 +1,4 @@
-// Offline tests of src/ai-translate/qwen-translate/: `node tools/check_qwen_translate.js`.
+// Offline tests of src/ai-translate/qwen-translate/: `node tools/checks/translate/check_qwen_translate.js`.
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');

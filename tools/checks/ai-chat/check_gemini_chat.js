@@ -1,4 +1,4 @@
-// node tools/check_gemini_chat.js  -> prints `ok`
+// node tools/checks/ai-chat/check_gemini_chat.js  -> prints `ok`
 // Runs src/ai-chat/gemini-chat on the QuickJS-faithful chat harness with
 // recorded-shape fixtures (tools/fixtures/gemini_chat) and inline events.
 const assert = require('assert');

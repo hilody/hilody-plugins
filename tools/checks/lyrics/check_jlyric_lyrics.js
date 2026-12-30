@@ -1,4 +1,4 @@
-// Smoke test of J-Lyric plugin: `node tools/check_jlyric_lyrics.js`.
+// Smoke test of J-Lyric plugin: `node tools/checks/lyrics/check_jlyric_lyrics.js`.
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');

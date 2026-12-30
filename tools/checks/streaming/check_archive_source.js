@@ -1,4 +1,4 @@
-// Smoke test and offline unit test for Internet Archive source plugin: `node tools/check_archive_source.js`
+// Smoke test and offline unit test for Internet Archive source plugin: `node tools/checks/streaming/check_archive_source.js`
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');

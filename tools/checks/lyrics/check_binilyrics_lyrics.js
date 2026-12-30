@@ -1,4 +1,4 @@
-// Offline unit tests for src/lyrics/binilyrics: `node tools/check_binilyrics_lyrics.js`.
+// Offline unit tests for src/lyrics/binilyrics: `node tools/checks/lyrics/check_binilyrics_lyrics.js`.
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');

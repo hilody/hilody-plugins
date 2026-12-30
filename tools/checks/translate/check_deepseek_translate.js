@@ -1,4 +1,4 @@
-// Offline tests of src/ai-translate/deepseek-translate/: `node tools/check_deepseek_translate.js`.
+// Offline tests of src/ai-translate/deepseek-translate/: `node tools/checks/translate/check_deepseek_translate.js`.
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');

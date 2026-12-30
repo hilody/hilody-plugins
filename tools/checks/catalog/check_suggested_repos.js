@@ -187,9 +187,9 @@ function selfTest() {
   check(withOwn({ coveredBy: ['https://example.com/a'] }), /coveredBy must hold/);
 }
 
-/** The entries of a catalogue at the repository root, or null. */
+/** The entries of a catalogue at the repository root or of the skin catalogue, or null. */
 function rootCatalog(name) {
-  if (name !== path.basename(name)) return null;
+  if (name !== path.basename(name) && name !== 'skins/skins.json') return null;
   try {
     const { data } = JSON.parse(fs.readFileSync(path.join(ROOT, name), 'utf8'));
     return Array.isArray(data) ? data : null;

@@ -15,7 +15,7 @@
  *   const tabs = validateTabs('bandcamp-source', home.tabs, { pages: 3 });
  *   assert.deepStrictEqual(tabs.problems, []);
  *
- * CLI: `node tools/validate_source_output.js <slug> [<slug> ...]`
+ * CLI: `node tools/harness/validate_source_output.js <slug> [<slug> ...]`
  * `<slug>:genre` checks the genre home (shape A) and one genre answer.
  * Exits 1 when a plugin breaks a rule, 2 when the network could not be
  * reached (printed as SKIPPED: the run proves nothing, so it does not pass).
@@ -985,7 +985,7 @@ function validateLyrics(slug, trackId, opts = {}) {
 function main(argv) {
   const slugs = argv.slice(2);
   if (!slugs.length) {
-    console.error('usage: node tools/validate_source_output.js <slug> [<slug> ...]');
+    console.error('usage: node tools/harness/validate_source_output.js <slug> [<slug> ...]');
     process.exit(2);
   }
   let failed = false;

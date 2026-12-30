@@ -1,5 +1,5 @@
 // Check for src/ai-chat/claude-chat (Anthropic Messages API 2026-10-21) on the chat harness.
-//   node tools/check_claude_chat.js   -> prints `ok`
+//   node tools/checks/ai-chat/check_claude_chat.js   -> prints `ok`
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');

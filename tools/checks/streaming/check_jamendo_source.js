@@ -1,4 +1,4 @@
-// Smoke test and offline unit test for Jamendo Music source plugin: `node tools/check_jamendo_source.js`
+// Smoke test and offline unit test for Jamendo Music source plugin: `node tools/checks/streaming/check_jamendo_source.js`
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');

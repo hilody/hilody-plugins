@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "id": "heartbeat",
+  "version": 5,
+  "name": "Nhịp tim",
+  "author": "hilody",
+  "license": "MIT",
+  "description": "Đường lượn nhịp nhàng theo điệu nhạc, trái tim nhỏ bay bổng.",
+  "preview": {
+    "seekbar": {
+      "light": "preview/seekbar-light.webp",
+      "dark": "preview/seekbar-dark.webp"
+    }
+  },
+  "seekbar": {
+    "track": {
+      "kind": "squig",
+      "amplitude": "high",
+      "wavelength": "short",
+      "motion": "music",
+      "thumb": "dot"
+    },
+    "colors": {
+      "primary": "#ff3366",
+      "secondary": "#ff758c"
+    },
+    "glow": 8,
+    "emitter": {
+      "image": "assets/heart.png",
+      "tint": "primary",
+      "size": [
+        14,
+        14
+      ],
+      "rate": 2.2,
+      "life": [
+        1.2,
+        2.2
+      ],
+      "velocity": {
+        "x": [
+          -20,
+          5
+        ],
+        "y": [
+          -32,
+          -15
+        ]
+      },
+      "spin": [
+        -30,
+        30
+      ],
+      "fade": true,
+      "follow": "music"
+    }
+  }
+}

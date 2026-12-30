@@ -4,9 +4,16 @@
 
 # hilody-plugins
 
-Kho plugin chính thức cho [Hilody](https://github.com/hilody/hilody) — bao gồm nguồn lời bài hát, phát nhạc trực tuyến, dịch lời, trợ lý AI và thông tin bài hát.
+Kho nội dung chính thức của [Hilody](https://github.com/hilody/hilody): plugin, skin và skill.
 
-> Skin thanh tua (seekbar) giờ nằm ở [hilody/hilody-skins](https://github.com/hilody/hilody-skins).
+| Phần | Thư mục | Thêm vào app | Chạy kiểm |
+| :--- | :--- | :--- | :--- |
+| Plugin: lời bài hát, phát nhạc, dịch, chat AI, thông tin bài | [`src/`](./src/), đóng gói vào [`dist/`](./dist/) | mục cài đặt bên dưới | `node tools/check.js` |
+| Skin: kiểu thanh tua và lời bài hát | [`skins/`](./skins/README.vi.md) | **Cửa hàng skin › Kho**: `https://raw.githubusercontent.com/hilody/hilody-plugins/main/skins/skins.json` | `cd skins && python3 -I tools/check.py && python3 -I tools/test_tools.py` |
+| Skill cho chat: lời dặn dùng lại cho Trò chuyện AI | [`chat-skills/`](./chat-skills/) | gợi ý **Hilody skill**, hoặc `https://raw.githubusercontent.com/hilody/hilody-plugins/main/skills.json` | `node tools/check.js` |
+| Skill cho agent viết plugin | [`skills/hilody-plugin/`](./skills/hilody-plugin/) | không thêm vào app: đưa cho agent viết mã | `node tools/check.js templates` |
+
+Trước đây skin nằm ở [hilody/hilody-skins](https://github.com/hilody/hilody-skins); kho đó được giữ cho bản app cũ.
 
 ## Cài đặt
 
@@ -54,7 +61,7 @@ Kho plugin chính thức cho [Hilody](https://github.com/hilody/hilody) — bao 
 | Vocaloid Lyrics Wiki | Không | Lời Vocaloid, CeVIO và Utaite kèm furigana và Romaji |
 | ZingMP3 | Không | Lời đồng bộ LRC, từng chữ nếu có (nhạc Việt) |
 
-### Phát nhạc trực tuyến — Streaming (28)
+### Phát nhạc trực tuyến — Streaming (26)
 
 | Plugin | Yêu cầu | Mô tả |
 | :--- | :--- | :--- |
@@ -73,7 +80,6 @@ Kho plugin chính thức cho [Hilody](https://github.com/hilody/hilody) — bao 
 | Koemimi | Không | Kho audio giọng nói & ASMR đa ngôn ngữ, M4A |
 | Kuwo Music | Không | Nhạc Hoa, Anime & Âu Mỹ, MP3 320 kbps |
 | LibriVox | Không | Hơn 20.000 sách nói miền công cộng miễn phí, MP3 64/128 kbps |
-| Machu Team | Không | Podcast trinh thám, kinh dị & bình phim tiếng Việt |
 | Melon | Không | Bản thử nghiệm chỉ xem, có tìm kiếm, bảng xếp hạng, album và nghệ sĩ. |
 | NhacCuaTui | Không | Nhạc Việt, bảng xếp hạng & playlist, MP3 128/320 kbps |
 | NicoNico Douga | Không | Vocaloid, Utaite & nhạc Nhật, HLS AAC 192 kbps |
@@ -84,7 +90,6 @@ Kho plugin chính thức cho [Hilody](https://github.com/hilody/hilody) — bao 
 | VOV Live | Không | Sách nói, Đọc truyện đêm khuya & podcast VOD của VOV, MP3 |
 | YouTube | Không (Đã xem, Đăng ký và Playlist: tài khoản đã đăng nhập) | Phát âm thanh từ YouTube, tìm kiếm, khám phá, bảng xếp hạng, video đã xem, kênh đăng ký, playlist của bạn |
 | YouTube Music | Không | Bài hát, album, nghệ sĩ, bảng xếp hạng, tâm trạng & thể loại, radio, lời thường |
-| Zing Audio | Không | Kho truyện audio & sách nói tiếng Việt |
 | ZingMP3 | Không | Nhạc Việt, bảng xếp hạng & playlist, MP3 128 kbps |
 
 Máy chủ Subsonic / Navidrome không cần plugin: kết nối ngay trong app ở **Trực tuyến › Cloud**.
@@ -215,6 +220,10 @@ Hai điều hay sai: `data` luôn phải có (không đăng plugin thì ghi `[]`
 
 - **Agent skill để viết plugin**: [`skills/hilody-plugin/`](./skills/hilody-plugin/): mẫu cho mọi loại plugin, công cụ kiểm tra và công cụ chạy thử; người viết tay cũng làm theo [`SKILL.md`](./skills/hilody-plugin/SKILL.md) được
 - **Tài liệu Host API**: [`docs/plugin-host-api.md`](https://github.com/hilody/hilody/blob/main/docs/plugin-host-api.md) ở kho mã nguồn chính của Hilody
+
+## Giấy phép
+
+[MIT](./LICENSE). Tên và logo của dịch vụ bên thứ ba, kể cả trong biểu tượng plugin, thuộc về chủ sở hữu của chúng và không nằm trong giấy phép này.
 
 ## Lưu ý
 

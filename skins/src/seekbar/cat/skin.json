@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "id": "cat",
+  "version": 5,
+  "name": "Mèo đi dạo",
+  "author": "hilody",
+  "license": "MIT",
+  "description": "Mèo con bước thong dong trên thanh mảnh, cuộn mình nằm ngủ khi tạm dừng.",
+  "preview": {
+    "seekbar": {
+      "light": "preview/seekbar-light.webp",
+      "dark": "preview/seekbar-dark.webp"
+    }
+  },
+  "seekbar": {
+    "baseline": 0.82,
+    "track": {
+      "kind": "flat",
+      "thickness": "thin",
+      "thumb": "none"
+    },
+    "thumb": {
+      "image": "assets/cat.png",
+      "frames": 8,
+      "fps": 10,
+      "size": [
+        32,
+        28
+      ],
+      "anchor": [
+        0.5,
+        0.95
+      ],
+      "tint": "onSurface",
+      "loop": [
+        1,
+        7
+      ],
+      "paused": 0
+    }
+  }
+}

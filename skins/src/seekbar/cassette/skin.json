@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "id": "cassette",
+  "version": 5,
+  "name": "Băng cát-xét",
+  "author": "hilody",
+  "license": "MIT",
+  "description": "Cuộn băng cát-xét hoài niệm quay bánh răng khi phát nhạc, đứng lại khi dừng.",
+  "preview": {
+    "seekbar": {
+      "light": "preview/seekbar-light.webp",
+      "dark": "preview/seekbar-dark.webp"
+    }
+  },
+  "seekbar": {
+    "baseline": 0.78,
+    "track": {
+      "kind": "flat",
+      "thickness": "mid",
+      "thumb": "none"
+    },
+    "thumb": {
+      "image": "assets/cassette.png",
+      "frames": 6,
+      "fps": 8,
+      "size": [
+        32,
+        22
+      ],
+      "anchor": [
+        0.5,
+        0.9
+      ],
+      "tint": "onSurface",
+      "paused": 0,
+      "bounce": [
+        3,
+        0.5
+      ]
+    }
+  }
+}

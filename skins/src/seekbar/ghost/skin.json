@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "id": "ghost",
+  "version": 5,
+  "name": "Bóng ma nhỏ",
+  "author": "hilody",
+  "license": "MIT",
+  "description": "Bóng ma đáng yêu nhấp nhô bay lơ lửng trên đường sóng lượn huyền bí.",
+  "preview": {
+    "seekbar": {
+      "light": "preview/seekbar-light.webp",
+      "dark": "preview/seekbar-dark.webp"
+    }
+  },
+  "seekbar": {
+    "baseline": 0.78,
+    "track": {
+      "kind": "squig",
+      "amplitude": "mid",
+      "wavelength": "mid",
+      "motion": "drift",
+      "thumb": "none"
+    },
+    "colors": {
+      "primary": "#b8c0ff",
+      "secondary": "#7209b7"
+    },
+    "glow": 8,
+    "thumb": {
+      "image": "assets/ghost.png",
+      "frames": 6,
+      "fps": 8,
+      "size": [
+        28,
+        26
+      ],
+      "anchor": [
+        0.5,
+        0.9
+      ],
+      "tint": "onSurface",
+      "paused": 0,
+      "bob": [
+        3,
+        3.2
+      ],
+      "sway": [
+        6,
+        3.2
+      ]
+    }
+  }
+}

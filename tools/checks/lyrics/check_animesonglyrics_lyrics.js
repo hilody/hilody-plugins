@@ -1,4 +1,4 @@
-// Offline unit tests for src/lyrics/animesonglyrics: `node tools/check_animesonglyrics_lyrics.js`.
+// Offline unit tests for src/lyrics/animesonglyrics: `node tools/checks/lyrics/check_animesonglyrics_lyrics.js`.
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');

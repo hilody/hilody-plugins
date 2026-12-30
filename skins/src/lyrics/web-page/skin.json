@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "id": "web-page",
+  "version": 2,
+  "name": "Trang web",
+  "author": "hilody",
+  "license": "MIT",
+  "description": "Mỗi câu là một thẻ, có vạch thụt lề.",
+  "preview": {
+    "lyrics": {
+      "light": "preview/lyrics-light.webp",
+      "dark": "preview/lyrics-dark.webp"
+    }
+  },
+  "lyrics": {
+    "kind": "list",
+    "align": "start",
+    "reveal": "type",
+    "font": "plexMono",
+    "statement": "<{fn} class=\"{artist}\">{text}</{fn}>",
+    "comment": "<!-- {text} -->",
+    "functions": [
+      "p",
+      "em",
+      "li",
+      "mark",
+      "h2",
+      "q"
+    ],
+    "texture": "guides",
+    "colors": {
+      "background": [
+        "#f6f9fd"
+      ],
+      "text": "#101a26",
+      "function": "#0a5fc0",
+      "code": "#5a6878",
+      "comment": "#466150",
+      "line": "#dceafc",
+      "pattern": "#c3d3e6",
+      "artist": "#9a4708",
+      "primary": "#0a6be0"
+    },
+    "dark": {
+      "colors": {
+        "background": [
+          "#0e161f"
+        ],
+        "text": "#f3f8fd",
+        "function": "#76bdff",
+        "code": "#8b9cad",
+        "comment": "#92b79c",
+        "line": "#17304a",
+        "pattern": "#2b3f55",
+        "artist": "#f3b37c",
+        "primary": "#4aa8ff"
+      }
+    },
+    "numbers": true,
+    "activeLine": "band"
+  }
+}

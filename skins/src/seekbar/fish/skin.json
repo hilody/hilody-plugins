@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "id": "fish",
+  "version": 5,
+  "name": "Cá bơi",
+  "author": "hilody",
+  "license": "MIT",
+  "description": "Chú cá nhỏ vẫy đuôi bơi lượn trên dòng nước êm đềm theo điệu nhạc.",
+  "preview": {
+    "seekbar": {
+      "light": "preview/seekbar-light.webp",
+      "dark": "preview/seekbar-dark.webp"
+    }
+  },
+  "seekbar": {
+    "baseline": 0.65,
+    "track": {
+      "kind": "squig",
+      "amplitude": "mid",
+      "wavelength": "long",
+      "motion": "drift",
+      "thumb": "none"
+    },
+    "colors": {
+      "primary": "#00b4d8",
+      "secondary": "#90e0ef"
+    },
+    "glow": 4,
+    "thumb": {
+      "image": "assets/fish.png",
+      "frames": 6,
+      "fps": 8,
+      "size": [
+        32,
+        20
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "tint": "primary",
+      "paused": 0,
+      "bob": [
+        2.5,
+        2.6
+      ]
+    }
+  }
+}

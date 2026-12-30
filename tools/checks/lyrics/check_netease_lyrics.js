@@ -1,4 +1,4 @@
-// Smoke test of src/lyrics/netease/src/lyrics.js: `node tools/check_netease_lyrics.js`.
+// Smoke test of src/lyrics/netease/src/lyrics.js: `node tools/checks/lyrics/check_netease_lyrics.js`.
 // The cases stub neteaseGet; the last one stubs only fetch.
 const fs = require('fs');
 const path = require('path');

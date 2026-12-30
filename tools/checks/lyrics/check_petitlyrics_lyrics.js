@@ -1,4 +1,4 @@
-// Smoke test of src/lyrics/petitlyrics/src/lyrics.js and search.js: `node tools/check_petitlyrics_lyrics.js`.
+// Smoke test of src/lyrics/petitlyrics/src/lyrics.js and search.js: `node tools/checks/lyrics/check_petitlyrics_lyrics.js`.
 // Set LIVE=1 to run the live network tests too.
 const fs = require('fs');
 const path = require('path');

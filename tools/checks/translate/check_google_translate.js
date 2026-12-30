@@ -1,4 +1,4 @@
-// Offline tests of src/translate/google-translate/: `node tools/check_google_translate.js`.
+// Offline tests of src/translate/google-translate/: `node tools/checks/translate/check_google_translate.js`.
 // Google Translate is stubbed; each test scripts the HTTP answers the plugin gets.
 const fs = require('fs');
 const path = require('path');
