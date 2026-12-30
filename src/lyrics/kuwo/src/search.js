@@ -55,7 +55,8 @@ function mapCandidates(list) {
     }
 
     var pic = item.web_albumpic_short;
-    if (typeof pic === 'string' && pic.length < 2000 && /^120\/s\d+s\d+\/\d+\/[1-9]\d*\.jpg$/.test(pic)) {
+    if (typeof pic === 'string' && /^120\/[^/?#\s]+(?:\/[^/?#\s]+)*$/.test(pic) &&
+        !/\/(?:\.{1,2}(?:\/|$)|(?:default|0)\.)/i.test(pic)) {
       entry.artworkUrl = 'https://img1.kuwo.cn/star/albumcover/300/' + pic.slice(4);
     }
 
