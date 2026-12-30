@@ -54,6 +54,11 @@ function mapCandidates(list) {
       entry.album = decodeHtml(item.ALBUM);
     }
 
+    var pic = item.web_albumpic_short;
+    if (typeof pic === 'string' && pic.length < 2000 && /^120\/s\d+s\d+\/\d+\/[1-9]\d*\.jpg$/.test(pic)) {
+      entry.artworkUrl = 'https://img1.kuwo.cn/star/albumcover/300/' + pic.slice(4);
+    }
+
     if (item.DURATION && !isNaN(item.DURATION)) {
       var d = parseInt(item.DURATION, 10);
       if (d > 0 && d < 86400) {

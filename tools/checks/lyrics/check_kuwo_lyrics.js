@@ -136,4 +136,20 @@ t('decodeHtml decodes &nbsp; and does not double-decode &amp;lt;', () => {
   assert.strictEqual(mod.decodeHtml('real &nbsp;line &amp;lt;x&amp;gt; &#39;ok&#39;'), "real  line &lt;x&gt; 'ok'");
 });
 
+t('search uses only album paths from the same response', () => {
+  let calls = 0;
+  const abslist = ['120/s3s94/93/211513640.jpg', undefined, '120/../default.jpg'].map(
+    (web_albumpic_short, i) => ({ MUSICRID: 'MUSIC_' + (i + 1), SONGNAME: 'T', web_albumpic_short })
+  );
+  const mod = loadModule(searchCode, { fetch: () => {
+    calls++;
+    return mockResponse(200, { abslist });
+  } });
+  const items = mod.execute({ title: '晴天' }).ok;
+  assert.strictEqual(calls, 1);
+  assert.deepStrictEqual(items.map(i => i.artworkUrl), [
+    'https://img1.kuwo.cn/star/albumcover/300/s3s94/93/211513640.jpg', undefined, undefined
+  ]);
+});
+
 console.log('check_kuwo_lyrics: ' + n + ' tests passed');
