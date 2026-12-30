@@ -792,7 +792,7 @@
     {
       "slug": "netease",
       "name": "NetEase Cloud Music",
-      "version": 10,
+      "version": 11,
       "apiVersion": 1,
       "type": "lyrics",
       "hosts": [
