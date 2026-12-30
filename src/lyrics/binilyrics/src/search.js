@@ -128,10 +128,10 @@ function mapCandidates(list) {
     if (durationMs != null) entry.durationMs = durationMs;
 
     var art = item.albumArtUrl;
-    if (typeof art === 'string' && art.length <= 2048) {
-      if (/^https:\/\/is1-ssl\.mzstatic\.com\/image\/thumb\/Music\d+\/v4\/[\w/-]+\.jpg\/300x300bb\.jpg$/.test(art)) {
+    if (typeof art === 'string') {
+      if (/^https:\/\/is\d+-ssl\.mzstatic\.com\/\S+$/i.test(art)) {
         entry.artworkUrl = art;
-      } else if (/^https:\/\/cdn-images\.dzcdn\.net\/images\/cover\/(?!0{32})[a-f0-9]{32}\/1000x1000-000000-80-0-0\.jpg$/.test(art)) {
+      } else if (/^https:\/\/cdn-images\.dzcdn\.net\/\S+$/i.test(art) && !/\/0{32}\//.test(art)) {
         entry.artworkUrl = art.replace('1000x1000', '250x250');
       }
     }

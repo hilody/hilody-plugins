@@ -362,11 +362,13 @@ t('a line the words do not cover, or with a literal tag, stays untagged', () => 
   assert.strictEqual(writeWords(0, 'a <00:01> b', [word('a ', 0), word('<00:01> ', 200), word('b', 400)]), 'a <00:01> b');
 });
 
-console.log('check_binilyrics_lyrics: ' + n + ' tests passed');
 t('songlist keeps entries without usable artwork and requests no images', () => {
   const apple = 'https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/3b/c3/0f/album.jpg/300x300bb.jpg';
   const deezer = searchFixture.results[0].albumArtUrl;
-  const results = [apple, deezer, undefined, 'https://example.org/default.jpg'].map(
+  const rgb = apple.replace('album.jpg', '23UM1IM10682.rgb.jpg');
+  const png = apple.replace('is1-', 'is2-').replace('album.jpg', '692531730350.png');
+  const empty = deezer.replace(/[a-f0-9]{32}/, '0'.repeat(32));
+  const results = [apple, rgb, png, deezer, empty, undefined, 'https://example.org/default.jpg'].map(
     (albumArtUrl, i) => ({ title: 'T' + i, artist: 'A', albumArtUrl })
   );
   let calls = 0;
@@ -377,8 +379,9 @@ t('songlist keeps entries without usable artwork and requests no images', () => 
   const items = mod.execute({ title: 'T', artist: 'A' }).ok;
   assert.strictEqual(calls, 1);
   assert.deepStrictEqual(items.map(i => i.artworkUrl), [
-    apple, deezer.replace('1000x1000', '250x250'), undefined, undefined
+    apple, rgb, png, deezer.replace('1000x1000', '250x250'), undefined, undefined, undefined
   ]);
 });
 
+console.log('check_binilyrics_lyrics: ' + n + ' tests passed');
 console.log('ok');
