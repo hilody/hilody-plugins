@@ -143,6 +143,21 @@ test('lyrics.js fallback to content plain text', () => {
   });
 });
 
+test('search keeps songs without covers and makes no image requests', () => {
+  const { runScript } = require('../../harness/script_runner');
+  const art = 'https://image-cdn.nct.vn/song/2024/03/15/4/c/b/d/1710498563935_300.jpg';
+  const images = [art, '', undefined, 'https://image-cdn.nct.vn/song/2024/03/15/4/c/b/d/default.jpg',
+    art.replace('https:', 'http:'), art.replace('image-cdn.nct.vn', 'example.org')];
+  const rows = images.map((image, i) => ({
+    key: String(i), name: 'T', artistName: 'A', image
+  }));
+  const found = runScript('lyrics/nhaccuatui', 'search.js', { text: 'T' },
+    () => ({ json: { code: 0, data: { songs: rows } } }));
+  assert.strictEqual(found.calls.length, 1);
+  assert.deepStrictEqual(found.result.data.map(i => i.artworkUrl),
+    [art, undefined, undefined, undefined, undefined, undefined]);
+});
+
 // 4. Test search.js mapping
 test('search.js maps song items correctly', () => {
   const Response = {
