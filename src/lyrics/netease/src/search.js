@@ -85,8 +85,10 @@ function toItem(song) {
   if (song.al && hasText(song.al.name)) item.album = song.al.name.trim();
 
   var pic = song.al && song.al.picUrl;
-  if (typeof pic === 'string' && /^https?:\/\/p[12]\.music\.126\.net\/[\w=-]+\/[1-9]\d*\.jpg$/.test(pic)) {
-    var art = pic.replace(/^http:/, 'https:') + '?param=200y200';
+  if (typeof pic === 'string' &&
+      /^https?:\/\/p\d+\.music\.126\.net\/\S+$/i.test(pic) &&
+      !/\/3132508627578625(?:[.?&#]|$)/.test(pic)) {
+    var art = pic.replace(/^http:/, 'https:') + (pic.indexOf('?') < 0 ? '?' : '&') + 'param=200y200';
     if (art.length <= 2048) item.artworkUrl = art;
   }
 

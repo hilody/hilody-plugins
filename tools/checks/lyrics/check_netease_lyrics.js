@@ -233,7 +233,11 @@ t('cloud search distinguishes no matches, throttling and broken responses', () =
 t('search.js and lyrics.js run through common.js, down to fetch', () => {
   const picUrl = 'http://p1.music.126.net/N-bKreSjAKtuY7bHm5hwzw==/109951165370121751.jpg';
   const song = { id: 123, name: 'T', ar: [{ name: 'A' }], al: { name: 'Album', picUrl }, dt: 201000 };
-  const songs = [song, { ...song, id: 124, al: {} }, { ...song, id: 125, al: { picUrl: 'https://bad.example/default.jpg' } }];
+  const other = 'https://p12.music.126.net/a.b/123.png?v=1';
+  const songs = [song, { ...song, id: 124, al: {} },
+    { ...song, id: 125, al: { picUrl: picUrl.replace('p1.music.126.net', 'bad.example') } },
+    { ...song, id: 126, al: { picUrl: 'https://p2.music.126.net/UeTuwE7pvjBpypWLudqukA==/3132508627578625.jpg' } },
+    { ...song, id: 127, al: { picUrl: other } }];
   const reply = (url) => ({ json: url.includes('/cloudsearch/')
     ? { code: 200, result: { songs } }
     : lrc('[00:01.00]a') });
@@ -246,6 +250,8 @@ t('search.js and lyrics.js run through common.js, down to fetch', () => {
       artworkUrl: picUrl.replace('http:', 'https:') + '?param=200y200' },
     { id: '124', title: 'T', artist: 'A', durationMs: 201000 },
     { id: '125', title: 'T', artist: 'A', durationMs: 201000 },
+    { id: '126', title: 'T', artist: 'A', durationMs: 201000 },
+    { id: '127', title: 'T', artist: 'A', durationMs: 201000, artworkUrl: other + '&param=200y200' },
   ]);
   const text = runScript('lyrics/netease', 'lyrics.js', found.result.data[0].id, reply);
   assert.strictEqual(text.calls[0].options.queries.id, '123');
