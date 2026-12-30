@@ -103,6 +103,21 @@ test('stripCredits removes disclaimers and headers but preserves content', () =>
   assert.ok(!cleaned.includes('1409618588523'));
 });
 
+test('search keeps songs without covers and makes no image requests', () => {
+  const { runScript } = require('../../harness/script_runner');
+  const art = 'https://s.mxmcdn.net/images-storage/albums5/0/4/9/5/9/4/82495940_350_350.jpg';
+  const images = [art, '', undefined, 'https://s.mxmcdn.net/images-storage/albums5/0/4/9/5/9/4/nocover.png',
+    art.replace('https:', 'http:'), art.replace('s.mxmcdn.net', 'example.org')];
+  const rows = images.map((album_coverart_350x350, i) => ({
+    track: { track_id: i + 1, track_name: 'T', artist_name: 'A', has_lyrics: 1, album_coverart_350x350 }
+  }));
+  const found = runScript('lyrics/musixmatch', 'search.js', { text: 'T' },
+    () => ({ json: { message: { header: { status_code: 200 }, body: { track_list: rows } } } }), { storage: { mxm_token: 't' } });
+  assert.strictEqual(found.calls.length, 1);
+  assert.deepStrictEqual(found.result.data.map(i => i.artworkUrl),
+    [art, undefined, undefined, undefined, undefined, undefined]);
+});
+
 // 4. search.js mapping and filtering
 test('search.js maps tracks and filters tracks without lyrics', () => {
   const mockTrackList = [

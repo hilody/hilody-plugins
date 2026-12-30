@@ -338,11 +338,12 @@ Type `lyrics` declares `script.search` and `script.lyrics`. Both run with a
 `{title, artist, artists, album, durationMs}` (missing tags are `null`,
 `artists` is `string[] | null`, `durationMs` is ms; file paths/uids are never
 sent). Input for user text search: `{text}`. Output: JSON array of up to 20
-objects `{id, title, artist, album?, durationMs?, lyrics?, romanized?, ruby?}`:
+objects `{id, title, artist, album?, durationMs?, artworkUrl?, lyrics?, romanized?, ruby?}`:
 
 - `id`: non-blank string, max 256 code points, no control chars (repeated ids drop later items).
 - `title`, `artist`: required non-empty cleaned strings, `<= 512` code points each; `album` optional string (blank or `> 512` code points disappears; a non-string non-null `album` drops the candidate).
 - `durationMs`: integer `> 0` (values `>= 24 h` ignored).
+- `artworkUrl`: optional picture of the result, only shown. The link rules are those of **Pictures** under [Metadata scripts](#metadata-scripts). Send a 200-500 px picture and make no extra request only to get it. The picture server sees the user's address; older apps ignore the field.
 - `lyrics`: optional inline string, max 1 MiB (avoids a second `lyrics` call).
 - `romanized`, `ruby`: optional reading fields attached when inline `lyrics` is present, following the exact same shape, alignment, and size caps as `lyrics` output (malformed or oversized readings are dropped while keeping the candidate and lyrics).
 - Invalid items are dropped individually; a non-empty array with 0 valid items is rejected.

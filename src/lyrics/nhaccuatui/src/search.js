@@ -71,6 +71,11 @@ function mapSongs(raw) {
     if (typeof s.duration === 'number' && s.duration % 1 === 0 && s.duration > 0 && s.duration < 86400) {
       item.durationMs = s.duration * 1000;
     }
+    var art = s.image;
+    if (typeof art === 'string' && /^https:\/\/image-cdn\.nct\.vn\/\S+$/i.test(art) &&
+        !/\/default(?:[._/-]|$)/i.test(art)) {
+      item.artworkUrl = art;
+    }
     seen[id] = true;
     out.push(item);
   }

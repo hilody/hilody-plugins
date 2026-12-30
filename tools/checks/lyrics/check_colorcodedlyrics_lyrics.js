@@ -129,4 +129,22 @@ test('lyrics use language of original section despite old preference', () => {
   assert.strictEqual(read('', 500).kind, 'server');
 });
 
+test('search reads medium covers from posts without a media request', () => {
+  const art = 'https://i0.wp.com/colorcodedlyrics.com/wp-content/uploads/2026/03/TXT-Free-Falling.jpeg?fit=300%2C300&ssl=1';
+  const other = 'https://i2.wp.com/colorcodedlyrics.com/covers/album.v2.jpg';
+  const posts = [art.replace('300%2C300', '544%2C544'), other, null, 'https://example.org/default.jpg']
+    .map((featured_image_src, i) => ({ id: i + 1, title: { rendered: 'TXT – Song ' + i }, featured_image_src }));
+  const calls = [];
+  const fetch = url => {
+    calls.push(url);
+    return { status: 200, text: () => JSON.stringify(posts) };
+  };
+  const execute = new Function('load', 'Response', 'fetch',
+    commonCode + '\n' + searchCode + '\nreturn execute;')(() => {}, { success: v => v }, fetch);
+  const items = execute({ title: 'Free Falling', artist: 'TXT' });
+  assert.deepStrictEqual(items.map(i => i.artworkUrl), [art, other, undefined, undefined]);
+  assert.strictEqual(calls.length, 1);
+  assert.ok(!calls[0].includes('_embed'));
+});
+
 console.log('ok', n);

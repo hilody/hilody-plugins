@@ -121,7 +121,7 @@ t('plugin manifest structure and metadata', () => {
   assert.strictEqual(manifest.metadata.apiVersion, 1);
   assert.strictEqual(manifest.metadata.type, 'lyrics');
   assert.strictEqual(manifest.metadata.name, 'Lyrics.ovh');
-  assert.strictEqual(manifest.metadata.version, 3);
+  assert.strictEqual(manifest.metadata.version, 4);
   assert.deepStrictEqual(manifest.metadata.hosts, ['api.lyrics.ovh', 'lyrics.ovh']);
   assert.deepStrictEqual(manifest.metadata.languages, ['*']);
   assert.strictEqual(manifest.metadata.author, 'Hilody Contributors');
@@ -474,6 +474,25 @@ if (process.env.LIVE) t('live lyrics fetch returns null on 404 non-existent trac
   const id = lyricsMod.encodeTrackId('NoSuchArtist99999XYZ', 'NoSuchTrack99999XYZ');
   const lyrRes = lyricsMod.execute(id);
   assert.deepStrictEqual(lyrRes, { ok: null });
+});
+
+t('only new suggestions get covers, even when a direct match comes first', () => {
+  const cover = 'http://cdn-images.dzcdn.net/images/cover/000a9228cecfcc7c2093d9cd7bb66447/250x250-000000-80-0-0.jpg';
+  const empty = cover.replace(/[a-f0-9]{32}/, '0'.repeat(32));
+  const other = 'https://cdn-images.dzcdn.net/images/cover/album.v2.webp';
+  const data = [cover, cover, other, empty, undefined, 'https://example.org/default.jpg'].map(
+    (cover_medium, i) => ({ title: 'T' + i, artist: { name: 'A' }, album: { cover_medium } })
+  );
+  let calls = 0;
+  const mod = loadModule(searchCode, { fetch: () => {
+    calls++;
+    return mockResponse(200, { data });
+  } });
+  const items = mod.execute({ title: 'T0', artist: 'A' }).ok;
+  assert.strictEqual(calls, 1);
+  assert.deepStrictEqual(items.map(i => i.artworkUrl), [
+    undefined, cover.replace('http:', 'https:'), other, undefined, undefined, undefined
+  ]);
 });
 
 console.log('check_lyricsovh_lyrics: ' + n + ' tests passed');

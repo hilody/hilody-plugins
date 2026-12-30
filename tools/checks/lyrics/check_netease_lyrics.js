@@ -219,16 +219,42 @@ t('neteaseGet passes a timeout to fetch only when given one', () => {
   assert.deepStrictEqual(seen, [{ queries: {} }, { queries: {}, timeout: 5000 }]);
 });
 
+t('cloud search distinguishes no matches, throttling and broken responses', () => {
+  const search = json => runScript('lyrics/netease', 'search.js', { text: 'T' }, url => {
+    assert.strictEqual(url, 'https://music.163.com/api/cloudsearch/pc');
+    return { json };
+  }).result;
+  assert.deepStrictEqual(search({ code: 200, result: { songCount: 0 } }).data, []);
+  assert.strictEqual(search({ code: 429 }).kind, 'rateLimited');
+  assert.strictEqual(search({ code: 200, result: { songCount: 1, songs: [] } }).kind, 'invalidResponse');
+  assert.strictEqual(search({ code: 200, result: { songs: [{ id: 1, name: 'T', ar: {} }] } }).kind, 'invalidResponse');
+});
+
 t('search.js and lyrics.js run through common.js, down to fetch', () => {
-  const song = { id: 1, name: 'T', artists: [{ name: 'A' }] };
-  const reply = (url) => ({ json: url.includes('/search/')
-    ? { code: 200, result: { songs: [song] } }
+  const picUrl = 'http://p1.music.126.net/N-bKreSjAKtuY7bHm5hwzw==/109951165370121751.jpg';
+  const song = { id: 123, name: 'T', ar: [{ name: 'A' }], al: { name: 'Album', picUrl }, dt: 201000 };
+  const other = 'https://p12.music.126.net/a.b/123.png?v=1';
+  const songs = [song, { ...song, id: 124, al: {} },
+    { ...song, id: 125, al: { picUrl: picUrl.replace('p1.music.126.net', 'bad.example') } },
+    { ...song, id: 126, al: { picUrl: 'https://p2.music.126.net/UeTuwE7pvjBpypWLudqukA==/3132508627578625.jpg' } },
+    { ...song, id: 127, al: { picUrl: other } }];
+  const reply = (url) => ({ json: url.includes('/cloudsearch/')
+    ? { code: 200, result: { songs } }
     : lrc('[00:01.00]a') });
   const found = runScript('lyrics/netease', 'search.js', { title: 'T', artist: 'A' }, reply);
-  assert.strictEqual(found.calls[0].url, 'https://music.163.com/api/search/get');
+  assert.strictEqual(found.calls.length, 1);
+  assert.strictEqual(found.calls[0].url, 'https://music.163.com/api/cloudsearch/pc');
   assert.strictEqual(found.calls[0].options.queries.s, 'T A');
-  assert.deepStrictEqual(found.result.data, [{ id: '1', title: 'T', artist: 'A' }]);
-  const text = runScript('lyrics/netease', 'lyrics.js', '1', reply);
+  assert.deepStrictEqual(found.result.data, [
+    { id: '123', title: 'T', artist: 'A', album: 'Album', durationMs: 201000,
+      artworkUrl: picUrl.replace('http:', 'https:') + '?param=200y200' },
+    { id: '124', title: 'T', artist: 'A', durationMs: 201000 },
+    { id: '125', title: 'T', artist: 'A', durationMs: 201000 },
+    { id: '126', title: 'T', artist: 'A', durationMs: 201000 },
+    { id: '127', title: 'T', artist: 'A', durationMs: 201000, artworkUrl: other + '&param=200y200' },
+  ]);
+  const text = runScript('lyrics/netease', 'lyrics.js', found.result.data[0].id, reply);
+  assert.strictEqual(text.calls[0].options.queries.id, '123');
   assert.deepStrictEqual(text.result.data, { type: 'lrc', data: '[00:01.00]a' });
   const down = runScript('lyrics/netease', 'search.js', { title: 'T' }, () => ({ status: 500, text: '' }));
   assert.strictEqual(down.result.kind, 'server');

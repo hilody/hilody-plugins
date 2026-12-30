@@ -49,11 +49,16 @@ function toCandidates(posts) {
     var parsed = parsePostTitle(rawTitle);
     if (!parsed.title) continue;
 
-    items.push({
+    var item = {
       id: idStr,
       title: parsed.title,
       artist: parsed.artist || 'Unknown'
-    });
+    };
+    var art = post.featured_image_src;
+    if (typeof art === 'string' && /^https:\/\/i\d+\.wp\.com\/colorcodedlyrics\.com\/\S+$/i.test(art)) {
+      item.artworkUrl = art.replace(/([?&])fit=\d+(?:%2C|,)\d+/i, '$1fit=300%2C300');
+    }
+    items.push(item);
 
     if (items.length >= 20) break;
   }

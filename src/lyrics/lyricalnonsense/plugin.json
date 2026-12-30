@@ -3,7 +3,7 @@
     "apiVersion": 1,
     "type": "lyrics",
     "name": "Lyrical Nonsense",
-    "version": 3,
+    "version": 4,
     "hosts": [
       "www.utatime.com",
       "www.lyrical-nonsense.com"

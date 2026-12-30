@@ -84,6 +84,11 @@ function mapTracks(trackList) {
       trackObj.durationMs = Math.round(t.track_length * 1000);
     }
 
+    var art = t.album_coverart_350x350;
+    if (typeof art === 'string' && /^https:\/\/s\.mxmcdn\.net\/\S+$/i.test(art) &&
+        !/\/nocover\.png/i.test(art)) {
+      trackObj.artworkUrl = art;
+    }
     seen[id] = true;
     out.push(trackObj);
     if (t.has_richsync === 1) rich.push(id);

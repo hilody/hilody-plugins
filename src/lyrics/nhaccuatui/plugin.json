@@ -3,7 +3,7 @@
     "apiVersion": 1,
     "type": "lyrics",
     "name": "NhacCuaTui",
-    "version": 7,
+    "version": 8,
     "hosts": ["graph.nhaccuatui.com", "lyric.nct.vn", "www.nhaccuatui.com"],
     "webPage": "https://www.nhaccuatui.com/",
     "languages": ["vi"],

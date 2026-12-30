@@ -57,14 +57,14 @@ function neteaseGet(path, queries, timeout) {
   if (!json || typeof json !== 'object' || Array.isArray(json)) {
     return { failure: invalidResponse('the answer is not a JSON object') };
   }
-  // NetEase reports its own status in the body. Codes -460, -462 and 406 are
+  // NetEase reports its own status in the body. Codes -460, -462, 406 and 429 are
   // its throttling answers ("too frequent" / "too crowded"), and so is any
   // text that says so; every other code is a server failure.
   if (json.code !== 200) {
     var text = hasText(json.msg) ? json.msg : hasText(json.message) ? json.message : '';
     var message = 'NetEase code ' + json.code + (text ? ': ' + text.trim() : '');
     var throttled =
-      json.code === -460 || json.code === -462 || json.code === 406 ||
+      json.code === -460 || json.code === -462 || json.code === 406 || json.code === 429 ||
       /频繁|拥挤/.test(text);
     return {
       failure: Response.error(message, { kind: throttled ? 'rateLimited' : 'server' }),

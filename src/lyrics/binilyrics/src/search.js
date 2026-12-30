@@ -127,6 +127,15 @@ function mapCandidates(list) {
     if (album) entry.album = album;
     if (durationMs != null) entry.durationMs = durationMs;
 
+    var art = item.albumArtUrl;
+    if (typeof art === 'string') {
+      if (/^https:\/\/is\d+-ssl\.mzstatic\.com\/\S+$/i.test(art)) {
+        entry.artworkUrl = art;
+      } else if (/^https:\/\/cdn-images\.dzcdn\.net\/\S+$/i.test(art) && !/\/0{32}\//.test(art)) {
+        entry.artworkUrl = art.replace('1000x1000', '250x250');
+      }
+    }
+
     seen[id] = true;
     out.push(entry);
   }
