@@ -158,7 +158,7 @@ function mergeCandidates(directCandidates, suggestItems) {
 
     var cover = item.album && item.album.cover_medium;
     if (typeof cover === 'string' &&
-        /^https?:\/\/cdn-images\.dzcdn\.net\/images\/cover\/(?!0{32})[a-f0-9]{32}\/250x250-000000-80-0-0\.jpg$/.test(cover)) {
+        /^https?:\/\/cdn-images\.dzcdn\.net\/\S+$/i.test(cover) && !/\/0{32}\//.test(cover)) {
       entry.artworkUrl = cover.replace(/^http:/, 'https:');
     }
 

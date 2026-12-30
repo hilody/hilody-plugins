@@ -478,7 +478,9 @@ if (process.env.LIVE) t('live lyrics fetch returns null on 404 non-existent trac
 
 t('only new suggestions get covers, even when a direct match comes first', () => {
   const cover = 'http://cdn-images.dzcdn.net/images/cover/000a9228cecfcc7c2093d9cd7bb66447/250x250-000000-80-0-0.jpg';
-  const data = [cover, cover, undefined, 'https://example.org/default.jpg'].map(
+  const empty = cover.replace(/[a-f0-9]{32}/, '0'.repeat(32));
+  const other = 'https://cdn-images.dzcdn.net/images/cover/album.v2.webp';
+  const data = [cover, cover, other, empty, undefined, 'https://example.org/default.jpg'].map(
     (cover_medium, i) => ({ title: 'T' + i, artist: { name: 'A' }, album: { cover_medium } })
   );
   let calls = 0;
@@ -489,7 +491,7 @@ t('only new suggestions get covers, even when a direct match comes first', () =>
   const items = mod.execute({ title: 'T0', artist: 'A' }).ok;
   assert.strictEqual(calls, 1);
   assert.deepStrictEqual(items.map(i => i.artworkUrl), [
-    undefined, cover.replace('http:', 'https:'), undefined, undefined
+    undefined, cover.replace('http:', 'https:'), other, undefined, undefined, undefined
   ]);
 });
 
