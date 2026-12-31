@@ -5,6 +5,17 @@ const assert = require('assert');
 const vm = require('vm');
 const { runScript } = require('../../harness/source_harness');
 
+// stream.js keeps a link per quality.
+require('../../harness/assert_stream_quality').assertStreamQuality('bilibili', {
+  id: 'BV1oM4m1X7QB',
+  oldKey: 'bili:st:BV1oM4m1X7QB',
+  high: ['highest', 128000],
+  low: ['data_saver', 64000],
+  answer: (url) => ({ json: { code: 0, data: url.includes('/playurl')
+    ? { dash: { audio: [128000, 64000].map((b) => ({ baseUrl: `https://a.bilivideo.com/${b}.m4a`, bandwidth: b })) } }
+    : { bvid: 'BV1oM4m1X7QB', cid: 111 } } }),
+});
+
 // Search result kinds: the app maps its chips to filters by a section's `more.filter` alone.
 {
   const assert = require('assert');
@@ -667,7 +678,7 @@ test('stream.js: cache hit, fresh bypass, and eviction on failure', () => {
   fetchCount = 0;
   const r5 = ctx.execute({ id: 'BV1oM4m1X7QB', fresh: true });
   assert.strictEqual(r5.status, 'scriptError');
-  assert.strictEqual(ctx.cacheGet('st:BV1oM4m1X7QB'), null, 'Old cache entry must be evicted on fresh failure');
+  assert.strictEqual(ctx.cacheGet('st:BV1oM4m1X7QB:high'), null, 'Old cache entry must be evicted on fresh failure');
 
   // 6. Next call after eviction must attempt network
   fetchCount = 0;

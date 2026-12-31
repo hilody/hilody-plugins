@@ -14,8 +14,17 @@ function execute(input) {
     var bvid = extractBvid(idParam);
     var pageMatch = String(idParam).match(/[?&]p=(\d+)/);
     var page = pageMatch ? Math.max(1, parseInt(pageMatch[1], 10)) : 1;
-    // Each part of a video has its own audio, so its own cache entry.
-    var cacheKey = bvid ? ("st:" + bvid + (page > 1 ? "?p=" + page : "")) : "";
+    var qualityPref = "";
+    try {
+        if (typeof localConfig !== "undefined" && localConfig.getItem) {
+            qualityPref = String(localConfig.getItem("quality") || "");
+        }
+    } catch (e) {}
+    var preferLow = /data_saver|saver|low/i.test(qualityPref);
+    // Each part of a video has its own audio, so its own cache entry,
+    // and so does each quality.
+    var oldKey = "st:" + bvid + (page > 1 ? "?p=" + page : "");
+    var cacheKey = bvid ? (oldKey + (preferLow ? ":low" : ":high")) : "";
 
     function fail(message, kind) {
         if (isFresh && cacheKey) {
@@ -38,6 +47,9 @@ function execute(input) {
             }
         }
     }
+
+    // An entry under the key without a quality is never read again: free its space.
+    cacheRemove(oldKey);
 
     // 1. Get video details & cid
     var viewUrl = BILI_API_BASE + "/x/web-interface/view?" + videoParam(bvid);
@@ -95,15 +107,6 @@ function execute(input) {
     if (!audioStreams.length) {
         return fail("This video has no separate audio stream", ERROR_KIND.UNSUPPORTED);
     }
-
-    // Quality preference
-    var qualityPref = "";
-    try {
-        if (typeof localConfig !== "undefined" && localConfig.getItem) {
-            qualityPref = String(localConfig.getItem("quality") || "");
-        }
-    } catch (e) {}
-    var preferLow = /data_saver|saver|low/i.test(qualityPref);
 
     // Sort by bandwidth descending
     audioStreams.sort(function(a, b) {

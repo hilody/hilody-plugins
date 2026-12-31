@@ -115,7 +115,15 @@ function execute(input) {
     }
     var videoId = extractVideoId(idParam);
 
-    var cacheKey = videoId ? ("st:" + videoId) : "";
+    var qualityPref = "";
+    try {
+        if (typeof localConfig !== "undefined" && localConfig.getItem) {
+            qualityPref = String(localConfig.getItem("quality") || "");
+        }
+    } catch (e) {}
+    var preferLow = /saver|tiết kiệm|low/i.test(qualityPref);
+    // The key names the quality the link was resolved for.
+    var cacheKey = videoId ? ("st:" + videoId + (preferLow ? ":low" : ":high")) : "";
 
     function fail(message, kind) {
         if (isFresh && cacheKey) {
@@ -140,13 +148,8 @@ function execute(input) {
         }
     }
 
-    var qualityPref = "";
-    try {
-        if (typeof localConfig !== "undefined" && localConfig.getItem) {
-            qualityPref = String(localConfig.getItem("quality") || "");
-        }
-    } catch (e) {}
-    var preferLow = /saver|tiết kiệm|low/i.test(qualityPref);
+    // An entry under the key without a quality is never read again: free its space.
+    cacheRemove("st:" + videoId);
 
     // YouTube refuses the audio of about one anonymous visitor in four, whatever the
     // song, only past its first bytes: check the link and go on with another visitor.

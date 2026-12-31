@@ -4,6 +4,20 @@ const path = require('path');
 const assert = require('assert');
 const vm = require('vm');
 
+// stream.js keeps a link per quality.
+require('../../harness/assert_stream_quality').assertStreamQuality('youtube', {
+  id: 'CHw1b_1LVBA',
+  oldKey: 'yt:st:CHw1b_1LVBA',
+  high: ['Highest', 160000],
+  low: ['Data Saver', 128000],
+  answer: (url) => ({ json: url.includes('/visitor_id') ? { responseContext: { visitorData: 'v' } } : {
+    playabilityStatus: { status: 'OK' },
+    streamingData: { adaptiveFormats: [160000, 128000].map((bitrate) => ({
+      mimeType: 'audio/webm', bitrate, url: `https://rr1.googlevideo.com/videoplayback?expire=4000000000&b=${bitrate}`,
+    })) },
+  } }),
+});
+
 // The app offers the plugin on the links `metadata.regexp` matches.
 {
   const meta = require('../../../src/streaming/youtube/plugin.json').metadata;
@@ -737,7 +751,7 @@ test('stream.js: expiresAtMs, fresh bypasses cache, and fresh error evicts cache
   const failFreshRes = ctx.execute({ id: 'CHw1b_1LVBA', fresh: true });
   assert.strictEqual(failFreshRes.status, 'scriptError');
   assert.strictEqual(failFreshRes.opts.kind, 'unavailable');
-  assert.strictEqual(ctx.cacheGet('st:CHw1b_1LVBA'), null, 'Failed fresh resolve must delete old cache entry');
+  assert.strictEqual(ctx.cacheGet('st:CHw1b_1LVBA:high'), null, 'Failed fresh resolve must delete old cache entry');
 
   // 5. Subsequent normal call must NOT return the old URL (cache is gone)
   fetchCount = 0;
@@ -787,7 +801,7 @@ test('stream.js: a refused visitor is replaced, a good one is kept', () => {
   refusedVisitors.add('v6').add('v7');
   robots.add('v8');
   assert.ok(play('nabLCezmvTE').data.url.includes('v=v7&'));
-  assert.strictEqual(ctx.cacheGet('st:nabLCezmvTE'), null);
+  assert.strictEqual(ctx.cacheGet('st:nabLCezmvTE:high'), null);
   for (let i = 9; i < 30; i++) robots.add('v' + i);
   assert.strictEqual(play('HUTbH6ywrXk').opts.kind, 'auth', 'a robot each time');
   assert.ok(sends <= 10);
@@ -795,7 +809,7 @@ test('stream.js: a refused visitor is replaced, a good one is kept', () => {
   for (let i = 6; i < 30; i++) refusedVisitors.add('v' + i);
   const last = play('kJQP7kiw5Fk');
   assert.strictEqual(last.status, 'ok', 'all refused: the app gets the last link and asks again');
-  assert.strictEqual(ctx.cacheGet('st:kJQP7kiw5Fk'), null);
+  assert.strictEqual(ctx.cacheGet('st:kJQP7kiw5Fk:high'), null);
   assert.strictEqual(ctx.cacheGet('visitor'), null);
 });
 

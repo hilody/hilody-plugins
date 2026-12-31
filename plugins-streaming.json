@@ -101,7 +101,7 @@
     {
       "slug": "bilibili",
       "name": "Bilibili",
-      "version": 21,
+      "version": 22,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -289,7 +289,7 @@
     {
       "slug": "nhaccuatui-source",
       "name": "NhacCuaTui",
-      "version": 21,
+      "version": 22,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -469,7 +469,7 @@
     {
       "slug": "youtube",
       "name": "YouTube",
-      "version": 42,
+      "version": 43,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
@@ -488,7 +488,7 @@
     {
       "slug": "youtube-music",
       "name": "YouTube Music",
-      "version": 4,
+      "version": 5,
       "apiVersion": 1,
       "type": "streaming",
       "hosts": [
