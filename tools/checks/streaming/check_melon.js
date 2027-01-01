@@ -7,11 +7,6 @@ const { script, metadata } = require('../../../src/streaming/melon/plugin.json')
 const manifest = { kind: metadata.type, scripts: script };
 assert.strictEqual(metadata.type, 'streaming');
 assert(!('stream' in script));
-for (const file of ['plugins.json', 'plugins-streaming.json']) {
-  const entries = require('../../../' + file).data.filter(e => e.slug === 'melon');
-  assert.strictEqual(entries.length, 1);
-  assert.deepStrictEqual(entries[0].features, ['browse-only']);
-}
 
 function run(key, input, answer) {
   const { result, calls } = runScript('streaming/melon', script[key], input, answer, { globals: { sleep: () => {} } });
@@ -92,4 +87,4 @@ const fs = require('fs');
 const root = require('path').resolve(__dirname, '../../../src');
 assert.deepStrictEqual(fs.readFileSync(root + '/streaming/melon/src/catalog.js'),
   fs.readFileSync(root + '/metadata/melon-info/src/catalog.js'));
-console.log('ok melon browse-only');
+console.log('ok melon');

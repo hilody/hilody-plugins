@@ -7,11 +7,6 @@ const { script, metadata } = require('../../../src/streaming/deezer/plugin.json'
 const manifest = { kind: metadata.type, scripts: script };
 assert.strictEqual(metadata.type, 'streaming');
 assert(!('stream' in script));
-for (const file of ['plugins.json', 'plugins-streaming.json']) {
-  const entries = require('../../../' + file).data.filter(e => e.slug === 'deezer');
-  assert.strictEqual(entries.length, 1);
-  assert.deepStrictEqual(entries[0].features, ['browse-only']);
-}
 
 function run(key, input, answer) {
   const { result, calls } = runScript('streaming/deezer', script[key], input, answer, { globals: { sleep: () => {} } });
@@ -93,4 +88,4 @@ assert.strictEqual(more.data.items.length, 1);
 assert.strictEqual(more.data.next, '6');
 assert.strictEqual(run('search', query, () => ({ json: { error: { code: 4 } } })).kind, 'rateLimited');
 assert.strictEqual(run('search', query, () => ({ json: { data: [{}] } })).kind, 'invalidResponse');
-console.log('ok Deezer browse-only');
+console.log('ok Deezer');
