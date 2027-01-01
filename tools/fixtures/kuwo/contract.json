@@ -3,7 +3,11 @@
     {
       "script": "lyrics.search",
       "input": {
-        "title": "晴天"
+        "title": "晴天",
+        "artist": null,
+        "artists": null,
+        "album": null,
+        "durationMs": null
       },
       "fake": [
         {
@@ -165,7 +169,11 @@
     {
       "script": "lyrics.search",
       "input": {
-        "title": "晴天"
+        "title": "晴天",
+        "artist": null,
+        "artists": null,
+        "album": null,
+        "durationMs": null
       },
       "fake": [
         {

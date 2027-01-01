@@ -31,6 +31,9 @@ function execute(input) {
     res = fetch(lyricsUrl, { headers: lyricsHeaders });
   }
 
+  if (res.status === 401) {
+    return Response.error('Spotify từ chối phiên đăng nhập. Hãy đăng nhập lại.', { kind: 'auth' });
+  }
   if (res.status === 404) {
     return Response.success(null);
   }

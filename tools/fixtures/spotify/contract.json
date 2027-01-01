@@ -7,7 +7,12 @@
       "script": "lyrics.search",
       "input": {
         "title": "Yesterday",
-        "artist": "The Beatles"
+        "artist": "The Beatles",
+        "artists": [
+          "The Beatles"
+        ],
+        "album": null,
+        "durationMs": null
       },
       "fake": [
         {
@@ -284,6 +289,32 @@
         }
       ],
       "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "track1"
+      },
+      "fake": [
+        {
+          "url": "/api/server-time",
+          "body": {
+            "serverTime": 1793511565
+          }
+        },
+        {
+          "url": "/api/token?",
+          "body": {
+            "accessToken": "mock",
+            "isAnonymous": false
+          }
+        },
+        {
+          "url": "/color-lyrics/v2/track/track1?format=json&market=from_token",
+          "status": 401
+        }
+      ],
+      "error": "auth"
     }
   ]
 }

@@ -7,7 +7,9 @@
         "artist": "YOASOBI",
         "artists": [
           "YOASOBI"
-        ]
+        ],
+        "album": null,
+        "durationMs": null
       },
       "fake": [
         {
@@ -94,7 +96,9 @@
         "artist": "YOASOBI",
         "artists": [
           "YOASOBI"
-        ]
+        ],
+        "album": null,
+        "durationMs": null
       },
       "fake": [
         {

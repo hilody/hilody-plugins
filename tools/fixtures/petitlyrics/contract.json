@@ -4,7 +4,12 @@
       "script": "lyrics.search",
       "input": {
         "title": "Song",
-        "artist": "Artist"
+        "artist": "Artist",
+        "artists": [
+          "Artist"
+        ],
+        "album": null,
+        "durationMs": null
       },
       "fake": [
         {
@@ -105,6 +110,26 @@
           "url": "/api/GetPetitLyricsData.php",
           "body": "<response><status>8150f001</status></response>",
           "method": "POST"
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "101"
+      },
+      "fake": [
+        {
+          "url": "/api/GetPetitLyricsData.php",
+          "body": "<response><status>00000000</status><songs><song><lyricsType>2</lyricsType><lyricsData>YQ==</lyricsData></song></songs></response>",
+          "method": "POST",
+          "once": true
+        },
+        {
+          "url": "/api/GetPetitLyricsData.php",
+          "method": "POST",
+          "body": "<response><status>8150f001</status></response>"
         }
       ],
       "error": "server"

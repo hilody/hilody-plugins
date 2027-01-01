@@ -3,7 +3,11 @@
     {
       "script": "lyrics.search",
       "input": {
-        "title": "Gurenge"
+        "title": "Gurenge",
+        "artist": null,
+        "artists": null,
+        "album": null,
+        "durationMs": null
       },
       "fake": [
         {
@@ -86,7 +90,11 @@
     {
       "script": "lyrics.search",
       "input": {
-        "title": "Gurenge"
+        "title": "Gurenge",
+        "artist": null,
+        "artists": null,
+        "album": null,
+        "durationMs": null
       },
       "fake": [
         {

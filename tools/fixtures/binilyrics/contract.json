@@ -5,6 +5,10 @@
       "input": {
         "title": "Blinding Lights",
         "artist": "The Weeknd",
+        "artists": [
+          "The Weeknd"
+        ],
+        "album": null,
         "durationMs": 200000
       },
       "fake": [

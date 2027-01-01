@@ -4,7 +4,12 @@
       "script": "lyrics.search",
       "input": {
         "title": "Super Shy",
-        "artist": "NewJeans"
+        "artist": "NewJeans",
+        "artists": [
+          "NewJeans"
+        ],
+        "album": null,
+        "durationMs": null
       },
       "fake": [
         {

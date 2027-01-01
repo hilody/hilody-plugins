@@ -4,7 +4,12 @@
       "script": "lyrics.search",
       "input": {
         "title": "Idol (feat. Guest)",
-        "artist": "YOASOBI"
+        "artist": "YOASOBI",
+        "artists": [
+          "YOASOBI"
+        ],
+        "album": null,
+        "durationMs": null
       },
       "fake": [
         {

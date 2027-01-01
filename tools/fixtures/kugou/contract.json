@@ -4,7 +4,12 @@
       "script": "lyrics.search",
       "input": {
         "title": "Song",
-        "artist": "Singer"
+        "artist": "Singer",
+        "artists": [
+          "Singer"
+        ],
+        "album": null,
+        "durationMs": null
       },
       "fake": [
         {

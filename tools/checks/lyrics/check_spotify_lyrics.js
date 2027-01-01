@@ -313,6 +313,23 @@ const goodToken = {
   json: () => ({ accessToken: 'mock', accessTokenExpirationTimestampMs: Date.now() + 3600000, isAnonymous: false })
 };
 
+test('a second 401 after one token refresh is an authentication error', () => {
+  const headers = [];
+  let tokens = 0;
+  const { sandbox } = createMockEnv({
+    localConfig: { spDc: 'test' },
+    fetch(url, options) {
+      if (url.includes('/api/server-time')) return { status: 200, json: () => ({ serverTime: 1793511565 }) };
+      if (url.includes('/api/token')) return { status: 200, json: () => ({ accessToken: 'mock' + ++tokens }) };
+      headers.push(options.headers.Authorization);
+      return { status: 401 };
+    }
+  });
+  require('vm').runInContext(lyricsCode, sandbox);
+  assert.strictEqual(sandbox.execute({ id: 'track1' }).kind, 'auth');
+  assert.deepStrictEqual(headers, ['Bearer mock1', 'Bearer mock2']);
+});
+
 test('the switch wins over the typed cookie, and a change of it drops the token', () => {
   const calls = [];
   const config = { spDc: 'typed_secret', webSession: true };

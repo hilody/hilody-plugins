@@ -3,7 +3,11 @@
     {
       "script": "lyrics.search",
       "input": {
-        "title": "Melt"
+        "title": "Melt",
+        "artist": null,
+        "artists": null,
+        "album": null,
+        "durationMs": null
       },
       "fake": [
         {
@@ -122,7 +126,11 @@
     {
       "script": "lyrics.search",
       "input": {
-        "title": "Melt"
+        "title": "Melt",
+        "artist": null,
+        "artists": null,
+        "album": null,
+        "durationMs": null
       },
       "fake": [
         {

@@ -4,7 +4,12 @@
       "script": "lyrics.search",
       "input": {
         "title": "アイドル",
-        "artist": "YOASOBI"
+        "artist": "YOASOBI",
+        "artists": [
+          "YOASOBI"
+        ],
+        "album": null,
+        "durationMs": null
       },
       "fake": [
         {
@@ -88,7 +93,12 @@
       "script": "lyrics.search",
       "input": {
         "title": "アイドル",
-        "artist": "YOASOBI"
+        "artist": "YOASOBI",
+        "artists": [
+          "YOASOBI"
+        ],
+        "album": null,
+        "durationMs": null
       },
       "fake": [
         {

@@ -4,7 +4,12 @@
       "script": "lyrics.search",
       "input": {
         "title": "Lạc Trôi",
-        "artist": "Sơn Tùng M-TP"
+        "artist": "Sơn Tùng M-TP",
+        "artists": [
+          "Sơn Tùng M-TP"
+        ],
+        "album": null,
+        "durationMs": null
       },
       "fake": [
         {

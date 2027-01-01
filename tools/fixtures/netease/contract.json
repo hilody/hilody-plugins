@@ -4,7 +4,12 @@
       "script": "lyrics.search",
       "input": {
         "title": "晴天",
-        "artist": "周杰伦"
+        "artist": "周杰伦",
+        "artists": [
+          "周杰伦"
+        ],
+        "album": null,
+        "durationMs": null
       },
       "fake": [
         {
@@ -118,7 +123,12 @@
       "script": "lyrics.search",
       "input": {
         "title": "晴天",
-        "artist": "周杰伦"
+        "artist": "周杰伦",
+        "artists": [
+          "周杰伦"
+        ],
+        "album": null,
+        "durationMs": null
       },
       "fake": [
         {

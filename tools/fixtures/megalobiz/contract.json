@@ -5,6 +5,10 @@
       "input": {
         "title": "Hello",
         "artist": "Adele",
+        "artists": [
+          "Adele"
+        ],
+        "album": null,
         "durationMs": 295000
       },
       "fake": [
