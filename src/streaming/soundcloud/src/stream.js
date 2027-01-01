@@ -132,12 +132,17 @@ function execute(input) {
     // 2. Try transcodings in priority order until a stream URL succeeds
     var playUrl = "";
     var chosen = null;
+    var expiresAtMs;
     for (var i = 0; i < streamCandidates.length && requestsLeft; i++) {
         var cand = streamCandidates[i];
         var streamRsp = fetchWithAuth(cand.url, {}, trackAuth);
         if (streamRsp && streamRsp.ok) {
             var streamJson = safeJsonParse(streamRsp.text());
             if (streamJson && streamJson.url) {
+                nowMs = Date.now();
+                var expiry = streamJson.url.match(/[?&]expires=(\d+)/);
+                expiresAtMs = expiry ? Number(expiry[1]) * 1000 : nowMs + 2 * 60 * 60 * 1000;
+                if (expiresAtMs <= nowMs) continue;
                 playUrl = streamJson.url;
                 chosen = cand;
                 break;
@@ -148,16 +153,6 @@ function execute(input) {
     if (!playUrl || !chosen) {
         if (!requestsLeft) return fail("SoundCloud request budget exhausted resolving audio", ERROR_KIND.UNAVAILABLE);
         return fail("Failed to obtain audio stream from SoundCloud", ERROR_KIND.UNAVAILABLE);
-    }
-
-    // Parse expiration from URL if present
-    var expiresAtMs = nowMs + 2 * 60 * 60 * 1000; // Default: 2 hours
-    var expMatch = playUrl.match(/[?&]expires=(\d+)/);
-    if (expMatch && expMatch[1]) {
-        expiresAtMs = parseInt(expMatch[1], 10) * 1000;
-    }
-    if (expiresAtMs <= nowMs + 60000) {
-        return fail("SoundCloud audio stream has expired", ERROR_KIND.UNAVAILABLE);
     }
 
     var chosenProtocol = String((chosen.format && chosen.format.protocol) || "").toLowerCase();

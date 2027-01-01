@@ -40,6 +40,7 @@ function newVisitor(budget) {
     var json = safeJsonParse(rsp.text());
     var visitor = json && json.responseContext && json.responseContext.visitorData;
     if (visitor) return visitor;
+    if (budget.left < 3) return null; // embed would leave no room for player and Range
     budget.left--;
     var page = fetch(YT_BASE + "/embed/jNQXAC9IVRw", { headers: buildPreferredHeaders() });
     return extractWebClientConfigFromHtml(page.text()).visitorData;
@@ -63,6 +64,7 @@ function findAudio(videoId, visitor, preferLow, budget) {
     }
     var clients = [VISIONOS_CLIENT, ANDROID_VR_CLIENT, ANDROID_LEGACY_CLIENT];
     var lastError = null;
+    var loginFailure = null;
     var lastKind = ERROR_KIND.UNSUPPORTED;
 
     for (var c = 0; c < clients.length && budget.left >= 2; c++) {
@@ -87,6 +89,10 @@ function findAudio(videoId, visitor, preferLow, budget) {
         if (/video is private|private video|riêng tư/i.test(reason)) {
             return failure("This video is private", ERROR_KIND.RESTRICTED);
         }
+        if (status === "LOGIN_REQUIRED" && playerResult.status === 200) {
+            loginFailure = failure("Sign-in required: " + reason, ERROR_KIND.AUTH);
+            continue;
+        }
         if (status === "LOGIN_REQUIRED" || playerResult.status === 401) {
             return failure("Sign-in required: " + reason, ERROR_KIND.AUTH);
         }
@@ -104,13 +110,17 @@ function findAudio(videoId, visitor, preferLow, budget) {
         var formats = streamingData.formats || [];
         var allFormats = adaptive.concat(formats);
 
-        var best = selectBestAudioFormat(allFormats, preferLow);
+        var now = Date.now();
+        var best = selectBestAudioFormat(allFormats.filter(function (format) {
+            var expiry = format && String(format.url).match(/[?&]expire=(\d+)/);
+            return !expiry || Number(expiry[1]) * 1000 > now;
+        }), preferLow);
         if (best && best.url) {
             return { format: best, client: client };
         }
     }
 
-    return failure(lastError || "No playable audio stream found", lastKind);
+    return loginFailure || failure(lastError || "No playable audio stream found", lastKind);
 }
 
 function execute(input) {
@@ -167,12 +177,13 @@ function execute(input) {
     var found = null;
     var refused = false;
     var visitor = isFresh ? "" : readVisitor("visitor");
-    // A new visitor may need both the POST and the embed page before player + Range.
-    for (var attempt = 0; attempt < 3 && budget.left >= (visitor ? 2 : 4); attempt++) {
+    // Reserve player and Range. The visitor POST may succeed without embed.
+    for (var attempt = 0; attempt < 3 && budget.left >= (visitor ? 2 : 3); attempt++) {
         if (!visitor) visitor = newVisitor(budget);
+        if (visitor === null) break;
         var answer = findAudio(videoId, visitor, preferLow, budget);
         if (answer.message) {
-            if (/robot|not a bot/i.test(answer.message) && attempt < 2 && budget.left >= 4) {
+            if (/robot|not a bot/i.test(answer.message) && attempt < 2 && budget.left >= 3) {
                 visitor = "";
                 continue;
             }
@@ -205,7 +216,7 @@ function execute(input) {
         expiresAtMs = nowMs + 5 * 60 * 1000;
         console.log("No expire parameter found on stream URL, defaulting expiresAtMs to now + 5m");
     }
-    if (expiresAtMs <= nowMs + 60000) {
+    if (expiresAtMs <= nowMs) {
         cacheRemove(cacheKey);
         return fail("YouTube audio stream has expired", ERROR_KIND.UNAVAILABLE);
     }

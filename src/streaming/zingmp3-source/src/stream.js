@@ -52,12 +52,13 @@ function execute(input) {
     }
 
     // Extract expire timestamp from query e.g. authen=exp=1794122958~acl=...
+    nowMs = Date.now();
     var expiresAtMs = nowMs + 24 * 60 * 60 * 1000;
     var expMatch = streamUrl.match(/exp=(\d+)/);
     if (expMatch && expMatch[1]) {
         expiresAtMs = parseInt(expMatch[1], 10) * 1000;
     }
-    if (expiresAtMs <= nowMs + 60000) {
+    if (expiresAtMs <= nowMs) {
         return fail("Link phát ZingMP3 đã hết hạn", ERROR_KIND.UNAVAILABLE);
     }
 
