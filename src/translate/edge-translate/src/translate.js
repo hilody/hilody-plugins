@@ -1,4 +1,4 @@
-// Entry of the Edge lyrics translator (`translate` plugin type).
+// Entry of the Edge lyrics translator (`translate.lines`).
 //
 // execute({lines, to, song?}) → Response.success([{text, detected?}]), one
 // item per input line, in order.
