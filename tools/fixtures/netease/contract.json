@@ -113,6 +113,25 @@
         }
       ],
       "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.search",
+      "input": {
+        "title": "晴天",
+        "artist": "周杰伦"
+      },
+      "fake": [
+        {
+          "url": "/api/cloudsearch/pc?s=%E6%99%B4%E5%A4%A9%20%E5%91%A8%E6%9D%B0%E4%BC%A6",
+          "body": {
+            "code": 200,
+            "result": {
+              "songs": {}
+            }
+          }
+        }
+      ],
+      "error": "invalidResponse"
     }
   ]
 }

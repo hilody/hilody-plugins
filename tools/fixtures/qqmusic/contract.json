@@ -140,6 +140,21 @@
         }
       ],
       "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.search",
+      "input": {
+        "text": "T"
+      },
+      "fake": [
+        {
+          "url": "&w=T",
+          "body": {
+            "code": 500
+          }
+        }
+      ],
+      "error": "server"
     }
   ]
 }

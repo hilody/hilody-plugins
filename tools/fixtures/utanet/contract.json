@@ -86,6 +86,27 @@
         }
       ],
       "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.search",
+      "input": {
+        "title": "アイドル",
+        "artist": "YOASOBI",
+        "artists": [
+          "YOASOBI"
+        ]
+      },
+      "fake": [
+        {
+          "url": "/search/?Aselect=2&Bselect=3&Keyword=%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB&sort=4",
+          "body": "<html><title>Verify you are human</title></html>"
+        },
+        {
+          "url": "/search/?Aselect=1&Bselect=3&Keyword=YOASOBI",
+          "body": "<html><title>Verify you are human</title></html>"
+        }
+      ],
+      "error": "server"
     }
   ]
 }

@@ -82,6 +82,19 @@
         }
       ],
       "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.search",
+      "input": {
+        "title": "Cơn Mưa Ngang Qua"
+      },
+      "fake": [
+        {
+          "url": "/search?q=C%C6%A1n%20M%C6%B0a%20Ngang%20Qua",
+          "body": "<html><title>Verify you are human</title></html>"
+        }
+      ],
+      "error": "server"
     }
   ]
 }

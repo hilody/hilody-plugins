@@ -15,6 +15,7 @@ function execute(input) {
   }
 
   var items = [];
+  var failure;
   for (var i = 0; i < queries.length && items.length === 0; i++) {
     var got = nctGet('/api/v1/search/song', {
       keyword: queries[i],
@@ -22,13 +23,20 @@ function execute(input) {
       pagesize: 30,
       correct: 'false',
     });
-    if (got.failure) return got.failure;
+    if (got.failure) {
+      failure = failure || got.failure;
+      continue;
+    }
     if (got.empty) continue;
     var raw = got.data && got.data.songs;
     if (raw === undefined) continue;
-    if (!Array.isArray(raw)) return invalidResponse('songs is not an array');
+    if (!Array.isArray(raw)) {
+      failure = failure || invalidResponse('songs is not an array');
+      continue;
+    }
     items = mapSongs(raw);
   }
+  if (!items.length && failure) return failure;
   return Response.success(items);
 }
 

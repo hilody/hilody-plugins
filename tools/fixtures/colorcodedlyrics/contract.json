@@ -77,6 +77,23 @@
         }
       ],
       "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.search",
+      "input": {
+        "text": "T"
+      },
+      "fake": [
+        {
+          "url": "search=T",
+          "body": {}
+        },
+        {
+          "url": "slug=t",
+          "body": {}
+        }
+      ],
+      "error": "invalidResponse"
     }
   ]
 }

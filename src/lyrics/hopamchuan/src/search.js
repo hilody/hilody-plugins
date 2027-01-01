@@ -22,6 +22,11 @@ function execute(input) {
   var res = hopamGet('/search', { q: q });
   if (res.failure) return res.failure;
 
+  if (/verify (?:that )?you are human|just a moment\.\.\.|cf-chl-|<title>\s*access denied/i.test(res.data)) return Response.error('Blocked by the lyrics service', { kind: 'server' });
+  if (!/<[a-z][^>]*>/i.test(res.data) ||
+      (!res.data.replace(/<[^>]+>/g, '').trim() && !/song-item/i.test(res.data))) {
+    return Response.error('Missing search results', { kind: 'invalidResponse' });
+  }
   var items = parseSearchResults(res.data);
   return Response.success(items);
 }

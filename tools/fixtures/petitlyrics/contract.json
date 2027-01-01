@@ -94,6 +94,20 @@
         }
       ],
       "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.search",
+      "input": {
+        "text": "T"
+      },
+      "fake": [
+        {
+          "url": "/api/GetPetitLyricsData.php",
+          "body": "<response><status>8150f001</status></response>",
+          "method": "POST"
+        }
+      ],
+      "error": "server"
     }
   ]
 }

@@ -118,6 +118,19 @@
         }
       ],
       "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.search",
+      "input": {
+        "title": "Melt"
+      },
+      "fake": [
+        {
+          "url": "/w/api.php?format=json&action=query&list=search&srsearch=Melt&srlimit=20",
+          "body": {}
+        }
+      ],
+      "error": "invalidResponse"
     }
   ]
 }

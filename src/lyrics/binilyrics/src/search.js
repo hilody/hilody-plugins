@@ -7,6 +7,7 @@ function execute(input) {
   if (!input) return Response.success([]);
 
   var candidates = [];
+  var failure;
 
   if (typeof input.text === 'string' && input.text.trim() !== '') {
     var gotText = searchSonglist(input.text.trim());
@@ -31,7 +32,10 @@ function execute(input) {
 
   for (var i = 0; i < queries.length && candidates.length === 0; i++) {
     var res = searchSonglist(queries[i]);
-    if (res.failure) return res.failure;
+    if (res.failure) {
+      failure = failure || res.failure;
+      continue;
+    }
     if (res.results.length > 0) {
       candidates = res.results;
     }
@@ -53,7 +57,9 @@ function execute(input) {
     if (directId) {
       var directRes = lyricsPlusGet('/v2/lyrics/get?' + directId);
       if (directRes.failure) return directRes.failure;
-      if (!directRes.notFound && directRes.data) {
+      if (!directRes.notFound) {
+        var lines = lyricList(directRes.data);
+        if (!lines) return Response.error('Missing search results', { kind: 'invalidResponse' });
         var formatted = formatLyricsPlus(directRes.data);
         if (formatted && formatted.data) {
           // selectedSongMetadata.duration echoes the queried duration, so only
@@ -74,21 +80,23 @@ function execute(input) {
           if (totalMs > 0 && totalMs < 86400000) directEntry.durationMs = totalMs;
           return Response.success([directEntry]);
         }
+        if (lines.length) return Response.error('Missing search results', { kind: 'invalidResponse' });
       }
     }
   }
 
-  return Response.success([]);
+  return failure || Response.success([]);
 }
 
 function searchSonglist(query) {
   var res = lyricsPlusGet('/v1/songlist/search?q=' + encodeURIComponent(query));
   if (res.failure) return { failure: res.failure, results: [] };
-  if (res.notFound || !res.data) return { results: [] };
+  if (res.notFound) return { results: [] };
 
-  var list = Array.isArray(res.data.results)
+  var list = res.data && Array.isArray(res.data.results)
     ? res.data.results
-    : (Array.isArray(res.data) ? res.data : []);
+    : (Array.isArray(res.data) ? res.data : null);
+  if (!list) return { failure: Response.error('Missing search results', { kind: 'invalidResponse' }) };
   return { results: list };
 }
 

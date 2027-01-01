@@ -78,6 +78,19 @@
         }
       ],
       "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.search",
+      "input": {
+        "text": "T"
+      },
+      "fake": [
+        {
+          "url": "/v1/songlist/search?q=T",
+          "body": {}
+        }
+      ],
+      "error": "invalidResponse"
     }
   ]
 }

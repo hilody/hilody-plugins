@@ -100,6 +100,19 @@
         }
       ],
       "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.search",
+      "input": {
+        "text": "T"
+      },
+      "fake": [
+        {
+          "url": "/search?q=T",
+          "body": {}
+        }
+      ],
+      "error": "invalidResponse"
     }
   ]
 }

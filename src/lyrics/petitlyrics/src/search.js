@@ -20,19 +20,24 @@ function execute(input) {
   }
 
   var items = [];
+  var failure;
   for (var i = 0; i < queries.length && items.length === 0; i++) {
     var params = queries[i];
     params.lyricsType = '3';
     params.maxCount = '20';
 
     var got = petitPost(params);
-    if (got.failure) return got.failure;
+    if (got.failure) {
+      failure = failure || got.failure;
+      continue;
+    }
 
     if (got.xml) {
       items = parseSongs(got.xml);
     }
   }
 
+  if (!items.length && failure) return failure;
   return Response.success(items);
 }
 

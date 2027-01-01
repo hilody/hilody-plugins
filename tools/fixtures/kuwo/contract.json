@@ -161,6 +161,19 @@
         }
       ],
       "error": "server"
+    },
+    {
+      "script": "lyrics.search",
+      "input": {
+        "title": "晴天"
+      },
+      "fake": [
+        {
+          "url": "/r.s?client=kt&all=%E6%99%B4%E5%A4%A9&pn=0&rn=20&vipver=1&ft=music&encoding=utf8&rformat=json&mobi=1",
+          "body": {}
+        }
+      ],
+      "error": "invalidResponse"
     }
   ]
 }
