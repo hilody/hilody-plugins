@@ -11,23 +11,9 @@ const commonCode = fs.readFileSync(path.join(pluginDir, 'src', 'common.js'), 'ut
 const searchCode = fs.readFileSync(path.join(pluginDir, 'src', 'search.js'), 'utf8');
 const lyricsCode = fs.readFileSync(path.join(pluginDir, 'src', 'lyrics.js'), 'utf8');
 
-// Load bundled CryptoJS for simulation in test environment
-const candidateCryptoPaths = [
-  path.resolve(__dirname, '../../../../hilody-community/rust/crates/hilody_plugin_runtime/src/js/crypto-js.min.js'),
-];
-let cryptoJsCode = '';
-for (const p of candidateCryptoPaths) {
-  if (fs.existsSync(p)) {
-    cryptoJsCode = fs.readFileSync(p, 'utf8');
-    break;
-  }
-}
-if (!cryptoJsCode) {
-  // Fallback to npm package if needed
-  try {
-    cryptoJsCode = fs.readFileSync(require.resolve('crypto-js/crypto-js.js'), 'utf8');
-  } catch (e) {}
-}
+// The CryptoJS bundled in the app, from HILODY_APP or ../hilody-community.
+const app = path.resolve(process.env.HILODY_APP || path.join(__dirname, '../../../../hilody-community'));
+const cryptoJsCode = fs.readFileSync(path.join(app, 'rust/crates/hilody_plugin_runtime/src/js/crypto-js.min.js'), 'utf8');
 
 let n = 0;
 function test(name, fn) {

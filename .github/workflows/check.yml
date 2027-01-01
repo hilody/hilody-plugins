@@ -31,7 +31,9 @@ jobs:
           repository: hilody/hilody
           ref: ${{ steps.app.outputs.commit }}
           path: app
-          sparse-checkout: docs
+          sparse-checkout: |
+            docs
+            rust/crates/hilody_plugin_runtime/src/js
           persist-credentials: false
       - name: Offline checks
         env:
