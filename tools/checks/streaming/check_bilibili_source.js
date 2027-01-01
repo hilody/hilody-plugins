@@ -721,7 +721,7 @@ liveTest('Live integration test: search and stream resolution', () => {
   // Search live videos
   const searchResult = runLive(runScript, 'search.js', { query: 'yoasobi' }, { pluginSlug: 'bilibili' });
   assert.strictEqual(searchResult.result.status, 'ok');
-  const items = searchResult.result.data.sections.flatMap(s => s.items);
+  const items = searchResult.result.data.sections.flatMap(s => s.items).filter(c => c.kind === 'track');
   assert.ok(items.length > 0, 'Live search should return at least 1 video');
   const firstVideo = items[0];
   assert.ok(firstVideo.id);

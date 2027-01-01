@@ -186,7 +186,7 @@ const homeCode = fs.readFileSync(path.join(pluginDir, 'src', 'home.js'), 'utf8')
 const tabCode = fs.readFileSync(path.join(pluginDir, 'src', 'tab.js'), 'utf8');
 
 const { mediaUrl } = require('../../../skills/hilody-plugin/scripts/check');
-function assertCoversDeclared(items, label) {
+function assertValidCovers(items, label) {
   for (const it of items || []) {
     if (!it.artworkUrl) continue;
   }
@@ -247,7 +247,7 @@ test('common.js: duration parsing, ID extraction, artwork choosing', () => {
   );
   assert.strictEqual(ctx.chooseArtworkUrl(null), '');
   assert.strictEqual(ctx.chooseArtworkUrl({}), '');
-  // Content-node artwork is rewritten to the declared stable host.
+  // Content-node artwork is rewritten to the stable Audius content node.
   assert.strictEqual(
     ctx.chooseArtworkUrl({ '1000x1000': 'https://val011.open-audio-validator.com/content/QmAbC/1000x1000.png' }),
     'https://creatornode.audius.co/content/QmAbC/1000x1000.jpg');
@@ -515,13 +515,13 @@ liveTest('Live integration test: search and stream resolution', () => {
   // Two searches in one run, and this harness ignores `fetch`'s timeout: more than its 15 s.
   const searchResult = runLive(runScript, 'search.js', { query: 'skrillex' }, { deadlineSec: 40 });
   assert.strictEqual(searchResult.result.status, 'ok');
-  const items = searchResult.result.data.sections.flatMap(s => s.items);
+  const items = searchResult.result.data.sections.flatMap(s => s.items).filter(c => c.kind === 'track');
   assert.ok(items.length > 0, 'Live search should return at least 1 track');
   const firstTrack = items[0];
   assert.ok(firstTrack.id);
   assert.ok(firstTrack.title);
   assert.ok(firstTrack.artworkUrl);
-  assertCoversDeclared(items, 'search');
+  assertValidCovers(items, 'search');
   console.log(`  Live track found: "${firstTrack.title}" by ${firstTrack.artist} (id: ${firstTrack.id})`);
 
   // Stream live track
@@ -553,7 +553,7 @@ liveTest('Live: autocomplete and linked items follow the source contract', () =>
   const relRes = runLive(runScript, 'related.js', { id: 'G0wyE' }, { pluginSlug: 'audius' });
   assert.strictEqual(relRes.result.status, 'ok');
   assert.ok(Array.isArray(relRes.result.data.items));
-  assertCoversDeclared(relRes.result.data.items, 'related');
+  assertValidCovers(relRes.result.data.items, 'related');
 });
 
 test('resolve.js: a trailing slash is not sent to the API', () => {
@@ -659,7 +659,7 @@ liveTest('Live integration test: tab.js trending, underground, playlists', () =>
     const res = runLive(runScript, 'tab.js', { input: which, next: null }, { pluginSlug: 'audius' });
     assert.strictEqual(res.result.status, 'ok', `tab ${which} failed`);
     assert.ok(Array.isArray(res.result.data.items) && res.result.data.items.length > 0, `tab ${which} empty`);
-    assertCoversDeclared(res.result.data.items, `tab ${which}`);
+    assertValidCovers(res.result.data.items, `tab ${which}`);
     assert.ok(res.result.data.items.some((it) => it.artworkUrl), `tab ${which} has no cover at all`);
   }
 });
@@ -681,14 +681,14 @@ liveTest('Live integration test: playlist, album and artist covers are valid', (
   const tab = runLive(runScript, 'tab.js', { input: 'playlists', next: null }, { pluginSlug: 'audius' });
   const pl = tab.result.data.items[0];
   const sr = runLive(runScript, 'search.js', { query: 'skrillex' }, { pluginSlug: 'audius' });
-  const artistId = sr.result.data.sections.flatMap(s => s.items)[0].artists[0].id;
+  const artistId = sr.result.data.sections.flatMap(s => s.items).find(c => c.kind === 'track').artists[0].id;
   for (const [script, id] of [['playlist.js', pl.id], ['album.js', pl.id], ['artist.js', artistId]]) {
     const res = runLive(runScript, script, { id }, { pluginSlug: 'audius' });
     assert.strictEqual(res.result.status, 'ok', `${script} failed`);
     const d = res.result.data;
-    assertCoversDeclared([d, ...(d.tracks || d.items || [])], script);
-    for (const [k, v] of Object.entries(d)) {
-      if (v && Array.isArray(v.items)) assertCoversDeclared(v.items, `${script}.${k}`);
+    assertValidCovers([d.info, ...(d.tracks || [])], script);
+    for (const section of d.sections || []) {
+      assertValidCovers(section.items, `${script}.${section.title}`);
     }
   }
 });
