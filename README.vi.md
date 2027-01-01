@@ -161,9 +161,9 @@ Cả mười plugin còn phiên âm được lời tiếng Nhật, Trung, Hàn (
 
 ## Phát triển Plugin
 
-**Tạm chưa có trong kho.** Deezer, Genie, Jellyfin và Melon vẫn được đóng gói nhưng không nằm trong danh mục (`HIDDEN` trong `tools/build.py`), cho tới khi ứng dụng phát được bài của chúng từ nguồn khác. Bốn nguồn này cần bản Hilody hỗ trợ nguồn chỉ xem. Nguồn không có `script.stream` là nguồn chỉ xem: `tools/build.py` tự ghi `"features": ["browse-only"]`, còn `tools/checks/catalog/check_packages.js` giữ danh sách những nguồn được phép chỉ xem. Xem [báo cáo tích hợp](CATALOGUE-TRIAL.md) trước khi phát hành.
+**Tạm chưa có trong kho.** Deezer, Genie, Jellyfin và Melon vẫn được đóng gói nhưng không nằm trong danh mục (`HIDDEN` trong `tools/build.py`), cho tới khi ứng dụng phát được bài của chúng từ nguồn khác. Nguồn không có `music.stream` là nguồn chỉ xem; `tools/checks/catalog/plugin_rules.js` giữ danh sách những nguồn được phép chỉ xem. Xem [báo cáo tích hợp](CATALOGUE-TRIAL.md) trước khi phát hành.
 
-Mỗi plugin nằm trong `src/<type>/<slug>/`, trong đó `<type>` trùng với `metadata.type` (`lyrics`, `streaming`, `translate`, `ai-translate`, `ai-chat`, `metadata`). Gói sau khi build được xuất phẳng vào `dist/<slug>/` cùng ba tệp danh mục ở gốc: [`plugins.json`](./plugins.json) (tất cả), [`plugins-basic.json`](./plugins-basic.json) (trừ streaming) và [`plugins-streaming.json`](./plugins-streaming.json) (chỉ streaming).
+Mỗi plugin nằm trong `src/<thư mục>/<slug>/` (`lyrics`, `streaming`, `translate`, `ai-translate`, `ai-chat`, `metadata`). Thư mục chỉ để sắp xếp; plugin là gì do tên script quyết định (`music.search`, `lyrics.get`, …), và `tools/checks/catalog/folders.json` ghi script mà mỗi thư mục phải có. Gói sau khi build được xuất phẳng vào `dist/<slug>/` cùng ba tệp danh mục ở gốc: [`plugins.json`](./plugins.json) (tất cả), [`plugins-basic.json`](./plugins-basic.json) (trừ nguồn nhạc) và [`plugins-streaming.json`](./plugins-streaming.json) (chỉ nguồn nhạc).
 
 [`suggested-repos.json`](./suggested-repos.json) là danh sách app hiển thị ở mục "Gợi ý". Tệp này được sửa bằng tay, chỉ chứa các kho không có nguồn nhạc và phải giữ nguyên địa chỉ này; `node tools/check.js` kiểm tra nó.
 
@@ -178,8 +178,11 @@ src/<type>/<slug>/
 
 ```bash
 python3 tools/build.py             # đóng gói vào dist/ và ghi ba tệp danh mục
-node tools/check.js                # chạy bộ kiểm tra offline (ai-chat, translate, metadata, danh mục, subtitle)
+node tools/check.js                # mọi bài kiểm ngoại tuyến
+node tools/check.js plugin <slug>  # luật của hợp đồng cho một plugin
 ```
+
+`build.py` dừng và nêu tên khi còn plugin dạng cũ (`metadata.type`, tên script một từ): danh mục không bao giờ trộn hai dạng. Luật riêng của kho cho nguồn nhạc (chặt hơn app) được mô tả trong [`README.md`](./README.md#build--validate).
 
 ### Skill cho Trò chuyện AI (`skills.json`)
 
