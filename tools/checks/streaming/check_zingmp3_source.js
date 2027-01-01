@@ -354,6 +354,7 @@ test('stream.js: resolves direct CDN stream URL and handles VIP restriction', ()
   };
 
   const sandbox = {
+    Date: { now: () => 1800000000000 },
     Response: mockResponse,
     load: (f) => {
       if (f === 'crypto.js') {
@@ -398,6 +399,10 @@ test('stream.js: resolves direct CDN stream URL and handles VIP restriction', ()
   assert.strictEqual(okRes.data.mimeType, 'audio/mpeg');
   assert.strictEqual(okRes.data.bitrate, 128000);
   assert.strictEqual(okRes.data.expiresAtMs, 1894122958000);
+  mockStreamingData = { '128': 'https://a128-z3.zmdcdn.me/audio.mp3' };
+  const untimed = ctx.execute({ id: 'ZWZB96AB', fresh: true });
+  assert.strictEqual(untimed.status, 'ok', 'zingmp3 accepts URL without expiry');
+  assert.strictEqual(untimed.data.expiresAtMs, 1800000000000 + 24 * 3600000);
 
   // 4b. VIP restricted song
   mockStreamingData = { '128': '', '320': 'VIP' };

@@ -395,6 +395,7 @@ test('stream.js: resolves HLS stream URL and maps error kinds', () => {
     error: (m, o) => { responseData = { status: 'scriptError', message: m, opts: o }; return responseData; },
   };
 
+  let suffix = "?expires=1893957152";
   let mockTrackData = {
     id: 24715050,
     policy: 'ALLOW',
@@ -413,6 +414,7 @@ test('stream.js: resolves HLS stream URL and maps error kinds', () => {
   let mockStatus = 200;
 
   const sandbox = {
+    Date: { now: () => 1800000000000 },
     Response: mockResponse,
     load: () => {},
     localConfig: { getItem: () => null },
@@ -432,7 +434,7 @@ test('stream.js: resolves HLS stream URL and maps error kinds', () => {
           status: 200,
           ok: true,
           text: () => JSON.stringify({
-            url: 'https://playback.media-streaming.soundcloud.cloud/playlist.m3u8?expires=1893957152',
+            url: 'https://playback.media-streaming.soundcloud.cloud/playlist.m3u8' + suffix,
           }),
         };
       }
@@ -450,6 +452,10 @@ test('stream.js: resolves HLS stream URL and maps error kinds', () => {
   assert.ok(okRes.data.url.includes('playlist.m3u8'));
   assert.strictEqual(okRes.data.bitrate, 160000);
   assert.strictEqual(okRes.data.expiresAtMs, 1893957152000);
+  suffix = '';
+  const untimed = ctx.execute({ id: '24715050', fresh: true });
+  assert.strictEqual(untimed.status, 'ok', 'soundcloud accepts URL without expiry');
+  assert.strictEqual(untimed.data.expiresAtMs, 1800000000000 + 2 * 3600000);
 
   // 4b. SNIP policy (SoundCloud Go+ required) -> restricted kind
   mockTrackData.policy = 'SNIP';
