@@ -113,6 +113,7 @@ function parseRows(html) {
 function search(query) {
   var result = searchPage(query);
   if (result.error) return result;
+  if (result.empty) return { data: [] };
   var tracks = parseRows(result.data);
   if (!tracks.length && !/검색\s*결과가\s*없습니다/.test(plainMessage(result.data))) return failure('invalidResponse');
   return { data: tracks };
@@ -137,7 +138,8 @@ function searchPage(query) {
   if (page.error) return page;
   // Additional tables can contain unrelated recommendations.
   var songs = match(page.data, /(<table\b[^>]*class="list-wrap"[^>]*>[\s\S]*?<\/table>)/i);
-  if (songs) page.data = songs;
+  if (!songs && /<table\b/i.test(page.data)) return { data: '', empty: true };
+  page.data = songs || plainMessage(page.data);
   return page;
 }
 

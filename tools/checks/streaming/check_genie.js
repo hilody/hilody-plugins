@@ -85,6 +85,11 @@ assert.strictEqual(album.tracks[0].id, track.id);
 assert.strictEqual(run('artist', { id: track.artists[0].id }, serve).data.info.title, '아이유');
 assert.strictEqual(run('tab', { input: 'day', next: '2' }, serve).data.next, '3');
 assert.strictEqual(run('tab', { input: 'day', next: '4' }, serve).data.next, null);
+const recommendation = '<table class="recommend">' + row + '</table>';
+const noMatches = run('search', query, () => ({ text: empty().text + recommendation }));
+assert.deepStrictEqual(noMatches.data.items, []);
+assert.strictEqual(noMatches.calls.length, 1);
+assert.deepStrictEqual(run('search', query, () => ({ text: recommendation })).data.items, []);
 const fs = require('fs');
 const root = require('path').resolve(__dirname, '../../../src');
 assert.deepStrictEqual(fs.readFileSync(root + '/streaming/genie/src/catalog.js'),
