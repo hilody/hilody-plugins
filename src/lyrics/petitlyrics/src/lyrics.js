@@ -41,7 +41,6 @@ function execute(input) {
   var b64Data = dataMatch[1].trim();
   if (b64Data === '') return Response.success(null);
 
-  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(b64Data)) return invalidResponse('invalid lyrics encoding');
   var plainFailure = null;
   var plain = '';
   var plainProvider = function() {
@@ -52,8 +51,7 @@ function execute(input) {
     plainFailure = gotTxt.failure || null;
     if (gotTxt.failure || !gotTxt.xml) return null;
     var txtMatch = gotTxt.xml.match(/<lyricsData>([\s\S]*?)<\/lyricsData>/);
-    if (!txtMatch || !/<lyricsType>1<\/lyricsType>/.test(gotTxt.xml) ||
-        !/^[A-Za-z0-9+/]+={0,2}$/.test(txtMatch[1].trim())) return null;
+    if (!txtMatch || !/<lyricsType>1<\/lyricsType>/.test(gotTxt.xml)) return null;
     plain = decodeUtf8(base64ToBytes(txtMatch[1].trim()));
     return plain.trim() ? plain : null;
   };

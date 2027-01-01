@@ -77,6 +77,9 @@ test('RC4 decrypt and UTF-8 decode', () => {
   
   const sample = '[00:12.34]Người theo hương hoa mây mù giăng lối\n[00:15.50]Lạc Trôi';
   const key = 'TestKey123';
+  assert.strictEqual(env.decodeUtf8([0xe2, 0x82]), '');
+  assert.strictEqual(env.decodeUtf8([0xed, 0xa0, 0x80]), '');
+  assert.strictEqual(env.decodeUtf8([0xf0, 0x9f, 0x8c, 0xb8]), '🌸');
   const hex = rc4Encrypt(sample, key);
   const decrypted = env.decryptNctLyric(hex, key);
   assert.strictEqual(decrypted, sample);

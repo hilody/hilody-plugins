@@ -150,6 +150,22 @@
         }
       ],
       "error": "server"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "101_A"
+      },
+      "fake": [
+        {
+          "url": "/download?ver=1&client=pc&id=101&accesskey=A&fmt=lrc",
+          "body": {
+            "status": 200,
+            "content": "/w=="
+          }
+        }
+      ],
+      "error": "invalidResponse"
     }
   ]
 }

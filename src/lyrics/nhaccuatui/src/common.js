@@ -94,20 +94,26 @@ function decryptNctLyric(hexStr, keyStr) {
   return decodeUtf8(bytes);
 }
 
+// A broken byte sequence must not become plausible text or a cached miss.
 function decodeUtf8(bytes) {
-  var out = '', i = 0;
-  while (i < bytes.length) {
-    var c = bytes[i++];
-    if (c < 0x80) {
-      out += String.fromCharCode(c);
-    } else if (c > 0xbf && c < 0xe0) {
-      out += String.fromCharCode(((c & 0x1f) << 6) | (bytes[i++] & 0x3f));
-    } else if (c > 0xdf && c < 0xf0) {
-      out += String.fromCharCode(((c & 0x0f) << 12) | ((bytes[i++] & 0x3f) << 6) | (bytes[i++] & 0x3f));
-    } else {
-      var cp = (((c & 0x07) << 18) | ((bytes[i++] & 0x3f) << 12) | ((bytes[i++] & 0x3f) << 6) | (bytes[i++] & 0x3f)) - 0x10000;
-      out += String.fromCharCode(0xd800 + (cp >> 10), 0xdc00 + (cp & 0x3ff));
+  var out = '';
+  for (var i = 0; i < bytes.length;) {
+    var first = bytes[i++];
+    if (first < 128) {
+      out += String.fromCharCode(first);
+      continue;
     }
+    if (first < 0xc2 || first > 0xf4) return '';
+    var count = first < 0xe0 ? 1 : first < 0xf0 ? 2 : 3;
+    var cp = first & (0x3f >> count);
+    for (var j = 0; j < count; j++) {
+      var next = bytes[i++];
+      if ((next & 0xc0) !== 0x80) return '';
+      cp = (cp << 6) | (next & 63);
+    }
+    if ((count === 2 && cp < 0x800) || (count === 3 && cp < 0x10000) ||
+        (cp >= 0xd800 && cp <= 0xdfff) || cp > 0x10ffff) return '';
+    out += String.fromCodePoint(cp);
   }
   return out;
 }

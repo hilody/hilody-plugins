@@ -45,9 +45,6 @@ function execute(input) {
   if (data.status !== 200 || typeof data.content !== 'string') return invalidResponse('missing Kugou content');
   var encoded = data.content.trim();
   if (!encoded) return Response.success(null);
-  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(encoded) || encoded.length % 4 === 1) {
-    return invalidResponse('invalid Kugou base64');
-  }
   var raw = base64ToString(encoded);
   if (raw.trim() === '') {
     return invalidResponse('empty decoded lyrics');

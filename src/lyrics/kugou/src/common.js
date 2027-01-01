@@ -87,6 +87,9 @@ function kugouGet(url, queries, timeout) {
 }
 
 function base64ToBytes(b64) {
+  b64 = b64.replace(/\s/g, '');
+  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(b64) || b64.length % 4 === 1 ||
+      (b64.indexOf('=') !== -1 && b64.length % 4 !== 0)) return [];
   var chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
   var lookup = [];
   for (var c = 0; c < 256; c++) lookup[c] = 0;
@@ -111,27 +114,26 @@ function base64ToBytes(b64) {
   return bytes;
 }
 
+// A broken byte sequence must not become plausible text or a cached miss.
 function decodeUtf8(bytes) {
   var out = '';
-  var i = 0;
-  while (i < bytes.length) {
-    var c1 = bytes[i++];
-    if (c1 < 0x80) {
-      out += String.fromCharCode(c1);
-    } else if (c1 > 0xbf && c1 < 0xe0) {
-      var c2 = bytes[i++];
-      out += String.fromCharCode(((c1 & 0x1f) << 6) | (c2 & 0x3f));
-    } else if (c1 > 0xdf && c1 < 0xf0) {
-      var c2 = bytes[i++];
-      var c3 = bytes[i++];
-      out += String.fromCharCode(((c1 & 0x0f) << 12) | ((c2 & 0x3f) << 6) | (c3 & 0x3f));
-    } else {
-      var c2 = bytes[i++];
-      var c3 = bytes[i++];
-      var c4 = bytes[i++];
-      var cp = (((c1 & 0x07) << 18) | ((c2 & 0x3f) << 12) | ((c3 & 0x3f) << 6) | (c4 & 0x3f)) - 0x10000;
-      out += String.fromCharCode(0xd800 + (cp >> 10), 0xdc00 + (cp & 0x3ff));
+  for (var i = 0; i < bytes.length;) {
+    var first = bytes[i++];
+    if (first < 128) {
+      out += String.fromCharCode(first);
+      continue;
     }
+    if (first < 0xc2 || first > 0xf4) return '';
+    var count = first < 0xe0 ? 1 : first < 0xf0 ? 2 : 3;
+    var cp = first & (0x3f >> count);
+    for (var j = 0; j < count; j++) {
+      var next = bytes[i++];
+      if ((next & 0xc0) !== 0x80) return '';
+      cp = (cp << 6) | (next & 63);
+    }
+    if ((count === 2 && cp < 0x800) || (count === 3 && cp < 0x10000) ||
+        (cp >= 0xd800 && cp <= 0xdfff) || cp > 0x10ffff) return '';
+    out += String.fromCodePoint(cp);
   }
   return out;
 }

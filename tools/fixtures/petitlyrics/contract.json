@@ -133,6 +133,20 @@
         }
       ],
       "error": "server"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "101"
+      },
+      "fake": [
+        {
+          "url": "/api/GetPetitLyricsData.php",
+          "body": "<response><status>00000000</status><songs><song><lyricsType>1</lyricsType><lyricsData>/w==</lyricsData></song></songs></response>",
+          "method": "POST"
+        }
+      ],
+      "error": "invalidResponse"
     }
   ]
 }
