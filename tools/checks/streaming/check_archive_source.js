@@ -1,6 +1,8 @@
 // Smoke test and offline unit test for Internet Archive source plugin: `node tools/checks/streaming/check_archive_source.js`
 const fs = require('fs');
 const path = require('path');
+const { createTests, runLive, validated } = require('./streaming_tests');
+const { test, liveTest, pass, summary } = createTests();
 const assert = require('assert');
 const vm = require('vm');
 
@@ -28,7 +30,7 @@ const vm = require('vm');
     'https://archive.org/browse/audio',
     'https://archive.org/metadata/item',
   ]) require('assert').ok(!link.test(url), `regexp should not match ${url}`);
-  console.log('✓ regexp takes only the links resolve.js can open');
+  pass('regexp takes only the links resolve.js can open');
 }
 
 const pluginDir = path.join(__dirname, '..', '..', '..', 'src', 'streaming', 'archive-source');
@@ -45,18 +47,6 @@ const tabCode = fs.readFileSync(path.join(pluginDir, 'src', 'tab.js'), 'utf8');
 const genreCode = fs.readFileSync(path.join(pluginDir, 'src', 'genre.js'), 'utf8');
 const resolveCode = fs.readFileSync(path.join(pluginDir, 'src', 'resolve.js'), 'utf8');
 const autocompleteCode = fs.readFileSync(path.join(pluginDir, 'src', 'autocomplete.js'), 'utf8');
-
-let passedTests = 0;
-function test(name, fn) {
-  try {
-    fn();
-    passedTests++;
-    console.log(`✓ ${name}`);
-  } catch (err) {
-    console.error(`✗ ${name}:`, err);
-    throw err;
-  }
-}
 
 // 1. Manifest structure check
 test('plugin.json structure and fields', () => {
@@ -503,10 +493,10 @@ test('home.js returns tabs with no fetch and tab.js parses each collection', () 
 });
 
 // 9. Live integration test for tab.js
-test('Internet Archive live tab.js etree/rpm78/classical/audiobooks', () => {
+liveTest('Internet Archive live tab.js etree/rpm78/classical/audiobooks', () => {
   const { runScript } = require('../../harness/source_harness.js');
   for (const which of ['etree', 'rpm78', 'classical', 'audiobooks']) {
-    const res = runScript('tab.js', { input: which, next: null }, { pluginSlug: 'archive-source' });
+    const res = runLive(runScript, 'tab.js', { input: which, next: null }, { pluginSlug: 'archive-source' });
     assert.strictEqual(res.result.status, 'ok', `tab ${which} failed`);
     assert.ok(Array.isArray(res.result.data.items) && res.result.data.items.length > 0, `tab ${which} empty`);
   }
@@ -515,42 +505,35 @@ test('Internet Archive live tab.js etree/rpm78/classical/audiobooks', () => {
 
 // The app's own reader rules for home.js and every tab (ids, layouts, card
 // fields, next progress over 2-3 pages).
-test('home.js and tab.js output passes the app reader rules', () => {
+test('home.js passes the app reader rules', () => {
   const { validateHome, validateTabs } = require('../../harness/validate_source_output');
   const home = validateHome('archive-source');
+  if (process.env.LIVE === '1') assert.ok(!home.skipped, home.skipped);
   assert.deepStrictEqual(home.problems, []);
-  const tabs = validateTabs('archive-source', home.tabs, { pages: 3 });
-  if (tabs.skipped) {
-    console.log(`  SKIPPED: ${tabs.skipped}`);
-    return;
-  }
-  assert.deepStrictEqual(tabs.problems, []);
+
+  liveTest('tab.js output passes the app reader rules', () => {
+    validated(validateTabs('archive-source', home.tabs, { pages: 3 }), 'Tabs');
+  });
 });
 
 // Genre home is an array of {title, group, input, script} (shape A, no color) and one
 // genre answer passes the app reader rules, paging included.
-test('genre.js home is shape A and a genre answer passes the app reader rules', () => {
+test('genre.js returns a valid genre list', () => {
   const { validateGenreHome, validateGenreAnswer } = require('../../harness/validate_source_output');
   const home = validateGenreHome('archive-source');
+  if (process.env.LIVE === '1') assert.ok(!home.skipped, home.skipped);
   assert.deepStrictEqual(home.problems, []);
   assert.ok(home.genres.every((g) => g.group), 'every genre has a group');
-  const ans = validateGenreAnswer('archive-source', home.genres, { pages: 1 });
-  if (ans.skipped) {
-    console.log(`  SKIPPED: ${ans.skipped}`);
-    return;
-  }
-  assert.deepStrictEqual(ans.problems, []);
+
+  liveTest('Live: genre pages pass the app reader rules', () => {
+    validated(validateGenreAnswer('archive-source', home.genres, { pages: 1 }), 'GenreAnswer');
+  });
 });
 
-test('search.js filters pass the app reader rules (unfiltered + each chip, 2 pages)', () => {
+liveTest('search.js filters pass the app reader rules (unfiltered + each chip, 2 pages)', () => {
   const { validateSearchFilters } = require('../../harness/validate_source_output');
-  const res = validateSearchFilters('archive-source', 'grateful dead', { pages: 2 });
-  if (res.skipped || (res.problems.length && res.problems.every((p) => p.includes('(kind network)')))) {
-    console.log(`  SKIPPED: ${res.skipped || res.problems.join('; ')}`);
-    return;
-  }
+  const res = validated(validateSearchFilters('archive-source', 'grateful dead', { pages: 2 }), 'SearchFilters');
   assert.ok(res.filters.length > 0, 'expected search filters');
-  assert.deepStrictEqual(res.problems, []);
 });
 
-console.log(`\nAll ${passedTests} unit tests passed for Internet Archive!`);
+summary(passed => `\nAll ${passed} unit tests passed for Internet Archive!`);

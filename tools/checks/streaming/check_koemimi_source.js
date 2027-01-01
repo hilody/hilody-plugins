@@ -4,6 +4,8 @@
 
 const fs = require('fs');
 const path = require('path');
+const { createTests, runLive, validated, checkRange } = require('./streaming_tests');
+const { test, liveTest, pass, summary } = createTests();
 const assert = require('assert');
 const cp = require('child_process');
 const vm = require('vm');
@@ -28,7 +30,7 @@ const { runScript } = require('../../harness/source_harness');
     'https://koemimi.com/contact',
     'https://koemimi.com/delete',
   ]) require('assert').ok(!link.test(url), `regexp should not match ${url}`);
-  console.log('✓ regexp takes only the links resolve.js can open');
+  pass('regexp takes only the links resolve.js can open');
 }
 const {
   validateHome,
@@ -48,18 +50,6 @@ const pluginDir = path.join(__dirname, '..', '..', '..', 'src', 'streaming', SLU
 const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'), 'utf8'));
 const commonCode = fs.readFileSync(path.join(pluginDir, 'src', 'common.js'), 'utf8');
 
-let passed = 0;
-function test(name, fn) {
-  try {
-    fn();
-    passed++;
-    console.log(`✓ ${name}`);
-  } catch (err) {
-    console.error(`✗ ${name}:`, err);
-    throw err;
-  }
-}
-
 function rangeCheck(url, headers = {}) {
   const args = [
     '-s', '-S', '-L',
@@ -73,7 +63,7 @@ function rangeCheck(url, headers = {}) {
   }
   args.push(url);
   const res = cp.spawnSync('curl', args, { encoding: 'utf8' });
-  if (res.error) throw res.error;
+  checkRange(res);
   const lines = res.stdout.trim().split('\n');
   return {
     status: parseInt(lines[0], 10) || 0,
@@ -137,74 +127,66 @@ test('1. Manifest, icon, QuickJS syntax rules, and common.js unit tests', () => 
   assert.deepStrictEqual(JSON.parse(JSON.stringify(ctx.parseKoemimiUrl('https://www.koemimi.com/u/hp9ib7wpzmz6'))), { type: 'user', id: 'hp9ib7wpzmz6' });
 });
 
+let tabsSkip;
 let sampleTrackIds = [];
 let sampleCreatorId = null;
 
-test('2. Live home.js and tab.js validation (0 problems)', () => {
+test('home.js passes the app reader rules', () => {
   const home = validateHome(SLUG);
+  if (process.env.LIVE === '1') assert.ok(!home.skipped, home.skipped);
   assert.deepStrictEqual(home.problems, [], `home problems: ${home.problems.join('; ')}`);
   assert.strictEqual(home.tabs.length, 5, 'expected 5 home tabs');
 
-  const tabs = validateTabs(SLUG, home.tabs, { pages: 3, requireFirstPage: true });
-  assert.ok(!tabs.skipped, `tabs skipped: ${tabs.skipped}`);
-  assert.deepStrictEqual(tabs.problems, [], `tab problems: ${tabs.problems.join('; ')}`);
-  console.log('   ' + tabs.summary.join('\n   '));
+  tabsSkip = liveTest('2. Live tab.js validation (0 problems)', () => {
+    const tabs = validated(validateTabs(SLUG, home.tabs, { pages: 3, requireFirstPage: true }), 'Tabs');
+    console.log('   ' + tabs.summary.join('\n   '));
 
-  // Capture live track IDs and a creator ID for downstream tests
-  const latestRun = runScript('tab.js', { input: 'latest' }, { pluginSlug: SLUG, disableCacheStorage: true });
-  assert.strictEqual(latestRun.result.status, 'ok');
-  assert.ok(latestRun.result.data.items.length >= 10);
-  sampleTrackIds.push(latestRun.result.data.items[0].id);
-  sampleTrackIds.push(latestRun.result.data.items[1].id);
+    // Capture live track IDs and a creator ID for downstream tests
+    const latestRun = runLive(runScript, 'tab.js', { input: 'latest' }, { pluginSlug: SLUG, disableCacheStorage: true });
+    assert.strictEqual(latestRun.result.status, 'ok');
+    assert.ok(latestRun.result.data.items.length >= 10);
+    sampleTrackIds.push(latestRun.result.data.items[0].id);
+    sampleTrackIds.push(latestRun.result.data.items[1].id);
 
-  const rankRun = runScript('tab.js', { input: 'rank:all' }, { pluginSlug: SLUG, disableCacheStorage: true });
-  assert.strictEqual(rankRun.result.status, 'ok');
-  assert.strictEqual(rankRun.result.data.rank, true);
-  assert.ok(rankRun.result.data.items.length >= 10);
-  sampleTrackIds.push(rankRun.result.data.items[0].id);
+    const rankRun = runLive(runScript, 'tab.js', { input: 'rank:all' }, { pluginSlug: SLUG, disableCacheStorage: true });
+    assert.strictEqual(rankRun.result.status, 'ok');
+    assert.strictEqual(rankRun.result.data.rank, true);
+    assert.ok(rankRun.result.data.items.length >= 10);
+    sampleTrackIds.push(rankRun.result.data.items[0].id);
 
-  const creatorsRun = runScript('tab.js', { input: 'creators' }, { pluginSlug: SLUG, disableCacheStorage: true });
-  assert.strictEqual(creatorsRun.result.status, 'ok');
-  assert.strictEqual(creatorsRun.result.data.rank, true);
-  assert.ok(creatorsRun.result.data.items.length >= 5);
-  assert.strictEqual(creatorsRun.result.data.items[0].kind, 'artist');
-  sampleCreatorId = creatorsRun.result.data.items[0].id;
+    const creatorsRun = runLive(runScript, 'tab.js', { input: 'creators' }, { pluginSlug: SLUG, disableCacheStorage: true });
+    assert.strictEqual(creatorsRun.result.status, 'ok');
+    assert.strictEqual(creatorsRun.result.data.rank, true);
+    assert.ok(creatorsRun.result.data.items.length >= 5);
+    assert.strictEqual(creatorsRun.result.data.items[0].kind, 'artist');
+    sampleCreatorId = creatorsRun.result.data.items[0].id;
+  });
 });
 
-test('3. Live genre.js list and genre pages (0 problems)', () => {
-  const gh = validateGenreHome(SLUG);
-  assert.ok(!gh.skipped, `genre home skipped: ${gh.skipped}`);
-  assert.deepStrictEqual(gh.problems, [], `genre home problems: ${gh.problems.join('; ')}`);
+liveTest('3. Live genre.js list and genre pages (0 problems)', () => {
+  const gh = validated(validateGenreHome(SLUG), 'GenreHome');
   assert.ok(gh.genres.length >= 16, `expected >= 16 genres, got ${gh.genres.length}`);
 
   const directProblems = [];
-  const rawGenreRun = runScript('genre.js', {}, { pluginSlug: SLUG, disableCacheStorage: true });
+  const rawGenreRun = runLive(runScript, 'genre.js', {}, { pluginSlug: SLUG, disableCacheStorage: true });
   assert.strictEqual(rawGenreRun.result.status, 'ok');
   checkGenres(rawGenreRun.result.data, directProblems);
   assert.deepStrictEqual(directProblems, [], `checkGenres problems: ${directProblems.join('; ')}`);
 
-  const ga = validateGenreAnswer(SLUG, gh.genres, { sample: 6, pages: 2 });
-  assert.ok(!ga.skipped, `genre answer skipped: ${ga.skipped}`);
-  assert.deepStrictEqual(ga.problems, [], `genre answer problems: ${ga.problems.join('; ')}`);
+  const ga = validated(validateGenreAnswer(SLUG, gh.genres, { sample: 6, pages: 2 }), 'GenreAnswer');
   console.log(`   ${gh.genres.length} genres across ${gh.groups.length} groups (${gh.groups.join(', ')})`);
   console.log('   ' + ga.summary.join('\n   '));
 });
 
-test('4. Live search.js (default + all filters + pagination, 0 problems)', () => {
-  const sf = validateSearchFilters(SLUG, 'asmr', { pages: 2 });
-  assert.ok(!sf.skipped, `search skipped: ${sf.skipped}`);
-  assert.deepStrictEqual(sf.problems, [], `search problems: ${sf.problems.join('; ')}`);
+liveTest('4. Live search.js (default + all filters + pagination, 0 problems)', () => {
+  const sf = validated(validateSearchFilters(SLUG, 'asmr', { pages: 2 }), 'SearchFilters');
   assert.strictEqual(sf.filters.length, 3, 'expected 3 search filters');
 
-  const paged = validateSearch(SLUG, 'a');
-  assert.ok(!paged.skipped);
-  assert.deepStrictEqual(paged.problems, [], `broad search problems: ${paged.problems.join('; ')}`);
+  const paged = validated(validateSearch(SLUG, 'a'), 'Search');
   assert.ok(paged.count >= 10, `expected >= 10 results for "a", got ${paged.count}`);
   assert.ok(paged.data.next, 'expected pagination token for broad search "a"');
 
-  const page2 = validateSearch(SLUG, 'a', { next: paged.data.next });
-  assert.ok(!page2.skipped);
-  assert.deepStrictEqual(page2.problems, [], `search page 2 problems: ${page2.problems.join('; ')}`);
+  const page2 = validated(validateSearch(SLUG, 'a', { next: paged.data.next }), 'Search');
   assert.ok(page2.count >= 5, `expected >= 5 results on page 2, got ${page2.count}`);
   const p1Set = new Set(paged.ids);
   const freshP2 = page2.ids.filter((id) => !p1Set.has(id));
@@ -212,24 +194,28 @@ test('4. Live search.js (default + all filters + pagination, 0 problems)', () =>
   console.log(`   search("asmr"): ${sf.unfiltered.count} cards | search("a"): p1=${paged.count}, p2=${page2.count} (${freshP2.length} new)`);
 });
 
-test('5. Live artist.js and related.js validation (0 problems)', () => {
+liveTest('5. Live artist.js and related.js validation (0 problems)', () => {
   assert.ok(sampleCreatorId, 'missing sampleCreatorId');
-  const art = validateDetail(SLUG, sampleCreatorId, { script: 'artist.js' });
-  assert.deepStrictEqual(art.problems, [], `artist.js problems: ${art.problems.join('; ')}`);
+  const art = validated(validateDetail(SLUG, sampleCreatorId, { script: 'artist.js' }), 'Detail');
   assert.ok(art.data && art.data.info && art.data.info.title);
   assert.ok(Array.isArray(art.data.tracks) && art.data.tracks.length > 0);
   console.log(`   artist(${sampleCreatorId}): "${art.data.info.title}", ${art.data.tracks.length} tracks`);
 
-  const relRun = runScript('related.js', { id: sampleTrackIds[0] }, { pluginSlug: SLUG, disableCacheStorage: true });
+  const relRun = runLive(runScript, 'related.js', { id: sampleTrackIds[0] }, { pluginSlug: SLUG, disableCacheStorage: true });
   assert.strictEqual(relRun.result.status, 'ok', `related.js failed: ${relRun.result.message}`);
   const relProblems = [];
   const relIds = checkPage(relRun.result.data, null, 'related.js', relProblems);
   assert.deepStrictEqual(relProblems, [], `related.js problems: ${relProblems.join('; ')}`);
   assert.ok(relIds.length > 0, 'related.js returned 0 cards');
   console.log(`   related(${sampleTrackIds[0]}): ${relIds.length} related tracks`);
+}, tabsSkip);
+
+test('resolve.js rejects an unsupported URL', () => {
+  const badHost = runScript('resolve.js', { url: 'https://example.com/en/c/abc123' }, { pluginSlug: SLUG, disableCacheStorage: true });
+  assert.strictEqual(badHost.result.status, 'scriptError', 'expected non-koemimi URL to fail');
 });
 
-test('6. Live resolve.js (clip URLs, creator URL, and invalid URL rejection)', () => {
+liveTest('6. Live resolve.js (clip URLs, creator URL)', () => {
   const clipSlug = sampleTrackIds[0].replace(/^clip:/, '');
   const userSlug = sampleCreatorId.replace(/^user:/, '');
   const cases = [
@@ -238,7 +224,7 @@ test('6. Live resolve.js (clip URLs, creator URL, and invalid URL rejection)', (
     { kind: 'artist', url: `https://koemimi.com/en/u/${userSlug}` },
   ];
   for (const c of cases) {
-    const run = runScript('resolve.js', { url: c.url }, { pluginSlug: SLUG, disableCacheStorage: true });
+    const run = runLive(runScript, 'resolve.js', { url: c.url }, { pluginSlug: SLUG, disableCacheStorage: true });
     assert.strictEqual(run.result.status, 'ok', `resolve failed for ${c.url}: ${run.result.message}`);
     const problems = [];
     checkCard(run.result.data, `resolve(${c.kind})`, problems);
@@ -247,19 +233,16 @@ test('6. Live resolve.js (clip URLs, creator URL, and invalid URL rejection)', (
     console.log(`   resolve(${c.kind}): ${run.result.data.id} -> ${run.result.data.title}`);
   }
 
-  const badHost = runScript('resolve.js', { url: 'https://example.com/en/c/abc123' }, { pluginSlug: SLUG, disableCacheStorage: true });
-  assert.strictEqual(badHost.result.status, 'scriptError', 'expected non-koemimi URL to fail');
-
-  const notFound = runScript('resolve.js', { url: 'https://koemimi.com/en/c/nonexistent999' }, { pluginSlug: SLUG, disableCacheStorage: true });
+  const notFound = runLive(runScript, 'resolve.js', { url: 'https://koemimi.com/en/c/nonexistent999' }, { pluginSlug: SLUG, disableCacheStorage: true });
   assert.strictEqual(notFound.result.status, 'scriptError', 'expected 404 clip URL to fail');
-});
+}, tabsSkip);
 
-test('7. Live stream.js + real HTTP Range check (bytes=0-1023)', () => {
+liveTest('7. Live stream.js + real HTTP Range check (bytes=0-1023)', () => {
   const uniqueIds = [...new Set(sampleTrackIds)].slice(0, 3);
   assert.ok(uniqueIds.length >= 2, 'need at least 2 live track IDs');
 
   for (const id of uniqueIds) {
-    const run = runScript('stream.js', { id, fresh: true }, { pluginSlug: SLUG, disableCacheStorage: true });
+    const run = runLive(runScript, 'stream.js', { id, fresh: true }, { pluginSlug: SLUG, disableCacheStorage: true });
     assert.strictEqual(run.result.status, 'ok', `stream failed for ${id}: ${run.result.message}`);
     const s = run.result.data;
     assert.ok(typeof s.url === 'string' && s.url.startsWith('https://audio.koemimi.com/'), `unexpected stream URL: ${s.url}`);
@@ -278,6 +261,6 @@ test('7. Live stream.js + real HTTP Range check (bytes=0-1023)', () => {
     assert.ok(probe.sizeDownload > 0, `Range check returned 0 bytes for ${id}`);
     console.log(`   stream(${id}): HTTP ${probe.status} ${probe.contentType} (${probe.sizeDownload} B) -> ${s.url}`);
   }
-});
+}, tabsSkip);
 
-console.log(`\nAll ${passed} Koemimi tests passed successfully.`);
+summary(passed => `\nAll ${passed} Koemimi tests passed successfully.`);

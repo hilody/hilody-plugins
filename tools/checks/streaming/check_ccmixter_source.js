@@ -6,6 +6,8 @@ const fs = require('fs');
 const path = require('path');
 const cp = require('child_process');
 const vm = require('vm');
+const { createTests, runLive, validated, checkRange } = require('./streaming_tests');
+const { test, liveTest, pass, summary } = createTests();
 const assert = require('assert');
 const { runScript } = require('../../harness/source_harness');
 
@@ -27,7 +29,7 @@ const { runScript } = require('../../harness/source_harness');
     'https://ccmixter.org/register',
     'https://ccmixter.org/view/media/remix',
   ]) require('assert').ok(!link.test(url), `regexp should not match ${url}`);
-  console.log('✓ regexp takes only the links resolve.js can open');
+  pass('regexp takes only the links resolve.js can open');
 }
 const {
   validateHome,
@@ -45,18 +47,6 @@ const SLUG = 'ccmixter';
 const pluginDir = path.join(__dirname, '..', '..', '..', 'src', 'streaming', SLUG);
 const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'), 'utf8'));
 const commonCode = fs.readFileSync(path.join(pluginDir, 'src', 'common.js'), 'utf8');
-
-let passed = 0;
-function test(name, fn) {
-  try {
-    fn();
-    passed++;
-    console.log(`✓ ${name}`);
-  } catch (err) {
-    console.error(`✗ ${name}:`, err && err.stack ? err.stack : err);
-    throw err;
-  }
-}
 
 test('1. Manifest, icon, and script files validation', () => {
   const meta = manifest.metadata;
@@ -152,19 +142,18 @@ let sampleArtistId = null;
 
 test('3. validateHome("ccmixter") — 0 problems', () => {
   const home = validateHome(SLUG);
+  if (process.env.LIVE === '1') assert.ok(!home.skipped, home.skipped);
   assert.deepStrictEqual(home.problems, []);
   assert.ok(home.tabs.length >= 3, `expected >= 3 tabs, got ${home.tabs.length}`);
   console.log(`   tabs: ${home.tabs.map((t) => `${t.title}(${t.input})`).join(', ')}`);
 
-  test('4. validateTabs("ccmixter", home.tabs) — 0 problems', () => {
-    const tabs = validateTabs(SLUG, home.tabs, { pages: 2, morePages: 1, deadlineSec: 60 });
-    assert.ok(!tabs.skipped, `tabs skipped: ${tabs.skipped}`);
-    assert.deepStrictEqual(tabs.problems, []);
+  liveTest('4. validateTabs("ccmixter", home.tabs) — 0 problems', () => {
+    const tabs = validated(validateTabs(SLUG, home.tabs, { pages: 2, morePages: 1, deadlineSec: 60 }), 'Tabs');
     for (const line of tabs.summary) console.log(`   ${line}`);
   });
 });
 
-test('5. genre.js list (checkGenres) + live genre pages — 0 problems', () => {
+test('genre.js returns a valid genre list', () => {
   const gh = validateGenreHome(SLUG, { deadlineSec: 40 });
   assert.ok(!gh.skipped, `genre home skipped: ${gh.skipped}`);
   assert.deepStrictEqual(gh.problems, []);
@@ -177,16 +166,14 @@ test('5. genre.js list (checkGenres) + live genre pages — 0 problems', () => {
   assert.deepStrictEqual(gProblems, []);
   console.log(`   ${gh.genres.length} genres across groups: ${gh.groups.join(', ')}`);
 
-  const ans = validateGenreAnswer(SLUG, gh.genres, { sample: 3, pages: 2, deadlineSec: 60 });
-  assert.ok(!ans.skipped, `genre answer skipped: ${ans.skipped}`);
-  assert.deepStrictEqual(ans.problems, []);
-  for (const line of ans.summary) console.log(`   ${line}`);
+  liveTest('Live: genre pages pass the app reader rules', () => {
+    const ans = validated(validateGenreAnswer(SLUG, gh.genres, { sample: 3, pages: 2, deadlineSec: 60 }), 'GenreAnswer');
+    for (const line of ans.summary) console.log(`   ${line}`);
+  });
 });
 
-test('6. search.js unfiltered + all filters + pagination — 0 problems', () => {
-  const sr = validateSearchFilters(SLUG, 'love', { pages: 2, deadlineSec: 60 });
-  assert.ok(!sr.skipped, `search skipped: ${sr.skipped}`);
-  assert.deepStrictEqual(sr.problems, []);
+const searchSkip = liveTest('6. search.js unfiltered + all filters + pagination — 0 problems', () => {
+  const sr = validated(validateSearchFilters(SLUG, 'love', { pages: 2, deadlineSec: 60 }), 'SearchFilters');
   assert.ok(sr.filters.length >= 3, `expected >= 3 search filters, got ${sr.filters.length}`);
   assert.ok(sr.unfiltered.count > 0, 'unfiltered search returned 0 cards');
 
@@ -201,16 +188,14 @@ test('6. search.js unfiltered + all filters + pagination — 0 problems', () => 
   }
 });
 
-test('7. artist.js detail + pagination — 0 problems', () => {
+liveTest('7. artist.js detail + pagination — 0 problems', () => {
   assert.ok(sampleArtistId && sampleArtistId.startsWith('user:'), `unexpected artistId: ${sampleArtistId}`);
-  const detail = validateDetail(SLUG, sampleArtistId, { script: 'artist.js', pages: 2, deadlineSec: 60 });
-  assert.ok(!detail.skipped, `artist skipped: ${detail.skipped}`);
-  assert.deepStrictEqual(detail.problems, []);
+  const detail = validated(validateDetail(SLUG, sampleArtistId, { script: 'artist.js', pages: 2, deadlineSec: 60 }), 'Detail');
   assert.ok(detail.data && detail.data.info && detail.data.info.title);
   console.log(`   artist ${sampleArtistId}: "${detail.data.info.title}", ${detail.data.tracks.length} tracks, next=${detail.data.next}`);
 
   if (detail.data.next) {
-    const p2 = runScript('artist.js', { id: sampleArtistId, next: detail.data.next }, { pluginSlug: SLUG, deadlineSec: 40 });
+    const p2 = runLive(runScript, 'artist.js', { id: sampleArtistId, next: detail.data.next }, { pluginSlug: SLUG, deadlineSec: 40 });
     assert.strictEqual(p2.result.status, 'ok');
     const p2Problems = [];
     const p2Ids = checkPage({ items: p2.result.data.tracks, next: p2.result.data.next }, detail.data.next, 'artist page 1', p2Problems);
@@ -220,11 +205,11 @@ test('7. artist.js detail + pagination — 0 problems', () => {
     assert.ok(p2Ids.length === 0 || fresh.length > 0, 'artist page 1 repeated page 0 ids');
     console.log(`   artist page 1: ${p2Ids.length} tracks, ${fresh.length} new`);
   }
-});
+}, searchSkip);
 
-test('8. related.js page 0 + page 1 — 0 problems', () => {
+liveTest('8. related.js page 0 + page 1 — 0 problems', () => {
   const seedId = sampleTrack ? sampleTrack.id : '16626';
-  const rel0 = runScript('related.js', { id: seedId }, { pluginSlug: SLUG, deadlineSec: 60 });
+  const rel0 = runLive(runScript, 'related.js', { id: seedId }, { pluginSlug: SLUG, deadlineSec: 60 });
   assert.strictEqual(rel0.result.status, 'ok', `related failed: ${rel0.result.message}`);
   const probs0 = [];
   const ids0 = checkPage(rel0.result.data, null, 'related page 0', probs0);
@@ -234,7 +219,7 @@ test('8. related.js page 0 + page 1 — 0 problems', () => {
   console.log(`   related(${seedId}) p0: ${ids0.length} tracks, next=${rel0.result.data.next}`);
 
   if (rel0.result.data.next) {
-    const rel1 = runScript('related.js', { id: seedId, next: rel0.result.data.next }, { pluginSlug: SLUG, deadlineSec: 60 });
+    const rel1 = runLive(runScript, 'related.js', { id: seedId, next: rel0.result.data.next }, { pluginSlug: SLUG, deadlineSec: 60 });
     assert.strictEqual(rel1.result.status, 'ok');
     const probs1 = [];
     const ids1 = checkPage(rel1.result.data, rel0.result.data.next, 'related page 1', probs1);
@@ -247,9 +232,14 @@ test('8. related.js page 0 + page 1 — 0 problems', () => {
   }
 });
 
-test('9. resolve.js track (ccmixter + dig.ccmixter) and artist URLs — 0 problems', () => {
+test('resolve.js rejects an unsupported URL', () => {
+  const rBad = runScript('resolve.js', { url: 'https://ccmixter.org/about' }, { pluginSlug: SLUG, deadlineSec: 20 });
+  assert.strictEqual(rBad.result.status, 'scriptError');
+});
+
+liveTest('9. resolve.js track (ccmixter + dig.ccmixter) and artist URLs — 0 problems', () => {
   const trackUrl = (sampleTrack && sampleTrack.webUrl) || 'https://ccmixter.org/files/Javolenus/71581';
-  const rTrack = runScript('resolve.js', { url: trackUrl }, { pluginSlug: SLUG, deadlineSec: 40 });
+  const rTrack = runLive(runScript, 'resolve.js', { url: trackUrl }, { pluginSlug: SLUG, deadlineSec: 40 });
   assert.strictEqual(rTrack.result.status, 'ok', `resolve track failed: ${rTrack.result.message}`);
   const tProbs = [];
   checkCard(rTrack.result.data, 'resolve track', tProbs);
@@ -258,13 +248,13 @@ test('9. resolve.js track (ccmixter + dig.ccmixter) and artist URLs — 0 proble
   console.log(`   resolved track: ${rTrack.result.data.id} "${rTrack.result.data.title}" by ${rTrack.result.data.artist}`);
 
   const digUrl = trackUrl.replace('https://ccmixter.org/', 'https://dig.ccmixter.org/');
-  const rDig = runScript('resolve.js', { url: digUrl }, { pluginSlug: SLUG, deadlineSec: 40 });
+  const rDig = runLive(runScript, 'resolve.js', { url: digUrl }, { pluginSlug: SLUG, deadlineSec: 40 });
   assert.strictEqual(rDig.result.status, 'ok');
   assert.strictEqual(rDig.result.data.id, rTrack.result.data.id);
 
   const userName = sampleArtistId.replace(/^user:/, '');
   const artistUrl = `https://ccmixter.org/people/${userName}`;
-  const rArtist = runScript('resolve.js', { url: artistUrl }, { pluginSlug: SLUG, deadlineSec: 40 });
+  const rArtist = runLive(runScript, 'resolve.js', { url: artistUrl }, { pluginSlug: SLUG, deadlineSec: 40 });
   assert.strictEqual(rArtist.result.status, 'ok', `resolve artist failed: ${rArtist.result.message}`);
   const aProbs = [];
   checkCard(rArtist.result.data, 'resolve artist', aProbs);
@@ -272,14 +262,11 @@ test('9. resolve.js track (ccmixter + dig.ccmixter) and artist URLs — 0 proble
   assert.strictEqual(rArtist.result.data.kind, 'artist');
   assert.strictEqual(rArtist.result.data.id, `user:${userName}`);
   console.log(`   resolved artist: ${rArtist.result.data.id} "${rArtist.result.data.title}"`);
+}, searchSkip);
 
-  const rBad = runScript('resolve.js', { url: 'https://ccmixter.org/about' }, { pluginSlug: SLUG, deadlineSec: 20 });
-  assert.strictEqual(rBad.result.status, 'scriptError');
-});
-
-test('10. stream.js + real HTTP Range (bytes=0-1023) returns 200/206 audio/mpeg', () => {
+liveTest('10. stream.js + real HTTP Range (bytes=0-1023) returns 200/206 audio/mpeg', () => {
   const trackId = sampleTrack ? sampleTrack.id : '71581';
-  const sRun = runScript('stream.js', { id: trackId }, { pluginSlug: SLUG, deadlineSec: 40 });
+  const sRun = runLive(runScript, 'stream.js', { id: trackId }, { pluginSlug: SLUG, deadlineSec: 40 });
   assert.strictEqual(sRun.result.status, 'ok', `stream failed: ${sRun.result.message}`);
   const stream = sRun.result.data;
   assert.ok(typeof stream.url === 'string' && stream.url.startsWith('https://ccmixter.org/'), `unexpected stream url: ${stream.url}`);
@@ -293,7 +280,7 @@ test('10. stream.js + real HTTP Range (bytes=0-1023) returns 200/206 audio/mpeg'
   }
   curlArgs.push(stream.url);
   const res = cp.spawnSync('curl', curlArgs, { encoding: 'utf8' });
-  assert.strictEqual(res.status, 0, `curl Range failed: ${res.stderr}`);
+  checkRange(res);
   const headersText = res.stdout;
   const statusMatch = headersText.match(/^HTTP\/[\d.]+\s+(\d{3})/m);
   assert.ok(statusMatch, `no HTTP status line in:\n${headersText}`);
@@ -304,4 +291,4 @@ test('10. stream.js + real HTTP Range (bytes=0-1023) returns 200/206 audio/mpeg'
   console.log(`   stream(${trackId}): HTTP ${httpStatus}, ${ctMatch[1].trim()}, bitrate=${stream.bitrate}, url=${stream.url}`);
 });
 
-console.log(`\nAll ${passed} ccMixter checks passed with 0 problems.`);
+summary(passed => `\nAll ${passed} ccMixter checks passed with 0 problems.`);

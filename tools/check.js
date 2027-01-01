@@ -27,28 +27,7 @@ function run(cmd, args) {
 // Checks that call the real services: only a named group or `all` runs them.
 // Every other check_*.js runs by default, so a new one cannot be left out.
 const NETWORK = new Set([
-  'check_archive_source.js',
-  'check_asmrone_source.js',
-  'check_audius_source.js',
-  'check_bandcamp_source.js',
-  'check_bilibili_source.js',
-  'check_ccmixter_source.js',
-  'check_frostedsakura_source.js',
-  'check_jamendo_source.js',
-  'check_jiosaavn_source.js',
-  'check_koemimi_source.js',
-  'check_kuwo_source.js',
-  'check_librivox_source.js',
-  'check_nhaccuatui_source.js',
-  'check_niconico_source.js',
-  'check_podcasts_source.js',
-  'check_relisten_source.js',
-  'check_soundcloud_source.js',
-  'check_tiktok_source.js',
-  'check_vovlive_source.js',
-  'check_youtube_music_source.js',
-  'check_youtube_source.js',
-  'check_zingmp3_source.js',
+  // Mixed checks run offline by default. Use LIVE=1 node tools/check.js streaming for both parts.
 ]);
 
 function listJs(relDir) {

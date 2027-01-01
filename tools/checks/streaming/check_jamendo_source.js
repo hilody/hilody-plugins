@@ -1,6 +1,8 @@
 // Smoke test and offline unit test for Jamendo Music source plugin: `node tools/checks/streaming/check_jamendo_source.js`
 const fs = require('fs');
 const path = require('path');
+const { createTests, runLive, validated } = require('./streaming_tests');
+const { test, liveTest, pass, summary } = createTests();
 const assert = require('assert');
 const vm = require('vm');
 
@@ -27,7 +29,7 @@ const vm = require('vm');
     'https://www.jamendo.com/track',
     'https://jamen.do/l/a24',
   ]) require('assert').ok(!link.test(url), `regexp should not match ${url}`);
-  console.log('✓ regexp takes only the links resolve.js can open');
+  pass('regexp takes only the links resolve.js can open');
 }
 
 const pluginDir = path.join(__dirname, '..', '..', '..', 'src', 'streaming', 'jamendo');
@@ -44,18 +46,6 @@ const tabCode = fs.readFileSync(path.join(pluginDir, 'src', 'tab.js'), 'utf8');
 const genreCode = fs.readFileSync(path.join(pluginDir, 'src', 'genre.js'), 'utf8');
 const resolveCode = fs.readFileSync(path.join(pluginDir, 'src', 'resolve.js'), 'utf8');
 const autocompleteCode = fs.readFileSync(path.join(pluginDir, 'src', 'autocomplete.js'), 'utf8');
-
-let passedTests = 0;
-function test(name, fn) {
-  try {
-    fn();
-    passedTests++;
-    console.log(`✓ ${name}`);
-  } catch (err) {
-    console.error(`✗ ${name}:`, err);
-    throw err;
-  }
-}
 
 // 1. Manifest structure check
 test('plugin.json structure and fields', () => {
@@ -425,7 +415,8 @@ test('home.js returns tabs with no fetch and tab.js parses discover/trending/new
   assert.strictEqual(disco.data.sections[2].more.input, 'more:chillout');
 
   const { checkPage, validateHome } = require('../../harness/validate_source_output');
-  validateHome('jamendo');
+  const homeReport = validateHome('jamendo');
+  if (process.env.LIVE === '1') validated(homeReport, 'Home');
   const chillP1 = tabCtx.execute({ input: 'more:chillout' });
   assert.strictEqual(chillP1.status, 'ok');
   const chillProblems = [];
@@ -459,10 +450,10 @@ test('home.js returns tabs with no fetch and tab.js parses discover/trending/new
 });
 
 // 9. Live integration test for tab.js
-test('Jamendo live tab.js discover/trending/new', () => {
+liveTest('Jamendo live tab.js discover/trending/new', () => {
   const { runScript } = require('../../harness/source_harness.js');
   for (const which of ['discover', 'trending', 'new']) {
-    const res = runScript('tab.js', { input: which, next: null }, { pluginSlug: 'jamendo' });
+    const res = runLive(runScript, 'tab.js', { input: which, next: null }, { pluginSlug: 'jamendo' });
     assert.strictEqual(res.result.status, 'ok', `tab ${which} failed`);
     if (which === 'discover') {
       assert.ok(Array.isArray(res.result.data.sections) && res.result.data.sections.length > 0);
@@ -475,43 +466,36 @@ test('Jamendo live tab.js discover/trending/new', () => {
 
 // The app's own reader rules for home.js and every tab (ids, layouts, card
 // fields, next progress over 2-3 pages).
-test('home.js and tab.js output passes the app reader rules', () => {
+test('home.js passes the app reader rules', () => {
   const { validateHome, validateTabs } = require('../../harness/validate_source_output');
   const home = validateHome('jamendo');
+  if (process.env.LIVE === '1') assert.ok(!home.skipped, home.skipped);
   assert.deepStrictEqual(home.problems, []);
-  const tabs = validateTabs('jamendo', home.tabs, { pages: 3, morePages: 2 });
-  if (tabs.skipped) {
-    console.log(`  SKIPPED: ${tabs.skipped}`);
-    return;
-  }
-  assert.deepStrictEqual(tabs.problems, []);
-  for (const line of tabs.summary) console.log(`  ${line}`);
+
+  liveTest('tab.js output passes the app reader rules', () => {
+    const tabs = validated(validateTabs('jamendo', home.tabs, { pages: 3, morePages: 2 }), 'Tabs');
+    for (const line of tabs.summary) console.log(`  ${line}`);
+  });
 });
 
 // Genre home is an array of {title, group, input, script} (shape A, no color) and one
 // genre answer passes the app reader rules, paging included.
-test('genre.js home is shape A and a genre answer passes the app reader rules', () => {
+test('genre.js returns a valid genre list', () => {
   const { validateGenreHome, validateGenreAnswer } = require('../../harness/validate_source_output');
   const home = validateGenreHome('jamendo');
+  if (process.env.LIVE === '1') assert.ok(!home.skipped, home.skipped);
   assert.deepStrictEqual(home.problems, []);
   assert.ok(home.genres.every((g) => g.group), 'every genre has a group');
-  const ans = validateGenreAnswer('jamendo', home.genres, { pages: 1 });
-  if (ans.skipped) {
-    console.log(`  SKIPPED: ${ans.skipped}`);
-    return;
-  }
-  assert.deepStrictEqual(ans.problems, []);
+
+  liveTest('Live: genre pages pass the app reader rules', () => {
+    validated(validateGenreAnswer('jamendo', home.genres, { pages: 1 }), 'GenreAnswer');
+  });
 });
 
-test('search.js filters pass the app reader rules (unfiltered + each chip, 2 pages)', () => {
+liveTest('search.js filters pass the app reader rules (unfiltered + each chip, 2 pages)', () => {
   const { validateSearchFilters } = require('../../harness/validate_source_output');
-  const res = validateSearchFilters('jamendo', 'love', { pages: 2 });
-  if (res.skipped || (res.problems.length && res.problems.every((p) => p.includes('(kind network)')))) {
-    console.log(`  SKIPPED: ${res.skipped || res.problems.join('; ')}`);
-    return;
-  }
+  const res = validated(validateSearchFilters('jamendo', 'love', { pages: 2 }), 'SearchFilters');
   assert.ok(res.filters.length > 0, 'expected search filters');
-  assert.deepStrictEqual(res.problems, []);
 });
 
 test('lyrics.js offline: invalid response shape and missing track id -> error, never null', () => {
@@ -532,53 +516,39 @@ test('lyrics.js offline: invalid response shape and missing track id -> error, n
   assert.strictEqual(missing.result.opts && missing.result.opts.kind, 'unavailable');
 });
 
-test('lyrics.js live: plain text, instrumental, real no-lyrics track, and bogus id', () => {
+test('lyrics.js rejects a bare string instead of an object', () => {
   const { runScript } = require('../../harness/source_harness');
-  const { validateLyrics } = require('../../harness/validate_source_output');
-
   const bad = runScript('lyrics.js', '1214935', { pluginSlug: 'jamendo' });
   assert.strictEqual(bad.result.status, 'scriptError');
-
-  const skipped = [];
-
-  // 1. Track with plain text lyrics (Wish You Were Here)
-  const txt = validateLyrics('jamendo', '1214935');
-  if (txt.skipped) {
-    skipped.push(`plain(1214935): ${txt.skipped}`);
-  } else {
-    assert.deepStrictEqual(txt.problems, []);
-    assert.strictEqual(txt.shape.kind, 'txt');
-  }
-
-  // 2. Instrumental track (Energy)
-  const inst = validateLyrics('jamendo', '1129271');
-  if (inst.skipped) {
-    skipped.push(`instrumental(1129271): ${inst.skipped}`);
-  } else {
-    assert.deepStrictEqual(inst.problems, []);
-    assert.strictEqual(inst.shape.kind, 'instrumental');
-    assert.strictEqual(inst.data.instrumental, true);
-  }
-
-  // 3. Real vocal track without lyrics (What Is Love) — verify it resolves via stream
-  const exists = runScript('stream.js', { id: '1204669' }, { pluginSlug: 'jamendo', deadlineSec: 20 });
-  const none = validateLyrics('jamendo', '1204669');
-  if (none.skipped) {
-    skipped.push(`no-lyrics(1204669): ${none.skipped}`);
-  } else {
-    assert.strictEqual(exists.result.status, 'ok', 'no-lyrics track id 1204669 must exist');
-    assert.deepStrictEqual(none.problems, []);
-    assert.strictEqual(none.data, null);
-  }
-
-  // 4. Made-up track id -> unavailable error, never null
-  const bogus = runScript('lyrics.js', { id: '999999999' }, { pluginSlug: 'jamendo', deadlineSec: 20 });
-  assert.strictEqual(bogus.result.status, 'scriptError', 'made-up Jamendo track id must return error');
-  assert.strictEqual(bogus.result.opts && bogus.result.opts.kind, 'unavailable');
-
-  if (skipped.length > 0) {
-    console.log(`  SKIPPED (${skipped.length}/4): ${skipped.join('; ')}`);
-  }
 });
 
-console.log(`\nAll ${passedTests} unit tests passed for Jamendo Music!`);
+liveTest('lyrics.js live: Track with plain text lyrics (Wish You Were Here)', () => {
+  const { validateLyrics } = require('../../harness/validate_source_output');
+  const txt = validated(validateLyrics('jamendo', '1214935'), 'Lyrics');
+  assert.strictEqual(txt.shape.kind, 'txt');
+});
+
+liveTest('lyrics.js live: Instrumental track (Energy)', () => {
+  const { validateLyrics } = require('../../harness/validate_source_output');
+  const inst = validated(validateLyrics('jamendo', '1129271'), 'Lyrics');
+  assert.strictEqual(inst.shape.kind, 'instrumental');
+  assert.strictEqual(inst.data.instrumental, true);
+});
+
+liveTest('lyrics.js live: Real vocal track without lyrics (What Is Love) — verify it resolves via stream', () => {
+  const { runScript } = require('../../harness/source_harness');
+  const { validateLyrics } = require('../../harness/validate_source_output');
+  const exists = runLive(runScript, 'stream.js', { id: '1204669' }, { pluginSlug: 'jamendo', deadlineSec: 20 });
+  assert.strictEqual(exists.result.status, 'ok', 'no-lyrics track id 1204669 must exist');
+  const none = validated(validateLyrics('jamendo', '1204669'), 'Lyrics');
+  assert.strictEqual(none.data, null);
+});
+
+liveTest('lyrics.js live: Made-up track id -> unavailable error, never null', () => {
+  const { runScript } = require('../../harness/source_harness');
+  const bogus = runLive(runScript, 'lyrics.js', { id: '999999999' }, { pluginSlug: 'jamendo', deadlineSec: 20 });
+  assert.strictEqual(bogus.result.status, 'scriptError', 'made-up Jamendo track id must return error');
+  assert.strictEqual(bogus.result.opts && bogus.result.opts.kind, 'unavailable');
+});
+
+summary(passed => `\nAll ${passed} unit tests passed for Jamendo Music!`);

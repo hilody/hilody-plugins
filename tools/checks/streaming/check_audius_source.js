@@ -1,6 +1,8 @@
 // Smoke test and offline unit test for Audius source plugin: `node tools/checks/streaming/check_audius_source.js`
 const fs = require('fs');
 const path = require('path');
+const { createTests, runLive, validated } = require('./streaming_tests');
+const { test, liveTest, pass, summary } = createTests();
 const assert = require('assert');
 const vm = require('vm');
 const { runScript } = require('../../harness/audius_harness');
@@ -131,7 +133,7 @@ const { runScript } = require('../../harness/audius_harness');
     assert.match(page.calls[0].url, /&limit=20&offset=0&/);
     assert.match(after.calls[0].url, /&limit=20&offset=20&/);
   }
-  console.log('✓ search: one section per chip, extras are best effort, chips and pages unchanged');
+  pass('search: one section per chip, extras are best effort, chips and pages unchanged');
 }
 
 // The app offers the plugin on the links `metadata.regexp` matches.
@@ -171,7 +173,7 @@ const { runScript } = require('../../harness/audius_harness');
     'https://audius.co/Artist/collectibles',
     'https://audius.co/Artist/comments',
   ]) require('assert').ok(!link.test(url), `regexp should not match ${url}`);
-  console.log('✓ regexp takes only the links resolve.js can open');
+  pass('regexp takes only the links resolve.js can open');
 }
 
 const pluginDir = path.join(__dirname, '..', '..', '..', 'src', 'streaming', 'audius');
@@ -192,18 +194,6 @@ function assertCoversDeclared(items, label) {
   for (const it of items || []) {
     if (!it.artworkUrl) continue;
     assert.ok(hostDeclared(it.artworkUrl), `${label}: cover host not in metadata.hosts: ${it.artworkUrl}`);
-  }
-}
-
-let passedTests = 0;
-function test(name, fn) {
-  try {
-    fn();
-    passedTests++;
-    console.log(`✓ ${name}`);
-  } catch (err) {
-    console.error(`✗ ${name}:`, err);
-    throw err;
   }
 }
 
@@ -529,10 +519,10 @@ test('common.js: handles QuotaExceededError without crashing', () => {
 });
 
 // 7. Live integration test with real Audius API
-test('Live integration test: search and stream resolution', () => {
+liveTest('Live integration test: search and stream resolution', () => {
   // Search live tracks
   // Two searches in one run, and this harness ignores `fetch`'s timeout: more than its 15 s.
-  const searchResult = runScript('search.js', { query: 'skrillex' }, { deadlineSec: 40 });
+  const searchResult = runLive(runScript, 'search.js', { query: 'skrillex' }, { deadlineSec: 40 });
   assert.strictEqual(searchResult.result.status, 'ok');
   const items = searchResult.result.data.items;
   assert.ok(items.length > 0, 'Live search should return at least 1 track');
@@ -544,7 +534,7 @@ test('Live integration test: search and stream resolution', () => {
   console.log(`  Live track found: "${firstTrack.title}" by ${firstTrack.artist} (id: ${firstTrack.id})`);
 
   // Stream live track
-  const streamResult = runScript('stream.js', { id: firstTrack.id });
+  const streamResult = runLive(runScript, 'stream.js', { id: firstTrack.id });
   assert.strictEqual(streamResult.result.status, 'ok');
   assert.ok(streamResult.result.data.url.startsWith('http'), 'Stream URL must be valid HTTP(S) URL');
   assert.strictEqual(streamResult.result.data.mimeType, 'audio/mpeg');
@@ -553,21 +543,23 @@ test('Live integration test: search and stream resolution', () => {
 });
 
 // 8. Test all new source specification scripts
-test('all 10 scripts exported and conform to latest source contract', () => {
-  // autocomplete
-  const autoRes = runScript('autocomplete.js', { query: 'skrillex' }, { pluginSlug: 'audius' });
-  assert.strictEqual(autoRes.result.status, 'ok');
-  assert.ok(Array.isArray(autoRes.result.data));
-
-  // genre list
+test('genre.js returns a list of genres', () => {
   const genreRes = runScript('genre.js', {}, { pluginSlug: 'audius' });
   assert.strictEqual(genreRes.result.status, 'ok');
   assert.ok(Array.isArray(genreRes.result.data));
   assert.ok(genreRes.result.data.length > 0);
   assert.strictEqual(genreRes.result.data[0].script, 'genre.js');
+});
+
+liveTest('Live: autocomplete and linked items follow the source contract', () => {
+  // autocomplete
+  const autoRes = runLive(runScript, 'autocomplete.js', { query: 'skrillex' }, { pluginSlug: 'audius' });
+  assert.strictEqual(autoRes.result.status, 'ok');
+  assert.ok(Array.isArray(autoRes.result.data));
+
 
   // related
-  const relRes = runScript('related.js', { id: 'G0wyE' }, { pluginSlug: 'audius' });
+  const relRes = runLive(runScript, 'related.js', { id: 'G0wyE' }, { pluginSlug: 'audius' });
   assert.strictEqual(relRes.result.status, 'ok');
   assert.ok(Array.isArray(relRes.result.data.items));
   assertCoversDeclared(relRes.result.data.items, 'related');
@@ -671,9 +663,9 @@ test('home.js returns tabs with no fetch and tab.js parses trending/underground/
 });
 
 // 10. Live integration test for tab.js
-test('Live integration test: tab.js trending, underground, playlists', () => {
+liveTest('Live integration test: tab.js trending, underground, playlists', () => {
   for (const which of ['trending', 'underground', 'playlists']) {
-    const res = runScript('tab.js', { input: which, next: null }, { pluginSlug: 'audius' });
+    const res = runLive(runScript, 'tab.js', { input: which, next: null }, { pluginSlug: 'audius' });
     assert.strictEqual(res.result.status, 'ok', `tab ${which} failed`);
     assert.ok(Array.isArray(res.result.data.items) && res.result.data.items.length > 0, `tab ${which} empty`);
     assertCoversDeclared(res.result.data.items, `tab ${which}`);
@@ -682,26 +674,25 @@ test('Live integration test: tab.js trending, underground, playlists', () => {
 });
 
 // 11. The app's own reader rules for home.js and every tab (2-3 pages each).
-test('home.js and tab.js output passes the app reader rules', () => {
+test('home.js passes the app reader rules', () => {
   const { validateHome, validateTabs } = require('../../harness/validate_source_output');
   const home = validateHome('audius');
+  if (process.env.LIVE === '1') assert.ok(!home.skipped, home.skipped);
   assert.deepStrictEqual(home.problems, []);
-  const tabs = validateTabs('audius', home.tabs, { pages: 2 });
-  if (tabs.skipped) {
-    console.log(`  SKIPPED: ${tabs.skipped}`);
-    return;
-  }
-  assert.deepStrictEqual(tabs.problems, []);
+
+  liveTest('tab.js output passes the app reader rules', () => {
+    validated(validateTabs('audius', home.tabs, { pages: 2 }), 'Tabs');
+  });
 });
 
 // 12. Live: album, playlist and artist detail scripts keep covers on declared hosts.
-test('Live integration test: playlist, album and artist covers use declared hosts', () => {
-  const tab = runScript('tab.js', { input: 'playlists', next: null }, { pluginSlug: 'audius' });
+liveTest('Live integration test: playlist, album and artist covers use declared hosts', () => {
+  const tab = runLive(runScript, 'tab.js', { input: 'playlists', next: null }, { pluginSlug: 'audius' });
   const pl = tab.result.data.items[0];
-  const sr = runScript('search.js', { query: 'skrillex' }, { pluginSlug: 'audius' });
+  const sr = runLive(runScript, 'search.js', { query: 'skrillex' }, { pluginSlug: 'audius' });
   const artistId = sr.result.data.items[0].artists[0].id;
   for (const [script, id] of [['playlist.js', pl.id], ['album.js', pl.id], ['artist.js', artistId]]) {
-    const res = runScript(script, { id }, { pluginSlug: 'audius' });
+    const res = runLive(runScript, script, { id }, { pluginSlug: 'audius' });
     assert.strictEqual(res.result.status, 'ok', `${script} failed`);
     const d = res.result.data;
     assertCoversDeclared([d, ...(d.tracks || d.items || [])], script);
@@ -711,15 +702,10 @@ test('Live integration test: playlist, album and artist covers use declared host
   }
 });
 
-test('search.js filters pass the app reader rules (unfiltered + each chip, 2 pages)', () => {
+liveTest('search.js filters pass the app reader rules (unfiltered + each chip, 2 pages)', () => {
   const { validateSearchFilters } = require('../../harness/validate_source_output');
-  const res = validateSearchFilters('audius', 'lofi', { pages: 2 });
-  if (res.skipped || (res.problems.length && res.problems.every((p) => p.includes('(kind network)')))) {
-    console.log(`  SKIPPED: ${res.skipped || res.problems.join('; ')}`);
-    return;
-  }
+  const res = validated(validateSearchFilters('audius', 'lofi', { pages: 2 }), 'SearchFilters');
   assert.ok(res.filters.length > 0, 'expected search filters');
-  assert.deepStrictEqual(res.problems, []);
 });
 
-console.log(`\nAll ${passedTests} Audius tests passed successfully.`);
+summary(passed => `\nAll ${passed} Audius tests passed successfully.`);

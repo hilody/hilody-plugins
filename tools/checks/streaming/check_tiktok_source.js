@@ -3,6 +3,8 @@
 
 const fs = require('fs');
 const path = require('path');
+const { createTests, runLive, validated } = require('./streaming_tests');
+const { test, liveTest, pass, summary } = createTests();
 const assert = require('assert');
 const vm = require('vm');
 const { runScript } = require('../../harness/source_harness');
@@ -29,24 +31,12 @@ const { validateHome, validateTabs, checkGenres } = require('../../harness/valid
     'https://www.tiktok.com/login',
     'https://www.tiktok.com/music/x-123',
   ]) require('assert').ok(!link.test(url), `regexp should not match ${url}`);
-  console.log('✓ regexp takes only the links resolve.js can open');
+  pass('regexp takes only the links resolve.js can open');
 }
 
 const pluginDir = path.join(__dirname, '..', '..', '..', 'src', 'streaming', 'tiktok');
 const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'), 'utf8'));
 const commonCode = fs.readFileSync(path.join(pluginDir, 'src', 'common.js'), 'utf8');
-
-let passedTests = 0;
-function test(name, fn) {
-  try {
-    fn();
-    passedTests++;
-    console.log(`✓ ${name}`);
-  } catch (err) {
-    console.error(`✗ ${name}:`, err);
-    throw err;
-  }
-}
 
 const SAMPLE_ITEM = {
   id: '7715818384637644052',
@@ -333,16 +323,10 @@ test('a search with nothing found is a page with no items', () => {
   }
 });
 
-test('Live integration test: home.js, tab.js, stream.js, genre.js pass app reader rules', () => {
+test('home.js passes the app reader rules and genre.js returns a valid list', () => {
   const home = validateHome('tiktok');
+  if (process.env.LIVE === '1') assert.ok(!home.skipped, home.skipped);
   assert.deepStrictEqual(home.problems, []);
-
-  const tabs = validateTabs('tiktok', home.tabs.slice(0, 2), { pages: 1 });
-  if (tabs.skipped) {
-    console.log(`  SKIPPED tabs: ${tabs.skipped}`);
-  } else {
-    assert.deepStrictEqual(tabs.problems, []);
-  }
 
   const genreRun = runScript('genre.js', {}, { pluginSlug: 'tiktok' });
   assert.strictEqual(genreRun.result.status, 'ok', 'genre.js failed');
@@ -350,18 +334,22 @@ test('Live integration test: home.js, tab.js, stream.js, genre.js pass app reade
   checkGenres(genreRun.result.data, genreProblems);
   assert.deepStrictEqual(genreProblems, []);
 
-  // Verify live tab -> stream round-trip
-  const tabRun = runScript('tab.js', { input: '119', next: null }, { pluginSlug: 'tiktok' });
-  assert.strictEqual(tabRun.result.status, 'ok', 'live tab 119 failed');
-  const firstTrack = tabRun.result.data.items[0];
-  assert.ok(firstTrack && firstTrack.id, 'live tab 119 returned no tracks');
+  liveTest('Live integration test: tab.js, stream.js pass app reader rules', () => {
+    validated(validateTabs('tiktok', home.tabs.slice(0, 2), { pages: 1 }), 'Tabs');
 
-  const streamRun = runScript('stream.js', { id: firstTrack.id }, {
-    pluginSlug: 'tiktok',
-    initialStorage: tabRun.storage,
+    // Verify live tab -> stream round-trip
+    const tabRun = runLive(runScript, 'tab.js', { input: '119', next: null }, { pluginSlug: 'tiktok' });
+    assert.strictEqual(tabRun.result.status, 'ok', 'live tab 119 failed');
+    const firstTrack = tabRun.result.data.items[0];
+    assert.ok(firstTrack && firstTrack.id, 'live tab 119 returned no tracks');
+
+    const streamRun = runLive(runScript, 'stream.js', { id: firstTrack.id }, {
+      pluginSlug: 'tiktok',
+      initialStorage: tabRun.storage,
+    });
+    assert.strictEqual(streamRun.result.status, 'ok', 'live stream failed');
+    assert.ok(streamRun.result.data.url && streamRun.result.data.url.startsWith('https://'), 'missing live stream URL');
   });
-  assert.strictEqual(streamRun.result.status, 'ok', 'live stream failed');
-  assert.ok(streamRun.result.data.url && streamRun.result.data.url.startsWith('https://'), 'missing live stream URL');
 });
 
-console.log(`\nAll ${passedTests} TikTok tests passed successfully.`);
+summary(passed => `\nAll ${passed} TikTok tests passed successfully.`);
