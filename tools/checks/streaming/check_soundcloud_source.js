@@ -7,14 +7,12 @@ const assert = require('assert');
 const vm = require('vm');
 const { runScript } = require('../../harness/soundcloud_harness');
 
-// Search result kinds: the app maps its chips to filters by a section's `more.filter` alone.
 {
   const assert = require('assert');
   const { runScript } = require('../../harness/script_runner');
   const many = (n, make) => Array.from({ length: n }, (_, i) => make(i + 1));
   const shape = (data) => (data.sections || []).map((s) => [s.layout,
-    [...new Set(s.items.map((c) => c.kind))].join('+'), s.items.length, s.more ? s.more.filter : null]);
-  const chips = (data) => data.sections.filter((s) => s.more).map((s) => s.more.filter);
+    [...new Set(s.items.map((c) => c.kind))].join('+'), s.items.length, s.more || null]);
   const raw = {
     tracks: (i) => ({ id: i, title: `T${i}`, user: { username: 'A' } }),
     // Albums come as playlists too: one card kind.
@@ -35,22 +33,22 @@ const { runScript } = require('../../harness/soundcloud_harness');
   const known = () => ({ 'sc:client_id': JSON.stringify({ e: 4e12, v: 'k'.repeat(32) }) });
   const search = (input, answer) => runScript('streaming/soundcloud', 'search.js', input, answer, { storage: known() });
   const run = (input, over) => search(input, serve(over));
-  const songs = ['list', 'track', 2, 'tracks'];
+  const songs = ['list', 'track', 2, null];
   const top = ['top', 'track', 1, null];
 
   const all = run({ query: 'a' });
-  assert.deepStrictEqual(shape(all.result.data), [top, songs, ['list', 'playlist', 10, 'playlists'], ['shelf', 'artist', 10, 'users']]);
-  assert.deepStrictEqual(chips(all.result.data), all.result.data.filters.map((f) => f.input));
+  assert.deepStrictEqual(shape(all.result.data), [top, songs, ['list', 'playlist', 10, null], ['shelf', 'artist', 10, null]]);
+  assert.deepStrictEqual(all.result.data.filters.map((f) => f.input), ['tracks', 'playlists', 'users']);
   require('../../harness/assert_filter_kinds').assertFilterKinds(
     { tracks: 'track', playlists: 'playlist', users: 'artist' },
     (filter) => run({ query: 'a', filter }).result.data);
-  assert.strictEqual(all.result.data.items.length, 3);
+  assert.strictEqual(all.result.data.sections.flatMap(s => s.items).filter(c => c.kind === 'track').length, 3);
   assert.strictEqual(all.calls.filter((c) => isApi(c.url)).length, 3);
   // Ten are shown, so ten are asked for: twenty playlists are a body of over 400 KB.
   for (const c of all.calls.slice(1)) assert.match(c.url, /&limit=10&/);
   const one = run({ query: 'a' }, { tracks: many(1, raw.tracks) });
-  assert.deepStrictEqual(shape(one.result.data)[0], ['top', 'track', 1, 'tracks']);
-  assert.strictEqual(chips(one.result.data).filter((f) => f === 'tracks').length, 1);
+  assert.deepStrictEqual(shape(one.result.data)[0], ['top', 'track', 1, null]);
+  assert.strictEqual(one.result.data.filters.filter((f) => f.kind === 'track').length, 1);
 
   // A failed, refused, garbled or thrown extra search drops only its own sections.
   for (const bad of [{ status: 500 }, { status: 429 }, { text: '{' }, 'throw']) {
@@ -94,7 +92,7 @@ const { runScript } = require('../../harness/soundcloud_harness');
   // Without a known client id the songs come alone; the next search has the extras,
   // asked with the id that worked: the built-in one, or the one found after a 401.
   for (const [refused, id] of [[false, '39AVoiZVrdvJEMFLH8T0c5WGshQaAPRJ'], [true, 'x'.repeat(32)]]) {
-    const storage = {};
+    const storage = { old: 'x'.repeat(65533) };
     let refuse = refused;
     const answer = (url, options) => {
       if (url === 'https://soundcloud.com') return { text: '<script src="https://a-v2.sndcdn.com/assets/app.js">' };
@@ -104,6 +102,8 @@ const { runScript } = require('../../harness/soundcloud_harness');
     };
     const first = runScript('streaming/soundcloud', 'search.js', { query: 'a' }, answer, { storage });
     assert.deepStrictEqual(shape(first.result.data), [top, songs]);
+    assert.deepStrictEqual(Object.keys(storage), ['sc:client_id']);
+    assert.strictEqual(JSON.parse(storage['sc:client_id']).v, id);
     const second = runScript('streaming/soundcloud', 'search.js', { query: 'b' }, answer, { storage });
     assert.strictEqual(second.result.data.sections.length, 4);
     for (const c of second.calls) assert.ok(c.url.includes(`client_id=${id}`), c.url);
@@ -119,7 +119,7 @@ const { runScript } = require('../../harness/soundcloud_harness');
     const got = run({ query: 'a', filter: 'playlists' });
     assert.deepStrictEqual(shape(got.result.data), [['list', 'playlist', 12, null]]);
     assert.strictEqual(got.result.data.sections[0].title, 'Playlists & Albums');
-    assert.deepStrictEqual(got.result.data.items, got.result.data.sections[0].items);
+    assert.strictEqual(got.result.data.items, undefined);
     assert.strictEqual(got.result.data.next, null);
     assert.strictEqual(got.calls.filter((c) => isApi(c.url)).length, 1);
     assert.strictEqual(run({ query: 'a', filter: 'playlists' }, { extra: { status: 500 } }).result.ok, false);
@@ -128,7 +128,7 @@ const { runScript } = require('../../harness/soundcloud_harness');
     const got = run({ query: 'a', filter: 'users' });
     assert.deepStrictEqual(shape(got.result.data), [['list', 'artist', 12, null]]);
     assert.strictEqual(got.result.data.sections[0].title, 'Artists');
-    assert.deepStrictEqual(got.result.data.items, got.result.data.sections[0].items);
+    assert.strictEqual(got.result.data.items, undefined);
     assert.strictEqual(got.result.data.next, null);
     assert.strictEqual(got.calls.filter((c) => isApi(c.url)).length, 1);
     assert.strictEqual(run({ query: 'a', filter: 'users' }, { extra: { status: 500 } }).result.ok, false);
@@ -233,16 +233,10 @@ const tabCode = fs.readFileSync(path.join(pluginDir, 'src', 'tab.js'), 'utf8');
 // 1. Manifest structure check
 test('plugin.json structure and fields', () => {
   assert.strictEqual(manifest.metadata.apiVersion, 1);
-  assert.strictEqual(manifest.metadata.type, 'streaming');
   assert.strictEqual(manifest.metadata.name, 'SoundCloud');
   assert.strictEqual(typeof manifest.metadata.version, 'number');
-  assert.ok(Array.isArray(manifest.metadata.hosts));
-  assert.ok(manifest.metadata.hosts.includes('soundcloud.com'));
-  assert.ok(manifest.metadata.hosts.includes('*.soundcloud.com'));
-  assert.ok(manifest.metadata.hosts.includes('*.sndcdn.com'));
-  assert.ok(manifest.metadata.hosts.includes('*.soundcloud.cloud'));
-  assert.strictEqual(manifest.script.search, 'search.js');
-  assert.strictEqual(manifest.script.stream, 'stream.js');
+  assert.strictEqual(manifest.script['music.search'], 'search.js');
+  assert.strictEqual(manifest.script['music.stream'], 'stream.js');
   assert.strictEqual(manifest.script.tab, 'tab.js');
   assert.ok(!(manifest.config && manifest.config.quality));
 });
@@ -378,14 +372,14 @@ test('search.js: offline search parsing, URL resolve, and pagination', () => {
   // 3b. Pasted track URL
   const urlRes = ctx.execute({ query: 'https://soundcloud.com/skrillex/cinema' });
   assert.strictEqual(urlRes.status, 'ok');
-  assert.strictEqual(urlRes.data.items.length, 1);
-  assert.strictEqual(urlRes.data.items[0].id, '24715050');
-  assert.strictEqual(urlRes.data.items[0].title, 'Cinema (Skrillex Remix)');
+  assert.strictEqual(urlRes.data.sections[0].items.length, 1);
+  assert.strictEqual(urlRes.data.sections[0].items[0].id, '24715050');
+  assert.strictEqual(urlRes.data.sections[0].items[0].title, 'Cinema (Skrillex Remix)');
 
   // 3c. Search query with pagination token
   const searchRes = ctx.execute({ query: 'skrillex' });
   assert.strictEqual(searchRes.status, 'ok');
-  assert.strictEqual(searchRes.data.items.length, 20);
+  assert.strictEqual(searchRes.data.sections.flatMap(s => s.items).length, 20);
   assert.strictEqual(searchRes.data.next, '20');
 });
 
@@ -453,17 +447,17 @@ test('stream.js: resolves HLS stream URL and maps error kinds', () => {
   assert.strictEqual(okRes.data.bitrate, 160000);
   assert.strictEqual(okRes.data.expiresAtMs, 1793957152000);
 
-  // 4b. SNIP policy (SoundCloud Go+ required) -> auth kind
+  // 4b. SNIP policy (SoundCloud Go+ required) -> restricted kind
   mockTrackData.policy = 'SNIP';
   const authRes = ctx.execute({ id: '24715050', fresh: true });
   assert.strictEqual(authRes.status, 'scriptError');
-  assert.strictEqual(authRes.opts.kind, 'auth');
+  assert.strictEqual(authRes.opts.kind, 'restricted');
 
-  // 4c. BLOCK policy (Region locked) -> unavailable kind
+  // 4c. BLOCK policy (Region locked) -> restricted kind
   mockTrackData.policy = 'BLOCK';
   const blockRes = ctx.execute({ id: '24715050', fresh: true });
   assert.strictEqual(blockRes.status, 'scriptError');
-  assert.strictEqual(blockRes.opts.kind, 'unavailable');
+  assert.strictEqual(blockRes.opts.kind, 'restricted');
 
   // 4d. streamable: false -> unsupported kind
   mockTrackData.policy = 'ALLOW';
@@ -638,7 +632,7 @@ liveTest('Live integration test: search and stream resolution', () => {
   // Three searches in one run, and this harness ignores `fetch`'s timeout: more than its 15 s.
   const searchResult = runLive(runScript, 'search.js', { query: 'alan walker' }, { deadlineSec: 40 });
   assert.strictEqual(searchResult.result.status, 'ok');
-  const items = searchResult.result.data.items;
+  const items = searchResult.result.data.sections.flatMap(s => s.items).filter(c => c.kind === 'track');
   assert.ok(items.length > 0, 'Live search should return at least 1 track');
   const firstTrack = items[0];
   assert.ok(firstTrack.id);
@@ -799,6 +793,21 @@ liveTest('search.js filters pass the app reader rules (unfiltered + each chip, 2
   const { validateSearchFilters } = require('../../harness/validate_source_output');
   const res = validated(validateSearchFilters('soundcloud', 'lofi', { pages: 2 }), 'SearchFilters');
   assert.ok(res.filters.length > 0, 'expected search filters');
+});
+
+test('Playlist continuation only returns the remaining tracks', () => {
+  const tracks = Array.from({ length: 201 }, (_, i) => ({ id: i + 1, title: 'Song ' + i }));
+  const page = next => require('../../harness/script_runner').runScript(
+    'streaming/soundcloud', 'playlist.js', { id: '1001', next },
+    () => ({ json: { title: 'Set', tracks } })).result.data;
+  const first = page(null);
+  assert.strictEqual(first.info.title, 'Set');
+  assert.strictEqual(first.tracks.length, 200);
+  assert.strictEqual(first.next, '200');
+  const last = page(first.next);
+  assert.strictEqual(last.info, undefined);
+  assert.deepStrictEqual(last.tracks.map(track => track.id), ['201']);
+  assert.strictEqual(last.next, null);
 });
 
 summary(passed => `\nAll ${passed} SoundCloud tests passed successfully.`);

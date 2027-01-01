@@ -27,7 +27,7 @@ function execute(input) {
 
     if (!user) {
         if (status !== 200 && status !== 404) {
-            return Response.error("SoundCloud HTTP " + status, { kind: ERROR_KIND.NETWORK });
+            return Response.error("SoundCloud HTTP " + status, { kind: status === 401 ? ERROR_KIND.AUTH : ERROR_KIND.NETWORK });
         }
         return Response.error("SoundCloud artist info not found", { kind: ERROR_KIND.UNAVAILABLE });
     }

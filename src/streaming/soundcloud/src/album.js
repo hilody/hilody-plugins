@@ -20,7 +20,7 @@ function execute(input) {
         return Response.error("Album not found on SoundCloud", { kind: ERROR_KIND.UNAVAILABLE });
     }
     if (!rsp.ok) {
-        return Response.error("Failed to load SoundCloud album (HTTP " + rsp.status + ")", { kind: ERROR_KIND.NETWORK });
+        return Response.error("Failed to load SoundCloud album (HTTP " + rsp.status + ")", { kind: rsp.status === 401 ? ERROR_KIND.AUTH : ERROR_KIND.NETWORK });
     }
 
     var json = safeJsonParse(rsp.text());

@@ -16,7 +16,7 @@ function execute(input) {
         return Response.error("SoundCloud content not found for this URL", { kind: ERROR_KIND.UNAVAILABLE });
     }
     if (!rsp.ok) {
-        return Response.error("Failed to resolve SoundCloud URL (HTTP " + rsp.status + ")", { kind: ERROR_KIND.NETWORK });
+        return Response.error("Failed to resolve SoundCloud URL (HTTP " + rsp.status + ")", { kind: rsp.status === 401 ? ERROR_KIND.AUTH : ERROR_KIND.NETWORK });
     }
 
     var json = safeJsonParse(rsp.text());

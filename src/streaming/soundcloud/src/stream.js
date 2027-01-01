@@ -51,6 +51,7 @@ function execute(input) {
     if (!trackId && isSoundCloudUrl(idParam)) {
         try {
             var resolveRsp = fetchWithAuth(SC_API_BASE + "/resolve?url=" + encodeURIComponent(idParam));
+            if (resolveRsp.status === 401) return fail("SoundCloud rejected the client ID", ERROR_KIND.AUTH);
             if (resolveRsp.ok) {
                 var resolveJson = safeJsonParse(resolveRsp.text());
                 if (resolveJson && resolveJson.id) {
@@ -88,6 +89,7 @@ function execute(input) {
     var trackUrl = SC_API_BASE + "/tracks/" + encodeURIComponent(trackId);
     var trackRsp = fetchWithAuth(trackUrl);
 
+    if (trackRsp.status === 401) return fail("SoundCloud rejected the client ID", ERROR_KIND.AUTH);
     if (trackRsp.status === 404) {
         return fail("SoundCloud track does not exist or has been removed: " + trackId, ERROR_KIND.UNAVAILABLE);
     }
@@ -104,10 +106,10 @@ function execute(input) {
     }
 
     if (trackJson.policy === "BLOCK") {
-        return fail("Track is geo-blocked in this region or country", ERROR_KIND.UNAVAILABLE);
+        return fail("Track is geo-blocked in this region or country", ERROR_KIND.RESTRICTED);
     }
-    if (trackJson.policy === "SNIP") {
-        return fail("Track requires SoundCloud Go+ (30s preview only)", ERROR_KIND.AUTH);
+    if (trackJson.policy === "SNIP" || trackJson.snipped === true) {
+        return fail("Track requires SoundCloud Go+ (30s preview only)", ERROR_KIND.RESTRICTED);
     }
     if (trackJson.streamable === false) {
         return fail("This track is not available for streaming", ERROR_KIND.UNSUPPORTED);
@@ -120,6 +122,9 @@ function execute(input) {
     }
 
     var streamCandidates = getStreamCandidates(transcodings);
+    if (!streamCandidates.length && transcodings.some(function (t) { return t && t.snipped; })) {
+        return fail("Track requires SoundCloud Go+ (30s preview only)", ERROR_KIND.RESTRICTED);
+    }
     if (!streamCandidates.length) {
         return fail("No playable audio transcoding (HLS / Progressive) available", ERROR_KIND.UNSUPPORTED);
     }
@@ -127,9 +132,11 @@ function execute(input) {
     // 2. Try transcodings in priority order until a stream URL succeeds
     var playUrl = "";
     var chosen = null;
+    var refused = false;
     for (var i = 0; i < streamCandidates.length; i++) {
         var cand = streamCandidates[i];
         var streamRsp = fetchWithAuth(cand.url, {}, trackAuth);
+        if (streamRsp && streamRsp.status === 401) refused = true;
         if (streamRsp && streamRsp.ok) {
             var streamJson = safeJsonParse(streamRsp.text());
             if (streamJson && streamJson.url) {
@@ -141,6 +148,7 @@ function execute(input) {
     }
 
     if (!playUrl || !chosen) {
+        if (refused) return fail("SoundCloud rejected the client ID", ERROR_KIND.AUTH);
         return fail("Failed to obtain audio stream from SoundCloud", ERROR_KIND.UNAVAILABLE);
     }
 

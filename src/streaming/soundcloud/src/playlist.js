@@ -25,7 +25,7 @@ function execute(input) {
         return Response.error("Playlist not found on SoundCloud", { kind: ERROR_KIND.UNAVAILABLE });
     }
     if (!rsp.ok) {
-        return Response.error("Failed to load SoundCloud playlist (HTTP " + rsp.status + ")", { kind: ERROR_KIND.NETWORK });
+        return Response.error("Failed to load SoundCloud playlist (HTTP " + rsp.status + ")", { kind: rsp.status === 401 ? ERROR_KIND.AUTH : ERROR_KIND.NETWORK });
     }
 
     var json = safeJsonParse(rsp.text());
@@ -61,7 +61,8 @@ function execute(input) {
         next: nextOffset > 0 ? String(nextOffset) : null,
         sections: []
     };
-    if (knownArtist) result.info.subtitle = knownArtist;
+    if (offset) delete result.info;
+    else if (knownArtist) result.info.subtitle = knownArtist;
 
     cacheSet(cacheKey, result, 120000);
     return Response.success(result);

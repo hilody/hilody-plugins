@@ -4,8 +4,9 @@ var FALLBACK_CLIENT_ID = "39AVoiZVrdvJEMFLH8T0c5WGshQaAPRJ";
 var CACHE_PREFIX = "sc:";
 
 var ERROR_KIND = {
-    AUTH: "auth",               // Requires SoundCloud Go+ (policy: SNIP / snipped: true)
-    UNAVAILABLE: "unavailable", // Track removed, invalid ID, or geo-blocked (policy: BLOCK)
+    AUTH: "auth",
+    RESTRICTED: "restricted",
+    UNAVAILABLE: "unavailable",
     UNSUPPORTED: "unsupported", // Track does not allow streaming (streamable: false)
     NETWORK: "network",         // Network error, HTTP 5xx, or timeout
     INVALID_RESPONSE: "invalidResponse" // SoundCloud API response structure changed
@@ -23,26 +24,14 @@ function safeJsonParse(text) {
     }
 }
 
-function getStorage() {
-    if (typeof cacheStorage !== "undefined" && cacheStorage) {
-        return cacheStorage;
-    }
-    if (typeof localStorage !== "undefined" && localStorage) {
-        return localStorage;
-    }
-    return null;
-}
-
 function cacheGet(key) {
-    var store = getStorage();
-    if (!store) return null;
     try {
-        var raw = store.getItem(CACHE_PREFIX + key);
+        var raw = cacheStorage.getItem(CACHE_PREFIX + key);
         if (!raw) return null;
         var entry = safeJsonParse(raw);
         if (!entry || !entry.e || entry.e < Date.now()) {
             try {
-                store.removeItem(CACHE_PREFIX + key);
+                cacheStorage.removeItem(CACHE_PREFIX + key);
             } catch (ignored) {}
             return null;
         }
@@ -53,22 +42,18 @@ function cacheGet(key) {
 }
 
 function cacheSet(key, value, ttlMs) {
-    var store = getStorage();
-    if (!store) return;
     try {
         var entry = {
             e: Date.now() + (ttlMs || 60000),
             v: value
         };
-        store.setItem(CACHE_PREFIX + key, JSON.stringify(entry));
+        cacheStorage.setItem(CACHE_PREFIX + key, JSON.stringify(entry));
     } catch (e) {}
 }
 
 function cacheRemove(key) {
-    var store = getStorage();
-    if (!store) return;
     try {
-        store.removeItem(CACHE_PREFIX + key);
+        cacheStorage.removeItem(CACHE_PREFIX + key);
     } catch (e) {}
 }
 
@@ -155,12 +140,24 @@ function rememberedClientId(forceFresh) {
 
     // 2. Check storage cache
     if (!forceFresh) {
-        var cached = cacheGet("client_id");
+        var entry = safeJsonParse(localStorage.getItem("sc:client_id"));
+        var cached = entry && entry.e > Date.now() && entry.v;
         if (cached && typeof cached === "string" && cached.length === 32) {
             return cached;
         }
     }
     return "";
+}
+
+function saveClientId(id) {
+    var entry = JSON.stringify({ e: Date.now() + 24 * 60 * 60 * 1000, v: id });
+    try {
+        localStorage.setItem("sc:client_id", entry);
+    } catch (e) {
+        if (e.name !== "QuotaExceededError") throw e;
+        localStorage.clear();
+        localStorage.setItem("sc:client_id", entry);
+    }
 }
 
 function getClientId(forceFresh, until) {
@@ -171,7 +168,7 @@ function getClientId(forceFresh, until) {
     if (forceFresh) {
         var scraped = scrapeClientIdFromWeb(until);
         if (scraped) {
-            cacheSet("client_id", scraped, 24 * 60 * 60 * 1000); // 24 hours
+            saveClientId(scraped);
             return scraped;
         }
     }
@@ -199,7 +196,7 @@ function fetchWithAuth(url, options, trackAuth) {
     var rsp = fetch(authedUrl, options);
     // If 401 Unauthorized, client_id likely expired -> scrape fresh and retry once
     if (rsp.status === 401) {
-        cacheRemove("client_id");
+        localStorage.removeItem("sc:client_id");
         clientId = getClientId(true, until);
         var retryUrl = url + delimiter + "client_id=" + encodeURIComponent(clientId);
         if (trackAuth) {
@@ -209,7 +206,7 @@ function fetchWithAuth(url, options, trackAuth) {
         rsp = fetch(retryUrl, options);
     }
     // The built-in id has worked: remember it, as a scraped one already is.
-    if (rsp.ok && clientId === FALLBACK_CLIENT_ID) cacheSet("client_id", clientId, 24 * 60 * 60 * 1000);
+    if (rsp.ok && clientId === FALLBACK_CLIENT_ID) saveClientId(clientId);
     return rsp;
 }
 
@@ -365,7 +362,7 @@ function followersText(n) {
 // The collection of a good answer, or { failure }: a failed load is not an empty list.
 function scList(rsp) {
     if (!rsp.ok) {
-        return { failure: Response.error("SoundCloud HTTP " + rsp.status, { kind: ERROR_KIND.NETWORK }) };
+        return { failure: Response.error("SoundCloud HTTP " + rsp.status, { kind: rsp.status === 401 ? ERROR_KIND.AUTH : ERROR_KIND.NETWORK }) };
     }
     var json = safeJsonParse(rsp.text());
     if (!json || !Array.isArray(json.collection)) {
