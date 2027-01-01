@@ -88,7 +88,7 @@ function readAnswer(res) {
   if (finish === 'length') {
     return {
       error: 'Grok stopped at the output token limit; raise "Max output tokens"',
-      kind: 'invalidResponse',
+      kind: 'invalidResponse', retryable: false,
     };
   }
   if (!text) {
@@ -117,7 +117,7 @@ function readFailure(res) {
     return { error: message, kind: 'rateLimited', retryAfterSec: retryAfter(res), nextKey: true };
   }
   if (badKey) return { error: message, kind: 'auth', nextKey: true };
-  return { error: message, kind: res.status === 400 ? 'invalidResponse' : 'server' };
+  return { error: message, kind: res.status === 400 ? 'invalidResponse' : 'server', retryable: res.status === 400 };
 }
 
 function retryAfter(res) {
