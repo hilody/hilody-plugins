@@ -612,6 +612,19 @@
       },
       "config": null,
       "error": "unsupported"
+    },
+    {
+      "script": "music.album",
+      "input": {
+        "id": "book:123"
+      },
+      "error": "network",
+      "fake": [
+        {
+          "url": "/audiobooks/?id=123",
+          "error": true
+        }
+      ]
     }
   ]
 }

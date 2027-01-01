@@ -302,6 +302,19 @@
       ],
       "config": null,
       "error": "invalidResponse"
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "clip:rain"
+      },
+      "error": "network",
+      "fake": [
+        {
+          "url": "/en/c/rain",
+          "error": true
+        }
+      ]
     }
   ]
 }

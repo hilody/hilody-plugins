@@ -685,6 +685,14 @@
       ],
       "config": null,
       "error": "network"
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": " "
+      },
+      "error": "unavailable",
+      "fake": []
     }
   ]
 }

@@ -651,6 +651,32 @@
       ],
       "config": null,
       "error": "network"
+    },
+    {
+      "script": "music.artist",
+      "input": {
+        "id": "artist:gd"
+      },
+      "error": "server",
+      "fake": [
+        {
+          "url": "/artists/gd",
+          "status": 500
+        }
+      ]
+    },
+    {
+      "script": "music.artist",
+      "input": {
+        "id": "artist:gd"
+      },
+      "error": "invalidResponse",
+      "fake": [
+        {
+          "url": "/artists/gd",
+          "body": "{"
+        }
+      ]
     }
   ]
 }
