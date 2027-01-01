@@ -1,6 +1,8 @@
 // Smoke test and offline unit test for Kuwo Music source plugin: `node tools/checks/streaming/check_kuwo_source.js`
 const fs = require('fs');
 const path = require('path');
+const { createTests, runLive, validated } = require('./streaming_tests');
+const { test, liveTest, pass, summary } = createTests();
 const assert = require('assert');
 const vm = require('vm');
 
@@ -25,7 +27,7 @@ const vm = require('vm');
     'https://www.kuwo.cn/download',
     'https://m.kuwo.cn/newh5app/',
   ]) require('assert').ok(!link.test(url), `regexp should not match ${url}`);
-  console.log('✓ regexp takes only the links resolve.js can open');
+  pass('regexp takes only the links resolve.js can open');
 }
 
 const pluginDir = path.join(__dirname, '..', '..', '..', 'src', 'streaming', 'kuwo-source');
@@ -42,18 +44,6 @@ const tabCode = fs.readFileSync(path.join(pluginDir, 'src', 'tab.js'), 'utf8');
 const genreCode = fs.readFileSync(path.join(pluginDir, 'src', 'genre.js'), 'utf8');
 const resolveCode = fs.readFileSync(path.join(pluginDir, 'src', 'resolve.js'), 'utf8');
 const autocompleteCode = fs.readFileSync(path.join(pluginDir, 'src', 'autocomplete.js'), 'utf8');
-
-let passedTests = 0;
-function test(name, fn) {
-  try {
-    fn();
-    passedTests++;
-    console.log(`✓ ${name}`);
-  } catch (err) {
-    console.error(`✗ ${name}:`, err);
-    throw err;
-  }
-}
 
 // 1. Manifest structure check
 test('plugin.json structure and fields', () => {
@@ -476,10 +466,10 @@ test('home.js returns tabs with no fetch and tab.js pages each query', () => {
 });
 
 // 9. Live integration test for tab.js
-if (process.env.LIVE === '1') test('Kuwo live tab.js hot/douyin/classic/anime', () => {
+liveTest('Kuwo live tab.js hot/douyin/classic/anime', () => {
   const { runScript } = require('../../harness/source_harness.js');
   for (const which of ['hot', 'douyin', 'classic', 'anime']) {
-    const res = runScript('tab.js', { input: which, next: null }, { pluginSlug: 'kuwo-source' });
+    const res = runLive(runScript, 'tab.js', { input: which, next: null }, { pluginSlug: 'kuwo-source' });
     assert.strictEqual(res.result.status, 'ok', `tab ${which} failed: ${res.result.message} (${(res.result.opts || {}).kind})`);
     assert.ok(Array.isArray(res.result.data.items) && res.result.data.items.length > 0, `tab ${which} empty`);
   }
@@ -491,15 +481,11 @@ if (process.env.LIVE === '1') test('Kuwo live tab.js hot/douyin/classic/anime', 
 test('home.js passes the app reader rules', () => {
   const { validateHome, validateTabs } = require('../../harness/validate_source_output');
   const home = validateHome('kuwo-source');
+  if (process.env.LIVE === '1') assert.ok(!home.skipped, home.skipped);
   assert.deepStrictEqual(home.problems, []);
 
-  if (process.env.LIVE === '1') test('tab.js output passes the app reader rules', () => {
-    const tabs = validateTabs('kuwo-source', home.tabs, { pages: 3 });
-    if (tabs.skipped) {
-      console.log(`  SKIPPED: ${tabs.skipped}`);
-      return;
-    }
-    assert.deepStrictEqual(tabs.problems, []);
+  liveTest('tab.js output passes the app reader rules', () => {
+    validated(validateTabs('kuwo-source', home.tabs, { pages: 3 }), 'Tabs');
   });
 });
 
@@ -547,58 +533,37 @@ test('lyrics.js rejects a bare string instead of an object', () => {
   assert.strictEqual(bad.result.status, 'scriptError');
 });
 
-if (process.env.LIVE === '1') test('lyrics.js live: synced LRC, instrumental, real no-lyrics, and bogus id', () => {
-  const { runScript } = require('../../harness/source_harness');
+liveTest('lyrics.js live: Track with synced LRC lyrics (起风了) — credits must be stripped', () => {
   const { validateLyrics } = require('../../harness/validate_source_output');
-  const skipped = [];
-
-  // 1. Track with synced LRC lyrics (起风了) — credits must be stripped
-  const synced = validateLyrics('kuwo-source', '26445261');
-  if (synced.skipped) {
-    skipped.push(`synced(26445261): ${synced.skipped}`);
-  } else {
-    assert.deepStrictEqual(synced.problems, []);
-    assert.strictEqual(synced.shape.kind, 'lrc');
-    assert.ok(!synced.data.data.includes('词：'), 'expected leading credit 词： stripped');
-    assert.ok(!synced.data.data.includes('曲：'), 'expected leading credit 曲： stripped');
-    assert.ok(!synced.data.data.includes('编曲：'), 'expected leading credit 编曲： stripped');
-    assert.ok(!synced.data.data.includes('未经著作人许可'), 'expected copyright notice stripped');
-  }
-
-  // 2. Instrumental track (Summer PIANO VER.)
-  const inst = validateLyrics('kuwo-source', '51554031');
-  if (inst.skipped) {
-    skipped.push(`instrumental(51554031): ${inst.skipped}`);
-  } else {
-    assert.deepStrictEqual(inst.problems, []);
-    assert.strictEqual(inst.shape.kind, 'instrumental');
-    assert.strictEqual(inst.data.instrumental, true);
-  }
-
-  // 3. Real track without lyrics (Kiss the Rain) — verify it resolves via stream
-  const exists = runScript('stream.js', { id: '38887115' }, { pluginSlug: 'kuwo-source', deadlineSec: 20 });
-  const none = validateLyrics('kuwo-source', '38887115');
-  if (none.skipped) {
-    skipped.push(`no-lyrics(38887115): ${none.skipped}`);
-  } else {
-    // Kuwo may keep the track for paying accounts; it still exists then.
-    assert.ok(exists.result.status === 'ok' || /VIP/.test(exists.result.message), `no-lyrics track id 38887115 must exist: ${exists.result.message}`);
-    assert.deepStrictEqual(none.problems, []);
-    assert.strictEqual(none.data, null);
-  }
-
-  // 4. Made-up track id — Kuwo getlyric returns {code:200, data:{}} identically to no-lyrics
-  const bogus = validateLyrics('kuwo-source', '999999999');
-  if (bogus.skipped) {
-    skipped.push(`bogus(999999999): ${bogus.skipped}`);
-  } else {
-    assert.deepStrictEqual(bogus.problems, []);
-    assert.strictEqual(bogus.data, null);
-  }
-
-  if (skipped.length > 0) {
-    console.log(`  SKIPPED (${skipped.length}/4): ${skipped.join('; ')}`);
-  }
+  const synced = validated(validateLyrics('kuwo-source', '26445261'), 'Lyrics');
+  assert.strictEqual(synced.shape.kind, 'lrc');
+  assert.ok(!synced.data.data.includes('词：'), 'expected leading credit 词： stripped');
+  assert.ok(!synced.data.data.includes('曲：'), 'expected leading credit 曲： stripped');
+  assert.ok(!synced.data.data.includes('编曲：'), 'expected leading credit 编曲： stripped');
+  assert.ok(!synced.data.data.includes('未经著作人许可'), 'expected copyright notice stripped');
 });
 
-console.log(`\nAll ${passedTests} unit tests passed for Kuwo Music!`);
+liveTest('lyrics.js live: Instrumental track (Summer PIANO VER.)', () => {
+  const { validateLyrics } = require('../../harness/validate_source_output');
+  const inst = validated(validateLyrics('kuwo-source', '51554031'), 'Lyrics');
+  assert.strictEqual(inst.shape.kind, 'instrumental');
+  assert.strictEqual(inst.data.instrumental, true);
+});
+
+liveTest('lyrics.js live: Real track without lyrics (Kiss the Rain) — verify it resolves via stream', () => {
+  const { runScript } = require('../../harness/source_harness');
+  const { validateLyrics } = require('../../harness/validate_source_output');
+  const exists = runLive(runScript, 'stream.js', { id: '38887115' }, { pluginSlug: 'kuwo-source', deadlineSec: 20 });
+  // Kuwo may keep the track for paying accounts; it still exists then.
+  assert.ok(exists.result.status === 'ok' || /VIP/.test(exists.result.message), `no-lyrics track id 38887115 must exist: ${exists.result.message}`);
+  const none = validated(validateLyrics('kuwo-source', '38887115'), 'Lyrics');
+  assert.strictEqual(none.data, null);
+});
+
+liveTest('lyrics.js live: Made-up track id — Kuwo getlyric returns {code:200, data:{}} identically to no-lyrics', () => {
+  const { validateLyrics } = require('../../harness/validate_source_output');
+  const bogus = validated(validateLyrics('kuwo-source', '999999999'), 'Lyrics');
+  assert.strictEqual(bogus.data, null);
+});
+
+summary(passed => `\nAll ${passed} unit tests passed for Kuwo Music!`);

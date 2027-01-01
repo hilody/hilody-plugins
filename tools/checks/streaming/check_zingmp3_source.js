@@ -1,6 +1,8 @@
 // Smoke test and offline unit test for ZingMP3 source plugin: `node tools/checks/streaming/check_zingmp3_source.js`
 const fs = require('fs');
 const path = require('path');
+const { createTests, runLive, validated } = require('./streaming_tests');
+const { test, liveTest, pass, summary } = createTests();
 const assert = require('assert');
 const vm = require('vm');
 const { runScript } = require('../../harness/source_harness');
@@ -144,7 +146,7 @@ const { runScript } = require('../../harness/source_harness');
     const asked = (got) => got.calls.find((c) => isApi(c.url)).options.queries.page;
     assert.deepStrictEqual([asked(page), asked(after)], [1, 2]);
   }
-  console.log('✓ search: one section per chip, extras are best effort, chips and pages unchanged');
+  pass('search: one section per chip, extras are best effort, chips and pages unchanged');
 }
 
 // The app offers the plugin on the links `metadata.regexp` matches.
@@ -173,7 +175,7 @@ const { runScript } = require('../../harness/source_harness');
     'https://zingmp3.vn/top100',
     'https://zingmp3.vn/Son-Tung-M-TP',
   ]) require('assert').ok(!link.test(url), `regexp should not match ${url}`);
-  console.log('✓ regexp takes only the links resolve.js can open');
+  pass('regexp takes only the links resolve.js can open');
 }
 
 const pluginDir = path.join(__dirname, '..', '..', '..', 'src', 'streaming', 'zingmp3-source');
@@ -183,18 +185,6 @@ const searchCode = fs.readFileSync(path.join(pluginDir, 'src', 'search.js'), 'ut
 const streamCode = fs.readFileSync(path.join(pluginDir, 'src', 'stream.js'), 'utf8');
 const homeCode = fs.readFileSync(path.join(pluginDir, 'src', 'home.js'), 'utf8');
 const tabCode = fs.readFileSync(path.join(pluginDir, 'src', 'tab.js'), 'utf8');
-
-let passedTests = 0;
-function test(name, fn) {
-  try {
-    fn();
-    passedTests++;
-    console.log(`✓ ${name}`);
-  } catch (err) {
-    console.error(`✗ ${name}:`, err);
-    throw err;
-  }
-}
 
 // 1. Manifest structure check
 test('plugin.json structure and fields', () => {
@@ -505,8 +495,8 @@ test('artist names match whole entries of the line, in the line order', () => {
   assert.strictEqual(names('Hương Giang, Giang', 'Hương Giang', 'Giang'), 'Hương Giang|Giang');
 });
 
-if (process.env.LIVE === '1') test('Live integration test: search and stream resolution', () => {
-  const searchResult = runScript('search.js', { query: 'waiting for you mono' }, { pluginSlug: 'zingmp3-source' });
+liveTest('Live integration test: search and stream resolution', () => {
+  const searchResult = runLive(runScript, 'search.js', { query: 'waiting for you mono' }, { pluginSlug: 'zingmp3-source' });
   assert.strictEqual(searchResult.result.status, 'ok');
   const items = searchResult.result.data.items;
   assert.ok(items.length > 0, 'Live search should return ZingMP3 songs');
@@ -515,7 +505,7 @@ if (process.env.LIVE === '1') test('Live integration test: search and stream res
   assert.ok(firstSong.title);
   console.log(`  Live song found: "${firstSong.title}" by ${firstSong.artist} (encodeId: ${firstSong.id})`);
 
-  const streamResult = runScript('stream.js', { id: firstSong.id }, { pluginSlug: 'zingmp3-source' });
+  const streamResult = runLive(runScript, 'stream.js', { id: firstSong.id }, { pluginSlug: 'zingmp3-source' });
   assert.strictEqual(streamResult.result.status, 'ok');
   assert.ok(streamResult.result.data.url.startsWith('http'), 'Stream URL must be valid HTTP URL');
   assert.strictEqual(streamResult.result.data.mimeType, 'audio/mpeg');
@@ -532,20 +522,20 @@ test('genre.js returns a list of genres', () => {
   assert.strictEqual(genreRes.result.data[0].script, 'genre.js');
 });
 
-if (process.env.LIVE === '1') test('Live: autocomplete and linked items follow the source contract', () => {
+liveTest('Live: autocomplete and linked items follow the source contract', () => {
   // autocomplete
-  const autoRes = runScript('autocomplete.js', { query: 'waiting' }, { pluginSlug: 'zingmp3-source' });
+  const autoRes = runLive(runScript, 'autocomplete.js', { query: 'waiting' }, { pluginSlug: 'zingmp3-source' });
   assert.strictEqual(autoRes.result.status, 'ok');
   assert.ok(Array.isArray(autoRes.result.data));
 
 
   // playlist
-  const plRes = runScript('playlist.js', { id: 'CasHsDNUCujg' }, { pluginSlug: 'zingmp3-source' });
+  const plRes = runLive(runScript, 'playlist.js', { id: 'CasHsDNUCujg' }, { pluginSlug: 'zingmp3-source' });
   assert.strictEqual(plRes.result.status, 'ok');
   assert.ok(Array.isArray(plRes.result.data.tracks));
 
   // related
-  const relRes = runScript('related.js', { id: 'BQfYy9h2OKFO' }, { pluginSlug: 'zingmp3-source' });
+  const relRes = runLive(runScript, 'related.js', { id: 'BQfYy9h2OKFO' }, { pluginSlug: 'zingmp3-source' });
   assert.strictEqual(relRes.result.status, 'ok');
   assert.ok(Array.isArray(relRes.result.data.items));
 });
@@ -683,9 +673,9 @@ test('home.js returns tabs with no fetch and tab.js parses discover/chart/new', 
 });
 
 // 9. Live integration test for tab.js
-if (process.env.LIVE === '1') test('Live integration test: tab.js discover, chart, new', () => {
+liveTest('Live integration test: tab.js discover, chart, new', () => {
   for (const which of ['discover', 'chart', 'new']) {
-    const res = runScript('tab.js', { input: which, next: null }, { pluginSlug: 'zingmp3-source' });
+    const res = runLive(runScript, 'tab.js', { input: which, next: null }, { pluginSlug: 'zingmp3-source' });
     assert.strictEqual(res.result.status, 'ok', `tab ${which} failed`);
     if (which === 'discover') {
       assert.ok(Array.isArray(res.result.data.sections) && res.result.data.sections.length > 0);
@@ -701,36 +691,22 @@ if (process.env.LIVE === '1') test('Live integration test: tab.js discover, char
 test('home.js passes the app reader rules', () => {
   const { validateHome, validateTabs, validateDetail } = require('../../harness/validate_source_output');
   const home = validateHome('zingmp3-source');
+  if (process.env.LIVE === '1') assert.ok(!home.skipped, home.skipped);
   assert.deepStrictEqual(home.problems, []);
 
-  if (process.env.LIVE === '1') test('tab.js and artist.js shelf more pass the app reader rules', () => {
-    const tabs = validateTabs('zingmp3-source', home.tabs, { pages: 3, morePages: 2 });
-    if (tabs.skipped) {
-      console.log(`  SKIPPED: ${tabs.skipped}`);
-      return;
-    }
-    assert.deepStrictEqual(tabs.problems, []);
+  liveTest('tab.js and artist.js shelf more pass the app reader rules', () => {
+    const tabs = validated(validateTabs('zingmp3-source', home.tabs, { pages: 3, morePages: 2 }), 'Tabs');
     for (const line of tabs.summary) console.log(`  ${line}`);
 
-    const artist = validateDetail('zingmp3-source', 'Son-Tung-M-TP', { script: 'artist.js', pages: 2 });
-    if (artist.skipped) {
-      console.log(`  SKIPPED artist: ${artist.skipped}`);
-      return;
-    }
-    assert.deepStrictEqual(artist.problems, []);
+    const artist = validated(validateDetail('zingmp3-source', 'Son-Tung-M-TP', { script: 'artist.js', pages: 2 }), 'Detail');
     for (const line of artist.summary) console.log(`  artist ${line}`);
   });
 });
 
-if (process.env.LIVE === '1') test('search.js filters pass the app reader rules (unfiltered + each chip, 2 pages)', () => {
+liveTest('search.js filters pass the app reader rules (unfiltered + each chip, 2 pages)', () => {
   const { validateSearchFilters } = require('../../harness/validate_source_output');
-  const res = validateSearchFilters('zingmp3-source', 'sơn tùng', { pages: 2 });
-  if (res.skipped || (res.problems.length && res.problems.every((p) => p.includes('(kind network)')))) {
-    console.log(`  SKIPPED: ${res.skipped || res.problems.join('; ')}`);
-    return;
-  }
+  const res = validated(validateSearchFilters('zingmp3-source', 'sơn tùng', { pages: 2 }), 'SearchFilters');
   assert.ok(res.filters.length > 0, 'expected search filters');
-  assert.deepStrictEqual(res.problems, []);
 });
 
 test('lyrics.js rejects a bare string instead of an object', () => {
@@ -739,42 +715,24 @@ test('lyrics.js rejects a bare string instead of an object', () => {
   assert.strictEqual(bad.result.status, 'scriptError');
 });
 
-if (process.env.LIVE === '1') test('lyrics.js live: synced LRC, real no-lyrics track, and bogus id pass contract', () => {
+liveTest('lyrics.js live: Track with synced LRC lyrics (Lạc Trôi - Sơn Tùng M-TP)', () => {
   const { validateLyrics } = require('../../harness/validate_source_output');
-  const skipped = [];
-
-  // 1. Track with synced LRC lyrics (Lạc Trôi - Sơn Tùng M-TP)
-  const synced = validateLyrics('zingmp3-source', 'qYD31k5TVTCQ');
-  if (synced.skipped) {
-    skipped.push(`synced(qYD31k5TVTCQ): ${synced.skipped}`);
-  } else {
-    assert.deepStrictEqual(synced.problems, []);
-    assert.strictEqual(synced.shape.kind, 'lrc');
-  }
-
-  // 2. Real track without lyrics (Relaxing Piano) — verify it resolves via stream
-  const exists = runScript('stream.js', { id: 'KOI4T2UUbJd3' }, { pluginSlug: 'zingmp3-source', deadlineSec: 20 });
-  const none = validateLyrics('zingmp3-source', 'KOI4T2UUbJd3');
-  if (none.skipped) {
-    skipped.push(`no-lyrics(KOI4T2UUbJd3): ${none.skipped}`);
-  } else {
-    assert.strictEqual(exists.result.status, 'ok', 'no-lyrics track id KOI4T2UUbJd3 must exist');
-    assert.deepStrictEqual(none.problems, []);
-    assert.strictEqual(none.data, null);
-  }
-
-  // 3. Made-up song id — ZingMP3 lyric endpoint returns same empty response as no-lyrics -> null
-  const bogus = validateLyrics('zingmp3-source', 'ZZZZZZZZZZ');
-  if (bogus.skipped) {
-    skipped.push(`bogus(ZZZZZZZZZZ): ${bogus.skipped}`);
-  } else {
-    assert.deepStrictEqual(bogus.problems, []);
-    assert.strictEqual(bogus.data, null);
-  }
-
-  if (skipped.length > 0) {
-    console.log(`  SKIPPED (${skipped.length}/3): ${skipped.join('; ')}`);
-  }
+  const synced = validated(validateLyrics('zingmp3-source', 'qYD31k5TVTCQ'), 'Lyrics');
+  assert.strictEqual(synced.shape.kind, 'lrc');
 });
 
-console.log(`\nAll ${passedTests} ZingMP3 source tests passed successfully.`);
+liveTest('lyrics.js live: Real track without lyrics (Relaxing Piano) — verify it resolves via stream', () => {
+  const { validateLyrics } = require('../../harness/validate_source_output');
+  const exists = runLive(runScript, 'stream.js', { id: 'KOI4T2UUbJd3' }, { pluginSlug: 'zingmp3-source', deadlineSec: 20 });
+  assert.strictEqual(exists.result.status, 'ok', 'no-lyrics track id KOI4T2UUbJd3 must exist');
+  const none = validated(validateLyrics('zingmp3-source', 'KOI4T2UUbJd3'), 'Lyrics');
+  assert.strictEqual(none.data, null);
+});
+
+liveTest('lyrics.js live: Made-up song id — ZingMP3 lyric endpoint returns same empty response as no-lyrics -> null', () => {
+  const { validateLyrics } = require('../../harness/validate_source_output');
+  const bogus = validated(validateLyrics('zingmp3-source', 'ZZZZZZZZZZ'), 'Lyrics');
+  assert.strictEqual(bogus.data, null);
+});
+
+summary(passed => `\nAll ${passed} ZingMP3 source tests passed successfully.`);

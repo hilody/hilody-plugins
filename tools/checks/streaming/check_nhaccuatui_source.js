@@ -1,6 +1,8 @@
 // Smoke test and offline unit test for NhacCuaTui source plugin: `node tools/checks/streaming/check_nhaccuatui_source.js`
 const fs = require('fs');
 const path = require('path');
+const { createTests, runLive, validated } = require('./streaming_tests');
+const { test, liveTest, pass, summary } = createTests();
 const assert = require('assert');
 const vm = require('vm');
 
@@ -13,6 +15,7 @@ require('../../harness/assert_stream_quality').assertStreamQuality('nhaccuatui-s
   answer: () => ({ json: { code: 0, data: { key: 'CTCrPh2Yblky',
     streamURL: ['128', '320'].map((type) => ({ type, stream: `https://stream.nct.vn/${type}.mp3?e=4000000000` })) } } }),
 });
+pass(); // assertStreamQuality prints its own check mark.
 
 const pluginDir = path.join(__dirname, '..', '..', '..', 'src', 'streaming', 'nhaccuatui-source');
 const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'), 'utf8'));
@@ -29,7 +32,6 @@ const genreCode = fs.readFileSync(path.join(pluginDir, 'src', 'genre.js'), 'utf8
 const resolveCode = fs.readFileSync(path.join(pluginDir, 'src', 'resolve.js'), 'utf8');
 const autocompleteCode = fs.readFileSync(path.join(pluginDir, 'src', 'autocomplete.js'), 'utf8');
 
-let passedTests = 0;
 // Each search filter declares the card its run returns.
 {
   const { runScript } = require('../../harness/script_runner');
@@ -38,18 +40,7 @@ let passedTests = 0;
   require('../../harness/assert_filter_kinds').assertFilterKinds(
     { songs: 'track', playlists: 'playlist', artists: 'artist' },
     (filter) => runScript('streaming/nhaccuatui-source', 'search.js', { query: 'a', filter }, answer).result.data);
-  console.log('✓ each search filter declares the card it returns');
-}
-
-function test(name, fn) {
-  try {
-    fn();
-    passedTests++;
-    console.log(`✓ ${name}`);
-  } catch (err) {
-    console.error(`✗ ${name}:`, err);
-    throw err;
-  }
+  pass('each search filter declares the card it returns');
 }
 
 // 1. Manifest structure check
@@ -498,16 +489,11 @@ test('search.js and tab.js do not serve cards cached under the old keys', () => 
   }
 });
 
-if (process.env.LIVE === '1') test('NhacCuaTui live tab.js discover and each area tab', () => {
+liveTest('NhacCuaTui live tab.js discover and each area tab', () => {
   const { runScript } = require('../../harness/source_harness.js');
   for (const which of ['discover', 'area:Vietnam', 'area:US-UK', 'area:Asia']) {
-    const res = runScript('tab.js', { input: which, next: null }, { pluginSlug: 'nhaccuatui-source' });
+    const res = runLive(runScript, 'tab.js', { input: which, next: null }, { pluginSlug: 'nhaccuatui-source' });
     if (res.result.status !== 'ok') {
-      // No network is SKIPPED (reported, not a pass); any other error fails.
-      if (res.result.opts && res.result.opts.kind === 'network') {
-        console.log(`  SKIPPED: ${res.result.message}`);
-        return;
-      }
       throw new Error(`tab ${which} failed: ${res.result.message}`);
     }
     if (which === 'discover') {
@@ -521,7 +507,8 @@ if (process.env.LIVE === '1') test('NhacCuaTui live tab.js discover and each are
 // 6d. Offline artist.js shelf `more` + tab.js artist-albums paging
 test('artist.js attaches shelf more and tab.js pages artist-albums', () => {
   const { checkPage, validateHome } = require('../../harness/validate_source_output');
-  validateHome('nhaccuatui-source');
+  const homeReport = validateHome('nhaccuatui-source');
+  if (process.env.LIVE === '1') validated(homeReport, 'Home');
   const mockResponse = {
     success: (d) => ({ status: 'ok', data: d }),
     error: (m, o) => ({ status: 'scriptError', message: m, opts: o }),
@@ -610,22 +597,13 @@ test('artist.js takes the name and picture from the artist, not from the songs',
 test('home.js passes the app reader rules', () => {
   const { validateHome, validateTabs, validateDetail } = require('../../harness/validate_source_output');
   const home = validateHome('nhaccuatui-source');
+  if (process.env.LIVE === '1') assert.ok(!home.skipped, home.skipped);
   assert.deepStrictEqual(home.problems, []);
 
-  if (process.env.LIVE === '1') test('tab.js and artist.js shelf more pass the app reader rules', () => {
-    const tabs = validateTabs('nhaccuatui-source', home.tabs, { pages: 2, morePages: 2 });
-    if (tabs.skipped) {
-      console.log(`  SKIPPED: ${tabs.skipped}`);
-      return;
-    }
-    assert.deepStrictEqual(tabs.problems, []);
+  liveTest('tab.js and artist.js shelf more pass the app reader rules', () => {
+    validated(validateTabs('nhaccuatui-source', home.tabs, { pages: 2, morePages: 2 }), 'Tabs');
 
-    const artist = validateDetail('nhaccuatui-source', '63207', { script: 'artist.js', pages: 2 });
-    if (artist.skipped) {
-      console.log(`  SKIPPED artist: ${artist.skipped}`);
-      return;
-    }
-    assert.deepStrictEqual(artist.problems, []);
+    const artist = validated(validateDetail('nhaccuatui-source', '63207', { script: 'artist.js', pages: 2 }), 'Detail');
     for (const line of artist.summary) console.log(`  artist ${line}`);
   });
 });
@@ -731,15 +709,10 @@ test('autocomplete.js returns names, nothing for no match, and an error when the
   assert.strictEqual(down.opts.kind, 'network');
 });
 
-if (process.env.LIVE === '1') test('search.js filters pass the app reader rules (unfiltered + each chip, 2 pages)', () => {
+liveTest('search.js filters pass the app reader rules (unfiltered + each chip, 2 pages)', () => {
   const { validateSearchFilters } = require('../../harness/validate_source_output');
-  const res = validateSearchFilters('nhaccuatui-source', 'sơn tùng', { pages: 2 });
-  if (res.skipped || (res.problems.length && res.problems.every((p) => p.includes('(kind network)')))) {
-    console.log(`  SKIPPED: ${res.skipped || res.problems.join('; ')}`);
-    return;
-  }
+  const res = validated(validateSearchFilters('nhaccuatui-source', 'sơn tùng', { pages: 2 }), 'SearchFilters');
   assert.ok(res.filters.length > 0, 'expected search filters');
-  assert.deepStrictEqual(res.problems, []);
 });
 
 test('lyrics.js rejects a bare string instead of an object', () => {
@@ -748,45 +721,27 @@ test('lyrics.js rejects a bare string instead of an object', () => {
   assert.strictEqual(bad.result.status, 'scriptError');
 });
 
-if (process.env.LIVE === '1') test('lyrics.js live: synced LRC, real no-lyrics track, and bogus id pass contract', () => {
-  const { runScript } = require('../../harness/source_harness');
+liveTest('lyrics.js live: Track with synced LRC lyrics (Lạc Trôi - Sơn Tùng M-TP)', () => {
   const { validateLyrics } = require('../../harness/validate_source_output');
-  const skipped = [];
-
-  // 1. Track with synced LRC lyrics (Lạc Trôi - Sơn Tùng M-TP)
-  const synced = validateLyrics('nhaccuatui-source', 'kM9SkAzMbTKV');
-  if (synced.skipped) {
-    skipped.push(`synced(kM9SkAzMbTKV): ${synced.skipped}`);
-  } else {
-    assert.deepStrictEqual(synced.problems, []);
-    assert.strictEqual(synced.shape.kind, 'lrc');
-  }
-
-  // 2. Real track without lyrics (Someday My Prince Will Come) — verify it resolves via stream
-  const exists = runScript('stream.js', { id: 'A9lQOIqv7ccP' }, { pluginSlug: 'nhaccuatui-source', deadlineSec: 20 });
-  const none = validateLyrics('nhaccuatui-source', 'A9lQOIqv7ccP');
-  if (none.skipped) {
-    skipped.push(`no-lyrics(A9lQOIqv7ccP): ${none.skipped}`);
-  } else {
-    // Blocked in some countries; the site says so only for a track it has.
-    const blocked = /not available in your country/i.test(exists.result.message || '');
-    assert.ok(exists.result.status === 'ok' || blocked, 'no-lyrics track id A9lQOIqv7ccP must exist');
-    assert.deepStrictEqual(none.problems, []);
-    assert.strictEqual(none.data, null);
-  }
-
-  // 3. Made-up songKey — NCT lyric endpoint returns code 224 identically to no-lyrics -> null
-  const bogus = validateLyrics('nhaccuatui-source', 'ZZZZZZZZZZ');
-  if (bogus.skipped) {
-    skipped.push(`bogus(ZZZZZZZZZZ): ${bogus.skipped}`);
-  } else {
-    assert.deepStrictEqual(bogus.problems, []);
-    assert.strictEqual(bogus.data, null);
-  }
-
-  if (skipped.length > 0) {
-    console.log(`  SKIPPED (${skipped.length}/3): ${skipped.join('; ')}`);
-  }
+  const synced = validated(validateLyrics('nhaccuatui-source', 'kM9SkAzMbTKV'), 'Lyrics');
+  assert.strictEqual(synced.shape.kind, 'lrc');
 });
 
-console.log(`\nAll ${passedTests} tests passed successfully.`);
+liveTest('lyrics.js live: Real track without lyrics (Someday My Prince Will Come) — verify it resolves via stream', () => {
+  const { runScript } = require('../../harness/source_harness');
+  const { validateLyrics } = require('../../harness/validate_source_output');
+  const exists = runLive(runScript, 'stream.js', { id: 'A9lQOIqv7ccP' }, { pluginSlug: 'nhaccuatui-source', deadlineSec: 20 });
+  // Blocked in some countries; the site says so only for a track it has.
+  const blocked = /not available in your country/i.test(exists.result.message || '');
+  assert.ok(exists.result.status === 'ok' || blocked, 'no-lyrics track id A9lQOIqv7ccP must exist');
+  const none = validated(validateLyrics('nhaccuatui-source', 'A9lQOIqv7ccP'), 'Lyrics');
+  assert.strictEqual(none.data, null);
+});
+
+liveTest('lyrics.js live: Made-up songKey — NCT lyric endpoint returns code 224 identically to no-lyrics -> null', () => {
+  const { validateLyrics } = require('../../harness/validate_source_output');
+  const bogus = validated(validateLyrics('nhaccuatui-source', 'ZZZZZZZZZZ'), 'Lyrics');
+  assert.strictEqual(bogus.data, null);
+});
+
+summary(passed => `\nAll ${passed} tests passed successfully.`);
