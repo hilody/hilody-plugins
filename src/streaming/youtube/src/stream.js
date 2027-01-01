@@ -58,9 +58,7 @@ function findAudio(videoId, visitor, preferLow) {
     function failure(message, kind) {
         return { message: message, kind: kind };
     }
-    // Keep the complete stream resolution, including visitor and Range probes, within
-    // the host's ten-request budget.
-    var clients = [VISIONOS_CLIENT];
+    var clients = [VISIONOS_CLIENT, ANDROID_VR_CLIENT, ANDROID_LEGACY_CLIENT];
     var lastError = null;
 
     for (var c = 0; c < clients.length; c++) {

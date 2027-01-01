@@ -6,6 +6,22 @@ const { createCacheStorage } = require('../../../skills/hilody-plugin/scripts/ru
 
 function checkSessions(slug, prefix) {
   const id = 'CHw1b_1LVBA';
+  const fresh = (reply) => runScript('streaming/' + slug, 'stream.js', { id, fresh: true }, reply);
+  const audio = { json: { streamingData: { adaptiveFormats: [{
+    mimeType: 'audio/mp4', contentLength: '100', url: 'https://media.example/audio?expire=4000000000',
+  }] } } };
+  const visitor = { json: { responseContext: { visitorData: 'guest' } } };
+  for (const target of ['28', '3']) {
+    const got = fresh((url, options) => {
+      if (url.includes('/visitor_id')) return visitor;
+      if (url.includes('/player')) return String(options.headers['X-YouTube-Client-Name']) === target
+        ? audio : { json: { playabilityStatus: { status: 'OK' } } };
+      return { status: 206 };
+    });
+    assert.ok(got.result.ok, 'F1 missing Android fallback ' + target);
+    assert.strictEqual(got.calls.length, target === '28' ? 4 : 5);
+    assert.strictEqual(got.calls.at(-1).options.headers.Range, 'bytes=98-99');
+  }
   const oldKey = prefix + 'st:' + id;
   const old = JSON.stringify({ e: 4e12, v: { url: 'https://old', bitrate: 1, expiresAtMs: 4e12 } });
   const cacheStorage = createCacheStorage({ [oldKey]: old });
