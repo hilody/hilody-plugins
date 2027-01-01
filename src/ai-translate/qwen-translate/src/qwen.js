@@ -121,6 +121,6 @@ function readFailure(res) {
   if (isQuota) return { error: message, kind: 'quota', nextKey: true };
   if (s === 401 || s === 403) return { error: message, kind: 'auth', nextKey: true };
   if (s === 429) return { error: message, kind: 'rateLimited', retryAfterSec: 2, nextKey: true };
-  if (s === 400 || s === 413 || s === 414) return { error: message, kind: 'invalidResponse', nextKey: false };
+  if (s === 400 || s === 413 || s === 414) return { error: message, kind: 'invalidResponse', nextKey: false, retryable: s === 400 && /max[_ ]tokens|token limit|too many tokens/i.test(info.message || '') };
   return { error: message, kind: 'server', nextKey: false };
 }
