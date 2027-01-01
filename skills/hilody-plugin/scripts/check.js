@@ -288,13 +288,17 @@ function readChat(value) {
 
 // ------------------------------------------------------------------ config
 
+// A "url" setting also takes http to the user's own network: a local address, or
+// a name, which is judged by what it resolves to when the request is made.
 function urlFits(value) {
   if (runes(value) > 2000 || /\s/.test(value) || value !== cleanText(value)) return false;
-  const m = /^https:\/\/([^/?#]*)([^#]*)(#[^#]*)?$/i.exec(value);
-  if (!m || m[1].includes('@')) return false;
-  const host = /^(\[[^\]]*\]|[^[\]:]*)(:\d*)?$/.exec(m[1]);
+  const m = /^(https?):\/\/([^/?#]*)([^#]*)(#[^#]*)?$/i.exec(value);
+  if (!m || m[2].includes('@')) return false;
+  const host = /^(\[[^\]]*\]|[^[\]:]*)(:\d*)?$/.exec(m[2]);
   if (!host || !host[1]) return false;
-  return host[1][0] !== '[' || net.isIPv6(host[1].slice(1, -1));
+  const address = host[1].replace(/^\[|\]$/g, '');
+  if (host[1][0] === '[' && !net.isIPv6(address)) return false;
+  return m[1].toLowerCase() === 'https' || !net.isIP(address) || localAddress(address);
 }
 
 function mapKeyFits(key) {
