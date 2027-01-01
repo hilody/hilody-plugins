@@ -166,6 +166,16 @@ t('free endpoint: handles HTML entities decoding', () => {
   assert.strictEqual(result.ok[0].text, '"Hello" & \'World\' <3>');
 });
 
+t('Google free rejects a missing line on both hosts', () => {
+  const missing = () => freeAnswer([['xin chào', 'en'], ['', 'en']]);
+  const { result, calls } = run({ lines: ['hello', 'world'], to: 'vi' }, {
+    replies: [missing(), missing()],
+  });
+  assert.deepStrictEqual(calls.map(c => new URL(c.url).hostname),
+    ['translate.googleapis.com', 'translate.google.com']);
+  assert.strictEqual(result && result.kind, 'invalidResponse');
+});
+
 t('free endpoint: 429 rate limit with Retry-After header', () => {
   const rateLimitRes = makeResponse(429, 'Too many requests', { 'retry-after': '15' });
   const { result } = run({ lines: ['test'], to: 'vi' }, { replies: rateLimitRes });
