@@ -462,6 +462,9 @@ test('stream.js: cache hit on repeat call', () => {
   const r2 = ctx.execute({ id: 'ZWZB96AB' });
   assert.strictEqual(r2.status, 'ok');
   assert.strictEqual(fetchCount, 0, 'Must hit cache');
+  ctx.fetch = () => ({ status: 503 });
+  assert.strictEqual(ctx.execute({ id: 'ZWZB96AB', fresh: true }).opts.kind, 'network');
+  assert.strictEqual(ctx.execute({ id: 'ZWZB96AB' }).opts.kind, 'network');
 });
 
 // 6. Live integration test with real ZingMP3 API

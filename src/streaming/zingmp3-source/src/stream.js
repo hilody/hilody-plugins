@@ -15,9 +15,6 @@ function execute(input) {
     var cacheKey = id ? ("st:" + id) : "";
 
     function fail(message, kind) {
-        if (isFresh && cacheKey) {
-            cacheRemove(cacheKey);
-        }
         return Response.error(message, { kind: kind || ERROR_KIND.INVALID_RESPONSE });
     }
 
@@ -27,7 +24,9 @@ function execute(input) {
 
     // Cache check
     var nowMs = Date.now();
-    if (!isFresh) {
+    if (isFresh) {
+        cacheRemove(cacheKey);
+    } else {
         var cached = cacheGet(cacheKey);
         if (cached && cached.expiresAtMs) {
             if (cached.expiresAtMs - nowMs > 60000) {
@@ -73,8 +72,6 @@ function execute(input) {
     var ttlMs = Math.min(30 * 60 * 1000, expiresAtMs - nowMs - 60000);
     if (ttlMs > 0) {
         cacheSet(cacheKey, result, ttlMs);
-    } else if (isFresh) {
-        cacheRemove(cacheKey);
     }
 
     return Response.success(result);
