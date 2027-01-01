@@ -15,7 +15,6 @@ const { test, liveTest, summary } = createTests();
 
 test('plugin.json structure', () => {
   assert.strictEqual(manifest.metadata.apiVersion, 1);
-  assert.strictEqual(manifest.metadata.type, 'streaming');
   assert.strictEqual(manifest.metadata.name, 'Frostedsakura Stash');
 });
 
@@ -89,3 +88,16 @@ test('home.js passes the app reader rules', () => {
 });
 
 summary(passed => `\nAll ${passed} Frostedsakura Stash tests passed successfully.`);
+
+test('OpenList POST bodies identify the selected folder, song and search', () => {
+  const { runScript } = require('../../harness/script_runner');
+  for (const c of require('../../fixtures/frostedsakura/contract.json').cases) {
+    if (c.error || !c.fake) continue;
+    const file = manifest.script[c.script];
+    const { calls } = runScript('streaming/frostedsakura', file, c.input, () => ({ json: c.fake[0].body }));
+    assert.strictEqual(calls[0].options.method, 'POST');
+    const body = JSON.parse(calls[0].options.body);
+    if (file === 'search.js') assert.strictEqual(body.keywords, c.input.query);
+    else assert.strictEqual(body.path, c.input.id || c.input.input);
+  }
+});

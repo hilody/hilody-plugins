@@ -31,10 +31,8 @@ const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'),
 
 test('plugin.json structure', () => {
   assert.strictEqual(manifest.metadata.apiVersion, 1);
-  assert.strictEqual(manifest.metadata.type, 'streaming');
   assert.strictEqual(manifest.metadata.name, 'ASMR.one');
-  assert.ok(manifest.metadata.hosts.includes('api.asmr.one'));
-  assert.strictEqual(manifest.script.lyrics, 'lyrics.js');
+  assert.strictEqual(manifest.script['music.lyrics'], 'lyrics.js');
 });
 
 test('a search with nothing found is a page with no items', () => {
@@ -78,11 +76,11 @@ test('a work and its tracks list each voice actor as an artist, without IDs', ()
     mockFetch: (url) => ({ status: 200, text: () => JSON.stringify(url.includes('/api/tracks/') ? [{ type: 'audio', hash: 'h', title: 't.mp3' }] : w) }),
   }).result.data;
   const many = open(work);
-  for (const card of [many, many.tracks[0]]) {
+  for (const card of [many.info, many.tracks[0]]) {
     assert.strictEqual(card.artist, 'A, B, C');
     assert.strictEqual(JSON.stringify(card.artists), JSON.stringify([{ title: 'A' }, { title: 'B' }, { title: 'C' }]));
   }
-  assert.strictEqual(JSON.stringify(open({ ...work, vas: [] }).artists), JSON.stringify([{ title: 'Circle X' }]));
+  assert.strictEqual(JSON.stringify(open({ ...work, vas: [] }).info.artists), JSON.stringify([{ title: 'Circle X' }]));
 });
 
 test('home.js passes the app reader rules', () => {

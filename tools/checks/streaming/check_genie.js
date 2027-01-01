@@ -4,22 +4,23 @@ const { runScript } = require('../../harness/script_runner');
 const { validate } = require('../../../skills/hilody-plugin/scripts/run');
 const { checkPage } = require('../../harness/validate_source_output');
 const { script, metadata } = require('../../../src/streaming/genie/plugin.json');
-const manifest = { kind: metadata.type, scripts: script };
-assert.strictEqual(metadata.type, 'streaming');
-assert(!('stream' in script));
+const manifest = { kind: 'streaming', scripts: script };
+assert.strictEqual(metadata.author, 'hilody');
+assert(!('music.stream' in script));
 
 function run(key, input, answer) {
+  if (key !== 'tab') key = 'music.' + key;
   const { result, calls } = runScript('streaming/genie', script[key], input, answer, { globals: { sleep: () => {} } });
   assert(calls.length <= 10);
   for (const { url } of calls) {
-    assert(url.startsWith('https://') && metadata.hosts.includes(new URL(url).hostname));
+    assert(url.startsWith('https://') && require('../../../skills/hilody-plugin/scripts/check').mediaUrl(url));
   }
   if (result.ok) {
     const out = { refused: [], dropped: [], notes: [] };
     validate(manifest, key, { manifest, input, host: manifest, out }, result.data, JSON.stringify(result.data));
     assert.deepStrictEqual([...out.refused, ...out.dropped], []);
     assert(!/"(?:url|preview|stream|streamUrl|track_token|audioUrl)"\s*:/i.test(JSON.stringify(result.data)));
-    if (key === 'search' || key === 'tab') {
+    if (key === 'music.search' || key === 'tab') {
       const problems = [];
       checkPage(result.data, input.next, key, problems);
       assert.deepStrictEqual(problems, []);
@@ -64,7 +65,7 @@ function serve(url) {
 const all = run('search', query, serve);
 assert.deepStrictEqual(all.data.filters.map(f => f.kind), ['track', 'album', 'artist']);
 for (const f of all.data.filters) {
-  const section = all.data.sections.find(s => s.more.filter === f.input);
+  const section = all.data.sections.find(s => s.items[0].kind === f.kind);
   assert(section.items.length && section.items.every(c => c.kind === f.kind));
   const page = run('search', { ...query, filter: f.input }, serve);
   assert.deepStrictEqual(page.data.items, section.items);
@@ -76,10 +77,10 @@ const track = all.data.sections[0].items[0];
 assert.strictEqual(track.durationMs, 156000);
 assert.strictEqual(track.artists.length, 1);
 assert.strictEqual(track.title, 'Dear my crazy soulmate');
-assert.strictEqual(track.album, '이 별로부터');
+assert.strictEqual(track.album.title, '이 별로부터');
 assert.strictEqual(all.data.sections[0].items.length, 1);
-const album = run('album', { id: track.albums[0].id }, serve).data;
-assert.strictEqual(album.info.title, track.album);
+const album = run('album', { id: track.album.id }, serve).data;
+assert.strictEqual(album.info.title, track.album.title);
 assert.strictEqual(album.tracks[0].id, track.id);
 assert.strictEqual(run('artist', { id: track.artists[0].id }, serve).data.info.title, '아이유');
 assert.strictEqual(run('tab', { input: 'day', next: '2' }, serve).data.next, '3');

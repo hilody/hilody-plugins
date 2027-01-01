@@ -13,7 +13,7 @@ function execute(input) {
     if (result.error) return result.error;
     if (input.filter) return Response.success(result.data);
     if (result.data.items.length) sections.push({ title: f.title, layout: f.kind === 'track' ? 'list' : 'shelf',
-      items: result.data.items, more: { filter: f.input } });
+      items: result.data.items });
   }
   return Response.success(sections.length ? { filters: FILTERS, sections: sections } : { filters: FILTERS, items: [] });
 }

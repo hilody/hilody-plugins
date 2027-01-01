@@ -1,15 +1,9 @@
 {
   "metadata": {
     "apiVersion": 1,
-    "type": "streaming",
     "name": "Melon",
-    "author": "Hilody Contributors",
+    "author": "hilody",
     "version": 3,
-    "hosts": [
-      "www.melon.com",
-      "m2.melon.com",
-      "cdnimg.melon.co.kr"
-    ],
     "webPage": "https://www.melon.com/",
     "languages": [
       "*"
@@ -17,10 +11,10 @@
     "description": "Browse-only preview of Melon search, charts, albums and artists."
   },
   "script": {
-    "search": "search.js",
-    "home": "home.js",
+    "music.search": "search.js",
+    "music.home": "home.js",
     "tab": "tab.js",
-    "album": "album.js",
-    "artist": "artist.js"
+    "music.album": "album.js",
+    "music.artist": "artist.js"
   }
 }

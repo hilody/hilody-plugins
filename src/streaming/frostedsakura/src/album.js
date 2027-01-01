@@ -29,8 +29,7 @@ function walkFolder(path, artistName, albumTitle, albumId, depth, out, walk) {
             id: filePath,
             title: trimText(c.name).replace(AUDIO_EXT, ""),
             artist: artistName,
-            album: albumTitle,
-            albums: [{ id: albumId, title: albumTitle }],
+            album: { id: albumId, title: albumTitle },
             webUrl: encodePathUrl(filePath)
         });
     }
@@ -60,10 +59,11 @@ function execute(input) {
     }
 
     return Response.success({
-        id: path,
-        title: albumTitle,
-        artist: artistName,
-        webUrl: encodePathUrl(path),
+        info: {
+            title: albumTitle,
+            artist: artistName,
+            webUrl: encodePathUrl(path)
+        },
         tracks: tracks
     });
 }

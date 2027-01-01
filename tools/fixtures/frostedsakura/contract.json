@@ -91,6 +91,73 @@
           }
         }
       ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "/Youtube"
+      },
+      "fake": [
+        {
+          "url": "/api/fs/list",
+          "body": {
+            "code": 200,
+            "data": {
+              "content": [
+                {
+                  "name": "Singer",
+                  "is_dir": true
+                }
+              ],
+              "total": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "/Archive/Singer/song.mp3"
+      },
+      "fake": [
+        {
+          "status": 500,
+          "url": "/api/fs/get"
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "/Archive/Singer/song.mp3"
+      },
+      "fake": [
+        {
+          "body": {
+            "code": 500
+          },
+          "url": "/api/fs/get"
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "/Archive/Singer/song.mp3"
+      },
+      "fake": [
+        {
+          "body": {
+            "code": 200,
+            "data": {}
+          },
+          "url": "/api/fs/get"
+        }
+      ],
+      "error": "unavailable"
     }
   ]
 }

@@ -81,8 +81,7 @@ function card(row, kind, album) {
     value.durationMs = millis(row.duration);
     var release = credit(row.album || album, 'title');
     if (release) {
-      value.album = release.title;
-      value.albums = [release];
+      value.album = release;
     }
   }
   var picture = kind === 'track' ? row.album || album || {} : row;
