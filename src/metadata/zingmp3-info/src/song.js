@@ -40,7 +40,7 @@ function execute(input) {
   if (json.err === -104) return invalid('signature refused');
   if (json.err !== 0) return Response.error('ZingMP3 error ' + json.err, { kind: 'server' });
   var data = json.data;
-  if (!data || typeof data !== 'object') return invalid('no data');
+  if (Array.isArray(data) || !data || typeof data !== 'object') return invalid('no data');
   // With no hit there is no `items`; a `total` above 0 without them is a fault.
   if (!data.items && !data.total) return Response.success([]);
   if (!Array.isArray(data.items) || (!data.items.length && data.total)) return invalid('no items');
