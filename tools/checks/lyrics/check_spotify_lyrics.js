@@ -159,6 +159,7 @@ test('missing sp_dc handling in search and lyrics', () => {
   for (const result of [searchRes, lyricsRes]) {
     assert.strictEqual(result.kind, 'auth');
     assert.match(result.message, /Kho plugin > Đã cài > Spotify > Chi tiết/);
+    assert.match(result.message, /Nếu có công tắc.*Mở trong app.*Nếu không có công tắc.*nhập sp_dc/);
     assert.match(result.message, /bật "Dùng tài khoản đã đăng nhập".*sp_dc.*Cài đặt của plugin/);
     assert.ok(result.message.indexOf('Dùng tài khoản đã đăng nhập') < result.message.indexOf('sp_dc'));
   }

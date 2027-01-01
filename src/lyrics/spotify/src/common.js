@@ -82,9 +82,9 @@ function signInError() {
 }
 
 function missingSpDcError() {
-  return Response.error(SPOTIFY_DETAILS + 'Hãy bật "Dùng tài khoản đã đăng nhập". ' +
+  return Response.error(SPOTIFY_DETAILS + 'Nếu có công tắc, hãy bật "Dùng tài khoản đã đăng nhập". ' +
     'Nếu chưa đăng nhập, chọn "Mở trong app" để đăng nhập Spotify. ' +
-    'Nếu muốn dùng cookie, hãy để công tắc tắt và nhập sp_dc trong mục "Cài đặt của plugin".',
+    'Nếu không có công tắc hoặc công tắc đang tắt, hãy nhập sp_dc trong mục "Cài đặt của plugin".',
     { kind: 'auth' });
 }
 
