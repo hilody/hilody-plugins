@@ -773,10 +773,10 @@ test('stream.js: a refused visitor is replaced, a good one is kept', () => {
   assert.ok(play('jaFE9YH3Zmk', true).data.url.includes('v=v5&'), 'fresh takes a new visitor');
   robots.add('v5');
   assert.ok(play('_4DJkOUU648').data.url.includes('v=v6&'), 'a kept visitor taken for a robot is replaced');
-  // Kept one refused, the next too, the third taken for a robot: the refused link, not a crash.
+  // Rejected links are discarded. A later robot response is an auth failure.
   refusedVisitors.add('v6').add('v7');
   robots.add('v8');
-  assert.ok(play('nabLCezmvTE').data.url.includes('v=v7&'));
+  assert.strictEqual(play('nabLCezmvTE').status, 'scriptError');
   assert.strictEqual(ctx.cacheGet('st:nabLCezmvTE:high'), null);
   for (let i = 9; i < 30; i++) robots.add('v' + i);
   assert.strictEqual(play('HUTbH6ywrXk').opts.kind, 'auth', 'a robot each time');
@@ -784,7 +784,8 @@ test('stream.js: a refused visitor is replaced, a good one is kept', () => {
   robots.clear();
   for (let i = 6; i < 30; i++) refusedVisitors.add('v' + i);
   const last = play('kJQP7kiw5Fk');
-  assert.strictEqual(last.status, 'ok', 'all refused: the app gets the last link and asks again');
+  assert.strictEqual(last.status, 'scriptError', 'all refused links are rejected');
+  assert.strictEqual(last.opts.kind, 'unavailable');
   assert.strictEqual(ctx.cacheGet('st:kJQP7kiw5Fk:high'), null);
   assert.strictEqual(ctx.localStorage.getItem('yt:visitor'), null);
 });
@@ -1882,14 +1883,15 @@ test('ytm.js & tab.js & artist.js: shelf more extraction and buildMorePage (offl
   assert.strictEqual(creatorSections.length, 1);
   assert.strictEqual(creatorSections[0].title, 'Videos');
   const creatorMoreInput = JSON.parse(creatorSections[0].more.input);
-  assert.strictEqual(creatorMoreInput.v, 'GOOD_CREATOR_VD');
+  assert.strictEqual(creatorMoreInput.v, undefined, 'cached more inputs do not carry visitor data');
 
   // Without visitorData -> Empty list AND messageRenderer's BAD_MSG_VD must not be cached
   const noVdRes = vdTabCtx.buildMorePage(JSON.stringify({ b: owner.id, p: '6gPiSnapshot', a: owner }), '');
   assert.ok(noVdRes.failure && noVdRes.failure.message === 'Empty list');
   assert.strictEqual(vdTabCtx.getYtmVisitorData(), '', 'messageRenderer visitorData must not be cached');
 
-  // With spec.v -> sends visitorData in context.client.visitorData & X-Goog-Visitor-Id and returns items
+  // The cached input omits spec.v. The next request reads the visitor from localStorage.
+  vdTabCtx.saveVisitor('ytm:vd', 'GOOD_CREATOR_VD', 3600000);
   const withVdRes = vdTabCtx.buildMorePage(creatorSections[0].more.input, '');
   assert.ok(!withVdRes.failure && withVdRes.page && withVdRes.page.items.length === 1);
   assert.strictEqual(withVdRes.page.items[0].id, '7WWCsCKjddg');

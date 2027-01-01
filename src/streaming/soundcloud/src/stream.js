@@ -35,6 +35,7 @@ function getStreamCandidates(transcodings) {
 }
 
 function execute(input) {
+    SC_ACTIVE_REQUEST_BUDGET = { left: 10 };
     input = input || {};
     var isFresh = false;
     var idParam = "";
@@ -131,11 +132,9 @@ function execute(input) {
     // 2. Try transcodings in priority order until a stream URL succeeds
     var playUrl = "";
     var chosen = null;
-    var refused = false;
     for (var i = 0; i < streamCandidates.length; i++) {
         var cand = streamCandidates[i];
         var streamRsp = fetchWithAuth(cand.url, {}, trackAuth);
-        if (streamRsp && streamRsp.status === 401) refused = true;
         if (streamRsp && streamRsp.ok) {
             var streamJson = safeJsonParse(streamRsp.text());
             if (streamJson && streamJson.url) {
@@ -147,7 +146,6 @@ function execute(input) {
     }
 
     if (!playUrl || !chosen) {
-        if (refused) return fail("SoundCloud rejected the client ID", ERROR_KIND.AUTH);
         return fail("Failed to obtain audio stream from SoundCloud", ERROR_KIND.UNAVAILABLE);
     }
 
@@ -156,6 +154,9 @@ function execute(input) {
     var expMatch = playUrl.match(/[?&]expires=(\d+)/);
     if (expMatch && expMatch[1]) {
         expiresAtMs = parseInt(expMatch[1], 10) * 1000;
+    }
+    if (expiresAtMs <= nowMs + 60000) {
+        return fail("SoundCloud audio stream has expired", ERROR_KIND.UNAVAILABLE);
     }
 
     var chosenProtocol = String((chosen.format && chosen.format.protocol) || "").toLowerCase();
@@ -194,5 +195,6 @@ function execute(input) {
         cacheSet(cacheKey, result, ttlMs);
     }
 
+    SC_ACTIVE_REQUEST_BUDGET = null;
     return Response.success(result);
 }

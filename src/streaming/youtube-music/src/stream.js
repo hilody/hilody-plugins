@@ -58,7 +58,9 @@ function findAudio(videoId, visitor, preferLow) {
     function failure(message, kind) {
         return { message: message, kind: kind };
     }
-    var clients = [VISIONOS_CLIENT, ANDROID_VR_CLIENT, ANDROID_LEGACY_CLIENT];
+    // Keep the complete stream resolution, including visitor and Range probes, within
+    // the host's ten-request budget.
+    var clients = [VISIONOS_CLIENT];
     var lastError = null;
 
     for (var c = 0; c < clients.length; c++) {
@@ -75,6 +77,12 @@ function findAudio(videoId, visitor, preferLow) {
         if (status === "GEO_RESTRICTED" || status === "AGE_CHECK_REQUIRED" || status === "AGE_VERIFICATION_REQUIRED"
             || (status !== "OK" && /\bage\b|tuổi|18\+|country|region|quốc gia|khu vực|vùng|members.only|join this channel|premium|purchase|rent or buy|trả phí|hội viên/i.test(reason))) {
             return failure("Age-restricted, paid or region-restricted video: " + (reason || status), ERROR_KIND.RESTRICTED);
+        }
+        if (/not a bot|robot|confirm you.?re not a bot/i.test(reason)) {
+            return failure("Sign-in to confirm you're not a bot", ERROR_KIND.AUTH);
+        }
+        if (/video is private|private video|riêng tư/i.test(reason)) {
+            return failure("This video is private", ERROR_KIND.RESTRICTED);
         }
         if (status === "LOGIN_REQUIRED" || playerResult.status === 401) {
             return failure("Sign-in required: " + reason, ERROR_KIND.AUTH);
@@ -159,7 +167,7 @@ function execute(input) {
             if (!visitor) visitor = newVisitor();
             var answer = findAudio(videoId, visitor, preferLow);
             if (answer.message) {
-                if (/robot/i.test(answer.message) && attempt < 2) {
+                if (/robot|not a bot/i.test(answer.message) && attempt < 2) {
                     visitor = "";
                     continue;
                 }
@@ -169,6 +177,7 @@ function execute(input) {
             found = answer;
             refused = true; // until the check has answered
             refused = isRefused(found);
+            if (refused) found = null;
         } catch (e) {
             if (!found) throw e;
             break;
@@ -177,6 +186,10 @@ function execute(input) {
         visitor = "";
     }
     // Refused each time: the app is refused the last link too, and asks again.
+    if (!found) {
+        if (!usingWebSession()) localStorage.removeItem(CACHE_PREFIX + "visitor");
+        return fail("No playable audio stream found after refused links", ERROR_KIND.UNAVAILABLE);
+    }
     if (!usingWebSession()) {
         if (refused) localStorage.removeItem(CACHE_PREFIX + "visitor");
         else saveVisitor("visitor", visitor, 6 * 60 * 60 * 1000);
@@ -192,6 +205,10 @@ function execute(input) {
     } else {
         expiresAtMs = nowMs + 5 * 60 * 1000;
         console.log("No expire parameter found on stream URL, defaulting expiresAtMs to now + 5m");
+    }
+    if (expiresAtMs <= nowMs + 60000) {
+        cacheRemove(cacheKey);
+        return fail("YouTube audio stream has expired", ERROR_KIND.UNAVAILABLE);
     }
 
     var result = {

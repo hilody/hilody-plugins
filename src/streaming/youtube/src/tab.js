@@ -377,7 +377,9 @@ function buildMorePage(which, next) {
         }
         owner = spec.a;
     }
-    var visitorData = spec.v || "";
+    // Visitor data is read from localStorage by ytmRequest. Cached page inputs do
+    // not carry session identifiers.
+    var visitorData = "";
     var wrap = next ? ytmContinue(next, visitorData) : ytmBrowse(spec.b, spec.p || "", visitorData);
     if (wrap.failure) return wrap;
 

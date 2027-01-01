@@ -2,6 +2,7 @@ var SC_API_BASE = "https://api-v2.soundcloud.com";
 var SC_WEB_BASE = "https://soundcloud.com";
 var FALLBACK_CLIENT_ID = "39AVoiZVrdvJEMFLH8T0c5WGshQaAPRJ";
 var CACHE_PREFIX = "sc:";
+var SC_ACTIVE_REQUEST_BUDGET = null;
 
 var ERROR_KIND = {
     AUTH: "auth",
@@ -179,6 +180,9 @@ function getClientId(forceFresh, until) {
 
 function fetchWithAuth(url, options, trackAuth) {
     options = options || {};
+    if (SC_ACTIVE_REQUEST_BUDGET && SC_ACTIVE_REQUEST_BUDGET.left <= 0) {
+        return { status: 429, ok: false, text: function () { return "request budget exhausted"; } };
+    }
     var headers = options.headers || {};
     headers["User-Agent"] = headers["User-Agent"] || "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
     headers["Referer"] = headers["Referer"] || (SC_WEB_BASE + "/");
@@ -193,9 +197,11 @@ function fetchWithAuth(url, options, trackAuth) {
         authedUrl += "&track_authorization=" + encodeURIComponent(trackAuth);
     }
 
+    if (SC_ACTIVE_REQUEST_BUDGET) SC_ACTIVE_REQUEST_BUDGET.left--;
     var rsp = fetch(authedUrl, options);
     // If 401 Unauthorized, client_id likely expired -> scrape fresh and retry once
     if (rsp.status === 401) {
+        if (SC_ACTIVE_REQUEST_BUDGET && SC_ACTIVE_REQUEST_BUDGET.left <= 0) return rsp;
         localStorage.removeItem("sc:client_id");
         clientId = getClientId(true, until);
         var retryUrl = url + delimiter + "client_id=" + encodeURIComponent(clientId);
@@ -203,6 +209,7 @@ function fetchWithAuth(url, options, trackAuth) {
             retryUrl += "&track_authorization=" + encodeURIComponent(trackAuth);
         }
         if (until) options.timeout = timeLeft(until);
+        if (SC_ACTIVE_REQUEST_BUDGET) SC_ACTIVE_REQUEST_BUDGET.left--;
         rsp = fetch(retryUrl, options);
     }
     // The built-in id has worked: remember it, as a scraped one already is.

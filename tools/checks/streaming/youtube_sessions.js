@@ -68,7 +68,7 @@ function checkSessions(slug, prefix) {
   const shelf = json.contents.singleColumnBrowseResultsRenderer.tabs[0].tabRenderer.content.sectionListRenderer.contents[0];
   shelf.musicShelfRenderer.bottomEndpoint = { browseEndpoint: { browseId: 'VLOLAK5uy_songs' } };
   const page = run('artist.js', artist.input, () => ({ json }), { webSession: true });
-  assert.strictEqual(JSON.parse(page.result.data.sections[0].more.input).v, 'account');
+  assert.strictEqual(JSON.parse(page.result.data.sections[0].more.input).v, undefined);
   assert.deepStrictEqual(cacheStorage.snapshot(), {});
   assert.deepStrictEqual(storage, before);
   assert.strictEqual(lyrics(false).calls[0].options.headers['X-Goog-Visitor-Id'], 'guest');

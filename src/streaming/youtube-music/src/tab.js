@@ -85,7 +85,7 @@ function buildMorePage(which, next) {
         }
         owner = spec.a;
     }
-    var visitorData = spec.v || "";
+    var visitorData = "";
     var wrap = next ? ytmContinue(next, visitorData) : ytmBrowse(spec.b, spec.p || "", visitorData);
     if (wrap.failure) return wrap;
 

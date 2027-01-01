@@ -1,6 +1,7 @@
 load("common.js");
 
 function execute(input) {
+    SC_ACTIVE_REQUEST_BUDGET = { left: 10 };
     input = input || {};
     var id = trimText(input.id || "");
     if (!id) {

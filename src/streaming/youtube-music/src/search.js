@@ -117,7 +117,7 @@ function execute(input) {
     }
     if (!SEARCH_PARAMS[filter]) filter = "";
 
-    var cacheKey = "s2:" + filter + ":" + (next || query);
+    var cacheKey = "s2:f:" + encodeURIComponent(filter) + ":q:" + encodeURIComponent(query) + ":n:" + encodeURIComponent(next);
     var cached = cacheGet(cacheKey);
     if (cached) return Response.success(cached);
 

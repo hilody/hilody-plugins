@@ -189,7 +189,7 @@ function execute(input) {
     }
 
     // Cache check
-    var cacheKey = "s3:q:" + query + ":f:" + filter + (next ? ":n:" + next.slice(0, 32) : "");
+    var cacheKey = "s3:q:" + encodeURIComponent(query) + ":f:" + encodeURIComponent(filter) + (next ? ":n:" + encodeURIComponent(next) : "");
     var cached = cacheGet(cacheKey);
     if (cached) {
         return Response.success(cached);

@@ -57,6 +57,9 @@ function execute(input) {
     if (expMatch && expMatch[1]) {
         expiresAtMs = parseInt(expMatch[1], 10) * 1000;
     }
+    if (expiresAtMs <= nowMs + 60000) {
+        return fail("Link phát ZingMP3 đã hết hạn", ERROR_KIND.UNAVAILABLE);
+    }
 
     var result = {
         url: streamUrl,

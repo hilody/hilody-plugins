@@ -95,6 +95,7 @@ function extraSection(filter, layout, query, deadline) {
 }
 
 function execute(input) {
+    SC_ACTIVE_REQUEST_BUDGET = { left: 10 };
     input = input || {};
     var extraDeadline = Date.now() + EXTRA_UNTIL_MS;
     var query = trimText(input.query || "");

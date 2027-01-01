@@ -216,9 +216,8 @@ function moreCall(endpoint, owner, visitorData) {
     if (owner && owner.id && owner.title) {
         payload.a = { id: owner.id, title: owner.title };
     }
-    if (typeof visitorData === "string" && visitorData && visitorData.length <= 300) {
-        payload.v = visitorData;
-    }
+    // Visitor data belongs in localStorage and request headers. Never put it in a
+    // page's cached navigation input, where it can leak into logs or stale pages.
     var input = JSON.stringify(payload);
     if (input.length > 2000) return null;
     return { script: "tab.js", input: input };

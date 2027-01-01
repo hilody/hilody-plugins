@@ -432,7 +432,7 @@ test('stream.js: resolves HLS stream URL and maps error kinds', () => {
           status: 200,
           ok: true,
           text: () => JSON.stringify({
-            url: 'https://playback.media-streaming.soundcloud.cloud/playlist.m3u8?expires=1793957152',
+            url: 'https://playback.media-streaming.soundcloud.cloud/playlist.m3u8?expires=1893957152',
           }),
         };
       }
@@ -449,7 +449,7 @@ test('stream.js: resolves HLS stream URL and maps error kinds', () => {
   assert.strictEqual(okRes.status, 'ok');
   assert.ok(okRes.data.url.includes('playlist.m3u8'));
   assert.strictEqual(okRes.data.bitrate, 160000);
-  assert.strictEqual(okRes.data.expiresAtMs, 1793957152000);
+  assert.strictEqual(okRes.data.expiresAtMs, 1893957152000);
 
   // 4b. SNIP policy (SoundCloud Go+ required) -> restricted kind
   mockTrackData.policy = 'SNIP';
