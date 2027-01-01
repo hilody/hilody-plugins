@@ -233,7 +233,7 @@ function listedAt(line, name, taken) {
 // "Nhiều nghệ sĩ" line names none); the line itself when there is no list.
 function zingArtists(list, line) {
     var people = Array.isArray(list) ? list : [];
-    if (!people.length) return line ? [{ id: "", title: line }] : [];
+    if (!people.length) return line ? [{ title: line }] : [];
     var found = [];
     var taken = {};
     for (var i = 0; i < people.length; i++) {
@@ -244,7 +244,7 @@ function zingArtists(list, line) {
         found.push({ at: at, id: people[i].alias || people[i].id || "", title: name });
     }
     found.sort(function (a, b) { return a.at - b.at; });
-    return found.map(function (a) { return { id: a.id, title: a.title }; });
+    return found.map(function (a) { return a.id ? { id: String(a.id), title: a.title } : { title: a.title }; });
 }
 
 function parseTrackCard(s) {

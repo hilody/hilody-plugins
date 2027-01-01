@@ -37,6 +37,7 @@ const { runScript } = require('../../harness/source_harness');
   const top = ['top', 'track', 1, null];
 
   const all = run({ query: 'a' });
+  assert.deepStrictEqual(all.result.data.sections[0].items[0].artists, [{ title: 'A' }]);
   assert.deepStrictEqual(shape(all.result.data), [top, songs, ['list', 'playlist', 10, null], ['shelf', 'artist', 10, null]]);
   assert.deepStrictEqual(all.result.data.filters.map((f) => f.input), ['songs', 'playlists', 'artists']);
   require('../../harness/assert_filter_kinds').assertFilterKinds(
@@ -144,6 +145,9 @@ const { runScript } = require('../../harness/source_harness');
     const asked = (got) => got.calls.find((c) => isApi(c.url)).options.queries.page;
     assert.deepStrictEqual([asked(page), asked(after)], [1, 2]);
   }
+  const empty = run({ query: 'missing' }, { tracks: [], extra: { json: { err: 0, data: {} } } }).result.data;
+  assert.deepStrictEqual(empty.items, []);
+  assert.strictEqual(empty.sections, undefined);
   pass('search: one section per chip, extras are best effort, chips and pages unchanged');
 }
 
@@ -482,7 +486,7 @@ test('playlist and track cards list each artist with their own id', () => {
     assert.strictEqual(card.artist, 'Sơn Tùng M-TP, Tyga');
     assert.deepStrictEqual(plain(card.artists), want);
   }
-  assert.deepStrictEqual(plain(ctx.parsePlaylistCard({ encodeId: 'P3', title: 'P', artistsNames: 'A, B' }).artists), [{ id: '', title: 'A, B' }]);
+  assert.deepStrictEqual(plain(ctx.parsePlaylistCard({ encodeId: 'P3', title: 'P', artistsNames: 'A, B' }).artists), [{ title: 'A, B' }]);
 });
 
 test('artist names match whole entries of the line, in the line order', () => {
