@@ -84,12 +84,9 @@ test('a failed search is an error unless the other half found something', () => 
   assert.strictEqual(half.result.data.sections.length, 1);
 });
 
-test('Live integration: home, tabs, genres, album -> stream, search', () => {
+test('home.js passes the app reader rules and genre.js returns a valid list', () => {
   const home = validateHome('podcasts');
   assert.deepStrictEqual(home.problems, []);
-
-  const tabs = validateTabs('podcasts', home.tabs.slice(0, 2), { pages: 1 });
-  if (!tabs.skipped) assert.deepStrictEqual(tabs.problems, []);
 
   const genreRun = runScript('genre.js', {}, { pluginSlug: 'podcasts' });
   assert.strictEqual(genreRun.result.status, 'ok');
@@ -97,28 +94,33 @@ test('Live integration: home, tabs, genres, album -> stream, search', () => {
   checkGenres(genreRun.result.data, gProblems);
   assert.deepStrictEqual(gProblems, []);
 
-  // Open top VN podcast -> album -> stream first episode
-  const tabRun = runScript('tab.js', { input: 'top' }, { pluginSlug: 'podcasts' });
-  assert.strictEqual(tabRun.result.status, 'ok');
-  const firstShow = tabRun.result.data.items[0];
-  assert.ok(firstShow && firstShow.id);
+  if (process.env.LIVE === '1') test('Live integration: tabs, album -> stream, search', () => {
+    const tabs = validateTabs('podcasts', home.tabs.slice(0, 2), { pages: 1 });
+    if (!tabs.skipped) assert.deepStrictEqual(tabs.problems, []);
 
-  const albumRun = runScript('album.js', { id: firstShow.id }, { pluginSlug: 'podcasts' });
-  assert.strictEqual(albumRun.result.status, 'ok');
-  assert.ok(Array.isArray(albumRun.result.data.tracks) && albumRun.result.data.tracks.length > 0);
+    // Open top VN podcast -> album -> stream first episode
+    const tabRun = runScript('tab.js', { input: 'top' }, { pluginSlug: 'podcasts' });
+    assert.strictEqual(tabRun.result.status, 'ok');
+    const firstShow = tabRun.result.data.items[0];
+    assert.ok(firstShow && firstShow.id);
 
-  const ep = albumRun.result.data.tracks[0];
-  const streamRun = runScript('stream.js', { id: ep.id }, {
-    pluginSlug: 'podcasts',
-    initialStorage: albumRun.storage,
+    const albumRun = runScript('album.js', { id: firstShow.id }, { pluginSlug: 'podcasts' });
+    assert.strictEqual(albumRun.result.status, 'ok');
+    assert.ok(Array.isArray(albumRun.result.data.tracks) && albumRun.result.data.tracks.length > 0);
+
+    const ep = albumRun.result.data.tracks[0];
+    const streamRun = runScript('stream.js', { id: ep.id }, {
+      pluginSlug: 'podcasts',
+      initialStorage: albumRun.storage,
+    });
+    assert.strictEqual(streamRun.result.status, 'ok');
+    assert.ok(streamRun.result.data.url.startsWith('http'));
+
+    // Search
+    const searchRun = runScript('search.js', { query: 'ted', filter: 'all' }, { pluginSlug: 'podcasts' });
+    assert.strictEqual(searchRun.result.status, 'ok');
+    assert.ok(searchRun.result.data.sections.length > 0);
   });
-  assert.strictEqual(streamRun.result.status, 'ok');
-  assert.ok(streamRun.result.data.url.startsWith('http'));
-
-  // Search
-  const searchRun = runScript('search.js', { query: 'ted', filter: 'all' }, { pluginSlug: 'podcasts' });
-  assert.strictEqual(searchRun.result.status, 'ok');
-  assert.ok(searchRun.result.data.sections.length > 0);
 });
 
 console.log(`\nAll ${passed} Podcasts tests passed successfully.`);

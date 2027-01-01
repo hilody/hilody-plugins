@@ -95,37 +95,39 @@ test('a work and its tracks list each voice actor as an artist, without IDs', ()
   assert.strictEqual(JSON.stringify(open({ ...work, vas: [] }).artists), JSON.stringify([{ title: 'Circle X' }]));
 });
 
-test('Live integration: home, tabs, genres, album -> stream, search', () => {
+test('home.js passes the app reader rules', () => {
   const home = validateHome('asmrone');
   assert.deepStrictEqual(home.problems, []);
 
-  const tabs = validateTabs('asmrone', home.tabs.slice(0, 2), { pages: 1 });
-  if (!tabs.skipped) assert.deepStrictEqual(tabs.problems, []);
+  if (process.env.LIVE === '1') test('Live integration: tabs, genres, album -> stream, search', () => {
+    const tabs = validateTabs('asmrone', home.tabs.slice(0, 2), { pages: 1 });
+    if (!tabs.skipped) assert.deepStrictEqual(tabs.problems, []);
 
-  const genreRun = runScript('genre.js', {}, { pluginSlug: 'asmrone' });
-  assert.strictEqual(genreRun.result.status, 'ok');
-  const gProblems = [];
-  checkGenres(genreRun.result.data, gProblems);
-  assert.deepStrictEqual(gProblems, []);
+    const genreRun = runScript('genre.js', {}, { pluginSlug: 'asmrone' });
+    assert.strictEqual(genreRun.result.status, 'ok');
+    const gProblems = [];
+    checkGenres(genreRun.result.data, gProblems);
+    assert.deepStrictEqual(gProblems, []);
 
-  // Open popular work -> album -> stream
-  const tabRun = runScript('tab.js', { input: 'dl_count' }, { pluginSlug: 'asmrone' });
-  assert.strictEqual(tabRun.result.status, 'ok');
-  const work = tabRun.result.data.items[0];
-  assert.ok(work && work.id);
+    // Open popular work -> album -> stream
+    const tabRun = runScript('tab.js', { input: 'dl_count' }, { pluginSlug: 'asmrone' });
+    assert.strictEqual(tabRun.result.status, 'ok');
+    const work = tabRun.result.data.items[0];
+    assert.ok(work && work.id);
 
-  const albumRun = runScript('album.js', { id: work.id }, { pluginSlug: 'asmrone' });
-  assert.strictEqual(albumRun.result.status, 'ok');
-  assert.ok(Array.isArray(albumRun.result.data.tracks) && albumRun.result.data.tracks.length > 0);
+    const albumRun = runScript('album.js', { id: work.id }, { pluginSlug: 'asmrone' });
+    assert.strictEqual(albumRun.result.status, 'ok');
+    assert.ok(Array.isArray(albumRun.result.data.tracks) && albumRun.result.data.tracks.length > 0);
 
-  const track = albumRun.result.data.tracks[0];
-  const streamRun = runScript('stream.js', { id: track.id }, { pluginSlug: 'asmrone' });
-  assert.strictEqual(streamRun.result.status, 'ok');
-  assert.ok(streamRun.result.data.url.startsWith('https://api.asmr.one/api/media/stream/'));
+    const track = albumRun.result.data.tracks[0];
+    const streamRun = runScript('stream.js', { id: track.id }, { pluginSlug: 'asmrone' });
+    assert.strictEqual(streamRun.result.status, 'ok');
+    assert.ok(streamRun.result.data.url.startsWith('https://api.asmr.one/api/media/stream/'));
 
-  const searchRun = runScript('search.js', { query: 'ASMR' }, { pluginSlug: 'asmrone' });
-  assert.strictEqual(searchRun.result.status, 'ok');
-  assert.ok(searchRun.result.data.sections.length > 0);
+    const searchRun = runScript('search.js', { query: 'ASMR' }, { pluginSlug: 'asmrone' });
+    assert.strictEqual(searchRun.result.status, 'ok');
+    assert.ok(searchRun.result.data.sections.length > 0);
+  });
 });
 
 console.log(`\nAll ${passed} ASMR.one tests passed successfully.`);

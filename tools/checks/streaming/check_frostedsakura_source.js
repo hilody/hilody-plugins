@@ -69,34 +69,36 @@ test('a search without a match is an empty page, not an error', () => {
   }
 });
 
-test('Live integration: home, tabs, album -> stream, search', () => {
+test('home.js passes the app reader rules', () => {
   const home = validateHome('frostedsakura');
   assert.deepStrictEqual(home.problems, []);
 
-  const tabs = validateTabs('frostedsakura', home.tabs.slice(0, 2), { pages: 1 });
-  if (tabs.skipped) {
-    console.log(`  SKIPPED: the server does not answer: ${tabs.problems.join('; ')}`);
-    return;
-  }
-  assert.deepStrictEqual(tabs.problems, []);
+  if (process.env.LIVE === '1') test('Live integration: tabs, album -> stream, search', () => {
+    const tabs = validateTabs('frostedsakura', home.tabs.slice(0, 2), { pages: 1 });
+    if (tabs.skipped) {
+      console.log(`  SKIPPED: the server does not answer: ${tabs.problems.join('; ')}`);
+      return;
+    }
+    assert.deepStrictEqual(tabs.problems, []);
 
-  const tabRun = runScript('tab.js', { input: '/Archive' }, { pluginSlug: 'frostedsakura' });
-  assert.strictEqual(tabRun.result.status, 'ok');
-  const folder = tabRun.result.data.items[0];
-  assert.ok(folder && folder.id);
+    const tabRun = runScript('tab.js', { input: '/Archive' }, { pluginSlug: 'frostedsakura' });
+    assert.strictEqual(tabRun.result.status, 'ok');
+    const folder = tabRun.result.data.items[0];
+    assert.ok(folder && folder.id);
 
-  const albumRun = runScript('album.js', { id: folder.id }, { pluginSlug: 'frostedsakura' });
-  assert.strictEqual(albumRun.result.status, 'ok');
-  assert.ok(Array.isArray(albumRun.result.data.tracks) && albumRun.result.data.tracks.length > 0);
+    const albumRun = runScript('album.js', { id: folder.id }, { pluginSlug: 'frostedsakura' });
+    assert.strictEqual(albumRun.result.status, 'ok');
+    assert.ok(Array.isArray(albumRun.result.data.tracks) && albumRun.result.data.tracks.length > 0);
 
-  const tr = albumRun.result.data.tracks[0];
-  const streamRun = runScript('stream.js', { id: tr.id }, { pluginSlug: 'frostedsakura' });
-  assert.strictEqual(streamRun.result.status, 'ok');
-  assert.ok(streamRun.result.data.url.startsWith('http'));
+    const tr = albumRun.result.data.tracks[0];
+    const streamRun = runScript('stream.js', { id: tr.id }, { pluginSlug: 'frostedsakura' });
+    assert.strictEqual(streamRun.result.status, 'ok');
+    assert.ok(streamRun.result.data.url.startsWith('http'));
 
-  const searchRun = runScript('search.js', { query: 'ASMR' }, { pluginSlug: 'frostedsakura' });
-  assert.strictEqual(searchRun.result.status, 'ok');
-  assert.ok(searchRun.result.data.sections.length > 0);
+    const searchRun = runScript('search.js', { query: 'ASMR' }, { pluginSlug: 'frostedsakura' });
+    assert.strictEqual(searchRun.result.status, 'ok');
+    assert.ok(searchRun.result.data.sections.length > 0);
+  });
 });
 
 console.log(`\nAll ${passed} Frostedsakura Stash tests passed successfully.`);
