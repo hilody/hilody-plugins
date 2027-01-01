@@ -9,6 +9,16 @@ const commonCode = fs.readFileSync(path.join(pluginDir, 'src', 'common.js'), 'ut
 const searchCode = fs.readFileSync(path.join(pluginDir, 'src', 'search.js'), 'utf8');
 const lyricsCode = fs.readFileSync(path.join(pluginDir, 'src', 'lyrics.js'), 'utf8');
 
+// A bad call must never be cached as a song without lyrics.
+{
+  const get = new Function('load', 'Response', 'fetch', lyricsCode + '\nreturn execute;')(
+    () => {}, { error: (_, options) => options, success: () => assert.fail('unexpected success') },
+    () => assert.fail('invalid input reached fetch'));
+  for (const input of [undefined, null, '123', {}, { id: null }, { id: 123 }, { id: ['123'] }, { id: '' }, { id: ' ' }]) {
+    assert.strictEqual(get(input).kind, 'invalidResponse');
+  }
+}
+
 function assertJsonEqual(actual, expected) {
   assert.deepStrictEqual(JSON.parse(JSON.stringify(actual)), JSON.parse(JSON.stringify(expected)));
 }
@@ -23,13 +33,11 @@ function test(name, fn) {
 // 1. Manifest structure check
 test('plugin.json structure and config schema', () => {
   assert.strictEqual(manifest.metadata.apiVersion, 1);
-  assert.strictEqual(manifest.metadata.type, 'lyrics');
+  assert.strictEqual(manifest.metadata.usesAi, undefined);
   assert.strictEqual(manifest.metadata.name, 'Color Coded Lyrics');
   assert.strictEqual(typeof manifest.metadata.version, 'number');
-  assert.ok(Array.isArray(manifest.metadata.hosts));
-  assert.ok(manifest.metadata.hosts.includes('colorcodedlyrics.com'));
-  assert.strictEqual(manifest.script.search, 'search.js');
-  assert.strictEqual(manifest.script.lyrics, 'lyrics.js');
+  assert.strictEqual(manifest.script['lyrics.search'], 'search.js');
+  assert.strictEqual(manifest.script['lyrics.get'], 'lyrics.js');
 
   assert.strictEqual(manifest.config, undefined);
 });
@@ -112,7 +120,7 @@ test('lyrics use language of original section despite old preference', () => {
     const fetch = () => ({ status, text: () => JSON.stringify({ content: { rendered: html } }) });
     const response = { success: data => data, error: (_, opts) => opts };
     return new Function('load', 'Response', 'fetch', 'localConfig',
-      commonCode + '\n' + lyricsCode + '\nreturn execute;')(() => {}, response, fetch, { getItem: () => 'rom' })('1');
+      commonCode + '\n' + lyricsCode + '\nreturn execute;')(() => {}, response, fetch, { getItem: () => 'rom' })({ id: '1' });
   }
   const latin = '<h2>Romanization</h2>hako';
   assert.deepStrictEqual(read('<h2>Japanese</h2><odd>箱</odd>' + latin + '<h2>English</h2>Box'),

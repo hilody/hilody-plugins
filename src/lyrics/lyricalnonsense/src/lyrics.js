@@ -1,11 +1,12 @@
 // lyrics.js: fetch and extract lyrics from Lyrical Nonsense (UtaTime).
 //
-// execute(id) -> Response.success({ data, type: 'txt' }) | Response.success(null)
+// execute({id}) -> Response.success({ data, type: 'txt' }) | Response.success(null)
 load('common.js');
 
-function execute(id) {
-  if (typeof id !== 'string' || id.trim() === '') {
-    return Response.success(null);
+function execute(input) {
+  var id = input && input.id;
+  if (typeof id !== 'string' || !id.trim()) {
+    return Response.error('Expected a non-empty song ID', { kind: 'invalidResponse' });
   }
 
   var url = idToUrl(id);

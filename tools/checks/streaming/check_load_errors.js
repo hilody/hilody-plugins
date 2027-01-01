@@ -114,9 +114,12 @@ for (const id of ['theband.bandcamp.com', '7']) {
       return url.includes('q=The%20Band') ? { json: found } : down();
     });
     assert.strictEqual(result.ok, true, JSON.stringify([result, calls]));
-    assert.deepStrictEqual(result.data.items.map((c) => c.title), ['Track']);
+    // With "music.artist" the header is in "info" and the list is "tracks".
+    const renamed = require('../../../src/streaming/bandcamp-source/plugin.json').script['music.artist'];
+    const { data } = result;
+    assert.deepStrictEqual((renamed ? data.tracks : data.items).map((c) => c.title), ['Track']);
     assert.deepStrictEqual(result.data.sections.map((s) => [s.title, s.items.length]), [['Albums', 1]]);
-    assert.strictEqual(result.data.title, 'The Band');
+    assert.strictEqual((renamed ? data.info : data).title, 'The Band');
   });
 }
 

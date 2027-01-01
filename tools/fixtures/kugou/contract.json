@@ -1,0 +1,104 @@
+{
+  "cases": [
+    {
+      "script": "lyrics.search",
+      "input": {
+        "title": "Song",
+        "artist": "Singer"
+      },
+      "fake": [
+        {
+          "url": "/search?ver=1&man=yes&client=pc&keyword=Singer%20-%20Song",
+          "body": {
+            "status": 200,
+            "candidates": [
+              {
+                "id": 101,
+                "accesskey": "A",
+                "song": "Song &amp; One",
+                "singer": "Singer A",
+                "duration": 180000
+              },
+              {
+                "id": 101,
+                "accesskey": "A",
+                "song": "Song One Duplicate",
+                "singer": "Singer A",
+                "duration": 180000
+              },
+              {
+                "id": 102,
+                "accesskey": "A",
+                "song": "Song Two",
+                "singer": "Singer B",
+                "duration": 210000
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "101_A"
+      },
+      "fake": [
+        {
+          "url": "/download?ver=1&client=pc&id=101&accesskey=A&fmt=lrc",
+          "body": {
+            "status": 200,
+            "content": "W3RpOlBhcGVyIEtpdGVdDQpbb2Zmc2V0OjBdDQpbMDA6MDAuMDBd6K+N77yaTm9ib2R5DQpbMDA6MDEuMDBdQmx1ZSBsYW50ZXJuIG92ZXIgdGhlIGhpbGwNClswMDowNS4yM13nurjpo47nrZ3po57ov4flsYvpobYNClswMDowOS4wMF1Ub20gJmFtcDsgSmVycnkmYXBvcztzIHRlYXBvdA0KWzAwOjEzLjAwXXRoaXMgbGluZSBkaWZmZXJzDQpbMDA6MTcuMDBddG9vIGZhciBhcGFydA0KWzAwOjIxLjAwXXRpbWUgcnVucyBiYWNrDQpbMDA6MjUuMDBdYWxyZWFkeSA8MDA6MjUuMDA+dGFnZ2VkDQpbMDA6MjkuMDBdDQpbMDA6MzAuMDBdZWFybHkgd29yZCB0YWcNClswMDozMy4wMF1sYXN0IG9uZSBoZXJlDQo="
+          }
+        },
+        {
+          "url": "/download?ver=1&client=pc&id=101&accesskey=A&fmt=krc",
+          "body": {
+            "status": 200,
+            "content": "a3JjMTjbDObjfLd3RbNGiXBRySdR9fLNC2DfRHJ+uaxjOI5fDl3wsc/R9rVVOjkzzttKrcxXajVWu9MGPBFvrCV2UT+KI77kLYwPNGzieF0Ioc+5CeWk3ysCOD5H+UgBzOzw8RoBMFYqsrlaaiLSPGXcaWbW6NbIAcXTNX31I5PcXseKoZ2w3kJ1nRtxUN9Yw6JDPcZfYMSvsFJo8A0SMHTDmn1y4yZAM5Q93VOoi7MhagUVrRsdCW5dfx1s6Rxz0Iq5e17QvqCStdYcWAleGmV1GQnBw3rbLQs3Uf37VlTRi94K4RO4kecejkL7rtpEy7q0lf7wbqKNljQuwz8qMOiDSv1ICsfwV1sS4xUnZltMNTLwVmm4wm6JVTJxr6ioo7lbpiCFv8FAwb3CWOXM1LZ4amYLg1F5Akj8tpHcm1TShT3T/qhW5NyZwPM2iqMHeiVrAMg98dLTmvBAB/tZTAItAlmlwtfKjN4GkFR+k1g+1Vqs/GU="
+          }
+        }
+      ]
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "101_A"
+      },
+      "fake": [
+        {
+          "url": "/download?ver=1&client=pc&id=101&accesskey=A&fmt=lrc",
+          "status": 429
+        }
+      ],
+      "error": "rateLimited"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "101_A"
+      },
+      "fake": [
+        {
+          "url": "/download?ver=1&client=pc&id=101&accesskey=A&fmt=lrc",
+          "status": 500
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "101_A"
+      },
+      "fake": [
+        {
+          "url": "/download?ver=1&client=pc&id=101&accesskey=A&fmt=lrc",
+          "status": 200,
+          "body": "<html>maintenance</html>"
+        }
+      ],
+      "error": "invalidResponse"
+    }
+  ]
+}

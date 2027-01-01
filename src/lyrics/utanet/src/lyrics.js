@@ -9,10 +9,14 @@ function normalizeSongId(id) {
   return extractSongIdFromHref(trimmed);
 }
 
-function execute(id) {
+function execute(input) {
+  var id = input && input.id;
+  if (typeof id !== 'string' || !id.trim()) {
+    return Response.error('Expected a non-empty song ID', { kind: 'invalidResponse' });
+  }
   var songId = normalizeSongId(id);
   if (!songId) {
-    return Response.success(null);
+    return Response.error('Uta-Net: invalid song ID', { kind: 'invalidResponse' });
   }
 
   var url = UTANET_HOST + '/song/' + songId + '/';

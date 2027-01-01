@@ -11,16 +11,31 @@ const code = ['common.js', 'lyrics.js']
   .map((f) => fs.readFileSync(path.join(SRC, f), 'utf8').replace(/^load\(.*$/gm, ''))
   .join('\n');
 
+// A bad call must never be cached as a song without lyrics.
+{
+  const get = new Function('load', 'Response', 'fetch', code + '\nreturn execute;')(
+    () => {}, { error: (_, options) => options, success: () => assert.fail('unexpected success') },
+    () => assert.fail('invalid input reached fetch'));
+  for (const input of [undefined, null, '123', {}, { id: null }, { id: 123 }, { id: ['123'] }, { id: '' }, { id: ' ' }]) {
+    assert.strictEqual(get(input).kind, 'invalidResponse');
+  }
+}
+
 // The app's word tag; `baseline` files are what version 4 returned.
 const strip = (s) => s.replace(/<(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?>/g, '');
 
 function run(fixture) {
   const calls = [];
   const file = fixture.lrc === undefined ? undefined : 'https://static-zmp3.zmdcdn.me/x.lrc';
-  const fetch = (url) => {
+  let signed;
+  const fetch = (url, options) => {
     calls.push(url);
     if (url === file) return { status: 200, text: () => fixture.lrc };
     const home = url === 'https://zingmp3.vn/';
+    if (!home) {
+      assert.strictEqual(options.queries.id, 'abc');
+      assert.strictEqual(signed, 'ctime=' + options.queries.ctime + 'id=abcversion=x');
+    }
     return {
       status: 200,
       header: (n) => (n === 'set-cookie' ? 'zmp3_rqid=a' : home ? 'text/html' : 'application/json'),
@@ -31,14 +46,16 @@ function run(fixture) {
   const execute = new Function('Response', 'fetch', 'CryptoJS', 'localStorage', 'localConfig', code + '\nreturn execute;')(
     { success: (v) => ({ ok: v }), error: (m) => ({ error: m }) },
     fetch,
-    { SHA256: () => hash, HmacSHA512: () => hash },
+    { SHA256: (value) => { signed = value; return hash; }, HmacSHA512: () => hash },
     { getItem: () => null, setItem: () => {} },
     { getItem: () => 'x' },
   );
-  const out = execute('abc');
+  const out = execute({ id: 'abc' });
   assert.strictEqual(calls.length, file ? 3 : 2, 'no extra request');
   return out.ok;
 }
+
+assert.strictEqual(run({}), null);
 
 const fileFixture = JSON.parse(read('file.json'));
 const sentencesFixture = JSON.parse(read('sentences.json'));

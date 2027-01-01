@@ -1,0 +1,99 @@
+{
+  "cases": [
+    {
+      "script": "lyrics.search",
+      "input": {
+        "title": "Adventure of a Lifetime",
+        "artist": "Coldplay",
+        "artists": [
+          "Coldplay"
+        ],
+        "album": null,
+        "durationMs": null
+      },
+      "fake": [
+        {
+          "url": "/suggest/Coldplay%20Adventure%20of%20a%20Lifetime",
+          "body": {
+            "data": [
+              {
+                "title": "Other Song",
+                "artist": {
+                  "name": "Coldplay"
+                },
+                "album": {
+                  "title": "Other Album"
+                },
+                "duration": 210
+              },
+              {
+                "title": "Adventure of a Lifetime",
+                "artist": {
+                  "name": "Coldplay"
+                },
+                "album": {
+                  "title": "A Head Full of Dreams"
+                },
+                "duration": 263
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "v1|AC%2FDC|Back in Black"
+      },
+      "fake": [
+        {
+          "url": "/v1/AC%2FDC/Back%20in%20Black",
+          "body": {
+            "lyrics": "﻿Paroles de la chanson Back in Black par AC/DC\r\nBack in black I hit the sack\r\n"
+          }
+        }
+      ]
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "v1|AC%2FDC|Back in Black"
+      },
+      "fake": [
+        {
+          "url": "/v1/AC%2FDC/Back%20in%20Black",
+          "status": 429
+        }
+      ],
+      "error": "rateLimited"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "v1|AC%2FDC|Back in Black"
+      },
+      "fake": [
+        {
+          "url": "/v1/AC%2FDC/Back%20in%20Black",
+          "status": 500
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "v1|AC%2FDC|Back in Black"
+      },
+      "fake": [
+        {
+          "url": "/v1/AC%2FDC/Back%20in%20Black",
+          "status": 200,
+          "body": "<html>maintenance</html>"
+        }
+      ],
+      "error": "invalidResponse"
+    }
+  ]
+}

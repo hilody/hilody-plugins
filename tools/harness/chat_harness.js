@@ -357,7 +357,8 @@ function readManifest(pluginDir) {
 function createChatHarness(pluginDir, opts = {}) {
   const manifest = readManifest(pluginDir);
   const chatBlock = manifest.chat || {};
-  const entry = manifest.script && manifest.script['chat.reply'];
+  // A manifest not yet on role.verb names says "chat".
+  const entry = manifest.script && (manifest.script['chat.reply'] || manifest.script.chat);
   if (!entry) throw new Error('plugin.json has no script "chat.reply"');
   const config = opts.config || {};
   const authHeader = String(opts.authHeader || 'authorization').toLowerCase();

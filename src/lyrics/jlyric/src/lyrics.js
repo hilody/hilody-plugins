@@ -1,9 +1,10 @@
 // Fetch and parse plain text lyrics from J-Lyric.net song page.
 load('common.js');
 
-function execute(id) {
-  if (typeof id !== 'string' || id.trim().length === 0) {
-    return Response.success(null);
+function execute(input) {
+  var id = input && input.id;
+  if (typeof id !== 'string' || !id.trim()) {
+    return Response.error('Expected a non-empty song ID', { kind: 'invalidResponse' });
   }
 
   var path = id.trim();

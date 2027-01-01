@@ -7,6 +7,16 @@ const commonCode = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'src',
 const searchCode = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'src', 'lyrics', 'nhaccuatui', 'src', 'search.js'), 'utf8');
 const lyricsCode = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'src', 'lyrics', 'nhaccuatui', 'src', 'lyrics.js'), 'utf8');
 
+// A bad call must never be cached as a song without lyrics.
+{
+  const get = new Function('load', 'Response', 'fetch', lyricsCode + '\nreturn execute;')(
+    () => {}, { error: (_, options) => options, success: () => assert.fail('unexpected success') },
+    () => assert.fail('invalid input reached fetch'));
+  for (const input of [undefined, null, '123', {}, { id: null }, { id: 123 }, { id: ['123'] }, { id: '' }, { id: ' ' }]) {
+    assert.strictEqual(get(input).kind, 'invalidResponse');
+  }
+}
+
 function rc4Encrypt(text, keyStr) {
   const bytes = Buffer.from(text, 'utf8');
   const key = Buffer.from(keyStr, 'utf8');
@@ -40,6 +50,13 @@ function test(name, fn) {
   n++;
   console.log(`✓ ${name}`);
 }
+
+test('a song without lyrics returns success(null)', () => {
+  const { runScript } = require('../../harness/script_runner');
+  const { result } = runScript('lyrics/nhaccuatui', 'lyrics.js', { id: 'abc123Key' },
+    () => ({ json: { code: 224 } }));
+  assert.deepStrictEqual(result, { ok: true, data: null });
+});
 
 // 1. Test RC4 Decrypt in common.js
 test('RC4 decrypt and UTF-8 decode', () => {
@@ -96,7 +113,7 @@ test('lyrics.js successfully decrypts timed lyric', () => {
 
   const fullCode = commonCode + '\n' + lyricsCode;
   const fn = new Function(...Object.keys(g), fullCode + '\nreturn execute;')(...Object.values(g));
-  const res = fn('abc123Key');
+  const res = fn({ id: 'abc123Key' });
   assert.deepStrictEqual(res, {
     ok: {
       type: 'lrc',
@@ -134,7 +151,7 @@ test('lyrics.js fallback to content plain text', () => {
 
   const fullCode = commonCode + '\n' + lyricsCode;
   const fn = new Function(...Object.keys(g), fullCode + '\nreturn execute;')(...Object.values(g));
-  const res = fn('abc123Key');
+  const res = fn({ id: 'abc123Key' });
   assert.deepStrictEqual(res, {
     ok: {
       type: 'txt',

@@ -1,0 +1,65 @@
+{
+  "cases": [
+    {
+      "script": "lyrics.search",
+      "input": {
+        "title": "アイドル",
+        "artist": "YOASOBI",
+        "artists": [
+          "YOASOBI"
+        ]
+      },
+      "fake": [
+        {
+          "url": "/search/?Aselect=2&Bselect=3&Keyword=%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB&sort=4",
+          "body": "\n    <html><body>\n      <table><tbody class=\"songlist-table-body\">\n        <tr class=\"border-bottom\">\n          <td><a href=\"/song/240940/\"><span class=\"fw-bold songlist-title\">アイドル</span></a></td>\n          <td><a href=\"/artist/21392/\">Ivy to Fraudulent Game</a></td>\n        </tr>\n        <tr class=\"border-bottom\"><td><a href=\"/song/10001/\"><span class=\"fw-bold songlist-title\">アイドル Song 1</span></a></td><td><a href=\"/artist/1/\">Artist 1</a></td></tr>\n<tr class=\"border-bottom\"><td><a href=\"/song/10002/\"><span class=\"fw-bold songlist-title\">アイドル Song 2</span></a></td><td><a href=\"/artist/2/\">Artist 2</a></td></tr>\n<tr class=\"border-bottom\"><td><a href=\"/song/10003/\"><span class=\"fw-bold songlist-title\">アイドル Song 3</span></a></td><td><a href=\"/artist/3/\">Artist 3</a></td></tr>\n<tr class=\"border-bottom\"><td><a href=\"/song/10004/\"><span class=\"fw-bold songlist-title\">アイドル Song 4</span></a></td><td><a href=\"/artist/4/\">Artist 4</a></td></tr>\n<tr class=\"border-bottom\"><td><a href=\"/song/10005/\"><span class=\"fw-bold songlist-title\">アイドル Song 5</span></a></td><td><a href=\"/artist/5/\">Artist 5</a></td></tr>\n<tr class=\"border-bottom\"><td><a href=\"/song/10006/\"><span class=\"fw-bold songlist-title\">アイドル Song 6</span></a></td><td><a href=\"/artist/6/\">Artist 6</a></td></tr>\n<tr class=\"border-bottom\"><td><a href=\"/song/10007/\"><span class=\"fw-bold songlist-title\">アイドル Song 7</span></a></td><td><a href=\"/artist/7/\">Artist 7</a></td></tr>\n<tr class=\"border-bottom\"><td><a href=\"/song/10008/\"><span class=\"fw-bold songlist-title\">アイドル Song 8</span></a></td><td><a href=\"/artist/8/\">Artist 8</a></td></tr>\n<tr class=\"border-bottom\"><td><a href=\"/song/10009/\"><span class=\"fw-bold songlist-title\">アイドル Song 9</span></a></td><td><a href=\"/artist/9/\">Artist 9</a></td></tr>\n<tr class=\"border-bottom\"><td><a href=\"/song/10010/\"><span class=\"fw-bold songlist-title\">アイドル Song 10</span></a></td><td><a href=\"/artist/10/\">Artist 10</a></td></tr>\n<tr class=\"border-bottom\"><td><a href=\"/song/10011/\"><span class=\"fw-bold songlist-title\">アイドル Song 11</span></a></td><td><a href=\"/artist/11/\">Artist 11</a></td></tr>\n<tr class=\"border-bottom\"><td><a href=\"/song/10012/\"><span class=\"fw-bold songlist-title\">アイドル Song 12</span></a></td><td><a href=\"/artist/12/\">Artist 12</a></td></tr>\n<tr class=\"border-bottom\"><td><a href=\"/song/10013/\"><span class=\"fw-bold songlist-title\">アイドル Song 13</span></a></td><td><a href=\"/artist/13/\">Artist 13</a></td></tr>\n<tr class=\"border-bottom\"><td><a href=\"/song/10014/\"><span class=\"fw-bold songlist-title\">アイドル Song 14</span></a></td><td><a href=\"/artist/14/\">Artist 14</a></td></tr>\n<tr class=\"border-bottom\"><td><a href=\"/song/10015/\"><span class=\"fw-bold songlist-title\">アイドル Song 15</span></a></td><td><a href=\"/artist/15/\">Artist 15</a></td></tr>\n      </tbody></table>\n      <table><tbody class=\"songlist-table-body\">\n        <tr class=\"border-bottom\"><td><a href=\"/song/10016/\"><span class=\"fw-bold songlist-title\">アイドル Song 16</span></a></td><td><a href=\"/artist/16/\">Artist 16</a></td></tr>\n<tr class=\"border-bottom\"><td><a href=\"/song/10017/\"><span class=\"fw-bold songlist-title\">アイドル Song 17</span></a></td><td><a href=\"/artist/17/\">Artist 17</a></td></tr>\n<tr class=\"border-bottom\"><td><a href=\"/song/10018/\"><span class=\"fw-bold songlist-title\">アイドル Song 18</span></a></td><td><a href=\"/artist/18/\">Artist 18</a></td></tr>\n<tr class=\"border-bottom\"><td><a href=\"/song/10019/\"><span class=\"fw-bold songlist-title\">アイドル Song 19</span></a></td><td><a href=\"/artist/19/\">Artist 19</a></td></tr>\n<tr class=\"border-bottom\"><td><a href=\"/song/10020/\"><span class=\"fw-bold songlist-title\">アイドル Song 20</span></a></td><td><a href=\"/artist/20/\">Artist 20</a></td></tr>\n<tr class=\"border-bottom\"><td><a href=\"/song/10021/\"><span class=\"fw-bold songlist-title\">アイドル Song 21</span></a></td><td><a href=\"/artist/21/\">Artist 21</a></td></tr>\n<tr class=\"border-bottom\"><td><a href=\"/song/10022/\"><span class=\"fw-bold songlist-title\">アイドル Song 22</span></a></td><td><a href=\"/artist/22/\">Artist 22</a></td></tr>\n<tr class=\"border-bottom\"><td><a href=\"/song/10023/\"><span class=\"fw-bold songlist-title\">アイドル Song 23</span></a></td><td><a href=\"/artist/23/\">Artist 23</a></td></tr>\n<tr class=\"border-bottom\"><td><a href=\"/song/10024/\"><span class=\"fw-bold songlist-title\">アイドル Song 24</span></a></td><td><a href=\"/artist/24/\">Artist 24</a></td></tr>\n<tr class=\"border-bottom\"><td><a href=\"/song/10025/\"><span class=\"fw-bold songlist-title\">アイドル Song 25</span></a></td><td><a href=\"/artist/25/\">Artist 25</a></td></tr>\n        <tr class=\"border-bottom\">\n          <td><a href=\"/song/335761/\"><span class=\"fw-bold songlist-title\">アイドル</span></a></td>\n          <td><a href=\"/artist/28370/\">YOASOBI</a></td>\n        </tr>\n        <tr class=\"border-bottom\">\n          <td><a href=\"/song/335761/\"><span class=\"fw-bold songlist-title\">アイドル</span></a></td>\n          <td><a href=\"/artist/28370/\">YOASOBI</a></td>\n        </tr>\n      </tbody></table>\n    </body></html>\n  "
+        }
+      ]
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "335761"
+      },
+      "fake": [
+        {
+          "url": "/song/335761/",
+          "body": "\n    <!DOCTYPE html><html><body>\n      <div id=\"kashi_area\" itemprop=\"text\">﻿青い箱が七つ<br />小さな窓が三つ<br /><br />I won&#039;t &amp; &quot;you&quot;　ずっと<br /><br /><br />紙の猫を数えた<br /></div>\n    </body></html>\n  "
+        }
+      ]
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "335761"
+      },
+      "fake": [
+        {
+          "url": "/song/335761/",
+          "status": 429
+        }
+      ],
+      "error": "rateLimited"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "335761"
+      },
+      "fake": [
+        {
+          "url": "/song/335761/",
+          "status": 500
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "bad-id"
+      },
+      "error": "invalidResponse"
+    }
+  ]
+}

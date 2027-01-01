@@ -9,6 +9,16 @@ const commonCode = fs.readFileSync(path.join(DIR, 'src', 'common.js'), 'utf8');
 const searchCode = fs.readFileSync(path.join(DIR, 'src', 'search.js'), 'utf8');
 const lyricsCode = fs.readFileSync(path.join(DIR, 'src', 'lyrics.js'), 'utf8');
 
+// A bad call must never be cached as a song without lyrics.
+{
+  const get = new Function('load', 'Response', 'fetch', lyricsCode + '\nreturn execute;')(
+    () => {}, { error: (_, options) => options, success: () => assert.fail('unexpected success') },
+    () => assert.fail('invalid input reached fetch'));
+  for (const input of [undefined, null, '123', {}, { id: null }, { id: 123 }, { id: ['123'] }, { id: '' }, { id: ' ' }]) {
+    assert.strictEqual(get(input).kind, 'invalidResponse');
+  }
+}
+
 const Response = {
   success: (data) => ({ ok: data === undefined ? null : data }),
   error: (message, options) => ({ error: String(message), ...(options || {}) }),
@@ -40,12 +50,16 @@ const t = (name, f) => {
   }
 };
 
-t('plugin manifest structure and hosts', () => {
+t('a song without lyrics returns success(null)', () => {
+  const mod = loadModule(lyricsCode, { fetch: () => mockResponse(200, '<html></html>') });
+  assert.deepStrictEqual(mod.execute({ id: '2691/song' }), { ok: null });
+});
+
+t('plugin manifest structure', () => {
   assert.strictEqual(manifest.metadata.name, 'Hợp Âm Chuẩn');
-  assert.strictEqual(manifest.metadata.type, 'lyrics');
-  assert.ok(manifest.metadata.hosts.includes('hopamchuan.com'));
-  assert.strictEqual(manifest.script.search, 'search.js');
-  assert.strictEqual(manifest.script.lyrics, 'lyrics.js');
+  assert.strictEqual(manifest.metadata.usesAi, undefined);
+  assert.strictEqual(manifest.script['lyrics.search'], 'search.js');
+  assert.strictEqual(manifest.script['lyrics.get'], 'lyrics.js');
   assert.strictEqual(manifest.config.showChords.default, true);
 });
 
@@ -106,7 +120,7 @@ t('lyrics extracts chord annotations by default', () => {
   `;
   const fetch = () => mockResponse(200, samplePage);
   const mod = loadModule(lyricsCode, { fetch, config: { showChords: true } });
-  const res = mod.execute('2691/con-mua-ngang-qua');
+  const res = mod.execute({ id: '2691/con-mua-ngang-qua' });
 
   assert.strictEqual(res.ok.type, 'txt');
   assert.ok(res.ok.data.includes('Cơn mưa ngang [Am]qua…..'));
@@ -127,7 +141,7 @@ t('lyrics strips chords when showChords is false', () => {
   `;
   const fetch = () => mockResponse(200, samplePage);
   const mod = loadModule(lyricsCode, { fetch, config: { showChords: false } });
-  const res = mod.execute('2691/con-mua-ngang-qua');
+  const res = mod.execute({ id: '2691/con-mua-ngang-qua' });
 
   assert.strictEqual(res.ok.type, 'txt');
   assert.ok(res.ok.data.includes('Cơn mưa ngang qua…..'));
@@ -136,4 +150,4 @@ t('lyrics strips chords when showChords is false', () => {
   assert.ok(!res.ok.data.includes('[F]'));
 });
 
-console.log(`Passed ${n}/4 tests.`);
+console.log(`Passed ${n} tests.`);

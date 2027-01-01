@@ -1,6 +1,6 @@
 // lyrics.js: the lyrics of one NetEase song.
 //
-// input is the `id` string of a search result. Returns
+// input.id is the identifier string of a search result. Returns
 //   null                        the song has no lyrics
 //   {instrumental: true}        the song has no words
 //   {data, type: 'lrc'|'txt'}   synced or plain text
@@ -33,12 +33,16 @@ var PURE_MUSIC = /^(此歌曲为没有填词的)?纯音乐[，,]\s*请(您)?欣�
 var TIME_TAG = /\[(\d{1,3}:\d{1,2}(?:[.:]\d{1,3})?)(?:-\d+)?\]/g;
 var META_LINE = /^\[[a-z]+:.*\]$/i;
 
-function execute(id) {
+function execute(input) {
+  var id = input && input.id;
+  if (typeof id !== 'string' || !id.trim()) {
+    return Response.error('Expected a non-empty song ID', { kind: 'invalidResponse' });
+  }
   // An id that is not digits cannot come from search.js: a bug, so an error.
-  if (!/^\d{1,20}$/.test(String(id))) {
+  if (!/^\d{1,20}$/.test(id)) {
     return invalidResponse('the id is not a NetEase song id');
   }
-  var got = neteaseGet('/api/song/lyric', { id: String(id), rv: -1, lv: -1, tv: -1, kv: -1 });
+  var got = neteaseGet('/api/song/lyric', { id: id, rv: -1, lv: -1, tv: -1, kv: -1 });
   if (got.failure) return got.failure;
 
   var json = got.json;
@@ -91,7 +95,7 @@ function execute(id) {
     // there, or a hang (short timeout), leaves the answer above as it is.
     try {
       var v1 = neteaseGet('/api/song/lyric/v1',
-        { id: String(id), cp: false, lv: 0, tv: 0, rv: 0, kv: 0, yv: 0, ytv: 0, yrv: 0 }, 5000);
+        { id: id, cp: false, lv: 0, tv: 0, rv: 0, kv: 0, yv: 0, ytv: 0, yrv: 0 }, 5000);
       var yrc = v1.json && v1.json.yrc && v1.json.yrc.lyric;
       if (typeof yrc === 'string') {
         var tagged = addWordTimes(text, parseYrc(yrc));

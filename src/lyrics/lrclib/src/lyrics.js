@@ -1,13 +1,14 @@
 // lyrics.js: fetch lyrics for one LRCLIB track ID.
 //
-// execute(id) → Response.success({ data, type, instrumental? }) | Response.success(null)
+// execute({id}) → Response.success({ data, type, instrumental? }) | Response.success(null)
 load('common.js');
 
-function execute(id) {
-  var idStr = String(id == null ? '' : id).trim();
-  if (!idStr) {
-    return Response.error('LRCLIB: missing track ID', { kind: 'invalidResponse' });
+function execute(input) {
+  var id = input && input.id;
+  if (typeof id !== 'string' || !id.trim()) {
+    return Response.error('Expected a non-empty song ID', { kind: 'invalidResponse' });
   }
+  var idStr = id.trim();
 
   var res = lrclibGet('/get/' + encodeURIComponent(idStr));
   if (res.notFound) {

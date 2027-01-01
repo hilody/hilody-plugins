@@ -13,8 +13,9 @@ const PICTURES = ['nicovideo.cdn.nimg.jp', 'i.ytimg.com', 'i1.ytimg.com', 'i0.hd
 const plugins = SITES.map(([slug, name, host]) => ({ slug, name, host, ...plugin(slug, [host, ...PICTURES]) }));
 
 test('the three files differ in the site only', () => {
+  // Code only: each file's comments may say how its own manifest looks.
   const [first, ...rest] = plugins.map((p) =>
-    p.code.replace(/^\/\/ \S+: the public API of \S+\n/, '').replace(`'https://${p.host}/api/songs'`, "''").replace(`var SITE = '${p.name}'`, ''));
+    p.code.replace(/^\s*\/\/.*\n/gm, '').replace(`'https://${p.host}/api/songs'`, "''").replace(`var SITE = '${p.name}'`, ''));
   for (const other of rest) assert.strictEqual(other, first);
 });
 

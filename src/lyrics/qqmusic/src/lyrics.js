@@ -1,11 +1,15 @@
 // lyrics.js: the lyrics of one QQ Music song.
 //
-// input is the `id` (songmid) string of a search result. Returns null (no lyrics),
+// input.id is the identifier (songmid) of a search result. Returns null (no lyrics),
 // {instrumental: true}, or {data, type: 'lrc'|'txt'}.
 load('common.js');
 
-function execute(id) {
-  var mid = String(id).trim();
+function execute(input) {
+  var id = input && input.id;
+  if (typeof id !== 'string' || !id.trim()) {
+    return Response.error('Expected a non-empty song ID', { kind: 'invalidResponse' });
+  }
+  var mid = id.trim();
   if (!/^[A-Za-z0-9_-]{1,64}$/.test(mid)) {
     return invalidResponse('the id is not a QQ Music song mid');
   }

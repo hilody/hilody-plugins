@@ -1,6 +1,6 @@
 // lyrics.js: the lyrics of one NhacCuaTui song.
 //
-// input is the `id` (key) of a search result. Returns null (no lyrics) or
+// input.id is the identifier (key) of a search result. Returns null (no lyrics) or
 // {data, type: 'lrc'|'txt'}. Sources, best first: the encrypted .lrc file,
 // then the plain text content field.
 load('common.js');
@@ -9,11 +9,15 @@ var CREDIT = /^(bài hát|ca sĩ|sáng tác|nhạc sĩ|tác giả|trình bày|th
 var TIME_TAG = /\[\d{1,3}:\d{1,2}(?:[.:]\d{1,3})?\]/g;
 var META_LINE = /^\[[a-z]+:.*\]$/i;
 
-function execute(id) {
-  if (!/^[A-Za-z0-9_-]{1,64}$/.test(String(id))) {
+function execute(input) {
+  var id = input && input.id;
+  if (typeof id !== 'string' || !id.trim()) {
+    return Response.error('Expected a non-empty song ID', { kind: 'invalidResponse' });
+  }
+  if (!/^[A-Za-z0-9_-]{1,64}$/.test(id)) {
     return invalidResponse('the id is not a NhacCuaTui song key');
   }
-  var got = nctGet('/api/v1/song/lyric/detail', { songKey: String(id) });
+  var got = nctGet('/api/v1/song/lyric/detail', { songKey: id });
   if (got.failure) return got.failure;
   if (got.empty || !got.data) return Response.success(null);
   var data = got.data;

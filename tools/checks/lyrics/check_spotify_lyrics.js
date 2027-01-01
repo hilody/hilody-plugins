@@ -11,6 +11,16 @@ const commonCode = fs.readFileSync(path.join(pluginDir, 'src', 'common.js'), 'ut
 const searchCode = fs.readFileSync(path.join(pluginDir, 'src', 'search.js'), 'utf8');
 const lyricsCode = fs.readFileSync(path.join(pluginDir, 'src', 'lyrics.js'), 'utf8');
 
+// A bad call must never be cached as a song without lyrics.
+{
+  const get = new Function('load', 'Response', 'fetch', lyricsCode + '\nreturn execute;')(
+    () => {}, { error: (_, options) => options, success: () => assert.fail('unexpected success') },
+    () => assert.fail('invalid input reached fetch'));
+  for (const input of [undefined, null, '123', {}, { id: null }, { id: 123 }, { id: ['123'] }, { id: '' }, { id: ' ' }]) {
+    assert.strictEqual(get(input).kind, 'invalidResponse');
+  }
+}
+
 // The CryptoJS bundled in the app, from HILODY_APP or ../hilody-community.
 const app = path.resolve(process.env.HILODY_APP || path.join(__dirname, '../../../../hilody-community'));
 const cryptoJsCode = fs.readFileSync(path.join(app, 'rust/crates/hilody_plugin_runtime/src/js/crypto-js.min.js'), 'utf8');
@@ -29,15 +39,11 @@ function assertJsonEqual(actual, expected) {
 // 1. Manifest structure check
 test('plugin.json structure and fields', () => {
   assert.strictEqual(manifest.metadata.apiVersion, 1);
-  assert.strictEqual(manifest.metadata.type, 'lyrics');
+  assert.strictEqual(manifest.metadata.usesAi, undefined);
   assert.strictEqual(manifest.metadata.name, 'Spotify');
   assert.strictEqual(typeof manifest.metadata.version, 'number');
-  assert.ok(Array.isArray(manifest.metadata.hosts));
-  assert.ok(manifest.metadata.hosts.includes('open.spotify.com'));
-  assert.ok(manifest.metadata.hosts.includes('api-partner.spotify.com'));
-  assert.ok(manifest.metadata.hosts.includes('spclient.wg.spotify.com'));
-  assert.strictEqual(manifest.script.search, 'search.js');
-  assert.strictEqual(manifest.script.lyrics, 'lyrics.js');
+  assert.strictEqual(manifest.script['lyrics.search'], 'search.js');
+  assert.strictEqual(manifest.script['lyrics.get'], 'lyrics.js');
   assert.ok(manifest.config && manifest.config.spDc);
   assert.strictEqual(manifest.config.spDc.format, 'text');
 });
@@ -148,9 +154,14 @@ test('missing sp_dc handling in search and lyrics', () => {
   assert.ok(searchRes.message.includes('sp_dc'));
 
   vm.runInContext(lyricsCode, sandbox);
-  const lyricsRes = sandbox.execute('track_123');
+  const lyricsRes = sandbox.execute({ id: 'track_123' });
   assert.strictEqual(lyricsRes.ok, false);
-  assert.ok(lyricsRes.message.includes('sp_dc'));
+  for (const result of [searchRes, lyricsRes]) {
+    assert.strictEqual(result.kind, 'auth');
+    assert.match(result.message, /Kho plugin > Đã cài > Spotify > Chi tiết/);
+    assert.match(result.message, /bật "Dùng tài khoản đã đăng nhập".*sp_dc.*Cài đặt của plugin/);
+    assert.ok(result.message.indexOf('Dùng tài khoản đã đăng nhập') < result.message.indexOf('sp_dc'));
+  }
 });
 
 // 4. search.js candidate mapping
@@ -267,7 +278,7 @@ test('lyrics.js executes and formats color-lyrics response', () => {
   vm.runInContext(lyricsCode, sandbox);
 
   // Case A: Valid lyrics
-  const resValid = sandbox.execute('track1');
+  const resValid = sandbox.execute({ id: 'track1' });
   assert.strictEqual(resValid.ok, true);
   assertJsonEqual(resValid.data, {
     data: '[00:13.42] Yesterday\n[00:17.25] All my troubles seemed so far away',
@@ -275,7 +286,7 @@ test('lyrics.js executes and formats color-lyrics response', () => {
   });
 
   // Case B: 404 Not Found
-  const res404 = sandbox.execute('track_404');
+  const res404 = sandbox.execute({ id: 'track_404' });
   assert.strictEqual(res404.ok, true);
   assert.strictEqual(res404.data, null);
 });
@@ -326,6 +337,7 @@ test('the switch on without a sign-in is an auth error, never the typed cookie',
     const { failure } = sandbox.getSpotifyToken(false);
     assert.strictEqual(failure.kind, 'auth');
     assert.ok(failure.message.includes('đăng nhập'));
+    assert.match(failure.message, /Mở trong app.*tắt "Dùng tài khoản đã đăng nhập".*sp_dc.*Cài đặt của plugin/);
     assert.strictEqual(calls.length, 1);
     assert.ok(!JSON.stringify(calls).includes('typed_secret'));
   }

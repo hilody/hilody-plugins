@@ -18,6 +18,8 @@ function takesObject(plugin, file, input) {
 
 function runScript(plugin, script, input, answer, { config = {}, storage = {}, globals = {} } = {}) {
   const calls = [];
+  // For checks of single answers, which are not told whose they are.
+  module.exports.lastSlug = path.basename(plugin);
   takesObject(plugin, script, input);
   const sandbox = {
     Response: {

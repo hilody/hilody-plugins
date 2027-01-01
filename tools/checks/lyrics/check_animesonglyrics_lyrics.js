@@ -9,6 +9,16 @@ const commonCode = fs.readFileSync(path.join(DIR, 'src', 'common.js'), 'utf8');
 const searchCode = fs.readFileSync(path.join(DIR, 'src', 'search.js'), 'utf8');
 const lyricsCode = fs.readFileSync(path.join(DIR, 'src', 'lyrics.js'), 'utf8');
 
+// A bad call must never be cached as a song without lyrics.
+{
+  const get = new Function('load', 'Response', 'fetch', lyricsCode + '\nreturn execute;')(
+    () => {}, { error: (_, options) => options, success: () => assert.fail('unexpected success') },
+    () => assert.fail('invalid input reached fetch'));
+  for (const input of [undefined, null, '123', {}, { id: null }, { id: 123 }, { id: ['123'] }, { id: '' }, { id: ' ' }]) {
+    assert.strictEqual(get(input).kind, 'invalidResponse');
+  }
+}
+
 const Response = {
   success: (data) => ({ ok: data === undefined ? null : data }),
   error: (message, options) => ({ error: String(message), ...(options || {}) }),
@@ -42,12 +52,16 @@ const t = (name, f) => {
   }
 };
 
-t('plugin manifest structure and hosts', () => {
+t('a song without lyrics returns success(null)', () => {
+  const mod = loadModule(lyricsCode, { fetch: () => mockResponse(404, '') });
+  assert.deepStrictEqual(mod.execute({ id: 'a/b' }), { ok: null });
+});
+
+t('plugin manifest structure', () => {
   assert.strictEqual(manifest.metadata.name, 'Anime Song Lyrics');
-  assert.strictEqual(manifest.metadata.type, 'lyrics');
-  assert.ok(manifest.metadata.hosts.includes('www.animesonglyrics.com'));
-  assert.strictEqual(manifest.script.search, 'search.js');
-  assert.strictEqual(manifest.script.lyrics, 'lyrics.js');
+  assert.strictEqual(manifest.metadata.usesAi, undefined);
+  assert.strictEqual(manifest.script['lyrics.search'], 'search.js');
+  assert.strictEqual(manifest.script['lyrics.get'], 'lyrics.js');
 });
 
 t('search parses song list items and extracts artist/title', () => {
@@ -72,7 +86,7 @@ t('original with matching Romaji, even for retired preferences', () => {
   const read = (jp, rom, preferredSection = 'romaji') => {
     const html = '<div class="englishlyrics-sbs">Paper</div>' +
       '<div class="kanjilyrics-sbs">' + jp + '</div><div class="romajilyrics-sbs">' + rom + '</div>';
-    return loadModule(lyricsCode, { fetch: () => mockResponse(200, html), config: { preferredSection } }).execute('a/b').ok;
+    return loadModule(lyricsCode, { fetch: () => mockResponse(200, html), config: { preferredSection } }).execute({ id: 'a/b' }).ok;
   };
   for (const pref of ['romaji', 'english', 'all']) {
     assert.deepStrictEqual(read('<odd>紙</odd><br>箱', 'kami<br>hako', pref),

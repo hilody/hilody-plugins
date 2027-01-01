@@ -1,0 +1,71 @@
+{
+  "cases": [
+    {
+      "script": "lyrics.search",
+      "input": {
+        "title": "Song",
+        "artist": "Artist"
+      },
+      "fake": [
+        {
+          "url": "/api/GetPetitLyricsData.php",
+          "body": "<?xml version='1.0' encoding='UTF-8' ?>\n<response>\n  <status>00000000</status>\n  <songs>\n    <matchedCount>2</matchedCount>\n    <returnedCount>2</returnedCount>\n    <song>\n      <lyricsId>101</lyricsId>\n      <title>Song &amp; One</title>\n      <artist>Artist &apos;A&apos;</artist>\n      <album>Album &quot;X&quot;</album>\n      <duration>180000</duration>\n      <lyricsType>3</lyricsType>\n      <lyricsData>PHdzeT48bGluZT48bGluZXN0cmluZz5TYW1wbGUgTHlyaWNzIExpbmU8L2xpbmVzdHJpbmc+PHdvcmQ+PHN0YXJ0dGltZT4yMDAwPC9zdGFydHRpbWU+PC93b3JkPjwvbGluZT48L3dzeT4=</lyricsData>\n    </song>\n    <song>\n      <lyricsId>102</lyricsId>\n      <title>Song Two</title>\n      <artist>Artist B</artist>\n      <duration>210000</duration>\n      <lyricsType>1</lyricsType>\n      <lyricsData>someData</lyricsData>\n    </song>\n  </songs>\n</response>",
+          "method": "POST"
+        }
+      ]
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "101"
+      },
+      "fake": [
+        {
+          "url": "/api/GetPetitLyricsData.php",
+          "body": "<?xml version='1.0' encoding='UTF-8' ?>\n<response>\n  <status>00000000</status>\n  <songs>\n    <song>\n      <lyricsId>101</lyricsId>\n      <title>Song Title</title>\n      <artist>Artist Name</artist>\n      <lyricsType>3</lyricsType>\n      <lyricsData>PHdzeT48bGluZT48bGluZXN0cmluZz5MaW5lIGZyb20gbHlyaWNzLmpzPC9saW5lc3RyaW5nPjx3b3JkPjxzdGFydHRpbWU+MzUwMDwvc3RhcnR0aW1lPjwvd29yZD48L2xpbmU+PC93c3k+</lyricsData>\n    </song>\n  </songs>\n</response>",
+          "method": "POST"
+        }
+      ]
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "101"
+      },
+      "fake": [
+        {
+          "url": "/api/GetPetitLyricsData.php",
+          "status": 429
+        }
+      ],
+      "error": "rateLimited"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "101"
+      },
+      "fake": [
+        {
+          "url": "/api/GetPetitLyricsData.php",
+          "status": 500
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "101"
+      },
+      "fake": [
+        {
+          "url": "/api/GetPetitLyricsData.php",
+          "status": 200,
+          "body": "<html>maintenance</html>"
+        }
+      ],
+      "error": "invalidResponse"
+    }
+  ]
+}

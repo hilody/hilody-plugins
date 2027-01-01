@@ -24,6 +24,7 @@
 const fs = require('fs');
 const path = require('path');
 const { runScript } = require('./source_harness');
+const scriptRunner = require('./script_runner');
 // The rules of the contract come from the skill's two tools; what is only this
 // repository's (subtitles, artist text, genres, paging) is below.
 const {
@@ -34,6 +35,11 @@ const { mediaUrl, MAX_ID: MAX_ID_RUNES, MAX_DURATION_MS } = require('../../skill
 const SRC_ROOT = path.join(__dirname, '..', '..', 'src');
 
 const SCRIPT_NAME = /^[A-Za-z0-9_.-]{1,64}$/;
+// The app's names in a manifest not yet on role.verb names.
+const OLD_SCRIPTS = ['search', 'stream', 'lyrics', 'autocomplete', 'home', 'genre', 'album', 'playlist',
+  'artist', 'related', 'resolve'];
+/** Such a manifest still sends the earlier answer forms. */
+const isOld = (manifest) => !Object.keys(manifest.script || {}).some((k) => k.includes('.'));
 
 // As the app's readers count them.
 const MAX_PAGE_CARDS = 200;
@@ -72,6 +78,7 @@ function readManifest(slug) {
   );
   const meta = manifest.metadata || {};
   activeSource = String(meta.name || manifest.name || '');
+  activeOld = isOld(manifest);
   return manifest;
 }
 
@@ -89,7 +96,8 @@ function resolveScript(manifest, name) {
     key = keys[0];
   }
   // Names with a dot are the app's, and so are their files.
-  if (Object.keys(scripts).some((k) => k.includes('.') && scripts[k] === scripts[key])) return null;
+  const apps = (k) => (isOld(manifest) ? OLD_SCRIPTS.includes(k) : k.includes('.'));
+  if (Object.keys(scripts).some((k) => apps(k) && scripts[k] === scripts[key])) return null;
   return key;
 }
 
@@ -170,9 +178,11 @@ function artistListProblem(card) {
   return null;
 }
 let activeSource = '';
-// Sources whose upstream API genuinely omits creator/country on some records (the app falls back to "Không rõ nghệ sĩ").
-const MISSING_ARTIST_OPT_OUT = new Set(['archive-source']);
+// Sources where some records really have no creator (the app falls back to "Không rõ nghệ sĩ"):
+// upstream omits it, or the user's own files lack the tag.
+const MISSING_ARTIST_OPT_OUT = new Set(['archive-source', 'jellyfin']);
 let activeSlug = '';
+let activeOld = false;
 
 function artworkHostProblem(url) {
   return mediaUrl(url, true) ? null : 'invalid artworkUrl (printable ASCII, no user info, http only locally)';
@@ -234,7 +244,7 @@ function checkCard(card, where, problems) {
     }
   }
   const artist = typeof card.artist === 'string' ? card.artist.trim() : '';
-  if (isTrack && !artist && !MISSING_ARTIST_OPT_OUT.has(activeSlug)) {
+  if (isTrack && !artist && !MISSING_ARTIST_OPT_OUT.has(activeSlug || scriptRunner.lastSlug)) {
     problems.push(`${where}: track card missing artist`);
   }
   if (artist) {
@@ -243,7 +253,7 @@ function checkCard(card, where, problems) {
   }
   const lp = artistListProblem(card);
   if (lp) problems.push(`${where}: ${lp}`);
-  const album = albumShapeProblem(card);
+  const album = !activeOld && albumShapeProblem(card);
   if (album) problems.push(`${where}: ${album}`);
   if (card.subtitle != null) {
     const sub = typeof card.subtitle === 'string' ? card.subtitle.trim() : '';
@@ -355,7 +365,7 @@ function checkPage(page, inputNext, pageLabel, problems, { detail = false } = {}
   }
   const sections = page.sections;
   const items = page.items;
-  if (!detail && pageShapeProblem(page)) problems.push(`${pageLabel}: ${pageShapeProblem(page)}`);
+  if (!detail && !activeOld && pageShapeProblem(page)) problems.push(`${pageLabel}: ${pageShapeProblem(page)}`);
   if (sections != null && !Array.isArray(sections)) {
     problems.push(`${pageLabel}: sections must be an array`);
     return [];
@@ -389,7 +399,7 @@ function checkPage(page, inputNext, pageLabel, problems, { detail = false } = {}
         problems.push(`${pageLabel} section ${i + 1}: no items (lazy sections are not checked here)`);
         continue;
       }
-      const more = moreShapeProblem(s.more);
+      const more = !activeOld && moreShapeProblem(s.more);
       if (more) problems.push(`${pageLabel} section ${i + 1}: ${more}`);
       const part = checkCardList(s.items, `${pageLabel} section ${i + 1}`, problems);
       ids.push(...part);
@@ -615,9 +625,10 @@ function validateDetail(slug, id, opts = {}) {
     return { problems: [`${script} failed: ${page && page.message}`], data: null };
   }
   const data = page.data;
-  const shape = detailShapeProblem(data, null);
+  const shape = !activeOld && detailShapeProblem(data, null);
   if (shape) problems.push(`${script}: ${shape}`);
-  const header = data.info || {};
+  // The earlier form may be flat: the header at the top, the list in "items".
+  const header = data.info || (activeOld ? data : {});
   const title = typeof header.title === 'string' ? header.title.trim() : '';
   if (!title || runes(title) > MAX_TITLE_RUNES) problems.push(`${script}: header title must be 1 to ${MAX_TITLE_RUNES} characters`);
   if (header.subtitle != null) {
@@ -633,7 +644,7 @@ function validateDetail(slug, id, opts = {}) {
     if (hp) problems.push(`${script}: ${hp}`);
   }
   if (typeof header.description === 'string' && runes(header.description) > 5000) problems.push(`${script}: description over 5000 characters (the app cuts it)`);
-  const ids = checkPage({ sections: data.sections || [], items: data.tracks }, null, script, problems, { detail: true });
+  const ids = checkPage({ sections: data.sections || [], items: data.tracks ?? (activeOld ? data.items : undefined) }, null, script, problems, { detail: true });
   if (!ids.length) problems.push(`${script}: no card`);
 
   const mores = [];
@@ -929,7 +940,7 @@ function checkLyricsResult(data, where, problems) {
 function validateLyrics(slug, trackId, opts = {}) {
   const deadlineSec = opts.deadlineSec || 30;
   const manifest = readManifest(slug);
-  const scriptFile = manifest.script && manifest.script['music.lyrics'];
+  const scriptFile = manifest.script && manifest.script[activeOld ? 'lyrics' : 'music.lyrics'];
   const problems = [];
   if (!scriptFile) {
     problems.push(`${slug}: manifest script "music.lyrics" is not declared`);

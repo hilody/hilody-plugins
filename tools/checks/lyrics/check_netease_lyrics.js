@@ -8,6 +8,16 @@ const { runScript } = require('../../harness/script_runner');
 const src = path.join(__dirname, '..', '..', '..', 'src', 'lyrics', 'netease', 'src', 'lyrics.js');
 const code = fs.readFileSync(src, 'utf8');
 
+// A bad call must never be cached as a song without lyrics.
+{
+  const get = new Function('load', 'Response', 'fetch', code + '\nreturn execute;')(
+    () => {}, { error: (_, options) => options, success: () => assert.fail('unexpected success') },
+    () => assert.fail('invalid input reached fetch'));
+  for (const input of [undefined, null, '123', {}, { id: null }, { id: 123 }, { id: ['123'] }, { id: '' }, { id: ' ' }]) {
+    assert.strictEqual(get(input).kind, 'invalidResponse');
+  }
+}
+
 // `old` and `v1` are what neteaseGet gives per endpoint; a function may throw.
 function serve({ old, v1 }, calls = []) {
   const Response = {
@@ -28,7 +38,7 @@ function serve({ old, v1 }, calls = []) {
     },
   };
   const fn = new Function(...Object.keys(g), code + '\nreturn execute;')(...Object.values(g));
-  return fn('1');
+  return fn({ id: '1' });
 }
 const run = (json) => serve({ old: { json }, v1: { json } });
 const lrc = (lyric, extra = {}) => ({ code: 200, lrc: { version: 1, lyric }, ...extra });
@@ -253,7 +263,7 @@ t('search.js and lyrics.js run through common.js, down to fetch', () => {
     { id: '126', title: 'T', artist: 'A', durationMs: 201000 },
     { id: '127', title: 'T', artist: 'A', durationMs: 201000, artworkUrl: other + '&param=200y200' },
   ]);
-  const text = runScript('lyrics/netease', 'lyrics.js', found.result.data[0].id, reply);
+  const text = runScript('lyrics/netease', 'lyrics.js', { id: found.result.data[0].id }, reply);
   assert.strictEqual(text.calls[0].options.queries.id, '123');
   assert.deepStrictEqual(text.result.data, { type: 'lrc', data: '[00:01.00]a' });
   const down = runScript('lyrics/netease', 'search.js', { title: 'T' }, () => ({ status: 500, text: '' }));

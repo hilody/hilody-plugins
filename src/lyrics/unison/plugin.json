@@ -1,12 +1,8 @@
 {
   "metadata": {
     "apiVersion": 1,
-    "type": "lyrics",
     "name": "Unison",
     "version": 6,
-    "hosts": [
-      "unison.betterlyrics.org"
-    ],
     "webPage": "https://unison.betterlyrics.org/",
     "languages": [
       "*"
@@ -15,8 +11,8 @@
     "description": "Community lyrics with inline and Apple TTML readings."
   },
   "script": {
-    "search": "search.js",
-    "lyrics": "lyrics.js"
+    "lyrics.search": "search.js",
+    "lyrics.get": "lyrics.js"
   },
   "lyrics": {
     "synced": true,

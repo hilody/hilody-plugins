@@ -1,9 +1,10 @@
 // Fetch and parse lyrics from Color Coded Lyrics (colorcodedlyrics.com).
 load('common.js');
 
-function execute(id) {
-  if (typeof id !== 'string' || id.trim().length === 0) {
-    return Response.success(null);
+function execute(input) {
+  var id = input && input.id;
+  if (typeof id !== 'string' || !id.trim()) {
+    return Response.error('Expected a non-empty song ID', { kind: 'invalidResponse' });
   }
 
   var postId = id.trim();

@@ -9,6 +9,16 @@ const commonCode = fs.readFileSync(path.join(DIR, 'src', 'common.js'), 'utf8');
 const searchCode = fs.readFileSync(path.join(DIR, 'src', 'search.js'), 'utf8');
 const lyricsCode = fs.readFileSync(path.join(DIR, 'src', 'lyrics.js'), 'utf8');
 
+// A bad call must never be cached as a song without lyrics.
+{
+  const get = new Function('load', 'Response', 'fetch', lyricsCode + '\nreturn execute;')(
+    () => {}, { error: (_, options) => options, success: () => assert.fail('unexpected success') },
+    () => assert.fail('invalid input reached fetch'));
+  for (const input of [undefined, null, '123', {}, { id: null }, { id: 123 }, { id: ['123'] }, { id: '' }, { id: ' ' }]) {
+    assert.strictEqual(get(input).kind, 'invalidResponse');
+  }
+}
+
 const Response = {
   success: (data) => ({ ok: data === undefined ? null : data }),
   error: (message, options) => ({ error: String(message), ...(options || {}) }),
@@ -41,12 +51,16 @@ const t = (name, f) => {
   }
 };
 
-t('plugin manifest structure and hosts', () => {
+t('a song without lyrics returns success(null)', () => {
+  const mod = loadModule(lyricsCode, { fetch: () => mockResponse(200, { parse: { wikitext: { '*': 'No lyrics table' } } }) });
+  assert.deepStrictEqual(mod.execute({ id: '3' }), { ok: null });
+});
+
+t('plugin manifest structure', () => {
   assert.strictEqual(manifest.metadata.name, 'Vocaloid Lyrics Wiki');
-  assert.strictEqual(manifest.metadata.type, 'lyrics');
-  assert.ok(manifest.metadata.hosts.includes('vocaloidlyrics.miraheze.org'));
-  assert.strictEqual(manifest.script.search, 'search.js');
-  assert.strictEqual(manifest.script.lyrics, 'lyrics.js');
+  assert.strictEqual(manifest.metadata.usesAi, undefined);
+  assert.strictEqual(manifest.script['lyrics.search'], 'search.js');
+  assert.strictEqual(manifest.script['lyrics.get'], 'lyrics.js');
 });
 
 t('search maps search results and filters non-songs', () => {
@@ -75,7 +89,7 @@ t('wikitext ruby and Romaji stay on their own rows', () => {
   const read = rows => {
     const body = { parse: { wikitext: { '*': '{|\n|-\n' + rows + '\n|}' } } };
     return loadModule(lyricsCode, { fetch: () => mockResponse(200, body),
-      config: { preferredSection: 'romaji' } }).execute('3').ok;
+      config: { preferredSection: 'romaji' } }).execute({ id: '3' }).ok;
   };
   const result = read('|紙の{{ruby|箱|はこ}}だ\n|kami no hako da\n|Box\n|-\n|窓 || mado || Window');
   assert.strictEqual(result.data, '紙の箱だ\n窓');

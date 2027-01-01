@@ -1,10 +1,14 @@
 // lyrics.js: fetch synchronized lyrics for one Megalobiz track ID.
 //
-// execute(id) → Response.success({ data, type, instrumental? }) | Response.success(null)
+// execute({id}) → Response.success({ data, type, instrumental? }) | Response.success(null)
 load('common.js');
 
-function execute(id) {
-  var idStr = String(id == null ? '' : id).trim();
+function execute(input) {
+  var id = input && input.id;
+  if (typeof id !== 'string' || !id.trim()) {
+    return Response.error('Expected a non-empty song ID', { kind: 'invalidResponse' });
+  }
+  var idStr = id.trim();
   if (!idStr || !/^\d+$/.test(idStr)) {
     return Response.error('Megalobiz: invalid track ID', { kind: 'invalidResponse' });
   }

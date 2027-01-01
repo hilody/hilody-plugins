@@ -1,0 +1,61 @@
+{
+  "cases": [
+    {
+      "script": "lyrics.search",
+      "input": {
+        "title": "Gurenge"
+      },
+      "fake": [
+        {
+          "url": "/results?q=Gurenge",
+          "body": "\n    <a href=\"https://www.animesonglyrics.com/kimetsu-no-yaiba\" class=\"list-group-item\">Anime Series (filter)</a>\n    <a href=\"https://www.animesonglyrics.com/kimetsu-no-yaiba/gurenge\" class=\"list-group-item\">\n      Demon Slayer : LiSA - Gurenge\n      [TV Version] Kami no hako\n    </a>\n  "
+        }
+      ]
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "a/b"
+      },
+      "fake": [
+        {
+          "url": "/a/b",
+          "body": "<div class=\"englishlyrics-sbs\">Paper</div><div class=\"kanjilyrics-sbs\"><odd>紙</odd><br>箱</div><div class=\"romajilyrics-sbs\">kami<br>hako</div>"
+        }
+      ]
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "a/b"
+      },
+      "fake": [
+        {
+          "url": "/a/b",
+          "status": 429
+        }
+      ],
+      "error": "rateLimited"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "a/b"
+      },
+      "fake": [
+        {
+          "url": "/a/b",
+          "status": 500
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "/"
+      },
+      "error": "invalidResponse"
+    }
+  ]
+}

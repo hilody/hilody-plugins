@@ -1,10 +1,14 @@
 // lyrics.js: fetch lyrics from Anime Song Lyrics for one song slug.
 //
-// execute(id) → Response.success({ data, type: 'txt' }) | Response.success(null)
+// execute({id}) → Response.success({ data, type: 'txt' }) | Response.success(null)
 load('common.js');
 
-function execute(id) {
-  var slug = String(id == null ? '' : id).trim().replace(/^\/+|\/+$/g, '');
+function execute(input) {
+  var id = input && input.id;
+  if (typeof id !== 'string' || !id.trim()) {
+    return Response.error('Expected a non-empty song ID', { kind: 'invalidResponse' });
+  }
+  var slug = id.trim().replace(/^\/+|\/+$/g, '');
   if (!slug) {
     return Response.error('Anime Song Lyrics: missing song slug', { kind: 'invalidResponse' });
   }

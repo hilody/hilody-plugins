@@ -9,6 +9,17 @@ const manifest = JSON.parse(fs.readFileSync(path.join(DIR, 'plugin.json'), 'utf8
 const commonCode = fs.readFileSync(path.join(DIR, 'src', 'common.js'), 'utf8');
 const searchCode = fs.readFileSync(path.join(DIR, 'src', 'search.js'), 'utf8');
 const lyricsCode = fs.readFileSync(path.join(DIR, 'src', 'lyrics.js'), 'utf8');
+
+// A bad call must never be cached as a song without lyrics.
+{
+  const get = new Function('load', 'Response', 'fetch', lyricsCode + '\nreturn execute;')(
+    () => {}, { error: (_, options) => options, success: () => assert.fail('unexpected success') },
+    () => assert.fail('invalid input reached fetch'));
+  for (const input of [undefined, null, '123', {}, { id: null }, { id: 123 }, { id: ['123'] }, { id: '' }, { id: ' ' }]) {
+    assert.strictEqual(get(input).kind, 'invalidResponse');
+  }
+}
+
 const blindingLightsFixture = JSON.parse(
   fs.readFileSync(path.join(FIXTURE_DIR, 'blinding_lights.json'), 'utf8')
 );
@@ -20,7 +31,7 @@ const baseline = (name) => read(name + '.baseline.lrc').replace(/\n$/, '');
 const format = (fmt, lyrics) =>
   loadModule(lyricsCode, {
     fetch: () => mockResponse(200, { success: true, data: { id: 9, format: fmt, lyrics } }),
-  }).execute('9').ok.data;
+  }).execute({ id: '9' }).ok.data;
 
 const Response = {
   success: (data) => ({ ok: data === undefined ? null : data }),
@@ -57,16 +68,15 @@ const t = (name, f) => {
   }
 };
 
-t('plugin manifest structure and hosts', () => {
+t('plugin manifest structure', () => {
   assert.strictEqual(manifest.metadata.name, 'Unison');
-  assert.strictEqual(manifest.metadata.type, 'lyrics');
+  assert.strictEqual(manifest.metadata.usesAi, undefined);
   assert.strictEqual(manifest.metadata.apiVersion, 1);
   assert.strictEqual(manifest.metadata.version, 6);
   assert.strictEqual(manifest.metadata.author, 'hilody');
   assert.deepStrictEqual(manifest.metadata.languages, ['*']);
-  assert.deepStrictEqual(manifest.metadata.hosts, ['unison.betterlyrics.org']);
-  assert.strictEqual(manifest.script.search, 'search.js');
-  assert.strictEqual(manifest.script.lyrics, 'lyrics.js');
+  assert.strictEqual(manifest.script['lyrics.search'], 'search.js');
+  assert.strictEqual(manifest.script['lyrics.get'], 'lyrics.js');
 });
 
 t('search.js parses the recorded TTML shape (own words)', () => {
@@ -112,7 +122,7 @@ t('lyrics.js fetches by ID and returns LRC', () => {
     return mockResponse(200, blindingLightsFixture);
   };
   const mod = loadModule(lyricsCode, { fetch });
-  const res = mod.execute('19301');
+  const res = mod.execute({ id: '19301' });
 
   assert.deepStrictEqual(calls, ['https://unison.betterlyrics.org/lyrics/19301']);
   assert.strictEqual(res.ok.type, 'lrc');
@@ -155,7 +165,7 @@ t('TTML edge cases: no-space spans, background vocals, entities, timestamps, ins
   assert.strictEqual(parsed[0].words.length, 4);
   assert.strictEqual(parsed[1].bgWords.length, 2);
 
-  const res = mod.execute('1');
+  const res = mod.execute({ id: '1' });
   assert.strictEqual(res.ok.type, 'lrc');
   assert.deepStrictEqual(stripTags(res.ok.data).split('\n'), [
     '[00:12.35] together forever',
@@ -172,7 +182,7 @@ t('enhanced LRC format keeps word tags', () => {
   const mod = loadModule(lyricsCode, {
     fetch: () => mockResponse(200, { success: true, data: { id: 2, format: 'lrc', lyrics: enhanced } }),
   });
-  const res = mod.execute('2');
+  const res = mod.execute({ id: '2' });
   assert.deepStrictEqual(res.ok, {
     data: '[00:10.00] <00:10.00>Hello <00:10.50>world <00:11.00>again\n[00:15.20] <00:15.200>Second line',
     type: 'lrc',
@@ -183,7 +193,7 @@ t('plain text format returns txt', () => {
   const mod = loadModule(lyricsCode, {
     fetch: () => mockResponse(200, { success: true, data: { id: 3, format: 'plain', lyrics: 'Line one\r\nLine two\n' } }),
   });
-  const res = mod.execute('3');
+  const res = mod.execute({ id: '3' });
   assert.deepStrictEqual(res.ok, {
     data: 'Line one\nLine two',
     type: 'txt',
@@ -196,12 +206,12 @@ t('404 and empty results handled cleanly', () => {
   assert.deepStrictEqual(searchMod.execute({ title: 'No Song', artist: 'No Artist' }).ok, []);
 
   const lyricsMod = loadModule(lyricsCode, { fetch: fetch404 });
-  assert.strictEqual(lyricsMod.execute('999999').ok, null);
+  assert.strictEqual(lyricsMod.execute({ id: '999999' }).ok, null);
 
   const emptyLyricsMod = loadModule(lyricsCode, {
     fetch: () => mockResponse(200, { success: true, data: { id: 4, format: 'ttml', lyrics: '<tt><body></body></tt>' } }),
   });
-  assert.strictEqual(emptyLyricsMod.execute('4').ok, null);
+  assert.strictEqual(emptyLyricsMod.execute({ id: '4' }).ok, null);
 });
 
 t('manual text search splits on dash and falls back to swapped order', () => {
@@ -226,7 +236,7 @@ t('manual text search splits on dash and falls back to swapped order', () => {
 t('handles rate limit 429', () => {
   const fetch = () => mockResponse(429, {}, { 'retry-after': '7' });
   const mod = loadModule(lyricsCode, { fetch });
-  const res = mod.execute('19301');
+  const res = mod.execute({ id: '19301' });
   assert.strictEqual(res.kind, 'rateLimited');
   assert.strictEqual(res.retryAfterSec, 7);
 });
@@ -250,7 +260,7 @@ t('unprefixed Apple readings reach both lyrics and inline search', () => {
     '</iTunesMetadata></metadata></head><body><p begin="1s" itunes:key="L1">紙</p></body></tt>';
   const fetch = () => mockResponse(200, { success: true,
     data: { id: 7, song: 'A', artist: 'B', format: 'ttml', lyrics: ttml } });
-  const lyrics = loadModule(lyricsCode, { fetch }).execute('7').ok;
+  const lyrics = loadModule(lyricsCode, { fetch }).execute({ id: '7' }).ok;
   assert.strictEqual(lyrics.romanized.data, '[00:01.00] kami');
   const inline = loadModule(searchCode, { fetch }).execute({ title: 'A', artist: 'B' }).ok[0];
   assert.strictEqual(inline.lyrics, lyrics.data);
@@ -259,7 +269,7 @@ t('unprefixed Apple readings reach both lyrics and inline search', () => {
 
 t('application errors are not empty results', () => {
   const fetch = () => mockResponse(200, { success: false, error: { status: 500 } });
-  assert.strictEqual(loadModule(lyricsCode, { fetch }).execute('1').kind, 'server');
+  assert.strictEqual(loadModule(lyricsCode, { fetch }).execute({ id: '1' }).kind, 'server');
 });
 
 t('search.js never echoes the input duration', () => {

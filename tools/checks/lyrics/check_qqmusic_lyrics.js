@@ -11,6 +11,16 @@ const commonCode = fs.readFileSync(path.join(pluginDir, 'src', 'common.js'), 'ut
 const searchCode = fs.readFileSync(path.join(pluginDir, 'src', 'search.js'), 'utf8');
 const lyricsCode = fs.readFileSync(path.join(pluginDir, 'src', 'lyrics.js'), 'utf8');
 
+// A bad call must never be cached as a song without lyrics.
+{
+  const get = new Function('load', 'Response', 'fetch', lyricsCode + '\nreturn execute;')(
+    () => {}, { error: (_, options) => options, success: () => assert.fail('unexpected success') },
+    () => assert.fail('invalid input reached fetch'));
+  for (const input of [undefined, null, '123', {}, { id: null }, { id: 123 }, { id: ['123'] }, { id: '' }, { id: ' ' }]) {
+    assert.strictEqual(get(input).kind, 'invalidResponse');
+  }
+}
+
 let n = 0;
 function test(name, fn) {
   fn();
@@ -21,13 +31,11 @@ function test(name, fn) {
 // 1. Manifest structure check
 test('plugin.json structure and fields', () => {
   assert.strictEqual(manifest.metadata.apiVersion, 1);
-  assert.strictEqual(manifest.metadata.type, 'lyrics');
+  assert.strictEqual(manifest.metadata.usesAi, undefined);
   assert.strictEqual(manifest.metadata.name, 'QQ Music');
   assert.strictEqual(typeof manifest.metadata.version, 'number');
-  assert.ok(Array.isArray(manifest.metadata.hosts));
-  assert.ok(manifest.metadata.hosts.includes('c.y.qq.com'));
-  assert.strictEqual(manifest.script.search, 'search.js');
-  assert.strictEqual(manifest.script.lyrics, 'lyrics.js');
+  assert.strictEqual(manifest.script['lyrics.search'], 'search.js');
+  assert.strictEqual(manifest.script['lyrics.get'], 'lyrics.js');
 });
 
 // 2. htmlDecode, stripCredits and realLines
@@ -155,7 +163,7 @@ test('lyrics.js handles synced, plain, instrumental, and no-lyrics', () => {
       code: 0,
       lyric: '[00:01.00]词：作者\n[00:05.00]Line One\n[00:10.00]Line Two'
     });
-    const res = fn('mid_001');
+    const res = fn({ id: 'mid_001' });
     assert.deepStrictEqual(res, { ok: { data: '[00:05.00]Line One\n[00:10.00]Line Two', type: 'lrc' } });
   }
 
@@ -165,7 +173,7 @@ test('lyrics.js handles synced, plain, instrumental, and no-lyrics', () => {
       code: 0,
       lyric: '[00:00:00]此歌曲为没有填词的纯音乐，请您欣赏'
     });
-    const res = fn('mid_002');
+    const res = fn({ id: 'mid_002' });
     assert.deepStrictEqual(res, { ok: { instrumental: true } });
   }
 
@@ -175,14 +183,14 @@ test('lyrics.js handles synced, plain, instrumental, and no-lyrics', () => {
       code: 0,
       lyric: '[00:00.00]暂无歌词'
     });
-    const res = fn('mid_003');
+    const res = fn({ id: 'mid_003' });
     assert.deepStrictEqual(res, { ok: null });
   }
 
   // Case D: Code 1101 (not found)
   {
     const fn = createEnv({ code: 1101 });
-    const res = fn('mid_004');
+    const res = fn({ id: 'mid_004' });
     assert.deepStrictEqual(res, { ok: null });
   }
 });
@@ -255,7 +263,7 @@ if (process.env.LIVE) test('live QQ Music API search and lyrics smoke test', () 
 
   // Lyrics for the found track
   const lyricsFn = new Function(...Object.keys(g), commonCode + '\n' + lyricsCode + '\nreturn execute;')(...Object.values(g));
-  const lyrRes = lyricsFn(firstTrack.id);
+  const lyrRes = lyricsFn({ id: firstTrack.id });
   assert.ok(lyrRes && lyrRes.ok && lyrRes.ok.data, 'Should return lyrics data');
   assert.strictEqual(lyrRes.ok.type, 'lrc');
   assert.ok(lyrRes.ok.data.includes('故事的小黄花'), 'Lyrics should contain "故事的小黄花"');
@@ -263,7 +271,7 @@ if (process.env.LIVE) test('live QQ Music API search and lyrics smoke test', () 
   // Instrumental test: "River Flows in You - 李闰珉"
   const instSearch = searchFn({ title: 'River Flows in You', artist: '李闰珉' });
   assert.ok(instSearch && instSearch.ok && instSearch.ok.length > 0);
-  const instLyr = lyricsFn(instSearch.ok[0].id);
+  const instLyr = lyricsFn({ id: instSearch.ok[0].id });
   assert.ok(instLyr && instLyr.ok && instLyr.ok.instrumental === true, 'Instrumental track should return instrumental: true');
 });
 

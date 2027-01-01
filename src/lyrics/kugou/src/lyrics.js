@@ -1,11 +1,15 @@
 // lyrics.js: the lyrics of one Kugou Music song.
 //
-// input is the `id` (lyricId_accessKey) string of a search result. Returns null (no lyrics),
+// input.id is the identifier (lyricId_accessKey) of a search result. Returns null (no lyrics),
 // {instrumental: true}, or {data, type: 'lrc'|'txt'}.
 load('common.js');
 
-function execute(id) {
-  var idStr = String(id).trim();
+function execute(input) {
+  var id = input && input.id;
+  if (typeof id !== 'string' || !id.trim()) {
+    return Response.error('Expected a non-empty song ID', { kind: 'invalidResponse' });
+  }
+  var idStr = id.trim();
   var parts = idStr.split('_');
   if (parts.length < 2) {
     return invalidResponse('the id is not a valid Kugou lyric id');

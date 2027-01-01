@@ -1,12 +1,8 @@
 {
   "metadata": {
     "apiVersion": 1,
-    "type": "lyrics",
     "name": "NetEase Cloud Music",
     "version": 11,
-    "hosts": [
-      "music.163.com"
-    ],
     "webPage": "https://music.163.com/",
     "languages": [
       "zh"
@@ -15,8 +11,8 @@
     "description": "Synced or plain lyrics from NetEase Cloud Music through its unofficial web API, with Japanese Romaji when available. Not affiliated with NetEase; it may stop working when the service changes."
   },
   "script": {
-    "search": "search.js",
-    "lyrics": "lyrics.js"
+    "lyrics.search": "search.js",
+    "lyrics.get": "lyrics.js"
   },
   "lyrics": {
     "synced": true,

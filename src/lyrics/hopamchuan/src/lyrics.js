@@ -1,13 +1,14 @@
 // lyrics.js: fetch chord/lyrics for a song ID from Hợp Âm Chuẩn.
 //
-// execute(id) → Response.success({ data, type: 'txt' }) | Response.success(null)
+// execute({id}) → Response.success({ data, type: 'txt' }) | Response.success(null)
 load('common.js');
 
-function execute(id) {
-  var idStr = String(id == null ? '' : id).trim();
-  if (!idStr) {
-    return Response.error('Hợp Âm Chuẩn: missing song ID', { kind: 'invalidResponse' });
+function execute(input) {
+  var id = input && input.id;
+  if (typeof id !== 'string' || !id.trim()) {
+    return Response.error('Expected a non-empty song ID', { kind: 'invalidResponse' });
   }
+  var idStr = id.trim();
 
   // Ensure leading slash isn't doubled
   if (idStr.charAt(0) === '/') {
