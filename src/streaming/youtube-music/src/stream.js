@@ -76,12 +76,12 @@ function findAudio(videoId, visitor, preferLow, budget) {
         if (playerJson.videoDetails && playerJson.videoDetails.isLive === true) {
             return failure("Livestream audio is not supported", ERROR_KIND.LIVE);
         }
+        if (/not a bot|robot|confirm you.?re not a bot/i.test(reason)) {
+            return failure("Sign-in to confirm you're not a bot", ERROR_KIND.AUTH);
+        }
         if (status === "GEO_RESTRICTED" || status === "AGE_CHECK_REQUIRED" || status === "AGE_VERIFICATION_REQUIRED"
             || (status !== "OK" && /\bage\b|tuổi|18\+|country|region|quốc gia|khu vực|vùng|members.only|join this channel|premium|purchase|rent or buy|trả phí|hội viên/i.test(reason))) {
             return failure("Age-restricted, paid or region-restricted video: " + (reason || status), ERROR_KIND.RESTRICTED);
-        }
-        if (/not a bot|robot|confirm you.?re not a bot/i.test(reason)) {
-            return failure("Sign-in to confirm you're not a bot", ERROR_KIND.AUTH);
         }
         if (/video is private|private video|riêng tư/i.test(reason)) {
             return failure("This video is private", ERROR_KIND.RESTRICTED);

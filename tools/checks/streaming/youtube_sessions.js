@@ -39,6 +39,15 @@ function checkSessions(slug, prefix) {
   });
   assert.strictEqual(probe.calls.length, 10);
   assert.ok(probe.result.ok, 'F2 keep the last unrefused link on probe timeout');
+  for (const [reason, kind] of [
+    ["Sign in to confirm you're not a bot in your region", 'auth'],
+    ['Sign in to confirm your age', 'restricted'],
+  ]) {
+    const got = fresh(url => url.includes('/visitor_id') ? visitor
+      : { json: { playabilityStatus: { status: 'LOGIN_REQUIRED', reason } } });
+    assert.strictEqual(got.result.kind, kind, 'F4 ' + reason);
+    assert.strictEqual(got.calls.length, kind === 'auth' ? 6 : 2);
+  }
   const oldKey = prefix + 'st:' + id;
   const old = JSON.stringify({ e: 4e12, v: { url: 'https://old', bitrate: 1, expiresAtMs: 4e12 } });
   const cacheStorage = createCacheStorage({ [oldKey]: old });
