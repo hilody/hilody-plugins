@@ -52,8 +52,9 @@ function execute(input) {
     return Response.error('Spotify Lyrics: invalid JSON', { kind: 'invalidResponse' });
   }
 
-  if (!json || !json.lyrics) {
-    return Response.success(null);
+  if (!json || !json.lyrics || !Array.isArray(json.lyrics.lines) ||
+      json.lyrics.lines.some(function (line) { return !line || typeof line.words !== 'string'; })) {
+    return Response.error('Invalid lyrics response', { kind: 'invalidResponse' });
   }
 
   var formatted = formatSpotifyLyrics(json.lyrics);

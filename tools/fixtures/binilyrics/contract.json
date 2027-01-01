@@ -65,6 +65,19 @@
         }
       ],
       "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "title=Shape%20of%20You&artist=Ed%20Sheeran&duration=234&isrc=GBAHS1600463"
+      },
+      "fake": [
+        {
+          "url": "/v2/lyrics/get?title=Shape%20of%20You&artist=Ed%20Sheeran&duration=234&isrc=GBAHS1600463",
+          "body": {}
+        }
+      ],
+      "error": "invalidResponse"
     }
   ]
 }

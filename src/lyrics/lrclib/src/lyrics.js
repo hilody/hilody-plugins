@@ -20,8 +20,8 @@ function execute(input) {
   }
 
   var item = res.data;
-  if (!item) {
-    return Response.success(null);
+  if (!item || typeof item !== 'object' || Array.isArray(item)) {
+    return Response.error('Invalid lyrics response', { kind: 'invalidResponse' });
   }
 
   if (item.instrumental === true) {
@@ -42,5 +42,10 @@ function execute(input) {
     });
   }
 
+  if (item.id == null || !('syncedLyrics' in item) || !('plainLyrics' in item) ||
+      (item.syncedLyrics != null && typeof item.syncedLyrics !== 'string') ||
+      (item.plainLyrics != null && typeof item.plainLyrics !== 'string')) {
+    return Response.error('Invalid lyrics response', { kind: 'invalidResponse' });
+  }
   return Response.success(null);
 }

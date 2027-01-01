@@ -80,6 +80,19 @@
         }
       ],
       "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "101"
+      },
+      "fake": [
+        {
+          "url": "/api/get/101",
+          "body": {}
+        }
+      ],
+      "error": "invalidResponse"
     }
   ]
 }

@@ -66,6 +66,25 @@
         }
       ],
       "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "19301"
+      },
+      "fake": [
+        {
+          "url": "/lyrics/19301",
+          "body": {
+            "success": true,
+            "data": {
+              "format": "ttml",
+              "lyrics": "<tt>"
+            }
+          }
+        }
+      ],
+      "error": "invalidResponse"
     }
   ]
 }

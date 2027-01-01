@@ -94,6 +94,19 @@
         }
       ],
       "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "v1|AC%2FDC|Back in Black"
+      },
+      "fake": [
+        {
+          "url": "/v1/AC%2FDC/Back%20in%20Black",
+          "body": {}
+        }
+      ],
+      "error": "invalidResponse"
     }
   ]
 }

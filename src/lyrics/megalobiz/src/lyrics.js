@@ -23,12 +23,12 @@ function execute(input) {
 
   var raw = typeof res.text === 'string' ? res.text.trim() : '';
   if (!raw) {
-    return Response.success(null);
+    return Response.error('Invalid lyrics response', { kind: 'invalidResponse' });
   }
 
   var cleaned = cleanLrc(raw);
-  if (!cleaned) {
-    return Response.success(null);
+  if (!cleaned || !cleaned.replace(/\[(?:\d+:\d+(?:[.:]\d+)?|[a-z]+:[^\]]*)\]/gi, '').trim()) {
+    return Response.error('Invalid lyrics response', { kind: 'invalidResponse' });
   }
 
   var hasSync = /\[\d{1,3}:\d{1,2}/.test(cleaned);

@@ -130,18 +130,15 @@ function buildTrackId(info) {
 
 // Parse LyricsPlus payload into structured lines with word-level timing:
 // [{ beginMs, endMs, words: [{ text, beginMs, endMs }], bgWords: [...], text }]
+function lyricList(payload) {
+  if (!payload) return null;
+  if (Array.isArray(payload.lyrics)) return payload.lyrics;
+  if (payload.data && Array.isArray(payload.data.lyrics)) return payload.data.lyrics;
+  return Array.isArray(payload.data) ? payload.data : null;
+}
+
 function parseLyricsPlusLines(payload) {
-  if (!payload || typeof payload !== 'object') return { lines: [], isStatic: false };
-
-  var rawLyrics = null;
-  if (Array.isArray(payload.lyrics)) {
-    rawLyrics = payload.lyrics;
-  } else if (payload.data && Array.isArray(payload.data.lyrics)) {
-    rawLyrics = payload.data.lyrics;
-  } else if (Array.isArray(payload.data)) {
-    rawLyrics = payload.data;
-  }
-
+  var rawLyrics = lyricList(payload);
   if (!rawLyrics || rawLyrics.length === 0) {
     return { lines: [], isStatic: false };
   }

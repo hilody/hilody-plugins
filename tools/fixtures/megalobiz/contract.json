@@ -87,6 +87,19 @@
         }
       ],
       "error": "auth"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "731"
+      },
+      "fake": [
+        {
+          "url": "/api/public/v1/lrc/731?format=lrc",
+          "body": ""
+        }
+      ],
+      "error": "invalidResponse"
     }
   ]
 }

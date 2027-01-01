@@ -24,7 +24,7 @@ function execute(input) {
 
   var body = res.data;
   if (!body || typeof body !== 'object' || typeof body.lyrics !== 'string') {
-    return Response.success(null);
+    return Response.error('Invalid lyrics response', { kind: 'invalidResponse' });
   }
 
   var cleaned = cleanLyrics(body.lyrics);

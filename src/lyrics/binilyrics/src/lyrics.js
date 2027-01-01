@@ -37,9 +37,12 @@ function execute(input) {
     return res.failure;
   }
 
+  var list = lyricList(res.data);
+  if (!list) return Response.error('Invalid lyrics response', { kind: 'invalidResponse' });
+  if (!list.length) return Response.success(null);
   var formatted = formatLyricsPlus(res.data);
   if (!formatted) {
-    return Response.success(null);
+    return Response.error('Invalid lyrics response', { kind: 'invalidResponse' });
   }
 
   return Response.success(formatted);

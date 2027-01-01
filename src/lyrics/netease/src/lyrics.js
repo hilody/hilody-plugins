@@ -68,7 +68,13 @@ function execute(input) {
   // Real lyrics win even when `uncollected` is set; only what is left after
   // removing stamps and credits decides.
   var lines = realLines(text);
-  if (lines.length === 0) return Response.success(null);
+  if (lines.length === 0) {
+    // The service also sends credits alone for uncollected lyrics.
+    if (noLyricsFlag || !text.trim() || text.split(/\r?\n/).some(function (line) {
+      return CREDIT.test(line.replace(TIME_TAG, '').trim());
+    })) return Response.success(null);
+    return invalidResponse('no readable lines in lrc.lyric');
+  }
   if (lines.length === 1 && lines[0] === PLACEHOLDER) return Response.success(null);
   if (lines.length === 1 && PURE_MUSIC.test(lines[0])) {
     return Response.success({ instrumental: true });

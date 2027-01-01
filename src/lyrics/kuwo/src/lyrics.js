@@ -22,20 +22,23 @@ function execute(input) {
   var json = got.data;
   if (!json || typeof json !== 'object' || json.code !== 200) {
     var errMsg = (json && json.msg) ? ('Kuwo Music API error: ' + json.msg) : 'Kuwo Music returned unexpected response';
-    return Response.error(errMsg, { kind: 'invalidResponse' });
+    return Response.error(errMsg, { kind: json && json.code === 429 ? 'rateLimited' :
+      json && typeof json.code === 'number' ? 'server' : 'invalidResponse' });
   }
 
   var lrclist = json.data && Array.isArray(json.data.lrclist)
     ? json.data.lrclist
     : null;
 
-  if (!lrclist || lrclist.length === 0) {
+  if (!lrclist) return Response.error('Invalid lyrics response', { kind: 'invalidResponse' });
+  if (lrclist.length === 0) {
     return Response.success(null);
   }
 
   // Check for instrumental
   for (var j = 0; j < lrclist.length; j++) {
-    var rawText = (lrclist[j] && lrclist[j].lineLyric) || '';
+    if (!lrclist[j] || typeof lrclist[j].lineLyric !== 'string') return Response.error('Invalid lyrics response', { kind: 'invalidResponse' });
+    var rawText = lrclist[j].lineLyric;
     if (/纯音乐|没有填词/i.test(rawText)) {
       return Response.success({ instrumental: true });
     }
@@ -74,7 +77,7 @@ function execute(input) {
   }
 
   if (lines.length === 0) {
-    return Response.success(null);
+    return Response.error('Invalid lyrics response', { kind: 'invalidResponse' });
   }
 
   return Response.success({

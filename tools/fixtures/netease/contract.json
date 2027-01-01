@@ -95,6 +95,24 @@
         }
       ],
       "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "186016"
+      },
+      "fake": [
+        {
+          "url": "/api/song/lyric?id=186016",
+          "body": {
+            "code": 200,
+            "lrc": {
+              "lyric": "[00:01.00]"
+            }
+          }
+        }
+      ],
+      "error": "invalidResponse"
     }
   ]
 }
