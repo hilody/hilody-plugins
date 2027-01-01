@@ -183,13 +183,13 @@ test('search results with three authors: a card names what fits, the author filt
   assert.deepStrictEqual(Array.from(ctx.fallbackSearchAuthorBooks('C', '3'), (b) => b.id), ['slug:three-authors']);
 });
 
-test('Live: validateHome (0 network sends, 0 problems)', () => {
+test('validateHome (0 network sends, 0 problems)', () => {
   const home = validateHome('librivox');
   assert.deepStrictEqual(home.problems, []);
   assert.ok(home.tabs.length >= 4, `expected >= 4 tabs, got ${home.tabs.length}`);
 });
 
-test('Live: validateTabs across home tabs (2 pages each, 0 problems)', () => {
+if (process.env.LIVE === '1') test('Live: validateTabs across home tabs (2 pages each, 0 problems)', () => {
   const home = validateHome('librivox');
   const tabs = validateTabs('librivox', home.tabs, { pages: 2, requireFirstPage: true });
   assert.ok(!tabs.skipped, `tabs skipped: ${tabs.skipped}`);
@@ -197,7 +197,7 @@ test('Live: validateTabs across home tabs (2 pages each, 0 problems)', () => {
   for (const line of tabs.summary) console.log(`    ${line}`);
 });
 
-test('Live: genre list (checkGenres) and genre pages (0 problems)', () => {
+test('genre.js returns a valid genre list', () => {
   const gh = validateGenreHome('librivox');
   assert.ok(!gh.skipped, `genre home skipped: ${gh.skipped}`);
   assert.deepStrictEqual(gh.problems, []);
@@ -209,15 +209,17 @@ test('Live: genre list (checkGenres) and genre pages (0 problems)', () => {
   checkGenres(rawGenreRun.result.data, gp);
   assert.deepStrictEqual(gp, []);
 
-  const ans = validateGenreAnswer('librivox', gh.genres, { sample: 3, pages: 2 });
-  assert.ok(!ans.skipped, `genre pages skipped: ${ans.skipped}`);
-  assert.deepStrictEqual(ans.problems, []);
-  for (const line of ans.summary) console.log(`    ${line}`);
+  if (process.env.LIVE === '1') test('Live: genre pages pass the app reader rules', () => {
+    const ans = validateGenreAnswer('librivox', gh.genres, { sample: 3, pages: 2 });
+    assert.ok(!ans.skipped, `genre pages skipped: ${ans.skipped}`);
+    assert.deepStrictEqual(ans.problems, []);
+    for (const line of ans.summary) console.log(`    ${line}`);
+  });
 });
 
 let sampleSlugBookId = null;
 
-test('Live: search.js (Titles & Authors filters + substring search, 0 problems)', () => {
+if (process.env.LIVE === '1') test('Live: search.js (Titles & Authors filters + substring search, 0 problems)', () => {
   const sf = validateSearchFilters('librivox', 'austen', { pages: 2 });
   assert.ok(!sf.skipped, `search skipped: ${sf.skipped}`);
   assert.deepStrictEqual(sf.problems, []);
@@ -238,7 +240,7 @@ test('Live: search.js (Titles & Authors filters + substring search, 0 problems)'
 
 let sampleChapterId = null;
 
-test('Live: album.js (chapters, plain-text description, numeric & slug IDs, 0 problems)', () => {
+if (process.env.LIVE === '1') test('Live: album.js (chapters, plain-text description, numeric & slug IDs, 0 problems)', () => {
   const detail = validateDetail('librivox', 'book:47', { script: 'album.js' });
   assert.deepStrictEqual(detail.problems, []);
   assert.ok(detail.data && detail.data.info);
@@ -259,7 +261,7 @@ test('Live: album.js (chapters, plain-text description, numeric & slug IDs, 0 pr
   }
 });
 
-test('Live: artist.js (Jane Austen author page, 0 problems)', () => {
+if (process.env.LIVE === '1') test('Live: artist.js (Jane Austen author page, 0 problems)', () => {
   const detail = validateDetail('librivox', 'author:155', { script: 'artist.js' });
   assert.deepStrictEqual(detail.problems, []);
   assert.ok(detail.data && detail.data.info);
@@ -268,7 +270,7 @@ test('Live: artist.js (Jane Austen author page, 0 problems)', () => {
   console.log(`    author:155 -> "${detail.data.info.title}" (${detail.data.sections[0].items.length} audiobooks)`);
 });
 
-test('Live: resolve.js (book page URL, RSS URL, and author URL, 0 problems)', () => {
+if (process.env.LIVE === '1') test('Live: resolve.js (book page URL, RSS URL, and author URL, 0 problems)', () => {
   const cases = [
     { url: 'https://librivox.org/the-count-of-monte-cristo-by-alexandre-dumas/', expectedKind: 'album', expectedId: 'book:47' },
     { url: 'https://librivox.org/rss/47', expectedKind: 'album', expectedId: 'book:47' },
@@ -291,7 +293,7 @@ test('Live: resolve.js (book page URL, RSS URL, and author URL, 0 problems)', ()
   }
 });
 
-test('Live: stream.js (128 kbps & 64 kbps + real HTTP Range 200/206 audio/mpeg check)', () => {
+if (process.env.LIVE === '1') test('Live: stream.js (128 kbps & 64 kbps + real HTTP Range 200/206 audio/mpeg check)', () => {
   assert.ok(sampleChapterId, 'sampleChapterId must be set by album test');
 
   for (const quality of ['128', '64']) {

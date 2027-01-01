@@ -146,30 +146,34 @@ test('1. Manifest, icon, and common.js unit tests', () => {
   );
 });
 
-test('2. Live home.js and tab.js validation (0 problems)', () => {
+test('home.js passes the app reader rules', () => {
   const home = validateHome(SLUG);
   assert.deepStrictEqual(home.problems, [], `home problems: ${home.problems.join('; ')}`);
   assert.strictEqual(home.tabs.length, 4, 'expected 4 home tabs');
 
-  const tabs = validateTabs(SLUG, home.tabs, { pages: 3, morePages: 1 });
-  assert.ok(!tabs.skipped, `tabs skipped: ${tabs.skipped}`);
-  assert.deepStrictEqual(tabs.problems, [], `tab problems: ${tabs.problems.join('; ')}`);
-  console.log('   ' + tabs.summary.join('\n   '));
+  if (process.env.LIVE === '1') test('2. Live tab.js validation (0 problems)', () => {
+    const tabs = validateTabs(SLUG, home.tabs, { pages: 3, morePages: 1 });
+    assert.ok(!tabs.skipped, `tabs skipped: ${tabs.skipped}`);
+    assert.deepStrictEqual(tabs.problems, [], `tab problems: ${tabs.problems.join('; ')}`);
+    console.log('   ' + tabs.summary.join('\n   '));
+  });
 });
 
-test('3. Live genre.js list and genre pages (0 problems)', () => {
+test('genre.js returns a valid genre list', () => {
   const gh = validateGenreHome(SLUG);
   assert.ok(!gh.skipped, `genre home skipped: ${gh.skipped}`);
   assert.deepStrictEqual(gh.problems, [], `genre home problems: ${gh.problems.join('; ')}`);
   assert.ok(gh.genres.length >= 20, `expected >= 20 genres, got ${gh.genres.length}`);
 
-  const ga = validateGenreAnswer(SLUG, gh.genres, { sample: 5, pages: 2 });
-  assert.ok(!ga.skipped, `genre answer skipped: ${ga.skipped}`);
-  assert.deepStrictEqual(ga.problems, [], `genre answer problems: ${ga.problems.join('; ')}`);
-  console.log('   ' + ga.summary.join('\n   '));
+  if (process.env.LIVE === '1') test('Live: genre pages pass the app reader rules', () => {
+    const ga = validateGenreAnswer(SLUG, gh.genres, { sample: 5, pages: 2 });
+    assert.ok(!ga.skipped, `genre answer skipped: ${ga.skipped}`);
+    assert.deepStrictEqual(ga.problems, [], `genre answer problems: ${ga.problems.join('; ')}`);
+    console.log('   ' + ga.summary.join('\n   '));
+  });
 });
 
-test('4. Live search.js (default + all filters + date & venue queries, 0 problems)', () => {
+if (process.env.LIVE === '1') test('4. Live search.js (default + all filters + date & venue queries, 0 problems)', () => {
   const sf = validateSearchFilters(SLUG, 'Grateful Dead', { pages: 2 });
   assert.ok(!sf.skipped, `search skipped: ${sf.skipped}`);
   assert.deepStrictEqual(sf.problems, [], `search problems: ${sf.problems.join('; ')}`);
@@ -191,7 +195,7 @@ let gdTrackId = null;
 let phishTrackId = null;
 let treyTrackId = null;
 
-test('5. Live artist.js and album.js validation (0 problems)', () => {
+if (process.env.LIVE === '1') test('5. Live artist.js and album.js validation (0 problems)', () => {
   const gdArt = validateDetail(SLUG, 'artist:grateful-dead', { script: 'artist.js', pages: 2 });
   assert.deepStrictEqual(gdArt.problems, [], `GD artist problems: ${gdArt.problems.join('; ')}`);
   console.log('   GD artist mores: ' + (gdArt.summary || []).join(' | '));
@@ -217,7 +221,12 @@ test('5. Live artist.js and album.js validation (0 problems)', () => {
   console.log(`   GD Cornell 77: ${gdShow.data.tracks.length} tracks | Phish 99-12-31: ${phishShow.data.tracks.length} tracks | Trey 01-10-21: ${treyShow.data.tracks.length} tracks`);
 });
 
-test('6. Live resolve.js (artist, concert, track, and invalid URL rejection)', () => {
+test('resolve.js rejects an unsupported URL', () => {
+  const badRun = runScript('resolve.js', { url: 'https://example.com/not-relisten' }, { pluginSlug: SLUG, disableCacheStorage: true });
+  assert.strictEqual(badRun.result.status, 'scriptError', 'expected non-relisten URL to fail');
+});
+
+if (process.env.LIVE === '1') test('6. Live resolve.js (artist, concert, track)', () => {
   const cases = [
     { kind: 'artist', url: 'https://relisten.net/grateful-dead' },
     { kind: 'album', url: 'https://relisten.net/grateful-dead/1977/05/08' },
@@ -232,12 +241,9 @@ test('6. Live resolve.js (artist, concert, track, and invalid URL rejection)', (
     assert.strictEqual(run.result.data.kind, c.kind, `expected kind ${c.kind}, got ${run.result.data.kind}`);
     console.log(`   resolve(${c.kind}): ${run.result.data.id} -> ${run.result.data.title}`);
   }
-
-  const badRun = runScript('resolve.js', { url: 'https://example.com/not-relisten' }, { pluginSlug: SLUG, disableCacheStorage: true });
-  assert.strictEqual(badRun.result.status, 'scriptError', 'expected non-relisten URL to fail');
 });
 
-test('7. Live stream.js + real HTTP Range check (bytes=0-1023) across Archive.org, Phish.in, and audio.relisten.net', () => {
+if (process.env.LIVE === '1') test('7. Live stream.js + real HTTP Range check (bytes=0-1023) across Archive.org, Phish.in, and audio.relisten.net', () => {
   const targets = [
     { label: 'Grateful Dead (archive.org)', id: gdTrackId },
     { label: 'Phish (phish.in)', id: phishTrackId },

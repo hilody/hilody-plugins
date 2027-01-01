@@ -154,13 +154,13 @@ test('common.js helpers: URL normalization, artist sanitization, HTML/date helpe
   assert.ok(!desc.includes('<') && desc.includes('Line 1 & \u201cQuote\u201d\nLine 2'), `unexpected desc: ${desc}`);
 });
 
-test('Live: validateHome (0 network sends, 0 problems)', () => {
+test('validateHome (0 network sends, 0 problems)', () => {
   const home = validateHome('vovlive');
   assert.deepStrictEqual(home.problems, []);
   assert.ok(home.tabs.length >= 5, `expected >= 5 tabs, got ${home.tabs.length}`);
 });
 
-test('Live: validateTabs across all home tabs (2 pages each, 0 problems)', () => {
+if (process.env.LIVE === '1') test('Live: validateTabs across all home tabs (2 pages each, 0 problems)', () => {
   const home = validateHome('vovlive');
   const tabs = validateTabs('vovlive', home.tabs, { pages: 2, requireFirstPage: true });
   assert.ok(!tabs.skipped, `tabs skipped: ${tabs.skipped}`);
@@ -168,7 +168,7 @@ test('Live: validateTabs across all home tabs (2 pages each, 0 problems)', () =>
   for (const line of tabs.summary) console.log(`    ${line}`);
 });
 
-test('Live: genre list (checkGenres) and sampled genre pages (0 problems)', () => {
+test('genre.js returns a valid genre list', () => {
   const gh = validateGenreHome('vovlive');
   assert.ok(!gh.skipped, `genre home skipped: ${gh.skipped}`);
   assert.deepStrictEqual(gh.problems, []);
@@ -180,13 +180,15 @@ test('Live: genre list (checkGenres) and sampled genre pages (0 problems)', () =
   checkGenres(rawGenreRun.result.data, gp);
   assert.deepStrictEqual(gp, []);
 
-  const ans = validateGenreAnswer('vovlive', gh.genres, { sample: 5, pages: 2 });
-  assert.ok(!ans.skipped, `genre pages skipped: ${ans.skipped}`);
-  assert.deepStrictEqual(ans.problems, []);
-  for (const line of ans.summary) console.log(`    ${line}`);
+  if (process.env.LIVE === '1') test('Live: genre pages pass the app reader rules', () => {
+    const ans = validateGenreAnswer('vovlive', gh.genres, { sample: 5, pages: 2 });
+    assert.ok(!ans.skipped, `genre pages skipped: ${ans.skipped}`);
+    assert.deepStrictEqual(ans.problems, []);
+    for (const line of ans.summary) console.log(`    ${line}`);
+  });
 });
 
-test('Live: search.js (all 4 filters + pagination + unfiltered, 0 problems)', () => {
+if (process.env.LIVE === '1') test('Live: search.js (all 4 filters + pagination + unfiltered, 0 problems)', () => {
   const sf = validateSearchFilters('vovlive', 'truyện', { pages: 2 });
   assert.ok(!sf.skipped, `search skipped: ${sf.skipped}`);
   assert.deepStrictEqual(sf.problems, []);
@@ -212,7 +214,7 @@ let sampleTrackId = null;
 let sampleTrackWebUrl = null;
 let sampleAlbumWebUrl = null;
 
-test('Live: album.js (Đọc truyện đêm khuya p10 + Jane Eyre p24407 + pagination, 0 problems)', () => {
+if (process.env.LIVE === '1') test('Live: album.js (Đọc truyện đêm khuya p10 + Jane Eyre p24407 + pagination, 0 problems)', () => {
   const d10 = validateDetail('vovlive', 'p10', { script: 'album.js' });
   assert.deepStrictEqual(d10.problems, []);
   assert.ok(d10.data && d10.data.info && d10.data.info.title);
@@ -243,7 +245,13 @@ test('Live: album.js (Đọc truyện đêm khuya p10 + Jane Eyre p24407 + pagin
   console.log(`    p24407 -> "${dBook.data.info.title}" by "${dBook.data.info.artist}" (${dBook.data.tracks.length} tracks p1)`);
 });
 
-test('Live: resolve.js (album URL, episode URL, and invalid URL rejection)', () => {
+test('resolve.js rejects an unsupported URL', () => {
+  const badRun = runScript('resolve.js', { url: 'https://vovlive.vn/tin-tuc-517625.html' }, { pluginSlug: 'vovlive', disableCacheStorage: true });
+  assert.strictEqual(badRun.result.status, 'scriptError');
+  assert.strictEqual(badRun.result.opts.kind, 'unsupported');
+});
+
+if (process.env.LIVE === '1') test('Live: resolve.js (album URL, episode URL)', () => {
   assert.ok(sampleAlbumWebUrl && sampleTrackWebUrl);
   // Prime validator metadata
   validateHome('vovlive');
@@ -265,13 +273,9 @@ test('Live: resolve.js (album URL, episode URL, and invalid URL rejection)', () 
   assert.strictEqual(trackRun.result.data.kind, 'track');
   assert.strictEqual(trackRun.result.data.id, sampleTrackId);
   console.log(`    resolve ${sampleTrackWebUrl} -> track ${trackRun.result.data.id} ("${trackRun.result.data.title}")`);
-
-  const badRun = runScript('resolve.js', { url: 'https://vovlive.vn/tin-tuc-517625.html' }, { pluginSlug: 'vovlive', disableCacheStorage: true });
-  assert.strictEqual(badRun.result.status, 'scriptError');
-  assert.strictEqual(badRun.result.opts.kind, 'unsupported');
 });
 
-test('Live: stream.js + real HTTP Range 200/206 audio/mpeg check', () => {
+if (process.env.LIVE === '1') test('Live: stream.js + real HTTP Range 200/206 audio/mpeg check', () => {
   assert.ok(sampleTrackId, 'sampleTrackId must be set by album test');
 
   const run = runScript('stream.js', { id: sampleTrackId }, { pluginSlug: 'vovlive', disableCacheStorage: true });
