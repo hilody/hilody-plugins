@@ -35,6 +35,8 @@ try {
   if (check && arg) source = fs.readFileSync(arg, 'utf8');
   else {
     const ref = check ? fs.readFileSync(pin, 'utf8').trim() : arg || 'HEAD';
+    // A branch name as the pin would compare with whatever the branch holds today.
+    if (check && !/^[0-9a-f]{40}$/.test(ref)) fail('tools/app-commit.txt must hold a full commit id');
     commit = git('rev-parse', '--verify', `${ref}^{commit}`).trim();
     source = git('show', `${commit}:docs/plugin-host-api.md`);
   }
