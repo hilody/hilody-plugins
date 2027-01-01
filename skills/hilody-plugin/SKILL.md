@@ -120,7 +120,7 @@ node <skill>/scripts/run.js my-plugin lyrics.search '{"title":"Song","artist":"S
 
 `settings.json` holds the settings as the user would save them, for example `{ "apiKey": "test" }`. The input of each script is in the host API reference. For `lyrics.get` it is `run.js my-plugin lyrics.get '{"id":"12345"}'`.
 
-Run each script with: a good reply, nothing found, refused (401 or 403), too many requests (429), a reply that is not what you expect, no network. The tool judges the answer the way the app does and prints what the app would drop or refuse. Exit code 0 means the app accepts the answer, also when it is a `Response.error`: read the `result:` line to see which it was. 1 means refused, 3 "cannot be checked here" (`Html`, `crypto.js`): do not call that a success.
+Run each script with: a good reply, nothing found, refused (401 or 403), too many requests (429), a reply that is not what you expect, no network. The tool judges the answer the way the app does and prints what the app would drop or refuse. Exit code 0 means the app takes the whole answer. 1 means it does not: refused, something dropped, an empty answer to `--fake` replies, or a `Response.error`; for an error you meant to get, name its kind with `--expect restricted`. 3 "cannot be checked here" (`Html`, `crypto.js`): do not call that a success.
 
 Then once without `--fake` on the real service, with the user's own key if it needs one. Let the user write the key into a file outside the plugin folder, pass that file with `--config`, and delete it afterwards. `run.js` prints whole addresses: do not repeat a `request:` line that has a key in it.
 

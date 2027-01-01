@@ -4,7 +4,7 @@
  * whether the app would accept what it returned.
  *
  *   node run.js <plugin folder> <script> [input JSON] [--config file.json]
- *               [--fake replies.json] [--json]
+ *               [--fake replies.json] [--expect <error kind>] [--json]
  *
  * <script> is a key of "script" in plugin.json. --config holds the settings as
  * the user would save them, e.g. {"apiKey": "k"}. --fake answers fetch from a
@@ -14,9 +14,11 @@
  * The first entry whose "url" is part of the requested URL answers; an entry
  * with "once" answers a single time.
  *
- * Exit code: 0 the app accepts the answer (a Response.error is an answer),
- * 1 it does not, 2 wrong usage, 3 the plugin needs something this tool cannot
- * do like the app (Html, crypto.js).
+ * Exit code: 0 the app takes the whole answer. 1 it does not: the run is
+ * refused, something is dropped, the script returns a Response.error (unless
+ * --expect names its kind), or the answer to a --fake run is empty. 2 wrong
+ * usage. 3 the plugin needs something this tool cannot do like the app (Html,
+ * crypto.js).
  *
  * Node is not QuickJS: run only plugins you trust. No packages, Node 20+.
  */
@@ -189,6 +191,7 @@ function makeFetch(host) {
       return fail('BlockedHostError');
     }
     host.requests.push({ method, url: parsed.href, headers, body });
+    if (PRINTED_OBJECT.test(`${parsed.href} ${JSON.stringify(headers)} ${body}`)) host.objectSent = parsed.href;
     const left = Math.max(1, host.deadline - Date.now());
     const timeout = options.timeout >= 1 ? Math.min(Math.trunc(options.timeout), left) : left;
     let reply;
@@ -222,6 +225,9 @@ function makeFetch(host) {
     return { id, status: reply.status, url: parsed.href, headers: reply.headers, stream: options.stream && host.kind === 'ai-chat' };
   };
 }
+
+// An object put into a text: the script took its input for a string.
+const PRINTED_OBJECT = /\[object(?: |%20|\+)Object\]|%5Bobject(?:%20|\+)Object%5D/i;
 
 // Printed after every run: where this tool is kinder than the app.
 const NOT_CHECKED = `not checked here:
@@ -436,13 +442,15 @@ function webLink(value, max) {
   return networkUrl(value);
 }
 
+/** An id is handed back to the plugin untouched: it is checked, never trimmed. */
+const badId = (id) => typeof id !== 'string' || !within(id, 1, MAX_ID) || /\p{Cc}/u.test(id) || id === '.' || id === '..'
+  || id.includes('://') || id.startsWith('//') || !id.isWellFormed();
+
 /** Why the app drops this card, or null. */
 function cardProblem(card) {
   if (!isObject(card)) return 'a card must be an object';
   if (isSet(card.kind) && !['track', 'album', 'playlist', 'artist'].includes(card.kind)) return `unknown kind "${card.kind}"`;
-  const id = card.id;
-  if (typeof id !== 'string' || !within(id, 1, MAX_ID) || /\p{Cc}/u.test(id) || id === '.' || id === '..'
-    || id.includes('://') || id.startsWith('//') || !id.isWellFormed()) return `bad "id" (1 to ${MAX_ID} characters, not a URL)`;
+  if (badId(card.id)) return `bad "id" (1 to ${MAX_ID} characters, not a URL)`;
   if (!within(clean(card.title), 1, 300)) return '"title" must be 1 to 300 characters';
   return null;
 }
@@ -482,6 +490,17 @@ function cardFields(card, where, host, out) {
   const album = albumShapeProblem(card);
   if (album) out.refused.push(`${where}: ${album}`);
   else if (isSet(card.album) && !within(clean(card.album.title), 1, 300)) drop('"album" is ignored ("title" must be 1 to 300 characters)');
+  else if (isSet(card.album?.id) && badId(card.album.id)) drop(`"album.id" is ignored (a string of 1 to ${MAX_ID} characters, not a URL)`);
+  if (isSet(card.artists)) {
+    if (!Array.isArray(card.artists)) drop('"artists" is ignored (a list of {title, id?})');
+    else {
+      if (card.artists.length > 10) drop('"artists": only 10 are kept');
+      card.artists.slice(0, 10).forEach((a, i) => {
+        if (!isObject(a) || !within(clean(a.title), 1, 200)) drop(`"artists" #${i + 1} is ignored ("title" must be 1 to 200 characters)`);
+        else if (isSet(a.id) && badId(a.id)) drop(`"artists" #${i + 1}: "id" is ignored (a string, not a URL)`);
+      });
+    }
+  }
   if (isSet(card.plays) && !isWhole(card.plays, 0, 10000000000000)) drop('"plays" is ignored (a whole number from 0)');
   if (isSet(card.durationMs) && !isWhole(card.durationMs, 1, MAX_DURATION_MS)) drop('"durationMs" is ignored (whole milliseconds, 24 h at most)');
   for (const name of ['artworkUrl', 'webUrl']) {
@@ -699,6 +718,17 @@ function checkRomanize(data, ctx) {
   out.notes.push('romanize: only the shape is checked here, the app also checks letters, digits and ruby');
 }
 
+/** The optional fields of a detail header; the app reads a wrong one as absent. */
+function checkHeader(info, ctx) {
+  const drop = (why) => ctx.out.dropped.push(`info: ${why}`);
+  cardFields(info, 'info', ctx.host, ctx.out);
+  if (isSet(info.year) && !isWhole(info.year, 1000, 9999)) drop('"year" is ignored (a whole number)');
+  if (isSet(info.trackCount) && !isWhole(info.trackCount, 0, 1000000)) drop('"trackCount" is ignored (a whole number from 0)');
+  if (isSet(info.description) && (typeof info.description !== 'string' || runes(info.description) > 5000)) {
+    drop('"description" is ignored or cut (a string of at most 5000 characters)');
+  }
+}
+
 function checkDetail(data, ctx) {
   const { out, input } = ctx;
   if (!isObject(data)) return void out.refused.push('the output must be an object {info, tracks?, sections?, next?}');
@@ -708,6 +738,7 @@ function checkDetail(data, ctx) {
   if (isSet(tracks) && !Array.isArray(tracks)) return void out.refused.push('"tracks" must be an array');
   if (isSet(data.sections) && !Array.isArray(data.sections)) return void out.refused.push('"sections" must be an array');
   if (!checkNext(data, ctx)) return;
+  if (isObject(data.info) && !isSet(input?.next)) checkHeader(data.info, ctx);
   const kept = tracks ? checkList(tracks, 'tracks', ctx, { max: 500, tracksOnly: true }) : 0;
   const sections = data.sections ? checkSections(data.sections, ctx, true) : 0;
   if (!kept && !sections) ctx.empty = true;
@@ -908,8 +939,8 @@ function validate(manifest, key, ctx, data, json) {
 
 // --------------------------------------------------------------------- run
 
-function run(target, key, input, { config = {}, fake = null } = {}) {
-  const out = { outcome: 'failed', refused: [], dropped: [], notes: [], logs: [], emits: [], requests: [] };
+function run(target, key, input, { config = {}, fake = null, libs = {} } = {}) {
+  const out = { outcome: 'failed', empty: false, refused: [], dropped: [], notes: [], logs: [], emits: [], requests: [] };
   let pkg;
   try {
     pkg = readPackage(target);
@@ -994,6 +1025,10 @@ function run(target, key, input, { config = {}, fake = null } = {}) {
     },
     // A nested evaluation: an error of the loaded file reaches the caller.
     load: (name) => {
+      if (name === 'crypto.js' && libs['crypto.js']) {
+        new vm.Script(libs['crypto.js'], { filename: name }).runInContext(context);
+        return;
+      }
       if (name === 'crypto.js') {
         cannot.add('load("crypto.js") (the CryptoJS bundled in the app)');
         throw new Error('crypto.js is not available in run.js');
@@ -1049,6 +1084,8 @@ function run(target, key, input, { config = {}, fake = null } = {}) {
   let answer = null;
   try {
     evaluate(PRELUDE, 'runtime')(natives, manifest.kind === 'ai-chat');
+    // A stand-in that is a CommonJS file, for the callers that have one.
+    if (libs.Html) evaluate(`(function (module) {\n${libs.Html}\n;globalThis.Html = module.exports; })({})`, 'Html');
     evaluate(scripts.get(entry), entry);
     answer = JSON.parse(evaluate(`__run(${JSON.stringify(JSON.stringify(input))})`, 'runtime'));
   } catch (e) {
@@ -1057,6 +1094,7 @@ function run(target, key, input, { config = {}, fake = null } = {}) {
       : `the script failed: ${e && e.name}: ${e && e.message}`);
   }
   for (const request of host.unanswered) out.refused.push(`no reply in --fake matches ${request}`);
+  if (host.objectSent) out.refused.push(`an object was sent as text (the script takes its input for a string?): ${host.objectSent}`);
   if (cannot.size) {
     out.outcome = 'cannot';
     for (const what of cannot) out.refused.push(`run.js cannot do ${what}; this run proves nothing, try the plugin in the app`);
@@ -1085,14 +1123,33 @@ function run(target, key, input, { config = {}, fake = null } = {}) {
   // metadata reader takes no notice of a 429 or 503 answer.
   const sticky = host.failed || (host.rateSeen && manifest.kind !== 'metadata' ? `HTTP ${host.rateSeen}` : null);
   if (ctx.empty && sticky && !out.refused.length) out.refused.push(`the app reports the failed request (${sticky}), not an empty result`);
+  out.empty = ctx.empty;
   out.outcome = out.refused.length ? 'failed' : 'success';
   return out;
 }
 
-module.exports = { run, validate, wallTime, createCacheStorage, hasCacheStorage, ERROR_KINDS, CHILD,
+/**
+ * Why a run is not good enough for a plugin that works: `error` is the kind of
+ * the Response.error this run must give, `data` says the replies hold something
+ * to answer with.
+ */
+function shortfalls(out, { error = null, data = false } = {}) {
+  const found = out.refused.slice();
+  if (!found.length && error) {
+    if (out.outcome !== 'error') found.push(`expected a Response.error of kind ${error}, the script answered`);
+    else if (out.error.kind !== error) found.push(`expected kind ${error}, got ${out.error.kind}: ${out.error.message}`);
+  } else if (!found.length && out.outcome === 'error') {
+    found.push(`result: error kind=${out.error.kind}: ${out.error.message}`);
+  } else if (!found.length && data && out.empty) {
+    found.push('the answer is empty');
+  }
+  return found.concat(out.dropped.map((d) => `dropped by the app: ${d}`));
+}
+
+module.exports = { run, shortfalls, validate, wallTime, createCacheStorage, hasCacheStorage, ERROR_KINDS, CHILD,
   albumShapeProblem, pageShapeProblem, moreShapeProblem, detailShapeProblem, };
 
-const USAGE = 'usage: node run.js <folder> <script> [input JSON] [--config file.json] [--fake replies.json] [--json]';
+const USAGE = 'usage: node run.js <folder> <script> [input JSON] [--config file.json] [--fake replies.json] [--expect kind] [--json]';
 
 function main(argv) {
   const positional = [];
@@ -1100,7 +1157,7 @@ function main(argv) {
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--json') flags.json = true;
     else if (argv[i] === '--help' || argv[i] === '-h') flags.help = true;
-    else if (argv[i] === '--config' || argv[i] === '--fake') flags[argv[i].slice(2)] = argv[++i];
+    else if (['--config', '--fake', '--expect'].includes(argv[i])) flags[argv[i].slice(2)] = argv[++i];
     else positional.push(argv[i]);
   }
   const [target, key, rawInput = '{}'] = positional;
@@ -1108,7 +1165,7 @@ function main(argv) {
     console.log(`${USAGE}\n${NOT_CHECKED}`);
     return 0;
   }
-  if (!target || !key || positional.length > 3) {
+  if (!target || !key || positional.length > 3 || ('expect' in flags && !ERROR_KINDS.includes(flags.expect))) {
     console.error(USAGE);
     return 2;
   }
@@ -1141,7 +1198,10 @@ function main(argv) {
     for (const r of out.refused) console.log(`refused: ${r}`);
     console.log(NOT_CHECKED);
   }
-  return out.outcome === 'cannot' ? 3 : out.outcome === 'failed' ? 1 : 0;
+  if (out.outcome === 'cannot') return 3;
+  const short = shortfalls(out, { error: flags.expect, data: !!options.fake });
+  if (short.length && !flags.json) console.log(`not good enough:\n${short.map((s) => `  ${s}`).join('\n')}`);
+  return short.length ? 1 : 0;
 }
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));

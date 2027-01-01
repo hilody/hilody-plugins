@@ -723,7 +723,11 @@ function plugin(name, manifest, script) {
   assert.strictEqual(done.status, 0, done.stderr);
   assert.match(done.stderr, /only plugins you trust/);
   assert.match(done.stdout, /not checked here:/);
-  assert.strictEqual(code('return Response.error("x");').status, 0);
+  assert.strictEqual(code('return Response.error("x");').status, 1);
+  assert.strictEqual(code('return Response.error("x");', '{}', '--expect', 'server').status, 0);
+  assert.strictEqual(code('return Response.error("x", { kind: "restrict" });', '{}', '--expect', 'server').status, 1);
+  assert.strictEqual(code('return Response.success([]);', '{}', '--expect', 'auth').status, 1);
+  assert.strictEqual(code('return Response.success(["a", "a"]);').status, 1);
   const no = code('return Response.success({});');
   assert.strictEqual(no.status, 1);
   assert.match(no.stdout, /^returned:/m);
