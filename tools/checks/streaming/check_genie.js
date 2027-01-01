@@ -56,6 +56,8 @@ function serve(url) {
   if (url.includes('artistId=') || url.includes('artistInfo')) {
     return { text: '<h2 class="name">아이유</h2>' + html };
   }
+  // The real search page can carry a recommendation table beside the results.
+  if (url.includes('search/searchMain')) return { text: html + '<table class="recommend">' + row.replaceAll('116789224', '999') + '</table>' };
   return { text: html };
 }
 

@@ -3,6 +3,7 @@
 'use strict';
 
 const assert = require('assert');
+const cp = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -35,4 +36,18 @@ try {
 } finally {
   fs.rmSync(dir, { recursive: true, force: true });
 }
-console.log('ok source harness settings');
+// http goes only to the address that was checked: curl is told not to look the name up again.
+const real = cp.spawnSync;
+let curlArgs;
+cp.spawnSync = (command, args) => {
+  if (command !== 'curl') return { status: 0, stdout: JSON.stringify(['8.8.8.8', '10.1.2.3']) };
+  curlArgs = args;
+  return { status: 0, stdout: '\n200\nhttp://nas.lan:8096/a' };
+};
+try {
+  createHostEnvironment().fetch('http://nas.lan:8096/a');
+} finally {
+  cp.spawnSync = real;
+}
+assert.strictEqual(curlArgs[curlArgs.indexOf('--resolve') + 1], 'nas.lan:8096:10.1.2.3');
+console.log('ok source harness');
