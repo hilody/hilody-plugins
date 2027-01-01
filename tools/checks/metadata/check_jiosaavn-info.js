@@ -2,17 +2,17 @@
 const assert = require('assert');
 const { runScript } = require('../../harness/script_runner');
 const manifest = require('../../../src/metadata/jiosaavn-info/plugin.json');
-assert.strictEqual(manifest.metadata.type, 'metadata');
+assert.strictEqual(manifest.metadata.author, 'hilody');
 assert.strictEqual(manifest.config, undefined);
-assert(!manifest.metadata.hosts.some(h => h.includes('*')));
+assert.deepStrictEqual(manifest.script, { 'info.search': 'song.js' });
 const input = {"title":"Tum Hi Ho","artist":"Arijit Singh"};
 function run(reply, query = input) {
-  const { result, calls } = runScript('metadata/jiosaavn-info', 'song.js', query, (url, opts) => {
+  const { result, calls } = runScript('metadata/jiosaavn-info', manifest.script['info.search'], query, (url, opts) => {
     if (!reply) throw new Error('offline');
     return typeof reply === 'function' ? reply(url, opts) : reply;
   });
   assert(calls.length >= 1 && calls.length <= 3);
-  assert(calls.every(c => c.url.startsWith('https://') && manifest.metadata.hosts.includes(new URL(c.url).hostname)));
+  assert(calls.every(c => c.url.startsWith('https://') && ['www.jiosaavn.com'].includes(new URL(c.url).hostname)));
   assert(!/preview|encrypted_media|streamUrl|track_token/i.test(JSON.stringify(result)));
   return result;
 }

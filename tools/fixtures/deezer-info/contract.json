@@ -1,0 +1,136 @@
+{
+  "cases": [
+    {
+      "script": "info.search",
+      "input": {
+        "title": "Shape of You",
+        "artist": "Ed Sheeran"
+      },
+      "fake": [
+        {
+          "body": {
+            "data": [
+              {
+                "id": 139470659,
+                "type": "track",
+                "title": "Shape of You",
+                "duration": 233,
+                "artist": {
+                  "name": "Ed Sheeran"
+                },
+                "album": {
+                  "title": "Shape of You",
+                  "cover_xl": "https://cdn-images.dzcdn.net/images/cover/a.jpg"
+                }
+              }
+            ]
+          },
+          "url": "/search?q=Shape%20of%20You%20Ed%20Sheeran&limit=10"
+        },
+        {
+          "body": {
+            "id": 139470659,
+            "type": "track",
+            "title": "Shape of You",
+            "duration": 233,
+            "artist": {
+              "name": "Ed Sheeran"
+            },
+            "album": {
+              "title": "Shape of You",
+              "cover_xl": "https://cdn-images.dzcdn.net/images/cover/a.jpg",
+              "release_date": "2017-01-06"
+            },
+            "track_position": 1,
+            "disk_number": 1,
+            "contributors": [
+              {
+                "name": "Ed Sheeran",
+                "role": "Main"
+              },
+              {
+                "name": "Producer",
+                "role": "Producer"
+              }
+            ]
+          },
+          "url": "/track/139470659"
+        }
+      ]
+    },
+    {
+      "script": "info.search",
+      "input": {
+        "title": "Shape of You",
+        "artist": "Ed Sheeran"
+      },
+      "fake": [
+        {
+          "url": "/search?q=Shape%20of%20You%20Ed%20Sheeran&limit=10",
+          "status": 429,
+          "body": "<html>"
+        }
+      ],
+      "error": "rateLimited"
+    },
+    {
+      "script": "info.search",
+      "input": {
+        "title": "Shape of You",
+        "artist": "Ed Sheeran"
+      },
+      "fake": [
+        {
+          "url": "/search?q=Shape%20of%20You%20Ed%20Sheeran&limit=10",
+          "status": 500,
+          "body": "<html>"
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "info.search",
+      "input": {
+        "title": "Shape of You",
+        "artist": "Ed Sheeran"
+      },
+      "fake": [
+        {
+          "url": "/search?q=Shape%20of%20You%20Ed%20Sheeran&limit=10",
+          "status": 200,
+          "body": "<html>"
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "info.search",
+      "input": {
+        "title": "Shape of You",
+        "artist": "Ed Sheeran"
+      },
+      "fake": [
+        {
+          "url": "/search?q=Shape%20of%20You%20Ed%20Sheeran&limit=10",
+          "status": 403,
+          "body": "<html>"
+        }
+      ],
+      "error": "unavailable"
+    },
+    {
+      "script": "info.search",
+      "input": {
+        "title": "Shape of You",
+        "artist": "Ed Sheeran"
+      },
+      "fake": [
+        {
+          "url": "/search?q=Shape%20of%20You%20Ed%20Sheeran&limit=10",
+          "error": "network"
+        }
+      ],
+      "error": "network"
+    }
+  ]
+}

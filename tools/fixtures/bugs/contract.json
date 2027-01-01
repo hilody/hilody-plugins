@@ -1,0 +1,62 @@
+{
+  "cases": [
+    {
+      "script": "info.search",
+      "input": {
+        "title": "밤편지",
+        "artist": "아이유"
+      },
+      "fake": [
+        {
+          "bodyFile": "bam.json",
+          "url": "/api/getSearchList?type=track&query=%EB%B0%A4%ED%8E%B8%EC%A7%80%20%EC%95%84%EC%9D%B4%EC%9C%A0&page=1&size=30"
+        }
+      ]
+    },
+    {
+      "script": "info.search",
+      "input": {
+        "title": "밤편지",
+        "artist": "아이유"
+      },
+      "fake": [
+        {
+          "url": "/api/getSearchList?type=track&query=%EB%B0%A4%ED%8E%B8%EC%A7%80%20%EC%95%84%EC%9D%B4%EC%9C%A0&page=1&size=30",
+          "status": 429,
+          "body": "<html>"
+        }
+      ],
+      "error": "rateLimited"
+    },
+    {
+      "script": "info.search",
+      "input": {
+        "title": "밤편지",
+        "artist": "아이유"
+      },
+      "fake": [
+        {
+          "url": "/api/getSearchList?type=track&query=%EB%B0%A4%ED%8E%B8%EC%A7%80%20%EC%95%84%EC%9D%B4%EC%9C%A0&page=1&size=30",
+          "status": 500,
+          "body": "<html>"
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "info.search",
+      "input": {
+        "title": "밤편지",
+        "artist": "아이유"
+      },
+      "fake": [
+        {
+          "url": "/api/getSearchList?type=track&query=%EB%B0%A4%ED%8E%B8%EC%A7%80%20%EC%95%84%EC%9D%B4%EC%9C%A0&page=1&size=30",
+          "status": 200,
+          "body": "<html>"
+        }
+      ],
+      "error": "invalidResponse"
+    }
+  ]
+}

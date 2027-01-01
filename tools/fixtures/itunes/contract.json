@@ -8,7 +8,7 @@
       },
       "fake": [
         {
-          "url": "/search",
+          "url": "/search?term=Song%20Singer&country=vn&media=music&entity=song&limit=50",
           "body": {
             "results": [
               {
@@ -27,7 +27,7 @@
           }
         },
         {
-          "url": "/lookup",
+          "url": "/lookup?id=2&country=vn",
           "body": {
             "results": [
               {
@@ -39,6 +39,51 @@
           }
         }
       ]
+    },
+    {
+      "script": "info.search",
+      "input": {
+        "title": "Song",
+        "artist": "Singer"
+      },
+      "fake": [
+        {
+          "url": "/search?term=Song%20Singer&country=vn&media=music&entity=song&limit=50",
+          "status": 429,
+          "body": "<html>"
+        }
+      ],
+      "error": "rateLimited"
+    },
+    {
+      "script": "info.search",
+      "input": {
+        "title": "Song",
+        "artist": "Singer"
+      },
+      "fake": [
+        {
+          "url": "/search?term=Song%20Singer&country=vn&media=music&entity=song&limit=50",
+          "status": 500,
+          "body": "<html>"
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "info.search",
+      "input": {
+        "title": "Song",
+        "artist": "Singer"
+      },
+      "fake": [
+        {
+          "url": "/search?term=Song%20Singer&country=vn&media=music&entity=song&limit=50",
+          "status": 200,
+          "body": "<html>"
+        }
+      ],
+      "error": "invalidResponse"
     }
   ]
 }
