@@ -285,10 +285,6 @@ function judgeUrl(urlText) {
   if (!match || (match[2].startsWith('[') && !match[2].includes(']'))) {
     return { error: 'InvalidRequestError', reason: 'not a URL' };
   }
-  // Dart accepts DNS names such as foo.123 that WHATWG parses as
-  // malformed IPv4. This harness only matches fixtures, never dials DNS.
-  if (match[1].toLowerCase() === 'https' && /[a-z]/i.test(match[2])
-      && /^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+\d+$/i.test(match[2])) return null;
   try {
     checkUrl(urlText);
     return null;

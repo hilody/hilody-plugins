@@ -588,7 +588,9 @@ function plugin(name, manifest, script) {
   const { checkUrl } = require('../../harness/app_rules');
   assert.strictEqual(checkUrl('http://nas.lan/', () => ['8.8.8.8', '10.1.2.3']), '10.1.2.3');
   assert.throws(() => checkUrl('http://localhost/', () => ['8.8.8.8']), { name: 'BlockedHostError' });
-  const differ = results.urls.filter((c) => {
+  // "unresolvable" is not the app's URL judgement: it lets these through, but
+  // Dart keeps the name percent-encoded, so no request can reach a server.
+  const differ = [...results.urls, ...results.unresolvable.map((url) => ({ url, accept: false }))].filter((c) => {
     if (c.accept) assert.doesNotThrow(() => checkUrl(c.url), c.url);
     else assert.throws(() => checkUrl(c.url), { name: 'BlockedHostError' }, c.url);
     const out = run(dir, 'stream', c.url, { config: { server: results.userUrls }, fake: reply('') });
@@ -611,6 +613,8 @@ function plugin(name, manifest, script) {
   const sent = fine(`fetch(${URL_}, { headers: { Host: "x", "Proxy-A": "y", "X-A": "z" }, queries: { q: "a b*" } }); return Response.success(["a"]);`).requests[0];
   assert.deepStrictEqual(sent.headers, { 'X-A': 'z' });
   assert.strictEqual(sent.url, 'https://api.example.com/?q=a%20b%2A');
+  assert.strictEqual(fine('fetch("https://foo.123/x", { queries: { q: "a b" } }); return Response.success(["a"]);').requests[0].url, 'https://foo.123/x?q=a%20b');
+  failsWith('fetch("https://api.example.com:65536/x"); return Response.success([]);', /BlockedHostError/);
   failsWith(`fetch(${URL_}, { headers: { "X A": "z" } }); return Response.success([]);`, /InvalidRequestError/);
   failsWith(`fetch(${URL_}, { body: "x" }); return Response.success([]);`, /InvalidRequestError/);
   failsWith(`fetch(${URL_}, { method: "PUT" }); return Response.success([]);`, /GET or POST/);
@@ -689,8 +693,8 @@ function plugin(name, manifest, script) {
 
 // DNS answers are pinned. Only HTTP filters the result, including mixed answers.
 for (const [protocol, answers, expected] of [
-  ['http', ['8.8.8.8', '198.18.0.1', '64:ff9b::a00:1', '2001:db8::1'], []],
-  ['http', ['8.8.8.8', '10.1.2.3', 'fd00::1', '2001:db8::1'], ['10.1.2.3', 'fd00::1']],
+  ['http', ['8.8.8.8', '198.18.0.1', '64:ff9b::808:808', '2001:db8::1'], []],
+  ['http', ['8.8.8.8', '10.1.2.3', 'fd00::1', 'fec0::1', '64:ff9b::a00:1', '2001:db8::1'], ['10.1.2.3', 'fd00::1', 'fec0::1', '64:ff9b::a00:1']],
   ['https', ['8.8.8.8', '127.0.0.1', '::1'], ['8.8.8.8', '127.0.0.1', '::1']],
 ]) {
   const fake = `

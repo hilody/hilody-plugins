@@ -137,15 +137,19 @@ function wildcardDenied(base) {
 }
 
 // HTTP is decided on resolved addresses. Node's BlockList also matches
-// IPv4-mapped IPv6 addresses against the IPv4 subnets.
+// IPv4-mapped IPv6 addresses against the IPv4 subnets, but not NAT64 ones.
 const local = new net.BlockList();
 for (const [address, bits] of [
   ['127.0.0.0', 8], ['10.0.0.0', 8], ['172.16.0.0', 12], ['192.168.0.0', 16],
   ['169.254.0.0', 16], ['100.64.0.0', 10],
-]) local.addSubnet(address, bits);
+]) {
+  local.addSubnet(address, bits);
+  local.addSubnet(`64:ff9b::${address}`, 96 + bits, 'ipv6');
+}
 local.addAddress('::1', 'ipv6');
 local.addSubnet('fc00::', 7, 'ipv6');
 local.addSubnet('fe80::', 10, 'ipv6');
+local.addSubnet('fec0::', 10, 'ipv6');
 
 function localAddress(address) {
   return local.check(address, net.isIPv6(address) ? 'ipv6' : 'ipv4');
@@ -157,17 +161,38 @@ function localHost(name) {
   return name === 'localhost' || localAddress(name.replace(/^\[|\]$/g, ''));
 }
 
+// The app reads URLs with Dart's Uri, which takes any printable ASCII host name
+// and drops an empty user info. A name outside ASCII stays percent-encoded there,
+// so no lookup finds it: refused here, as is a written "%".
 function networkUrl(value) {
-  if (typeof value !== 'string' || !/^https?:\/\/[^/?#\\]/i.test(value)
-      || /^https?:\/\/[^/?#]*[@\\\x00-\x20\x7f\uff00-\uffef]/i.test(value)) return null;
+  if (typeof value !== 'string') return null;
+  const m = /^(https?:\/\/)@?([^/?#]+)(.*)$/is.exec(value);
+  if (!m || !/^[\x21-\x7e]+$/.test(m[2]) || /[@\\%]/.test(m[2])) return null;
   try {
-    const u = new URL(value);
-    if (u.username || u.password || u.port === '0') return null;
-    if (!net.isIP(u.hostname.replace(/^\[|\]$/g, '')) &&
-        !u.hostname.split('.').every((label) => /^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/i.test(label))) return null;
-    return u;
+    const u = parseUrl(m);
+    return u.username || u.password || u.port === '0' ? null : u;
   } catch {
     return null;
+  }
+}
+
+// Node reads a name that ends in a number (foo.123) as a broken IPv4 address;
+// Dart takes it as a name. Parse it under another last label and give it back.
+function parseUrl([value, scheme, authority, rest]) {
+  try {
+    return new URL(value);
+  } catch (e) {
+    const name = authority.replace(/:\d*$/, '').toLowerCase();
+    if (!/[a-z]/.test(name) || !/\.\d+\.?$/.test(name)) throw e;
+    const u = new URL(`${scheme}${name}.x${authority.slice(name.length)}${rest}`);
+    return {
+      protocol: u.protocol,
+      hostname: name,
+      port: u.port,
+      get search() { return u.search; },
+      set search(query) { u.search = query; },
+      get href() { return u.href.replace(`${name}.x`, name); },
+    };
   }
 }
 
@@ -178,9 +203,9 @@ function mediaUrl(value, artwork = false) {
 }
 
 function webPageFits(value) {
-  if (typeof value !== 'string' || !urlFits(value) || value.includes('\\')) return false;
-  const authority = value.split('/')[2].split(/[?#]/)[0].toLowerCase();
-  return !publicHostProblem(authority) && networkUrl(value)?.hostname === authority;
+  if (typeof value !== 'string' || value.length > 2000 || value.includes('\\')) return false;
+  const authority = /^https:\/\/([^/?#]+)/i.exec(value)?.[1].toLowerCase();
+  return !!authority && !publicHostProblem(authority);
 }
 
 function readHosts(value, kind) {
