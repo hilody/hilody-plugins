@@ -246,7 +246,7 @@ function readFailure(res) {
     return { error: message, kind: 'auth', nextKey: true };
   }
   if (s === 400 || s === 404 || s === 413 || s === 414 || s === 422) {
-    return { error: message, kind: 'invalidResponse', nextKey: false };
+    return { error: message, kind: 'invalidResponse', nextKey: false, retryable: s === 400 && /max[_ ]tokens|token limit|too many tokens/i.test(info.message || '') };
   }
   return { error: message, kind: 'server', nextKey: false };
 }
