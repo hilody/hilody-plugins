@@ -128,6 +128,13 @@ function search(query) {
 }
 
 function songTable(html) {
+  // Melon currently wraps the result table in div.tb_list.d_song_list.songTypeOne.
+  // Keep accepting the older list-wrap table and reject recommendation tables.
+  var scoped = html.match(/<div\b[^>]*class=["'][^"']*\btb_list\b[^"']*\bd_song_list\b[^"']*["'][^>]*>[\s\S]*?<\/div>/i);
+  if (scoped) {
+    var nested = scoped[0].match(/<table\b[\s\S]*?<\/table>/i);
+    if (nested && /melon\.play\.playSong/i.test(nested[0])) return nested[0];
+  }
   var tags = /<table\b[^>]*>|<\/table\s*>/gi;
   var start = -1;
   var tag;
@@ -140,6 +147,8 @@ function songTable(html) {
       start = /(?:^|\s)list-wrap(?:\s|$)/i.test(classes) ? tag.index : -1;
     }
   }
+  var tables = html.match(/<table\b[\s\S]*?<\/table>/gi) || [];
+  for (var i = 0; i < tables.length; i++) if (/melon\.play\.playSong/i.test(tables[i]) && !/recommend/i.test(tables[i].slice(0, 300))) return tables[i];
   return '';
 }
 
