@@ -196,7 +196,7 @@ function relistenGetJsonOnce(url) {
 
     if (data && typeof data === "object" && !Array.isArray(data) && data.success === false && data.error_code) {
         var errKind = data.error_code === 404 ? ERROR_KIND.UNAVAILABLE : ERROR_KIND.SERVER;
-        return { failure: Response.error("Relisten API error", { kind: errKind }) };
+        return { failure: Response.error("Relisten API error " + data.error_code, { kind: errKind }) };
     }
 
     return { data: data };

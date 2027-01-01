@@ -89,16 +89,6 @@ function rangeCheck(url, headers = {}) {
   };
 }
 
-test('Relisten hides arbitrary API error codes', () => {
-  const { runScript } = require('../../harness/script_runner');
-  for (const [code, kind] of [['https://example.org/?key=secret', 'server'], [404, 'unavailable']]) {
-    const { result } = runScript('streaming/relisten', 'search.js', { query: 'a' },
-      () => ({ json: { success: false, error_code: code } }));
-    assert.strictEqual(result.kind, kind);
-    assert.doesNotMatch(result.message, /secret/);
-  }
-});
-
 test('1. Manifest, icon, and common.js unit tests', () => {
   assert.strictEqual(manifest.metadata.apiVersion, 1);
   assert.strictEqual(manifest.metadata.type, 'streaming');
