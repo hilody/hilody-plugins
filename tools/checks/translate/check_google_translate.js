@@ -70,12 +70,9 @@ const t = (name, f) => {
 
 t('plugin manifest structure and fields', () => {
   assert.strictEqual(manifest.metadata.name, 'Google Translate');
-  assert.strictEqual(manifest.metadata.type, 'translate');
+  assert.strictEqual(manifest.metadata.author, 'hilody');
   assert.strictEqual(manifest.metadata.apiVersion, 1);
-  assert(manifest.metadata.hosts.includes('translate.googleapis.com'));
-  assert(manifest.metadata.hosts.includes('translate.google.com'));
-  assert(manifest.metadata.hosts.includes('translation.googleapis.com'));
-  assert.strictEqual(manifest.script.translate, 'translate.js');
+  assert.strictEqual(manifest.script['translate.lines'], 'translate.js');
   assert(Array.isArray(manifest.translate.languages));
   assert(manifest.translate.languages.includes('vi'));
   assert(manifest.translate.languages.includes('en'));

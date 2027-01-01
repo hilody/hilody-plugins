@@ -1,0 +1,130 @@
+{
+  "cases": [
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "Hello"
+        ],
+        "to": "vi",
+        "song": {
+          "lyrics": "Hello",
+          "title": "",
+          "artist": ""
+        }
+      },
+      "fake": [
+        {
+          "url": "https://edge.microsoft.com/translate/translatetext?to=vi&isEnterpriseClient=false",
+          "method": "POST",
+          "body": [
+            {
+              "detectedLanguage": {
+                "language": "en",
+                "score": 1
+              },
+              "translations": [
+                {
+                  "text": "Xin chào",
+                  "to": "vi"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "Hello"
+        ],
+        "to": "vi",
+        "song": {
+          "lyrics": "Hello",
+          "title": "",
+          "artist": ""
+        }
+      },
+      "fake": [
+        {
+          "url": "https://edge.microsoft.com/translate/translatetext?to=vi&isEnterpriseClient=false",
+          "status": 401,
+          "body": "<html>",
+          "method": "POST"
+        }
+      ],
+      "error": "auth"
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "Hello"
+        ],
+        "to": "vi",
+        "song": {
+          "lyrics": "Hello",
+          "title": "",
+          "artist": ""
+        }
+      },
+      "fake": [
+        {
+          "url": "https://edge.microsoft.com/translate/translatetext?to=vi&isEnterpriseClient=false",
+          "status": 429,
+          "body": "<html>",
+          "method": "POST"
+        }
+      ],
+      "error": "rateLimited"
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "Hello"
+        ],
+        "to": "vi",
+        "song": {
+          "lyrics": "Hello",
+          "title": "",
+          "artist": ""
+        }
+      },
+      "fake": [
+        {
+          "url": "https://edge.microsoft.com/translate/translatetext?to=vi&isEnterpriseClient=false",
+          "status": 500,
+          "body": "<html>",
+          "method": "POST"
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "Hello"
+        ],
+        "to": "vi",
+        "song": {
+          "lyrics": "Hello",
+          "title": "",
+          "artist": ""
+        }
+      },
+      "fake": [
+        {
+          "url": "https://edge.microsoft.com/translate/translatetext?to=vi&isEnterpriseClient=false",
+          "status": 200,
+          "body": "<html>",
+          "method": "POST"
+        }
+      ],
+      "error": "invalidResponse"
+    }
+  ]
+}

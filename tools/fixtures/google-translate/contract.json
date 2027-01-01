@@ -1,0 +1,204 @@
+{
+  "cases": [
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "Hello"
+        ],
+        "to": "vi",
+        "song": {
+          "lyrics": "Hello",
+          "title": "",
+          "artist": ""
+        }
+      },
+      "fake": [
+        {
+          "url": "https://translate.googleapis.com/translate_a/t?client=gtx&sl=auto&tl=vi",
+          "method": "POST",
+          "body": [
+            [
+              "Xin chào",
+              "en"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "Hello"
+        ],
+        "to": "vi",
+        "song": {
+          "lyrics": "Hello",
+          "title": "",
+          "artist": ""
+        }
+      },
+      "fake": [
+        {
+          "url": "https://translation.googleapis.com/language/translate/v2",
+          "method": "POST",
+          "body": {
+            "data": {
+              "translations": [
+                {
+                  "translatedText": "Xin chào",
+                  "detectedSourceLanguage": "en"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "config": {
+        "apiKeys": [
+          "test-key"
+        ]
+      }
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "Hello"
+        ],
+        "to": "vi",
+        "song": {
+          "lyrics": "Hello",
+          "title": "",
+          "artist": ""
+        }
+      },
+      "fake": [
+        {
+          "url": "https://translate.googleapis.com/translate_a/t?client=gtx&sl=auto&tl=vi",
+          "method": "POST",
+          "error": "network"
+        },
+        {
+          "url": "https://translate.google.com/translate_a/t?client=gtx&sl=auto&tl=vi",
+          "method": "POST",
+          "error": "network"
+        }
+      ],
+      "error": "network"
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "Hello"
+        ],
+        "to": "vi",
+        "song": {
+          "lyrics": "Hello",
+          "title": "",
+          "artist": ""
+        }
+      },
+      "fake": [
+        {
+          "url": "https://translation.googleapis.com/language/translate/v2",
+          "status": 401,
+          "body": "<html>",
+          "method": "POST"
+        }
+      ],
+      "error": "auth",
+      "config": {
+        "apiKeys": [
+          "test-key"
+        ]
+      }
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "Hello"
+        ],
+        "to": "vi",
+        "song": {
+          "lyrics": "Hello",
+          "title": "",
+          "artist": ""
+        }
+      },
+      "fake": [
+        {
+          "url": "https://translation.googleapis.com/language/translate/v2",
+          "status": 429,
+          "body": "<html>",
+          "method": "POST"
+        }
+      ],
+      "error": "rateLimited",
+      "config": {
+        "apiKeys": [
+          "test-key"
+        ]
+      }
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "Hello"
+        ],
+        "to": "vi",
+        "song": {
+          "lyrics": "Hello",
+          "title": "",
+          "artist": ""
+        }
+      },
+      "fake": [
+        {
+          "url": "https://translation.googleapis.com/language/translate/v2",
+          "status": 500,
+          "body": "<html>",
+          "method": "POST"
+        }
+      ],
+      "error": "server",
+      "config": {
+        "apiKeys": [
+          "test-key"
+        ]
+      }
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "Hello"
+        ],
+        "to": "vi",
+        "song": {
+          "lyrics": "Hello",
+          "title": "",
+          "artist": ""
+        }
+      },
+      "fake": [
+        {
+          "url": "https://translation.googleapis.com/language/translate/v2",
+          "status": 200,
+          "body": "<html>",
+          "method": "POST"
+        }
+      ],
+      "error": "invalidResponse",
+      "config": {
+        "apiKeys": [
+          "test-key"
+        ]
+      }
+    }
+  ]
+}
