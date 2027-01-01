@@ -187,3 +187,87 @@ for (const [key, scripts] of [['lyrics.get', ['lyrics.search', 'lyrics.get']], [
 }
 
 console.log('ok contract');
+
+// --- parts of the repository gate ---------------------------------------------
+
+const ROOT = path.join(__dirname, '..', '..', '..');
+const { pluginProblems } = require(path.join(ROOT, 'tools', 'checks', 'catalog', 'plugin_rules.js'));
+// The page validator of the live checks, fed one flat album instead of the service.
+require(path.join(ROOT, 'tools', 'harness', 'source_harness.js')).runScript = () => ({
+  result: { status: 'ok', data: { title: 'Flat album', tracks: [] } },
+});
+const { validateDetail } = require(path.join(ROOT, 'tools', 'harness', 'validate_source_output.js'));
+const { hasCacheStorage } = require(path.join(SCRIPTS, 'run.js'));
+
+// Nine names, each too new as well: the count is what is refused.
+assert.throws(() => parseManifest(JSON.stringify({ metadata: { apiVersion: 1, features: Array(9).fill('x') } })),
+  { place: 'metadata.features', message: /at most 8/ });
+
+assert.match(validateDetail('frostedsakura', '/a', { script: 'album.js' }).problems.join(), /move or remove/);
+
+/** A repository with one plugin, src/<folder>/x, and its samples. */
+function repo(folder, manifest, files, contract) {
+  const root = fs.mkdtempSync(path.join(temp, 'r-'));
+  const dir = path.join(root, 'src', folder, 'x');
+  fs.mkdirSync(path.join(dir, 'src'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'plugin.json'), JSON.stringify(manifest));
+  for (const [file, body] of Object.entries(files)) fs.writeFileSync(path.join(dir, 'src', file), body);
+  if (contract) {
+    fs.mkdirSync(path.join(root, 'tools', 'fixtures', 'x'), { recursive: true });
+    fs.writeFileSync(path.join(root, 'tools', 'fixtures', 'x', 'contract.json'), JSON.stringify(contract));
+    fs.writeFileSync(path.join(root, 'tools', 'fixtures', 'x', 'reply.json'), '{"text":"la"}');
+  }
+  return { root, dir };
+}
+const problems = (folder, ...args) => pluginProblems(folder, 'x', repo(folder, ...args).root).join('\n');
+
+const lyrics = { metadata: { apiVersion: 1, name: 'N', version: 1, author: 'a' }, script: { 'lyrics.search': 's.js', 'lyrics.get': 'g.js' } };
+const search = 'function execute() { return Response.success([{ id: "1", title: "T", artist: "A" }]); }';
+const get = (param, id) => `function execute(${param}) {
+  var r = fetch("https://api.example.com/song?id=" + encodeURIComponent(${id}));
+  return r.ok ? Response.success({ data: r.json().text, type: "txt" }) : Response.error("no", { kind: "restricted" });
+}`;
+const cases = [
+  { script: 'lyrics.search', input: { text: 'x' } },
+  { script: 'lyrics.get', input: { id: '1' }, fake: [{ url: 'id=1', bodyFile: 'reply.json' }] },
+  { script: 'lyrics.get', input: { id: '2' }, fake: [{ url: '', status: 403 }], error: 'restricted' },
+];
+const right = { 's.js': search, 'g.js': get('input', 'input.id') };
+assert.strictEqual(problems('lyrics', lyrics, right, { cases }), '');
+// The old input form: the object is sent as text, and any reply would do.
+assert.match(problems('lyrics', lyrics, { 's.js': search, 'g.js': get('id', 'id') },
+  { cases: [cases[0], { script: 'lyrics.get', input: { id: '1' }, fake: [{ url: '', body: { text: 'la' } }] }] }), /sent as text/);
+assert.match(problems('lyrics', lyrics, right), /contract\.json: missing.*lyrics\.search, lyrics\.get/);
+assert.match(problems('lyrics', lyrics, right, { cases: [cases[0], cases[2]] }), /script\.lyrics\.get: no successful case/);
+assert.match(problems('lyrics', lyrics, right, { cases: [cases[0], cases[1], { ...cases[2], error: 'auth' }] }), /expected kind auth/);
+assert.match(problems('lyrics', lyrics, { ...right, 's.js': 'function execute() { return Response.success([]); }' }, { cases }), /empty/);
+// What only the app's own rules find, on a package with sound samples.
+assert.match(problems('lyrics', { ...lyrics, metadata: { ...lyrics.metadata, version: 0 } }, right, { cases }), /metadata\.version/);
+for (const name of ['suggest', 'musics.home']) {
+  assert.match(problems('lyrics', { ...lyrics, script: { ...lyrics.script, [name]: 's.js' } }, right, { cases }),
+    new RegExp(`script\\.${name}: the app runs no script`));
+}
+
+const music = { metadata: { apiVersion: 1, name: 'N', version: 1, author: 'a' }, script: { 'music.search': 's.js', 'music.stream': 't.js', 'music.album': 'a.js' } };
+assert.match(problems('streaming', { ...music, script: { ...music.script, 'music.link': 's.js' } }, {
+  's.js': search, 't.js': search, 'a.js': search,
+}), /metadata\.regexp/);
+const album = (body) => ({
+  's.js': 'function execute() { return Response.success({ items: [{ id: "1", title: "T" }] }); }',
+  't.js': 'function execute() { return Response.success({ url: "https://a.example.com/1.mp3", mimeType: "audio/mpeg" }); }',
+  'a.js': `function execute() { return Response.success(${body}); }`,
+});
+const ran = { cases: [{ script: 'music.search' }, { script: 'music.stream' }, { script: 'music.album', input: { id: '1' } }] };
+const answer = (card, info = '') => `{ info: { title: "A"${info} }, tracks: [{ id: "1", title: "T"${card} }] }`;
+assert.strictEqual(problems('streaming', music, album(answer(', album: { id: "5", title: "A" }')), ran), '');
+for (const [body, why] of [
+  [answer(', album: { id: 5, title: "A" }'), /album\.id/],
+  [answer(', album: { id: "https://a.example.com/5", title: "A" }'), /album\.id/],
+  [answer(', artists: "B"'), /artists/],
+  [answer('', ', year: "2026"'), /info: "year"/],
+  ['{ title: "A", tracks: [] }', /move or remove/],
+  [answer('').replace(' }] }', ' }], next: "2" }'), /later page/],
+]) assert.match(problems('streaming', music, album(body), ran), why, body);
+
+assert.strictEqual(hasCacheStorage(repo('lyrics', lyrics, right).dir), true);
+assert.strictEqual(hasCacheStorage(repo('lyrics', { ...lyrics, script: { search: 's.js' } }, right).dir), false);

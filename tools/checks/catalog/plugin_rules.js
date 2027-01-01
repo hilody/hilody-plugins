@@ -6,12 +6,18 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..', '..', '..');
-const { check } = require(path.join(ROOT, 'skills', 'hilody-plugin', 'scripts', 'check.js'));
+const { check, isRoleScript } = require(path.join(ROOT, 'skills', 'hilody-plugin', 'scripts', 'check.js'));
+const { sampleProblems } = require('./sample_runs');
 const FOLDERS = require('./folders.json');
 
 // Sources meant to be browsed only. Written out: a playing source that loses its
 // "music.stream" by mistake must not pass as view only.
 const VIEW_ONLY = ['deezer', 'genie', 'jellyfin', 'melon'];
+// Script names that are no "role.verb" the app knows: a plugin's own, on
+// purpose. Any other is a typo or a half-done rename, which the app never runs.
+const OWN_SCRIPTS = ['tab'];
+// Warnings of check.js that mean a script is never run.
+const NEVER_RUN = /is never called|does nothing without/;
 // Code of the old contract that a run with saved replies may not reach.
 const OLD_CODE = [
   [/\.albums\s*=(?!=)|\balbums\s*:\s*\[\s*\{/, 'sends "albums": send "album": {"id"?, "title"}'],
@@ -26,6 +32,11 @@ function repoProblems(folder, slug, { metadata, script }, sources) {
   const found = [];
   for (const key of ['type', 'hosts']) {
     if (key in metadata) found.push(`metadata.${key}: old contract, remove it`);
+  }
+  for (const key of Object.keys(script)) {
+    if (!isRoleScript(key) && !OWN_SCRIPTS.includes(key)) {
+      found.push(`script.${key}: the app runs no script of this name (a typo, or not renamed?); a name meant to be the plugin's own goes in OWN_SCRIPTS of tools/checks/catalog/plugin_rules.js`);
+    }
   }
   for (const key of rule.scripts) {
     if (!(key in script)) found.push(`script.${key}: a plugin in src/${folder} needs it`);
@@ -46,14 +57,18 @@ function repoProblems(folder, slug, { metadata, script }, sources) {
   return found;
 }
 
-function pluginProblems(folder, slug) {
-  const dir = path.join(ROOT, 'src', folder, slug);
-  const refused = check(dir).filter((p) => p.level === 'error').map((p) => `${p.place}: ${p.what}`);
+function pluginProblems(folder, slug, root = ROOT) {
+  const dir = path.join(root, 'src', folder, slug);
+  const checked = check(dir);
+  const refused = checked.filter((p) => p.level === 'error' || NEVER_RUN.test(p.what)).map((p) => `${p.place}: ${p.what}`);
   const manifest = JSON.parse(fs.readFileSync(path.join(dir, 'plugin.json'), 'utf8'));
   const code = path.join(dir, 'src');
   const sources = fs.readdirSync(code).filter((f) => f.endsWith('.js'))
     .map((f) => [f, fs.readFileSync(path.join(code, f), 'utf8')]);
-  return refused.concat(repoProblems(folder, slug, manifest, sources));
+  const found = refused.concat(repoProblems(folder, slug, manifest, sources));
+  // A package the app refuses cannot be run: the samples come after.
+  if (checked.some((p) => p.level === 'error')) return found;
+  return found.concat(sampleProblems(dir, path.join(root, 'tools', 'fixtures', slug), manifest.script));
 }
 
 module.exports = { pluginProblems, repoProblems, VIEW_ONLY };

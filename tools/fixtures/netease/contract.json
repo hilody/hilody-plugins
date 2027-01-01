@@ -1,0 +1,73 @@
+{
+  "cases": [
+    {
+      "script": "lyrics.search",
+      "input": {
+        "title": "晴天",
+        "artist": "周杰伦"
+      },
+      "fake": [
+        {
+          "url": "/api/cloudsearch/pc",
+          "body": {
+            "code": 200,
+            "result": {
+              "songCount": 1,
+              "songs": [
+                {
+                  "id": 186016,
+                  "name": "晴天",
+                  "ar": [
+                    {
+                      "name": "周杰伦"
+                    }
+                  ],
+                  "al": {
+                    "name": "叶惠美"
+                  },
+                  "dt": 269000
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "186016"
+      },
+      "fake": [
+        {
+          "url": "/api/song/lyric/v1",
+          "body": {
+            "code": 200
+          }
+        },
+        {
+          "url": "/api/song/lyric?id=186016",
+          "body": {
+            "code": 200,
+            "lrc": {
+              "lyric": "[00:10.00]red kite flies\n[00:20.00]纸船过河"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "186016"
+      },
+      "fake": [
+        {
+          "url": "/api/song/lyric",
+          "status": 429
+        }
+      ],
+      "error": "rateLimited"
+    }
+  ]
+}

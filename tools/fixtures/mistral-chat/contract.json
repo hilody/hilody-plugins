@@ -1,0 +1,33 @@
+{
+  "config": {
+    "apiKeys": [
+      "test-key"
+    ]
+  },
+  "cases": [
+    {
+      "script": "chat.reply",
+      "input": {
+        "v": 1,
+        "messages": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "type": "text",
+                "text": "hi"
+              }
+            ]
+          }
+        ],
+        "tools": []
+      },
+      "fake": [
+        {
+          "url": "/v1/chat/completions",
+          "body": "data: {\"choices\": [{\"delta\": {\"content\": \"Hello.\"}}]}\n\ndata: {\"choices\": [{\"delta\": {}, \"finish_reason\": \"stop\"}]}\n\ndata: [DONE]\n\n"
+        }
+      ]
+    }
+  ]
+}

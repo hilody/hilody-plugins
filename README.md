@@ -182,6 +182,8 @@ node tools/check.js                # every offline check
 node tools/check.js plugin <slug>  # the contract rules for one plugin
 ```
 
+`check.js plugin` also runs every script of the plugin with the saved replies in `tools/fixtures/<slug>/contract.json`; the format is at the top of `tools/checks/catalog/sample_runs.js`.
+
 `build.py` stops, and names them, when a plugin is still in the old form (`metadata.type`, one-word script names): a catalogue never holds both.
 
 Beyond what the app asks, `tools/harness/validate_source_output.js` holds the music sources to stricter rules: `music.home` answers without a request with tabs only; every section has a known `layout` and its own items; no `rank` beside `sections`; no empty, oversized or repeated `next`; a detail page has at least one card; `hasLyrics` is `true` on track cards only; genres have unique `input` and no `color`; source lyrics are `null`, `{"instrumental": true}` or `{data, type?}` with `lrc` / `txt`, no BOM or `\r`.

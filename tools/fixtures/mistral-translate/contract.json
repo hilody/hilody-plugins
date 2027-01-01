@@ -1,0 +1,60 @@
+{
+  "config": {
+    "apiKeys": [
+      "test-key"
+    ]
+  },
+  "cases": [
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "hello",
+          "good night"
+        ],
+        "to": "vi"
+      },
+      "fake": [
+        {
+          "url": "/v1/chat/completions",
+          "body": {
+            "choices": [
+              {
+                "message": {
+                  "role": "assistant",
+                  "content": "{\"lines\": [{\"i\": 0, \"t\": \"xin chào\", \"l\": \"en\"}, {\"i\": 1, \"t\": \"chúc ngủ ngon\", \"l\": \"en\"}]}"
+                },
+                "finish_reason": "stop"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "romanize.lines",
+      "input": {
+        "lines": [
+          "사랑해"
+        ],
+        "from": "ko"
+      },
+      "fake": [
+        {
+          "url": "/v1/chat/completions",
+          "body": {
+            "choices": [
+              {
+                "message": {
+                  "role": "assistant",
+                  "content": "{\"lines\": [{\"i\": 0, \"t\": \"saranghae\", \"l\": \"사랑해\"}]}"
+                },
+                "finish_reason": "stop"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

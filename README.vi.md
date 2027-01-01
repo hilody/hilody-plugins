@@ -182,6 +182,8 @@ node tools/check.js                # mọi bài kiểm ngoại tuyến
 node tools/check.js plugin <slug>  # luật của hợp đồng cho một plugin
 ```
 
+`check.js plugin` còn chạy mọi script của plugin với câu trả lời mẫu ở `tools/fixtures/<slug>/contract.json`; định dạng ghi ở đầu `tools/checks/catalog/sample_runs.js`.
+
 `build.py` dừng và nêu tên khi còn plugin dạng cũ (`metadata.type`, tên script một từ): danh mục không bao giờ trộn hai dạng. Luật riêng của kho cho nguồn nhạc (chặt hơn app) được mô tả trong [`README.md`](./README.md#build--validate).
 
 ### Skill cho Trò chuyện AI (`skills.json`)
