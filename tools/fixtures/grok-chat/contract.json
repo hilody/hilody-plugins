@@ -1,0 +1,184 @@
+{
+  "config": {
+    "apiKeys": [
+      "test-key"
+    ]
+  },
+  "cases": [
+    {
+      "script": "chat.reply",
+      "input": {
+        "v": 1,
+        "messages": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "type": "text",
+                "text": "hi"
+              }
+            ]
+          }
+        ],
+        "tools": []
+      },
+      "fake": [
+        {
+          "url": "https://api.x.ai/v1/chat/completions",
+          "body": "data: {\"id\":\"gx-1\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"Chào \"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"gx-1\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"bạn!\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"gx-1\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":14,\"completion_tokens\":5}}\n\ndata: [DONE]\n"
+        }
+      ]
+    },
+    {
+      "script": "chat.reply",
+      "input": {
+        "v": 1,
+        "messages": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "type": "text",
+                "text": "hi"
+              }
+            ]
+          }
+        ],
+        "tools": []
+      },
+      "fake": [
+        {
+          "url": "https://api.x.ai/v1/chat/completions",
+          "status": 401,
+          "body": {
+            "error": {
+              "message": "Invalid API key"
+            }
+          }
+        }
+      ],
+      "error": "auth"
+    },
+    {
+      "script": "chat.reply",
+      "input": {
+        "v": 1,
+        "messages": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "type": "text",
+                "text": "hi"
+              }
+            ]
+          }
+        ],
+        "tools": []
+      },
+      "fake": [
+        {
+          "url": "https://api.x.ai/v1/chat/completions",
+          "status": 429,
+          "body": {
+            "error": {
+              "code": "insufficient_quota",
+              "message": "Quota exceeded"
+            }
+          }
+        }
+      ],
+      "error": "quota"
+    },
+    {
+      "script": "chat.reply",
+      "input": {
+        "v": 1,
+        "messages": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "type": "text",
+                "text": "hi"
+              }
+            ]
+          }
+        ],
+        "tools": []
+      },
+      "fake": [
+        {
+          "url": "https://api.x.ai/v1/chat/completions",
+          "status": 429,
+          "body": {
+            "error": {
+              "message": "Rate limit exceeded"
+            }
+          }
+        }
+      ],
+      "error": "rateLimited"
+    },
+    {
+      "script": "chat.reply",
+      "input": {
+        "v": 1,
+        "messages": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "type": "text",
+                "text": "hi"
+              }
+            ]
+          }
+        ],
+        "tools": []
+      },
+      "fake": [
+        {
+          "url": "https://api.x.ai/v1/chat/completions",
+          "status": 400,
+          "body": {
+            "error": {
+              "message": "Invalid request"
+            }
+          }
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "chat.reply",
+      "input": {
+        "v": 1,
+        "messages": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "type": "text",
+                "text": "hi"
+              }
+            ]
+          }
+        ],
+        "tools": []
+      },
+      "fake": [
+        {
+          "url": "https://api.x.ai/v1/chat/completions",
+          "status": 500,
+          "body": {
+            "error": {
+              "message": "Internal server error"
+            }
+          }
+        }
+      ],
+      "error": "server"
+    }
+  ]
+}

@@ -24,10 +24,160 @@
       },
       "fake": [
         {
-          "url": "/v1/chat/completions",
+          "url": "https://api.mistral.ai/v1/chat/completions",
           "body": "data: {\"choices\": [{\"delta\": {\"content\": \"Hello.\"}}]}\n\ndata: {\"choices\": [{\"delta\": {}, \"finish_reason\": \"stop\"}]}\n\ndata: [DONE]\n\n"
         }
       ]
+    },
+    {
+      "script": "chat.reply",
+      "input": {
+        "v": 1,
+        "messages": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "type": "text",
+                "text": "hi"
+              }
+            ]
+          }
+        ],
+        "tools": []
+      },
+      "fake": [
+        {
+          "url": "https://api.mistral.ai/v1/chat/completions",
+          "status": 401,
+          "body": {
+            "error": {
+              "message": "Invalid API key"
+            }
+          }
+        }
+      ],
+      "error": "auth"
+    },
+    {
+      "script": "chat.reply",
+      "input": {
+        "v": 1,
+        "messages": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "type": "text",
+                "text": "hi"
+              }
+            ]
+          }
+        ],
+        "tools": []
+      },
+      "fake": [
+        {
+          "url": "https://api.mistral.ai/v1/chat/completions",
+          "status": 402,
+          "body": {
+            "error": {
+              "message": "Insufficient balance"
+            }
+          }
+        }
+      ],
+      "error": "quota"
+    },
+    {
+      "script": "chat.reply",
+      "input": {
+        "v": 1,
+        "messages": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "type": "text",
+                "text": "hi"
+              }
+            ]
+          }
+        ],
+        "tools": []
+      },
+      "fake": [
+        {
+          "url": "https://api.mistral.ai/v1/chat/completions",
+          "status": 429,
+          "body": {
+            "error": {
+              "message": "Rate limit exceeded"
+            }
+          }
+        }
+      ],
+      "error": "rateLimited"
+    },
+    {
+      "script": "chat.reply",
+      "input": {
+        "v": 1,
+        "messages": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "type": "text",
+                "text": "hi"
+              }
+            ]
+          }
+        ],
+        "tools": []
+      },
+      "fake": [
+        {
+          "url": "https://api.mistral.ai/v1/chat/completions",
+          "status": 400,
+          "body": {
+            "error": {
+              "message": "Invalid request"
+            }
+          }
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "chat.reply",
+      "input": {
+        "v": 1,
+        "messages": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "type": "text",
+                "text": "hi"
+              }
+            ]
+          }
+        ],
+        "tools": []
+      },
+      "fake": [
+        {
+          "url": "https://api.mistral.ai/v1/chat/completions",
+          "status": 500,
+          "body": {
+            "error": {
+              "message": "Internal server error"
+            }
+          }
+        }
+      ],
+      "error": "server"
     }
   ]
 }

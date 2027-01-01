@@ -1,19 +1,15 @@
 {
   "metadata": {
     "apiVersion": 1,
-    "type": "ai-chat",
     "name": "DeepSeek Chat",
     "version": 2,
-    "hosts": [
-      "api.deepseek.com",
-      "chat.deepseek.com"
-    ],
     "webPage": "https://chat.deepseek.com/",
     "author": "hilody",
-    "description": "Chat with the DeepSeek API, with tools. Needs your own API key from platform.deepseek.com/api_keys; the conversation, and any song data the assistant reads, are sent to DeepSeek."
+    "description": "Chat with the DeepSeek API, with tools. Needs your own API key from platform.deepseek.com/api_keys; the conversation, and any song data the assistant reads, are sent to DeepSeek.",
+    "usesAi": true
   },
   "script": {
-    "chat": "chat.js"
+    "chat.reply": "chat.js"
   },
   "chat": {
     "models": [

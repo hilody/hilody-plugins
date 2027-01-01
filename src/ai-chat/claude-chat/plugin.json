@@ -1,19 +1,15 @@
 {
   "metadata": {
     "apiVersion": 1,
-    "type": "ai-chat",
     "name": "Claude Chat",
     "version": 2,
-    "hosts": [
-      "api.anthropic.com",
-      "claude.ai"
-    ],
     "webPage": "https://claude.ai/",
     "author": "hilody",
-    "description": "Chat with the Anthropic Claude API, with tools. Needs your own API key from platform.claude.com/settings/keys; the conversation, and any song data the assistant reads, are sent to Anthropic."
+    "description": "Chat with the Anthropic Claude API, with tools. Needs your own API key from platform.claude.com/settings/keys; the conversation, and any song data the assistant reads, are sent to Anthropic.",
+    "usesAi": true
   },
   "script": {
-    "chat": "chat.js"
+    "chat.reply": "chat.js"
   },
   "chat": {
     "models": [

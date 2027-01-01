@@ -63,14 +63,12 @@ const wellFormedStr = (s) => s.toWellFormed() === s;
 {
   const m = JSON.parse(fs.readFileSync(path.join(DIR, 'plugin.json'), 'utf8'));
   assert.strictEqual(m.metadata.apiVersion, 1);
-  assert.strictEqual(m.metadata.type, 'ai-chat');
+  assert.strictEqual(m.metadata.usesAi, true);
   assert.strictEqual(m.metadata.name, 'Kimi Chat');
   assert.strictEqual(m.metadata.version, 2);
   assert.strictEqual(m.metadata.author, 'hilody');
-  assert.deepStrictEqual(m.metadata.hosts, ['api.moonshot.ai', 'api.moonshot.cn', 'www.kimi.com']);
   assert.strictEqual(m.metadata.webPage, 'https://www.kimi.com/');
-  for (const h of m.metadata.hosts) assert.ok(!h.includes('*'), 'no wildcard hosts');
-  assert.strictEqual(m.script.chat, 'chat.js');
+  assert.strictEqual(m.script['chat.reply'], 'chat.js');
   assert.strictEqual(m.chat.keyField, 'apiKeys');
   assert.strictEqual(m.chat.idleTimeoutSec, 90);
   assert.deepStrictEqual(m.chat.models.map((x) => x.id), ['kimi-k3.2-flash', 'kimi-k3.1-pro', 'kimi-k3']);

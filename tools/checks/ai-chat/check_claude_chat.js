@@ -64,13 +64,12 @@ const wellFormedStr = (s) => s.toWellFormed() === s;
 // ---------------------------------------------------------------- manifest
 {
   const m = JSON.parse(fs.readFileSync(path.join(DIR, 'plugin.json'), 'utf8'));
-  assert.strictEqual(m.metadata.type, 'ai-chat');
+  assert.strictEqual(m.metadata.usesAi, true);
   assert.strictEqual(m.metadata.name, 'Claude Chat');
   assert.strictEqual(m.metadata.version, 2);
   assert.strictEqual(m.metadata.author, 'hilody');
-  assert.deepStrictEqual(m.metadata.hosts, ['api.anthropic.com', 'claude.ai']);
   assert.strictEqual(m.metadata.webPage, 'https://claude.ai/');
-  assert.strictEqual(m.script.chat, 'chat.js');
+  assert.strictEqual(m.script['chat.reply'], 'chat.js');
   assert.strictEqual(m.chat.keyField, 'apiKeys');
   assert.strictEqual(m.chat.idleTimeoutSec, 90);
   const expectedModels = [

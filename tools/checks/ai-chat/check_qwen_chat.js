@@ -76,14 +76,12 @@ const wellFormedStr = (s) => s.toWellFormed() === s;
 {
   const m = JSON.parse(fs.readFileSync(path.join(DIR, 'plugin.json'), 'utf8'));
   assert.strictEqual(m.metadata.apiVersion, 1);
-  assert.strictEqual(m.metadata.type, 'ai-chat');
+  assert.strictEqual(m.metadata.usesAi, true);
   assert.strictEqual(m.metadata.name, 'Qwen Chat');
   assert.strictEqual(m.metadata.version, 2);
   assert.strictEqual(m.metadata.author, 'hilody');
-  assert.deepStrictEqual(m.metadata.hosts, ['dashscope-intl.aliyuncs.com', 'dashscope.aliyuncs.com', 'chat.qwen.ai']);
   assert.strictEqual(m.metadata.webPage, 'https://chat.qwen.ai/');
-  for (const host of m.metadata.hosts) assert.ok(!host.includes('*'), 'no wildcard hosts');
-  assert.strictEqual(m.script.chat, 'chat.js');
+  assert.strictEqual(m.script['chat.reply'], 'chat.js');
   assert.strictEqual(m.chat.keyField, 'apiKeys');
   assert.strictEqual(m.chat.idleTimeoutSec, 90);
   assert.deepStrictEqual(m.chat.models.map((x) => [x.id, x.context]), [
