@@ -1,13 +1,13 @@
 function failure(kind, delay) {
   var options = { kind: kind };
   if (delay != null) options.retryAfterSec = delay;
-  return { error: Response.error('Deezer lookup failed', options) };
+  return { kind: kind, error: Response.error('Deezer lookup failed', options) };
 }
 
-function request(url, queries, html) {
+function request(url, queries, html, timeout) {
   var res;
   try {
-    res = fetch(url, { queries: queries, timeout: 6500 });
+    res = fetch(url, { queries: queries, timeout: timeout || 6500 });
   } catch (e) {
     return failure('network');
   }
@@ -15,6 +15,7 @@ function request(url, queries, html) {
     var after = res.header('retry-after');
     return failure('rateLimited', /^\d+$/.test(after || '') ? Number(after) : 60);
   }
+  if (res.status === 401) return failure('auth');
   if (res.status === 403 || res.status === 404) return failure('unavailable');
   if (res.status !== 200) return failure('server');
   try {
@@ -90,12 +91,12 @@ function card(row, kind, album) {
   return value;
 }
 
-function page(path, kind, next, query, album) {
+function page(path, kind, next, query, album, timeout) {
   if (next != null && !/^\d{1,8}$/.test(next)) return failure('unsupported');
   var start = Number(next || 0);
   var params = { limit: PAGE, index: start };
   if (query) params.q = query;
-  var response = request(API + path, params);
+  var response = request(API + path, params, false, timeout);
   if (response.error) return response;
   var rows = response.data.data;
   if (!Array.isArray(rows)) return failure('invalidResponse');

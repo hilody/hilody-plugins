@@ -90,3 +90,20 @@ assert.strictEqual(more.data.next, '6');
 assert.strictEqual(run('search', query, () => ({ json: { error: { code: 4 } } })).kind, 'rateLimited');
 assert.strictEqual(run('search', query, () => ({ json: { data: [{}] } })).kind, 'invalidResponse');
 console.log('ok Deezer');
+
+for (const failed of ['album', 'playlist']) {
+  const partial = run('search', query, url => url.includes('/search/' + failed) ? { status: 500 } : serve(url));
+  assert.deepStrictEqual(partial.data.sections.map(s => s.items[0].kind),
+    ['track', 'album', 'artist', 'playlist'].filter(kind => kind !== failed));
+  assert.strictEqual(partial.calls.length, 4);
+  assert(partial.calls.reduce((sum, call) => sum + call.options.timeout, 0) < 20000);
+}
+for (const [status, kind] of [[401, 'auth'], [429, 'rateLimited']]) {
+  const stopped = run('search', query, () => ({ status }));
+  assert.strictEqual(stopped.kind, kind);
+  assert.strictEqual(stopped.calls.length, 1);
+  const partial = run('search', query, url => url.includes('/search/album') ? { status } : serve(url));
+  assert.strictEqual(partial.calls.length, 2);
+  assert.deepStrictEqual(partial.data.sections, all.data.sections.slice(0, 1));
+}
+assert.strictEqual(run('search', query, url => url.includes('/search/album') ? { status: 500 } : empty()).kind, 'server');
