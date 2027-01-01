@@ -186,8 +186,9 @@ liveTest('live: search, tabs, genres, album and stream', () => {
 });
 
 const fs = require('fs');
-const player = slug => fs.readFileSync(require.resolve('../../../src/streaming/' + slug + '/src/stream.js'), 'utf8');
+const player = (slug, file = "stream.js") => fs.readFileSync(require.resolve('../../../src/streaming/' + slug + '/src/' + file), 'utf8');
 assert.strictEqual(player('youtube-music'), player('youtube'), 'YouTube Music plays the same way');
+assert.ok(player('youtube-music', 'ytm.js') === player('youtube', 'ytm.js'), 'ytm.js copies differ');
 const { checkSessions, checkRequests } = require('./youtube_sessions');
 checkSessions('youtube-music', 'ytm:');
 pass('quality, expiry, storage quota and signed-in visitor isolation');

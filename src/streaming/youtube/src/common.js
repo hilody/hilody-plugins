@@ -1,3 +1,5 @@
+var IS_MUSIC_SOURCE = false;
+var YTM_BASE = "https://music.youtube.com";
 var YT_BASE = "https://www.youtube.com";
 var YT_PREFERRED_HL = "en";
 var YT_PREFERRED_GL = "US";
