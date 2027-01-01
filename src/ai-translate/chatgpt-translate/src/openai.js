@@ -130,7 +130,7 @@ function readFailure(res) {
     return { error: message, kind: 'rateLimited', retryAfterSec: retryAfter(res), nextKey: true };
   }
   if (badKey) return { error: message, kind: 'auth', nextKey: true };
-  return { error: message, kind: res.status === 400 ? 'invalidResponse' : 'server' };
+  return { error: message, kind: res.status === 400 ? 'invalidResponse' : 'server', retryable: res.status === 400 && /max[_ ]tokens|token limit|too many tokens/i.test(info.message || '') };
 }
 
 function retryAfter(res) {
