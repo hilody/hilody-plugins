@@ -26,6 +26,13 @@ for (const type of fs.readdirSync(SRC, { withFileTypes: true }).filter((d) => d.
 }
 assert.deepStrictEqual(errors, []);
 
+// The build only writes: a package whose source is gone would stay downloadable.
+const folders = (dir) => fs.readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
+const slugs = new Set(folders(SRC).flatMap((type) => folders(path.join(SRC, type))));
+const leftovers = (built) => built.filter((name) => !slugs.has(name));
+assert.deepStrictEqual(leftovers(['gone-source']), ['gone-source']);
+assert.deepStrictEqual(leftovers(folders(path.join(ROOT, 'dist'))), [], 'built packages without a source (delete them)');
+
 // The catalogues mark a source without `stream` as view only, and no other plugin. The list is
 // written out: a playing source that loses its `stream` by mistake must not pass as view only.
 const VIEW_ONLY = ['deezer', 'genie', 'jellyfin', 'melon'];
