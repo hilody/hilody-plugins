@@ -38,9 +38,9 @@ let n = 0;
 const t = (name, f) => { try { f(); n++; } catch (e) { console.error('FAIL', name); throw e; } };
 
 t('manifest integrity and default options', () => {
-  assert.strictEqual(manifest.metadata.type, 'ai-translate');
+  assert.strictEqual(manifest.metadata.usesAi, true);
   assert.strictEqual(manifest.metadata.apiVersion, 1);
-  assert.strictEqual(manifest.script.translate, 'translate.js');
+  assert.strictEqual(manifest.script['translate.lines'], 'translate.js');
   assert.ok(manifest.config.model.options.some((o) => o.value === manifest.config.model.default));
 });
 
@@ -127,7 +127,6 @@ t('overloaded 529 rotates to next key', () => {
 
 {
   const m = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', '..', '..', 'src', 'ai-translate/claude-translate', 'plugin.json'), 'utf8'));
-  assert.ok(m.metadata.hosts.includes('claude.ai'));
   assert.strictEqual(m.metadata.webPage, 'https://claude.ai/');
 }
 

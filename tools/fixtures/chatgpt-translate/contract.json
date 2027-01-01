@@ -1,0 +1,171 @@
+{
+  "config": {
+    "apiKeys": [
+      "test-key"
+    ]
+  },
+  "cases": [
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "hello",
+          "good night"
+        ],
+        "to": "vi"
+      },
+      "fake": [
+        {
+          "url": "https://api.openai.com/v1/chat/completions",
+          "body": {
+            "choices": [
+              {
+                "message": {
+                  "role": "assistant",
+                  "content": "{\"lines\": [{\"i\": 0, \"t\": \"xin chào\", \"l\": \"en\"}, {\"i\": 1, \"t\": \"chúc ngủ ngon\", \"l\": \"en\"}]}"
+                },
+                "finish_reason": "stop"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "romanize.lines",
+      "input": {
+        "lines": [
+          "사랑해"
+        ],
+        "from": "ko"
+      },
+      "fake": [
+        {
+          "url": "https://api.openai.com/v1/chat/completions",
+          "body": {
+            "choices": [
+              {
+                "message": {
+                  "role": "assistant",
+                  "content": "{\"lines\": [{\"i\": 0, \"t\": \"saranghae\", \"l\": \"사랑해\"}]}"
+                },
+                "finish_reason": "stop"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "hello",
+          "good night"
+        ],
+        "to": "vi"
+      },
+      "fake": [
+        {
+          "url": "https://api.openai.com/v1/chat/completions",
+          "status": 401,
+          "body": {
+            "error": {
+              "message": "Invalid API key"
+            }
+          }
+        }
+      ],
+      "error": "auth"
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "hello",
+          "good night"
+        ],
+        "to": "vi"
+      },
+      "fake": [
+        {
+          "url": "https://api.openai.com/v1/chat/completions",
+          "status": 429,
+          "body": {
+            "error": {
+              "code": "insufficient_quota",
+              "message": "Quota exceeded"
+            }
+          }
+        }
+      ],
+      "error": "quota"
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "hello",
+          "good night"
+        ],
+        "to": "vi"
+      },
+      "fake": [
+        {
+          "url": "https://api.openai.com/v1/chat/completions",
+          "status": 429,
+          "body": {
+            "error": {
+              "message": "Rate limit exceeded"
+            }
+          }
+        }
+      ],
+      "error": "rateLimited"
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "hello",
+          "good night"
+        ],
+        "to": "vi"
+      },
+      "fake": [
+        {
+          "url": "https://api.openai.com/v1/chat/completions",
+          "status": 400,
+          "body": {
+            "error": {
+              "message": "Invalid request"
+            }
+          }
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "hello",
+          "good night"
+        ],
+        "to": "vi"
+      },
+      "fake": [
+        {
+          "url": "https://api.openai.com/v1/chat/completions",
+          "status": 500,
+          "body": {
+            "error": {
+              "message": "Internal server error"
+            }
+          }
+        }
+      ],
+      "error": "server"
+    }
+  ]
+}

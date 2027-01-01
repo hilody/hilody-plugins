@@ -40,9 +40,9 @@ let n = 0;
 const t = (name, f) => { try { f(); n++; } catch (e) { console.error('FAIL', name); throw e; } };
 
 t('manifest integrity and default options', () => {
-  assert.strictEqual(manifest.metadata.type, 'ai-translate');
+  assert.strictEqual(manifest.metadata.usesAi, true);
   assert.strictEqual(manifest.metadata.apiVersion, 1);
-  assert.strictEqual(manifest.script.translate, 'translate.js');
+  assert.strictEqual(manifest.script['translate.lines'], 'translate.js');
   assert.ok(manifest.config.model.options.some((o) => o.value === manifest.config.model.default));
 });
 
@@ -121,7 +121,6 @@ t('rate limit with retry-after header reports wait time', () => {
 
 {
   const m = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', '..', '..', 'src', 'ai-translate/chatgpt-translate', 'plugin.json'), 'utf8'));
-  assert.ok(m.metadata.hosts.includes('chatgpt.com'));
   assert.strictEqual(m.metadata.webPage, 'https://chatgpt.com/');
 }
 

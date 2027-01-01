@@ -1,4 +1,4 @@
-// Entry of the Moonshot AI (Kimi) lyrics translator (`ai-translate` plugin type).
+// Entry of the Moonshot AI (Kimi) lyrics translator (`translate.lines`).
 //
 // execute({lines, to, song?}) → Response.success([{text, detected?}])
 

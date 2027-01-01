@@ -1,0 +1,180 @@
+{
+  "config": {
+    "apiKeys": [
+      "test-key"
+    ]
+  },
+  "cases": [
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "hello",
+          "good night"
+        ],
+        "to": "vi"
+      },
+      "fake": [
+        {
+          "url": "https://api.anthropic.com/v1/messages",
+          "body": {
+            "type": "message",
+            "role": "assistant",
+            "content": [
+              {
+                "type": "text",
+                "text": "{\"lines\": [{\"i\": 0, \"t\": \"xin chào\", \"l\": \"en\"}, {\"i\": 1, \"t\": \"chúc ngủ ngon\", \"l\": \"en\"}]}"
+              }
+            ],
+            "stop_reason": "end_turn"
+          }
+        }
+      ]
+    },
+    {
+      "script": "romanize.lines",
+      "input": {
+        "lines": [
+          "사랑해"
+        ],
+        "from": "ko"
+      },
+      "fake": [
+        {
+          "url": "https://api.anthropic.com/v1/messages",
+          "body": {
+            "type": "message",
+            "role": "assistant",
+            "content": [
+              {
+                "type": "text",
+                "text": "{\"lines\": [{\"i\": 0, \"t\": \"saranghae\", \"l\": \"사랑해\"}]}"
+              }
+            ],
+            "stop_reason": "end_turn"
+          }
+        }
+      ]
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "hello",
+          "good night"
+        ],
+        "to": "vi"
+      },
+      "fake": [
+        {
+          "url": "https://api.anthropic.com/v1/messages",
+          "status": 401,
+          "body": {
+            "error": {
+              "message": "Invalid API key",
+              "type": "authentication_error"
+            },
+            "type": "error"
+          }
+        }
+      ],
+      "error": "auth"
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "hello",
+          "good night"
+        ],
+        "to": "vi"
+      },
+      "fake": [
+        {
+          "url": "https://api.anthropic.com/v1/messages",
+          "status": 402,
+          "body": {
+            "error": {
+              "message": "Insufficient balance",
+              "type": "billing_error"
+            },
+            "type": "error"
+          }
+        }
+      ],
+      "error": "quota"
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "hello",
+          "good night"
+        ],
+        "to": "vi"
+      },
+      "fake": [
+        {
+          "url": "https://api.anthropic.com/v1/messages",
+          "status": 429,
+          "body": {
+            "error": {
+              "message": "Rate limit exceeded",
+              "type": "rate_limit_error"
+            },
+            "type": "error"
+          }
+        }
+      ],
+      "error": "rateLimited"
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "hello",
+          "good night"
+        ],
+        "to": "vi"
+      },
+      "fake": [
+        {
+          "url": "https://api.anthropic.com/v1/messages",
+          "status": 400,
+          "body": {
+            "error": {
+              "message": "Invalid request",
+              "type": "invalid_request_error"
+            },
+            "type": "error"
+          }
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "hello",
+          "good night"
+        ],
+        "to": "vi"
+      },
+      "fake": [
+        {
+          "url": "https://api.anthropic.com/v1/messages",
+          "status": 500,
+          "body": {
+            "error": {
+              "message": "Internal server error",
+              "type": "api_error"
+            },
+            "type": "error"
+          }
+        }
+      ],
+      "error": "server"
+    }
+  ]
+}

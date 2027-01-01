@@ -1,4 +1,4 @@
-// Z.AI / Zhipu AI GLM lyrics translator (`ai-translate` plugin type).
+// Z.AI / Zhipu AI GLM lyrics translator (`translate.lines`).
 //
 // execute({lines, to, song?}) -> Response.success([{text, detected?}])
 

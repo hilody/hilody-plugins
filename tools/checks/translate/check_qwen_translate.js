@@ -40,12 +40,10 @@ let n = 0;
 const t = (name, f) => { try { f(); n++; } catch (e) { console.error('FAIL', name); throw e; } };
 
 t('manifest integrity and default options', () => {
-  assert.strictEqual(manifest.metadata.type, 'ai-translate');
+  assert.strictEqual(manifest.metadata.usesAi, true);
   assert.strictEqual(manifest.metadata.apiVersion, 1);
   assert.strictEqual(manifest.metadata.name, 'Qwen Translate');
-  assert.strictEqual(manifest.script.translate, 'translate.js');
-  assert.ok(manifest.metadata.hosts.includes('dashscope-intl.aliyuncs.com'));
-  assert.ok(manifest.metadata.hosts.includes('dashscope.aliyuncs.com'));
+  assert.strictEqual(manifest.script['translate.lines'], 'translate.js');
   assert.ok(manifest.config.model.options.some((o) => o.value === manifest.config.model.default));
 });
 
@@ -148,7 +146,6 @@ t('model parameter supports specialized and custom models', () => {
 
 {
   const m = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', '..', '..', 'src', 'ai-translate/qwen-translate', 'plugin.json'), 'utf8'));
-  assert.ok(m.metadata.hosts.includes('chat.qwen.ai'));
   assert.strictEqual(m.metadata.webPage, 'https://chat.qwen.ai/');
 }
 

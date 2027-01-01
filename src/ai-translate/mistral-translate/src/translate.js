@@ -1,4 +1,4 @@
-// Entry of the Mistral lyrics translator (`ai-translate` plugin type).
+// Entry of the Mistral lyrics translator (`translate.lines`).
 //
 // execute({lines, to, song?}) -> Response.success([{text, detected?}])
 

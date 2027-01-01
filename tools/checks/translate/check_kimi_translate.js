@@ -39,16 +39,14 @@ function run(input, { replies, config = {} }) {
 let n = 0;
 const t = (name, f) => { try { f(); n++; } catch (e) { console.error('FAIL', name); throw e; } };
 
-t('manifest integrity, hosts, required fields, icon, and prompt sync', () => {
-  assert.strictEqual(manifest.metadata.type, 'ai-translate');
+t('manifest integrity, required fields, icon, and prompt sync', () => {
+  assert.strictEqual(manifest.metadata.usesAi, true);
   assert.strictEqual(manifest.metadata.apiVersion, 1);
   assert.strictEqual(manifest.metadata.name, 'Kimi Translate');
   assert.strictEqual(manifest.metadata.version, 4);
   assert.strictEqual(manifest.metadata.author, 'hilody');
-  assert.deepStrictEqual(manifest.metadata.hosts, ['api.moonshot.ai', 'api.moonshot.cn', 'www.kimi.com']);
   assert.strictEqual(manifest.metadata.webPage, 'https://www.kimi.com/');
-  for (const h of manifest.metadata.hosts) assert.ok(!h.includes('*'));
-  assert.strictEqual(manifest.script.translate, 'translate.js');
+  assert.strictEqual(manifest.script['translate.lines'], 'translate.js');
 
   // Required 3 ai-translate config fields + standard provider fields
   assert.strictEqual(manifest.config.model.mode, 'select');
