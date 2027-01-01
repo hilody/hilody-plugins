@@ -7,14 +7,24 @@ function execute(input) {
     { title: 'Artists', input: 'artist', kind: 'artist' }
   ];
   if (input.filter && !filters.some(function (f) { return f.input === input.filter; })) return failure('unsupported').error;
-  var result = search(input.query);
+  var result = searchPage(input.query);
   if (result.error) return result.error;
-  if (!result.data.length) return Response.success({ items: [], filters: filters });
-  if (input.filter !== 'artist') enrich(result.data[0]);
+  // searchPage returns the whole document when the song table is missing.
+  // Only the dedicated results table can supply songs to the browser.
+  var html = result.data;
+  var hasResults = /^<table\b[^>]*class="list-wrap"/i.test(html);
+  var rows = hasResults ? parseRows(html) : [];
+  if (!rows.length) {
+    if ((hasResults || !/<table\b/i.test(html)) && !/검색\s*결과가\s*없습니다/.test(plainMessage(html))) {
+      return failure('invalidResponse').error;
+    }
+    return Response.success({ items: [], filters: filters });
+  }
+  if (input.filter !== 'artist') enrich(rows[0]);
   // These search pages expose songs and their linked credits, not separate
   // result counts for each kind. Keep the order of first appearance.
   var groups = { track: [], album: [], artist: [] };
-  result.data.forEach(function (row) {
+  rows.forEach(function (row) {
     var track = song(row);
     groups.track.push(track);
     if (row.album && row.albumId) byId(groups.album, { kind: 'album', id: row.albumId,
