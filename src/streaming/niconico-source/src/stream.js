@@ -16,9 +16,11 @@ function execute(input) {
     }
 
     var cacheKey = "stream:" + videoId + ":" + preferredBitrate;
-    if (!input.fresh) {
+    if (input.fresh) {
+        cacheStorage.removeItem(CACHE_PREFIX + cacheKey);
+    } else {
         var cached = cacheGet(cacheKey);
-        if (cached) {
+        if (cached && (!cached.expiresAtMs || cached.expiresAtMs > Date.now() + 60000)) {
             return Response.success(cached);
         }
     }

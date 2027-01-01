@@ -290,3 +290,21 @@ test('a song without lyrics returns null', () => {
     () => ({ json: { status: 'failure' } }));
   assert.deepStrictEqual(result, { ok: true, data: null });
 });
+
+test('a failed fresh lookup cannot revive the previous stream', () => {
+  const { runScript } = require('../../harness/script_runner');
+  const sample = require('../../fixtures/jiosaavn/contract.json').cases.find(c => c.script === 'music.stream' && !c.error);
+  const cacheStorage = require('../../../skills/hilody-plugin/scripts/run').createCacheStorage();
+  const play = (fresh, answer) => runScript('streaming/jiosaavn', 'stream.js',
+    { ...sample.input, fresh }, answer, { globals: { cacheStorage } });
+  const replies = sample.fake.slice();
+  const first = play(false, () => {
+    const { status, body, headers } = replies.shift();
+    return { status, headers, text: typeof body === 'string' ? body : JSON.stringify(body) };
+  });
+  assert.strictEqual(first.result.ok, true);
+  const offline = () => ({ status: 500 });
+  assert.strictEqual(play(false, offline).calls.length, 0);
+  assert.strictEqual(play(true, offline).result.ok, false);
+  assert.strictEqual(play(false, offline).result.ok, false);
+});

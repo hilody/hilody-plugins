@@ -51,7 +51,9 @@ function execute(input) {
 
     // Cache check (bypassed if fresh: true)
     var nowMs = Date.now();
-    if (!isFresh) {
+    if (isFresh) {
+        cacheRemove(cacheKey);
+    } else {
         var cached = cacheGet(cacheKey);
         if (cached && cached.expiresAtMs) {
             if (cached.expiresAtMs - nowMs > 60000) {

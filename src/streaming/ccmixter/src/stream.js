@@ -8,7 +8,9 @@ function execute(input) {
     }
 
     var cacheKey = "stream:" + id;
-    if (!input.fresh) {
+    if (input.fresh) {
+        cacheStorage.removeItem(CACHE_PREFIX + cacheKey);
+    } else {
         var cached = cacheGet(cacheKey);
         if (cached && cached.url) {
             return Response.success(cached);
