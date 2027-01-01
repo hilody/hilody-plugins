@@ -1,5 +1,4 @@
 {
-"appCommit": "4b298b4ba",
 "cases": [
   {"name":"hosts omitted","accept":true,"manifest":"{\"metadata\":{\"apiVersion\":1,\"type\":\"lyrics\",\"name\":\"N\",\"version\":1},\"script\":{\"search\":\"s.js\",\"lyrics\":\"l.js\"}}"},
   {"name":"hosts not an array","accept":false,"manifest":"{\"metadata\":{\"apiVersion\":1,\"type\":\"lyrics\",\"name\":\"N\",\"version\":1,\"hosts\":\"site.com\"},\"script\":{\"search\":\"s.js\",\"lyrics\":\"l.js\"}}"},

@@ -4,8 +4,8 @@
  * with them.
  *
  * manifest_verdicts.json holds manifests at and past each limit with the
- * baseline from the app parser at "appCommit", updated for host-api.md. check.js
- * has to give the same one.
+ * baseline from the app parser, updated for host-api.md as of the app commit in
+ * tools/app-commit.txt. check.js has to give the same one.
  */
 'use strict';
 
@@ -25,6 +25,7 @@ const template = (name) => path.join(TEMPLATES, name);
 
 // --- the app's verdicts ------------------------------------------------------
 
+const appCommit = fs.readFileSync(path.join(__dirname, '..', '..', 'app-commit.txt'), 'utf8').trim().slice(0, 9);
 const verdicts = require('./manifest_verdicts.json');
 const wrong = verdicts.cases.filter((c) => {
   let accept = true;
@@ -734,4 +735,4 @@ for (const [own, agent] of [[{}, /^Hilody /], [{ 'User-Agent': 'Mine/1' }, /^Min
   assert.strictEqual(seen.address, '93.184.216.34');
 }
 
-console.log(`ok templates (${verdicts.cases.length} manifest and ${results.cases.length} result verdicts, baseline ${verdicts.appCommit})`);
+console.log(`ok templates (${verdicts.cases.length} manifest and ${results.cases.length} result verdicts, app ${appCommit})`);
