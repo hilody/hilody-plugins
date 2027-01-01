@@ -1,22 +1,10 @@
 {
   "metadata": {
     "name": "TikTok",
-    "author": "Hilody Contributors",
+    "author": "hilody",
     "version": 6,
     "apiVersion": 1,
-    "type": "streaming",
     "description": "TikTok audio streaming for Hilody. Browse Explore feeds and categories, search music/videos or paste TikTok links, and play TikTok audio tracks.",
-    "hosts": [
-      "www.tiktok.com",
-      "m.tiktok.com",
-      "vt.tiktok.com",
-      "vm.tiktok.com",
-      "*.tiktok.com",
-      "*.tiktokcdn.com",
-      "*.tiktokcdn-us.com",
-      "*.tiktokcdn-eu.com",
-      "*.ttwstatic.com"
-    ],
     "regexp": "^https?:\\/\\/(?:(?:www|m)\\.)?tiktok\\.com\\/(?:[^?#]*\\/)?video\\/\\d+|^https?:\\/\\/(?:www\\.)?tiktok\\.com\\/t\\/[^\\/?#]+|^https?:\\/\\/(?:vt|vm)\\.tiktok\\.com\\/[^\\/?#]+",
     "webPage": "https://www.tiktok.com/",
     "languages": [
@@ -24,12 +12,12 @@
     ]
   },
   "script": {
-    "home": "home.js",
+    "music.home": "home.js",
     "tab": "tab.js",
-    "genre": "genre.js",
-    "search": "search.js",
-    "stream": "stream.js",
-    "resolve": "resolve.js"
+    "music.genre": "genre.js",
+    "music.search": "search.js",
+    "music.stream": "stream.js",
+    "music.link": "resolve.js"
   },
   "config": {
     "region": {

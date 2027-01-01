@@ -6,7 +6,7 @@ function execute(input) {
     var next = input.next ? trimText(input.next) : null;
 
     if (!query && !next) {
-        return Response.success({ filters: [], sections: [], items: [], next: null });
+        return Response.success({ filters: [], items: [], next: null });
     }
 
     var cacheKey = "s2:" + (next ? ("n:" + next) : ("q:" + query));
@@ -27,7 +27,6 @@ function execute(input) {
                 sections: [
                     { title: "Tracks", layout: "list", items: [item] }
                 ],
-                items: [item],
                 next: null
             };
             cacheSet(cacheKey, directPage, 120000);
@@ -62,12 +61,12 @@ function execute(input) {
     }
 
     var nextCursor = abslist.length >= 20 ? String(pn + 1) : null;
+    if (!items.length) return Response.success({ filters: [], items: [], next: null });
     var pageResult = {
         filters: [],
         sections: [
             { title: "Tracks", layout: "list", items: items }
         ],
-        items: items,
         next: nextCursor
     };
 

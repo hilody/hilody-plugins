@@ -55,7 +55,7 @@ function execute(input) {
         id: videoId,
         title: title,
         artist: artist,
-        artists: [{ id: String(owner.id || ""), title: artist }],
+        artists: [{ id: String(owner.id || "") || undefined, title: artist }],
         artworkUrl: artworkUrl,
         webUrl: "https://www.nicovideo.jp/watch/" + videoId
     };

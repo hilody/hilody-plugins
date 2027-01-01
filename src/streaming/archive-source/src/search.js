@@ -19,7 +19,7 @@ function execute(input) {
             id: parsedId.identifier + (parsedId.filename ? (":" + parsedId.filename) : ""),
             title: parsedId.filename || parsedId.identifier,
             artist: "Internet Archive",
-            artists: [{ id: "", title: "Internet Archive" }],
+            artists: [{ title: "Internet Archive" }],
             artworkUrl: "https://archive.org/services/img/" + encodeURIComponent(parsedId.identifier),
             webUrl: "https://archive.org/details/" + encodeURIComponent(parsedId.identifier)
         };
@@ -28,7 +28,6 @@ function execute(input) {
             sections: [
                 { title: "Recording from link", layout: "list", items: [directCard] }
             ],
-            items: [directCard],
             next: null
         });
     }
@@ -93,13 +92,13 @@ function execute(input) {
         }
         : {
             filters: filters,
-            sections: items.length ? [
+            sections: [
                 { title: "Audio Recordings", layout: "list", items: items }
-            ] : [],
-            items: items,
+            ],
             next: nextCursor
         };
 
+    if (!items.length) pageResult = { filters: filters, items: [], next: null };
     cacheSet(cacheKey, pageResult, 60000);
     return Response.success(pageResult);
 }

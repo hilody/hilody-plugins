@@ -1,0 +1,690 @@
+{
+  "cases": [
+    {
+      "script": "music.home",
+      "input": {}
+    },
+    {
+      "script": "music.genre",
+      "input": {}
+    },
+    {
+      "script": "music.link",
+      "input": {
+        "url": "https://archive.org/details/GratefulDead"
+      },
+      "fake": [
+        {
+          "url": "/metadata/GratefulDead",
+          "body": {
+            "metadata": {
+              "identifier": "GratefulDead",
+              "mediatype": "collection"
+            },
+            "files": []
+          }
+        }
+      ],
+      "error": "unsupported"
+    },
+    {
+      "script": "music.album",
+      "input": {
+        "id": "item"
+      },
+      "fake": [
+        {
+          "url": "/metadata/item",
+          "body": {
+            "metadata": {
+              "title": "Al",
+              "creator": "Band"
+            },
+            "files": [
+              {
+                "name": "1.mp3",
+                "format": "VBR MP3",
+                "creator": "http://x.com/me"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.playlist",
+      "input": {
+        "id": "item"
+      },
+      "fake": [
+        {
+          "url": "/metadata/item",
+          "body": {
+            "metadata": {
+              "title": "Al",
+              "creator": "Band"
+            },
+            "files": [
+              {
+                "name": "1.mp3",
+                "format": "VBR MP3",
+                "creator": "http://x.com/me"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.suggest",
+      "input": {
+        "query": "bach"
+      },
+      "fake": [
+        {
+          "url": "/advancedsearch.php?q=mediatype:(audio)+AND+(bach)&fl[]=title,creator&rows=6&output=json",
+          "body": {
+            "response": {
+              "docs": [
+                {
+                  "title": "Bach Fugue",
+                  "creator": "J.S. Bach"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.link",
+      "input": {
+        "url": "https://archive.org/details/single_track_item"
+      },
+      "fake": [
+        {
+          "url": "/metadata/single_track_item",
+          "body": {
+            "metadata": {
+              "identifier": "single_track_item",
+              "title": "Solo Piano",
+              "creator": "Chopin"
+            },
+            "files": [
+              {
+                "name": "nocturne.mp3",
+                "title": "Nocturne op.9 no.2",
+                "length": "260",
+                "format": "VBR MP3"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "test_item",
+        "fresh": true
+      },
+      "fake": [
+        {
+          "url": "/metadata/test_item/files",
+          "body": {
+            "result": [
+              {
+                "name": "cover.jpg",
+                "format": "JPEG"
+              },
+              {
+                "name": "01_symphony.mp3",
+                "format": "VBR MP3",
+                "length": "320.5",
+                "bitrate": "192"
+              },
+              {
+                "name": "01_symphony.flac",
+                "format": "FLAC",
+                "length": "320.5"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "Bach"
+      },
+      "fake": [
+        {
+          "url": "/advancedsearch.php?q=mediatype%3A(audio)%20AND%20format%3A(MP3)%20AND%20(Bach)&fl[]=identifier,title,creator,year,downloads&sort[]=downloads+desc&rows=20&page=1&output=json",
+          "body": {
+            "response": {
+              "numFound": 1,
+              "docs": [
+                {
+                  "identifier": "item_bach",
+                  "title": "Bach Fugue",
+                  "creator": "J.S. Bach",
+                  "year": 1720
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.related",
+      "input": {
+        "id": "duet"
+      },
+      "fake": [
+        {
+          "url": "/metadata/duet/metadata",
+          "body": {
+            "result": {
+              "creator": [
+                "Ed Sheeran",
+                "Taylor Swift"
+              ]
+            }
+          }
+        },
+        {
+          "url": "/advancedsearch.php?q=mediatype%3A(audio)%20AND%20format%3A(MP3)%20AND%20creator%3A(%22Ed%20Sheeran%22)&fl[]=identifier,title,creator,year,downloads&sort[]=downloads+desc&rows=15&output=json",
+          "body": {
+            "response": {
+              "docs": [
+                {
+                  "identifier": "other",
+                  "title": "Shape of You"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "etree",
+        "next": null
+      },
+      "fake": [
+        {
+          "url": "/advancedsearch.php?q=collection%3A(etree)%20AND%20format%3A(MP3)&fl[]=identifier,title,creator&sort[]=downloads+desc&rows=20&page=1&output=json",
+          "body": {
+            "response": {
+              "docs": [
+                {
+                  "identifier": "item_0",
+                  "title": "Archive Item 0",
+                  "creator": "Archive Creator"
+                },
+                {
+                  "identifier": "item_1",
+                  "title": "Archive Item 1",
+                  "creator": "Archive Creator"
+                },
+                {
+                  "identifier": "item_2",
+                  "title": "Archive Item 2",
+                  "creator": "Archive Creator"
+                },
+                {
+                  "identifier": "item_3",
+                  "title": "Archive Item 3",
+                  "creator": "Archive Creator"
+                },
+                {
+                  "identifier": "item_4",
+                  "title": "Archive Item 4",
+                  "creator": "Archive Creator"
+                },
+                {
+                  "identifier": "item_5",
+                  "title": "Archive Item 5",
+                  "creator": "Archive Creator"
+                },
+                {
+                  "identifier": "item_6",
+                  "title": "Archive Item 6",
+                  "creator": "Archive Creator"
+                },
+                {
+                  "identifier": "item_7",
+                  "title": "Archive Item 7",
+                  "creator": "Archive Creator"
+                },
+                {
+                  "identifier": "item_8",
+                  "title": "Archive Item 8",
+                  "creator": "Archive Creator"
+                },
+                {
+                  "identifier": "item_9",
+                  "title": "Archive Item 9",
+                  "creator": "Archive Creator"
+                },
+                {
+                  "identifier": "item_10",
+                  "title": "Archive Item 10",
+                  "creator": "Archive Creator"
+                },
+                {
+                  "identifier": "item_11",
+                  "title": "Archive Item 11",
+                  "creator": "Archive Creator"
+                },
+                {
+                  "identifier": "item_12",
+                  "title": "Archive Item 12",
+                  "creator": "Archive Creator"
+                },
+                {
+                  "identifier": "item_13",
+                  "title": "Archive Item 13",
+                  "creator": "Archive Creator"
+                },
+                {
+                  "identifier": "item_14",
+                  "title": "Archive Item 14",
+                  "creator": "Archive Creator"
+                },
+                {
+                  "identifier": "item_15",
+                  "title": "Archive Item 15",
+                  "creator": "Archive Creator"
+                },
+                {
+                  "identifier": "item_16",
+                  "title": "Archive Item 16",
+                  "creator": "Archive Creator"
+                },
+                {
+                  "identifier": "item_17",
+                  "title": "Archive Item 17",
+                  "creator": "Archive Creator"
+                },
+                {
+                  "identifier": "item_18",
+                  "title": "Archive Item 18",
+                  "creator": "Archive Creator"
+                },
+                {
+                  "identifier": "item_19",
+                  "title": "Archive Item 19",
+                  "creator": "Archive Creator"
+                }
+              ],
+              "numFound": 100
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "classical",
+        "next": "3"
+      },
+      "fake": [
+        {
+          "url": "/advancedsearch.php?q=mediatype%3A(audio)%20AND%20format%3A(MP3)%20AND%20(Mozart%20OR%20Beethoven%20OR%20Bach%20OR%20Chopin)&fl[]=identifier,title,creator&sort[]=downloads+desc&rows=20&page=3&output=json",
+          "body": {
+            "response": {
+              "docs": [
+                {
+                  "identifier": "item_0",
+                  "title": "Archive Item 0",
+                  "creator": "Archive Creator"
+                },
+                {
+                  "identifier": "item_1",
+                  "title": "Archive Item 1",
+                  "creator": "Archive Creator"
+                },
+                {
+                  "identifier": "item_2",
+                  "title": "Archive Item 2",
+                  "creator": "Archive Creator"
+                },
+                {
+                  "identifier": "item_3",
+                  "title": "Archive Item 3",
+                  "creator": "Archive Creator"
+                },
+                {
+                  "identifier": "item_4",
+                  "title": "Archive Item 4",
+                  "creator": "Archive Creator"
+                },
+                {
+                  "identifier": "item_5",
+                  "title": "Archive Item 5",
+                  "creator": "Archive Creator"
+                },
+                {
+                  "identifier": "item_6",
+                  "title": "Archive Item 6",
+                  "creator": "Archive Creator"
+                },
+                {
+                  "identifier": "item_7",
+                  "title": "Archive Item 7",
+                  "creator": "Archive Creator"
+                },
+                {
+                  "identifier": "item_8",
+                  "title": "Archive Item 8",
+                  "creator": "Archive Creator"
+                },
+                {
+                  "identifier": "item_9",
+                  "title": "Archive Item 9",
+                  "creator": "Archive Creator"
+                },
+                {
+                  "identifier": "item_10",
+                  "title": "Archive Item 10",
+                  "creator": "Archive Creator"
+                },
+                {
+                  "identifier": "item_11",
+                  "title": "Archive Item 11",
+                  "creator": "Archive Creator"
+                },
+                {
+                  "identifier": "item_12",
+                  "title": "Archive Item 12",
+                  "creator": "Archive Creator"
+                },
+                {
+                  "identifier": "item_13",
+                  "title": "Archive Item 13",
+                  "creator": "Archive Creator"
+                },
+                {
+                  "identifier": "item_14",
+                  "title": "Archive Item 14",
+                  "creator": "Archive Creator"
+                },
+                {
+                  "identifier": "item_15",
+                  "title": "Archive Item 15",
+                  "creator": "Archive Creator"
+                },
+                {
+                  "identifier": "item_16",
+                  "title": "Archive Item 16",
+                  "creator": "Archive Creator"
+                },
+                {
+                  "identifier": "item_17",
+                  "title": "Archive Item 17",
+                  "creator": "Archive Creator"
+                },
+                {
+                  "identifier": "item_18",
+                  "title": "Archive Item 18",
+                  "creator": "Archive Creator"
+                },
+                {
+                  "identifier": "item_19",
+                  "title": "Archive Item 19",
+                  "creator": "Archive Creator"
+                }
+              ],
+              "numFound": 100
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "rpm78"
+      },
+      "fake": [
+        {
+          "body": {
+            "response": {
+              "docs": [
+                {
+                  "identifier": "item_bach",
+                  "title": "Fugue",
+                  "creator": "Bach"
+                }
+              ]
+            }
+          },
+          "url": "/advancedsearch.php?q=collection%3A(georgeblood)%20AND%20format%3A(MP3)&fl[]=identifier,title,creator&sort[]=downloads+desc&rows=20&page=1&output=json"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "classical"
+      },
+      "fake": [
+        {
+          "body": {
+            "response": {
+              "docs": [
+                {
+                  "identifier": "item_bach",
+                  "title": "Fugue",
+                  "creator": "Bach"
+                }
+              ]
+            }
+          },
+          "url": "/advancedsearch.php?q=mediatype%3A(audio)%20AND%20format%3A(MP3)%20AND%20(Mozart%20OR%20Beethoven%20OR%20Bach%20OR%20Chopin)&fl[]=identifier,title,creator&sort[]=downloads+desc&rows=20&page=1&output=json"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "audiobooks"
+      },
+      "fake": [
+        {
+          "body": {
+            "response": {
+              "docs": [
+                {
+                  "identifier": "item_bach",
+                  "title": "Fugue",
+                  "creator": "Bach"
+                }
+              ]
+            }
+          },
+          "url": "/advancedsearch.php?q=mediatype%3A(audio)%20AND%20collection%3A(audio_bookspoetry)&fl[]=identifier,title,creator&sort[]=downloads+desc&rows=20&page=1&output=json"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "Bach",
+        "filter": "etree"
+      },
+      "fake": [
+        {
+          "body": {
+            "response": {
+              "docs": [
+                {
+                  "identifier": "item_bach",
+                  "title": "Fugue",
+                  "creator": "Bach"
+                }
+              ]
+            }
+          },
+          "url": "/advancedsearch.php?q=mediatype%3A(etree)%20AND%20format%3A(MP3)%20AND%20(Bach)&fl[]=identifier,title,creator,year,downloads&sort[]=downloads+desc&rows=20&page=1&output=json"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "Bach",
+        "filter": "78rpm"
+      },
+      "fake": [
+        {
+          "body": {
+            "response": {
+              "docs": [
+                {
+                  "identifier": "item_bach",
+                  "title": "Fugue",
+                  "creator": "Bach"
+                }
+              ]
+            }
+          },
+          "url": "/advancedsearch.php?q=mediatype%3A(audio)%20AND%20format%3A(MP3)%20AND%20collection%3A(georgeblood%20OR%2078rpm)%20AND%20(Bach)&fl[]=identifier,title,creator,year,downloads&sort[]=downloads+desc&rows=20&page=1&output=json"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "Bach",
+        "filter": "audio_bookspoetry"
+      },
+      "fake": [
+        {
+          "body": {
+            "response": {
+              "docs": [
+                {
+                  "identifier": "item_bach",
+                  "title": "Fugue",
+                  "creator": "Bach"
+                }
+              ]
+            }
+          },
+          "url": "/advancedsearch.php?q=mediatype%3A(audio)%20AND%20format%3A(MP3)%20AND%20collection%3A(audio_bookspoetry)%20AND%20(Bach)&fl[]=identifier,title,creator,year,downloads&sort[]=downloads+desc&rows=20&page=1&output=json"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.artist",
+      "input": {
+        "id": "Bach"
+      },
+      "fake": [
+        {
+          "body": {
+            "response": {
+              "docs": [
+                {
+                  "identifier": "item_bach",
+                  "title": "Fugue",
+                  "creator": "Bach"
+                }
+              ]
+            }
+          },
+          "url": "/advancedsearch.php?q=mediatype%3A(audio)%20AND%20format%3A(MP3)%20AND%20(creator%3A(%22Bach%22)%20OR%20%22Bach%22)&fl[]=identifier,title,creator,year,downloads&sort[]=downloads+desc&rows=20&page=1&output=json"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.artist",
+      "input": {
+        "id": "Bach",
+        "next": "2"
+      },
+      "fake": [
+        {
+          "body": {
+            "response": {
+              "docs": [
+                {
+                  "identifier": "item_bach",
+                  "title": "Fugue",
+                  "creator": "Bach"
+                }
+              ]
+            }
+          },
+          "url": "/advancedsearch.php?q=mediatype%3A(audio)%20AND%20format%3A(MP3)%20AND%20(creator%3A(%22Bach%22)%20OR%20%22Bach%22)&fl[]=identifier,title,creator,year,downloads&sort[]=downloads+desc&rows=20&page=2&output=json"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.genre",
+      "input": {
+        "input": "etree"
+      },
+      "fake": [
+        {
+          "body": {
+            "response": {
+              "docs": [
+                {
+                  "identifier": "item_bach",
+                  "title": "Fugue",
+                  "creator": "Bach"
+                }
+              ]
+            }
+          },
+          "url": "/advancedsearch.php?q=collection%3A(etree)%20AND%20format%3A(MP3)&fl[]=identifier,title,creator,year,downloads&sort[]=downloads+desc&rows=20&page=1&output=json"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.album",
+      "input": {
+        "id": "bach"
+      },
+      "fake": [
+        {
+          "body": "{",
+          "url": "/metadata/bach"
+        }
+      ],
+      "config": null,
+      "error": "invalidResponse"
+    },
+    {
+      "script": "music.album",
+      "input": {
+        "id": "bach"
+      },
+      "fake": [
+        {
+          "status": 500,
+          "url": "/metadata/bach"
+        }
+      ],
+      "config": null,
+      "error": "network"
+    }
+  ]
+}

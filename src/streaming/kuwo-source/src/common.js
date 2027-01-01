@@ -1,6 +1,7 @@
 var USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
 
 var ERROR_KIND = {
+    RESTRICTED: "restricted",
     AUTH: "auth",
     UNAVAILABLE: "unavailable",
     UNSUPPORTED: "unsupported",
@@ -94,22 +95,11 @@ function linkedTrackCard(id) {
     };
 }
 
-// Storage helpers (Quota-safe < 64 KiB)
+// Storage helpers (best effort)
 var CACHE_PREFIX = "kw:";
 
-function getStorage() {
-    if (typeof cacheStorage !== "undefined" && cacheStorage) {
-        return cacheStorage;
-    }
-    if (typeof localStorage !== "undefined" && localStorage) {
-        return localStorage;
-    }
-    return null;
-}
-
 function cacheGet(key) {
-    var store = getStorage();
-    if (!store) return null;
+    var store = cacheStorage;
     try {
         var raw = store.getItem(CACHE_PREFIX + key);
         if (!raw) return null;
@@ -125,8 +115,7 @@ function cacheGet(key) {
 }
 
 function cacheSet(key, value, ttlMs) {
-    var store = getStorage();
-    if (!store) return;
+    var store = cacheStorage;
     try {
         var entry = {
             v: value,
@@ -137,8 +126,7 @@ function cacheSet(key, value, ttlMs) {
 }
 
 function cacheRemove(key) {
-    var store = getStorage();
-    if (!store) return;
+    var store = cacheStorage;
     try {
         store.removeItem(CACHE_PREFIX + key);
     } catch (ignored) {}
@@ -189,7 +177,7 @@ function kuwoArtists(raw, firstId, allIds) {
         var name = trimText(names[i]);
         if (!name || name.toLowerCase() === "kuwo music") continue;
         var id = trimText(ids[i] || "");
-        list.push({ id: id === "0" ? "" : id, title: name });
+        list.push({ id: id && id !== "0" ? id : undefined, title: name });
     }
     return list;
 }
@@ -232,9 +220,9 @@ function parseTrackCard(item) {
     };
     if (artist) card.artist = artist;
     if (album) {
-        card.album = album;
+        card.album = { title: album };
         var albumId = item.ALBUMID || item.albumid || item.albumId;
-        if (albumId) card.albums = [{ id: String(albumId), title: album }];
+        if (albumId) card.album.id = String(albumId);
     }
     if (durationSec > 0) card.durationMs = durationSec * 1000;
     return card;

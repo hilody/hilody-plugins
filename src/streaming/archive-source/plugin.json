@@ -1,19 +1,10 @@
 {
   "metadata": {
     "name": "Internet Archive",
-    "author": "Hilody Contributors",
+    "author": "hilody",
     "version": 16,
     "apiVersion": 1,
-    "type": "streaming",
     "description": "Internet Archive audio source (archive.org) for Hilody. Search and stream millions of historical recordings, live concerts (Live Music Archive), classical music, podcasts, and free public-domain audiobooks.",
-    "hosts": [
-      "archive.org",
-      "*.archive.org",
-      "ia600000.us.archive.org",
-      "ia800000.us.archive.org",
-      "*.ca.archive.org",
-      "*.us.archive.org"
-    ],
     "regexp": "^https?:\\/\\/(?:[a-zA-Z0-9-]+\\.)?archive\\.org\\/(?:details\\/(?!@|(?:audio|audio_bookspoetry|audio_foreign|audio_music|audio_news|audio_podcast|audio_religion|audio_tech|etree|netlabels|librivoxaudio|oldtimeradio|78rpm|opensource_audio|georgeblood|radioprograms|podcasts|movies|texts|software|image|web|tv)(?:[\\/?#]|$))[^\\/?#]+|download\\/[^\\/?#]+)",
     "webPage": "https://archive.org/details/audio",
     "languages": [
@@ -27,16 +18,16 @@
     ]
   },
   "script": {
-    "search": "search.js",
-    "stream": "stream.js",
-    "home": "home.js",
-    "genre": "genre.js",
-    "album": "album.js",
-    "playlist": "playlist.js",
-    "artist": "artist.js",
-    "related": "related.js",
-    "autocomplete": "autocomplete.js",
-    "resolve": "resolve.js",
+    "music.search": "search.js",
+    "music.stream": "stream.js",
+    "music.home": "home.js",
+    "music.genre": "genre.js",
+    "music.album": "album.js",
+    "music.playlist": "playlist.js",
+    "music.artist": "artist.js",
+    "music.related": "related.js",
+    "music.suggest": "autocomplete.js",
+    "music.link": "resolve.js",
     "tab": "tab.js"
   },
   "config": {

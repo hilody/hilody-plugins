@@ -1,0 +1,347 @@
+{
+  "cases": [
+    {
+      "script": "music.home",
+      "input": {}
+    },
+    {
+      "script": "music.genre",
+      "input": {}
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "7715818384637644052"
+      },
+      "fake": [
+        {
+          "url": "/@tiktok/video/7715818384637644052",
+          "status": 403
+        }
+      ],
+      "error": "restricted"
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "7715818384637644052"
+      },
+      "fake": [
+        {
+          "url": "/@tiktok/video/7715818384637644052",
+          "body": "<html>wait</html>",
+          "once": true
+        },
+        {
+          "url": "/@tiktok/video/7715818384637644052",
+          "body": "<html>wait</html>",
+          "once": true
+        },
+        {
+          "url": "/@tiktok/video/7715818384637644052",
+          "body": "<html>wait</html>",
+          "once": true
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "7715818384637644052"
+      },
+      "fake": [
+        {
+          "url": "/@tiktok/video/7715818384637644052",
+          "body": "<script id=\"__UNIVERSAL_DATA_FOR_REHYDRATION__\" type=\"application/json\">{\"__DEFAULT_SCOPE__\":{\"webapp.video-detail\":{\"statusCode\":10204,\"statusMsg\":\"item doesn't exist\"}}}</script>"
+        }
+      ],
+      "error": "unavailable"
+    },
+    {
+      "script": "music.link",
+      "input": {
+        "url": "https://www.tiktok.com/@phamquynhhoaa/video/7715818384637644052"
+      },
+      "fake": [
+        {
+          "url": "/@phamquynhhoaa/video/7715818384637644052",
+          "status": 403
+        },
+        {
+          "url": "/oembed?url=https%3A%2F%2Fwww.tiktok.com%2F%40phamquynhhoaa%2Fvideo%2F7715818384637644052",
+          "body": {
+            "title": "Oembed Video Title",
+            "author_name": "Quỳnh Hoa",
+            "author_unique_id": "phamquynhhoaa",
+            "thumbnail_url": "https://p16-common-sign.tiktokcdn.com/thumb.jpeg"
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "7715818384637644052"
+      },
+      "fake": [
+        {
+          "url": "/@tiktok/video/7715818384637644052",
+          "body": "<script id=\"__UNIVERSAL_DATA_FOR_REHYDRATION__\" type=\"application/json\">{\"__DEFAULT_SCOPE__\":{\"webapp.video-detail\":{\"itemInfo\":{\"itemStruct\":{\"id\":\"7715818384637644052\",\"desc\":\"Tự tin muộn nhất trend #nhacviet\",\"author\":{\"uniqueId\":\"phamquynhhoaa\",\"nickname\":\"Quỳnh Hoa\"},\"video\":{\"duration\":12,\"cover\":\"https://p16-common-sign.tiktokcdn.com/tos-alisg-p-0037/cover.jpeg\",\"playAddr\":\"https://v16-webapp-prime.tiktok.com/video/tos/alisg/v1.mp4\"},\"music\":{\"id\":\"7352169449147943681\",\"title\":\"boom clap\",\"authorName\":\"DJ Mix\",\"duration\":15,\"coverLarge\":\"https://p19-common-sign.tiktokcdn.com/tos-alisg-avt-0068/music.jpeg\",\"playUrl\":\"https://v77.tiktokcdn.com/f2c963a011d191a0ad85e9bee2e306fd/6b1f50ed/video/tos/useast2a/music.m4a\"},\"stats\":{\"playCount\":125400,\"diggCount\":5400}}}}}}</script>"
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "https://www.tiktok.com/@phamquynhhoaa/video/7715818384637644052"
+      },
+      "fake": [
+        {
+          "url": "/@phamquynhhoaa/video/7715818384637644052",
+          "body": "<script id=\"__UNIVERSAL_DATA_FOR_REHYDRATION__\" type=\"application/json\">{\"__DEFAULT_SCOPE__\":{}}</script>",
+          "once": true
+        },
+        {
+          "url": "/@phamquynhhoaa/video/7715818384637644052",
+          "body": "<script id=\"__UNIVERSAL_DATA_FOR_REHYDRATION__\" type=\"application/json\">{\"__DEFAULT_SCOPE__\":{\"webapp.video-detail\":{\"statusCode\":0,\"itemInfo\":{\"itemStruct\":{\"id\":\"7715818384637644052\",\"desc\":\"Tự tin muộn nhất trend #nhacviet\",\"author\":{\"uniqueId\":\"phamquynhhoaa\",\"nickname\":\"Quỳnh Hoa\"},\"video\":{\"duration\":12,\"cover\":\"https://p16-common-sign.tiktokcdn.com/tos-alisg-p-0037/cover.jpeg\",\"playAddr\":\"https://v16-webapp-prime.tiktok.com/video/tos/alisg/v1.mp4\"},\"music\":{\"id\":\"7352169449147943681\",\"title\":\"boom clap\",\"authorName\":\"DJ Mix\",\"duration\":15,\"coverLarge\":\"https://p19-common-sign.tiktokcdn.com/tos-alisg-avt-0068/music.jpeg\",\"playUrl\":\"https://v77.tiktokcdn.com/f2c963a011d191a0ad85e9bee2e306fd/6b1f50ed/video/tos/useast2a/music.m4a\"},\"stats\":{\"playCount\":125400,\"diggCount\":5400}}}}}}</script>",
+          "once": true
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "119"
+      },
+      "fake": [
+        {
+          "body": {
+            "itemList": [
+              {
+                "id": "7715818384637644052",
+                "desc": "Rain",
+                "author": {
+                  "uniqueId": "river",
+                  "nickname": "River"
+                },
+                "video": {
+                  "duration": 12
+                },
+                "music": {
+                  "title": "Rain",
+                  "playUrl": "https://example.org/rain.mp3"
+                }
+              }
+            ],
+            "hasMore": false
+          },
+          "url": "categoryType=119&channel=tiktok_web&cookie_enabled=true&count=12&cursor=0"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "120"
+      },
+      "fake": [
+        {
+          "body": {
+            "itemList": [
+              {
+                "id": "7715818384637644052",
+                "desc": "Rain",
+                "author": {
+                  "uniqueId": "river",
+                  "nickname": "River"
+                },
+                "video": {
+                  "duration": 12
+                },
+                "music": {
+                  "title": "Rain",
+                  "playUrl": "https://example.org/rain.mp3"
+                }
+              }
+            ],
+            "hasMore": false
+          },
+          "url": "categoryType=120&channel=tiktok_web&cookie_enabled=true&count=12&cursor=0"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "110"
+      },
+      "fake": [
+        {
+          "body": {
+            "itemList": [
+              {
+                "id": "7715818384637644052",
+                "desc": "Rain",
+                "author": {
+                  "uniqueId": "river",
+                  "nickname": "River"
+                },
+                "video": {
+                  "duration": 12
+                },
+                "music": {
+                  "title": "Rain",
+                  "playUrl": "https://example.org/rain.mp3"
+                }
+              }
+            ],
+            "hasMore": false
+          },
+          "url": "categoryType=110&channel=tiktok_web&cookie_enabled=true&count=12&cursor=0"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "100"
+      },
+      "fake": [
+        {
+          "body": {
+            "itemList": [
+              {
+                "id": "7715818384637644052",
+                "desc": "Rain",
+                "author": {
+                  "uniqueId": "river",
+                  "nickname": "River"
+                },
+                "video": {
+                  "duration": 12
+                },
+                "music": {
+                  "title": "Rain",
+                  "playUrl": "https://example.org/rain.mp3"
+                }
+              }
+            ],
+            "hasMore": false
+          },
+          "url": "categoryType=100&channel=tiktok_web&cookie_enabled=true&count=12&cursor=0"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "101"
+      },
+      "fake": [
+        {
+          "body": {
+            "itemList": [
+              {
+                "id": "7715818384637644052",
+                "desc": "Rain",
+                "author": {
+                  "uniqueId": "river",
+                  "nickname": "River"
+                },
+                "video": {
+                  "duration": 12
+                },
+                "music": {
+                  "title": "Rain",
+                  "playUrl": "https://example.org/rain.mp3"
+                }
+              }
+            ],
+            "hasMore": false
+          },
+          "url": "categoryType=101&channel=tiktok_web&cookie_enabled=true&count=12&cursor=0"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.genre",
+      "input": {
+        "input": "119"
+      },
+      "fake": [
+        {
+          "body": {
+            "itemList": [
+              {
+                "id": "7715818384637644052",
+                "desc": "Rain",
+                "author": {
+                  "uniqueId": "river",
+                  "nickname": "River"
+                },
+                "video": {
+                  "duration": 12
+                },
+                "music": {
+                  "title": "Rain",
+                  "playUrl": "https://example.org/rain.mp3"
+                }
+              }
+            ],
+            "hasMore": false
+          },
+          "url": "categoryType=119&channel=tiktok_web&cookie_enabled=true&count=12&cursor=0"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "119"
+      },
+      "fake": [
+        {
+          "status": 429,
+          "url": "categoryType=119&channel=tiktok_web&cookie_enabled=true&count=12&cursor=0"
+        }
+      ],
+      "config": null,
+      "error": "rateLimited"
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "119"
+      },
+      "fake": [
+        {
+          "body": "{",
+          "url": "categoryType=119&channel=tiktok_web&cookie_enabled=true&count=12&cursor=0"
+        }
+      ],
+      "config": null,
+      "error": "invalidResponse"
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "7715818384637644052"
+      },
+      "fake": [
+        {
+          "status": 401,
+          "url": "/@tiktok/video/7715818384637644052"
+        }
+      ],
+      "config": null,
+      "error": "auth"
+    }
+  ]
+}

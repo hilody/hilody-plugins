@@ -35,7 +35,7 @@ function execute(input) {
                     id: it.id,
                     title: decodeHtml(it.title || it.id),
                     artist: itArtist,
-                    artists: [{ id: "", title: itArtist }],
+                    artists: [{ title: itArtist }],
                     artworkUrl: chooseNicoThumbnail(it.thumbnail),
                     webUrl: "https://www.nicovideo.jp/watch/" + it.id
                 };

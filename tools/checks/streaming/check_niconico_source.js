@@ -46,24 +46,19 @@ const autocompleteCode = fs.readFileSync(path.join(pluginDir, 'src', 'autocomple
 // 1. Manifest structure check
 test('plugin.json structure and fields', () => {
   assert.strictEqual(manifest.metadata.apiVersion, 1);
-  assert.strictEqual(manifest.metadata.type, 'streaming');
   assert.strictEqual(manifest.metadata.name, 'NicoNico Douga');
   assert.strictEqual(typeof manifest.metadata.version, 'number');
-  assert.ok(Array.isArray(manifest.metadata.hosts));
-  assert.ok(manifest.metadata.hosts.includes('snapshot.search.nicovideo.jp'));
-  assert.ok(manifest.metadata.hosts.includes('nvapi.nicovideo.jp'));
-  assert.ok(manifest.metadata.hosts.includes('sug.search.nicovideo.jp'));
-  assert.strictEqual(manifest.script.search, 'search.js');
-  assert.strictEqual(manifest.script.stream, 'stream.js');
+  assert.strictEqual(manifest.script['music.search'], 'search.js');
+  assert.strictEqual(manifest.script['music.stream'], 'stream.js');
   assert.strictEqual(manifest.script.tab, 'tab.js');
-  assert.strictEqual(manifest.script.playlist, 'playlist.js');
-  assert.strictEqual(manifest.script.album, 'album.js');
-  assert.strictEqual(manifest.script.artist, 'artist.js');
-  assert.strictEqual(manifest.script.related, 'related.js');
-  assert.strictEqual(manifest.script.home, 'home.js');
-  assert.strictEqual(manifest.script.genre, 'genre.js');
-  assert.strictEqual(manifest.script.resolve, 'resolve.js');
-  assert.strictEqual(manifest.script.autocomplete, 'autocomplete.js');
+  assert.strictEqual(manifest.script['music.playlist'], 'playlist.js');
+  assert.strictEqual(manifest.script['music.album'], 'album.js');
+  assert.strictEqual(manifest.script['music.artist'], 'artist.js');
+  assert.strictEqual(manifest.script['music.related'], 'related.js');
+  assert.strictEqual(manifest.script['music.home'], 'home.js');
+  assert.strictEqual(manifest.script['music.genre'], 'genre.js');
+  assert.strictEqual(manifest.script['music.link'], 'resolve.js');
+  assert.strictEqual(manifest.script['music.suggest'], 'autocomplete.js');
   assert.ok(manifest.config && manifest.config.audioBitrate);
 });
 
@@ -144,7 +139,7 @@ function runNicoStream(setCookie) {
       if (f === 'common.js') vm.runInContext(commonCode, ctx);
     },
     localConfig: { getItem: () => '192kbps' },
-    cacheStorage: null,
+    cacheStorage: require('../../../skills/hilody-plugin/scripts/run').createCacheStorage(),
     localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
     fetch: (url, opts) => {
       opts = opts || {};
@@ -172,6 +167,7 @@ function runNicoStream(setCookie) {
         };
       }
       if (url.includes('/access-rights/hls')) {
+        assert.deepStrictEqual(JSON.parse(opts.body), { outputs: [['video-h264-480p', 'audio-aac-192kbps']] });
         return {
           status: 201,
           ok: true,
@@ -233,7 +229,7 @@ test('search.js: offline search parsing for snapshot API', () => {
       if (f === 'common.js') vm.runInContext(commonCode, ctx);
     },
     localConfig: { getItem: () => null },
-    cacheStorage: null,
+    cacheStorage: require('../../../skills/hilody-plugin/scripts/run').createCacheStorage(),
     localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
     fetch: (url) => {
       return {
@@ -256,9 +252,9 @@ test('search.js: offline search parsing for snapshot API', () => {
 
   const res = ctx.execute({ query: 'ryo' });
   assert.strictEqual(res.status, 'ok');
-  assert.strictEqual(res.data.items.length, 1);
-  assert.strictEqual(res.data.items[0].id, 'sm1001');
-  assert.strictEqual(res.data.items[0].title, 'World is Mine');
+  assert.strictEqual(res.data.sections[0].items.length, 1);
+  assert.strictEqual(res.data.sections[0].items[0].id, 'sm1001');
+  assert.strictEqual(res.data.sections[0].items[0].title, 'World is Mine');
   assert.strictEqual(res.data.filters.length, 4);
   assert.ok(res.data.filters.every((f) => typeof f.input === 'string' && f.input.length > 0 && typeof f.title === 'string' && f.title.length > 0));
 });
@@ -277,7 +273,7 @@ test('playlist.js: Mylist parser', () => {
       if (f === 'common.js') vm.runInContext(commonCode, ctx);
     },
     localConfig: { getItem: () => null },
-    cacheStorage: null,
+    cacheStorage: require('../../../skills/hilody-plugin/scripts/run').createCacheStorage(),
     localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
     fetch: (url) => {
       return {
@@ -305,9 +301,9 @@ test('playlist.js: Mylist parser', () => {
 
   const res = ctx.execute({ id: '12345' });
   assert.strictEqual(res.status, 'ok');
-  assert.strictEqual(res.data.title, 'Best Vocaloid Songs');
-  assert.strictEqual(res.data.items.length, 1);
-  assert.strictEqual(res.data.items[0].id, 'sm1001');
+  assert.strictEqual(res.data.info.title, 'Best Vocaloid Songs');
+  assert.strictEqual(res.data.tracks.length, 1);
+  assert.strictEqual(res.data.tracks[0].id, 'sm1001');
 });
 
 // 6. autocomplete.js candidate parser
@@ -324,7 +320,7 @@ test('autocomplete.js: parses candidates array', () => {
       if (f === 'common.js') vm.runInContext(commonCode, ctx);
     },
     localConfig: { getItem: () => null },
-    cacheStorage: null,
+    cacheStorage: require('../../../skills/hilody-plugin/scripts/run').createCacheStorage(),
     localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
     fetch: (url) => {
       return {
@@ -356,7 +352,7 @@ test('autocomplete.js returns an array of strings, as the app reader requires', 
   });
   assert.ok(Array.isArray(found.result.data));
   assert.deepStrictEqual(Array.from(found.result.data), ['MikuMikuDance', 'MikuPOP']);
-  const cached = run({ query: 'miku' }, { initialStorage: found.storage, mockFetch: () => { throw new Error('cached'); } });
+  const cached = run({ query: 'miku' }, { initialCacheStorage: found.cacheStorage, mockFetch: () => { throw new Error('cached'); } });
   assert.deepStrictEqual(Array.from(cached.result.data), ['MikuMikuDance', 'MikuPOP']);
   const failed = run({ query: 'miku' }, { mockFetch: () => ({ status: 500, ok: false }) });
   const short = run({ query: 'a' }, { mockFetch: () => { throw new Error('no fetch'); } });

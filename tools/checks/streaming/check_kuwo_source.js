@@ -48,24 +48,19 @@ const autocompleteCode = fs.readFileSync(path.join(pluginDir, 'src', 'autocomple
 // 1. Manifest structure check
 test('plugin.json structure and fields', () => {
   assert.strictEqual(manifest.metadata.apiVersion, 1);
-  assert.strictEqual(manifest.metadata.type, 'streaming');
   assert.strictEqual(manifest.metadata.name, 'Kuwo Music');
   assert.strictEqual(typeof manifest.metadata.version, 'number');
-  assert.ok(Array.isArray(manifest.metadata.hosts));
-  assert.ok(manifest.metadata.hosts.includes('antiserver.kuwo.cn'));
-  assert.ok(manifest.metadata.hosts.includes('search.kuwo.cn'));
-  assert.ok(manifest.metadata.hosts.includes('kuwo.cn'));
-  assert.strictEqual(manifest.script.search, 'search.js');
-  assert.strictEqual(manifest.script.stream, 'stream.js');
-  assert.strictEqual(manifest.script.playlist, 'playlist.js');
-  assert.strictEqual(manifest.script.album, 'album.js');
-  assert.strictEqual(manifest.script.artist, 'artist.js');
-  assert.strictEqual(manifest.script.related, 'related.js');
-  assert.strictEqual(manifest.script.home, 'home.js');
+  assert.strictEqual(manifest.script['music.search'], 'search.js');
+  assert.strictEqual(manifest.script['music.stream'], 'stream.js');
+  assert.strictEqual(manifest.script['music.playlist'], 'playlist.js');
+  assert.strictEqual(manifest.script['music.album'], 'album.js');
+  assert.strictEqual(manifest.script['music.artist'], 'artist.js');
+  assert.strictEqual(manifest.script['music.related'], 'related.js');
+  assert.strictEqual(manifest.script['music.home'], 'home.js');
   assert.strictEqual(manifest.script.tab, 'tab.js');
-  assert.strictEqual(manifest.script.genre, 'genre.js');
-  assert.strictEqual(manifest.script.resolve, 'resolve.js');
-  assert.strictEqual(manifest.script.autocomplete, 'autocomplete.js');
+  assert.strictEqual(manifest.script['music.genre'], 'genre.js');
+  assert.strictEqual(manifest.script['music.link'], 'resolve.js');
+  assert.strictEqual(manifest.script['music.suggest'], 'autocomplete.js');
   assert.ok(!(manifest.config && manifest.config.quality));
 });
 
@@ -101,7 +96,7 @@ test('common.js: extractKuwoId and card parsers', () => {
   assert.strictEqual(track.id, '1234567');
   assert.strictEqual(track.title, '晴天');
   assert.strictEqual(track.artist, '周杰伦');
-  assert.strictEqual(track.album, '叶惠美');
+  assert.strictEqual(track.album.title, '叶惠美');
   assert.strictEqual(track.durationMs, 269000);
   assert.ok(track.artworkUrl.includes('img1.kuwo.cn'));
 
@@ -133,14 +128,14 @@ test('a bare "&" splits artists; `allartistid` gives each one their own ID', () 
   const two = card('周杰伦&amp;费玉清', '336', '336&395');
   assert.strictEqual(two.artist, '周杰伦, 费玉清');
   assert.deepStrictEqual(two.artists, [{ id: '336', title: '周杰伦' }, { id: '395', title: '费玉清' }]);
-  assert.deepStrictEqual(card('A&B', '7', '7&amp;0').artists, [{ id: '7', title: 'A' }, { id: '', title: 'B' }]);
+  assert.deepStrictEqual(card('A&B', '7', '7&amp;0').artists, [{ id: '7', title: 'A' }, { title: 'B' }]);
   // Counts differ: only the first name has an ID.
-  assert.deepStrictEqual(card('A&B', '7', '7').artists, [{ id: '7', title: 'A' }, { id: '', title: 'B' }]);
+  assert.deepStrictEqual(card('A&B', '7', '7').artists, [{ id: '7', title: 'A' }, { title: 'B' }]);
   assert.deepStrictEqual(card('周杰伦', '336').artists, [{ id: '336', title: '周杰伦' }]);
   assert.deepStrictEqual(card('Simon &amp; Garfunkel', '5', '5').artists, [{ id: '5', title: 'Simon & Garfunkel' }]);
-  assert.deepStrictEqual(card('A&B', '0').artists, [{ id: '', title: 'A' }, { id: '', title: 'B' }]);
+  assert.deepStrictEqual(card('A&B', '0').artists, [{ title: 'A' }, { title: 'B' }]);
   // The dropped "Kuwo Music" name takes its ID with it.
-  assert.deepStrictEqual(card('Kuwo Music&X', '7').artists, [{ id: '', title: 'X' }]);
+  assert.deepStrictEqual(card('Kuwo Music&X', '7').artists, [{ title: 'X' }]);
   assert.deepStrictEqual(card('Kuwo Music&X', '7', '7&8').artists, [{ id: '8', title: 'X' }]);
 });
 
@@ -149,7 +144,6 @@ test('artist.js asks for an ID by ID, and searches for anything else', () => {
   const urls = [];
   const run = (id, body) => runScript('artist.js', { id }, {
     pluginSlug: 'kuwo-source',
-    disableCacheStorage: true,
     mockFetch: (url) => { urls.push(url); return { status: 200, ok: true, json: () => body }; },
   }).result;
   const song = { musicrid: '1', name: 'T', artist: '周杰伦&费玉清', artistid: '336', allartistid: '336&395', album: 'Al', albumid: '9', duration: '10' };
@@ -157,7 +151,7 @@ test('artist.js asks for an ID by ID, and searches for anything else', () => {
   assert.ok(urls[0].includes('stype=artist2music&artistid=395&'), urls[0]);
   assert.strictEqual(page.data.info.title, '费玉清');
   const track = page.data.sections[0].items[0];
-  assert.deepStrictEqual([track.id, track.albums[0].id, track.durationMs], ['1', '9', 10000]);
+  assert.deepStrictEqual([track.id, track.album.id, track.durationMs], ['1', '9', 10000]);
   run('周杰伦', { abslist: [] });
   assert.ok(urls[1].includes('all=%E5%91%A8%E6%9D%B0%E4%BC%A6'), urls[1]);
 });
@@ -175,7 +169,7 @@ test('album.js opens the album with this ID, not a text search for it', () => {
   const { info, tracks } = JSON.parse(JSON.stringify(album.data));
   assert.deepStrictEqual([info.title, info.year, info.artists], ['依然范特西', 2006, [{ id: '336', title: '周杰伦' }]]);
   assert.strictEqual(info.artworkUrl, 'https://img1.kuwo.cn/star/albumcover/1000/45/96/1.jpg');
-  assert.deepStrictEqual([tracks.length, tracks[0].albums[0].id, tracks[0].artists[1].id], [1, '9034', '90082']);
+  assert.deepStrictEqual([tracks.length, tracks[0].album.id, tracks[0].artists[1].id], [1, '9034', '90082']);
   assert.strictEqual(run('999999999', { songnum: '0', musiclist: [] }).opts.kind, 'unavailable');
 });
 
@@ -193,7 +187,7 @@ test('stream, search link and playlist reach Kuwo over https only', () => {
   // Kuwo's spoken notice stands in for a song it may not play.
   const notice = run('stream.js', { id: '1' }, 'https://kw-bj.kuwo.cn/h/6b2f632d/nf/588957081.mp3');
   assert.strictEqual(notice.status, 'scriptError');
-  assert.strictEqual(notice.opts.kind, 'unavailable');
+  assert.strictEqual(notice.opts.kind, 'restricted');
 
   assert.strictEqual(run('search.js', { query: 'https://www.kuwo.cn/play_detail/1' }, 'ok').status, 'ok');
   assert.strictEqual(run('playlist.js', { id: '1' }, '{"musiclist":[]}').status, 'ok');
@@ -215,7 +209,7 @@ test('stream.js: audio stream extraction, quality selector, and expire timestamp
       if (f === 'common.js') vm.runInContext(commonCode, ctx);
     },
     localConfig: { getItem: () => '320 kbps' },
-    cacheStorage: null,
+    cacheStorage: require('../../../skills/hilody-plugin/scripts/run').createCacheStorage(),
     localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
     fetch: (url) => {
       if (url.includes('antiserver.kuwo.cn/anti.s')) {
@@ -257,7 +251,7 @@ test('search.js: offline search parsing for all categories', () => {
       if (f === 'common.js') vm.runInContext(commonCode, ctx);
     },
     localConfig: { getItem: () => null },
-    cacheStorage: null,
+    cacheStorage: require('../../../skills/hilody-plugin/scripts/run').createCacheStorage(),
     localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
     fetch: (url) => {
       if (url.includes('search.kuwo.cn/r.s')) {
@@ -284,9 +278,9 @@ test('search.js: offline search parsing for all categories', () => {
 
   const res = ctx.execute({ query: 'Jay Chou' });
   assert.strictEqual(res.status, 'ok');
-  assert.strictEqual(res.data.items.length, 2);
+  assert.strictEqual(res.data.sections[0].items.length, 2);
   assert.strictEqual(res.data.sections[0].title, 'Tracks');
-  assert.strictEqual(res.data.items[0].id, '1001');
+  assert.strictEqual(res.data.sections[0].items[0].id, '1001');
 });
 
 // 5. playlist.js and album.js verification
@@ -303,7 +297,7 @@ test('playlist.js and album.js parsing', () => {
       if (f === 'common.js') vm.runInContext(commonCode, ctx);
     },
     localConfig: { getItem: () => null },
-    cacheStorage: null,
+    cacheStorage: require('../../../skills/hilody-plugin/scripts/run').createCacheStorage(),
     localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
     fetch: (url) => {
       if (url.includes('nplserver.kuwo.cn') || url.includes('pl.svc') || url.includes('playlist')) {
@@ -331,9 +325,9 @@ test('playlist.js and album.js parsing', () => {
 
   const res = ctx.execute({ id: '998877' });
   assert.strictEqual(res.status, 'ok');
-  assert.strictEqual(res.data.title, 'Top Hits');
-  assert.strictEqual(res.data.items.length, 1);
-  assert.strictEqual(res.data.items[0].id, '2001');
+  assert.strictEqual(res.data.info.title, 'Top Hits');
+  assert.strictEqual(res.data.tracks.length, 1);
+  assert.strictEqual(res.data.tracks[0].id, '2001');
 });
 
 // 6. resolve.js URL routing test
@@ -350,7 +344,7 @@ test('resolve.js: resolves Kuwo URLs to unified item metadata', () => {
       if (f === 'common.js') vm.runInContext(commonCode, ctx);
     },
     localConfig: { getItem: () => null },
-    cacheStorage: null,
+    cacheStorage: require('../../../skills/hilody-plugin/scripts/run').createCacheStorage(),
     localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
     fetch: (url) => {
       return {

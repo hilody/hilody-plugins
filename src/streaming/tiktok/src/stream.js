@@ -33,7 +33,7 @@ function execute(input) {
         }
     }
 
-    if (!rec) {
+    if (!rec || ((input.fresh || (cachedExpiry > 0 && cachedExpiry <= now)) && !refreshed.rec)) {
         return Response.error("Could not load the TikTok video", { kind: failKind });
     }
 
@@ -43,7 +43,7 @@ function execute(input) {
     if (!streamUrl) {
         return Response.error(
             "No playable audio URL available. Add a TikTok cookie in plugin settings or re-open from Explore.",
-            { kind: ERROR_KIND.AUTH_REQUIRED }
+            { kind: ERROR_KIND.RESTRICTED }
         );
     }
 

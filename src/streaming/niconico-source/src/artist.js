@@ -45,11 +45,11 @@ function execute(input) {
     }
 
     var result = {
-        kind: "artist",
-        id: artistName,
-        title: artistName,
-        artworkUrl: artworkUrl,
-        items: items,
+        info: input.next ? undefined : {
+            title: artistName,
+            artworkUrl: artworkUrl
+        },
+        tracks: items,
         next: rawData.length >= 25 ? String(offset + 25) : null
     };
 

@@ -15,6 +15,7 @@ var ERROR_KIND = {
     NETWORK: "network",
     SERVER: "server",
     RATE_LIMITED: "rateLimited",
+    RESTRICTED: "restricted",
     AUTH_REQUIRED: "auth",
     UNAVAILABLE: "unavailable",
     INVALID_RESPONSE: "invalidResponse"
@@ -539,7 +540,8 @@ function fetchVideoDetail(urlOrId) {
         var res = fetch(info.url, { headers: headers, timeout: 15000 });
         if (res.status === 429) return { rec: null, kind: ERROR_KIND.RATE_LIMITED };
         if (res.status === 404 || res.status === 410) return { rec: null, kind: ERROR_KIND.UNAVAILABLE };
-        if (res.status === 401 || res.status === 403) return { rec: null, kind: ERROR_KIND.AUTH_REQUIRED };
+        if (res.status === 401) return { rec: null, kind: ERROR_KIND.AUTH_REQUIRED };
+        if (res.status === 403) return { rec: null, kind: ERROR_KIND.RESTRICTED };
         if (!res.ok) continue;
 
         var data = extractUniversalData(String(res.text() || ""));

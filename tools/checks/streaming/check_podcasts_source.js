@@ -12,14 +12,15 @@ const { validateHome, validateTabs, checkGenres } = require('../../harness/valid
 const pluginDir = path.join(__dirname, '..', '..', '..', 'src', 'streaming', 'podcasts');
 const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'), 'utf8'));
 
-// Search result kinds: the app maps its chips to filters by a section's `more.filter` alone.
+// Each section kind maps to its declared filter.
 {
   const assert = require('assert');
   const { runScript } = require('../../harness/script_runner');
   const many = (n, make) => Array.from({ length: n }, (_, i) => make(i + 1));
   const shape = (data) => (data.sections || []).map((s) => [s.layout,
-    [...new Set(s.items.map((c) => c.kind))].join('+'), s.items.length, s.more ? s.more.filter : null]);
-  const chips = (data) => data.sections.filter((s) => s.more).map((s) => s.more.filter);
+    [...new Set(s.items.map((c) => c.kind))].join('+'), s.items.length, s.more ?? null]);
+  const chips = (data) => [...new Set(data.sections.map(s =>
+    data.filters.find(f => f.kind === s.items[0].kind).input))];
   const show = (i) => ({ collectionId: i, collectionName: `S${i}`, artistName: 'A' });
   const episode = (i) => ({ collectionId: 1, trackId: i, trackName: `E${i}`, episodeUrl: `https://anchor.fm/${i}.mp3` });
   const run = (input, bad = {}) => runScript('streaming/podcasts', 'search.js', input, (url) => {
@@ -28,7 +29,7 @@ const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'),
   });
 
   const all = run({ query: 'a' }).result.data;
-  assert.deepStrictEqual(shape(all), [['shelf', 'album', 2, 'shows'], ['list', 'track', 2, 'episodes']]);
+  assert.deepStrictEqual(shape(all), [['shelf', 'album', 2, null], ['list', 'track', 2, null]]);
   assert.deepStrictEqual(chips(all), all.filters.map((f) => f.input));
   require('../../harness/assert_filter_kinds').assertFilterKinds(
     { shows: 'album', episodes: 'track' },
@@ -50,10 +51,7 @@ const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'),
 
 test('plugin.json structure', () => {
   assert.strictEqual(manifest.metadata.apiVersion, 1);
-  assert.strictEqual(manifest.metadata.type, 'streaming');
   assert.strictEqual(manifest.metadata.name, 'Podcasts');
-  assert.ok(manifest.metadata.hosts.includes('itunes.apple.com'));
-  assert.ok(manifest.metadata.hosts.includes('*.mzstatic.com'));
 });
 
 test('a failed search is an error unless the other half found something', () => {
@@ -114,3 +112,16 @@ test('home.js passes the app reader rules and genre.js returns a valid list', ()
 });
 
 summary(passed => `\nAll ${passed} Podcasts tests passed successfully.`);
+
+test('episode URLs may use any HTTPS server but never public HTTP', () => {
+  const { runScript } = require('../../harness/script_runner');
+  const rows = ['https', 'http'].map((scheme, i) => ({
+    trackId: i + 1, collectionId: 42, trackName: 'Talk', episodeUrl: scheme + '://new.example.org:8443/audio.mp3',
+  }));
+  const answer = () => ({ json: { results: [{ collectionId: 42, collectionName: 'News' }, ...rows] } });
+  const album = runScript('streaming/podcasts', 'album.js', { id: '42' }, answer);
+  assert.deepStrictEqual(album.result.data.tracks.map(t => t.id), ['42:1']);
+  const play = id => runScript('streaming/podcasts', 'stream.js', { id }, answer).result;
+  assert.strictEqual(play('42:1').data.url, rows[0].episodeUrl);
+  assert.strictEqual(play('42:2').kind, 'unavailable');
+});

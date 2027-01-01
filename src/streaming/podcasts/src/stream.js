@@ -35,7 +35,7 @@ function execute(input) {
     }
 
     if (!playable(rec.url)) {
-        return Response.error("This episode is on a server the plugin may not reach", { kind: ERROR_KIND.UNAVAILABLE });
+        return Response.error("This episode needs an HTTPS audio URL", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
     return Response.success({

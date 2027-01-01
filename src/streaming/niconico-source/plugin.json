@@ -1,23 +1,10 @@
 {
   "metadata": {
     "name": "NicoNico Douga",
-    "author": "Hilody Contributors",
+    "author": "hilody",
     "version": 18,
     "apiVersion": 1,
-    "type": "streaming",
     "description": "NicoNico Douga audio source (ニコニコ動画 - AAC 192 kbps HLS) for Hilody. Explore Vocaloid, Utaite (Cover), Touhou Project, and Doujin music via Dwango Domand Delivery.",
-    "hosts": [
-      "snapshot.search.nicovideo.jp",
-      "sug.search.nicovideo.jp",
-      "www.nicovideo.jp",
-      "nvapi.nicovideo.jp",
-      "delivery.domand.nicovideo.jp",
-      "asset.domand.nicovideo.jp",
-      "*.nicovideo.jp",
-      "*.dmc.nico",
-      "nicovideo.cdn.nimg.jp",
-      "img.cdn.nimg.jp"
-    ],
     "regexp": "^https?:\\/\\/(?:(?:www|sp)\\.)?nicovideo\\.jp\\/(?:watch\\/(?:sm|so|nm)?\\d+|(?:user\\/\\d+\\/)?mylist\\/\\d+)",
     "webPage": "https://www.nicovideo.jp/",
     "languages": [
@@ -27,16 +14,16 @@
     ]
   },
   "script": {
-    "search": "search.js",
-    "stream": "stream.js",
-    "home": "home.js",
-    "genre": "genre.js",
-    "album": "album.js",
-    "playlist": "playlist.js",
-    "artist": "artist.js",
-    "related": "related.js",
-    "autocomplete": "autocomplete.js",
-    "resolve": "resolve.js",
+    "music.search": "search.js",
+    "music.stream": "stream.js",
+    "music.home": "home.js",
+    "music.genre": "genre.js",
+    "music.album": "album.js",
+    "music.playlist": "playlist.js",
+    "music.artist": "artist.js",
+    "music.related": "related.js",
+    "music.suggest": "autocomplete.js",
+    "music.link": "resolve.js",
     "tab": "tab.js"
   },
   "config": {

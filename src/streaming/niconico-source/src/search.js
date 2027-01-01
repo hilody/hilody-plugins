@@ -27,7 +27,6 @@ function execute(input) {
             sections: [
                 { title: "Video from link", layout: "list", items: [directCard] }
             ],
-            items: [directCard],
             next: null
         });
     }
@@ -91,13 +90,13 @@ function execute(input) {
         }
         : {
             filters: filters,
-            sections: items.length ? [
+            sections: [
                 { title: "Tracks & Videos", layout: "list", items: items }
-            ] : [],
-            items: items,
+            ],
             next: nextCursor
         };
 
+    if (!items.length) pageResult = { filters: filters, items: [], next: null };
     cacheSet(cacheKey, pageResult, 60000);
     return Response.success(pageResult);
 }

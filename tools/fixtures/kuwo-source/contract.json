@@ -1,0 +1,731 @@
+{
+  "cases": [
+    {
+      "script": "music.home",
+      "input": {}
+    },
+    {
+      "script": "music.genre",
+      "input": {}
+    },
+    {
+      "script": "music.link",
+      "input": {
+        "url": "https://www.kuwo.cn/play_detail/334455"
+      },
+      "fake": [
+        {
+          "url": "/music.pay?op=query&action=play&ids=334455",
+          "status": 500
+        }
+      ]
+    },
+    {
+      "script": "music.lyrics",
+      "input": {
+        "id": "26445261"
+      },
+      "fake": [
+        {
+          "url": "/openapi/v1/www/lyric/getlyric?musicId=26445261",
+          "body": {
+            "code": -1,
+            "msg": "blocked",
+            "data": null
+          }
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "https://www.kuwo.cn/play_detail/1"
+      },
+      "fake": [
+        {
+          "url": "/anti.s?type=convert_url&rid=1&format=mp3&response=url"
+        },
+        {
+          "url": "/music.pay?op=query&action=play&ids=1"
+        }
+      ]
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "1"
+      },
+      "fake": [
+        {
+          "url": "/anti.s?type=convert_url&rid=1&format=mp3&response=url",
+          "body": "http://kw-bj.kuwo.cn/h/6b2f632d/nf/1.mp3"
+        }
+      ]
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "1"
+      },
+      "fake": [
+        {
+          "url": "/anti.s?type=convert_url&rid=1&format=mp3&response=url",
+          "body": "https://kw-bj.kuwo.cn/h/6b2f632d/nf/588957081.mp3"
+        }
+      ],
+      "error": "restricted"
+    },
+    {
+      "script": "music.album",
+      "input": {
+        "id": "999999999"
+      },
+      "fake": [
+        {
+          "url": "/r.s?stype=albuminfo&albumid=999999999&pn=0&rn=200&vipver=1&encoding=utf8&rformat=json&mobi=1",
+          "body": {
+            "songnum": "0",
+            "musiclist": []
+          }
+        }
+      ],
+      "error": "unavailable"
+    },
+    {
+      "script": "music.suggest",
+      "input": {
+        "query": "jay"
+      },
+      "fake": [
+        {
+          "url": "/r.s?client=kt&all=jay&pn=0&rn=10&vipver=1&ft=music&encoding=utf8&rformat=json&mobi=1",
+          "body": {
+            "abslist": [
+              {
+                "SONGNAME": "Nocturne",
+                "ARTIST": "Jay Chou"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.artist",
+      "input": {
+        "id": "395"
+      },
+      "fake": [
+        {
+          "url": "/r.s?stype=artist2music&artistid=395&pn=0&rn=25&vipver=1&encoding=utf8&rformat=json&mobi=1",
+          "body": {
+            "artist": "费玉清",
+            "musiclist": [
+              {
+                "musicrid": "1",
+                "name": "T",
+                "artist": "周杰伦&费玉清",
+                "artistid": "336",
+                "allartistid": "336&395",
+                "album": "Al",
+                "albumid": "9",
+                "duration": "10"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.playlist",
+      "input": {
+        "id": "998877"
+      },
+      "fake": [
+        {
+          "url": "/pl.svc?op=getlistinfo&pid=998877&pn=0&rn=50&encode=utf-8&keyset=pl2012&identity=kuwo",
+          "body": {
+            "title": "Top Hits",
+            "info": "Best songs",
+            "pic": "https://img.kuwo.cn/pl.jpg",
+            "musiclist": [
+              {
+                "id": "2001",
+                "name": "Song 1",
+                "artist": "Artist 1",
+                "album": "Album 1",
+                "songTimeMinutes": "03:45"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.album",
+      "input": {
+        "id": "9034"
+      },
+      "fake": [
+        {
+          "url": "/r.s?stype=albuminfo&albumid=9034&pn=0&rn=200&vipver=1&encoding=utf8&rformat=json&mobi=1",
+          "body": {
+            "name": "依然范特西",
+            "artist": "周杰伦",
+            "artistid": "336",
+            "pub": "2006-09-05",
+            "pic": "120/45/96/1.jpg",
+            "musiclist": [
+              {
+                "musicrid": "228907",
+                "name": "T",
+                "artist": "周杰伦&潘儿",
+                "artistid": "336",
+                "allartistid": "336&90082",
+                "album": "依然范特西",
+                "albumId": "9034",
+                "duration": "228"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.lyrics",
+      "input": {
+        "id": "26445261"
+      },
+      "fake": [
+        {
+          "url": "/openapi/v1/www/lyric/getlyric?musicId=26445261",
+          "body": {
+            "code": 200,
+            "data": {
+              "lrclist": [
+                {
+                  "lineLyric": "起风了 (原版) - 买辣椒也用券",
+                  "time": "0.0"
+                },
+                {
+                  "lineLyric": "词：米果",
+                  "time": "6.42"
+                },
+                {
+                  "lineLyric": "曲：高桥优",
+                  "time": "7.92"
+                },
+                {
+                  "lineLyric": "编曲：池洼浩一",
+                  "time": "10.07"
+                },
+                {
+                  "lineLyric": "（未经著作人许可，不得翻唱、翻录或使用）",
+                  "time": "14.42"
+                },
+                {
+                  "lineLyric": "real &nbsp;line &amp;lt;ok&amp;gt;",
+                  "time": "28.88"
+                },
+                {
+                  "lineLyric": "制作人：测试",
+                  "time": "260.0"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "hot",
+        "next": null
+      },
+      "fake": [
+        {
+          "url": "/r.s?client=kt&all=%E7%83%AD%E6%AD%8C&pn=0&rn=20&vipver=1&ft=music&encoding=utf8&rformat=json&mobi=1",
+          "body": {
+            "abslist": [
+              {
+                "MUSICRID": "MUSIC_1000",
+                "NAME": "Kuwo Song 0",
+                "ARTIST": "Kuwo Artist",
+                "DURATION": "210",
+                "web_albumpic_short": "albumpic/0.jpg",
+                "ALBUMID": "900"
+              },
+              {
+                "MUSICRID": "MUSIC_1001",
+                "NAME": "Kuwo Song 1",
+                "ARTIST": "Kuwo Artist",
+                "DURATION": "210",
+                "web_albumpic_short": "albumpic/1.jpg",
+                "ALBUMID": "901"
+              },
+              {
+                "MUSICRID": "MUSIC_1002",
+                "NAME": "Kuwo Song 2",
+                "ARTIST": "Kuwo Artist",
+                "DURATION": "210",
+                "web_albumpic_short": "albumpic/2.jpg",
+                "ALBUMID": "902"
+              },
+              {
+                "MUSICRID": "MUSIC_1003",
+                "NAME": "Kuwo Song 3",
+                "ARTIST": "Kuwo Artist",
+                "DURATION": "210",
+                "web_albumpic_short": "albumpic/3.jpg",
+                "ALBUMID": "903"
+              },
+              {
+                "MUSICRID": "MUSIC_1004",
+                "NAME": "Kuwo Song 4",
+                "ARTIST": "Kuwo Artist",
+                "DURATION": "210",
+                "web_albumpic_short": "albumpic/4.jpg",
+                "ALBUMID": "904"
+              },
+              {
+                "MUSICRID": "MUSIC_1005",
+                "NAME": "Kuwo Song 5",
+                "ARTIST": "Kuwo Artist",
+                "DURATION": "210",
+                "web_albumpic_short": "albumpic/5.jpg",
+                "ALBUMID": "905"
+              },
+              {
+                "MUSICRID": "MUSIC_1006",
+                "NAME": "Kuwo Song 6",
+                "ARTIST": "Kuwo Artist",
+                "DURATION": "210",
+                "web_albumpic_short": "albumpic/6.jpg",
+                "ALBUMID": "906"
+              },
+              {
+                "MUSICRID": "MUSIC_1007",
+                "NAME": "Kuwo Song 7",
+                "ARTIST": "Kuwo Artist",
+                "DURATION": "210",
+                "web_albumpic_short": "albumpic/7.jpg",
+                "ALBUMID": "907"
+              },
+              {
+                "MUSICRID": "MUSIC_1008",
+                "NAME": "Kuwo Song 8",
+                "ARTIST": "Kuwo Artist",
+                "DURATION": "210",
+                "web_albumpic_short": "albumpic/8.jpg",
+                "ALBUMID": "908"
+              },
+              {
+                "MUSICRID": "MUSIC_1009",
+                "NAME": "Kuwo Song 9",
+                "ARTIST": "Kuwo Artist",
+                "DURATION": "210",
+                "web_albumpic_short": "albumpic/9.jpg",
+                "ALBUMID": "909"
+              },
+              {
+                "MUSICRID": "MUSIC_1010",
+                "NAME": "Kuwo Song 10",
+                "ARTIST": "Kuwo Artist",
+                "DURATION": "210",
+                "web_albumpic_short": "albumpic/10.jpg",
+                "ALBUMID": "910"
+              },
+              {
+                "MUSICRID": "MUSIC_1011",
+                "NAME": "Kuwo Song 11",
+                "ARTIST": "Kuwo Artist",
+                "DURATION": "210",
+                "web_albumpic_short": "albumpic/11.jpg",
+                "ALBUMID": "911"
+              },
+              {
+                "MUSICRID": "MUSIC_1012",
+                "NAME": "Kuwo Song 12",
+                "ARTIST": "Kuwo Artist",
+                "DURATION": "210",
+                "web_albumpic_short": "albumpic/12.jpg",
+                "ALBUMID": "912"
+              },
+              {
+                "MUSICRID": "MUSIC_1013",
+                "NAME": "Kuwo Song 13",
+                "ARTIST": "Kuwo Artist",
+                "DURATION": "210",
+                "web_albumpic_short": "albumpic/13.jpg",
+                "ALBUMID": "913"
+              },
+              {
+                "MUSICRID": "MUSIC_1014",
+                "NAME": "Kuwo Song 14",
+                "ARTIST": "Kuwo Artist",
+                "DURATION": "210",
+                "web_albumpic_short": "albumpic/14.jpg",
+                "ALBUMID": "914"
+              },
+              {
+                "MUSICRID": "MUSIC_1015",
+                "NAME": "Kuwo Song 15",
+                "ARTIST": "Kuwo Artist",
+                "DURATION": "210",
+                "web_albumpic_short": "albumpic/15.jpg",
+                "ALBUMID": "915"
+              },
+              {
+                "MUSICRID": "MUSIC_1016",
+                "NAME": "Kuwo Song 16",
+                "ARTIST": "Kuwo Artist",
+                "DURATION": "210",
+                "web_albumpic_short": "albumpic/16.jpg",
+                "ALBUMID": "916"
+              },
+              {
+                "MUSICRID": "MUSIC_1017",
+                "NAME": "Kuwo Song 17",
+                "ARTIST": "Kuwo Artist",
+                "DURATION": "210",
+                "web_albumpic_short": "albumpic/17.jpg",
+                "ALBUMID": "917"
+              },
+              {
+                "MUSICRID": "MUSIC_1018",
+                "NAME": "Kuwo Song 18",
+                "ARTIST": "Kuwo Artist",
+                "DURATION": "210",
+                "web_albumpic_short": "albumpic/18.jpg",
+                "ALBUMID": "918"
+              },
+              {
+                "MUSICRID": "MUSIC_1019",
+                "NAME": "Kuwo Song 19",
+                "ARTIST": "Kuwo Artist",
+                "DURATION": "210",
+                "web_albumpic_short": "albumpic/19.jpg",
+                "ALBUMID": "919"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "anime",
+        "next": "2"
+      },
+      "fake": [
+        {
+          "url": "/r.s?client=kt&all=%E5%8A%A8%E6%BC%AB&pn=2&rn=20&vipver=1&ft=music&encoding=utf8&rformat=json&mobi=1",
+          "body": {
+            "abslist": [
+              {
+                "MUSICRID": "MUSIC_1000",
+                "NAME": "Kuwo Song 0",
+                "ARTIST": "Kuwo Artist",
+                "DURATION": "210",
+                "web_albumpic_short": "albumpic/0.jpg",
+                "ALBUMID": "900"
+              },
+              {
+                "MUSICRID": "MUSIC_1001",
+                "NAME": "Kuwo Song 1",
+                "ARTIST": "Kuwo Artist",
+                "DURATION": "210",
+                "web_albumpic_short": "albumpic/1.jpg",
+                "ALBUMID": "901"
+              },
+              {
+                "MUSICRID": "MUSIC_1002",
+                "NAME": "Kuwo Song 2",
+                "ARTIST": "Kuwo Artist",
+                "DURATION": "210",
+                "web_albumpic_short": "albumpic/2.jpg",
+                "ALBUMID": "902"
+              },
+              {
+                "MUSICRID": "MUSIC_1003",
+                "NAME": "Kuwo Song 3",
+                "ARTIST": "Kuwo Artist",
+                "DURATION": "210",
+                "web_albumpic_short": "albumpic/3.jpg",
+                "ALBUMID": "903"
+              },
+              {
+                "MUSICRID": "MUSIC_1004",
+                "NAME": "Kuwo Song 4",
+                "ARTIST": "Kuwo Artist",
+                "DURATION": "210",
+                "web_albumpic_short": "albumpic/4.jpg",
+                "ALBUMID": "904"
+              },
+              {
+                "MUSICRID": "MUSIC_1005",
+                "NAME": "Kuwo Song 5",
+                "ARTIST": "Kuwo Artist",
+                "DURATION": "210",
+                "web_albumpic_short": "albumpic/5.jpg",
+                "ALBUMID": "905"
+              },
+              {
+                "MUSICRID": "MUSIC_1006",
+                "NAME": "Kuwo Song 6",
+                "ARTIST": "Kuwo Artist",
+                "DURATION": "210",
+                "web_albumpic_short": "albumpic/6.jpg",
+                "ALBUMID": "906"
+              },
+              {
+                "MUSICRID": "MUSIC_1007",
+                "NAME": "Kuwo Song 7",
+                "ARTIST": "Kuwo Artist",
+                "DURATION": "210",
+                "web_albumpic_short": "albumpic/7.jpg",
+                "ALBUMID": "907"
+              },
+              {
+                "MUSICRID": "MUSIC_1008",
+                "NAME": "Kuwo Song 8",
+                "ARTIST": "Kuwo Artist",
+                "DURATION": "210",
+                "web_albumpic_short": "albumpic/8.jpg",
+                "ALBUMID": "908"
+              },
+              {
+                "MUSICRID": "MUSIC_1009",
+                "NAME": "Kuwo Song 9",
+                "ARTIST": "Kuwo Artist",
+                "DURATION": "210",
+                "web_albumpic_short": "albumpic/9.jpg",
+                "ALBUMID": "909"
+              },
+              {
+                "MUSICRID": "MUSIC_1010",
+                "NAME": "Kuwo Song 10",
+                "ARTIST": "Kuwo Artist",
+                "DURATION": "210",
+                "web_albumpic_short": "albumpic/10.jpg",
+                "ALBUMID": "910"
+              },
+              {
+                "MUSICRID": "MUSIC_1011",
+                "NAME": "Kuwo Song 11",
+                "ARTIST": "Kuwo Artist",
+                "DURATION": "210",
+                "web_albumpic_short": "albumpic/11.jpg",
+                "ALBUMID": "911"
+              },
+              {
+                "MUSICRID": "MUSIC_1012",
+                "NAME": "Kuwo Song 12",
+                "ARTIST": "Kuwo Artist",
+                "DURATION": "210",
+                "web_albumpic_short": "albumpic/12.jpg",
+                "ALBUMID": "912"
+              },
+              {
+                "MUSICRID": "MUSIC_1013",
+                "NAME": "Kuwo Song 13",
+                "ARTIST": "Kuwo Artist",
+                "DURATION": "210",
+                "web_albumpic_short": "albumpic/13.jpg",
+                "ALBUMID": "913"
+              },
+              {
+                "MUSICRID": "MUSIC_1014",
+                "NAME": "Kuwo Song 14",
+                "ARTIST": "Kuwo Artist",
+                "DURATION": "210",
+                "web_albumpic_short": "albumpic/14.jpg",
+                "ALBUMID": "914"
+              },
+              {
+                "MUSICRID": "MUSIC_1015",
+                "NAME": "Kuwo Song 15",
+                "ARTIST": "Kuwo Artist",
+                "DURATION": "210",
+                "web_albumpic_short": "albumpic/15.jpg",
+                "ALBUMID": "915"
+              },
+              {
+                "MUSICRID": "MUSIC_1016",
+                "NAME": "Kuwo Song 16",
+                "ARTIST": "Kuwo Artist",
+                "DURATION": "210",
+                "web_albumpic_short": "albumpic/16.jpg",
+                "ALBUMID": "916"
+              },
+              {
+                "MUSICRID": "MUSIC_1017",
+                "NAME": "Kuwo Song 17",
+                "ARTIST": "Kuwo Artist",
+                "DURATION": "210",
+                "web_albumpic_short": "albumpic/17.jpg",
+                "ALBUMID": "917"
+              },
+              {
+                "MUSICRID": "MUSIC_1018",
+                "NAME": "Kuwo Song 18",
+                "ARTIST": "Kuwo Artist",
+                "DURATION": "210",
+                "web_albumpic_short": "albumpic/18.jpg",
+                "ALBUMID": "918"
+              },
+              {
+                "MUSICRID": "MUSIC_1019",
+                "NAME": "Kuwo Song 19",
+                "ARTIST": "Kuwo Artist",
+                "DURATION": "210",
+                "web_albumpic_short": "albumpic/19.jpg",
+                "ALBUMID": "919"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "douyin"
+      },
+      "fake": [
+        {
+          "body": {
+            "abslist": [
+              {
+                "id": "2001",
+                "name": "Rain",
+                "artist": "River",
+                "artistid": "42"
+              }
+            ]
+          },
+          "url": "/r.s?client=kt&all=%E6%8A%96%E9%9F%B3&pn=0&rn=20&vipver=1&ft=music&encoding=utf8&rformat=json&mobi=1"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "classic"
+      },
+      "fake": [
+        {
+          "body": {
+            "abslist": [
+              {
+                "id": "2001",
+                "name": "Rain",
+                "artist": "River",
+                "artistid": "42"
+              }
+            ]
+          },
+          "url": "/r.s?client=kt&all=%E7%BB%8F%E5%85%B8&pn=0&rn=20&vipver=1&ft=music&encoding=utf8&rformat=json&mobi=1"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "anime"
+      },
+      "fake": [
+        {
+          "body": {
+            "abslist": [
+              {
+                "id": "2001",
+                "name": "Rain",
+                "artist": "River",
+                "artistid": "42"
+              }
+            ]
+          },
+          "url": "/r.s?client=kt&all=%E5%8A%A8%E6%BC%AB&pn=0&rn=20&vipver=1&ft=music&encoding=utf8&rformat=json&mobi=1"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.genre",
+      "input": {
+        "input": "热歌"
+      },
+      "fake": [
+        {
+          "body": {
+            "abslist": [
+              {
+                "id": "2001",
+                "name": "Rain",
+                "artist": "River",
+                "artistid": "42"
+              }
+            ]
+          },
+          "url": "/r.s?client=kt&all=%E7%83%AD%E6%AD%8C&pn=0&rn=25&vipver=1&ft=music&encoding=utf8&rformat=json&mobi=1"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.related",
+      "input": {
+        "id": "1234"
+      },
+      "fake": [
+        {
+          "body": {
+            "songs": [
+              {
+                "id": "1234",
+                "name": "Rain",
+                "artist": "River",
+                "artistid": "42"
+              }
+            ]
+          },
+          "url": "/music.pay?op=query&action=play&ids=1234"
+        },
+        {
+          "body": {
+            "musiclist": [
+              {
+                "id": "2001",
+                "name": "Rain",
+                "artist": "River",
+                "artistid": "42"
+              }
+            ]
+          },
+          "url": "/r.s?stype=artist2music&artistid=42&pn=0&rn=15&vipver=1&encoding=utf8&rformat=json&mobi=1"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "1234"
+      },
+      "fake": [
+        {
+          "status": 500,
+          "url": "/anti.s?type=convert_url&rid=1234&format=mp3&response=url"
+        }
+      ],
+      "config": null,
+      "error": "network"
+    }
+  ]
+}

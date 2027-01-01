@@ -4,7 +4,7 @@ function execute(input) {
     input = input || {};
     var query = trimText(input.query || "");
     if (!query) {
-        return Response.success({ sections: [], items: [], next: null });
+        return Response.success({ items: [], next: null });
     }
     var filter = trimText(input.filter || "all");
     var country = getCountry();
@@ -23,7 +23,6 @@ function execute(input) {
             }
             if (shows.length > 0) {
                 var showsSection = { title: "Shows", layout: "shelf", items: shows };
-                if (filter === "all") showsSection.more = { filter: "shows" };
                 sections.push(showsSection);
             }
         }
@@ -41,7 +40,6 @@ function execute(input) {
             }
             if (eps.length > 0) {
                 var episodesSection = { title: "Episodes", layout: "list", items: eps };
-                if (filter === "all") episodesSection.more = { filter: "episodes" };
                 sections.push(episodesSection);
             }
         }
@@ -50,10 +48,10 @@ function execute(input) {
     // An empty page would read as "no results" when Apple did not answer.
     if (failed && sections.length === 0) return Response.error(failed.error, { kind: failed.kind });
 
+    if (!sections.length) return Response.success({ items: [], next: null });
     return Response.success({
         filters: [{ title: "Shows", input: "shows", kind: "album" }, { title: "Episodes", input: "episodes", kind: "track" }],
         sections: sections,
-        items: [],
         next: null
     });
 }
