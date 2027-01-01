@@ -334,8 +334,8 @@ function isQuotaWarning(str) {
 }
 
 function httpFailure(res, detailText) {
-  var detail = detailText ? ': ' + String(detailText).slice(0, 300) : '';
-  var message = 'MyMemory Translate HTTP ' + res.status + detail;
+  var detail = '';
+  var message = 'MyMemory Translate HTTP ' + res.status;
   var s = res.status;
   if (s === 401 || s === 403) return Response.error(message, { kind: 'auth' });
   if (s === 429) {

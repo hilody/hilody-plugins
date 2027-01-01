@@ -277,7 +277,7 @@ function classifyHttpFailure(res, keys, sentArray) {
     }
   } catch (e) {}
 
-  detailText = redactSecrets(String(detailText || '').trim(), keys).slice(0, 300);
+  detailText = '';
   var message = 'LibreTranslate HTTP ' + res.status + (detailText ? ': ' + detailText : '');
   var s = res.status;
 

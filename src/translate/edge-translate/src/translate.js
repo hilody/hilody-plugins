@@ -96,7 +96,7 @@ function failure(res) {
     }
   } catch (_) {}
 
-  var message = 'Edge Translate HTTP ' + res.status + detail;
+  var message = 'Edge Translate HTTP ' + res.status;
   var s = res.status;
   if (s === 401 || s === 403) return Response.error(message, { kind: 'auth' });
   if (s === 429) return Response.error(message, { kind: 'rateLimited' });
