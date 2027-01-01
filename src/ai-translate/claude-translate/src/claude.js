@@ -120,7 +120,7 @@ function readFailure(res) {
   var badKey = res.status === 401 || res.status === 403;
 
   // Billing problems come as 402, or as 400 "Your credit balance is too low".
-  if (res.status === 402 || (res.status === 400 && /credit balance/i.test(message))) {
+  if (res.status === 402 || (res.status === 400 && /credit balance/i.test(String(info.message || '')))) {
     return { error: message, kind: 'quota', nextKey: true };
   }
   if (res.status === 429) {

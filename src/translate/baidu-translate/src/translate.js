@@ -95,8 +95,8 @@ function execute(input) {
 
 function baiduError(data) {
   var code = String(data.error_code);
-  var msg = String(data.error_msg || ('error ' + code));
-  var message = 'Baidu Translate ' + code + ': ' + msg;
+  var msg = '';
+  var message = 'Baidu Translate ' + code;
 
   if (code === '52003' || code === '54001' || code === '58000') {
     return Response.error(message, { kind: 'auth' });

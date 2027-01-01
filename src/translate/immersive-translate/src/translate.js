@@ -337,7 +337,7 @@ function failure(res, name) {
     }
   } catch (_) {}
 
-  var message = (name || 'Immersive Translate') + ' HTTP ' + res.status + detail;
+  var message = (name || 'Immersive Translate') + ' HTTP ' + res.status;
   var s = res.status;
   if (s === 401 || s === 403) return Response.error(message, { kind: 'auth' });
   if (s === 429) return Response.error(message, { kind: 'rateLimited' });

@@ -163,7 +163,7 @@ function requestFree(host, lines, targetLangCode, sourceLangCode, timeoutMs) {
     var transText = Array.isArray(item) ? item[0] : (typeof item === 'string' ? item : '');
     var detected = Array.isArray(item) ? item[1] : undefined;
     if (typeof transText !== 'string' || transText.trim() === '') {
-      return null;
+      return Response.error('Google Translate returned a line without a translation', { kind: 'invalidResponse' });
     }
     results.push({
       text: decodeHtml(transText.trim()),
