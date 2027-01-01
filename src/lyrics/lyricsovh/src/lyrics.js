@@ -23,6 +23,8 @@ function execute(input) {
   }
 
   var body = res.data;
+  if (body && body.error === 'No lyrics found') return Response.success(null);
+  if (body && body.error) return Response.error('Lyrics.ovh service error', { kind: 'server' });
   if (!body || typeof body !== 'object' || typeof body.lyrics !== 'string') {
     return Response.error('Invalid lyrics response', { kind: 'invalidResponse' });
   }

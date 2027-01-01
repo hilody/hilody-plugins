@@ -123,6 +123,16 @@
           "url": "&commontrack_id=101&subtitle_format=lrc",
           "status": 200,
           "body": "<html>maintenance</html>"
+        },
+        {
+          "url": "track.lyrics.get?",
+          "body": {
+            "message": {
+              "header": {
+                "status_code": 404
+              }
+            }
+          }
         }
       ],
       "error": "invalidResponse"

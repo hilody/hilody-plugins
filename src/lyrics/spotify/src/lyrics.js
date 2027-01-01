@@ -56,7 +56,12 @@ function execute(input) {
   }
 
   if (!json || !json.lyrics || !Array.isArray(json.lyrics.lines) ||
-      json.lyrics.lines.some(function (line) { return !line || typeof line.words !== 'string'; })) {
+      json.lyrics.lines.some(function (line) {
+        if (!line || typeof line.words !== 'string') return true;
+        return json.lyrics.syncType === 'LINE_SYNCED' && line.words.trim() &&
+          !((typeof line.startTimeMs === 'number' || typeof line.startTimeMs === 'string') &&
+            /^\d+$/.test(line.startTimeMs));
+      })) {
     return Response.error('Invalid lyrics response', { kind: 'invalidResponse' });
   }
 

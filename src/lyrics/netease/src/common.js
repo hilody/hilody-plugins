@@ -60,6 +60,7 @@ function neteaseGet(path, queries, timeout) {
   // NetEase reports its own status in the body. Codes -460, -462, 406 and 429 are
   // its throttling answers ("too frequent" / "too crowded"), and so is any
   // text that says so; every other code is a server failure.
+  if (typeof json.code !== 'number') return { failure: invalidResponse('missing NetEase code') };
   if (json.code !== 200) {
     var text = hasText(json.msg) ? json.msg : hasText(json.message) ? json.message : '';
     var message = 'NetEase code ' + json.code + (text ? ': ' + text.trim() : '');

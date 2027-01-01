@@ -116,12 +116,12 @@ function mxmGet(endpoint, params, isRetry, timeout) {
   try {
     body = res.json();
   } catch (e) {
-    return { failure: invalidResponse('bad JSON response from Musixmatch') };
+    return { malformed: true, failure: invalidResponse('bad JSON response from Musixmatch') };
   }
 
   var header = body && body.message && body.message.header;
-  if (!header) {
-    return { failure: invalidResponse('missing message header') };
+  if (!header || typeof header.status_code !== 'number') {
+    return { malformed: true, failure: invalidResponse('missing message header') };
   }
 
   var statusCode = header.status_code;
