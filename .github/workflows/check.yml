@@ -38,10 +38,15 @@ jobs:
             docs
             rust/crates/hilody_plugin_runtime/src/js
           persist-credentials: false
+      # In a network namespace with only the loopback device, so a check that calls a real
+      # server fails. The checks run as the runner user again, with the Node set up above.
       - name: Offline checks
-        env:
-          HILODY_APP: app
-        run: node tools/check.js
+        run: |
+          sudo unshare --net -- sh -ec '
+            ip link set lo up
+            ! curl -s -o /dev/null --max-time 5 https://github.com
+            exec sudo -u "$1" env "PATH=$2" CI=true HILODY_APP=app node tools/check.js
+          ' sh "$(id -un)" "$PATH"
       - name: Packages and catalogues match the sources
         run: |
           python3 tools/build.py
