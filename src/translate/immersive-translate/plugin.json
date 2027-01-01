@@ -2,7 +2,7 @@
   "metadata": {
     "apiVersion": 1,
     "name": "Immersive Translate",
-    "version": 7,
+    "version": 8,
     "webPage": "https://app.immersivetranslate.com/text/",
     "languages": ["*"],
     "author": "hilody",

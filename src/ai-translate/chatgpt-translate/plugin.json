@@ -2,7 +2,7 @@
   "metadata": {
     "apiVersion": 1,
     "name": "ChatGPT Translate",
-    "version": 8,
+    "version": 9,
     "webPage": "https://chatgpt.com/",
     "languages": [
       "*"

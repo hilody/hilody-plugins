@@ -2,7 +2,7 @@
   "metadata": {
     "apiVersion": 1,
     "name": "Bugs",
-    "version": 2,
+    "version": 3,
     "webPage": "https://m.bugs.co.kr/",
     "languages": ["*"],
     "author": "hilody",

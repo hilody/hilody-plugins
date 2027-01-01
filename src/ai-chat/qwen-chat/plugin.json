@@ -2,7 +2,7 @@
   "metadata": {
     "apiVersion": 1,
     "name": "Qwen Chat",
-    "version": 2,
+    "version": 3,
     "webPage": "https://chat.qwen.ai/",
     "author": "hilody",
     "description": "Chat with the Alibaba Cloud DashScope (Qwen) API, with tools. Needs your own API key from modelstudio.console.alibabacloud.com or dashscope.console.aliyun.com; the conversation, and any song data the assistant reads, are sent to Alibaba Cloud.",

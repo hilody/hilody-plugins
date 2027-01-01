@@ -3,7 +3,7 @@
     "apiVersion": 1,
     "name": "JioSaavn Info",
     "author": "hilody",
-    "version": 3,
+    "version": 4,
     "webPage": "https://www.jiosaavn.com/",
     "languages": [
       "*"

@@ -2,7 +2,7 @@
   "metadata": {
     "apiVersion": 1,
     "name": "Spotify",
-    "version": 12,
+    "version": 13,
     "webPage": "https://open.spotify.com/",
     "languages": ["*"],
     "author": "hilody",

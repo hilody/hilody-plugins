@@ -2,7 +2,7 @@
   "metadata": {
     "apiVersion": 1,
     "name": "DeepSeek Chat",
-    "version": 2,
+    "version": 3,
     "webPage": "https://chat.deepseek.com/",
     "author": "hilody",
     "description": "Chat with the DeepSeek API, with tools. Needs your own API key from platform.deepseek.com/api_keys; the conversation, and any song data the assistant reads, are sent to DeepSeek.",

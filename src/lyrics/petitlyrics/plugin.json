@@ -2,7 +2,7 @@
   "metadata": {
     "apiVersion": 1,
     "name": "PetitLyrics",
-    "version": 7,
+    "version": 8,
     "webPage": "https://petitlyrics.com/",
     "languages": ["ja"],
     "author": "hilody",

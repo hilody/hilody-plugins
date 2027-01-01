@@ -2,7 +2,7 @@
   "metadata": {
     "apiVersion": 1,
     "name": "Mistral Chat",
-    "version": 2,
+    "version": 3,
     "webPage": "https://chat.mistral.ai/",
     "author": "hilody",
     "description": "Chat with the Mistral AI API, with tools. Needs your own API key from console.mistral.ai; the conversation, and any song data the assistant reads, are sent to Mistral.",

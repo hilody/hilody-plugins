@@ -2,7 +2,7 @@
   "metadata": {
     "apiVersion": 1,
     "name": "Kimi Chat",
-    "version": 2,
+    "version": 3,
     "webPage": "https://www.kimi.com/",
     "author": "hilody",
     "description": "Chat with the Moonshot AI (Kimi) API, with tools. Needs your own API key from platform.moonshot.ai or platform.moonshot.cn; the conversation, and any song data the assistant reads, are sent to Moonshot AI.",

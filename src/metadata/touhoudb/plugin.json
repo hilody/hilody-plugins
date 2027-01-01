@@ -2,7 +2,7 @@
   "metadata": {
     "apiVersion": 1,
     "name": "TouhouDB",
-    "version": 2,
+    "version": 3,
     "webPage": "https://touhoudb.com/",
     "languages": ["*"],
     "author": "hilody",

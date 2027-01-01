@@ -2,7 +2,7 @@
   "metadata": {
     "apiVersion": 1,
     "name": "Claude Translate",
-    "version": 9,
+    "version": 10,
     "webPage": "https://claude.ai/",
     "languages": [
       "*"

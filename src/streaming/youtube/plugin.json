@@ -2,7 +2,7 @@
   "metadata": {
     "name": "YouTube",
     "author": "hilody",
-    "version": 43,
+    "version": 44,
     "apiVersion": 1,
     "description": "YouTube audio-only music source for Hilody. Supports search, discover, regional charts, genres, radio, playlists, artists, and YouTube links.",
     "regexp": "^https?:\\/\\/(?:(?:www|m|music)\\.)?youtube\\.com\\/(?:.*[?&](?:v=[A-Za-z0-9_-]{11}|list=[A-Za-z0-9_-]+)|(?:shorts|live|embed|v)\\/(?!videoseries|live_stream)[A-Za-z0-9_-]{11}|(?:channel|c|user)\\/[A-Za-z0-9_-]+(?:[\\/?#]|$)|@[A-Za-z0-9_.-]+(?:[\\/?#]|$))|^https?:\\/\\/youtu\\.be\\/(?:[A-Za-z0-9_-]{11}|@[A-Za-z0-9_.-]+(?:[\\/?#]|$)|.*[?&]v=[A-Za-z0-9_-]{11})",

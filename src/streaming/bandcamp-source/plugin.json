@@ -2,7 +2,7 @@
   "metadata": {
     "name": "Bandcamp",
     "author": "hilody",
-    "version": 16,
+    "version": 17,
     "apiVersion": 1,
     "description": "Bandcamp audio source (bandcamp.com - MP3 128 kbps) for Hilody. Discover Indie, Synthwave, Lofi, Game OST, and stream full tracks from independent artists worldwide.",
     "regexp": "^https?:\\/\\/[a-zA-Z0-9-]+\\.bandcamp\\.com\\/(?:track|album)\\/[^\\/?#]+",

@@ -2,7 +2,7 @@
   "metadata": {
     "apiVersion": 1,
     "name": "MyMemory Translate",
-    "version": 4,
+    "version": 5,
     "webPage": "https://mymemory.translated.net/",
     "languages": [
       "*"

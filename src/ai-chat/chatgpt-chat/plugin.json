@@ -2,7 +2,7 @@
   "metadata": {
     "apiVersion": 1,
     "name": "ChatGPT",
-    "version": 2,
+    "version": 3,
     "webPage": "https://chatgpt.com/",
     "author": "hilody",
     "description": "Chat with the OpenAI ChatGPT API, with tools. Needs your own API key from platform.openai.com/api-keys; the conversation, and any song data the assistant reads, are sent to OpenAI.",

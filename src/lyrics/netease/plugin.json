@@ -2,7 +2,7 @@
   "metadata": {
     "apiVersion": 1,
     "name": "NetEase Cloud Music",
-    "version": 11,
+    "version": 12,
     "webPage": "https://music.163.com/",
     "languages": [
       "zh"

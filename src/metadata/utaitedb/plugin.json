@@ -2,7 +2,7 @@
   "metadata": {
     "apiVersion": 1,
     "name": "UtaiteDB",
-    "version": 2,
+    "version": 3,
     "webPage": "https://utaitedb.net/",
     "languages": ["*"],
     "author": "hilody",

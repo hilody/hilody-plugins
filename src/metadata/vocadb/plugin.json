@@ -2,7 +2,7 @@
   "metadata": {
     "apiVersion": 1,
     "name": "VocaDB",
-    "version": 2,
+    "version": 3,
     "webPage": "https://vocadb.net/",
     "languages": [
       "*"

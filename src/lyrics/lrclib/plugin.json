@@ -2,7 +2,7 @@
   "metadata": {
     "apiVersion": 1,
     "name": "LRCLIB",
-    "version": 7,
+    "version": 8,
     "webPage": "https://lrclib.net/",
     "languages": ["*"],
     "author": "hilody",

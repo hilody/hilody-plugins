@@ -2,7 +2,7 @@
   "metadata": {
     "apiVersion": 1,
     "name": "KuGou",
-    "version": 2,
+    "version": 3,
     "webPage": "https://www.kugou.com/",
     "languages": ["*"],
     "author": "hilody",

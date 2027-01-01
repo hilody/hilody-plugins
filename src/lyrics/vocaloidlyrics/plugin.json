@@ -2,7 +2,7 @@
   "metadata": {
     "apiVersion": 1,
     "name": "Vocaloid Lyrics Wiki",
-    "version": 4,
+    "version": 5,
     "webPage": "https://vocaloidlyrics.miraheze.org/",
     "languages": [
       "ja",

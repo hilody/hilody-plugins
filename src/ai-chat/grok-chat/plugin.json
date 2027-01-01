@@ -2,7 +2,7 @@
   "metadata": {
     "apiVersion": 1,
     "name": "Grok Chat",
-    "version": 2,
+    "version": 3,
     "webPage": "https://grok.com/",
     "author": "hilody",
     "description": "Chat with the xAI Grok API, with tools. Needs your own API key from console.x.ai; the conversation, and any song data the assistant reads, are sent to xAI.",

@@ -2,7 +2,7 @@
   "metadata": {
     "apiVersion": 1,
     "name": "Qwen Translate",
-    "version": 7,
+    "version": 8,
     "webPage": "https://chat.qwen.ai/",
     "languages": [
       "*"

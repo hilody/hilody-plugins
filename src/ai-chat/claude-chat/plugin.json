@@ -2,7 +2,7 @@
   "metadata": {
     "apiVersion": 1,
     "name": "Claude Chat",
-    "version": 2,
+    "version": 3,
     "webPage": "https://claude.ai/",
     "author": "hilody",
     "description": "Chat with the Anthropic Claude API, with tools. Needs your own API key from platform.claude.com/settings/keys; the conversation, and any song data the assistant reads, are sent to Anthropic.",

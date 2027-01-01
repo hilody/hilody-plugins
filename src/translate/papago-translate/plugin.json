@@ -2,7 +2,7 @@
   "metadata": {
     "apiVersion": 1,
     "name": "Naver Papago Translate",
-    "version": 7,
+    "version": 8,
     "webPage": "https://papago.naver.com/",
     "languages": [
       "*"

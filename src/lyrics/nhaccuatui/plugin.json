@@ -2,7 +2,7 @@
   "metadata": {
     "apiVersion": 1,
     "name": "NhacCuaTui",
-    "version": 8,
+    "version": 9,
     "webPage": "https://www.nhaccuatui.com/",
     "languages": ["vi"],
     "author": "hilody",

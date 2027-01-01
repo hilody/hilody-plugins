@@ -2,7 +2,7 @@
   "metadata": {
     "name": "YouTube Music",
     "author": "hilody",
-    "version": 5,
+    "version": 6,
     "apiVersion": 1,
     "description": "YouTube Music songs, albums, artists, playlists, charts, moods and genres, radio and lyrics.",
     "regexp": "^https?:\\/\\/music\\.youtube\\.com\\/(?:watch\\?(?:.*&)?v=[A-Za-z0-9_-]{11}|playlist\\?(?:.*&)?list=[A-Za-z0-9_-]+|channel\\/UC[A-Za-z0-9_-]{22}|browse\\/(?:MPREb_|VL|UC)[A-Za-z0-9_-]+)",

@@ -2,7 +2,7 @@
   "metadata": {
     "apiVersion": 1,
     "name": "QQ Music",
-    "version": 6,
+    "version": 7,
     "webPage": "https://y.qq.com/",
     "languages": ["zh"],
     "author": "hilody",

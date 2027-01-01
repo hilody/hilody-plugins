@@ -2,7 +2,7 @@
   "metadata": {
     "apiVersion": 1,
     "name": "Edge Translate",
-    "version": 4,
+    "version": 5,
     "webPage": "https://www.bing.com/translator",
     "languages": ["*"],
     "author": "hilody",

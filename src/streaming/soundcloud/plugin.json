@@ -2,7 +2,7 @@
   "metadata": {
     "name": "SoundCloud",
     "author": "hilody",
-    "version": 28,
+    "version": 29,
     "apiVersion": 1,
     "description": "SoundCloud audio streaming (HLS AAC 160 kbps & Progressive MP3) for Hilody. Supports search, explore, genres, radio, playlists, artists, and SoundCloud links.",
     "regexp": "^https?:\\/\\/(?:(?:www|m)\\.)?soundcloud\\.com\\/(?!(?:discover|search|you|charts|upload|pages|terms-of-use|signin|login|logout|stream|feed|settings|messages|notifications|people|imprint|download|stations|popular|mobile|tags|pro|go|checkout|creators|for-artists|community-guidelines|get-soundcloud)(?:[\\/?#]|$))[\\w-]+(?:\\/(?!(?:albums|popular-tracks|reposts|spotlight)(?:[\\/?#]|$))[\\w-]+(?:\\/[\\w-]+){0,2})?\\/?(?:[?#]|$)|^https?:\\/\\/on\\.soundcloud\\.com\\/[A-Za-z0-9]+",

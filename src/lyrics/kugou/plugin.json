@@ -2,7 +2,7 @@
   "metadata": {
     "apiVersion": 1,
     "name": "Kugou Music",
-    "version": 8,
+    "version": 9,
     "webPage": "https://www.kugou.com/",
     "languages": ["zh"],
     "author": "hilody",

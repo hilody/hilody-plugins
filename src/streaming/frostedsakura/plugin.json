@@ -2,7 +2,7 @@
   "metadata": {
     "name": "Frostedsakura Stash",
     "author": "hilody",
-    "version": 6,
+    "version": 7,
     "apiVersion": 1,
     "description": "VTuber ASMR & audio stream archive from stash.frostedsakura.my.id (OpenList API).",
     "webPage": "https://stash.frostedsakura.my.id/",

@@ -2,7 +2,7 @@
   "metadata": {
     "apiVersion": 1,
     "name": "GLM Translate",
-    "version": 3,
+    "version": 4,
     "webPage": "https://chat.z.ai/",
     "languages": [
       "*"

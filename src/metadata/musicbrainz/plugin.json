@@ -2,7 +2,7 @@
   "metadata": {
     "apiVersion": 1,
     "name": "MusicBrainz",
-    "version": 2,
+    "version": 3,
     "webPage": "https://musicbrainz.org/",
     "languages": ["*"],
     "author": "hilody",

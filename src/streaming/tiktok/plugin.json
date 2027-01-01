@@ -2,7 +2,7 @@
   "metadata": {
     "name": "TikTok",
     "author": "hilody",
-    "version": 6,
+    "version": 7,
     "apiVersion": 1,
     "description": "TikTok audio streaming for Hilody. Browse Explore feeds and categories, search music/videos or paste TikTok links, and play TikTok audio tracks.",
     "regexp": "^https?:\\/\\/(?:(?:www|m)\\.)?tiktok\\.com\\/(?:[^?#]*\\/)?video\\/\\d+|^https?:\\/\\/(?:www\\.)?tiktok\\.com\\/t\\/[^\\/?#]+|^https?:\\/\\/(?:vt|vm)\\.tiktok\\.com\\/[^\\/?#]+",

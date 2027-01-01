@@ -2,7 +2,7 @@
   "metadata": {
     "name": "ccMixter",
     "author": "hilody",
-    "version": 3,
+    "version": 4,
     "apiVersion": 1,
     "description": "ccMixter Creative Commons remix, instrumental, acapella, and sample music catalog for Hilody. Stream open-licensed tracks directly from ccmixter.org.",
     "regexp": "^https?:\\/\\/(?:(?:www|dig)\\.)?ccmixter\\.org\\/(?:files\\/[A-Za-z0-9_.-]+\\/\\d+|people\\/[A-Za-z0-9_.-]+)",

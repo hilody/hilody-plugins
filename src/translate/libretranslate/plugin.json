@@ -2,7 +2,7 @@
   "metadata": {
     "apiVersion": 1,
     "name": "LibreTranslate",
-    "version": 3,
+    "version": 4,
     "webPage": "https://libretranslate.com/",
     "languages": [
       "*"

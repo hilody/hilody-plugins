@@ -2,7 +2,7 @@
   "metadata": {
     "name": "Relisten",
     "author": "hilody",
-    "version": 3,
+    "version": 4,
     "apiVersion": 1,
     "description": "Stream 150,000+ live concert recordings from 200+ bands on Relisten (Grateful Dead, Phish, Billy Strings, Goose, King Gizzard, Widespread Panic, and more) backed by the Internet Archive Live Music Archive and Phish.in.",
     "regexp": "^https?:\\/\\/(?:www\\.)?relisten\\.net\\/(?!(?:live|today|recently-performed|recently-played|about|app|blog|embed|embed-track|chat|search|login|settings)(?:[\\/?#]|$))[a-zA-Z0-9_-]+",

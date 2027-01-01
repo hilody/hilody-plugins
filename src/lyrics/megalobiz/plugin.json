@@ -2,7 +2,7 @@
   "metadata": {
     "apiVersion": 1,
     "name": "Megalobiz",
-    "version": 5,
+    "version": 6,
     "webPage": "https://megalobiz.com/",
     "languages": ["*"],
     "author": "hilody",

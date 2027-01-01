@@ -2,7 +2,7 @@
   "metadata": {
     "name": "Jamendo Music",
     "author": "hilody",
-    "version": 16,
+    "version": 17,
     "apiVersion": 1,
     "description": "Jamendo Music streaming source (api.jamendo.com - MP3 320 kbps) for Hilody. Explore the world's largest Creative Commons independent music catalog with over 600,000 royalty-free tracks.",
     "regexp": "^https?:\\/\\/(?:(?:(?:www|api|mp3d)\\.)?jamendo\\.com\\/(?:track|album|artist|playlist)\\/\\d+|(?:www\\.)?jamen\\.do\\/t\\/\\d+)",

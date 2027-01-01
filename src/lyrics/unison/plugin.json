@@ -2,7 +2,7 @@
   "metadata": {
     "apiVersion": 1,
     "name": "Unison",
-    "version": 6,
+    "version": 7,
     "webPage": "https://unison.betterlyrics.org/",
     "languages": [
       "*"

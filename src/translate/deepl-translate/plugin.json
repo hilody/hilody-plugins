@@ -2,7 +2,7 @@
   "metadata": {
     "apiVersion": 1,
     "name": "DeepL Translate",
-    "version": 9,
+    "version": 10,
     "webPage": "https://www.deepl.com/translator",
     "languages": [
       "*"

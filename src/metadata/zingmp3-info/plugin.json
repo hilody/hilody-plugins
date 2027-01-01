@@ -2,7 +2,7 @@
   "metadata": {
     "apiVersion": 1,
     "name": "ZingMP3",
-    "version": 2,
+    "version": 3,
     "webPage": "https://zingmp3.vn/",
     "languages": ["*"],
     "author": "hilody",

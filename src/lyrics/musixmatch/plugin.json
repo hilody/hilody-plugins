@@ -2,7 +2,7 @@
   "metadata": {
     "apiVersion": 1,
     "name": "Musixmatch",
-    "version": 10,
+    "version": 11,
     "webPage": "https://www.musixmatch.com/",
     "languages": ["*"],
     "author": "hilody",
