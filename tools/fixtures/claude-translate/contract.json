@@ -209,6 +209,78 @@
         }
       ],
       "error": "server"
+    },
+    {
+      "script": "romanize.lines",
+      "input": {
+        "lines": [
+          "사랑해"
+        ],
+        "from": "ko",
+        "ruby": false,
+        "song": {
+          "lyrics": "사랑해"
+        }
+      },
+      "fake": [
+        {
+          "url": "https://api.anthropic.com/v1/messages",
+          "status": 401,
+          "body": {
+            "error": {
+              "message": "Invalid API key"
+            }
+          }
+        }
+      ],
+      "error": "auth"
+    },
+    {
+      "script": "romanize.lines",
+      "input": {
+        "lines": [
+          "사랑해",
+          "하늘",
+          "바람",
+          "노래"
+        ],
+        "from": "ko",
+        "ruby": false,
+        "song": {
+          "lyrics": "사랑해\n하늘\n바람\n노래"
+        }
+      },
+      "fake": [
+        {
+          "url": "https://api.anthropic.com/v1/messages",
+          "body": {
+            "type": "message",
+            "role": "assistant",
+            "content": [
+              {
+                "type": "text",
+                "text": "{\"lines\": [{\"i\": 0, \"t\": \"saranghae\", \"l\": \"사랑해\"}]}"
+              }
+            ],
+            "stop_reason": "end_turn"
+          }
+        },
+        {
+          "url": "https://api.anthropic.com/v1/messages",
+          "body": {
+            "type": "message",
+            "role": "assistant",
+            "content": [
+              {
+                "type": "text",
+                "text": "{\"lines\": [{\"i\": 0, \"t\": \"saranghae\", \"l\": \"사랑해\"}]}"
+              }
+            ],
+            "stop_reason": "end_turn"
+          }
+        }
+      ],
+      "error": "invalidResponse"
     }
   ]
 }

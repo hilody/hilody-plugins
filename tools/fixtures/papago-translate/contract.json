@@ -10,7 +10,12 @@
         "lines": [
           "Hello"
         ],
-        "to": "vi"
+        "to": "vi",
+        "song": {
+          "lyrics": "Hello",
+          "title": "",
+          "artist": ""
+        }
       },
       "fake": [
         {
@@ -34,7 +39,12 @@
         "lines": [
           "Hello"
         ],
-        "to": "vi"
+        "to": "vi",
+        "song": {
+          "lyrics": "Hello",
+          "title": "",
+          "artist": ""
+        }
       },
       "fake": [
         {
@@ -57,7 +67,12 @@
         "lines": [
           "Hello"
         ],
-        "to": "vi"
+        "to": "vi",
+        "song": {
+          "lyrics": "Hello",
+          "title": "",
+          "artist": ""
+        }
       },
       "fake": [
         {
@@ -80,7 +95,12 @@
         "lines": [
           "Hello"
         ],
-        "to": "vi"
+        "to": "vi",
+        "song": {
+          "lyrics": "Hello",
+          "title": "",
+          "artist": ""
+        }
       },
       "fake": [
         {
@@ -103,7 +123,12 @@
         "lines": [
           "Hello"
         ],
-        "to": "vi"
+        "to": "vi",
+        "song": {
+          "lyrics": "Hello",
+          "title": "",
+          "artist": ""
+        }
       },
       "fake": [
         {
@@ -126,7 +151,12 @@
         "lines": [
           "Hello"
         ],
-        "to": "vi"
+        "to": "vi",
+        "song": {
+          "lyrics": "Hello",
+          "title": "",
+          "artist": ""
+        }
       },
       "fake": [
         {
@@ -142,6 +172,54 @@
         }
       ],
       "error": "quota"
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "Hello"
+        ],
+        "to": "vi",
+        "song": {
+          "lyrics": "Hello",
+          "title": "",
+          "artist": ""
+        }
+      },
+      "fake": [
+        {
+          "url": "papago.apigw.ntruss.com/nmt/v1/translation",
+          "status": 200,
+          "body": "<html>",
+          "method": "POST"
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "Hello"
+        ],
+        "to": "vi",
+        "song": {
+          "lyrics": "Hello",
+          "title": "",
+          "artist": ""
+        }
+      },
+      "fake": [
+        {
+          "url": "papago.apigw.ntruss.com/nmt/v1/translation",
+          "status": 200,
+          "body": {
+            "message": {}
+          },
+          "method": "POST"
+        }
+      ],
+      "error": "invalidResponse"
     }
   ]
 }
