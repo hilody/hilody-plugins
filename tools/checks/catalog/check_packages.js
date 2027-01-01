@@ -48,8 +48,23 @@ good = {"music.search": "s.js"}
 assert not old_form("streaming", {"metadata": {}, "script": good})
 assert not old_form("ai-chat", {"metadata": {"usesAi": True}, "script": {"chat.reply": "c.js"}})
 for meta, script in [({"type": "streaming"}, good), ({"hosts": []}, good), ({}, {"search": "s.js"}),
-                     ({}, {**good, "stream": "t.js"}), ({"usesAi": True}, good)]:
+                     ({}, {**good, "stream": "t.js"}), ({"usesAi": True}, good), ({}, {"music.stream": "t.js"})]:
     assert old_form("streaming", {"metadata": meta, "script": script}), (meta, script)
+
+# It stops before writing when one plugin is old.
+import pathlib, tempfile, json
+main = runpy.run_path(sys.argv[1])
+with tempfile.TemporaryDirectory() as tmp:
+    plugin = pathlib.Path(tmp) / "streaming" / "x"
+    plugin.mkdir(parents=True)
+    (plugin / "plugin.json").write_text(json.dumps({"metadata": {"type": "streaming"}, "script": good}))
+    main["plugin_dirs"].__globals__["SRC"] = pathlib.Path(tmp)
+    try:
+        main["plugin_dirs"]()
+    except SystemExit as stop:
+        assert "streaming/x" in str(stop)
+    else:
+        raise AssertionError("an old plugin was taken")
 `, path.join(ROOT, 'tools', 'build.py')]);
 
 const folders = (dir) => fs.readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
