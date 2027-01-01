@@ -50,12 +50,10 @@ t('quota (Arrearage) advances to the next key', () => {
   assert.strictEqual(result.ok[0].text, '[vi] hello world');
 });
 
-t('manifest integrity and hosts limits', () => {
-  assert.strictEqual(manifest.metadata.type, 'ai-translate');
+t('manifest integrity', () => {
+  assert.strictEqual(manifest.metadata.usesAi, true);
   assert.strictEqual(manifest.metadata.apiVersion, 1);
-  assert.strictEqual(manifest.script.translate, 'translate.js');
-  assert.ok(manifest.metadata.hosts.length > 0 && manifest.metadata.hosts.length <= 20);
-  assert.strictEqual(new Set(manifest.metadata.hosts).size, manifest.metadata.hosts.length);
+  assert.strictEqual(manifest.script['translate.lines'], 'translate.js');
 });
 
 t('one item per line, blanks and symbols kept and not sent', () => {
@@ -88,6 +86,15 @@ t('Google Gemini OpenAI compatibility endpoint format kept', () => {
   });
   assert.strictEqual(calls.length, 1);
   assert.strictEqual(calls[0].url, 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions');
+});
+
+t('a retry preserves the missing line index and text', () => {
+  const { result, calls } = run({ lines: ['one two', 'three four'], to: 'vi' }, {
+    replies: [answer([{ i: 0, t: 'một hai' }]), answer([{ i: 1, t: 'ba bốn' }])],
+  });
+  assert.strictEqual(calls.length, 2);
+  assert.deepStrictEqual(JSON.parse(calls[1].body.messages[1].content).lines, [{ i: 1, t: 'three four' }]);
+  assert.deepStrictEqual(result.ok.map(item => item.text), ['một hai', 'ba bốn']);
 });
 
 t('items answered out of order land on their own line; extras ignored', () => {

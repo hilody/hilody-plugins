@@ -78,7 +78,7 @@ for (slug of SLUGS) {
   t('same script and manifest block', () => {
     assert.ok(first.equals(fs.readFileSync(path.join(ROOT, slug, 'src', 'romanize.js'))));
     const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, slug, 'plugin.json'), 'utf8'));
-    assert.strictEqual(manifest.script['romanize.lines'] ?? manifest.script.romanize, 'romanize.js');
+    assert.strictEqual(manifest.script['romanize.lines'], 'romanize.js');
     assert.deepStrictEqual(manifest.romanize,
       { languages: ['ja', 'zh', 'ko'], ruby: true, maxLines: 30, maxChars: 1500, timeoutSec: 90 });
   });

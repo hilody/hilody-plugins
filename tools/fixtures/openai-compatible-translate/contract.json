@@ -1,0 +1,319 @@
+{
+  "config": {
+    "apiKeys": [
+      "test-key"
+    ],
+    "model": "deepseek-chat"
+  },
+  "cases": [
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "hello",
+          "good night"
+        ],
+        "to": "vi",
+        "song": {
+          "lyrics": "hello\ngood night",
+          "title": "",
+          "artist": ""
+        }
+      },
+      "fake": [
+        {
+          "url": "https://api.deepseek.com/v1/chat/completions",
+          "body": {
+            "choices": [
+              {
+                "message": {
+                  "role": "assistant",
+                  "content": "{\"lines\": [{\"i\": 0, \"t\": \"xin chào\", \"l\": \"en\"}, {\"i\": 1, \"t\": \"chúc ngủ ngon\", \"l\": \"en\"}]}"
+                },
+                "finish_reason": "stop"
+              }
+            ]
+          },
+          "method": "POST"
+        }
+      ]
+    },
+    {
+      "script": "romanize.lines",
+      "input": {
+        "lines": [
+          "사랑해"
+        ],
+        "from": "ko",
+        "ruby": false,
+        "song": {
+          "lyrics": "사랑해"
+        }
+      },
+      "fake": [
+        {
+          "url": "https://api.deepseek.com/v1/chat/completions",
+          "body": {
+            "choices": [
+              {
+                "message": {
+                  "role": "assistant",
+                  "content": "{\"lines\": [{\"i\": 0, \"t\": \"saranghae\", \"l\": \"사랑해\"}]}"
+                },
+                "finish_reason": "stop"
+              }
+            ]
+          },
+          "method": "POST"
+        }
+      ]
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "hello",
+          "good night"
+        ],
+        "to": "vi",
+        "song": {
+          "lyrics": "hello\ngood night",
+          "title": "",
+          "artist": ""
+        }
+      },
+      "fake": [
+        {
+          "url": "https://api.deepseek.com/v1/chat/completions",
+          "status": 401,
+          "body": {
+            "error": {
+              "message": "Invalid API key"
+            }
+          },
+          "method": "POST"
+        }
+      ],
+      "error": "auth"
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "hello",
+          "good night"
+        ],
+        "to": "vi",
+        "song": {
+          "lyrics": "hello\ngood night",
+          "title": "",
+          "artist": ""
+        }
+      },
+      "fake": [
+        {
+          "url": "https://api.deepseek.com/v1/chat/completions",
+          "status": 402,
+          "body": {
+            "error": {
+              "message": "Insufficient Balance",
+              "type": "unknown_error",
+              "param": null,
+              "code": "invalid_request_error"
+            }
+          },
+          "method": "POST"
+        }
+      ],
+      "error": "quota"
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "hello",
+          "good night"
+        ],
+        "to": "vi",
+        "song": {
+          "lyrics": "hello\ngood night",
+          "title": "",
+          "artist": ""
+        }
+      },
+      "fake": [
+        {
+          "url": "https://api.deepseek.com/v1/chat/completions",
+          "status": 429,
+          "body": {
+            "error": {
+              "message": "Rate limit exceeded"
+            }
+          },
+          "method": "POST"
+        }
+      ],
+      "error": "rateLimited"
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "hello",
+          "good night"
+        ],
+        "to": "vi",
+        "song": {
+          "lyrics": "hello\ngood night",
+          "title": "",
+          "artist": ""
+        }
+      },
+      "fake": [
+        {
+          "url": "https://api.deepseek.com/v1/chat/completions",
+          "status": 400,
+          "body": {
+            "error": {
+              "message": "Invalid request"
+            }
+          },
+          "method": "POST"
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "hello",
+          "good night"
+        ],
+        "to": "vi",
+        "song": {
+          "lyrics": "hello\ngood night",
+          "title": "",
+          "artist": ""
+        }
+      },
+      "fake": [
+        {
+          "url": "https://api.deepseek.com/v1/chat/completions",
+          "status": 500,
+          "body": {
+            "error": {
+              "message": "Internal server error"
+            }
+          },
+          "method": "POST"
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "romanize.lines",
+      "input": {
+        "lines": [
+          "사랑해"
+        ],
+        "from": "ko",
+        "ruby": false,
+        "song": {
+          "lyrics": "사랑해"
+        }
+      },
+      "fake": [
+        {
+          "url": "https://api.deepseek.com/v1/chat/completions",
+          "status": 401,
+          "body": {
+            "error": {
+              "message": "Invalid API key"
+            }
+          },
+          "method": "POST"
+        }
+      ],
+      "error": "auth"
+    },
+    {
+      "script": "romanize.lines",
+      "input": {
+        "lines": [
+          "사랑해",
+          "하늘",
+          "바람",
+          "노래"
+        ],
+        "from": "ko",
+        "ruby": false,
+        "song": {
+          "lyrics": "사랑해\n하늘\n바람\n노래"
+        }
+      },
+      "fake": [
+        {
+          "url": "https://api.deepseek.com/v1/chat/completions",
+          "body": {
+            "choices": [
+              {
+                "message": {
+                  "role": "assistant",
+                  "content": "{\"lines\": [{\"i\": 0, \"t\": \"saranghae\", \"l\": \"사랑해\"}]}"
+                },
+                "finish_reason": "stop"
+              }
+            ]
+          },
+          "method": "POST",
+          "once": true
+        },
+        {
+          "url": "https://api.deepseek.com/v1/chat/completions",
+          "body": {
+            "choices": [
+              {
+                "message": {
+                  "role": "assistant",
+                  "content": "{\"lines\": [{\"i\": 0, \"t\": \"saranghae\", \"l\": \"사랑해\"}]}"
+                },
+                "finish_reason": "stop"
+              }
+            ]
+          },
+          "method": "POST"
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "hello",
+          "good night"
+        ],
+        "to": "vi",
+        "song": {
+          "lyrics": "hello\ngood night",
+          "title": "",
+          "artist": ""
+        }
+      },
+      "fake": [
+        {
+          "url": "https://api.deepseek.com/v1/chat/completions",
+          "status": 400,
+          "body": {
+            "error": {
+              "code": "Arrearage",
+              "message": "Access denied, please make sure your account is in good standing."
+            }
+          }
+        }
+      ],
+      "error": "quota"
+    }
+  ]
+}

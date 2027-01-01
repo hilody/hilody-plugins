@@ -316,8 +316,8 @@ t('send cap is shared with the retry call', () => {
 
 t('manifest: translate section matches the contract', () => {
   const m = manifest.translate;
-  assert.strictEqual(manifest.metadata.type, 'ai-translate');
-  assert.strictEqual(manifest.script.translate, 'translate.js');
+  assert.strictEqual(manifest.metadata.usesAi, true);
+  assert.strictEqual(manifest.script['translate.lines'], 'translate.js');
   assert.ok(m.maxLines >= 10 && m.maxLines <= 200 && m.maxChars >= 1000 && m.maxChars <= 20000 && m.timeoutSec <= 90);
   assert.strictEqual(manifest.metadata.supportUrl, undefined);
 });
@@ -346,7 +346,6 @@ t('manifest: default prompt in sync, config valid, languages known', () => {
 
 {
   const m = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', '..', '..', 'src', 'ai-translate/gemini-translate', 'plugin.json'), 'utf8'));
-  assert.ok(m.metadata.hosts.includes('gemini.google.com'));
   assert.strictEqual(m.metadata.webPage, 'https://gemini.google.com/');
 }
 
