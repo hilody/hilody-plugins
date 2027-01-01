@@ -45,7 +45,7 @@ function execute(input) {
     var streamUrl = data["128"] || "";
 
     if (streamUrl === "VIP" || data["320"] === "VIP" && !streamUrl) {
-        return fail("Bài hát yêu cầu tài khoản Zing VIP để phát", ERROR_KIND.AUTH);
+        return fail("Bài hát yêu cầu tài khoản Zing VIP để phát", ERROR_KIND.RESTRICTED);
     }
 
     if (!streamUrl || typeof streamUrl !== "string") {

@@ -1,0 +1,945 @@
+{
+  "cases": [
+    {
+      "script": "music.home",
+      "input": {}
+    },
+    {
+      "script": "music.genre",
+      "input": {}
+    },
+    {
+      "script": "music.genre",
+      "input": {
+        "input": "V-Pop"
+      },
+      "fake": [
+        {
+          "url": "https://zingmp3.vn/",
+          "headers": {
+            "set-cookie": "zmp3_rqid=x"
+          },
+          "once": true
+        },
+        {
+          "url": "/search/multi?q=V-Pop",
+          "body": {
+            "err": 0,
+            "data": {
+              "songs": [
+                {
+                  "encodeId": "ZWZB96AB",
+                  "title": "Waiting For You",
+                  "artistsNames": "MONO",
+                  "artists": [
+                    {
+                      "alias": "mono",
+                      "name": "MONO",
+                      "id": "123"
+                    }
+                  ],
+                  "duration": 210,
+                  "album": {
+                    "title": "22",
+                    "encodeId": "ZWZB969E"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "mono"
+      },
+      "fake": [
+        {
+          "url": "https://zingmp3.vn/",
+          "headers": {
+            "set-cookie": "zmp3_rqid=x"
+          },
+          "once": true
+        },
+        {
+          "url": "/search?q=mono&type=song",
+          "body": {
+            "err": 0,
+            "data": {
+              "items": [
+                {
+                  "encodeId": "ZWZB96AB",
+                  "title": "Waiting For You",
+                  "artistsNames": "MONO",
+                  "artists": [
+                    {
+                      "alias": "mono",
+                      "name": "MONO",
+                      "id": "123"
+                    }
+                  ],
+                  "duration": 210,
+                  "album": {
+                    "title": "22",
+                    "encodeId": "ZWZB969E"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "url": "/search/multi?q=mono",
+          "body": {
+            "err": 0,
+            "data": {
+              "songs": [
+                {
+                  "encodeId": "ZWZB96AB",
+                  "title": "Waiting For You",
+                  "artistsNames": "MONO",
+                  "artists": [
+                    {
+                      "alias": "mono",
+                      "name": "MONO",
+                      "id": "123"
+                    }
+                  ],
+                  "duration": 210,
+                  "album": {
+                    "title": "22",
+                    "encodeId": "ZWZB969E"
+                  }
+                }
+              ],
+              "artists": [
+                {
+                  "alias": "mono",
+                  "name": "MONO",
+                  "id": "123"
+                }
+              ],
+              "playlists": [
+                {
+                  "encodeId": "ZWZB969E",
+                  "title": "22"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "mono",
+        "filter": "songs"
+      },
+      "fake": [
+        {
+          "url": "https://zingmp3.vn/",
+          "headers": {
+            "set-cookie": "zmp3_rqid=x"
+          },
+          "once": true
+        },
+        {
+          "url": "/search?q=mono&type=song",
+          "body": {
+            "err": 0,
+            "data": {
+              "items": [
+                {
+                  "encodeId": "ZWZB96AB",
+                  "title": "Waiting For You",
+                  "artistsNames": "MONO",
+                  "artists": [
+                    {
+                      "alias": "mono",
+                      "name": "MONO",
+                      "id": "123"
+                    }
+                  ],
+                  "duration": 210,
+                  "album": {
+                    "title": "22",
+                    "encodeId": "ZWZB969E"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "mono",
+        "filter": "artists"
+      },
+      "fake": [
+        {
+          "url": "https://zingmp3.vn/",
+          "headers": {
+            "set-cookie": "zmp3_rqid=x"
+          },
+          "once": true
+        },
+        {
+          "url": "/search?q=mono&type=artist",
+          "body": {
+            "err": 0,
+            "data": {
+              "items": [
+                {
+                  "alias": "mono",
+                  "name": "MONO",
+                  "id": "123"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "mono",
+        "filter": "playlists"
+      },
+      "fake": [
+        {
+          "url": "https://zingmp3.vn/",
+          "headers": {
+            "set-cookie": "zmp3_rqid=x"
+          },
+          "once": true
+        },
+        {
+          "url": "/search?q=mono&type=playlist",
+          "body": {
+            "err": 0,
+            "data": {
+              "items": [
+                {
+                  "encodeId": "ZWZB969E",
+                  "title": "22"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "discover"
+      },
+      "fake": [
+        {
+          "url": "https://zingmp3.vn/",
+          "headers": {
+            "set-cookie": "zmp3_rqid=x"
+          },
+          "once": true
+        },
+        {
+          "url": "/page/get/home",
+          "body": {
+            "err": 0,
+            "data": {
+              "items": [
+                {
+                  "sectionType": "playlist",
+                  "sectionId": "h100",
+                  "link": "/top100",
+                  "title": "Top 100",
+                  "items": [
+                    {
+                      "encodeId": "ZWZB969E",
+                      "title": "22"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "chart"
+      },
+      "fake": [
+        {
+          "url": "https://zingmp3.vn/",
+          "headers": {
+            "set-cookie": "zmp3_rqid=x"
+          },
+          "once": true
+        },
+        {
+          "url": "/page/get/chart-home",
+          "body": {
+            "err": 0,
+            "data": {
+              "RTChart": {
+                "items": [
+                  {
+                    "encodeId": "ZWZB96AB",
+                    "title": "Waiting For You",
+                    "artistsNames": "MONO",
+                    "artists": [
+                      {
+                        "alias": "mono",
+                        "name": "MONO",
+                        "id": "123"
+                      }
+                    ],
+                    "duration": 210,
+                    "album": {
+                      "title": "22",
+                      "encodeId": "ZWZB969E"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "new"
+      },
+      "fake": [
+        {
+          "url": "https://zingmp3.vn/",
+          "headers": {
+            "set-cookie": "zmp3_rqid=x"
+          },
+          "once": true
+        },
+        {
+          "url": "/page/get/newrelease-chart",
+          "body": {
+            "err": 0,
+            "data": {
+              "items": [
+                {
+                  "encodeId": "ZWZB96AB",
+                  "title": "Waiting For You",
+                  "artistsNames": "MONO",
+                  "artists": [
+                    {
+                      "alias": "mono",
+                      "name": "MONO",
+                      "id": "123"
+                    }
+                  ],
+                  "duration": 210,
+                  "album": {
+                    "title": "22",
+                    "encodeId": "ZWZB969E"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "top100"
+      },
+      "fake": [
+        {
+          "url": "https://zingmp3.vn/",
+          "headers": {
+            "set-cookie": "zmp3_rqid=x"
+          },
+          "once": true
+        },
+        {
+          "url": "/page/get/top-100",
+          "body": {
+            "err": 0,
+            "data": [
+              {
+                "title": "Top 100",
+                "items": [
+                  {
+                    "encodeId": "ZWZB969E",
+                    "title": "22"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "artist-playlists:123"
+      },
+      "fake": [
+        {
+          "url": "https://zingmp3.vn/",
+          "headers": {
+            "set-cookie": "zmp3_rqid=x"
+          },
+          "once": true
+        },
+        {
+          "url": "/playlist/get/list?id=123",
+          "body": {
+            "err": 0,
+            "data": {
+              "items": [
+                {
+                  "encodeId": "ZWZB969E",
+                  "title": "22"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.album",
+      "input": {
+        "id": "ZWZB969E"
+      },
+      "fake": [
+        {
+          "url": "https://zingmp3.vn/",
+          "headers": {
+            "set-cookie": "zmp3_rqid=x"
+          },
+          "once": true
+        },
+        {
+          "url": "/page/get/playlist?id=ZWZB969E",
+          "body": {
+            "err": 0,
+            "data": {
+              "encodeId": "ZWZB969E",
+              "title": "22",
+              "song": {
+                "items": [
+                  {
+                    "encodeId": "ZWZB96AB",
+                    "title": "Waiting For You",
+                    "artistsNames": "MONO",
+                    "artists": [
+                      {
+                        "alias": "mono",
+                        "name": "MONO",
+                        "id": "123"
+                      }
+                    ],
+                    "duration": 210,
+                    "album": {
+                      "title": "22",
+                      "encodeId": "ZWZB969E"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.playlist",
+      "input": {
+        "id": "ZWZB969E"
+      },
+      "fake": [
+        {
+          "url": "https://zingmp3.vn/",
+          "headers": {
+            "set-cookie": "zmp3_rqid=x"
+          },
+          "once": true
+        },
+        {
+          "url": "/page/get/playlist?id=ZWZB969E",
+          "body": {
+            "err": 0,
+            "data": {
+              "encodeId": "ZWZB969E",
+              "title": "22",
+              "song": {
+                "items": [
+                  {
+                    "encodeId": "ZWZB96AB",
+                    "title": "Waiting For You",
+                    "artistsNames": "MONO",
+                    "artists": [
+                      {
+                        "alias": "mono",
+                        "name": "MONO",
+                        "id": "123"
+                      }
+                    ],
+                    "duration": 210,
+                    "album": {
+                      "title": "22",
+                      "encodeId": "ZWZB969E"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.artist",
+      "input": {
+        "id": "mono"
+      },
+      "fake": [
+        {
+          "url": "https://zingmp3.vn/",
+          "headers": {
+            "set-cookie": "zmp3_rqid=x"
+          },
+          "once": true
+        },
+        {
+          "url": "/search/multi?q=mono",
+          "body": {
+            "err": 0,
+            "data": {
+              "songs": [
+                {
+                  "encodeId": "ZWZB96AB",
+                  "title": "Waiting For You",
+                  "artistsNames": "MONO",
+                  "artists": [
+                    {
+                      "alias": "mono",
+                      "name": "MONO",
+                      "id": "123"
+                    }
+                  ],
+                  "duration": 210,
+                  "album": {
+                    "title": "22",
+                    "encodeId": "ZWZB969E"
+                  }
+                }
+              ],
+              "artists": [
+                {
+                  "alias": "mono",
+                  "name": "MONO",
+                  "id": "123"
+                }
+              ],
+              "playlists": [
+                {
+                  "encodeId": "ZWZB969E",
+                  "title": "22"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.link",
+      "input": {
+        "url": "https://zingmp3.vn/bai-hat/mono/ZWZB96AB.html"
+      },
+      "fake": [
+        {
+          "url": "https://zingmp3.vn/",
+          "headers": {
+            "set-cookie": "zmp3_rqid=x"
+          },
+          "once": true
+        },
+        {
+          "url": "/song/get/info?id=ZWZB96AB",
+          "body": {
+            "err": 0,
+            "data": {
+              "encodeId": "ZWZB96AB",
+              "title": "Waiting For You",
+              "artistsNames": "MONO",
+              "artists": [
+                {
+                  "alias": "mono",
+                  "name": "MONO",
+                  "id": "123"
+                }
+              ],
+              "duration": 210,
+              "album": {
+                "title": "22",
+                "encodeId": "ZWZB969E"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.related",
+      "input": {
+        "id": "ZWZB96AB"
+      },
+      "fake": [
+        {
+          "url": "https://zingmp3.vn/",
+          "headers": {
+            "set-cookie": "zmp3_rqid=x"
+          },
+          "once": true
+        },
+        {
+          "url": "/song/get/info?id=ZWZB96AB",
+          "body": {
+            "err": 0,
+            "data": {
+              "encodeId": "ZWZB96AB",
+              "title": "Waiting For You",
+              "artistsNames": "MONO",
+              "artists": [
+                {
+                  "alias": "mono",
+                  "name": "MONO",
+                  "id": "123"
+                }
+              ],
+              "duration": 210,
+              "album": {
+                "title": "22",
+                "encodeId": "ZWZB969E"
+              }
+            }
+          }
+        },
+        {
+          "url": "/search/multi?q=MONO",
+          "body": {
+            "err": 0,
+            "data": {
+              "songs": [
+                {
+                  "encodeId": "ZW79ZBE8",
+                  "title": "Em",
+                  "artistsNames": "MONO",
+                  "artists": [
+                    {
+                      "alias": "mono",
+                      "name": "MONO",
+                      "id": "123"
+                    }
+                  ],
+                  "duration": 210,
+                  "album": {
+                    "title": "22",
+                    "encodeId": "ZWZB969E"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.suggest",
+      "input": {
+        "query": "mono"
+      },
+      "fake": [
+        {
+          "url": "complete?type=artist,song,key,code&num=10&query=mono",
+          "body": {
+            "data": [
+              {
+                "artist": [
+                  {
+                    "alias": "mono",
+                    "name": "MONO",
+                    "id": "123"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.lyrics",
+      "input": {
+        "id": "ZWZB96AB"
+      },
+      "fake": [
+        {
+          "url": "https://zingmp3.vn/",
+          "headers": {
+            "set-cookie": "zmp3_rqid=x"
+          },
+          "once": true
+        },
+        {
+          "url": "/lyric/get/lyric?id=ZWZB96AB",
+          "body": {
+            "err": 0,
+            "data": {
+              "sentences": [
+                {
+                  "words": [
+                    {
+                      "startTime": 1000,
+                      "endTime": 1400,
+                      "data": "mèo"
+                    },
+                    {
+                      "startTime": 1400,
+                      "endTime": 1400,
+                      "data": "xanh"
+                    },
+                    {
+                      "startTime": 1900,
+                      "endTime": 2300,
+                      "data": "nhảy dây"
+                    }
+                  ]
+                },
+                {
+                  "words": [
+                    {
+                      "startTime": 3050,
+                      "endTime": 3400,
+                      "data": "trời"
+                    },
+                    {
+                      "startTime": 3600,
+                      "endTime": 4000,
+                      "data": "tím"
+                    }
+                  ]
+                },
+                {
+                  "words": [
+                    {
+                      "startTime": 4960,
+                      "endTime": 5300,
+                      "data": "bánh"
+                    },
+                    {
+                      "startTime": 5300,
+                      "endTime": 5600,
+                      "data": "đa"
+                    }
+                  ]
+                },
+                {
+                  "words": [
+                    {
+                      "startTime": 8000,
+                      "endTime": 8300,
+                      "data": "la"
+                    },
+                    {
+                      "startTime": 8300,
+                      "endTime": 8800,
+                      "data": "la"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.lyrics",
+      "input": {
+        "id": "ZWZB96AB"
+      },
+      "fake": [
+        {
+          "url": "https://zingmp3.vn/",
+          "headers": {
+            "set-cookie": "zmp3_rqid=x"
+          },
+          "once": true
+        },
+        {
+          "url": "/lyric/get/lyric?id=ZWZB96AB",
+          "body": {
+            "err": 0,
+            "data": {
+              "file": "https://static-zmp3.zmdcdn.me/test.lrc"
+            }
+          }
+        },
+        {
+          "url": "https://static-zmp3.zmdcdn.me/test.lrc",
+          "status": 500
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "ZWZB96AB"
+      },
+      "fake": [
+        {
+          "url": "https://zingmp3.vn/",
+          "headers": {
+            "set-cookie": "zmp3_rqid=x"
+          },
+          "once": true
+        },
+        {
+          "url": "/song/get/streaming?id=ZWZB96AB",
+          "body": {
+            "err": 0,
+            "data": {
+              "128": "https://a128.zmdcdn.me/song.mp3?authen=exp=2094122958"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "ZWZB96AB"
+      },
+      "fake": [
+        {
+          "url": "https://zingmp3.vn/",
+          "headers": {
+            "set-cookie": "zmp3_rqid=x"
+          },
+          "once": true
+        },
+        {
+          "url": "/song/get/streaming?id=ZWZB96AB",
+          "body": {
+            "err": 0,
+            "data": {
+              "128": "VIP"
+            }
+          }
+        }
+      ],
+      "error": "restricted"
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "ZWZB96AB"
+      },
+      "fake": [
+        {
+          "url": "https://zingmp3.vn/",
+          "headers": {
+            "set-cookie": "zmp3_rqid=x"
+          },
+          "once": true
+        },
+        {
+          "url": "/song/get/streaming?id=ZWZB96AB",
+          "status": 401
+        }
+      ],
+      "error": "auth"
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "ZWZB96AB"
+      },
+      "fake": [
+        {
+          "url": "https://zingmp3.vn/",
+          "headers": {
+            "set-cookie": "zmp3_rqid=x"
+          },
+          "once": true
+        },
+        {
+          "url": "/song/get/streaming?id=ZWZB96AB",
+          "body": {
+            "err": 0,
+            "data": {}
+          }
+        }
+      ],
+      "error": "unavailable"
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "ZWZB96AB"
+      },
+      "fake": [
+        {
+          "url": "https://zingmp3.vn/",
+          "headers": {
+            "set-cookie": "zmp3_rqid=x"
+          },
+          "once": true
+        },
+        {
+          "url": "/song/get/streaming?id=ZWZB96AB",
+          "status": 503
+        }
+      ],
+      "error": "network"
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "ZWZB96AB"
+      },
+      "fake": [
+        {
+          "url": "https://zingmp3.vn/",
+          "headers": {
+            "set-cookie": "zmp3_rqid=x"
+          },
+          "once": true
+        },
+        {
+          "url": "/song/get/streaming?id=ZWZB96AB",
+          "body": "{"
+        }
+      ],
+      "error": "invalidResponse"
+    }
+  ]
+}

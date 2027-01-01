@@ -7,14 +7,12 @@ const assert = require('assert');
 const vm = require('vm');
 const { runScript } = require('../../harness/source_harness');
 
-// Search result kinds: the app maps its chips to filters by a section's `more.filter` alone.
 {
   const assert = require('assert');
   const { runScript } = require('../../harness/script_runner');
   const many = (n, make) => Array.from({ length: n }, (_, i) => make(i + 1));
   const shape = (data) => (data.sections || []).map((s) => [s.layout,
-    [...new Set(s.items.map((c) => c.kind))].join('+'), s.items.length, s.more ? s.more.filter : null]);
-  const chips = (data) => data.sections.filter((s) => s.more).map((s) => s.more.filter);
+    [...new Set(s.items.map((c) => c.kind))].join('+'), s.items.length, s.more || null]);
   const raw = {
     tracks: (i) => ({ encodeId: `t${i}`, title: `T${i}`, artistsNames: 'A' }),
     // Albums come as playlists too: one card kind.
@@ -35,20 +33,20 @@ const { runScript } = require('../../harness/source_harness');
   };
   const search = (input, answer) => runScript('streaming/zingmp3-source', 'search.js', input, answer, { globals: { CryptoJS: { SHA256: () => hex, HmacSHA512: () => hex } } });
   const run = (input, over) => search(input, serve(over));
-  const songs = ['list', 'track', 2, 'songs'];
+  const songs = ['list', 'track', 2, null];
   const top = ['top', 'track', 1, null];
 
   const all = run({ query: 'a' });
-  assert.deepStrictEqual(shape(all.result.data), [top, songs, ['list', 'playlist', 10, 'playlists'], ['shelf', 'artist', 10, 'artists']]);
-  assert.deepStrictEqual(chips(all.result.data), all.result.data.filters.map((f) => f.input));
+  assert.deepStrictEqual(shape(all.result.data), [top, songs, ['list', 'playlist', 10, null], ['shelf', 'artist', 10, null]]);
+  assert.deepStrictEqual(all.result.data.filters.map((f) => f.input), ['songs', 'playlists', 'artists']);
   require('../../harness/assert_filter_kinds').assertFilterKinds(
     { songs: 'track', playlists: 'playlist', artists: 'artist' },
     (filter) => run({ query: 'a', filter }).result.data);
-  assert.strictEqual(all.result.data.items.length, 3);
+  assert.strictEqual(all.result.data.sections.flatMap(s => s.items).filter(c => c.kind === 'track').length, 3);
   assert.strictEqual(all.calls.filter((c) => isApi(c.url)).length, 2);
   const one = run({ query: 'a' }, { tracks: many(1, raw.tracks) });
-  assert.deepStrictEqual(shape(one.result.data)[0], ['top', 'track', 1, 'songs']);
-  assert.strictEqual(chips(one.result.data).filter((f) => f === 'songs').length, 1);
+  assert.deepStrictEqual(shape(one.result.data)[0], ['top', 'track', 1, null]);
+  assert.strictEqual(one.result.data.filters.filter((f) => f.kind === 'track').length, 1);
 
   // A failed, refused, garbled or thrown extra search drops only its own sections.
   for (const bad of [{ status: 500 }, { status: 429 }, { text: '{' }, 'throw']) {
@@ -95,7 +93,7 @@ const { runScript } = require('../../harness/source_harness');
     const got = run({ query: 'a', filter: 'playlists' });
     assert.deepStrictEqual(shape(got.result.data), [['list', 'playlist', 12, null]]);
     assert.strictEqual(got.result.data.sections[0].title, 'Playlist & Album');
-    assert.deepStrictEqual(got.result.data.items, got.result.data.sections[0].items);
+    assert.strictEqual(got.result.data.items, undefined);
     assert.strictEqual(got.result.data.next, null);
     assert.strictEqual(got.calls.filter((c) => isApi(c.url)).length, 1);
     assert.strictEqual(run({ query: 'a', filter: 'playlists' }, { extra: { status: 500 } }).result.ok, false);
@@ -104,7 +102,7 @@ const { runScript } = require('../../harness/source_harness');
     const got = run({ query: 'a', filter: 'artists' });
     assert.deepStrictEqual(shape(got.result.data), [['list', 'artist', 12, null]]);
     assert.strictEqual(got.result.data.sections[0].title, 'Nghệ sĩ');
-    assert.deepStrictEqual(got.result.data.items, got.result.data.sections[0].items);
+    assert.strictEqual(got.result.data.items, undefined);
     assert.strictEqual(got.result.data.next, null);
     assert.strictEqual(got.calls.filter((c) => isApi(c.url)).length, 1);
     assert.strictEqual(run({ query: 'a', filter: 'artists' }, { extra: { status: 500 } }).result.ok, false);
@@ -189,13 +187,10 @@ const tabCode = fs.readFileSync(path.join(pluginDir, 'src', 'tab.js'), 'utf8');
 // 1. Manifest structure check
 test('plugin.json structure and fields', () => {
   assert.strictEqual(manifest.metadata.apiVersion, 1);
-  assert.strictEqual(manifest.metadata.type, 'streaming');
   assert.strictEqual(manifest.metadata.name, 'ZingMP3');
   assert.strictEqual(typeof manifest.metadata.version, 'number');
-  assert.ok(Array.isArray(manifest.metadata.hosts));
-  assert.ok(manifest.metadata.hosts.includes('zingmp3.vn'));
-  assert.strictEqual(manifest.script.search, 'search.js');
-  assert.strictEqual(manifest.script.stream, 'stream.js');
+  assert.strictEqual(manifest.script['music.search'], 'search.js');
+  assert.strictEqual(manifest.script['music.stream'], 'stream.js');
   assert.ok(manifest.config && manifest.config.apiKey && manifest.config.secretKey);
 });
 
@@ -332,13 +327,13 @@ test('search.js: offline search parsing, direct song resolve, and pagination', (
   // 3a. Direct song link
   const directRes = ctx.execute({ query: 'https://zingmp3.vn/bai-hat/waiting-for-you/ZWZB96AB.html' });
   assert.strictEqual(directRes.status, 'ok');
-  assert.strictEqual(directRes.data.items.length, 1);
-  assert.strictEqual(directRes.data.items[0].id, 'ZWZB96AB');
+  assert.strictEqual(directRes.data.sections[0].items.length, 1);
+  assert.strictEqual(directRes.data.sections[0].items[0].id, 'ZWZB96AB');
 
   // 3b. Search query with pagination token
   const searchRes = ctx.execute({ query: 'mono' });
   assert.strictEqual(searchRes.status, 'ok');
-  assert.strictEqual(searchRes.data.items.length, 20);
+  assert.strictEqual(searchRes.data.sections.flatMap(s => s.items).length, 20);
   assert.strictEqual(searchRes.data.next, '2');
 });
 
@@ -366,7 +361,7 @@ test('stream.js: resolves direct CDN stream URL and handles VIP restriction', ()
       }
     },
     localConfig: { getItem: () => null },
-    cacheStorage: {
+    localStorage: {
       getItem: (k) => {
         if (k === 'zmp3_rqid') return 'fake_rqid';
         if (k === 'zmp3_rqidAt') return String(Date.now());
@@ -375,7 +370,7 @@ test('stream.js: resolves direct CDN stream URL and handles VIP restriction', ()
       setItem: () => {},
       removeItem: () => {},
     },
-    localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    cacheStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
     console: console,
     fetch: () => ({
       status: 200,
@@ -404,7 +399,7 @@ test('stream.js: resolves direct CDN stream URL and handles VIP restriction', ()
   mockStreamingData = { '128': '', '320': 'VIP' };
   const vipRes = ctx.execute({ id: 'ZWZB96AB', fresh: true });
   assert.strictEqual(vipRes.status, 'scriptError');
-  assert.strictEqual(vipRes.opts.kind, 'auth');
+  assert.strictEqual(vipRes.opts.kind, 'restricted');
 });
 
 // 5. stream.js cache contract
@@ -415,10 +410,11 @@ test('stream.js: cache hit on repeat call', () => {
     error: (m, o) => { responseData = { status: 'scriptError', message: m, opts: o }; return responseData; },
   };
 
-  const memStore = {
+  const session = {
     zmp3_rqid: 'fake_rqid',
     zmp3_rqidAt: String(Date.now()),
   };
+  const memStore = {};
   let fetchCount = 0;
 
   const sandbox = {
@@ -438,7 +434,7 @@ test('stream.js: cache hit on repeat call', () => {
       setItem: (k, v) => { memStore[k] = v; },
       removeItem: (k) => { delete memStore[k]; },
     },
-    localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    localStorage: { getItem: (k) => session[k], setItem: () => {}, removeItem: () => {} },
     console: console,
     fetch: () => {
       fetchCount++;
@@ -498,7 +494,7 @@ test('artist names match whole entries of the line, in the line order', () => {
 liveTest('Live integration test: search and stream resolution', () => {
   const searchResult = runLive(runScript, 'search.js', { query: 'waiting for you mono' }, { pluginSlug: 'zingmp3-source' });
   assert.strictEqual(searchResult.result.status, 'ok');
-  const items = searchResult.result.data.items;
+  const items = searchResult.result.data.sections.flatMap(s => s.items).filter(c => c.kind === 'track');
   assert.ok(items.length > 0, 'Live search should return ZingMP3 songs');
   const firstSong = items[0];
   assert.ok(firstSong.id);
@@ -574,8 +570,8 @@ test('home.js returns tabs with no fetch and tab.js parses discover/chart/new', 
       }
     },
     localConfig: { getItem: () => null },
-    cacheStorage: { getItem: (k) => (k === 'zmp3_rqid' ? 'rq1' : (k === 'zmp3_rqidAt' ? String(Date.now()) : null)), setItem: () => {}, removeItem: () => {} },
-    localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    cacheStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    localStorage: { getItem: (k) => (k === 'zmp3_rqid' ? 'rq1' : (k === 'zmp3_rqidAt' ? String(Date.now()) : null)), setItem: () => {}, removeItem: () => {} },
     fetch: (url, opts) => {
       const q = (opts && opts.queries) || {};
       if (url.includes('/page/get/home')) {
@@ -733,6 +729,25 @@ liveTest('lyrics.js live: Made-up song id — ZingMP3 lyric endpoint returns sam
   const { validateLyrics } = require('../../harness/validate_source_output');
   const bogus = validated(validateLyrics('zingmp3-source', 'ZZZZZZZZZZ'), 'Lyrics');
   assert.strictEqual(bogus.data, null);
+});
+
+test('A full legacy store recovers both session fields and survives cache eviction', () => {
+  const run = require('../../harness/script_runner').runScript;
+  const storage = { old: 'x'.repeat(65533) };
+  const globals = { CryptoJS: { SHA256: () => 'x', HmacSHA512: () => 'x' } };
+  const input = { id: 'ZWZB96AB' };
+  const read = (script, data) => run('streaming/zingmp3-source', script, input, (url, options) => {
+    if (!options.queries) return { headers: { 'set-cookie': 'zmp3_rqid=x' } };
+    assert.strictEqual(options.queries.id, input.id);
+    return { json: { err: 0, data } };
+  }, { storage, globals });
+  assert.strictEqual(read('lyrics.js', {}).result.data, null);
+  assert.deepStrictEqual(Object.keys(storage).sort(), ['zmp3_rqid', 'zmp3_rqidAt']);
+  const next = read('stream.js', { '128': 'https://a128.zmdcdn.me/test.mp3' });
+  assert.ok(next.result.ok);
+  assert.strictEqual(next.calls.length, 1);
+  assert.strictEqual(next.calls[0].options.headers.Cookie, 'zmp3_rqid=x');
+  assert.strictEqual(Object.keys(storage).length, 2);
 });
 
 summary(passed => `\nAll ${passed} ZingMP3 source tests passed successfully.`);

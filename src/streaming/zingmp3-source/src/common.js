@@ -8,9 +8,9 @@ var SESSION_MAX_AGE_MS = 14 * 24 * 60 * 60 * 1000;
 var CACHE_PREFIX = "zmp3:";
 
 var ERROR_KIND = {
-    AUTH: "auth",               // Bài hát chỉ dành riêng cho tài khoản VIP
+    AUTH: "auth",
+    RESTRICTED: "restricted",
     UNAVAILABLE: "unavailable", // Bài hát không tồn tại, bị gỡ bản quyền hoặc ID sai
-    UNSUPPORTED: "unsupported", // Không có stream audio
     NETWORK: "network",         // Lỗi kết nối ZingMP3, timeout hoặc rate limit
     INVALID_RESPONSE: "invalidResponse" // Sai chữ ký hoặc lỗi API
 };
@@ -27,26 +27,14 @@ function safeJsonParse(text) {
     }
 }
 
-function getStorage() {
-    if (typeof cacheStorage !== "undefined" && cacheStorage) {
-        return cacheStorage;
-    }
-    if (typeof localStorage !== "undefined" && localStorage) {
-        return localStorage;
-    }
-    return null;
-}
-
 function cacheGet(key) {
-    var store = getStorage();
-    if (!store) return null;
     try {
-        var raw = store.getItem(CACHE_PREFIX + key);
+        var raw = cacheStorage.getItem(CACHE_PREFIX + key);
         if (!raw) return null;
         var entry = safeJsonParse(raw);
         if (!entry || !entry.e || entry.e < Date.now()) {
             try {
-                store.removeItem(CACHE_PREFIX + key);
+                cacheStorage.removeItem(CACHE_PREFIX + key);
             } catch (ignored) {}
             return null;
         }
@@ -57,22 +45,18 @@ function cacheGet(key) {
 }
 
 function cacheSet(key, value, ttlMs) {
-    var store = getStorage();
-    if (!store) return;
     try {
         var entry = {
             e: Date.now() + (ttlMs || 60000),
             v: value
         };
-        store.setItem(CACHE_PREFIX + key, JSON.stringify(entry));
+        cacheStorage.setItem(CACHE_PREFIX + key, JSON.stringify(entry));
     } catch (e) {}
 }
 
 function cacheRemove(key) {
-    var store = getStorage();
-    if (!store) return;
     try {
-        store.removeItem(CACHE_PREFIX + key);
+        cacheStorage.removeItem(CACHE_PREFIX + key);
     } catch (e) {}
 }
 
@@ -105,10 +89,9 @@ function timeLeft(until) {
 }
 
 function zingSession(force, until) {
-    var store = getStorage();
-    if (!force && store) {
-        var cached = store.getItem("zmp3_rqid");
-        var at = Number(store.getItem("zmp3_rqidAt") || 0);
+    if (!force) {
+        var cached = localStorage.getItem("zmp3_rqid");
+        var at = Number(localStorage.getItem("zmp3_rqidAt") || 0);
         if (cached && at > 0 && Date.now() - at < SESSION_MAX_AGE_MS) {
             return { rqid: cached, cached: true };
         }
@@ -123,7 +106,7 @@ function zingSession(force, until) {
     });
 
     if (res.status !== 200) {
-        return { failure: Response.error("HTTP " + res.status + " từ ZingMP3 home", { kind: ERROR_KIND.NETWORK }) };
+        return { failure: Response.error("HTTP " + res.status + " từ ZingMP3 home", { kind: res.status === 401 ? ERROR_KIND.AUTH : ERROR_KIND.NETWORK }) };
     }
 
     var cookieStr = (res.header ? res.header("set-cookie") : (res.headers && res.headers["set-cookie"])) || "";
@@ -132,9 +115,17 @@ function zingSession(force, until) {
         return { failure: Response.error("ZingMP3 không cấp session cookie", { kind: ERROR_KIND.NETWORK }) };
     }
 
-    if (store) {
-        store.setItem("zmp3_rqid", m[1]);
-        store.setItem("zmp3_rqidAt", String(Date.now()));
+    function saveSession() {
+        localStorage.setItem("zmp3_rqid", m[1]);
+        localStorage.setItem("zmp3_rqidAt", String(Date.now()));
+    }
+    try {
+        saveSession();
+    } catch (e) {
+        if (e.name !== "QuotaExceededError") throw e;
+        // Old installations may still hold pages. Retry both fields together.
+        localStorage.clear();
+        saveSession();
     }
     return { rqid: m[1], cached: false };
 }
@@ -172,7 +163,7 @@ function zingGet(path, params, timeout) {
             return { failure: Response.error("ZingMP3 yêu cầu giãn tần suất gửi yêu cầu", { kind: ERROR_KIND.NETWORK }) };
         }
         if (res.status !== 200) {
-            return { failure: Response.error("ZingMP3 phản hồi HTTP " + res.status, { kind: ERROR_KIND.NETWORK }) };
+            return { failure: Response.error("ZingMP3 phản hồi HTTP " + res.status, { kind: res.status === 401 ? ERROR_KIND.AUTH : ERROR_KIND.NETWORK }) };
         }
 
         var json = safeJsonParse(res.text());
@@ -284,8 +275,8 @@ function parseTrackCard(s) {
     };
     if (artist) card.artist = artist;
     if (albumTitle) {
-        card.album = albumTitle;
-        if (albumId) card.albums = [{ id: albumId, title: albumTitle }];
+        card.album = { title: albumTitle };
+        if (albumId) card.album.id = albumId;
     }
     if (durationMs > 0) card.durationMs = durationMs;
     if (s.hasLyric === true) card.hasLyrics = true;
