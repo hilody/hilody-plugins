@@ -4,24 +4,28 @@
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
-const { createLocalConfig } = require('./source_harness');
+const { createLocalConfig, createLocalStorage } = require('./source_harness');
 const { createCacheStorage, hasCacheStorage } = require('../../skills/hilody-plugin/scripts/run');
 
 const ROOT = path.join(__dirname, '..', '..', 'src');
 
+/** The app calls the lyrics scripts with {id}: refuse a test that still passes a string. */
+function takesObject(plugin, file, input) {
+  const { script } = JSON.parse(fs.readFileSync(path.join(ROOT, plugin, 'plugin.json'), 'utf8'));
+  const key = ['lyrics.get', 'music.lyrics'].find((k) => script[k] === file);
+  if (key && typeof input?.id !== 'string') throw new Error(`the app calls "${key}" with {"id": "…"}`);
+}
+
 function runScript(plugin, script, input, answer, { config = {}, storage = {}, globals = {} } = {}) {
   const calls = [];
+  takesObject(plugin, script, input);
   const sandbox = {
     Response: {
       success: (data) => ({ ok: true, data }),
       error: (message, options) => ({ ok: false, message, ...options }),
     },
     localConfig: createLocalConfig(path.join(ROOT, plugin), config),
-    localStorage: {
-      getItem: (k) => (k in storage ? storage[k] : null),
-      setItem: (k, v) => { storage[k] = String(v); },
-      removeItem: (k) => { delete storage[k]; },
-    },
+    localStorage: createLocalStorage(storage),
     ...(hasCacheStorage(path.join(ROOT, plugin)) && { cacheStorage: createCacheStorage() }),
     load: (name) => {
       const file = path.join(ROOT, plugin, 'src', name);

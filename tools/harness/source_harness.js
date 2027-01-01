@@ -74,6 +74,33 @@ function createLocalConfig(pluginDir, config) {
   };
 }
 
+/** The app's localStorage over `storageMap`, which the caller may read. */
+function createLocalStorage(storageMap = {}, storageQuota = 64 * 1024) {
+  return {
+    getItem: (key) => {
+      const k = String(key);
+      return k in storageMap ? storageMap[k] : null;
+    },
+    setItem: (key, val) => {
+      const k = String(key);
+      const v = String(val);
+      const oldVal = storageMap[k];
+      storageMap[k] = v;
+      if (calculateStorageBytes(storageMap) > storageQuota) {
+        if (oldVal !== undefined) storageMap[k] = oldVal;
+        else delete storageMap[k];
+        throw new QuotaExceededError(`localStorage quota of ${storageQuota} bytes exceeded`);
+      }
+    },
+    removeItem: (key) => {
+      delete storageMap[String(key)];
+    },
+    clear: () => {
+      for (const k of Object.keys(storageMap)) delete storageMap[k];
+    },
+  };
+}
+
 function createHostEnvironment(options = {}) {
   const {
     pluginSlug = '',
@@ -139,29 +166,7 @@ function createHostEnvironment(options = {}) {
   const localConfig = createLocalConfig(pluginDir, config);
 
   const storageMap = { ...initialStorage };
-  const localStorage = {
-    getItem: (key) => {
-      const k = String(key);
-      return k in storageMap ? storageMap[k] : null;
-    },
-    setItem: (key, val) => {
-      const k = String(key);
-      const v = String(val);
-      const oldVal = storageMap[k];
-      storageMap[k] = v;
-      if (calculateStorageBytes(storageMap) > storageQuota) {
-        if (oldVal !== undefined) storageMap[k] = oldVal;
-        else delete storageMap[k];
-        throw new QuotaExceededError(`localStorage quota of ${storageQuota} bytes exceeded`);
-      }
-    },
-    removeItem: (key) => {
-      delete storageMap[String(key)];
-    },
-    clear: () => {
-      for (const k of Object.keys(storageMap)) delete storageMap[k];
-    },
-  };
+  const localStorage = createLocalStorage(storageMap, storageQuota);
 
   const cacheStorage = createCacheStorage(initialCacheStorage, cacheStorageQuota);
 
@@ -431,6 +436,7 @@ function runScript(scriptName, input, options = {}) {
 
 module.exports = {
   createLocalConfig,
+  createLocalStorage,
   createHostEnvironment,
   runScript,
   calculateStorageBytes,
