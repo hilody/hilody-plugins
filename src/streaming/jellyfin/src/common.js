@@ -81,8 +81,8 @@ function card(row, kind) {
     if (ms > 0 && ms <= 86400000) item.durationMs = ms;
     var album = text(row.Album, 300);
     if (album) {
-      item.album = album;
-      if (idOK(row.AlbumId)) item.albums = [{ title: album, id: row.AlbumId }];
+      item.album = { title: album };
+      if (idOK(row.AlbumId)) item.album.id = row.AlbumId;
     }
   }
   // Images are fetched separately by the app, without credentials.

@@ -4,9 +4,9 @@ const { runScript } = require('../../harness/script_runner');
 const { checkPage } = require('../../harness/validate_source_output');
 const { validate } = require('../../../skills/hilody-plugin/scripts/run');
 const { script, metadata } = require('../../../src/streaming/jellyfin/plugin.json');
-assert.strictEqual(metadata.type, 'streaming');
-assert.deepStrictEqual(Object.keys(script).sort(), ['album', 'artist', 'home', 'search', 'tab']);
-const manifest = { kind: metadata.type, scripts: script };
+assert.strictEqual(metadata.author, 'hilody');
+assert.deepStrictEqual(Object.keys(script).sort(), ['music.album', 'music.artist', 'music.home', 'music.search', 'tab']);
+const manifest = { kind: 'streaming', scripts: script };
 const config = { server: 'https://library.example.org:8443/base/', accessToken: require('crypto').randomUUID() };
 const artist = { Id: '6330eeddf969d120c0c4c054770f0ee0', Name: 'Joshua Boniface', Type: 'MusicArtist' };
 const album = { Id: '9f4119bdf8257b3f75141745432d0171', Name: 'Thraximundar', Type: 'MusicAlbum',
@@ -34,7 +34,7 @@ function run(key, input, reply = serve, settings = config) {
     validate(manifest, key, { manifest, input, host: manifest, out }, result.data, JSON.stringify(result.data));
     assert.deepStrictEqual([...out.refused, ...out.dropped], []);
     assert(!/"(?:url|stream|preview|Path|MediaSources)"\s*:/.test(JSON.stringify(result.data)));
-    if (key === 'search' || key === 'tab') {
+    if (key === 'music.search' || key === 'tab') {
       const problems = [];
       checkPage(result.data, input.next, key, problems);
       assert.deepStrictEqual(problems, []);
@@ -43,7 +43,7 @@ function run(key, input, reply = serve, settings = config) {
   return { ...result, calls };
 }
 
-const home = run('home', {});
+const home = run('music.home', {});
 assert.strictEqual(home.calls.length, 0);
 assert.strictEqual(home.data.length, 3);
 for (const tab of home.data) {
@@ -52,13 +52,14 @@ for (const tab of home.data) {
   assert.strictEqual(r.calls[0].options.queries.SortBy, tab.input === 'track' ? 'DateCreated' : 'SortName');
 }
 const query = { query: 'Thraximundar' };
-const all = run('search', query);
+const all = run('music.search', query);
 assert.strictEqual(all.calls.length, 3);
 assert.deepStrictEqual(all.data.filters.map(f => f.kind), ['track', 'album', 'artist']);
 for (const f of all.data.filters) {
-  const section = all.data.sections.find(s => s.more.filter === f.input);
+  const section = all.data.sections.find(s => s.title === f.title);
+  assert.strictEqual(section.more, undefined);
   assert.strictEqual(section.items[0].kind, f.kind);
-  const r = run('search', { ...query, filter: f.input });
+  const r = run('music.search', { ...query, filter: f.input });
   assert.deepStrictEqual(r.data.items, section.items);
   assert.strictEqual(r.calls.length, 1);
   assert.strictEqual(r.calls[0].options.queries.SearchTerm, query.query);
@@ -67,38 +68,41 @@ const track = all.data.sections[0].items[0];
 assert.strictEqual(track.durationMs, 325451);
 assert.strictEqual(track.artist, artist.Name);
 assert.strictEqual(track.artists[0].id, artist.Id);
-assert.strictEqual(track.albums[0].id, album.Id);
+assert.deepStrictEqual(track.album, { title: album.Name, id: album.Id });
+assert.strictEqual(track.albums, undefined);
+const noAlbumId = run('tab', { input: 'track' }, () => page([{ ...song, AlbumId: null }]));
+assert.deepStrictEqual(noAlbumId.data.items[0].album, { title: album.Name });
 assert.strictEqual(track.artworkUrl, config.server + 'Items/' + album.Id + '/Images/Primary?maxWidth=600');
-assert.deepStrictEqual(run('search', query, () => page([])).data.items, []);
+assert.deepStrictEqual(run('music.search', query, () => page([])).data.items, []);
 for (const [kind, row, field] of [['artist', artist, 'ArtistIds'], ['album', album, 'ParentId']]) {
-  const r = run(kind, { id: row.Id });
+  const r = run(`music.${kind}`, { id: row.Id });
   assert.strictEqual(r.data.info.title, row.Name);
   assert.deepStrictEqual(r.data.tracks, [track]);
   assert.strictEqual(r.calls[1].options.queries[field], row.Id);
-  const more = run(kind, { id: row.Id, next: '20' }, () => page([song], 21));
+  const more = run(`music.${kind}`, { id: row.Id, next: '20' }, () => page([song], 21));
   assert.strictEqual(more.calls.length, 1);
   assert.strictEqual(more.calls[0].options.queries.StartIndex, 20);
   assert.strictEqual(more.data.next, null);
   assert.strictEqual(more.data.info, undefined);
-  assert.strictEqual(run(kind, { id: '../Users' }).calls.length, 0);
+  assert.strictEqual(run(`music.${kind}`, { id: '../Users' }).calls.length, 0);
 }
 const songs = { ...query, filter: 'track' };
-const paged = run('search', songs, () => page([null, song, song], 8));
+const paged = run('music.search', songs, () => page([null, song, song], 8));
 assert.strictEqual(paged.data.next, '3');
 assert.deepStrictEqual(paged.data.items, [track]);
 for (const [reply, kind] of [
   [{ status: 401 }, 'auth'], [{ status: 404 }, 'unavailable'], [{ status: 500 }, 'server'],
   [{ status: 302 }, 'server'], [{ text: '<html>' }, 'invalidResponse'],
   [page([{}]), 'invalidResponse'], [{ json: {} }, 'invalidResponse']
-]) assert.strictEqual(run('search', songs, () => reply).kind, kind);
-assert.strictEqual(run('search', query, () => { throw new Error('offline'); }).kind, 'network');
-const busy = run('search', query, () => ({ status: 429, headers: { 'retry-after': '17' } }));
+]) assert.strictEqual(run('music.search', songs, () => reply).kind, kind);
+assert.strictEqual(run('music.search', query, () => { throw new Error('offline'); }).kind, 'network');
+const busy = run('music.search', query, () => ({ status: 429, headers: { 'retry-after': '17' } }));
 assert.strictEqual(busy.kind, 'rateLimited');
 assert.strictEqual(busy.retryAfterSec, 17);
 for (const server of ['http://example.org', 'https://u@site.com', 'https://site.com/?x', 'https://site.com/#x']) {
-  assert.strictEqual(run('search', query, serve, { ...config, server }).calls.length, 0);
+  assert.strictEqual(run('music.search', query, serve, { ...config, server }).calls.length, 0);
 }
-assert.strictEqual(run('search', { ...query, filter: '__proto__' }).calls.length, 0);
+assert.strictEqual(run('music.search', { ...query, filter: '__proto__' }).calls.length, 0);
 assert.strictEqual(run('tab', { input: 'track', next: 'bad' }).calls.length, 0);
-assert.strictEqual(run('search', query, serve, {}).kind, 'auth');
+assert.strictEqual(run('music.search', query, serve, {}).kind, 'auth');
 console.log('ok Jellyfin');

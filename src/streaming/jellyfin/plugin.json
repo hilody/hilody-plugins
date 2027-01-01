@@ -1,20 +1,18 @@
 {
   "metadata": {
     "apiVersion": 1,
-    "type": "streaming",
     "name": "Jellyfin",
-    "author": "Hilody Contributors",
+    "author": "hilody",
     "version": 3,
     "languages": ["*"],
-    "hosts": [],
     "description": "Browse recently added songs, albums and artists on your own Jellyfin server. View only."
   },
   "script": {
-    "search": "search.js",
-    "home": "home.js",
+    "music.search": "search.js",
+    "music.home": "home.js",
     "tab": "tab.js",
-    "album": "album.js",
-    "artist": "artist.js"
+    "music.album": "album.js",
+    "music.artist": "artist.js"
   },
   "config": {
     "server": {

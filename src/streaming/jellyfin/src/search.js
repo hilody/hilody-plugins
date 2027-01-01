@@ -17,7 +17,7 @@ function execute(input) {
     if (found.failure) return found.failure;
     if (found.data.items.length) {
       sections.push({ title: f.title, layout: f.kind === 'track' ? 'list' : 'shelf',
-        items: found.data.items, more: { filter: f.input } });
+        items: found.data.items });
     }
   }
   return Response.success(sections.length ? { filters: filters, sections: sections } : { filters: filters, items: [] });

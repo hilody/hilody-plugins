@@ -1,0 +1,530 @@
+{
+  "config": {
+    "server": "https://library.example.org:8443/base/",
+    "accessToken": "test-token"
+  },
+  "cases": [
+    {
+      "script": "music.home",
+      "input": {},
+      "fake": []
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "Thraximundar"
+      },
+      "fake": [
+        {
+          "url": "/Items?SearchTerm=Thraximundar&IncludeItemTypes=Audio&Recursive=true&Limit=20&StartIndex=0",
+          "body": {
+            "Items": [
+              {
+                "Id": "84f8c616561f3d3d5c82ae6796be204b",
+                "Name": "Thraximundar (He Who Paints The Earth Red)",
+                "Type": "Audio",
+                "Artists": [
+                  "Joshua Boniface"
+                ],
+                "ArtistItems": [
+                  {
+                    "Id": "6330eeddf969d120c0c4c054770f0ee0",
+                    "Name": "Joshua Boniface",
+                    "Type": "MusicArtist"
+                  }
+                ],
+                "RunTimeTicks": 3254508839,
+                "Album": "Thraximundar",
+                "AlbumId": "9f4119bdf8257b3f75141745432d0171",
+                "AlbumPrimaryImageTag": "picture"
+              }
+            ],
+            "TotalRecordCount": 1
+          }
+        },
+        {
+          "url": "/Items?SearchTerm=Thraximundar&IncludeItemTypes=MusicAlbum&Recursive=true&Limit=20&StartIndex=0",
+          "body": {
+            "Items": [
+              {
+                "Id": "9f4119bdf8257b3f75141745432d0171",
+                "Name": "Thraximundar",
+                "Type": "MusicAlbum",
+                "Artists": [
+                  "Joshua Boniface"
+                ],
+                "ArtistItems": [
+                  {
+                    "Id": "6330eeddf969d120c0c4c054770f0ee0",
+                    "Name": "Joshua Boniface",
+                    "Type": "MusicArtist"
+                  }
+                ],
+                "ProductionYear": 2013
+              }
+            ],
+            "TotalRecordCount": 1
+          }
+        },
+        {
+          "url": "/Items?SearchTerm=Thraximundar&IncludeItemTypes=MusicArtist&Recursive=true&Limit=20&StartIndex=0",
+          "body": {
+            "Items": [
+              {
+                "Id": "6330eeddf969d120c0c4c054770f0ee0",
+                "Name": "Joshua Boniface",
+                "Type": "MusicArtist"
+              }
+            ],
+            "TotalRecordCount": 1
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "Thraximundar",
+        "filter": "track"
+      },
+      "fake": [
+        {
+          "url": "/Items?SearchTerm=Thraximundar&IncludeItemTypes=Audio&Recursive=true&Limit=20&StartIndex=0",
+          "body": {
+            "Items": [
+              {
+                "Id": "84f8c616561f3d3d5c82ae6796be204b",
+                "Name": "Thraximundar (He Who Paints The Earth Red)",
+                "Type": "Audio",
+                "Artists": [
+                  "Joshua Boniface"
+                ],
+                "ArtistItems": [
+                  {
+                    "Id": "6330eeddf969d120c0c4c054770f0ee0",
+                    "Name": "Joshua Boniface",
+                    "Type": "MusicArtist"
+                  }
+                ],
+                "RunTimeTicks": 3254508839,
+                "Album": "Thraximundar",
+                "AlbumId": "9f4119bdf8257b3f75141745432d0171",
+                "AlbumPrimaryImageTag": "picture"
+              }
+            ],
+            "TotalRecordCount": 1
+          }
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "track"
+      },
+      "fake": [
+        {
+          "url": "/Items?SortBy=DateCreated&SortOrder=Descending&IncludeItemTypes=Audio&Recursive=true&Limit=20&StartIndex=0",
+          "body": {
+            "Items": [
+              {
+                "Id": "84f8c616561f3d3d5c82ae6796be204b",
+                "Name": "Thraximundar (He Who Paints The Earth Red)",
+                "Type": "Audio",
+                "Artists": [
+                  "Joshua Boniface"
+                ],
+                "ArtistItems": [
+                  {
+                    "Id": "6330eeddf969d120c0c4c054770f0ee0",
+                    "Name": "Joshua Boniface",
+                    "Type": "MusicArtist"
+                  }
+                ],
+                "RunTimeTicks": 3254508839,
+                "Album": "Thraximundar",
+                "AlbumId": "9f4119bdf8257b3f75141745432d0171",
+                "AlbumPrimaryImageTag": "picture"
+              }
+            ],
+            "TotalRecordCount": 1
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "Thraximundar",
+        "filter": "album"
+      },
+      "fake": [
+        {
+          "url": "/Items?SearchTerm=Thraximundar&IncludeItemTypes=MusicAlbum&Recursive=true&Limit=20&StartIndex=0",
+          "body": {
+            "Items": [
+              {
+                "Id": "9f4119bdf8257b3f75141745432d0171",
+                "Name": "Thraximundar",
+                "Type": "MusicAlbum",
+                "Artists": [
+                  "Joshua Boniface"
+                ],
+                "ArtistItems": [
+                  {
+                    "Id": "6330eeddf969d120c0c4c054770f0ee0",
+                    "Name": "Joshua Boniface",
+                    "Type": "MusicArtist"
+                  }
+                ],
+                "ProductionYear": 2013
+              }
+            ],
+            "TotalRecordCount": 1
+          }
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "album"
+      },
+      "fake": [
+        {
+          "url": "/Items?SortBy=SortName&SortOrder=Ascending&IncludeItemTypes=MusicAlbum&Recursive=true&Limit=20&StartIndex=0",
+          "body": {
+            "Items": [
+              {
+                "Id": "9f4119bdf8257b3f75141745432d0171",
+                "Name": "Thraximundar",
+                "Type": "MusicAlbum",
+                "Artists": [
+                  "Joshua Boniface"
+                ],
+                "ArtistItems": [
+                  {
+                    "Id": "6330eeddf969d120c0c4c054770f0ee0",
+                    "Name": "Joshua Boniface",
+                    "Type": "MusicArtist"
+                  }
+                ],
+                "ProductionYear": 2013
+              }
+            ],
+            "TotalRecordCount": 1
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.album",
+      "input": {
+        "id": "9f4119bdf8257b3f75141745432d0171"
+      },
+      "fake": [
+        {
+          "url": "/Items/9f4119bdf8257b3f75141745432d0171",
+          "body": {
+            "Id": "9f4119bdf8257b3f75141745432d0171",
+            "Name": "Thraximundar",
+            "Type": "MusicAlbum",
+            "Artists": [
+              "Joshua Boniface"
+            ],
+            "ArtistItems": [
+              {
+                "Id": "6330eeddf969d120c0c4c054770f0ee0",
+                "Name": "Joshua Boniface",
+                "Type": "MusicArtist"
+              }
+            ],
+            "ProductionYear": 2013
+          }
+        },
+        {
+          "url": "/Items?SortBy=Album%2CParentIndexNumber%2CIndexNumber%2CSortName&SortOrder=Ascending&ParentId=9f4119bdf8257b3f75141745432d0171&IncludeItemTypes=Audio&Recursive=true&Limit=20&StartIndex=0",
+          "body": {
+            "Items": [
+              {
+                "Id": "84f8c616561f3d3d5c82ae6796be204b",
+                "Name": "Thraximundar (He Who Paints The Earth Red)",
+                "Type": "Audio",
+                "Artists": [
+                  "Joshua Boniface"
+                ],
+                "ArtistItems": [
+                  {
+                    "Id": "6330eeddf969d120c0c4c054770f0ee0",
+                    "Name": "Joshua Boniface",
+                    "Type": "MusicArtist"
+                  }
+                ],
+                "RunTimeTicks": 3254508839,
+                "Album": "Thraximundar",
+                "AlbumId": "9f4119bdf8257b3f75141745432d0171",
+                "AlbumPrimaryImageTag": "picture"
+              }
+            ],
+            "TotalRecordCount": 2
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.album",
+      "input": {
+        "id": "9f4119bdf8257b3f75141745432d0171",
+        "next": "1"
+      },
+      "fake": [
+        {
+          "url": "/Items?SortBy=Album%2CParentIndexNumber%2CIndexNumber%2CSortName&SortOrder=Ascending&ParentId=9f4119bdf8257b3f75141745432d0171&IncludeItemTypes=Audio&Recursive=true&Limit=20&StartIndex=1",
+          "body": {
+            "Items": [
+              {
+                "Id": "ffffffffffffffffffffffffffffffff",
+                "Name": "Second track",
+                "Type": "Audio",
+                "Artists": [
+                  "Joshua Boniface"
+                ],
+                "ArtistItems": [
+                  {
+                    "Id": "6330eeddf969d120c0c4c054770f0ee0",
+                    "Name": "Joshua Boniface",
+                    "Type": "MusicArtist"
+                  }
+                ],
+                "RunTimeTicks": 3254508839,
+                "Album": "Thraximundar",
+                "AlbumId": "9f4119bdf8257b3f75141745432d0171",
+                "AlbumPrimaryImageTag": "picture"
+              }
+            ],
+            "TotalRecordCount": 2
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "Thraximundar",
+        "filter": "artist"
+      },
+      "fake": [
+        {
+          "url": "/Items?SearchTerm=Thraximundar&IncludeItemTypes=MusicArtist&Recursive=true&Limit=20&StartIndex=0",
+          "body": {
+            "Items": [
+              {
+                "Id": "6330eeddf969d120c0c4c054770f0ee0",
+                "Name": "Joshua Boniface",
+                "Type": "MusicArtist"
+              }
+            ],
+            "TotalRecordCount": 1
+          }
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "artist"
+      },
+      "fake": [
+        {
+          "url": "/Items?SortBy=SortName&SortOrder=Ascending&IncludeItemTypes=MusicArtist&Recursive=true&Limit=20&StartIndex=0",
+          "body": {
+            "Items": [
+              {
+                "Id": "6330eeddf969d120c0c4c054770f0ee0",
+                "Name": "Joshua Boniface",
+                "Type": "MusicArtist"
+              }
+            ],
+            "TotalRecordCount": 1
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.artist",
+      "input": {
+        "id": "6330eeddf969d120c0c4c054770f0ee0"
+      },
+      "fake": [
+        {
+          "url": "/Items/6330eeddf969d120c0c4c054770f0ee0",
+          "body": {
+            "Id": "6330eeddf969d120c0c4c054770f0ee0",
+            "Name": "Joshua Boniface",
+            "Type": "MusicArtist"
+          }
+        },
+        {
+          "url": "/Items?SortBy=Album%2CParentIndexNumber%2CIndexNumber%2CSortName&SortOrder=Ascending&ArtistIds=6330eeddf969d120c0c4c054770f0ee0&IncludeItemTypes=Audio&Recursive=true&Limit=20&StartIndex=0",
+          "body": {
+            "Items": [
+              {
+                "Id": "84f8c616561f3d3d5c82ae6796be204b",
+                "Name": "Thraximundar (He Who Paints The Earth Red)",
+                "Type": "Audio",
+                "Artists": [
+                  "Joshua Boniface"
+                ],
+                "ArtistItems": [
+                  {
+                    "Id": "6330eeddf969d120c0c4c054770f0ee0",
+                    "Name": "Joshua Boniface",
+                    "Type": "MusicArtist"
+                  }
+                ],
+                "RunTimeTicks": 3254508839,
+                "Album": "Thraximundar",
+                "AlbumId": "9f4119bdf8257b3f75141745432d0171",
+                "AlbumPrimaryImageTag": "picture"
+              }
+            ],
+            "TotalRecordCount": 2
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.artist",
+      "input": {
+        "id": "6330eeddf969d120c0c4c054770f0ee0",
+        "next": "1"
+      },
+      "fake": [
+        {
+          "url": "/Items?SortBy=Album%2CParentIndexNumber%2CIndexNumber%2CSortName&SortOrder=Ascending&ArtistIds=6330eeddf969d120c0c4c054770f0ee0&IncludeItemTypes=Audio&Recursive=true&Limit=20&StartIndex=1",
+          "body": {
+            "Items": [
+              {
+                "Id": "ffffffffffffffffffffffffffffffff",
+                "Name": "Second track",
+                "Type": "Audio",
+                "Artists": [
+                  "Joshua Boniface"
+                ],
+                "ArtistItems": [
+                  {
+                    "Id": "6330eeddf969d120c0c4c054770f0ee0",
+                    "Name": "Joshua Boniface",
+                    "Type": "MusicArtist"
+                  }
+                ],
+                "RunTimeTicks": 3254508839,
+                "Album": "Thraximundar",
+                "AlbumId": "9f4119bdf8257b3f75141745432d0171",
+                "AlbumPrimaryImageTag": "picture"
+              }
+            ],
+            "TotalRecordCount": 2
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "Thraximundar",
+        "filter": "track"
+      },
+      "fake": [
+        {
+          "url": "/Items?SearchTerm=Thraximundar&IncludeItemTypes=Audio&Recursive=true&Limit=20&StartIndex=0",
+          "status": 401,
+          "body": ""
+        }
+      ],
+      "error": "auth"
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "Thraximundar",
+        "filter": "track"
+      },
+      "fake": [
+        {
+          "url": "/Items?SearchTerm=Thraximundar&IncludeItemTypes=Audio&Recursive=true&Limit=20&StartIndex=0",
+          "status": 404,
+          "body": ""
+        }
+      ],
+      "error": "unavailable"
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "Thraximundar",
+        "filter": "track"
+      },
+      "fake": [
+        {
+          "url": "/Items?SearchTerm=Thraximundar&IncludeItemTypes=Audio&Recursive=true&Limit=20&StartIndex=0",
+          "status": 429,
+          "body": ""
+        }
+      ],
+      "error": "rateLimited"
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "Thraximundar",
+        "filter": "track"
+      },
+      "fake": [
+        {
+          "url": "/Items?SearchTerm=Thraximundar&IncludeItemTypes=Audio&Recursive=true&Limit=20&StartIndex=0",
+          "status": 500,
+          "body": ""
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "Thraximundar",
+        "filter": "track"
+      },
+      "fake": [
+        {
+          "url": "/Items?SearchTerm=Thraximundar&IncludeItemTypes=Audio&Recursive=true&Limit=20&StartIndex=0",
+          "status": 200,
+          "body": "<html>"
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "Thraximundar",
+        "filter": "track"
+      },
+      "fake": [
+        {
+          "url": "/Items?SearchTerm=Thraximundar&IncludeItemTypes=Audio&Recursive=true&Limit=20&StartIndex=0",
+          "error": "network"
+        }
+      ],
+      "error": "network"
+    },
+    {
+      "script": "music.album",
+      "input": {
+        "id": "../Users"
+      },
+      "fake": [],
+      "error": "unsupported"
+    }
+  ]
+}
