@@ -119,6 +119,33 @@ assert.strictEqual(run('music.search', { ...query, filter: '__proto__' }).calls.
 assert.strictEqual(run('tab', { input: 'track', next: 'bad' }).calls.length, 0);
 assert.strictEqual(run('music.search', query, serve, {}).kind, 'auth');
 
+// A failure in any one category must leave both other categories reachable.
+for (const type of Object.keys(rows)) {
+  const partial = run('music.search', query, (url, options) =>
+    options.queries.IncludeItemTypes === type ? { status: 500 } : serve(url, options));
+  assert.strictEqual(partial.calls.length, 3);
+  assert.deepStrictEqual(partial.data.sections.map(s => s.items[0].id),
+    [song, album, artist].filter(row => row.Type !== type).map(row => row.Id));
+  assert(partial.calls.every(c => c.options.timeout > 0));
+  assert(partial.calls.reduce((ms, c) => ms + c.options.timeout, 0) < 20000);
+}
+const none = run('music.search', query, (_, options) =>
+  options.queries.IncludeItemTypes === 'MusicAlbum' ? { status: 500 } : page([]));
+assert.strictEqual(none.kind, 'server');
+for (const [status, kind] of [[401, 'auth'], [429, 'rateLimited']]) {
+  const stop = run('music.search', query, () => ({ status }));
+  assert.strictEqual(stop.calls.length, 1);
+  assert.strictEqual(stop.kind, kind);
+  const afterSong = run('music.search', query, (url, options) =>
+    options.queries.IncludeItemTypes === 'Audio' ? serve(url, options) : { status });
+  assert.strictEqual(afterSong.calls.length, 2);
+  assert.deepStrictEqual(afterSong.data.sections.map(s => s.items), [[track]]);
+  const afterError = run('music.search', query, (_, options) =>
+    ({ status: options.queries.IncludeItemTypes === 'Audio' ? 500 : status }));
+  assert.strictEqual(afterError.calls.length, 2);
+  assert.strictEqual(afterError.kind, kind);
+}
+
 // An entire page of home recordings can lack artist tags.
 const untagged = Array.from({ length: 20 }, (_, i) => ({
   Id: i.toString(16).padStart(32, '0'), Type: 'Audio', Name: 'Recording ' + i

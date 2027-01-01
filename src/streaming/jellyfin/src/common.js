@@ -5,7 +5,7 @@ var PAGE_SIZE = 20;
 function fail(kind, message, delay) {
   var options = { kind: kind };
   if (delay != null) options.retryAfterSec = delay;
-  return { failure: Response.error(message, options) };
+  return { kind: kind, failure: Response.error(message, options) };
 }
 
 function invalid() {
@@ -16,7 +16,7 @@ function server() {
   return (localConfig.getItem('server') || '').trim().replace(/\/+$/, '');
 }
 
-function get(path, queries) {
+function get(path, queries, timeout) {
   var base = server();
   var token = (localConfig.getItem('accessToken') || '').trim();
   if (!/^https?:\/\/[^/?#@\\\s]+(?:\/[^?#\\\s]*)?$/i.test(base) || !/^[a-zA-Z0-9._~-]+$/.test(token)) {
@@ -25,6 +25,7 @@ function get(path, queries) {
   var res;
   try {
     res = fetch(base + path, {
+      timeout: timeout,
       headers: { Authorization: 'MediaBrowser Token="' + token + '"' },
       queries: queries || {}
     });
@@ -94,7 +95,7 @@ function card(row, kind) {
   return item;
 }
 
-function page(kind, next, params) {
+function page(kind, next, params, timeout) {
   if (!Object.prototype.hasOwnProperty.call(TYPES, kind) ||
       (next != null && (typeof next !== 'string' || !/^\d{1,9}$/.test(next)))) {
     return fail('unsupported', 'Unknown Jellyfin page');
@@ -104,7 +105,7 @@ function page(kind, next, params) {
   params.Recursive = true;
   params.Limit = PAGE_SIZE;
   params.StartIndex = start;
-  var result = get('/Items', params);
+  var result = get('/Items', params, timeout);
   if (result.failure) return result;
   var rows = result.data.Items;
   var total = result.data.TotalRecordCount;
