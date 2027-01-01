@@ -176,7 +176,7 @@ console.log('✓ regexp takes only YouTube Music links');
 }
 
 // Live
-{
+if (process.env.LIVE === '1') {
   const live = (script, input) => runScript(script, input, { pluginSlug: 'youtube-music', deadlineSec: 40 }).result;
   let first;
   try {

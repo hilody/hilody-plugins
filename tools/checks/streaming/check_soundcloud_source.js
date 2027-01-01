@@ -643,7 +643,7 @@ test('resolve.js: the API gets the bare host and no trailing slash', () => {
 });
 
 // 7. Live integration test with real SoundCloud API
-test('Live integration test: search and stream resolution', () => {
+if (process.env.LIVE === '1') test('Live integration test: search and stream resolution', () => {
   // Search live tracks
   // Three searches in one run, and this harness ignores `fetch`'s timeout: more than its 15 s.
   const searchResult = runScript('search.js', { query: 'alan walker' }, { deadlineSec: 40 });
@@ -665,7 +665,7 @@ test('Live integration test: search and stream resolution', () => {
 });
 
 // Live: every track card of the tabs, a playlist and related has a real duration, never a 30 s preview.
-test('Live integration test: track cards have durations, no snippet previews', () => {
+if (process.env.LIVE === '1') test('Live integration test: track cards have durations, no snippet previews', () => {
   const tracksOf = (data) => { const a = []; (function w(o) { if (o && typeof o === 'object') { if (o.kind === 'track') a.push(o); for (const k in o) w(o[k]); } })(data); return a; };
   const trending = runScript('tab.js', { input: 'trending', next: null }, { pluginSlug: 'soundcloud' });
   assert.strictEqual(trending.result.status, 'ok');
@@ -684,18 +684,20 @@ test('Live integration test: track cards have durations, no snippet previews', (
 });
 
 // 8. Test all new source specification scripts
-test('all 10 scripts exported and conform to latest source contract', () => {
-  // autocomplete
-  const autoRes = runScript('autocomplete.js', { query: 'alan' }, { pluginSlug: 'soundcloud' });
-  assert.strictEqual(autoRes.result.status, 'ok');
-  assert.ok(Array.isArray(autoRes.result.data));
-
-  // genre list
+test('genre.js returns a list of genres', () => {
   const genreRes = runScript('genre.js', {}, { pluginSlug: 'soundcloud' });
   assert.strictEqual(genreRes.result.status, 'ok');
   assert.ok(Array.isArray(genreRes.result.data));
   assert.ok(genreRes.result.data.length > 0);
   assert.strictEqual(genreRes.result.data[0].script, 'genre.js');
+});
+
+if (process.env.LIVE === '1') test('Live: autocomplete and linked items follow the source contract', () => {
+  // autocomplete
+  const autoRes = runScript('autocomplete.js', { query: 'alan' }, { pluginSlug: 'soundcloud' });
+  assert.strictEqual(autoRes.result.status, 'ok');
+  assert.ok(Array.isArray(autoRes.result.data));
+
 
   // related
   const relRes = runScript('related.js', { id: '1204583251' }, { pluginSlug: 'soundcloud' });
@@ -783,7 +785,7 @@ test('home.js returns tabs with no fetch and tab.js parses trending/playlists', 
 });
 
 // 10. Live integration test for tab.js
-test('Live integration test: tab.js trending and playlists', () => {
+if (process.env.LIVE === '1') test('Live integration test: tab.js trending and playlists', () => {
   for (const which of ['trending', 'playlists']) {
     const res = runScript('tab.js', { input: which, next: null }, { pluginSlug: 'soundcloud' });
     assert.strictEqual(res.result.status, 'ok', `tab ${which} failed`);
@@ -792,19 +794,22 @@ test('Live integration test: tab.js trending and playlists', () => {
 });
 
 // 11. The app's own reader rules for home.js and every tab.
-test('home.js and tab.js output passes the app reader rules', () => {
+test('home.js passes the app reader rules', () => {
   const { validateHome, validateTabs } = require('../../harness/validate_source_output');
   const home = validateHome('soundcloud');
   assert.deepStrictEqual(home.problems, []);
-  const tabs = validateTabs('soundcloud', home.tabs, { pages: 2 });
-  if (tabs.skipped) {
-    console.log(`  SKIPPED: ${tabs.skipped}`);
-    return;
-  }
-  assert.deepStrictEqual(tabs.problems, []);
+
+  if (process.env.LIVE === '1') test('tab.js output passes the app reader rules', () => {
+    const tabs = validateTabs('soundcloud', home.tabs, { pages: 2 });
+    if (tabs.skipped) {
+      console.log(`  SKIPPED: ${tabs.skipped}`);
+      return;
+    }
+    assert.deepStrictEqual(tabs.problems, []);
+  });
 });
 
-test('search.js filters pass the app reader rules (unfiltered + each chip, 2 pages)', () => {
+if (process.env.LIVE === '1') test('search.js filters pass the app reader rules (unfiltered + each chip, 2 pages)', () => {
   const { validateSearchFilters } = require('../../harness/validate_source_output');
   const res = validateSearchFilters('soundcloud', 'lofi', { pages: 2 });
   if (res.skipped || (res.problems.length && res.problems.every((p) => p.includes('(kind network)')))) {

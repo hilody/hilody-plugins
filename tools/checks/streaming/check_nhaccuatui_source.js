@@ -498,7 +498,7 @@ test('search.js and tab.js do not serve cards cached under the old keys', () => 
   }
 });
 
-test('NhacCuaTui live tab.js discover and each area tab', () => {
+if (process.env.LIVE === '1') test('NhacCuaTui live tab.js discover and each area tab', () => {
   const { runScript } = require('../../harness/source_harness.js');
   for (const which of ['discover', 'area:Vietnam', 'area:US-UK', 'area:Asia']) {
     const res = runScript('tab.js', { input: which, next: null }, { pluginSlug: 'nhaccuatui-source' });
@@ -607,24 +607,27 @@ test('artist.js takes the name and picture from the artist, not from the songs',
 });
 
 // 6e. The app's own reader rules for home.js, every tab, and artist shelf more.
-test('home.js, tab.js, and artist.js shelf more pass the app reader rules', () => {
+test('home.js passes the app reader rules', () => {
   const { validateHome, validateTabs, validateDetail } = require('../../harness/validate_source_output');
   const home = validateHome('nhaccuatui-source');
   assert.deepStrictEqual(home.problems, []);
-  const tabs = validateTabs('nhaccuatui-source', home.tabs, { pages: 2, morePages: 2 });
-  if (tabs.skipped) {
-    console.log(`  SKIPPED: ${tabs.skipped}`);
-    return;
-  }
-  assert.deepStrictEqual(tabs.problems, []);
 
-  const artist = validateDetail('nhaccuatui-source', '63207', { script: 'artist.js', pages: 2 });
-  if (artist.skipped) {
-    console.log(`  SKIPPED artist: ${artist.skipped}`);
-    return;
-  }
-  assert.deepStrictEqual(artist.problems, []);
-  for (const line of artist.summary) console.log(`  artist ${line}`);
+  if (process.env.LIVE === '1') test('tab.js and artist.js shelf more pass the app reader rules', () => {
+    const tabs = validateTabs('nhaccuatui-source', home.tabs, { pages: 2, morePages: 2 });
+    if (tabs.skipped) {
+      console.log(`  SKIPPED: ${tabs.skipped}`);
+      return;
+    }
+    assert.deepStrictEqual(tabs.problems, []);
+
+    const artist = validateDetail('nhaccuatui-source', '63207', { script: 'artist.js', pages: 2 });
+    if (artist.skipped) {
+      console.log(`  SKIPPED artist: ${artist.skipped}`);
+      return;
+    }
+    assert.deepStrictEqual(artist.problems, []);
+    for (const line of artist.summary) console.log(`  artist ${line}`);
+  });
 });
 
 // 7. resolve.js URL parser
@@ -728,7 +731,7 @@ test('autocomplete.js returns names, nothing for no match, and an error when the
   assert.strictEqual(down.opts.kind, 'network');
 });
 
-test('search.js filters pass the app reader rules (unfiltered + each chip, 2 pages)', () => {
+if (process.env.LIVE === '1') test('search.js filters pass the app reader rules (unfiltered + each chip, 2 pages)', () => {
   const { validateSearchFilters } = require('../../harness/validate_source_output');
   const res = validateSearchFilters('nhaccuatui-source', 'sơn tùng', { pages: 2 });
   if (res.skipped || (res.problems.length && res.problems.every((p) => p.includes('(kind network)')))) {
@@ -739,13 +742,15 @@ test('search.js filters pass the app reader rules (unfiltered + each chip, 2 pag
   assert.deepStrictEqual(res.problems, []);
 });
 
-test('lyrics.js live: synced LRC, real no-lyrics track, and bogus id pass contract', () => {
+test('lyrics.js rejects a bare string instead of an object', () => {
   const { runScript } = require('../../harness/source_harness');
-  const { validateLyrics } = require('../../harness/validate_source_output');
-
   const bad = runScript('lyrics.js', 'kM9SkAzMbTKV', { pluginSlug: 'nhaccuatui-source' });
   assert.strictEqual(bad.result.status, 'scriptError');
+});
 
+if (process.env.LIVE === '1') test('lyrics.js live: synced LRC, real no-lyrics track, and bogus id pass contract', () => {
+  const { runScript } = require('../../harness/source_harness');
+  const { validateLyrics } = require('../../harness/validate_source_output');
   const skipped = [];
 
   // 1. Track with synced LRC lyrics (Lạc Trôi - Sơn Tùng M-TP)

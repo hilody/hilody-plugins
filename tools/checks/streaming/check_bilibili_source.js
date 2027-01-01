@@ -710,7 +710,7 @@ test('common.js: handles QuotaExceededError without crashing', () => {
 });
 
 // 7. Live integration test with real Bilibili API
-test('Live integration test: search and stream resolution', () => {
+if (process.env.LIVE === '1') test('Live integration test: search and stream resolution', () => {
   // Search live videos
   const searchResult = runScript('search.js', { query: 'yoasobi' }, { pluginSlug: 'bilibili' });
   assert.strictEqual(searchResult.result.status, 'ok');
@@ -732,18 +732,20 @@ test('Live integration test: search and stream resolution', () => {
 });
 
 // 8. Test all new source specification scripts
-test('all 10 scripts exported and conform to latest source contract', () => {
-  // autocomplete
-  const autoRes = runScript('autocomplete.js', { query: 'yoasobi' }, { pluginSlug: 'bilibili' });
-  assert.strictEqual(autoRes.result.status, 'ok');
-  assert.ok(Array.isArray(autoRes.result.data));
-
-  // genre list
+test('genre.js returns a list of genres', () => {
   const genreRes = runScript('genre.js', {}, { pluginSlug: 'bilibili' });
   assert.strictEqual(genreRes.result.status, 'ok');
   assert.ok(Array.isArray(genreRes.result.data));
   assert.ok(genreRes.result.data.length > 0);
   assert.strictEqual(genreRes.result.data[0].script, 'genre.js');
+});
+
+if (process.env.LIVE === '1') test('Live: autocomplete and linked items follow the source contract', () => {
+  // autocomplete
+  const autoRes = runScript('autocomplete.js', { query: 'yoasobi' }, { pluginSlug: 'bilibili' });
+  assert.strictEqual(autoRes.result.status, 'ok');
+  assert.ok(Array.isArray(autoRes.result.data));
+
 
   // related
   const relRes = runScript('related.js', { id: 'BV1xx411c7mD' }, { pluginSlug: 'bilibili' });
@@ -846,7 +848,7 @@ test('home.js returns tabs with no fetch and tab.js parses rank/popular/new', ()
 });
 
 // 10. Live integration test for tab.js
-test('Live integration test: tab.js rank, popular, new', () => {
+if (process.env.LIVE === '1') test('Live integration test: tab.js rank, popular, new', () => {
   for (const which of ['rank', 'popular', 'new']) {
     const res = runScript('tab.js', { input: which, next: null }, { pluginSlug: 'bilibili' });
     assert.strictEqual(res.result.status, 'ok', `tab ${which} failed`);
@@ -855,19 +857,22 @@ test('Live integration test: tab.js rank, popular, new', () => {
 });
 
 // 11. The app's own reader rules for home.js and every tab.
-test('home.js and tab.js output passes the app reader rules', () => {
+test('home.js passes the app reader rules', () => {
   const { validateHome, validateTabs } = require('../../harness/validate_source_output');
   const home = validateHome('bilibili');
   assert.deepStrictEqual(home.problems, []);
-  const tabs = validateTabs('bilibili', home.tabs, { pages: 3 });
-  if (tabs.skipped) {
-    console.log(`  SKIPPED: ${tabs.skipped}`);
-    return;
-  }
-  assert.deepStrictEqual(tabs.problems, []);
+
+  if (process.env.LIVE === '1') test('tab.js output passes the app reader rules', () => {
+    const tabs = validateTabs('bilibili', home.tabs, { pages: 3 });
+    if (tabs.skipped) {
+      console.log(`  SKIPPED: ${tabs.skipped}`);
+      return;
+    }
+    assert.deepStrictEqual(tabs.problems, []);
+  });
 });
 
-test('search.js filters pass the app reader rules (unfiltered + each chip, 2 pages)', () => {
+if (process.env.LIVE === '1') test('search.js filters pass the app reader rules (unfiltered + each chip, 2 pages)', () => {
   const { validateSearchFilters } = require('../../harness/validate_source_output');
   const res = validateSearchFilters('bilibili', 'jay chou', { pages: 2 });
   if (res.skipped || (res.problems.length && res.problems.every((p) => p.includes('(kind network)')))) {

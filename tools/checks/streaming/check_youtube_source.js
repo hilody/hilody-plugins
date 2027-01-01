@@ -918,15 +918,9 @@ test('stream.js: defaults expiresAtMs to now + 5m if URL lacks expire', () => {
 });
 
 // 10. Check all new scripts: home, genre, playlist, album, artist, related, autocomplete, resolve, page search
-test('all 10 scripts exported and conform to latest source contract', () => {
+test('genre.js returns a list of genres', () => {
   const { runScript } = require('../../harness/source_harness.js');
 
-  // autocomplete
-  const autoRes = runScript('autocomplete.js', { query: 'test' }, { pluginSlug: 'youtube' });
-  assert.strictEqual(autoRes.result.status, 'ok');
-  assert.ok(Array.isArray(autoRes.result.data));
-
-  // genre list
   const genreRes = runScript('genre.js', {}, { pluginSlug: 'youtube' });
   assert.strictEqual(genreRes.result.status, 'ok');
   assert.ok(Array.isArray(genreRes.result.data));
@@ -934,6 +928,16 @@ test('all 10 scripts exported and conform to latest source contract', () => {
   assert.ok(genreRes.result.data[0].title);
   assert.ok(genreRes.result.data[0].input);
   assert.strictEqual(genreRes.result.data[0].script, 'genre.js');
+});
+
+if (process.env.LIVE === '1') test('Live: autocomplete and linked items follow the source contract', () => {
+  const { runScript } = require('../../harness/source_harness.js');
+
+  // autocomplete
+  const autoRes = runScript('autocomplete.js', { query: 'test' }, { pluginSlug: 'youtube' });
+  assert.strictEqual(autoRes.result.status, 'ok');
+  assert.ok(Array.isArray(autoRes.result.data));
+
 
   // resolve video
   const resolveRes = runScript('resolve.js', { url: 'https://youtu.be/CHw1b_1LVBA' }, { pluginSlug: 'youtube' });
@@ -1077,7 +1081,7 @@ test('home.js returns tabs with no fetch and tab.js parses discover/chart/new', 
 });
 
 // 12. Live integration test for tab.js
-test('Live integration test: tab.js discover, chart, new', () => {
+if (process.env.LIVE === '1') test('Live integration test: tab.js discover, chart, new', () => {
   const { runScript } = require('../../harness/source_harness.js');
   for (const which of ['discover', 'chart', 'new']) {
     const res = runScript('tab.js', { input: which, next: null }, { pluginSlug: 'youtube', deadlineSec: 40 });
@@ -1198,7 +1202,7 @@ test('common.js: chooseAvatarUrl maps hosts and resizes to 512', () => {
 // artist.js opens the YouTube Music artist page: search an artist, take the
 // card's artist id; the title is the artist's name, the top songs are theirs with
 // lengths, albums open through album.js, and the shelves' "see all" pages read.
-test('artist.js opens the YouTube Music artist page of the searched artist (live)', () => {
+if (process.env.LIVE === '1') test('artist.js opens the YouTube Music artist page of the searched artist (live)', () => {
   const { runScript } = require('../../harness/source_harness.js');
   const { validateDetail } = require('../../harness/validate_source_output');
   for (const q of ['Coldplay', 'Adele', 'Taylor Swift', 'Sơn Tùng M-TP']) {
@@ -1243,7 +1247,7 @@ test('artist.js opens the YouTube Music artist page of the searched artist (live
 });
 
 // Not an artist (a plain channel) and a handle fall back to the channel page.
-test('artist.js falls back to the channel page for a plain channel (live)', () => {
+if (process.env.LIVE === '1') test('artist.js falls back to the channel page for a plain channel (live)', () => {
   const { runScript } = require('../../harness/source_harness.js');
   const a = runScript('artist.js', { id: '@Coldplay' }, { pluginSlug: 'youtube', deadlineSec: 40 });
   assert.strictEqual(a.result.status, 'ok', 'handle: artist failed');
@@ -1416,16 +1420,19 @@ test('playlists tab lists the account, and a private playlist opens with the ses
 
 // The app's own reader rules for home.js and every tab (ids, layouts, card
 // fields, next progress over 2-3 pages).
-test('home.js and tab.js output passes the app reader rules', () => {
+test('home.js passes the app reader rules', () => {
   const { validateHome, validateTabs } = require('../../harness/validate_source_output');
   const home = validateHome('youtube');
   assert.deepStrictEqual(home.problems, []);
-  const tabs = validateTabs('youtube', home.tabs, { pages: 3 });
-  if (tabs.skipped) {
-    console.log(`  SKIPPED: ${tabs.skipped}`);
-    return;
-  }
-  assert.deepStrictEqual(tabs.problems, []);
+
+  if (process.env.LIVE === '1') test('tab.js output passes the app reader rules', () => {
+    const tabs = validateTabs('youtube', home.tabs, { pages: 3 });
+    if (tabs.skipped) {
+      console.log(`  SKIPPED: ${tabs.skipped}`);
+      return;
+    }
+    assert.deepStrictEqual(tabs.problems, []);
+  });
 });
 
 // Regression test: multi-artist lockup runs ("và X") stay whole in artist,
@@ -1919,7 +1926,7 @@ test('ytm.js & tab.js & artist.js: shelf more extraction and buildMorePage (offl
 });
 
 // Live: Discover shelves with `more` (2 pages each) + artist Album shelf `more` (2 pages); offline -> SKIPPED
-test('Live: Discover section more and artist Album shelf more (2 pages, offline -> SKIPPED)', () => {
+if (process.env.LIVE === '1') test('Live: Discover section more and artist Album shelf more (2 pages, offline -> SKIPPED)', () => {
   const { runScript } = require('../../harness/source_harness.js');
   const { checkPage, validateHome } = require('../../harness/validate_source_output');
   validateHome('youtube');
@@ -2040,7 +2047,7 @@ test('Live: Discover section more and artist Album shelf more (2 pages, offline 
   assert.ok(vMoreRun.result.data.items.length > 10, 'creator artist Videos see-all must return full list');
 });
 
-test('search.js filters pass the app reader rules (unfiltered + each chip, 2 pages)', () => {
+if (process.env.LIVE === '1') test('search.js filters pass the app reader rules (unfiltered + each chip, 2 pages)', () => {
   const { validateSearchFilters } = require('../../harness/validate_source_output');
   const res = validateSearchFilters('youtube', 'adele hello', { pages: 2 });
   if (res.skipped || (res.problems.length && res.problems.every((p) => p.includes('(kind network)')))) {
@@ -2267,7 +2274,7 @@ test('offline: real fixtures — avatarStack artist, description row, multi-arti
   assert.strictEqual(artistProblem(vidLongByline.artist, 'YouTube'), null);
 });
 
-test('Live regression: "divide ed sheeran album" top result has clean artist and passes validator', () => {
+if (process.env.LIVE === '1') test('Live regression: "divide ed sheeran album" top result has clean artist and passes validator', () => {
   const { validateSearch, artistProblem } = require('../../harness/validate_source_output');
   const syncSleep = (ms) => {
     const end = Date.now() + ms;
@@ -2401,13 +2408,15 @@ test('lyrics.js offline: timed LRC, plain txt, unselectable/missing tab -> null,
   assert.strictEqual(err.result.status, 'scriptError');
 });
 
-test('lyrics.js live: YouTube Music track with lyrics, real no-lyrics track, and bogus id', () => {
+test('lyrics.js rejects a bare string instead of an object', () => {
   const { runScript: runSrc } = require('../../harness/source_harness');
-  const { validateLyrics } = require('../../harness/validate_source_output');
-
   const bad = runSrc('lyrics.js', 'dQw4w9WgXcQ', { pluginSlug: 'youtube' });
   assert.strictEqual(bad.result.status, 'scriptError');
+});
 
+if (process.env.LIVE === '1') test('lyrics.js live: YouTube Music track with lyrics, real no-lyrics track, and bogus id', () => {
+  const { runScript: runSrc } = require('../../harness/source_harness');
+  const { validateLyrics } = require('../../harness/validate_source_output');
   const skipped = [];
 
   // 1. Track with lyrics (Never Gonna Give You Up)
@@ -2970,7 +2979,7 @@ test('related.js: YTM Mix with pagination, unplayable filter, and WEB fallback w
   assert.strictEqual(w2.data.next, null);
 });
 
-test('playlist.js: RD Mix playlists use YTM next API with pagination (offline + live)', () => {
+test('playlist.js: RD Mix playlists use YTM next API with pagination', () => {
   const playlistCode = fs.readFileSync(path.join(pluginDir, 'src', 'playlist.js'), 'utf8');
   const mockResponse = {
     success: (d) => ({ status: 'ok', data: d }),
@@ -3060,8 +3069,9 @@ test('playlist.js: RD Mix playlists use YTM next API with pagination (offline + 
   const pEmpty = ctx.execute({ id: 'RDEMempty' });
   assert.strictEqual(pEmpty.status, 'scriptError');
   assert.strictEqual(pEmpty.opts.kind, 'unavailable');
+});
 
-  // Live check (offline -> SKIPPED)
+if (process.env.LIVE === '1') test('Live: RD Mix playlist returns tracks', () => {
   const { runScript } = require('../../harness/source_harness.js');
   let live;
   try {
@@ -3079,7 +3089,7 @@ test('playlist.js: RD Mix playlists use YTM next API with pagination (offline + 
   assert.ok(live.result.data.info.title, 'live RDEM mix should have a title');
 });
 
-test('album.js: MPREb_ YTM album browseId loads tracks, artist, year, and cover (offline + live)', () => {
+test('album.js: MPREb_ YTM album browseId loads tracks, artist, year, and cover', () => {
   const mockResponse = {
     success: (d) => ({ status: 'ok', data: d }),
     error: (m, o) => ({ status: 'scriptError', message: m, opts: o }),
@@ -3150,8 +3160,9 @@ test('album.js: MPREb_ YTM album browseId loads tracks, artist, year, and cover 
   const e = ctx.execute({ id: 'MPREb_empty' });
   assert.strictEqual(e.status, 'scriptError');
   assert.strictEqual(e.opts.kind, 'unavailable');
+});
 
-  // Live check (offline -> SKIPPED)
+if (process.env.LIVE === '1') test('Live: MPREb_ album returns tracks', () => {
   const { runScript } = require('../../harness/source_harness.js');
   let live;
   try {
