@@ -7,10 +7,10 @@ const path = require('path');
 const nodeCrypto = require('crypto');
 const { MAX_SENDS, appError, checkUrl } = require('./app_rules');
 const { createLocalConfig } = require('./source_harness');
+const { ERROR_KINDS: KINDS } = require('../../skills/hilody-plugin/scripts/run');
 
 // The app's Response: a failure has no `error` field, and no `retryAfterSec`
 // but null when none was given.
-const KINDS = ['rateLimited', 'invalidResponse', 'server', 'auth', 'quota', 'unavailable', 'network', 'unsupported'];
 const Response = Object.freeze({
   success: (data) => Object.freeze({ ok: true, data: data === undefined ? null : data }),
   error: (message, options) => {

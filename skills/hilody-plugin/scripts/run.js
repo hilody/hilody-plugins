@@ -23,6 +23,7 @@
 'use strict';
 
 const fs = require('fs');
+const path = require('path');
 const vm = require('vm');
 const { execFileSync } = require('child_process');
 const {
@@ -37,6 +38,8 @@ const MAX_PAIRS_BYTES = 256 * 1024;
 const MAX_RESPONSE = 4 * MIB;
 const MAX_OUTPUT = 2 * MIB;
 const STORAGE_QUOTA = 64 * 1024;
+const CACHE_QUOTA = 1024 * 1024;
+const ERROR_KINDS = ['rateLimited', 'invalidResponse', 'server', 'auth', 'quota', 'unavailable', 'network', 'unsupported', 'restricted', 'live'];
 const FORBIDDEN_HEADERS = /^(accept-encoding|host|connection|content-length|transfer-encoding|te|upgrade|keep-alive|trailer|expect|proxy-.*)$/;
 const PLAYABLE = [
   'audio/mpeg', 'audio/mp3', 'audio/mp4', 'audio/x-m4a', 'video/mp4', 'audio/webm', 'video/webm',
@@ -45,6 +48,53 @@ const PLAYABLE = [
 ];
 const CHAT_CODES = ['key', 'quota', 'rate_limit', 'config', 'bad_request', 'model_not_found', 'context_length', 'too_large', 'blocked', 'empty', 'server'];
 const FIXED_SCRIPTS = ['search', 'stream', 'autocomplete', 'lyrics', 'home', 'genre', 'album', 'playlist', 'artist', 'related', 'resolve'];
+
+// ---------------------------------------------------------------- the cache
+
+/** The app's cacheStorage: when full it forgets what was written longest ago. */
+function createCacheStorage(initial = {}, quota = CACHE_QUOTA) {
+  const entries = new Map();
+  let used = 0;
+  const size = (k, v) => Buffer.byteLength(k) + Buffer.byteLength(v);
+  const remove = (k) => {
+    if (!entries.has(k)) return;
+    used -= size(k, entries.get(k));
+    entries.delete(k);
+  };
+  const cache = {
+    getItem: (key) => (entries.has(String(key)) ? entries.get(String(key)) : null),
+    setItem: (key, value) => {
+      const k = String(key);
+      const v = String(value);
+      if (size(k, v) > quota) {
+        throw Object.assign(new Error('the item is larger than cacheStorage'), { name: 'QuotaExceededError' });
+      }
+      remove(k);
+      entries.set(k, v);
+      used += size(k, v);
+      while (used > quota) remove(entries.keys().next().value);
+    },
+    removeItem: (key) => remove(String(key)),
+    clear: () => {
+      entries.clear();
+      used = 0;
+    },
+    bytes: () => used,
+    snapshot: () => Object.fromEntries(entries),
+  };
+  for (const [k, v] of Object.entries(initial)) cache.setItem(k, v);
+  return cache;
+}
+
+/** The app gives cacheStorage to no package that still has the old script names. */
+function hasCacheStorage(pluginDir) {
+  try {
+    const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'), 'utf8'));
+    return Object.keys(manifest.script || {}).some((key) => key.includes('.'));
+  } catch (e) {
+    return false;
+  }
+}
 
 // ------------------------------------------------------------- the network
 
@@ -280,6 +330,12 @@ const PRELUDE = `(function (n, streaming) {
     removeItem: function (key) { call(n.storage('remove', String(key), '')); },
     clear: function () { call(n.storage('clear', '', '')); }
   }));
+  define('cacheStorage', Object.freeze({
+    getItem: function (key) { return call(n.cache('get', String(key), '')); },
+    setItem: function (key, value) { call(n.cache('set', String(key), String(value))); },
+    removeItem: function (key) { call(n.cache('remove', String(key), '')); },
+    clear: function () { call(n.cache('clear', '', '')); }
+  }));
   define('Html', Object.freeze({ parse: function () { throw new Error(n.cannot('Html.parse (CSS selectors)')); } }));
   if (streaming) {
     define('emit', function emit(value) {
@@ -301,13 +357,14 @@ const PRELUDE = `(function (n, streaming) {
 
   var made = new WeakSet();
   function brand(o) { Object.freeze(o); made.add(o); return o; }
-  var kinds = ['rateLimited', 'invalidResponse', 'server', 'auth', 'quota', 'unavailable', 'network', 'unsupported'];
+  var kinds = ${JSON.stringify(ERROR_KINDS)};
   Object.defineProperty(globalThis, 'Response', { value: Object.freeze({
     success: function (data) { return brand({ ok: true, data: data }); },
     error: function (message, options) {
       var o = options !== null && typeof options === 'object' ? options : {};
       var r = o.retryAfterSec;
       return brand({ ok: false, message: String(message), kind: kinds.indexOf(o.kind) >= 0 ? o.kind : 'server',
+        unknownKind: o.kind !== undefined && kinds.indexOf(o.kind) < 0 ? String(o.kind).slice(0, 40) : null,
         retryAfterSec: typeof r === 'number' && isFinite(r) && r >= 0 ? Math.min(Math.floor(r), 4294967295) : null });
     }
   }) });
@@ -319,7 +376,7 @@ const PRELUDE = `(function (n, streaming) {
       var data = stringify(out.data);
       return stringify({ ok: true, json: data === undefined ? 'null' : data });
     }
-    return stringify({ ok: false, message: out.message.slice(0, 1000), kind: out.kind, retryAfterSec: out.retryAfterSec });
+    return stringify({ ok: false, message: out.message.slice(0, 1000), kind: out.kind, retryAfterSec: out.retryAfterSec, unknownKind: out.unknownKind });
   });
 })`;
 
@@ -845,6 +902,7 @@ function run(target, key, input, { config = {}, fake = null } = {}) {
   const value = (v) => JSON.stringify({ value: v === undefined ? null : v });
   const thrown = (name, message) => JSON.stringify({ throws: name, message });
   const storage = new Map();
+  const cache = createCacheStorage();
   const loaded = new Set([entry]);
   let emitted = 0;
   const evaluate = (code, filename) => new vm.Script(code, { filename }).runInContext(context, {
@@ -916,6 +974,19 @@ function run(target, key, input, { config = {}, fake = null } = {}) {
       }
       return value(null);
     },
+    cache: (action, name, text) => {
+      if (action === 'get') return value(cache.getItem(name));
+      if (action === 'remove') cache.removeItem(name);
+      if (action === 'clear') cache.clear();
+      if (action === 'set') {
+        try {
+          cache.setItem(name, text);
+        } catch (e) {
+          return thrown(e.name, e.message);
+        }
+      }
+      return value(null);
+    },
     emit: (text) => {
       const size = Buffer.byteLength(text);
       emitted += size;
@@ -950,6 +1021,7 @@ function run(target, key, input, { config = {}, fake = null } = {}) {
   if (!answer.ok) {
     out.outcome = 'error';
     out.error = { message: answer.message, kind: answer.kind, retryAfterSec: answer.retryAfterSec };
+    if (answer.unknownKind) out.dropped.push(`error kind "${answer.unknownKind}" is unknown: the app reads it as "server"`);
     const code = /^ai:([a-z_]+)$/.exec(answer.message);
     if (manifest.kind === 'ai-chat' && !(code && CHAT_CODES.includes(code[1]))) {
       out.dropped.push('an ai-chat error message must be only "ai:<code>"; the app discards other text');
@@ -971,7 +1043,7 @@ function run(target, key, input, { config = {}, fake = null } = {}) {
   return out;
 }
 
-module.exports = { run, validate, wallTime, CHILD };
+module.exports = { run, validate, wallTime, createCacheStorage, hasCacheStorage, ERROR_KINDS, CHILD };
 
 const USAGE = 'usage: node run.js <folder> <script> [input JSON] [--config file.json] [--fake replies.json] [--json]';
 

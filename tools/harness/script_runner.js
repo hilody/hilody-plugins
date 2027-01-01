@@ -5,6 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const { createLocalConfig } = require('./source_harness');
+const { createCacheStorage, hasCacheStorage } = require('../../skills/hilody-plugin/scripts/run');
 
 const ROOT = path.join(__dirname, '..', '..', 'src');
 
@@ -21,6 +22,7 @@ function runScript(plugin, script, input, answer, { config = {}, storage = {}, g
       setItem: (k, v) => { storage[k] = String(v); },
       removeItem: (k) => { delete storage[k]; },
     },
+    ...(hasCacheStorage(path.join(ROOT, plugin)) && { cacheStorage: createCacheStorage() }),
     load: (name) => {
       const file = path.join(ROOT, plugin, 'src', name);
       // crypto.js is the host's: a test passes its stand-in as a global.

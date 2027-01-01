@@ -11,6 +11,7 @@ const path = require('path');
 const cp = require('child_process');
 const os = require('os');
 const vm = require('vm');
+const { createCacheStorage } = require('../../skills/hilody-plugin/scripts/run');
 const { createLocalConfig } = require('./source_harness');
 
 const DEFAULT_STORAGE_QUOTA = 64 * 1024; // 64 KiB
@@ -54,7 +55,6 @@ function createHostEnvironment(options = {}) {
     uaMode = 'plugin', // 'plugin' or 'forced'
     storageQuota = DEFAULT_STORAGE_QUOTA,
     cacheStorageQuota = DEFAULT_CACHE_STORAGE_QUOTA,
-    disableCacheStorage = false,
     maxSends = DEFAULT_MAX_SENDS,
     deadlineSec = DEFAULT_DEADLINE_SEC,
     initialStorage = {},
@@ -129,56 +129,7 @@ function createHostEnvironment(options = {}) {
   };
 
   // 2b. Cache storage simulation (1 MiB quota, evicts oldest entry when full)
-  const cacheStorageMap = new Map();
-  if (initialCacheStorage) {
-    for (const [k, v] of Object.entries(initialCacheStorage)) {
-      cacheStorageMap.set(String(k), String(v));
-    }
-  }
-
-  function calculateCacheStorageBytes() {
-    let bytes = 0;
-    for (const [k, v] of cacheStorageMap.entries()) {
-      bytes += Buffer.byteLength(k, 'utf8') + Buffer.byteLength(v, 'utf8');
-    }
-    return bytes;
-  }
-
-  const cacheStorage = {
-    getItem: (key) => {
-      const k = String(key);
-      if (!cacheStorageMap.has(k)) return null;
-      const v = cacheStorageMap.get(k);
-      // Refresh insertion order for LRU behavior
-      cacheStorageMap.delete(k);
-      cacheStorageMap.set(k, v);
-      return v;
-    },
-    setItem: (key, val) => {
-      const k = String(key);
-      const v = String(val);
-      const itemBytes = Buffer.byteLength(k, 'utf8') + Buffer.byteLength(v, 'utf8');
-      if (itemBytes > cacheStorageQuota) {
-        throw new QuotaExceededError(`Single item exceeds cacheStorageQuota (${itemBytes} > ${cacheStorageQuota})`);
-      }
-      if (cacheStorageMap.has(k)) {
-        cacheStorageMap.delete(k);
-      }
-      cacheStorageMap.set(k, v);
-      // Evict oldest entries until total fits quota
-      while (calculateCacheStorageBytes() > cacheStorageQuota && cacheStorageMap.size > 0) {
-        const oldestKey = cacheStorageMap.keys().next().value;
-        cacheStorageMap.delete(oldestKey);
-      }
-    },
-    removeItem: (key) => {
-      const k = String(key);
-      cacheStorageMap.delete(k);
-    },
-    clear: () => {
-      cacheStorageMap.clear();
-    },
-  };
+  const cacheStorage = createCacheStorage(initialCacheStorage, cacheStorageQuota);
 
   // 3. localConfig
   const localConfig = createLocalConfig(pluginDir, config);
@@ -323,8 +274,6 @@ function createHostEnvironment(options = {}) {
     localStorage,
     storageMap,
     cacheStorage,
-    cacheStorageMap,
-    calculateCacheStorageBytes,
     console: consoleObj,
     sleep,
     fetch: fetchFn,
@@ -362,9 +311,7 @@ function runPluginScript(scriptName, input, options = {}) {
     fetch: env.fetch,
   };
 
-  if (!options.disableCacheStorage) {
-    sandbox.cacheStorage = env.cacheStorage;
-  }
+  sandbox.cacheStorage = env.cacheStorage;
 
   const context = vm.createContext(sandbox);
 
@@ -389,7 +336,7 @@ function runPluginScript(scriptName, input, options = {}) {
   env.metrics.endTime = Date.now();
   env.metrics.durationMs = env.metrics.endTime - env.metrics.startTime;
   env.metrics.storageBytes = calculateStorageBytes(env.storageMap);
-  env.metrics.cacheStorageBytes = env.calculateCacheStorageBytes();
+  env.metrics.cacheStorageBytes = env.cacheStorage.bytes();
 
   const finalResponse = env.getFinalResponse() || result;
   if (finalResponse) {
@@ -403,7 +350,7 @@ function runPluginScript(scriptName, input, options = {}) {
     error: thrownError,
     metrics: env.metrics,
     storage: env.storageMap,
-    cacheStorage: Object.fromEntries(env.cacheStorageMap),
+    cacheStorage: env.cacheStorage.snapshot(),
   };
 }
 

@@ -24,6 +24,7 @@
 const fs = require('fs');
 const path = require('path');
 const { runScript } = require('./source_harness');
+const { ERROR_KINDS } = require('../../skills/hilody-plugin/scripts/run');
 
 const SRC_ROOT = path.join(__dirname, '..', '..', 'src');
 
@@ -482,8 +483,7 @@ function validateHome(slug, opts = {}) {
 
 /**
  * Reads each tab for up to `pages` pages, carrying localStorage across calls
- * (the app keeps it per plugin) and without cacheStorage (the app has none),
- * and reports what the app would drop.
+ * (the app keeps it per plugin), and reports what the app would drop.
  */
 function validateTabs(slug, tabs, opts = {}) {
   const pages = opts.pages || 3;
@@ -509,7 +509,7 @@ function validateTabs(slug, tabs, opts = {}) {
         result = runScript(
           tab.script,
           next ? { input: tab.input, next } : { input: tab.input },
-          { pluginSlug: slug, deadlineSec, initialStorage: storage, disableCacheStorage: true },
+          { pluginSlug: slug, deadlineSec, initialStorage: storage},
         );
       } catch (err) {
         problems.push(`${label}: threw ${err.message}`);
@@ -572,7 +572,7 @@ function validateTabs(slug, tabs, opts = {}) {
           mRes = runScript(
             m.script,
             mNext ? { input: m.input, next: mNext } : { input: m.input },
-            { pluginSlug: slug, deadlineSec, disableCacheStorage: true },
+            { pluginSlug: slug, deadlineSec},
           ).result;
         } catch (err) {
           problems.push(`${mLabel}: threw ${err.message}`);
@@ -615,7 +615,7 @@ function validateDetail(slug, id, opts = {}) {
   const manifest = readManifest(slug);
   let page;
   try {
-    const run = runScript(script, { id }, { pluginSlug: slug, deadlineSec, disableCacheStorage: true });
+    const run = runScript(script, { id }, { pluginSlug: slug, deadlineSec});
     page = run.result;
   } catch (err) {
     return { problems: [`${script} threw: ${err.message}`], skipped: err.message };
@@ -667,7 +667,7 @@ function validateDetail(slug, id, opts = {}) {
       const label = `${script} more "${m.title}" page ${p}`;
       let res;
       try {
-        res = runScript(m.script, next ? { input: m.input, next } : { input: m.input }, { pluginSlug: slug, deadlineSec, disableCacheStorage: true }).result;
+        res = runScript(m.script, next ? { input: m.input, next } : { input: m.input }, { pluginSlug: slug, deadlineSec}).result;
       } catch (err) {
         problems.push(`${label}: threw ${err.message}`);
         break;
@@ -746,7 +746,7 @@ function validateGenreHome(slug, opts = {}) {
   readManifest(slug);
   let run;
   try {
-    run = runScript('genre.js', {}, { pluginSlug: slug, deadlineSec: opts.deadlineSec || 40, disableCacheStorage: true });
+    run = runScript('genre.js', {}, { pluginSlug: slug, deadlineSec: opts.deadlineSec || 40});
   } catch (err) {
     return { genres: [], problems: [`genre.js threw: ${err.message}`], skipped: err.message };
   }
@@ -793,7 +793,6 @@ function validateSearch(slug, query, opts = {}) {
       deadlineSec,
       config: opts.config,
       initialStorage: opts.initialStorage,
-      disableCacheStorage: true,
     });
   } catch (err) {
     return { problems: [`search.js threw: ${err.message}`], skipped: err.message, data: null };
@@ -848,7 +847,6 @@ function validateSearchFilters(slug, query, opts = {}) {
           deadlineSec,
           config: opts.config,
           initialStorage: storage,
-          disableCacheStorage: true,
         });
       } catch (err) {
         problems.push(`${label}: threw ${err.message}`);
@@ -889,7 +887,6 @@ function validateSearchFilters(slug, query, opts = {}) {
 
 const LYRICS_MAX_BYTES = 1024 * 1024;
 const LYRICS_TYPES = ['lrc', 'txt'];
-const LYRICS_ERROR_KINDS = ['rateLimited', 'invalidResponse', 'server', 'auth', 'quota', 'unavailable', 'network', 'unsupported'];
 
 /** Check one lyrics script payload against the source-lyrics contract. */
 function checkLyricsResult(data, where, problems) {
@@ -953,7 +950,6 @@ function validateLyrics(slug, trackId, opts = {}) {
       deadlineSec,
       config: opts.config,
       initialStorage: opts.storage,
-      disableCacheStorage: opts.disableCacheStorage !== false,
     });
   } catch (err) {
     problems.push(`${label}: threw ${err.message}`);
@@ -967,7 +963,7 @@ function validateLyrics(slug, trackId, opts = {}) {
   }
   if (res.status !== 'ok') {
     const kind = res.opts && res.opts.kind;
-    if (kind && !LYRICS_ERROR_KINDS.includes(kind)) {
+    if (kind && !ERROR_KINDS.includes(kind)) {
       problems.push(`${label}: unknown error kind ${JSON.stringify(kind)}`);
     }
     problems.push(`${label}: error ${res.message} (kind ${kind || 'none'})`);

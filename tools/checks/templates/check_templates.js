@@ -543,7 +543,7 @@ function plugin(name, manifest, script) {
   }
   for (const code of ['require("x")', 'setTimeout(f, 1)', 'setInterval(f, 1)', 'new XMLHttpRequest()', 'new WebSocket(u)', 'eval("1")',
     'Function("1")', 'new URL(u)', 'new URLSearchParams()', 'new TextEncoder()', 'new TextDecoder()', 'new Intl.NumberFormat()',
-    'Buffer.from("a")', 'process.env', 'structuredClone(a)', 'cacheStorage.getItem("a")', 'new Headers()', 'new AbortController()']) {
+    'Buffer.from("a")', 'process.env', 'structuredClone(a)', 'new Headers()', 'new AbortController()']) {
     found(body(code), 'error', /does not exist/);
   }
   clean(body('if (typeof URL !== "undefined") new URL("x");'));

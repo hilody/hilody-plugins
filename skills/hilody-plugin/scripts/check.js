@@ -776,7 +776,7 @@ function lex(source) {
 }
 
 // Names a script may expect from a browser or Node which the app's engine lacks.
-const MISSING = /(?<![.\w$])(require|setTimeout|setInterval|XMLHttpRequest|WebSocket|eval|Function|URL|URLSearchParams|TextEncoder|TextDecoder|Intl|Buffer|process|structuredClone|cacheStorage|Headers|AbortController)(?![\w$])/g;
+const MISSING = /(?<![.\w$])(require|setTimeout|setInterval|XMLHttpRequest|WebSocket|eval|Function|URL|URLSearchParams|TextEncoder|TextDecoder|Intl|Buffer|process|structuredClone|Headers|AbortController)(?![\w$])/g;
 
 /** Whether the code declares `word` itself (or asks with typeof before it uses it). */
 function declares(bare, word) {
