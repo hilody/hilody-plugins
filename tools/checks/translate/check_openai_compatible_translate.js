@@ -39,6 +39,17 @@ function run(input, { replies, config = {} }) {
 let n = 0;
 const t = (name, f) => { try { f(); n++; } catch (e) { console.error('FAIL', name); throw e; } };
 
+t('quota (Arrearage) advances to the next key', () => {
+  const failure = makeResponse(400, { error: {
+    code: 'Arrearage', message: 'Access denied, please make sure your account is in good standing.',
+  } });
+  const input = { lines: ['hello world'], to: 'vi' };
+  assert.strictEqual(run(input, { replies: [failure] }).result.kind, 'quota');
+  const { calls, result } = run(input, { replies: [failure, echo], config: { apiKeys: 'a,b' } });
+  assert.deepStrictEqual(calls.map((c) => c.headers.authorization), ['Bearer a', 'Bearer b']);
+  assert.strictEqual(result.ok[0].text, '[vi] hello world');
+});
+
 t('manifest integrity and hosts limits', () => {
   assert.strictEqual(manifest.metadata.type, 'ai-translate');
   assert.strictEqual(manifest.metadata.apiVersion, 1);

@@ -166,6 +166,26 @@
         }
       ],
       "error": "server"
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "hello",
+          "good night"
+        ],
+        "to": "vi"
+      },
+      "fake": [
+        {
+          "url": "https://api.x.ai/v1/chat/completions",
+          "status": 402,
+          "body": {
+            "error": "no credits"
+          }
+        }
+      ],
+      "error": "quota"
     }
   ]
 }

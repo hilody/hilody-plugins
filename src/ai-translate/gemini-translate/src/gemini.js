@@ -162,6 +162,7 @@ function readFailure(res) {
   var badKey = res.status === 401 || res.status === 403 ||
     (res.status === 400 && /API_KEY_INVALID|API key not valid/.test(reasons + (info.message || '')));
 
+  if (res.status === 402) return { error: message, kind: 'quota', nextKey: true };
   if (res.status === 429) {
     // A per-day (or per-project daily) quota will not come back in a minute.
     var daily = /PerDay|per day/i.test(reasons) || /PerDay|per day/i.test(info.message || '');

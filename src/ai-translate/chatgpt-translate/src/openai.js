@@ -123,6 +123,7 @@ function readFailure(res) {
   var message = 'ChatGPT HTTP ' + res.status + (info.message ? ': ' + String(info.message).slice(0, 300) : '');
   var badKey = res.status === 401 || res.status === 403;
 
+  if (res.status === 402) return { error: message, kind: 'quota', nextKey: true };
   if (res.status === 429) {
     var isQuota = info.code === 'insufficient_quota' || /quota/i.test(info.message || '');
     if (isQuota) return { error: message, kind: 'quota', nextKey: true };

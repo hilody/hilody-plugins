@@ -108,11 +108,11 @@ function readFailure(res) {
   } catch (_) {}
 
   var detail = '';
-  var isQuota = false;
+  var isQuota = s === 402;
   if (data) {
     var err = data.error || data;
     detail = ': ' + String(err.message || err.code || '');
-    if (err.code === 'insufficient_quota' || /quota|balance|arrear/i.test(err.message || '')) {
+    if (err.code === 'Arrearage' || err.code === 'insufficient_quota' || /quota|balance|arrear/i.test(err.message || '')) {
       isQuota = true;
     }
   }

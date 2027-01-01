@@ -166,6 +166,49 @@
         }
       ],
       "error": "server"
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "hello",
+          "good night"
+        ],
+        "to": "vi"
+      },
+      "fake": [
+        {
+          "url": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions",
+          "status": 402,
+          "body": {
+            "error": "no credits"
+          }
+        }
+      ],
+      "error": "quota"
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "hello",
+          "good night"
+        ],
+        "to": "vi"
+      },
+      "fake": [
+        {
+          "url": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions",
+          "status": 400,
+          "body": {
+            "error": {
+              "code": "Arrearage",
+              "message": "Access denied, please make sure your account is in good standing."
+            }
+          }
+        }
+      ],
+      "error": "quota"
     }
   ]
 }

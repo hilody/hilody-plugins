@@ -34,6 +34,15 @@ const system = (call) => call.body.systemInstruction.parts[0].text;
 let n = 0;
 const t = (name, f) => { try { f(); n++; } catch (e) { console.error('FAIL', name); throw e; } };
 
+t('quota (HTTP 402) advances to the next key', () => {
+  const failure = makeResponse(402, { error: 'no credits' });
+  const input = { lines: ['hello world'], to: 'vi' };
+  assert.strictEqual(run(input, { replies: [failure] }).result.kind, 'quota');
+  const { calls, result } = run(input, { replies: [failure, echo], config: { apiKeys: 'a,b' } });
+  assert.deepStrictEqual(calls.map((c) => c.headers['x-goog-api-key']), ['a', 'b']);
+  assert.strictEqual(result.ok[0].text, '[vi] hello world');
+});
+
 t('one item per line, blanks and symbols kept and not sent', () => {
   const { result, calls } = run({ lines: ['Hello there', '', '♪ ♪', 'Goodbye'], to: 'vi' }, { replies: echo });
   assert.strictEqual(calls.length, 1);

@@ -39,6 +39,15 @@ function run(input, { replies, config = {} }) {
 let n = 0;
 const t = (name, f) => { try { f(); n++; } catch (e) { console.error('FAIL', name); throw e; } };
 
+t('quota (HTTP 402) advances to the next key', () => {
+  const failure = makeResponse(402, { error: 'no credits' });
+  const input = { lines: ['hello world'], to: 'vi' };
+  assert.strictEqual(run(input, { replies: [failure] }).result.kind, 'quota');
+  const { calls, result } = run(input, { replies: [failure, echo], config: { apiKeys: 'a,b' } });
+  assert.deepStrictEqual(calls.map((c) => c.headers.authorization), ['Bearer a', 'Bearer b']);
+  assert.strictEqual(result.ok[0].text, '[vi] hello world');
+});
+
 t('manifest integrity and default options', () => {
   assert.strictEqual(manifest.metadata.usesAi, true);
   assert.strictEqual(manifest.metadata.apiVersion, 1);

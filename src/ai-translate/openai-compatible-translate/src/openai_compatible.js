@@ -123,7 +123,7 @@ function readFailure(res) {
   var message = 'HTTP ' + res.status + (info.message ? ': ' + String(info.message).slice(0, 300) : '');
   var badKey = res.status === 401 || res.status === 403;
 
-  if (res.status === 402) {
+  if (res.status === 402 || info.code === 'Arrearage') {
     return { error: message, kind: 'quota', nextKey: true };
   }
   if (res.status === 429) {
