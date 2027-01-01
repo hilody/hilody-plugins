@@ -91,8 +91,9 @@ if (found.length) {
   console.error(`Catalogue check failed (run python3 tools/build.py):\n  ${found.join('\n  ')}`);
   process.exit(1);
 }
-const folder = Object.fromEntries(fs.readdirSync(path.join(ROOT, 'src'))
-  .flatMap((type) => fs.readdirSync(path.join(ROOT, 'src', type)).map((slug) => [slug, type])));
+const folders = (dir) => fs.readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
+const folder = Object.fromEntries(folders(path.join(ROOT, 'src'))
+  .flatMap((type) => folders(path.join(ROOT, 'src', type)).map((slug) => [slug, type])));
 for (const entry of all) {
   const manifest = path.join(ROOT, 'src', folder[entry.slug], entry.slug, 'plugin.json');
   const { metadata } = JSON.parse(fs.readFileSync(manifest, 'utf8'));
