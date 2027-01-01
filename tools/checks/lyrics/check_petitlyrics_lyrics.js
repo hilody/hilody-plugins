@@ -31,7 +31,7 @@ function test(name, fn) {
 test('a song without lyrics returns success(null)', () => {
   const { runScript } = require('../../harness/script_runner');
   const { result } = runScript('lyrics/petitlyrics', 'lyrics.js', { id: '101' },
-    () => ({ text: '<response><status>00000000</status></response>' }));
+    () => ({ text: '<response><status>00000000</status><songs></songs></response>' }));
   assert.deepStrictEqual(result, { ok: true, data: null });
 });
 

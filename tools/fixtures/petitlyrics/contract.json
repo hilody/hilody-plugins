@@ -66,6 +66,34 @@
         }
       ],
       "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "101"
+      },
+      "fake": [
+        {
+          "url": "/api/GetPetitLyricsData.php",
+          "body": "<response><status>00000000</status><songs><song><lyricsType>3</lyricsType><lyricsData>YQ==</lyricsData></song></songs></response>",
+          "method": "POST"
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "101"
+      },
+      "fake": [
+        {
+          "url": "/api/GetPetitLyricsData.php",
+          "body": "<response><status>00000000</status></response>",
+          "method": "POST"
+        }
+      ],
+      "error": "invalidResponse"
     }
   ]
 }

@@ -75,6 +75,14 @@ function kugouGet(url, queries, timeout) {
     return { failure: invalidResponse('bad JSON response from Kugou Music') };
   }
 
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    return { failure: invalidResponse('missing response object') };
+  }
+  var status = data.status;
+  if (status !== undefined && typeof status !== 'number') return { failure: invalidResponse('invalid status') };
+  if (status !== undefined && status !== 200 && status !== 404) {
+    return { failure: Response.error('Kugou status ' + status, { kind: status === 429 ? 'rateLimited' : 'server' }) };
+  }
   return { data: data };
 }
 

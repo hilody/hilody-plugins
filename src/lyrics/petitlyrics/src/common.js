@@ -85,6 +85,14 @@ function petitPost(params) {
   }
 
   var xml = res.text('utf-8');
+  var status = xml.match(/<status>([\s\S]*?)<\/status>/);
+  if (!status) return { failure: invalidResponse('missing PetitLyrics status') };
+  if (status[1] !== '00000000') {
+    return { failure: Response.error('PetitLyrics request failed', { kind: 'server' }) };
+  }
+  if (!/<songs(?:\s*\/>|>[\s\S]*?<\/songs>)/.test(xml)) {
+    return { failure: invalidResponse('missing PetitLyrics songs') };
+  }
   return { xml: xml };
 }
 

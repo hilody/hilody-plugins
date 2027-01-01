@@ -109,6 +109,37 @@
         }
       ],
       "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "mid_001"
+      },
+      "fake": [
+        {
+          "url": "/lyric/fcgi-bin/fcg_query_lyric_new.fcg?songmid=mid_001",
+          "body": {
+            "code": 0,
+            "retcode": 500
+          }
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "mid_001"
+      },
+      "fake": [
+        {
+          "url": "/lyric/fcgi-bin/fcg_query_lyric_new.fcg?songmid=mid_001",
+          "body": {
+            "code": 0
+          }
+        }
+      ],
+      "error": "invalidResponse"
     }
   ]
 }

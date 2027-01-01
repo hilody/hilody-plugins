@@ -38,18 +38,24 @@ function execute(input) {
   if (got.failure) return got.failure;
 
   var data = got.data;
-  if (!data || data.status !== 200 || !data.content) {
+  if (data.status === 404) {
     return Response.success(null);
   }
 
-  var raw = base64ToString(data.content);
+  if (data.status !== 200 || typeof data.content !== 'string') return invalidResponse('missing Kugou content');
+  var encoded = data.content.trim();
+  if (!encoded) return Response.success(null);
+  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(encoded) || encoded.length % 4 === 1) {
+    return invalidResponse('invalid Kugou base64');
+  }
+  var raw = base64ToString(encoded);
   if (raw.trim() === '') {
-    return Response.success(null);
+    return invalidResponse('empty decoded lyrics');
   }
 
   var text = htmlDecode(raw.replace(/^﻿/, '').replace(/\r\n?/g, '\n')).trim();
   var lines = realLines(text);
-  if (lines.length === 0) return Response.success(null);
+  if (lines.length === 0) return invalidResponse('no readable lines');
   if (lines.length === 1 && PURE_MUSIC.test(lines[0])) {
     return Response.success({ instrumental: true });
   }
