@@ -105,4 +105,20 @@ for (const server of ['http://example.org', 'https://u@site.com', 'https://site.
 assert.strictEqual(run('music.search', { ...query, filter: '__proto__' }).calls.length, 0);
 assert.strictEqual(run('tab', { input: 'track', next: 'bad' }).calls.length, 0);
 assert.strictEqual(run('music.search', query, serve, {}).kind, 'auth');
+
+// An entire page of home recordings can lack artist tags.
+const untagged = Array.from({ length: 20 }, (_, i) => ({
+  Id: i.toString(16).padStart(32, '0'), Type: 'Audio', Name: 'Recording ' + i
+}));
+const recordings = run('tab', { input: 'track' }, () => page(untagged, 21));
+assert.strictEqual(recordings.data.next, '20');
+assert.deepStrictEqual(recordings.data.items, untagged.map(row => ({
+  id: row.Id, title: row.Name, kind: 'track'
+})));
+const mixed = run('music.search', songs, () => page([song, untagged[0], {}]));
+assert.deepStrictEqual(mixed.data.items, [track, recordings.data.items[0]]);
+const uncredited = { Id: album.Id, Type: album.Type, Name: album.Name };
+assert.deepStrictEqual(run('tab', { input: 'album' }, () => page([uncredited])).data.items,
+  [{ id: album.Id, title: album.Name, kind: 'album' }]);
+
 console.log('ok Jellyfin');

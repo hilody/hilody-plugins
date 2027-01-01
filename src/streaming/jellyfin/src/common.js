@@ -76,7 +76,6 @@ function card(row, kind) {
     if (artist) item.artist = artist;
   }
   if (kind === 'track') {
-    if (!item.artist) return null;
     var ms = Number.isFinite(row.RunTimeTicks) ? Math.round(row.RunTimeTicks / 10000) : 0;
     if (ms > 0 && ms <= 86400000) item.durationMs = ms;
     var album = text(row.Album, 300);

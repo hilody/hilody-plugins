@@ -525,6 +525,27 @@
       },
       "fake": [],
       "error": "unsupported"
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "track"
+      },
+      "fake": [
+        {
+          "url": "/Items?SortBy=DateCreated&SortOrder=Descending&IncludeItemTypes=Audio&Recursive=true&Limit=20&StartIndex=0",
+          "body": {
+            "Items": [
+              {
+                "Id": "11111111111111111111111111111111",
+                "Name": "Recording",
+                "Type": "Audio"
+              }
+            ],
+            "TotalRecordCount": 1
+          }
+        }
+      ]
     }
   ]
 }
