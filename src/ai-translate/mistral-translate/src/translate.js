@@ -258,7 +258,7 @@ function readFailure(res) {
   if (res.status === 400 && /api[ _-]?key/i.test(info.message)) {
     return { error: message, kind: 'auth', nextKey: true };
   }
-  return { error: message, kind: (res.status === 400 || res.status === 422) ? 'invalidResponse' : 'server' };
+  return { error: message, kind: (res.status === 400 || res.status === 422) ? 'invalidResponse' : 'server', retryable: res.status === 400 && /max[_ ]tokens|token limit|too many tokens/i.test(info.message || '') };
 }
 
 function retryAfter(res) {
