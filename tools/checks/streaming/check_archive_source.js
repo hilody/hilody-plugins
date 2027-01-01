@@ -533,3 +533,12 @@ liveTest('search.js filters pass the app reader rules (unfiltered + each chip, 2
 });
 
 summary(passed => `\nAll ${passed} unit tests passed for Internet Archive!`);
+
+test('no matches return an empty items page without sections', () => {
+  const { runScript } = require('../../harness/script_runner');
+  const { result } = runScript('streaming/archive-source', 'search.js', { query: 'zzqx' },
+    () => ({ json: { response: { docs: [] } } }));
+  assert.strictEqual(result.ok, true);
+  assert.deepStrictEqual(result.data.items, []);
+  assert.strictEqual(result.data.sections, undefined);
+});

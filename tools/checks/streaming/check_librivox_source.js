@@ -297,3 +297,12 @@ liveTest('Live: stream.js (128 kbps & 64 kbps + real HTTP Range 200/206 audio/mp
 }, albumSkip);
 
 summary(passed => `\nAll ${passed} LibriVox checks passed with 0 problems.`);
+
+test('no matches return an empty items page without sections', () => {
+  const { runScript } = require('../../harness/script_runner');
+  const { result } = runScript('streaming/librivox', 'search.js', { query: 'zzqx' },
+    () => ({ json: { results: '', books: [], authors: [] } }));
+  assert.strictEqual(result.ok, true);
+  assert.deepStrictEqual(result.data.items, []);
+  assert.strictEqual(result.data.sections, undefined);
+});

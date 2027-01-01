@@ -287,3 +287,12 @@ test('paging requests carry the selected channel, album and search type', () => 
     assert.deepStrictEqual(body('search.js', { query: 'sách', filter }), { keyword: 'sách', type, lastId: '0' });
   }
 });
+
+test('no matches return an empty items page without sections', () => {
+  const { runScript } = require('../../harness/script_runner');
+  const { result } = runScript('streaming/vovlive', 'search.js', { query: 'zzqx' },
+    url => url.includes('/media/search') ? { text: '<ul class="fAjax"></ul>' } : { json: [] });
+  assert.strictEqual(result.ok, true);
+  assert.deepStrictEqual(result.data.items, []);
+  assert.strictEqual(result.data.sections, undefined);
+});

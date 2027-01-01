@@ -513,3 +513,19 @@ test('artist lookup posts the requested band number', () => {
   assert.strictEqual(calls[0].options.method, 'POST');
   assert.deepStrictEqual(JSON.parse(calls[0].options.body), { band_id: 42 });
 });
+
+test('no matches return an empty items page without sections', () => {
+  const { runScript } = require('../../harness/script_runner');
+  const { result } = runScript('streaming/bandcamp-source', 'search.js', { query: 'zzqx' },
+    () => ({ json: { results: [] } }));
+  assert.strictEqual(result.ok, true);
+  assert.deepStrictEqual(result.data.items, []);
+  assert.strictEqual(result.data.sections, undefined);
+});
+
+test('a song without lyrics returns null', () => {
+  const { runScript } = require('../../harness/script_runner');
+  const { result } = runScript('streaming/bandcamp-source', 'lyrics.js', { id: 'star.bandcamp.com/track/intro' },
+    () => ({ text: '<div data-tralbum="{&quot;current&quot;:{&quot;title&quot;:&quot;Intro&quot;}}"></div>' }));
+  assert.deepStrictEqual(result, { ok: true, data: null });
+});

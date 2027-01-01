@@ -901,3 +901,12 @@ test('the anonymous session survives a cold page cache and a full legacy store',
   }
   assert.strictEqual(starts, 1);
 });
+
+test('no matches return an empty items page without sections', () => {
+  const { runScript } = require('../../harness/script_runner');
+  const { result } = runScript('streaming/bilibili', 'search.js', { query: 'zzqx' },
+    () => ({ json: { code: 0, data: { result: [] } } }));
+  assert.strictEqual(result.ok, true);
+  assert.deepStrictEqual(result.data.items, []);
+  assert.strictEqual(result.data.sections, undefined);
+});

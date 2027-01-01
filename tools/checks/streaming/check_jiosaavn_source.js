@@ -274,3 +274,19 @@ liveTest('8. Live stream.js (320/160/96 kbps) + real HTTP Range audio check', ()
 }, searchSkip);
 
 summary(passed => `\nAll ${passed} JioSaavn tests passed successfully.`);
+
+test('no matches return an empty items page without sections', () => {
+  const { runScript } = require('../../harness/script_runner');
+  const { result } = runScript('streaming/jiosaavn', 'search.js', { query: 'zzqx' },
+    () => ({ json: { results: [], total: 0 } }));
+  assert.strictEqual(result.ok, true);
+  assert.deepStrictEqual(result.data.items, []);
+  assert.strictEqual(result.data.sections, undefined);
+});
+
+test('a song without lyrics returns null', () => {
+  const { runScript } = require('../../harness/script_runner');
+  const { result } = runScript('streaming/jiosaavn', 'lyrics.js', { id: 'song:x1' },
+    () => ({ json: { status: 'failure' } }));
+  assert.deepStrictEqual(result, { ok: true, data: null });
+});

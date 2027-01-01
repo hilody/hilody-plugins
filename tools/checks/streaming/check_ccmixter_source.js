@@ -290,3 +290,12 @@ liveTest('10. stream.js + real HTTP Range (bytes=0-1023) returns 200/206 audio/m
 });
 
 summary(passed => `\nAll ${passed} ccMixter checks passed with 0 problems.`);
+
+test('no matches return an empty items page without sections', () => {
+  const { runScript } = require('../../harness/script_runner');
+  const { result } = runScript('streaming/ccmixter', 'search.js', { query: 'zzqx' },
+    () => ({ json: [] }));
+  assert.strictEqual(result.ok, true);
+  assert.deepStrictEqual(result.data.items, []);
+  assert.strictEqual(result.data.sections, undefined);
+});

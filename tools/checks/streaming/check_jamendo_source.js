@@ -549,3 +549,19 @@ liveTest('lyrics.js live: Made-up track id -> unavailable error, never null', ()
 });
 
 summary(passed => `\nAll ${passed} unit tests passed for Jamendo Music!`);
+
+test('no matches return an empty items page without sections', () => {
+  const { runScript } = require('../../harness/script_runner');
+  const { result } = runScript('streaming/jamendo', 'search.js', { query: 'zzqx' },
+    () => ({ json: { headers: { status: 'success' }, results: [] } }));
+  assert.strictEqual(result.ok, true);
+  assert.deepStrictEqual(result.data.items, []);
+  assert.strictEqual(result.data.sections, undefined);
+});
+
+test('a song without lyrics returns null', () => {
+  const { runScript } = require('../../harness/script_runner');
+  const { result } = runScript('streaming/jamendo', 'lyrics.js', { id: '1214935' },
+    () => ({ json: { headers: { status: 'success' }, results: [{ id: '1214935', lyrics: '' }] } }));
+  assert.deepStrictEqual(result, { ok: true, data: null });
+});

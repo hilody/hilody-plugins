@@ -125,3 +125,12 @@ test('episode URLs may use any HTTPS server but never public HTTP', () => {
   assert.strictEqual(play('42:1').data.url, rows[0].episodeUrl);
   assert.strictEqual(play('42:2').kind, 'unavailable');
 });
+
+test('no matches return an empty items page without sections', () => {
+  const { runScript } = require('../../harness/script_runner');
+  const { result } = runScript('streaming/podcasts', 'search.js', { query: 'zzqx' },
+    () => ({ json: { results: [] } }));
+  assert.strictEqual(result.ok, true);
+  assert.deepStrictEqual(result.data.items, []);
+  assert.strictEqual(result.data.sections, undefined);
+});

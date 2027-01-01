@@ -260,3 +260,12 @@ liveTest('7. Live stream.js + real HTTP Range check (bytes=0-1023)', () => {
 }, tabsSkip);
 
 summary(passed => `\nAll ${passed} Koemimi tests passed successfully.`);
+
+test('no matches return an empty items page without sections', () => {
+  const { runScript } = require('../../harness/script_runner');
+  const { result } = runScript('streaming/koemimi', 'search.js', { query: 'zzqx' },
+    () => ({ text: '<html><head><title>Koemimi search results</title></head><body><h1>No clips found</h1><ol data-testid="clip-list"></ol></body></html>' }));
+  assert.strictEqual(result.ok, true);
+  assert.deepStrictEqual(result.data.items, []);
+  assert.strictEqual(result.data.sections, undefined);
+});

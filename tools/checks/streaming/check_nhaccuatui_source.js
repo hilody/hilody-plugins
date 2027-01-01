@@ -776,3 +776,19 @@ liveTest('lyrics.js live: Made-up songKey — NCT lyric endpoint returns code 22
 });
 
 summary(passed => `\nAll ${passed} tests passed successfully.`);
+
+test('no matches return an empty items page without sections', () => {
+  const { runScript } = require('../../harness/script_runner');
+  const { result } = runScript('streaming/nhaccuatui-source', 'search.js', { query: 'zzqx' },
+    () => ({ json: { code: 0, data: { songs: [], playlists: [], artists: [] } } }));
+  assert.strictEqual(result.ok, true);
+  assert.deepStrictEqual(result.data.items, []);
+  assert.strictEqual(result.data.sections, undefined);
+});
+
+test('a song without lyrics returns null', () => {
+  const { runScript } = require('../../harness/script_runner');
+  const { result } = runScript('streaming/nhaccuatui-source', 'lyrics.js', { id: 'CTCrPh2Yblky' },
+    () => ({ json: { code: 224 } }));
+  assert.deepStrictEqual(result, { ok: true, data: null });
+});

@@ -561,3 +561,19 @@ liveTest('lyrics.js live: Made-up track id — Kuwo getlyric returns {code:200, 
 });
 
 summary(passed => `\nAll ${passed} unit tests passed for Kuwo Music!`);
+
+test('no matches return an empty items page without sections', () => {
+  const { runScript } = require('../../harness/script_runner');
+  const { result } = runScript('streaming/kuwo-source', 'search.js', { query: 'zzqx' },
+    () => ({ json: { abslist: [] } }));
+  assert.strictEqual(result.ok, true);
+  assert.deepStrictEqual(result.data.items, []);
+  assert.strictEqual(result.data.sections, undefined);
+});
+
+test('a song without lyrics returns null', () => {
+  const { runScript } = require('../../harness/script_runner');
+  const { result } = runScript('streaming/kuwo-source', 'lyrics.js', { id: '1234' },
+    () => ({ json: { code: 200, data: { lrclist: [] } } }));
+  assert.deepStrictEqual(result, { ok: true, data: null });
+});
