@@ -57,6 +57,32 @@
         "id": "bad:id"
       },
       "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "global:a/b"
+      },
+      "fake": [
+        {
+          "url": "/global/lyrics/a/b/",
+          "body": "<html><title>Verify you are human</title></html>"
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "global:a/b"
+      },
+      "fake": [
+        {
+          "url": "/global/lyrics/a/b/",
+          "body": "<html></html>"
+        }
+      ],
+      "error": "invalidResponse"
     }
   ]
 }

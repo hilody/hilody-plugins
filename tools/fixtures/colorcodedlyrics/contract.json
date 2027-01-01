@@ -64,6 +64,19 @@
         }
       ],
       "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "1"
+      },
+      "fake": [
+        {
+          "url": "/wp-json/wp/v2/posts/1",
+          "body": {}
+        }
+      ],
+      "error": "invalidResponse"
     }
   ]
 }

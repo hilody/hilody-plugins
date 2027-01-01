@@ -52,7 +52,7 @@ const t = (name, f) => {
 };
 
 t('a song without lyrics returns success(null)', () => {
-  const mod = loadModule(lyricsCode, { fetch: () => mockResponse(200, { parse: { wikitext: { '*': 'No lyrics table' } } }) });
+  const mod = loadModule(lyricsCode, { fetch: () => mockResponse(200, { parse: { wikitext: { '*': '' } } }) });
   assert.deepStrictEqual(mod.execute({ id: '3' }), { ok: null });
 });
 

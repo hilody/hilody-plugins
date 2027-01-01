@@ -51,7 +51,7 @@ const t = (name, f) => {
 };
 
 t('a song without lyrics returns success(null)', () => {
-  const mod = loadModule(lyricsCode, { fetch: () => mockResponse(200, '<html></html>') });
+  const mod = loadModule(lyricsCode, { fetch: () => mockResponse(200, "<div id=\"song-lyric\"></div>") });
   assert.deepStrictEqual(mod.execute({ id: '2691/song' }), { ok: null });
 });
 

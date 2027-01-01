@@ -86,6 +86,38 @@
         }
       ],
       "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "3"
+      },
+      "fake": [
+        {
+          "url": "/w/api.php?format=json&action=parse&pageid=3&prop=wikitext&redirects=1",
+          "body": {}
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "3"
+      },
+      "fake": [
+        {
+          "url": "/w/api.php?format=json&action=parse&pageid=3&prop=wikitext&redirects=1",
+          "body": {
+            "parse": {
+              "wikitext": {
+                "*": "No lyrics table"
+              }
+            }
+          }
+        }
+      ],
+      "error": "invalidResponse"
     }
   ]
 }

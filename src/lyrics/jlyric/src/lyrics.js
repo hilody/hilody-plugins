@@ -35,8 +35,10 @@ function execute(input) {
     return Response.error('J-Lyric HTTP ' + res.status, { kind: 'server' });
   }
 
-  var area = Html.parse(res.text()).selectFirst('#Lyric');
-  if (!area) return Response.success(null);
+  var html = res.text();
+  if (/verify (?:that )?you are human|just a moment\.\.\.|cf-chl-|<title>\s*access denied/i.test(html)) return Response.error('Blocked by the lyrics service', { kind: 'server' });
+  var area = Html.parse(html).selectFirst('#Lyric');
+  if (!area) return Response.error('Invalid lyrics response', { kind: 'invalidResponse' });
   var result = readRuby(area, function (el) {
     return el.text().split('\n').map(function (line) { return line.trim(); }).join('\n').trim();
   });

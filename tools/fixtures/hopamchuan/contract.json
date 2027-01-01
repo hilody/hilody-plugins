@@ -56,6 +56,32 @@
         "id": " "
       },
       "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "2691/con-mua-ngang-qua"
+      },
+      "fake": [
+        {
+          "url": "/song/2691/con-mua-ngang-qua",
+          "body": "<html><title>Verify you are human</title></html>"
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "2691/con-mua-ngang-qua"
+      },
+      "fake": [
+        {
+          "url": "/song/2691/con-mua-ngang-qua",
+          "body": "<html></html>"
+        }
+      ],
+      "error": "invalidResponse"
     }
   ]
 }

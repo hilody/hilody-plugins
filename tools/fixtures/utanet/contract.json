@@ -60,6 +60,32 @@
         "id": "bad-id"
       },
       "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "335761"
+      },
+      "fake": [
+        {
+          "url": "/song/335761/",
+          "body": "<html><title>Verify you are human</title></html>"
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "335761"
+      },
+      "fake": [
+        {
+          "url": "/song/335761/",
+          "body": "<html></html>"
+        }
+      ],
+      "error": "invalidResponse"
     }
   ]
 }

@@ -57,6 +57,32 @@
         "id": " "
       },
       "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "/artist/a061652/l05c79f.html"
+      },
+      "fake": [
+        {
+          "url": "/artist/a061652/l05c79f.html",
+          "body": "<html><title>Verify you are human</title></html>"
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "/artist/a061652/l05c79f.html"
+      },
+      "fake": [
+        {
+          "url": "/artist/a061652/l05c79f.html",
+          "body": "<html></html>"
+        }
+      ],
+      "error": "invalidResponse"
     }
   ]
 }
