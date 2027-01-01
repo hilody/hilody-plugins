@@ -34,6 +34,9 @@ function execute(input) {
 
     if (got.xml) {
       items = parseSongs(got.xml);
+      if (!items.length && !/<songs\s*(?:\/>|>\s*<\/songs>)/.test(got.xml)) {
+        failure = failure || invalidResponse('unreadable PetitLyrics songs');
+      }
     }
   }
 

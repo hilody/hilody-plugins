@@ -147,6 +147,20 @@
         }
       ],
       "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.search",
+      "input": {
+        "text": "T"
+      },
+      "fake": [
+        {
+          "method": "POST",
+          "url": "/api/GetPetitLyricsData.php",
+          "body": "<response><status>00000000</status><songs><song></song></songs></response>"
+        }
+      ],
+      "error": "invalidResponse"
     }
   ]
 }
