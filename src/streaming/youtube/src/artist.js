@@ -209,7 +209,8 @@ function execute(input) {
     }
 
     var cacheKey = "art3:" + id;
-    var cached = cacheGet(cacheKey);
+    // A shelf target can carry visitor data specific to this session.
+    var cached = usingWebSession() ? null : cacheGet(cacheKey);
     if (cached) {
         return Response.success(cached);
     }
@@ -224,6 +225,6 @@ function execute(input) {
     if (built.failure) return built.failure;
 
     // Only a good page is cached, never a failure.
-    cacheSet(cacheKey, built.page, 120000);
+    if (!usingWebSession()) cacheSet(cacheKey, built.page, 120000);
     return Response.success(built.page);
 }

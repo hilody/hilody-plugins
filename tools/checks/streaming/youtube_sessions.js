@@ -58,6 +58,19 @@ function checkSessions(slug, prefix) {
   assert.strictEqual(lyrics(true).result.data, null);
   assert.ok(run('stream.js', { id, fresh: true }, answer, { webSession: true }).result.ok);
   assert.deepStrictEqual(storage, before);
+
+  // A "more" target can contain a visitor tied to this response. It is
+  // needed to follow the link now, but must not survive a signed-in call.
+  cacheStorage.clear();
+  const artist = require('../../fixtures/' + slug + '/contract.json').cases.find(c => c.script === 'music.artist');
+  const json = JSON.parse(JSON.stringify(artist.fake[0].body));
+  json.responseContext = { visitorData: 'account' };
+  const shelf = json.contents.singleColumnBrowseResultsRenderer.tabs[0].tabRenderer.content.sectionListRenderer.contents[0];
+  shelf.musicShelfRenderer.bottomEndpoint = { browseEndpoint: { browseId: 'VLOLAK5uy_songs' } };
+  const page = run('artist.js', artist.input, () => ({ json }), { webSession: true });
+  assert.strictEqual(JSON.parse(page.result.data.sections[0].more.input).v, 'account');
+  assert.deepStrictEqual(cacheStorage.snapshot(), {});
+  assert.deepStrictEqual(storage, before);
   assert.strictEqual(lyrics(false).calls[0].options.headers['X-Goog-Visitor-Id'], 'guest');
 }
 

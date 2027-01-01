@@ -144,13 +144,14 @@ function execute(input) {
         return Response.error("Not a YouTube Music artist ID", { kind: ERROR_KIND.UNAVAILABLE });
     }
     var cacheKey = "art:" + id;
-    var cached = cacheGet(cacheKey);
+    // A shelf target can carry visitor data specific to this session.
+    var cached = usingWebSession() ? null : cacheGet(cacheKey);
     if (cached) return Response.success(cached);
 
     var built = buildYtmArtist(id);
     if (built.failure) return built.failure;
     if (built.notArtist) return Response.error("This channel has no music page", { kind: ERROR_KIND.UNAVAILABLE });
 
-    cacheSet(cacheKey, built.page, 120000);
+    if (!usingWebSession()) cacheSet(cacheKey, built.page, 120000);
     return Response.success(built.page);
 }
