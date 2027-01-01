@@ -103,7 +103,7 @@ function readFailure(res) {
     info = (res.json() || {}).error || {};
   } catch (e) {}
 
-  var message = 'DeepSeek HTTP ' + res.status + (info.message ? ': ' + String(info.message).slice(0, 300) : '');
+  var message = 'DeepSeek request failed (HTTP ' + res.status + ')';
   var badKey = res.status === 401 || res.status === 403;
 
   if (res.status === 402) {

@@ -116,7 +116,7 @@ function readFailure(res) {
     info = (res.json() || {}).error || {};
   } catch (e) {}
 
-  var message = 'Claude HTTP ' + res.status + (info.message ? ': ' + String(info.message).slice(0, 300) : '');
+  var message = 'Claude request failed (HTTP ' + res.status + ')';
   var badKey = res.status === 401 || res.status === 403;
 
   // Billing problems come as 402, or as 400 "Your credit balance is too low".

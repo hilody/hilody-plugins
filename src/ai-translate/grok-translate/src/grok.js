@@ -107,7 +107,7 @@ function readFailure(res) {
     info = (res.json() || {}).error || {};
   } catch (e) {}
 
-  var message = 'Grok HTTP ' + res.status + (info.message ? ': ' + String(info.message).slice(0, 300) : '');
+  var message = 'Grok request failed (HTTP ' + res.status + ')';
   var badKey = res.status === 401 || res.status === 403;
 
   if (res.status === 402) return { error: message, kind: 'quota', nextKey: true };

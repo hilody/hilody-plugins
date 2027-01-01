@@ -111,13 +111,13 @@ function readFailure(res) {
   var isQuota = s === 402;
   if (data) {
     var err = data.error || data;
-    detail = ': ' + String(err.message || err.code || '');
+    detail = '';
     if (err.code === 'Arrearage' || err.code === 'insufficient_quota' || /quota|balance|arrear/i.test(err.message || '')) {
       isQuota = true;
     }
   }
 
-  var message = 'Qwen HTTP ' + s + detail;
+  var message = 'Qwen request failed (HTTP ' + s + ')';
   if (isQuota) return { error: message, kind: 'quota', nextKey: true };
   if (s === 401 || s === 403) return { error: message, kind: 'auth', nextKey: true };
   if (s === 429) return { error: message, kind: 'rateLimited', retryAfterSec: 2, nextKey: true };

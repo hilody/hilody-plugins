@@ -157,7 +157,7 @@ function readFailure(res) {
   try {
     info = (res.json() || {}).error || {};
   } catch (e) {}
-  var message = 'Gemini HTTP ' + res.status + (info.message ? ': ' + String(info.message).slice(0, 300) : '');
+  var message = 'Gemini request failed (HTTP ' + res.status + ')';
   var reasons = JSON.stringify(info.details || []);
   var badKey = res.status === 401 || res.status === 403 ||
     (res.status === 400 && /API_KEY_INVALID|API key not valid/.test(reasons + (info.message || '')));
