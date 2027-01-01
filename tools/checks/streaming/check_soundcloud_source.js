@@ -821,4 +821,40 @@ test('Playlist continuation only returns the remaining tracks', () => {
   assert.strictEqual(last.next, null);
 });
 
+test('F3: one SoundCloud budget includes discovery, retry, media and batches', () => {
+  const run = (file, reply) => require('../../harness/script_runner').runScript(
+    'streaming/soundcloud', file + '.js', { id: '123', query: 'song' }, url => {
+      if (url === 'https://soundcloud.com') return { text: [1, 2, 3, 4].map(i =>
+        '"https://a-v2.sndcdn.com/assets/' + i + '.js"').join(' ') };
+      if (url.includes('/assets/')) return { text: '' };
+      return reply(url);
+    }, { storage: { 'sc:client_id': JSON.stringify({ e: 4e12, v: 'a'.repeat(32) }) } });
+  const transcodings = Array.from({ length: 8 }, (_, i) => ({
+    url: 'https://api-v2.soundcloud.com/media/' + i, format: { protocol: 'hls' },
+  }));
+  const got = run('stream', url => url.includes('/tracks/')
+    ? { json: { media: { transcodings } } } : { status: 401 });
+  assert.strictEqual(got.calls.length, 10, 'F3 total including four assets');
+  assert.strictEqual(got.calls.filter(c => c.url.includes('/assets/')).length, 4);
+  assert.strictEqual(got.result.kind, 'unavailable');
+  assert.match(got.result.message, /budget/);
+  for (const file of ['playlist', 'album']) {
+    let first = true;
+    const page = run(file, url => {
+      if (first) { first = false; return { status: 401 }; }
+      if (url.includes('/playlists/')) return { json: { tracks: Array.from({ length: 200 }, (_, i) => ({ id: i + 1 })) } };
+      return { json: new URL(url).searchParams.get('ids').split(',').map(id => ({ id, title: id })) };
+    });
+    assert.strictEqual(page.calls.length, 10);
+    assert.strictEqual(page.result.data.next, '150');
+    assert.strictEqual(page.result.data.tracks.at(-1).title, '150');
+  }
+  for (const file of ['artist', 'search']) {
+    const page = run(file, url => /search\/tracks|users\/123\?/.test(url)
+      ? { json: { id: 123, collection: [{ id: 1, title: 'song' }] } } : { status: 401 });
+    assert.ok(page.calls.length <= 10);
+    assert.strictEqual(page.calls.filter(c => c.url.includes('/assets/')).length, 4);
+  }
+});
+
 summary(passed => `\nAll ${passed} SoundCloud tests passed successfully.`);

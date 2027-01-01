@@ -2,7 +2,19 @@ var SC_API_BASE = "https://api-v2.soundcloud.com";
 var SC_WEB_BASE = "https://soundcloud.com";
 var FALLBACK_CLIENT_ID = "39AVoiZVrdvJEMFLH8T0c5WGshQaAPRJ";
 var CACHE_PREFIX = "sc:";
-var SC_ACTIVE_REQUEST_BUDGET = null;
+var requestsLeft;
+var refreshedClient;
+
+function startRequests() {
+    requestsLeft = 10;
+    refreshedClient = false;
+}
+
+function scFetch(url, options) {
+    if (!requestsLeft) throw new Error("SoundCloud request budget exhausted");
+    requestsLeft--;
+    return fetch(url, options);
+}
 
 var ERROR_KIND = {
     AUTH: "auth",
@@ -94,8 +106,9 @@ function timeLeft(until) {
 }
 
 function scrapeClientIdFromWeb(until) {
+    if (requestsLeft < 3) return null; // home, one asset and API retry
     try {
-        var rsp = fetch(SC_WEB_BASE, {
+        var rsp = scFetch(SC_WEB_BASE, {
             timeout: timeLeft(until),
             headers: {
                 "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
@@ -110,8 +123,8 @@ function scrapeClientIdFromWeb(until) {
             urls.push(m[0]);
         }
         // Inspect in reverse order (app/vendor scripts containing client_id are near the end)
-        for (var i = urls.length - 1; i >= 0 && i >= urls.length - 4; i--) {
-            var jsRsp = fetch(urls[i], {
+        for (var i = urls.length - 1; i >= 0 && i >= urls.length - 4 && requestsLeft > 1; i--) {
+            var jsRsp = scFetch(urls[i], {
                 timeout: timeLeft(until),
                 headers: {
                     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
@@ -180,9 +193,6 @@ function getClientId(forceFresh, until) {
 
 function fetchWithAuth(url, options, trackAuth) {
     options = options || {};
-    if (SC_ACTIVE_REQUEST_BUDGET && SC_ACTIVE_REQUEST_BUDGET.left <= 0) {
-        return { status: 429, ok: false, text: function () { return "request budget exhausted"; } };
-    }
     var headers = options.headers || {};
     headers["User-Agent"] = headers["User-Agent"] || "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
     headers["Referer"] = headers["Referer"] || (SC_WEB_BASE + "/");
@@ -197,11 +207,11 @@ function fetchWithAuth(url, options, trackAuth) {
         authedUrl += "&track_authorization=" + encodeURIComponent(trackAuth);
     }
 
-    if (SC_ACTIVE_REQUEST_BUDGET) SC_ACTIVE_REQUEST_BUDGET.left--;
-    var rsp = fetch(authedUrl, options);
+    var rsp = scFetch(authedUrl, options);
     // If 401 Unauthorized, client_id likely expired -> scrape fresh and retry once
     if (rsp.status === 401) {
-        if (SC_ACTIVE_REQUEST_BUDGET && SC_ACTIVE_REQUEST_BUDGET.left <= 0) return rsp;
+        if (refreshedClient || !requestsLeft) return rsp;
+        refreshedClient = true;
         localStorage.removeItem("sc:client_id");
         clientId = getClientId(true, until);
         var retryUrl = url + delimiter + "client_id=" + encodeURIComponent(clientId);
@@ -209,8 +219,7 @@ function fetchWithAuth(url, options, trackAuth) {
             retryUrl += "&track_authorization=" + encodeURIComponent(trackAuth);
         }
         if (until) options.timeout = timeLeft(until);
-        if (SC_ACTIVE_REQUEST_BUDGET) SC_ACTIVE_REQUEST_BUDGET.left--;
-        rsp = fetch(retryUrl, options);
+        rsp = scFetch(retryUrl, options);
     }
     // The built-in id has worked: remember it, as a scraped one already is.
     if (rsp.ok && clientId === FALLBACK_CLIENT_ID) saveClientId(clientId);
@@ -235,13 +244,21 @@ function isPlayableTrack(track) {
 // stubs in batches of 50 so every card has a title and a duration.
 function hydrateTrackStubs(rawTracks) {
     var stubIds = [];
+    var positions = [];
     for (var i = 0; i < rawTracks.length; i++) {
         var t = rawTracks[i];
-        if (t && t.id && !t.title && isPlayableTrack(t)) stubIds.push(String(t.id));
+        if (t && t.id && !t.title && isPlayableTrack(t)) {
+            positions.push(i);
+            stubIds.push(String(t.id));
+        }
     }
     if (!stubIds.length) return rawTracks;
     var full = {};
     for (var start = 0; start < stubIds.length; start += 50) {
+        if (!requestsLeft) {
+            rawTracks = rawTracks.slice(0, positions[start]);
+            break;
+        }
         var batch = stubIds.slice(start, start + 50);
         var rsp = fetchWithAuth(SC_API_BASE + "/tracks?ids=" + batch.join(","));
         var list = rsp && rsp.ok ? safeJsonParse(rsp.text()) : null;

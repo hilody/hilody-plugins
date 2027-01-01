@@ -14,6 +14,7 @@ var GENRES = [
 ];
 
 function execute(input) {
+    startRequests();
     input = input || {};
     var genre = trimText(input.input || input.query || "");
 

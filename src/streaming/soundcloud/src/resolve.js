@@ -1,6 +1,7 @@
 load("common.js");
 
 function execute(input) {
+    startRequests();
     input = input || {};
     var url = trimText(input.url || "");
     if (!url) {

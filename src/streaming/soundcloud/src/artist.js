@@ -1,6 +1,7 @@
 load("common.js");
 
 function execute(input) {
+    startRequests();
     input = input || {};
     var id = trimText(input.id || "");
     if (!id) {

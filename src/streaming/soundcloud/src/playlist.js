@@ -3,7 +3,7 @@ load("common.js");
 var SC_DETAIL_PAGE = 200;
 
 function execute(input) {
-    SC_ACTIVE_REQUEST_BUDGET = { left: 10 };
+    startRequests();
     input = input || {};
     var id = trimText(input.id || "");
     if (!id) {
@@ -43,8 +43,9 @@ function execute(input) {
 
     var tracks = [];
     var rawTracks = Array.isArray(json.tracks) ? json.tracks : [];
-    var nextOffset = offset + SC_DETAIL_PAGE < rawTracks.length ? offset + SC_DETAIL_PAGE : -1;
+    var total = rawTracks.length;
     rawTracks = hydrateTrackStubs(rawTracks.slice(offset, offset + SC_DETAIL_PAGE));
+    var nextOffset = offset + rawTracks.length < total ? offset + rawTracks.length : -1;
     for (var i = 0; i < rawTracks.length; i++) {
         var card = parseTrackCard(rawTracks[i]);
         if (card) tracks.push(card);

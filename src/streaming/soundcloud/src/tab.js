@@ -20,6 +20,7 @@ function playlistSearchUrl(offset) {
 }
 
 function execute(input) {
+    startRequests();
     input = input || {};
     var which = trimText(input.input || "trending") || "trending";
     var tab = TABS[which];

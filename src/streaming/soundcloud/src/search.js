@@ -84,7 +84,7 @@ function searchKind(filter, query, offset, limit, timeout) {
 // The unfiltered page's section of one more kind. Best effort: the songs stand without it.
 function extraSection(filter, layout, query, deadline) {
     var left = deadline - Date.now();
-    if (left < 1000) return null;
+    if (!requestsLeft || left < 1000) return null;
     try {
         var found = searchKind(filter, query, 0, 10, left);
         if (!found.failure && found.items.length) {
@@ -95,7 +95,7 @@ function extraSection(filter, layout, query, deadline) {
 }
 
 function execute(input) {
-    SC_ACTIVE_REQUEST_BUDGET = { left: 10 };
+    startRequests();
     input = input || {};
     var extraDeadline = Date.now() + EXTRA_UNTIL_MS;
     var query = trimText(input.query || "");

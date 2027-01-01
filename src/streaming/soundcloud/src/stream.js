@@ -35,7 +35,7 @@ function getStreamCandidates(transcodings) {
 }
 
 function execute(input) {
-    SC_ACTIVE_REQUEST_BUDGET = { left: 10 };
+    startRequests();
     input = input || {};
     var isFresh = false;
     var idParam = "";
@@ -132,7 +132,7 @@ function execute(input) {
     // 2. Try transcodings in priority order until a stream URL succeeds
     var playUrl = "";
     var chosen = null;
-    for (var i = 0; i < streamCandidates.length; i++) {
+    for (var i = 0; i < streamCandidates.length && requestsLeft; i++) {
         var cand = streamCandidates[i];
         var streamRsp = fetchWithAuth(cand.url, {}, trackAuth);
         if (streamRsp && streamRsp.ok) {
@@ -146,6 +146,7 @@ function execute(input) {
     }
 
     if (!playUrl || !chosen) {
+        if (!requestsLeft) return fail("SoundCloud request budget exhausted resolving audio", ERROR_KIND.UNAVAILABLE);
         return fail("Failed to obtain audio stream from SoundCloud", ERROR_KIND.UNAVAILABLE);
     }
 
@@ -195,6 +196,5 @@ function execute(input) {
         cacheSet(cacheKey, result, ttlMs);
     }
 
-    SC_ACTIVE_REQUEST_BUDGET = null;
     return Response.success(result);
 }
