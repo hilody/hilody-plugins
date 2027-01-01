@@ -5,6 +5,7 @@
  * Usage:
  *   node tools/check.js              # run offline suite (every group, without the checks in NETWORK)
  *   node tools/check.js ai-chat      # run a single group: ai-chat | translate | metadata | catalog | templates | lyrics | streaming
+ *   node tools/check.js plugin <slug>...  # the contract rules for these plugins only
  *   node tools/check.js all          # run all groups (includes live network checks in lyrics & streaming)
  */
 
@@ -85,6 +86,18 @@ const GROUPS = {
 };
 
 const targets = process.argv.slice(2);
+if (targets[0] === 'plugin') {
+  if (targets.length < 2) {
+    console.error('usage: node tools/check.js plugin <slug>...');
+    process.exit(2);
+  }
+  try {
+    run('node', ['tools/checks/catalog/check_packages.js', ...targets.slice(1)]);
+  } catch (e) {
+    process.exit(1);
+  }
+  process.exit(0);
+}
 const selected = targets.length === 0 || targets.includes('all') ? Object.keys(GROUPS) : targets;
 
 for (const entry of fs.readdirSync(path.join(TOOLS, 'checks'), { withFileTypes: true })) {

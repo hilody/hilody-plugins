@@ -12,9 +12,31 @@ SRC, DIST = ROOT / "src", ROOT / "dist"
 # file -> (repository name shown in the app, which entries it holds)
 CATALOGS = {
     "plugins.json": ("Hilody plugins", lambda e: True),
-    "plugins-basic.json": ("Hilody Plugins", lambda e: e["type"] != "streaming"),
-    "plugins-streaming.json": ("Hilody music sources", lambda e: e["type"] == "streaming"),
+    "plugins-basic.json": ("Hilody Plugins", lambda e: not plays_music(e)),
+    "plugins-streaming.json": ("Hilody music sources", lambda e: plays_music(e)),
 }
+
+# folder -> the scripts and "usesAi" every plugin in it has.
+FOLDERS = json.loads((ROOT / "tools" / "checks" / "catalog" / "folders.json").read_text(encoding="utf-8"))
+# Script names from before roles: one of them in a package means it was not (wholly) moved.
+OLD_NAMES = {"search", "stream", "lyrics", "song", "autocomplete", "resolve", "translate", "romanize",
+             "chat", "home", "genre", "album", "playlist", "artist", "related"}
+
+
+def plays_music(entry: dict) -> bool:
+    return any(name.startswith("music.") for name in entry["scripts"])
+
+
+def old_form(folder: str, manifest: dict) -> bool:
+    meta, scripts = manifest["metadata"], manifest["script"]
+    rule = FOLDERS[folder]
+    return (
+        "type" in meta
+        or "hosts" in meta
+        or bool(OLD_NAMES & set(scripts))
+        or not set(rule["scripts"]) <= set(scripts)
+        or (meta.get("usesAi") is True) != rule["usesAi"]
+    )
 
 # Built and checked like the others, but not offered in the catalogues: their songs cannot be played yet.
 HIDDEN = {"deezer", "genie", "jellyfin", "melon"}
@@ -39,37 +61,38 @@ def build_one(plugin_dir: pathlib.Path) -> dict:
         "name": meta["name"],
         "version": meta["version"],
         "apiVersion": meta.get("apiVersion", 1),
-        "type": meta["type"],
-        "hosts": meta.get("hosts", []),
+        "scripts": list(manifest["script"]),
         "path": f"dist/{slug}/plugin.zip",
     }
-    for key in ("author", "description", "languages"):
+    for key in ("usesAi", "features", "author", "description", "languages"):
         if key in meta:
             entry[key] = meta[key]
     if (plugin_dir / "icon.png").exists():
         (out / "icon.png").write_bytes((plugin_dir / "icon.png").read_bytes())
         entry["icon"] = f"dist/{slug}/icon.png"
-    if meta["type"] == "streaming" and "stream" not in manifest["script"]:
-        # A view-only source: older apps then ask for a newer Hilody instead of failing to install it.
-        entry["features"] = ["browse-only"]
     return entry
 
 
 def plugin_dirs() -> list[pathlib.Path]:
-    """Plugins sit in src/<type>/<slug>/; the type folder must match metadata.type."""
-    found = []
-    for type_dir in sorted(SRC.iterdir()) if SRC.exists() else []:
-        if not type_dir.is_dir():
+    """Plugins sit in src/<folder>/<slug>/. Stops before anything is written when one
+    of them is not in the current form: a catalogue never mixes the two."""
+    found, old = [], []
+    for folder in sorted(SRC.iterdir()) if SRC.exists() else []:
+        if not folder.is_dir():
             continue
-        for plugin_dir in sorted(type_dir.iterdir()):
+        for plugin_dir in sorted(folder.iterdir()):
             if (plugin_dir / "plugin.json").exists():
-                meta = json.loads((plugin_dir / "plugin.json").read_text(encoding="utf-8"))["metadata"]
-                if meta["type"] != type_dir.name:
-                    raise SystemExit(f"{plugin_dir}: type {meta['type']!r} is not its folder {type_dir.name!r}")
+                if folder.name not in FOLDERS:
+                    raise SystemExit(f"{folder}: not a plugin folder")
+                manifest = json.loads((plugin_dir / "plugin.json").read_text(encoding="utf-8"))
+                if old_form(folder.name, manifest):
+                    old.append(f"{folder.name}/{plugin_dir.name}")
                 # The build folder and the app's install id come from the slug alone.
                 if any(p.name == plugin_dir.name for p in found):
                     raise SystemExit(f"{plugin_dir}: another plugin type already has the slug {plugin_dir.name!r}")
                 found.append(plugin_dir)
+    if old:
+        raise SystemExit(f"{len(old)} plugin(s) not in the current form (node tools/check.js plugin <slug>): {', '.join(old)}")
     return sorted(found, key=lambda p: p.name)  # catalog order stays by slug
 
 

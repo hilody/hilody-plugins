@@ -1,0 +1,8 @@
+{
+  "ai-chat": { "scripts": ["chat.reply"], "usesAi": true },
+  "ai-translate": { "scripts": ["translate.lines"], "usesAi": true },
+  "lyrics": { "scripts": ["lyrics.search", "lyrics.get"], "usesAi": false },
+  "metadata": { "scripts": ["info.search"], "usesAi": false },
+  "streaming": { "scripts": ["music.search"], "usesAi": false },
+  "translate": { "scripts": ["translate.lines"], "usesAi": false }
+}
