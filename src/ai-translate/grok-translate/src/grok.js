@@ -117,7 +117,11 @@ function readFailure(res) {
     return { error: message, kind: 'rateLimited', retryAfterSec: retryAfter(res), nextKey: true };
   }
   if (badKey) return { error: message, kind: 'auth', nextKey: true };
-  return { error: message, kind: res.status === 400 ? 'invalidResponse' : 'server', retryable: res.status === 400 };
+  var detail = info.message || '';
+  var retryable = res.status === 400 && /\bmax_tokens\b/i.test(detail) &&
+    /too (?:large|high|many)|exceed|at most|maximum|less than|limit|out of range/i.test(detail) &&
+    !/context|prompt|input/i.test(detail);
+  return { error: message, kind: res.status === 400 ? 'invalidResponse' : 'server', retryable: retryable };
 }
 
 function retryAfter(res) {

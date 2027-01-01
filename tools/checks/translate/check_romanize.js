@@ -146,6 +146,23 @@ for (slug of SLUGS) {
     }
   });
 
+  if (slug === 'grok-translate') {
+    for (const [message, expected] of [
+      ['invalid model', [8192]],
+      ['max_tokens exceeds the maximum', [8192, 4096]],
+    ]) {
+      t('Grok 400 ' + message, () => {
+        const { calls, result } = run(slug, ja(SAKURA), {
+          config: { maxOutputTokens: 4096 },
+          replies: [makeResponse(400, { error: { message } }), model()],
+        });
+        assert.deepStrictEqual(calls.map(c => c.maxTokens), expected);
+        assert.strictEqual(expected.length === 1 ? result.kind : result.ok[0].text,
+          expected.length === 1 ? 'invalidResponse' : 'r0');
+      });
+    }
+  }
+
   t('a refused raised token limit is sent again once with the user limit', () => {
     const refused = makeResponse(400, { error: { message: 'max_tokens is too large' } });
     const config = { maxOutputTokens: 4096 };
