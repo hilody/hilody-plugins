@@ -63,6 +63,7 @@ function findAudio(videoId, visitor, preferLow, budget) {
     }
     var clients = [VISIONOS_CLIENT, ANDROID_VR_CLIENT, ANDROID_LEGACY_CLIENT];
     var lastError = null;
+    var lastKind = ERROR_KIND.UNSUPPORTED;
 
     for (var c = 0; c < clients.length && budget.left >= 2; c++) {
         budget.left--; // player, reserving one more for Range
@@ -90,9 +91,10 @@ function findAudio(videoId, visitor, preferLow, budget) {
             return failure("Sign-in required: " + reason, ERROR_KIND.AUTH);
         }
         if (status && status !== "OK") {
-            if (status === "UNPLAYABLE" || status === "ERROR" || /chặn|removed|unavailable/i.test(reason)) {
+            if (status === "GONE" || /chặn|removed|deleted|bị xo[áa]|no longer available|^video unavailable[.!]?$/i.test(reason)) {
                 return failure("Video unavailable: " + (reason || status), ERROR_KIND.UNAVAILABLE);
             }
+            if (status === "UNPLAYABLE" || status === "ERROR") lastKind = ERROR_KIND.UNAVAILABLE;
             lastError = "YouTube playback error: " + (reason || status);
             continue;
         }
@@ -108,7 +110,7 @@ function findAudio(videoId, visitor, preferLow, budget) {
         }
     }
 
-    return failure(lastError || "No playable audio stream found", ERROR_KIND.UNSUPPORTED);
+    return failure(lastError || "No playable audio stream found", lastKind);
 }
 
 function execute(input) {

@@ -22,6 +22,15 @@ function checkSessions(slug, prefix) {
     assert.strictEqual(got.calls.length, target === '28' ? 4 : 5);
     assert.strictEqual(got.calls.at(-1).options.headers.Range, 'bytes=98-99');
   }
+  let firstClient = true;
+  const incompatible = fresh(url => {
+    if (url.includes('/visitor_id')) return visitor;
+    if (!url.includes('/player')) return { status: 206 };
+    if (!firstClient) return audio;
+    firstClient = false;
+    return { json: { playabilityStatus: { status: 'ERROR', reason: 'Unsupported client' } } };
+  });
+  assert.ok(incompatible.result.ok, 'F1 client error must allow fallback');
   const missing = fresh(url => {
     if (url.includes('/visitor_id')) return { json: {} };
     if (url.includes('/embed/')) return { text: '{"VISITOR_DATA":"fallback"}' };
