@@ -7,8 +7,26 @@ const assert = require('assert');
 const vm = require('vm');
 const { runScript } = require('../../harness/source_harness');
 
+function assertStreamQuality(plugin, { id, oldKey, high, low, answer }) {
+  const { runScript } = require('../../harness/script_runner');
+  const initial = { [oldKey]: JSON.stringify({ e: 4e12, v: { url: 'https://old', bitrate: 1, expiresAtMs: 4e12 } }) };
+  const cacheStorage = require('../../../skills/hilody-plugin/scripts/run').createCacheStorage(initial);
+  const play = ([quality, bitrate], resolves) => {
+    const got = runScript(`streaming/${plugin}`, 'stream.js', { id }, answer, { config: { quality }, globals: { cacheStorage } });
+    assert.strictEqual(got.result.data.bitrate, bitrate, `${plugin}: bitrate at ${quality}`);
+    assert.strictEqual(got.calls.length > 0, resolves, `${plugin}: ${got.calls.length} requests at ${quality}`);
+  };
+  play(high, true);
+  assert.strictEqual(cacheStorage.getItem(oldKey), null, `${plugin}: the old entry is removed`);
+  play(high, false);
+  play(low, true);
+  play(low, false);
+  play(high, false);
+  console.log(`✓ ${plugin}: a stream link is kept per quality`);
+}
+
 // stream.js keeps a link per quality.
-require('../../harness/assert_stream_quality').assertStreamQuality('bilibili', {
+assertStreamQuality('bilibili', {
   id: 'BV1oM4m1X7QB',
   oldKey: 'bili:st:BV1oM4m1X7QB',
   high: ['highest', 128000],
@@ -19,14 +37,15 @@ require('../../harness/assert_stream_quality').assertStreamQuality('bilibili', {
 });
 pass(); // assertStreamQuality prints its own check mark.
 
-// Search result kinds: the app maps its chips to filters by a section's `more.filter` alone.
+// Each section kind maps to its declared filter.
 {
   const assert = require('assert');
   const { runScript } = require('../../harness/script_runner');
   const many = (n, make) => Array.from({ length: n }, (_, i) => make(i + 1));
   const shape = (data) => (data.sections || []).map((s) => [s.layout,
-    [...new Set(s.items.map((c) => c.kind))].join('+'), s.items.length, s.more ? s.more.filter : null]);
-  const chips = (data) => data.sections.filter((s) => s.more).map((s) => s.more.filter);
+    [...new Set(s.items.map((c) => c.kind))].join('+'), s.items.length, s.more ?? null]);
+  const chips = (data) => [...new Set(data.sections.map(s =>
+    data.filters.find(f => f.kind === s.items[0].kind).input))];
   const raw = {
     tracks: (i) => ({ bvid: `BV${i}`, title: `T${i}`, author: 'A' }),
     users: (i) => ({ mid: i, uname: `U${i}` }),
@@ -44,19 +63,19 @@ pass(); // assertStreamQuality prints its own check mark.
   };
   const search = (input, answer) => runScript('streaming/bilibili', 'search.js', input, answer);
   const run = (input, over) => search(input, serve(over));
-  const songs = ['list', 'track', 2, 'videos'];
+  const songs = ['list', 'track', 2, null];
   const top = ['top', 'track', 1, null];
 
   const all = run({ query: 'a' });
-  assert.deepStrictEqual(shape(all.result.data), [top, songs, ['shelf', 'artist', 10, 'users']]);
+  assert.deepStrictEqual(shape(all.result.data), [top, songs, ['shelf', 'artist', 10, null]]);
   assert.deepStrictEqual(chips(all.result.data), all.result.data.filters.map((f) => f.input));
   require('../../harness/assert_filter_kinds').assertFilterKinds(
     { videos: 'track', users: 'artist' },
     (filter) => run({ query: 'a', filter }).result.data);
-  assert.strictEqual(all.result.data.items.length, 3);
+  assert.strictEqual(all.result.data.sections.filter(s => s.items[0].kind === 'track').flatMap(s => s.items).length, 3);
   assert.strictEqual(all.calls.filter((c) => isApi(c.url)).length, 2);
   const one = run({ query: 'a' }, { tracks: many(1, raw.tracks) });
-  assert.deepStrictEqual(shape(one.result.data)[0], ['top', 'track', 1, 'videos']);
+  assert.deepStrictEqual(shape(one.result.data)[0], ['top', 'track', 1, null]);
   assert.strictEqual(chips(one.result.data).filter((f) => f === 'videos').length, 1);
 
   // A failed, refused, garbled or thrown extra search drops only its own sections.
@@ -104,7 +123,7 @@ pass(); // assertStreamQuality prints its own check mark.
     const got = run({ query: 'a', filter: 'users' });
     assert.deepStrictEqual(shape(got.result.data), [['list', 'artist', 12, null]]);
     assert.strictEqual(got.result.data.sections[0].title, 'Creators / Artists');
-    assert.deepStrictEqual(got.result.data.items, got.result.data.sections[0].items);
+    assert.strictEqual(got.result.data.items, undefined);
     assert.strictEqual(got.result.data.next, null);
     assert.strictEqual(got.calls.filter((c) => isApi(c.url)).length, 1);
     assert.strictEqual(run({ query: 'a', filter: 'users' }, { extra: { status: 500 } }).result.ok, false);
@@ -252,13 +271,10 @@ test('only b23.tv links that carry the video id are claimed', () => {
 // 1. Manifest structure check
 test('plugin.json structure and fields', () => {
   assert.strictEqual(manifest.metadata.apiVersion, 1);
-  assert.strictEqual(manifest.metadata.type, 'streaming');
   assert.strictEqual(manifest.metadata.name, 'Bilibili');
   assert.strictEqual(typeof manifest.metadata.version, 'number');
-  assert.ok(Array.isArray(manifest.metadata.hosts));
-  assert.ok(manifest.metadata.hosts.includes('api.bilibili.com'));
-  assert.strictEqual(manifest.script.search, 'search.js');
-  assert.strictEqual(manifest.script.stream, 'stream.js');
+  assert.strictEqual(manifest.script['music.search'], 'search.js');
+  assert.strictEqual(manifest.script['music.stream'], 'stream.js');
   assert.strictEqual(manifest.script.tab, 'tab.js');
   assert.ok(manifest.config && manifest.config.quality);
 });
@@ -375,13 +391,13 @@ test('search.js: offline search parsing, URL resolve, and pagination', () => {
   // 3b. Pasted Bilibili URL
   const urlRes = ctx.execute({ query: 'https://www.bilibili.com/video/BV1oM4m1X7QB' });
   assert.strictEqual(urlRes.status, 'ok');
-  assert.strictEqual(urlRes.data.items.length, 1);
-  assert.strictEqual(urlRes.data.items[0].id, 'BV1oM4m1X7QB');
+  assert.strictEqual(urlRes.data.sections.flatMap(s => s.items).length, 1);
+  assert.strictEqual(urlRes.data.sections.flatMap(s => s.items)[0].id, 'BV1oM4m1X7QB');
 
   // 3c. Search query with pagination token
   const searchRes = ctx.execute({ query: 'yoasobi' });
   assert.strictEqual(searchRes.status, 'ok');
-  assert.strictEqual(searchRes.data.items.length, 20);
+  assert.strictEqual(searchRes.data.sections.flatMap(s => s.items).length, 20);
   assert.strictEqual(searchRes.data.next, '2');
 });
 
@@ -705,7 +721,7 @@ liveTest('Live integration test: search and stream resolution', () => {
   // Search live videos
   const searchResult = runLive(runScript, 'search.js', { query: 'yoasobi' }, { pluginSlug: 'bilibili' });
   assert.strictEqual(searchResult.result.status, 'ok');
-  const items = searchResult.result.data.items;
+  const items = searchResult.result.data.sections.flatMap(s => s.items);
   assert.ok(items.length > 0, 'Live search should return at least 1 video');
   const firstVideo = items[0];
   assert.ok(firstVideo.id);
@@ -866,3 +882,22 @@ liveTest('search.js filters pass the app reader rules (unfiltered + each chip, 2
 });
 
 summary(passed => `\nAll ${passed} Bilibili tests passed successfully.`);
+
+test('the anonymous session survives a cold page cache and a full legacy store', () => {
+  const { runScript } = require('../../harness/script_runner');
+  const storage = { legacy: 'x'.repeat(65529) };
+  let starts = 0;
+  const answer = (url, options) => {
+    if (url === 'https://www.bilibili.com/') {
+      starts++;
+      return { headers: { 'set-cookie': 'buvid3=test' } };
+    }
+    assert.strictEqual(options.headers.Cookie, 'buvid3=test');
+    return { json: { code: 0, data: { result: { tag: [{ value: 'Rain' }] } } } };
+  };
+  for (const query of ['ra', 'rai']) {
+    const got = runScript('streaming/bilibili', 'autocomplete.js', { query }, answer, { storage });
+    assert.deepStrictEqual(got.result.data, ['Rain']);
+  }
+  assert.strictEqual(starts, 1);
+});

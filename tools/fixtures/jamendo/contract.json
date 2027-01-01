@@ -1,0 +1,1659 @@
+{
+  "cases": [
+    {
+      "script": "music.home",
+      "input": {}
+    },
+    {
+      "script": "music.genre",
+      "input": {}
+    },
+    {
+      "script": "music.lyrics",
+      "input": {
+        "id": "1214935"
+      },
+      "fake": [
+        {
+          "url": "format=json&id=1214935&include=lyrics%2Bmusicinfo&imagesize=600",
+          "body": {
+            "headers": {
+              "status": "success"
+            }
+          }
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "music.lyrics",
+      "input": {
+        "id": "999999999"
+      },
+      "fake": [
+        {
+          "url": "format=json&id=999999999&include=lyrics%2Bmusicinfo&imagesize=600",
+          "body": {
+            "headers": {
+              "status": "success"
+            },
+            "results": []
+          }
+        }
+      ],
+      "error": "unavailable"
+    },
+    {
+      "script": "music.suggest",
+      "input": {
+        "query": "love"
+      },
+      "fake": [
+        {
+          "url": "format=json&namesearch=love&limit=8&order=popularity_total&imagesize=600",
+          "body": {
+            "headers": {
+              "status": "success"
+            },
+            "results": [
+              {
+                "name": "Love Song",
+                "artist_name": "Jam Artist"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.link",
+      "input": {
+        "url": "https://www.jamendo.com/track/1214935"
+      },
+      "fake": [
+        {
+          "url": "format=json&id=1214935&imagesize=600",
+          "body": {
+            "headers": {
+              "status": "success"
+            },
+            "results": [
+              {
+                "id": "1214935",
+                "name": "Wish You Were Here",
+                "artist_name": "The.madpix.project",
+                "duration": 270
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "love"
+      },
+      "fake": [
+        {
+          "url": "format=json&namesearch=love&limit=20&offset=0&order=popularity_total&audioformat=mp32&imagesize=600",
+          "body": {
+            "headers": {
+              "status": "success"
+            },
+            "results": [
+              {
+                "id": "101",
+                "name": "Track A",
+                "artist_name": "Artist A",
+                "duration": 180
+              },
+              {
+                "id": "102",
+                "name": "Track B",
+                "artist_name": "Artist B",
+                "duration": 210
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "1214935"
+      },
+      "fake": [
+        {
+          "url": "format=json&id=1214935&audioformat=mp32&imagesize=600",
+          "body": {
+            "headers": {
+              "status": "success"
+            },
+            "results": [
+              {
+                "id": "1214935",
+                "name": "Wish You Were Here",
+                "audio": "https://prod-1.storage.jamendo.com/?trackid=1214935&format=mp32",
+                "audiodownload": "https://prod-1.storage.jamendo.com/download/track/1214935/mp32/"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.album",
+      "input": {
+        "id": "145774"
+      },
+      "fake": [
+        {
+          "url": "format=json&id=145774&imagesize=600",
+          "body": {
+            "headers": {
+              "status": "success"
+            },
+            "results": [
+              {
+                "id": "145774",
+                "name": "Wish You Were Here",
+                "artist_name": "The.madpix.project",
+                "tracks": [
+                  {
+                    "id": "1214935",
+                    "name": "Wish You Were Here",
+                    "duration": 270,
+                    "artist_name": "The.madpix.project",
+                    "album_name": "Wish You Were Here",
+                    "album_image": ""
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "more:chillout",
+        "next": "20"
+      },
+      "fake": [
+        {
+          "url": "format=json&fuzzytags=chillout&order=popularity_total&limit=20&offset=20&audioformat=mp32&imagesize=600",
+          "body": {
+            "headers": {
+              "status": "success"
+            },
+            "results": [
+              {
+                "id": 6000,
+                "name": "Jam Track P2 0",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/6000"
+              },
+              {
+                "id": 6001,
+                "name": "Jam Track P2 1",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/6001"
+              },
+              {
+                "id": 6002,
+                "name": "Jam Track P2 2",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/6002"
+              },
+              {
+                "id": 6003,
+                "name": "Jam Track P2 3",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/6003"
+              },
+              {
+                "id": 6004,
+                "name": "Jam Track P2 4",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/6004"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "new",
+        "next": "20"
+      },
+      "fake": [
+        {
+          "url": "format=json&order=releasedate_desc&limit=20&offset=20&audioformat=mp32&imagesize=600",
+          "body": {
+            "headers": {
+              "status": "success"
+            },
+            "results": [
+              {
+                "id": 6000,
+                "name": "Jam Track P2 0",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/6000"
+              },
+              {
+                "id": 6001,
+                "name": "Jam Track P2 1",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/6001"
+              },
+              {
+                "id": 6002,
+                "name": "Jam Track P2 2",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/6002"
+              },
+              {
+                "id": 6003,
+                "name": "Jam Track P2 3",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/6003"
+              },
+              {
+                "id": 6004,
+                "name": "Jam Track P2 4",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/6004"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "more:chillout"
+      },
+      "fake": [
+        {
+          "url": "format=json&fuzzytags=chillout&order=popularity_total&limit=20&offset=0&audioformat=mp32&imagesize=600",
+          "body": {
+            "headers": {
+              "status": "success"
+            },
+            "results": [
+              {
+                "id": 5000,
+                "name": "Jam Track 0",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5000"
+              },
+              {
+                "id": 5001,
+                "name": "Jam Track 1",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5001"
+              },
+              {
+                "id": 5002,
+                "name": "Jam Track 2",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5002"
+              },
+              {
+                "id": 5003,
+                "name": "Jam Track 3",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5003"
+              },
+              {
+                "id": 5004,
+                "name": "Jam Track 4",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5004"
+              },
+              {
+                "id": 5005,
+                "name": "Jam Track 5",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5005"
+              },
+              {
+                "id": 5006,
+                "name": "Jam Track 6",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5006"
+              },
+              {
+                "id": 5007,
+                "name": "Jam Track 7",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5007"
+              },
+              {
+                "id": 5008,
+                "name": "Jam Track 8",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5008"
+              },
+              {
+                "id": 5009,
+                "name": "Jam Track 9",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5009"
+              },
+              {
+                "id": 5010,
+                "name": "Jam Track 10",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5010"
+              },
+              {
+                "id": 5011,
+                "name": "Jam Track 11",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5011"
+              },
+              {
+                "id": 5012,
+                "name": "Jam Track 12",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5012"
+              },
+              {
+                "id": 5013,
+                "name": "Jam Track 13",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5013"
+              },
+              {
+                "id": 5014,
+                "name": "Jam Track 14",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5014"
+              },
+              {
+                "id": 5015,
+                "name": "Jam Track 15",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5015"
+              },
+              {
+                "id": 5016,
+                "name": "Jam Track 16",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5016"
+              },
+              {
+                "id": 5017,
+                "name": "Jam Track 17",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5017"
+              },
+              {
+                "id": 5018,
+                "name": "Jam Track 18",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5018"
+              },
+              {
+                "id": 5019,
+                "name": "Jam Track 19",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5019"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "trending",
+        "next": null
+      },
+      "fake": [
+        {
+          "url": "format=json&order=popularity_week&limit=20&offset=0&audioformat=mp32&imagesize=600",
+          "body": {
+            "headers": {
+              "status": "success"
+            },
+            "results": [
+              {
+                "id": 5000,
+                "name": "Jam Track 0",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5000"
+              },
+              {
+                "id": 5001,
+                "name": "Jam Track 1",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5001"
+              },
+              {
+                "id": 5002,
+                "name": "Jam Track 2",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5002"
+              },
+              {
+                "id": 5003,
+                "name": "Jam Track 3",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5003"
+              },
+              {
+                "id": 5004,
+                "name": "Jam Track 4",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5004"
+              },
+              {
+                "id": 5005,
+                "name": "Jam Track 5",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5005"
+              },
+              {
+                "id": 5006,
+                "name": "Jam Track 6",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5006"
+              },
+              {
+                "id": 5007,
+                "name": "Jam Track 7",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5007"
+              },
+              {
+                "id": 5008,
+                "name": "Jam Track 8",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5008"
+              },
+              {
+                "id": 5009,
+                "name": "Jam Track 9",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5009"
+              },
+              {
+                "id": 5010,
+                "name": "Jam Track 10",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5010"
+              },
+              {
+                "id": 5011,
+                "name": "Jam Track 11",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5011"
+              },
+              {
+                "id": 5012,
+                "name": "Jam Track 12",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5012"
+              },
+              {
+                "id": 5013,
+                "name": "Jam Track 13",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5013"
+              },
+              {
+                "id": 5014,
+                "name": "Jam Track 14",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5014"
+              },
+              {
+                "id": 5015,
+                "name": "Jam Track 15",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5015"
+              },
+              {
+                "id": 5016,
+                "name": "Jam Track 16",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5016"
+              },
+              {
+                "id": 5017,
+                "name": "Jam Track 17",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5017"
+              },
+              {
+                "id": 5018,
+                "name": "Jam Track 18",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5018"
+              },
+              {
+                "id": 5019,
+                "name": "Jam Track 19",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5019"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "discover"
+      },
+      "fake": [
+        {
+          "url": "format=json&order=popularity_week&limit=10&audioformat=mp32&imagesize=600",
+          "body": {
+            "headers": {
+              "status": "success"
+            },
+            "results": [
+              {
+                "id": 5000,
+                "name": "Jam Track 0",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5000"
+              },
+              {
+                "id": 5001,
+                "name": "Jam Track 1",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5001"
+              },
+              {
+                "id": 5002,
+                "name": "Jam Track 2",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5002"
+              },
+              {
+                "id": 5003,
+                "name": "Jam Track 3",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5003"
+              },
+              {
+                "id": 5004,
+                "name": "Jam Track 4",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5004"
+              },
+              {
+                "id": 5005,
+                "name": "Jam Track 5",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5005"
+              },
+              {
+                "id": 5006,
+                "name": "Jam Track 6",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5006"
+              },
+              {
+                "id": 5007,
+                "name": "Jam Track 7",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5007"
+              },
+              {
+                "id": 5008,
+                "name": "Jam Track 8",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5008"
+              },
+              {
+                "id": 5009,
+                "name": "Jam Track 9",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5009"
+              },
+              {
+                "id": 5010,
+                "name": "Jam Track 10",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5010"
+              },
+              {
+                "id": 5011,
+                "name": "Jam Track 11",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5011"
+              },
+              {
+                "id": 5012,
+                "name": "Jam Track 12",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5012"
+              },
+              {
+                "id": 5013,
+                "name": "Jam Track 13",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5013"
+              },
+              {
+                "id": 5014,
+                "name": "Jam Track 14",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5014"
+              },
+              {
+                "id": 5015,
+                "name": "Jam Track 15",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5015"
+              },
+              {
+                "id": 5016,
+                "name": "Jam Track 16",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5016"
+              },
+              {
+                "id": 5017,
+                "name": "Jam Track 17",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5017"
+              },
+              {
+                "id": 5018,
+                "name": "Jam Track 18",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5018"
+              },
+              {
+                "id": 5019,
+                "name": "Jam Track 19",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5019"
+              }
+            ]
+          }
+        },
+        {
+          "url": "format=json&fuzzytags=acoustic&order=popularity_month&limit=8&audioformat=mp32&imagesize=600",
+          "body": {
+            "headers": {
+              "status": "success"
+            },
+            "results": [
+              {
+                "id": 5000,
+                "name": "Jam Track 0",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5000"
+              },
+              {
+                "id": 5001,
+                "name": "Jam Track 1",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5001"
+              },
+              {
+                "id": 5002,
+                "name": "Jam Track 2",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5002"
+              },
+              {
+                "id": 5003,
+                "name": "Jam Track 3",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5003"
+              },
+              {
+                "id": 5004,
+                "name": "Jam Track 4",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5004"
+              },
+              {
+                "id": 5005,
+                "name": "Jam Track 5",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5005"
+              },
+              {
+                "id": 5006,
+                "name": "Jam Track 6",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5006"
+              },
+              {
+                "id": 5007,
+                "name": "Jam Track 7",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5007"
+              },
+              {
+                "id": 5008,
+                "name": "Jam Track 8",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5008"
+              },
+              {
+                "id": 5009,
+                "name": "Jam Track 9",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5009"
+              },
+              {
+                "id": 5010,
+                "name": "Jam Track 10",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5010"
+              },
+              {
+                "id": 5011,
+                "name": "Jam Track 11",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5011"
+              },
+              {
+                "id": 5012,
+                "name": "Jam Track 12",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5012"
+              },
+              {
+                "id": 5013,
+                "name": "Jam Track 13",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5013"
+              },
+              {
+                "id": 5014,
+                "name": "Jam Track 14",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5014"
+              },
+              {
+                "id": 5015,
+                "name": "Jam Track 15",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5015"
+              },
+              {
+                "id": 5016,
+                "name": "Jam Track 16",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5016"
+              },
+              {
+                "id": 5017,
+                "name": "Jam Track 17",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5017"
+              },
+              {
+                "id": 5018,
+                "name": "Jam Track 18",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5018"
+              },
+              {
+                "id": 5019,
+                "name": "Jam Track 19",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5019"
+              }
+            ]
+          }
+        },
+        {
+          "url": "format=json&fuzzytags=chillout&order=popularity_total&limit=8&audioformat=mp32&imagesize=600",
+          "body": {
+            "headers": {
+              "status": "success"
+            },
+            "results": [
+              {
+                "id": 5000,
+                "name": "Jam Track 0",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5000"
+              },
+              {
+                "id": 5001,
+                "name": "Jam Track 1",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5001"
+              },
+              {
+                "id": 5002,
+                "name": "Jam Track 2",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5002"
+              },
+              {
+                "id": 5003,
+                "name": "Jam Track 3",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5003"
+              },
+              {
+                "id": 5004,
+                "name": "Jam Track 4",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5004"
+              },
+              {
+                "id": 5005,
+                "name": "Jam Track 5",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5005"
+              },
+              {
+                "id": 5006,
+                "name": "Jam Track 6",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5006"
+              },
+              {
+                "id": 5007,
+                "name": "Jam Track 7",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5007"
+              },
+              {
+                "id": 5008,
+                "name": "Jam Track 8",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5008"
+              },
+              {
+                "id": 5009,
+                "name": "Jam Track 9",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5009"
+              },
+              {
+                "id": 5010,
+                "name": "Jam Track 10",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5010"
+              },
+              {
+                "id": 5011,
+                "name": "Jam Track 11",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5011"
+              },
+              {
+                "id": 5012,
+                "name": "Jam Track 12",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5012"
+              },
+              {
+                "id": 5013,
+                "name": "Jam Track 13",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5013"
+              },
+              {
+                "id": 5014,
+                "name": "Jam Track 14",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5014"
+              },
+              {
+                "id": 5015,
+                "name": "Jam Track 15",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5015"
+              },
+              {
+                "id": 5016,
+                "name": "Jam Track 16",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5016"
+              },
+              {
+                "id": 5017,
+                "name": "Jam Track 17",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5017"
+              },
+              {
+                "id": 5018,
+                "name": "Jam Track 18",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5018"
+              },
+              {
+                "id": 5019,
+                "name": "Jam Track 19",
+                "artist_name": "Jam Artist",
+                "album_name": "Jam Album",
+                "duration": "200",
+                "album_image": "https://usercontent.jamendo.com/cover.jpg",
+                "shareurl": "https://www.jamendo.com/track/5019"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.playlist",
+      "input": {
+        "id": "12"
+      },
+      "fake": [
+        {
+          "body": {
+            "headers": {
+              "status": "success"
+            },
+            "results": [
+              {
+                "id": "12",
+                "name": "River",
+                "tracks": [
+                  {
+                    "id": "1214935",
+                    "name": "Wish You Were Here",
+                    "artist_id": "12",
+                    "artist_name": "River",
+                    "duration": 123
+                  }
+                ]
+              }
+            ]
+          },
+          "url": "format=json&id=12&imagesize=600"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.artist",
+      "input": {
+        "id": "12"
+      },
+      "fake": [
+        {
+          "body": {
+            "headers": {
+              "status": "success"
+            },
+            "results": [
+              {
+                "id": "12",
+                "name": "River",
+                "tracks": [
+                  {
+                    "id": "1214935",
+                    "name": "Wish You Were Here",
+                    "artist_id": "12",
+                    "artist_name": "River",
+                    "duration": 123
+                  }
+                ]
+              }
+            ]
+          },
+          "url": "format=json&id=12&limit=30&order=popularity_total&audioformat=mp32&imagesize=600"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.related",
+      "input": {
+        "id": "101"
+      },
+      "fake": [
+        {
+          "body": {
+            "headers": {
+              "status": "success"
+            },
+            "results": [
+              {
+                "id": "101",
+                "name": "Wish You Were Here",
+                "artist_id": "12",
+                "artist_name": "River",
+                "duration": 123
+              }
+            ]
+          },
+          "url": "format=json&id=101&imagesize=600"
+        },
+        {
+          "body": {
+            "headers": {
+              "status": "success"
+            },
+            "results": [
+              {
+                "id": "1214935",
+                "name": "Wish You Were Here",
+                "artist_id": "12",
+                "artist_name": "River",
+                "duration": 123
+              }
+            ]
+          },
+          "url": "format=json&limit=15&order=popularity_total&audioformat=mp32&artist_id=12&imagesize=600"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.genre",
+      "input": {
+        "input": "rock"
+      },
+      "fake": [
+        {
+          "body": {
+            "headers": {
+              "status": "success"
+            },
+            "results": [
+              {
+                "id": "1214935",
+                "name": "Wish You Were Here",
+                "artist_id": "12",
+                "artist_name": "River",
+                "duration": 123
+              }
+            ]
+          },
+          "url": "format=json&fuzzytags=rock&limit=20&offset=0&order=popularity_total&audioformat=mp32&imagesize=600"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.lyrics",
+      "input": {
+        "id": "1214935"
+      },
+      "fake": [
+        {
+          "body": {
+            "headers": {
+              "status": "success"
+            },
+            "results": [
+              {
+                "id": "1214935",
+                "name": "Wish You Were Here",
+                "artist_id": "12",
+                "artist_name": "River",
+                "duration": 123,
+                "lyrics": "A quiet sky"
+              }
+            ]
+          },
+          "url": "format=json&id=1214935&include=lyrics%2Bmusicinfo&imagesize=600"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "new"
+      },
+      "fake": [
+        {
+          "body": {
+            "headers": {
+              "status": "success"
+            },
+            "results": [
+              {
+                "id": "1214935",
+                "name": "Wish You Were Here",
+                "artist_id": "12",
+                "artist_name": "River",
+                "duration": 123
+              }
+            ]
+          },
+          "url": "format=json&order=releasedate_desc&limit=20&offset=0&audioformat=mp32&imagesize=600"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "1214935"
+      },
+      "fake": [
+        {
+          "status": 401,
+          "url": "format=json&id=1214935&audioformat=mp32&imagesize=600"
+        }
+      ],
+      "config": null,
+      "error": "auth"
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "1214935"
+      },
+      "fake": [
+        {
+          "status": 500,
+          "url": "format=json&id=1214935&audioformat=mp32&imagesize=600"
+        }
+      ],
+      "config": null,
+      "error": "network"
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "1214935"
+      },
+      "fake": [
+        {
+          "body": {
+            "headers": {
+              "status": "success"
+            },
+            "results": [
+              {
+                "id": "1214935",
+                "name": "Wish You Were Here",
+                "artist_id": "12",
+                "artist_name": "River",
+                "duration": 123
+              }
+            ]
+          },
+          "url": "format=json&id=1214935&audioformat=mp32&imagesize=600"
+        }
+      ],
+      "config": null,
+      "error": "unsupported"
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "rain",
+        "filter": "rock"
+      },
+      "fake": [
+        {
+          "body": {
+            "headers": {
+              "status": "success"
+            },
+            "results": [
+              {
+                "id": "1214935",
+                "name": "Wish You Were Here",
+                "artist_id": "12",
+                "artist_name": "River",
+                "duration": 123
+              }
+            ]
+          },
+          "url": "format=json&namesearch=rain&limit=20&offset=0&order=popularity_total&audioformat=mp32&fuzzytags=rock&imagesize=600"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "rain",
+        "filter": "pop"
+      },
+      "fake": [
+        {
+          "body": {
+            "headers": {
+              "status": "success"
+            },
+            "results": [
+              {
+                "id": "1214935",
+                "name": "Wish You Were Here",
+                "artist_id": "12",
+                "artist_name": "River",
+                "duration": 123
+              }
+            ]
+          },
+          "url": "format=json&namesearch=rain&limit=20&offset=0&order=popularity_total&audioformat=mp32&fuzzytags=pop&imagesize=600"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "rain",
+        "filter": "electronic"
+      },
+      "fake": [
+        {
+          "body": {
+            "headers": {
+              "status": "success"
+            },
+            "results": [
+              {
+                "id": "1214935",
+                "name": "Wish You Were Here",
+                "artist_id": "12",
+                "artist_name": "River",
+                "duration": 123
+              }
+            ]
+          },
+          "url": "format=json&namesearch=rain&limit=20&offset=0&order=popularity_total&audioformat=mp32&fuzzytags=electronic&imagesize=600"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "rain",
+        "filter": "jazz"
+      },
+      "fake": [
+        {
+          "body": {
+            "headers": {
+              "status": "success"
+            },
+            "results": [
+              {
+                "id": "1214935",
+                "name": "Wish You Were Here",
+                "artist_id": "12",
+                "artist_name": "River",
+                "duration": 123
+              }
+            ]
+          },
+          "url": "format=json&namesearch=rain&limit=20&offset=0&order=popularity_total&audioformat=mp32&fuzzytags=jazz&imagesize=600"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "rain",
+        "filter": "acoustic"
+      },
+      "fake": [
+        {
+          "body": {
+            "headers": {
+              "status": "success"
+            },
+            "results": [
+              {
+                "id": "1214935",
+                "name": "Wish You Were Here",
+                "artist_id": "12",
+                "artist_name": "River",
+                "duration": 123
+              }
+            ]
+          },
+          "url": "format=json&namesearch=rain&limit=20&offset=0&order=popularity_total&audioformat=mp32&fuzzytags=acoustic&imagesize=600"
+        }
+      ],
+      "config": null
+    }
+  ]
+}

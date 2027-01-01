@@ -88,7 +88,7 @@ function execute(input) {
     }
 
     if (allVip && !s128 && !s320) {
-        return fail("Bài hát yêu cầu tài khoản NhacCuaTui VIP", ERROR_KIND.AUTH);
+        return fail("Bài hát yêu cầu tài khoản NhacCuaTui VIP", ERROR_KIND.RESTRICTED);
     }
 
     if (prefer128) {

@@ -1,0 +1,1105 @@
+{
+  "cases": [
+    {
+      "script": "music.home",
+      "input": {}
+    },
+    {
+      "script": "music.genre",
+      "input": {}
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "G0wyE",
+        "fresh": true
+      },
+      "fake": [
+        {
+          "url": "/v1/tracks/G0wyE/stream?app_name=Hilody",
+          "status": 403
+        }
+      ],
+      "error": "restricted"
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "G0wyE",
+        "fresh": true
+      },
+      "fake": [
+        {
+          "url": "/v1/tracks/G0wyE/stream?app_name=Hilody",
+          "status": 404
+        }
+      ],
+      "error": "unavailable"
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "a",
+        "filter": "users"
+      },
+      "fake": [
+        {
+          "url": "/v1/users/search?query=a&limit=20&offset=0&app_name=Hilody",
+          "status": 500
+        }
+      ],
+      "error": "network"
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "a",
+        "filter": "tracks"
+      },
+      "fake": [
+        {
+          "url": "/v1/tracks/search?query=a&limit=20&offset=0&app_name=Hilody",
+          "body": {
+            "data": [
+              {
+                "id": "t1",
+                "title": "T1",
+                "user": {
+                  "name": "A"
+                }
+              },
+              {
+                "id": "t2",
+                "title": "T2",
+                "user": {
+                  "name": "A"
+                }
+              },
+              {
+                "id": "t3",
+                "title": "T3",
+                "user": {
+                  "name": "A"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "a",
+        "next": "20"
+      },
+      "fake": [
+        {
+          "url": "/v1/tracks/search?query=a&limit=20&offset=20&app_name=Hilody",
+          "body": {
+            "data": [
+              {
+                "id": "t1",
+                "title": "T1",
+                "user": {
+                  "name": "A"
+                }
+              },
+              {
+                "id": "t2",
+                "title": "T2",
+                "user": {
+                  "name": "A"
+                }
+              },
+              {
+                "id": "t3",
+                "title": "T3",
+                "user": {
+                  "name": "A"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "https://audius.co/ShrivL/elastic-illusions"
+      },
+      "fake": [
+        {
+          "url": "/v1/resolve?url=https%3A%2F%2Faudius.co%2FShrivL%2Felastic-illusions&app_name=Hilody",
+          "body": {
+            "data": {
+              "id": "87GrbyW",
+              "title": "Elastic Illusions",
+              "user": {
+                "name": "ShrivL"
+              },
+              "duration": 231,
+              "permalink": "/ShrivL/elastic-illusions"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "playlists",
+        "next": null
+      },
+      "fake": [
+        {
+          "url": "/v1/playlists/trending?limit=20&offset=0&app_name=Hilody",
+          "body": {
+            "data": [
+              {
+                "id": "pl_1",
+                "playlist_name": "Hot Playlist",
+                "user": {
+                  "name": "Curator"
+                },
+                "permalink": "/curator/playlist/hot-playlist",
+                "playlist_contents": [
+                  {
+                    "track_id": 1
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "a",
+        "filter": "users"
+      },
+      "fake": [
+        {
+          "url": "/v1/users/search?query=a&limit=20&offset=0&app_name=Hilody",
+          "body": {
+            "data": [
+              {
+                "id": "u1",
+                "name": "U1"
+              },
+              {
+                "id": "u2",
+                "name": "U2"
+              },
+              {
+                "id": "u3",
+                "name": "U3"
+              },
+              {
+                "id": "u4",
+                "name": "U4"
+              },
+              {
+                "id": "u5",
+                "name": "U5"
+              },
+              {
+                "id": "u6",
+                "name": "U6"
+              },
+              {
+                "id": "u7",
+                "name": "U7"
+              },
+              {
+                "id": "u8",
+                "name": "U8"
+              },
+              {
+                "id": "u9",
+                "name": "U9"
+              },
+              {
+                "id": "u10",
+                "name": "U10"
+              },
+              {
+                "id": "u11",
+                "name": "U11"
+              },
+              {
+                "id": "u12",
+                "name": "U12"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "a",
+        "filter": "playlists"
+      },
+      "fake": [
+        {
+          "url": "/v1/playlists/search?query=a&limit=20&offset=0&app_name=Hilody",
+          "body": {
+            "data": [
+              {
+                "id": "p1",
+                "playlist_name": "P1"
+              },
+              {
+                "id": "p2",
+                "playlist_name": "P2"
+              },
+              {
+                "id": "p3",
+                "playlist_name": "P3"
+              },
+              {
+                "id": "p4",
+                "playlist_name": "P4"
+              },
+              {
+                "id": "p5",
+                "playlist_name": "P5"
+              },
+              {
+                "id": "p6",
+                "playlist_name": "P6"
+              },
+              {
+                "id": "p7",
+                "playlist_name": "P7"
+              },
+              {
+                "id": "p8",
+                "playlist_name": "P8"
+              },
+              {
+                "id": "p9",
+                "playlist_name": "P9"
+              },
+              {
+                "id": "p10",
+                "playlist_name": "P10"
+              },
+              {
+                "id": "p11",
+                "playlist_name": "P11"
+              },
+              {
+                "id": "p12",
+                "playlist_name": "P12"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "a",
+        "filter": "users",
+        "next": "20"
+      },
+      "fake": [
+        {
+          "url": "/v1/users/search?query=a&limit=20&offset=20&app_name=Hilody",
+          "body": {
+            "data": [
+              {
+                "id": "u1",
+                "name": "U1"
+              },
+              {
+                "id": "u2",
+                "name": "U2"
+              },
+              {
+                "id": "u3",
+                "name": "U3"
+              },
+              {
+                "id": "u4",
+                "name": "U4"
+              },
+              {
+                "id": "u5",
+                "name": "U5"
+              },
+              {
+                "id": "u6",
+                "name": "U6"
+              },
+              {
+                "id": "u7",
+                "name": "U7"
+              },
+              {
+                "id": "u8",
+                "name": "U8"
+              },
+              {
+                "id": "u9",
+                "name": "U9"
+              },
+              {
+                "id": "u10",
+                "name": "U10"
+              },
+              {
+                "id": "u11",
+                "name": "U11"
+              },
+              {
+                "id": "u12",
+                "name": "U12"
+              },
+              {
+                "id": "u13",
+                "name": "U13"
+              },
+              {
+                "id": "u14",
+                "name": "U14"
+              },
+              {
+                "id": "u15",
+                "name": "U15"
+              },
+              {
+                "id": "u16",
+                "name": "U16"
+              },
+              {
+                "id": "u17",
+                "name": "U17"
+              },
+              {
+                "id": "u18",
+                "name": "U18"
+              },
+              {
+                "id": "u19",
+                "name": "U19"
+              },
+              {
+                "id": "u20",
+                "name": "U20"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "underground",
+        "next": null
+      },
+      "fake": [
+        {
+          "url": "/v1/tracks/trending/underground?limit=20&offset=0&app_name=Hilody",
+          "body": {
+            "data": [
+              {
+                "id": "tr_0",
+                "title": "Track 0",
+                "user": {
+                  "name": "Artist"
+                },
+                "duration": 180,
+                "permalink": "/artist/track-0"
+              },
+              {
+                "id": "tr_1",
+                "title": "Track 1",
+                "user": {
+                  "name": "Artist"
+                },
+                "duration": 180,
+                "permalink": "/artist/track-1"
+              },
+              {
+                "id": "tr_2",
+                "title": "Track 2",
+                "user": {
+                  "name": "Artist"
+                },
+                "duration": 180,
+                "permalink": "/artist/track-2"
+              },
+              {
+                "id": "tr_3",
+                "title": "Track 3",
+                "user": {
+                  "name": "Artist"
+                },
+                "duration": 180,
+                "permalink": "/artist/track-3"
+              },
+              {
+                "id": "tr_4",
+                "title": "Track 4",
+                "user": {
+                  "name": "Artist"
+                },
+                "duration": 180,
+                "permalink": "/artist/track-4"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "a",
+        "filter": "playlists",
+        "next": "20"
+      },
+      "fake": [
+        {
+          "url": "/v1/playlists/search?query=a&limit=20&offset=20&app_name=Hilody",
+          "body": {
+            "data": [
+              {
+                "id": "p1",
+                "playlist_name": "P1"
+              },
+              {
+                "id": "p2",
+                "playlist_name": "P2"
+              },
+              {
+                "id": "p3",
+                "playlist_name": "P3"
+              },
+              {
+                "id": "p4",
+                "playlist_name": "P4"
+              },
+              {
+                "id": "p5",
+                "playlist_name": "P5"
+              },
+              {
+                "id": "p6",
+                "playlist_name": "P6"
+              },
+              {
+                "id": "p7",
+                "playlist_name": "P7"
+              },
+              {
+                "id": "p8",
+                "playlist_name": "P8"
+              },
+              {
+                "id": "p9",
+                "playlist_name": "P9"
+              },
+              {
+                "id": "p10",
+                "playlist_name": "P10"
+              },
+              {
+                "id": "p11",
+                "playlist_name": "P11"
+              },
+              {
+                "id": "p12",
+                "playlist_name": "P12"
+              },
+              {
+                "id": "p13",
+                "playlist_name": "P13"
+              },
+              {
+                "id": "p14",
+                "playlist_name": "P14"
+              },
+              {
+                "id": "p15",
+                "playlist_name": "P15"
+              },
+              {
+                "id": "p16",
+                "playlist_name": "P16"
+              },
+              {
+                "id": "p17",
+                "playlist_name": "P17"
+              },
+              {
+                "id": "p18",
+                "playlist_name": "P18"
+              },
+              {
+                "id": "p19",
+                "playlist_name": "P19"
+              },
+              {
+                "id": "p20",
+                "playlist_name": "P20"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "trending",
+        "next": null
+      },
+      "fake": [
+        {
+          "url": "/v1/tracks/trending?limit=20&offset=0&app_name=Hilody",
+          "body": {
+            "data": [
+              {
+                "id": "tr_0",
+                "title": "Track 0",
+                "user": {
+                  "name": "Artist"
+                },
+                "duration": 180,
+                "permalink": "/artist/track-0"
+              },
+              {
+                "id": "tr_1",
+                "title": "Track 1",
+                "user": {
+                  "name": "Artist"
+                },
+                "duration": 180,
+                "permalink": "/artist/track-1"
+              },
+              {
+                "id": "tr_2",
+                "title": "Track 2",
+                "user": {
+                  "name": "Artist"
+                },
+                "duration": 180,
+                "permalink": "/artist/track-2"
+              },
+              {
+                "id": "tr_3",
+                "title": "Track 3",
+                "user": {
+                  "name": "Artist"
+                },
+                "duration": 180,
+                "permalink": "/artist/track-3"
+              },
+              {
+                "id": "tr_4",
+                "title": "Track 4",
+                "user": {
+                  "name": "Artist"
+                },
+                "duration": 180,
+                "permalink": "/artist/track-4"
+              },
+              {
+                "id": "tr_5",
+                "title": "Track 5",
+                "user": {
+                  "name": "Artist"
+                },
+                "duration": 180,
+                "permalink": "/artist/track-5"
+              },
+              {
+                "id": "tr_6",
+                "title": "Track 6",
+                "user": {
+                  "name": "Artist"
+                },
+                "duration": 180,
+                "permalink": "/artist/track-6"
+              },
+              {
+                "id": "tr_7",
+                "title": "Track 7",
+                "user": {
+                  "name": "Artist"
+                },
+                "duration": 180,
+                "permalink": "/artist/track-7"
+              },
+              {
+                "id": "tr_8",
+                "title": "Track 8",
+                "user": {
+                  "name": "Artist"
+                },
+                "duration": 180,
+                "permalink": "/artist/track-8"
+              },
+              {
+                "id": "tr_9",
+                "title": "Track 9",
+                "user": {
+                  "name": "Artist"
+                },
+                "duration": 180,
+                "permalink": "/artist/track-9"
+              },
+              {
+                "id": "tr_10",
+                "title": "Track 10",
+                "user": {
+                  "name": "Artist"
+                },
+                "duration": 180,
+                "permalink": "/artist/track-10"
+              },
+              {
+                "id": "tr_11",
+                "title": "Track 11",
+                "user": {
+                  "name": "Artist"
+                },
+                "duration": 180,
+                "permalink": "/artist/track-11"
+              },
+              {
+                "id": "tr_12",
+                "title": "Track 12",
+                "user": {
+                  "name": "Artist"
+                },
+                "duration": 180,
+                "permalink": "/artist/track-12"
+              },
+              {
+                "id": "tr_13",
+                "title": "Track 13",
+                "user": {
+                  "name": "Artist"
+                },
+                "duration": 180,
+                "permalink": "/artist/track-13"
+              },
+              {
+                "id": "tr_14",
+                "title": "Track 14",
+                "user": {
+                  "name": "Artist"
+                },
+                "duration": 180,
+                "permalink": "/artist/track-14"
+              },
+              {
+                "id": "tr_15",
+                "title": "Track 15",
+                "user": {
+                  "name": "Artist"
+                },
+                "duration": 180,
+                "permalink": "/artist/track-15"
+              },
+              {
+                "id": "tr_16",
+                "title": "Track 16",
+                "user": {
+                  "name": "Artist"
+                },
+                "duration": 180,
+                "permalink": "/artist/track-16"
+              },
+              {
+                "id": "tr_17",
+                "title": "Track 17",
+                "user": {
+                  "name": "Artist"
+                },
+                "duration": 180,
+                "permalink": "/artist/track-17"
+              },
+              {
+                "id": "tr_18",
+                "title": "Track 18",
+                "user": {
+                  "name": "Artist"
+                },
+                "duration": 180,
+                "permalink": "/artist/track-18"
+              },
+              {
+                "id": "tr_19",
+                "title": "Track 19",
+                "user": {
+                  "name": "Artist"
+                },
+                "duration": 180,
+                "permalink": "/artist/track-19"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.album",
+      "input": {
+        "id": "PL123"
+      },
+      "fake": [
+        {
+          "body": {
+            "data": {
+              "playlist_name": "Tracks",
+              "user": {
+                "id": "A12bc",
+                "name": "River"
+              },
+              "id": "PL123"
+            }
+          },
+          "url": "/v1/playlists/PL123?app_name=Hilody"
+        },
+        {
+          "body": {
+            "data": [
+              {
+                "id": "G0wyE",
+                "title": "Rain",
+                "user": {
+                  "id": "A12bc",
+                  "name": "River"
+                },
+                "duration": 128
+              }
+            ]
+          },
+          "url": "/v1/playlists/PL123/tracks?app_name=Hilody"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.playlist",
+      "input": {
+        "id": "PL123"
+      },
+      "fake": [
+        {
+          "body": {
+            "data": {
+              "playlist_name": "Tracks",
+              "user": {
+                "id": "A12bc",
+                "name": "River"
+              },
+              "id": "PL123"
+            }
+          },
+          "url": "/v1/playlists/PL123?app_name=Hilody"
+        },
+        {
+          "body": {
+            "data": [
+              {
+                "id": "G0wyE",
+                "title": "Rain",
+                "user": {
+                  "id": "A12bc",
+                  "name": "River"
+                },
+                "duration": 128
+              }
+            ]
+          },
+          "url": "/v1/playlists/PL123/tracks?app_name=Hilody"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.artist",
+      "input": {
+        "id": "A12bc"
+      },
+      "fake": [
+        {
+          "body": {
+            "data": {
+              "id": "A12bc",
+              "name": "River"
+            }
+          },
+          "url": "/v1/users/A12bc?app_name=Hilody"
+        },
+        {
+          "body": {
+            "data": [
+              {
+                "id": "G0wyE",
+                "title": "Rain",
+                "user": {
+                  "id": "A12bc",
+                  "name": "River"
+                },
+                "duration": 128
+              }
+            ]
+          },
+          "url": "/v1/users/A12bc/tracks?limit=20&app_name=Hilody"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.genre",
+      "input": {
+        "input": "Rock"
+      },
+      "fake": [
+        {
+          "body": {
+            "data": [
+              {
+                "id": "G0wyE",
+                "title": "Rain",
+                "user": {
+                  "id": "A12bc",
+                  "name": "River"
+                },
+                "duration": 128
+              }
+            ]
+          },
+          "url": "/v1/tracks/trending?genre=Rock&limit=20&app_name=Hilody"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.suggest",
+      "input": {
+        "query": "rain"
+      },
+      "fake": [
+        {
+          "body": {
+            "data": [
+              {
+                "id": "G0wyE",
+                "title": "Rain",
+                "user": {
+                  "id": "A12bc",
+                  "name": "River"
+                },
+                "duration": 128
+              }
+            ]
+          },
+          "url": "/v1/tracks/search?query=rain&limit=5&app_name=Hilody"
+        },
+        {
+          "body": {
+            "data": [
+              {
+                "id": "A12bc",
+                "name": "River"
+              }
+            ]
+          },
+          "url": "/v1/users/search?query=rain&limit=5&app_name=Hilody"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.related",
+      "input": {
+        "id": "87GrbyW"
+      },
+      "fake": [
+        {
+          "body": {
+            "data": {
+              "genre": "Rock"
+            }
+          },
+          "url": "/v1/tracks/87GrbyW?app_name=Hilody"
+        },
+        {
+          "body": {
+            "data": [
+              {
+                "id": "G0wyE",
+                "title": "Rain",
+                "user": {
+                  "id": "A12bc",
+                  "name": "River"
+                },
+                "duration": 128
+              }
+            ]
+          },
+          "url": "/v1/tracks/trending?limit=20&app_name=Hilody&genre=Rock"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "G0wyE"
+      },
+      "fake": [
+        {
+          "status": 302,
+          "headers": {
+            "location": "https://creatornode.audius.co/content/abc"
+          },
+          "url": "/v1/tracks/G0wyE/stream?app_name=Hilody"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.link",
+      "input": {
+        "url": "https://audius.co/River/rain"
+      },
+      "fake": [
+        {
+          "body": {
+            "data": {
+              "id": "G0wyE",
+              "title": "Rain",
+              "user": {
+                "id": "A12bc",
+                "name": "River"
+              },
+              "duration": 128
+            }
+          },
+          "url": "/v1/resolve?url=https%3A%2F%2Faudius.co%2FRiver%2Frain&app_name=Hilody"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "trending",
+        "next": "20"
+      },
+      "fake": [
+        {
+          "body": {
+            "data": [
+              {
+                "id": "G0wyE",
+                "title": "Rain",
+                "user": {
+                  "id": "A12bc",
+                  "name": "River"
+                },
+                "duration": 128
+              }
+            ]
+          },
+          "url": "/v1/tracks/trending?limit=20&offset=20&app_name=Hilody"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "G0wyE"
+      },
+      "fake": [
+        {
+          "status": 401,
+          "url": "/v1/tracks/G0wyE/stream?app_name=Hilody"
+        }
+      ],
+      "config": null,
+      "error": "auth"
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "G0wyE"
+      },
+      "fake": [
+        {
+          "status": 204,
+          "url": "/v1/tracks/G0wyE/stream?app_name=Hilody"
+        },
+        {
+          "body": {
+            "data": {
+              "is_streamable": false
+            }
+          },
+          "url": "/v1/tracks/G0wyE?app_name=Hilody"
+        }
+      ],
+      "config": null,
+      "error": "unsupported"
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "G0wyE"
+      },
+      "fake": [
+        {
+          "status": 204,
+          "url": "/v1/tracks/G0wyE/stream?app_name=Hilody"
+        },
+        {
+          "body": {
+            "data": {
+              "is_stream_gated": true
+            }
+          },
+          "url": "/v1/tracks/G0wyE?app_name=Hilody"
+        }
+      ],
+      "config": null,
+      "error": "restricted"
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "G0wyE"
+      },
+      "fake": [
+        {
+          "status": 204,
+          "url": "/v1/tracks/G0wyE/stream?app_name=Hilody"
+        },
+        {
+          "body": {
+            "data": null
+          },
+          "url": "/v1/tracks/G0wyE?app_name=Hilody"
+        }
+      ],
+      "config": null,
+      "error": "invalidResponse"
+    }
+  ]
+}

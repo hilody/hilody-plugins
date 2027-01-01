@@ -1,22 +1,10 @@
 {
   "metadata": {
     "name": "NhacCuaTui",
-    "author": "Hilody Contributors",
+    "author": "hilody",
     "version": 22,
     "apiVersion": 1,
-    "type": "streaming",
     "description": "Nguồn phát âm thanh NhacCuaTui (MP3 128/320 kbps) cho Hilody. Hỗ trợ tìm kiếm, bảng xếp hạng Top 100, thể loại, radio gợi ý, playlist, nghệ sĩ và dán link NCT.",
-    "hosts": [
-      "graph.nhaccuatui.com",
-      "www.nhaccuatui.com",
-      "nhaccuatui.com",
-      "*.nct.vn",
-      "stream.nct.vn",
-      "a01.nct.vn",
-      "image-cdn.nct.vn",
-      "avatar-ex-swe.nixcdn.com",
-      "avatar-nct.nixcdn.com"
-    ],
     "regexp": "^https?:\\/\\/(?:(?:www|m)\\.)?nhaccuatui\\.com\\/(?:[^?#]*\\/)?(?:(?:song|playlist|artist)\\/[A-Za-z0-9]|bai-hat\\/[^\\/?#]+\\.[A-Za-z0-9]+\\.html|nghe-si-[^\\/?#]+\\.[A-Za-z0-9_-]+\\.html)",
     "webPage": "https://www.nhaccuatui.com/",
     "languages": [
@@ -24,17 +12,17 @@
     ]
   },
   "script": {
-    "search": "search.js",
-    "stream": "stream.js",
-    "lyrics": "lyrics.js",
-    "home": "home.js",
-    "genre": "genre.js",
-    "album": "album.js",
-    "playlist": "playlist.js",
-    "artist": "artist.js",
-    "related": "related.js",
-    "autocomplete": "autocomplete.js",
-    "resolve": "resolve.js",
+    "music.search": "search.js",
+    "music.stream": "stream.js",
+    "music.lyrics": "lyrics.js",
+    "music.home": "home.js",
+    "music.genre": "genre.js",
+    "music.album": "album.js",
+    "music.playlist": "playlist.js",
+    "music.artist": "artist.js",
+    "music.related": "related.js",
+    "music.suggest": "autocomplete.js",
+    "music.link": "resolve.js",
     "tab": "tab.js"
   },
   "config": {

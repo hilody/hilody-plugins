@@ -17,7 +17,7 @@ function kindSections(results) {
             position++;
             if (item.type === kind[0] && (position <= PAGE_SIZE || cards.length < 10)) cards.push(card);
         }
-        if (cards.length) sections.push({ title: kind[1], layout: kind[2], items: cards, more: { filter: kind[3] } });
+        if (cards.length) sections.push({ title: kind[1], layout: kind[2], items: cards });
     });
     return sections;
 }
@@ -49,7 +49,6 @@ function execute(input) {
             sections: [
                 { title: "Direct Link", layout: "list", items: [directCard] }
             ],
-            items: [directCard],
             next: null
         });
     }
@@ -107,32 +106,31 @@ function execute(input) {
         pageResult = {
             filters: filters,
             sections: pagedItems.length ? [{ title: "Albums", layout: "list", items: pagedItems }] : [],
-            items: pagedItems,
             next: nextCursor
         };
     } else if (filter === "artist") {
         pageResult = {
             filters: filters,
             sections: pagedItems.length ? [{ title: "Artists / Labels", layout: "list", items: pagedItems }] : [],
-            items: pagedItems,
             next: nextCursor
         };
     } else if (!offset) {
         pageResult = {
             filters: filters,
             sections: kindSections(rawResults),
-            items: pagedItems,
             next: nextCursor
         };
     } else {
         pageResult = {
             filters: filters,
             sections: pagedItems.length ? [{ title: "Bandcamp Results", layout: "list", items: pagedItems }] : [],
-            items: pagedItems,
             next: nextCursor
         };
     }
 
+    if (pageResult.sections && !pageResult.sections.length) {
+        pageResult = { filters: filters, items: [], next: null };
+    }
     cacheSet(cacheKey, pageResult, 60000);
     return Response.success(pageResult);
 }

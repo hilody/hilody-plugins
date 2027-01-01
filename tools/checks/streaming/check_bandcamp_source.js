@@ -6,26 +6,27 @@ const { test, liveTest, pass, summary } = createTests();
 const assert = require('assert');
 const vm = require('vm');
 
-// Search result kinds: the app maps its chips to filters by a section's `more.filter` alone.
+// Each section kind maps to its declared filter.
 {
   const assert = require('assert');
   const { runScript } = require('../../harness/script_runner');
   const many = (n, make) => Array.from({ length: n }, (_, i) => make(i + 1));
   const shape = (data) => (data.sections || []).map((s) => [s.layout,
-    [...new Set(s.items.map((c) => c.kind))].join('+'), s.items.length, s.more ? s.more.filter : null]);
-  const chips = (data) => data.sections.filter((s) => s.more).map((s) => s.more.filter);
+    [...new Set(s.items.map((c) => c.kind))].join('+'), s.items.length, s.more ?? null]);
+  const chips = (data) => [...new Set(data.sections.map(s =>
+    data.filters.find(f => f.kind === s.items[0].kind).input))];
   const hit = (type) => (i) => ({ type, id: i, name: `${type}${i}`, band_name: 'A', url: `https://a.bandcamp.com/${type}/${i}` });
   // The first page is all tracks: albums and artists sit further down, a fan last.
   const results = [...many(25, hit('t')), ...many(12, hit('a')), ...many(12, hit('b')), hit('f')(1)];
   const run = (input, list = results) => runScript('streaming/bandcamp-source', 'search.js', input, () => ({ json: { results: list } }));
 
   const all = run({ query: 'a' });
-  assert.deepStrictEqual(shape(all.result.data), [['list', 'track', 20, 'track'], ['list', 'album', 10, 'album'], ['shelf', 'artist', 10, 'artist']]);
+  assert.deepStrictEqual(shape(all.result.data), [['list', 'track', 20, null], ['list', 'album', 10, null], ['shelf', 'artist', 10, null]]);
   assert.deepStrictEqual(chips(all.result.data), all.result.data.filters.map((f) => f.input));
   require('../../harness/assert_filter_kinds').assertFilterKinds(
     { track: 'track', album: 'album', artist: 'artist' },
     (filter) => run({ query: 'a', filter }).result.data);
-  assert.strictEqual(all.result.data.items.length, 20);
+  assert.strictEqual(all.result.data.sections.filter(s => s.items[0].kind === 'track').flatMap(s => s.items).length, 20);
   assert.strictEqual(all.result.data.next, '20');
   assert.strictEqual(all.calls.length, 1);
   assert.deepStrictEqual(chips(run({ query: 'a' }, [hit('b')(1)]).result.data), ['artist']);
@@ -47,7 +48,7 @@ const vm = require('vm');
     const seen = new Set(first.sections.flatMap((s) => s.items).map((c) => c.webUrl));
     for (let next = first.next; next;) {
       const page = run({ query: 'a', next }, list).result.data;
-      page.items.forEach((c) => seen.add(c.webUrl));
+      page.sections[0].items.forEach((c) => seen.add(c.webUrl));
       next = page.next;
     }
     assert.deepStrictEqual(list.filter((r) => r.type !== 'f' && !seen.has(r.url)), []);
@@ -63,9 +64,9 @@ const vm = require('vm');
   for (const filter of ['album', 'artist']) {
     const list = many(25, hit(filter === 'album' ? 'a' : 'b'));
     const page = run({ query: 'a', filter }, list).result.data;
-    assert.deepStrictEqual([page.items.length, page.next], [20, '20']);
+    assert.deepStrictEqual([page.sections[0].items.length, page.next], [20, '20']);
     const after = run({ query: 'a', filter, next: page.next }, list).result.data;
-    assert.deepStrictEqual([after.items.length, after.items[0].title, after.next], [5, `${list[20].type}21`, null]);
+    assert.deepStrictEqual([after.sections[0].items.length, after.sections[0].items[0].title, after.next], [5, `${list[20].type}21`, null]);
   }
   pass('search: one section per chip, chips and pages unchanged');
 }
@@ -109,23 +110,19 @@ const autocompleteCode = fs.readFileSync(path.join(pluginDir, 'src', 'autocomple
 // 1. Manifest structure check
 test('plugin.json structure and fields', () => {
   assert.strictEqual(manifest.metadata.apiVersion, 1);
-  assert.strictEqual(manifest.metadata.type, 'streaming');
   assert.strictEqual(manifest.metadata.name, 'Bandcamp');
   assert.strictEqual(typeof manifest.metadata.version, 'number');
-  assert.ok(Array.isArray(manifest.metadata.hosts));
-  assert.ok(manifest.metadata.hosts.includes('bandcamp.com'));
-  assert.ok(manifest.metadata.hosts.includes('t4.bcbits.com'));
-  assert.strictEqual(manifest.script.search, 'search.js');
-  assert.strictEqual(manifest.script.stream, 'stream.js');
-  assert.strictEqual(manifest.script.playlist, 'playlist.js');
-  assert.strictEqual(manifest.script.album, 'album.js');
-  assert.strictEqual(manifest.script.artist, 'artist.js');
-  assert.strictEqual(manifest.script.related, 'related.js');
-  assert.strictEqual(manifest.script.home, 'home.js');
+  assert.strictEqual(manifest.script['music.search'], 'search.js');
+  assert.strictEqual(manifest.script['music.stream'], 'stream.js');
+  assert.strictEqual(manifest.script['music.playlist'], 'playlist.js');
+  assert.strictEqual(manifest.script['music.album'], 'album.js');
+  assert.strictEqual(manifest.script['music.artist'], 'artist.js');
+  assert.strictEqual(manifest.script['music.related'], 'related.js');
+  assert.strictEqual(manifest.script['music.home'], 'home.js');
   assert.strictEqual(manifest.script.tab, 'tab.js');
-  assert.strictEqual(manifest.script.genre, 'genre.js');
-  assert.strictEqual(manifest.script.resolve, 'resolve.js');
-  assert.strictEqual(manifest.script.autocomplete, 'autocomplete.js');
+  assert.strictEqual(manifest.script['music.genre'], 'genre.js');
+  assert.strictEqual(manifest.script['music.link'], 'resolve.js');
+  assert.strictEqual(manifest.script['music.suggest'], 'autocomplete.js');
 });
 
 // 2. Unit tests for common helpers & tralbum extraction
@@ -167,7 +164,7 @@ test('stream.js: audio stream extraction, referer and expire timestamp', () => {
       if (f === 'common.js') vm.runInContext(commonCode, ctx);
     },
     localConfig: { getItem: () => null },
-    cacheStorage: null,
+    cacheStorage: require('../../../skills/hilody-plugin/scripts/run').createCacheStorage(),
     localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
     fetch: (url) => {
       return {
@@ -205,7 +202,7 @@ test('search.js: offline search parsing for Bandcamp autocomplete API', () => {
       if (f === 'common.js') vm.runInContext(commonCode, ctx);
     },
     localConfig: { getItem: () => null },
-    cacheStorage: null,
+    cacheStorage: require('../../../skills/hilody-plugin/scripts/run').createCacheStorage(),
     localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
     fetch: (url) => {
       return {
@@ -228,10 +225,10 @@ test('search.js: offline search parsing for Bandcamp autocomplete API', () => {
 
   const res = ctx.execute({ query: 'chill' });
   assert.strictEqual(res.status, 'ok');
-  assert.strictEqual(res.data.items.length, 2);
-  assert.strictEqual(res.data.items[0].kind, 'track');
-  assert.strictEqual(res.data.items[0].title, 'Lofi Beat');
-  assert.strictEqual(res.data.items[1].kind, 'album');
+  assert.strictEqual(res.data.sections.flatMap(s => s.items).length, 2);
+  assert.strictEqual(res.data.sections.flatMap(s => s.items)[0].kind, 'track');
+  assert.strictEqual(res.data.sections.flatMap(s => s.items)[0].title, 'Lofi Beat');
+  assert.strictEqual(res.data.sections.flatMap(s => s.items)[1].kind, 'album');
 
   // upgradeBandcampArtworkUrl (album/track adds a + _10, artist keeps no a + _10, png/jpg, non-matching, missing)
   assert.strictEqual(
@@ -274,7 +271,7 @@ test('album.js & playlist.js multi-track parsing from HTML', () => {
       if (f === 'common.js') vm.runInContext(commonCode, ctx);
     },
     localConfig: { getItem: () => null },
-    cacheStorage: null,
+    cacheStorage: require('../../../skills/hilody-plugin/scripts/run').createCacheStorage(),
     localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
     fetch: (url) => {
       return {
@@ -292,9 +289,9 @@ test('album.js & playlist.js multi-track parsing from HTML', () => {
 
   const res = ctx.execute({ id: 'https://star.bandcamp.com/album/ep-2026' });
   assert.strictEqual(res.status, 'ok');
-  assert.strictEqual(res.data.title, 'EP 2026');
-  assert.strictEqual(res.data.items.length, 2);
-  assert.strictEqual(res.data.items[0].durationMs, 120000);
+  assert.strictEqual(res.data.info.title, 'EP 2026');
+  assert.strictEqual(res.data.tracks.length, 2);
+  assert.strictEqual(res.data.tracks[0].durationMs, 120000);
 });
 
 // 6. resolve.js URL routing
@@ -313,7 +310,7 @@ test('resolve.js: detects Bandcamp URL and resolves unified metadata', () => {
       if (f === 'common.js') vm.runInContext(commonCode, ctx);
     },
     localConfig: { getItem: () => null },
-    cacheStorage: null,
+    cacheStorage: require('../../../skills/hilody-plugin/scripts/run').createCacheStorage(),
     localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
     fetch: (url) => {
       return {
@@ -344,7 +341,7 @@ test('autocomplete.js returns an array of strings, as the app reader requires', 
   });
   assert.ok(Array.isArray(found.result.data));
   assert.deepStrictEqual(Array.from(found.result.data), ['Lofi Nights', 'Sleepy Band']);
-  const cached = run({ query: 'lofi' }, { initialStorage: found.storage, mockFetch: () => { throw new Error('cached'); } });
+  const cached = run({ query: 'lofi' }, { initialCacheStorage: found.cacheStorage, mockFetch: () => { throw new Error('cached'); } });
   assert.deepStrictEqual(Array.from(cached.result.data), ['Lofi Nights', 'Sleepy Band']);
   const failed = run({ query: 'lofi' }, { mockFetch: () => ({ status: 500, ok: false }) });
   const short = run({ query: 'a' }, { mockFetch: () => { throw new Error('no fetch'); } });
@@ -508,3 +505,11 @@ liveTest('lyrics.js live: Made-up track URL -> error (HTTP 404), never null', ()
 });
 
 summary(passed => `\nAll ${passed} unit tests passed for Bandcamp!`);
+
+test('artist lookup posts the requested band number', () => {
+  const { runScript } = require('../../harness/script_runner');
+  const { calls } = runScript('streaming/bandcamp-source', 'artist.js', { id: '42' },
+    () => ({ json: { name: 'River', results: [] } }));
+  assert.strictEqual(calls[0].options.method, 'POST');
+  assert.deepStrictEqual(JSON.parse(calls[0].options.body), { band_id: 42 });
+});

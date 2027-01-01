@@ -82,6 +82,7 @@ function jamendoGet(endpoint, params) {
 
     if (!res.ok) {
         var msg = "Jamendo API HTTP " + res.status;
+        if (res.status === 401) return { failure: Response.error(msg, { kind: ERROR_KIND.AUTH }) };
         if (res.status === 429) {
             return { failure: Response.error("Jamendo rate limit exceeded (HTTP 429)", { kind: ERROR_KIND.NETWORK, retryAfterSec: 5 }) };
         }
@@ -102,22 +103,11 @@ function jamendoGet(endpoint, params) {
     return { res: res, json: json };
 }
 
-// Storage helpers (Quota-safe < 64 KiB)
+// Storage helpers (best effort)
 var CACHE_PREFIX = "jm:";
 
-function getStorage() {
-    if (typeof cacheStorage !== "undefined" && cacheStorage) {
-        return cacheStorage;
-    }
-    if (typeof localStorage !== "undefined" && localStorage) {
-        return localStorage;
-    }
-    return null;
-}
-
 function cacheGet(key) {
-    var store = getStorage();
-    if (!store) return null;
+    var store = cacheStorage;
     try {
         var raw = store.getItem(CACHE_PREFIX + key);
         if (!raw) return null;
@@ -133,8 +123,7 @@ function cacheGet(key) {
 }
 
 function cacheSet(key, value, ttlMs) {
-    var store = getStorage();
-    if (!store) return;
+    var store = cacheStorage;
     try {
         var entry = {
             v: value,
@@ -197,14 +186,14 @@ function parseJamendoTrack(t) {
         kind: "track",
         id: rawId,
         title: title,
-        artists: artist ? [{ id: String(t.artist_id || ""), title: artist }] : [],
+        artists: artist ? [{ id: String(t.artist_id || "") || undefined, title: artist }] : [],
         artworkUrl: artworkUrl,
         webUrl: t.shareurl || ("https://www.jamendo.com/track/" + rawId)
     };
     if (artist) card.artist = artist;
     if (album) {
-        card.album = album;
-        if (t.album_id) card.albums = [{ id: String(t.album_id), title: album }];
+        card.album = { title: album };
+        if (t.album_id) card.album.id = String(t.album_id);
     }
     if (durationSec > 0) card.durationMs = durationSec * 1000;
     return card;

@@ -71,11 +71,12 @@ function execute(input) {
         }
     });
 
+    if (rsp.status === 401) return fail("Audius HTTP 401", ERROR_KIND.AUTH);
     if (rsp.status === 400) {
         return fail("Invalid Audius track ID: " + trackId, ERROR_KIND.UNAVAILABLE);
     }
     if (rsp.status === 403) {
-        return fail("This track is gated (NFT or USDC purchase required)", ERROR_KIND.AUTH);
+        return fail("This track is gated (NFT or USDC purchase required)", ERROR_KIND.RESTRICTED);
     }
     if (rsp.status === 404) {
         return fail("Audius track does not exist or has been removed", ERROR_KIND.UNAVAILABLE);
@@ -99,6 +100,7 @@ function execute(input) {
                 "User-Agent": "Hilody/0.1.0 (+https://github.com/hilody/hilody)"
             }
         });
+        if (detailRsp.status === 401) return fail("Audius HTTP 401", ERROR_KIND.AUTH);
         if (detailRsp.status === 404) {
             return fail("Audius track info not found: " + trackId, ERROR_KIND.UNAVAILABLE);
         }
@@ -108,7 +110,7 @@ function execute(input) {
             return fail("Failed to read Audius track data", ERROR_KIND.INVALID_RESPONSE);
         }
         if (trackObj.is_stream_gated) {
-            return fail("This track requires payment or access permissions", ERROR_KIND.AUTH);
+            return fail("This track requires payment or access permissions", ERROR_KIND.RESTRICTED);
         }
         if (trackObj.is_streamable === false) {
             return fail("This track is not available for streaming", ERROR_KIND.UNSUPPORTED);

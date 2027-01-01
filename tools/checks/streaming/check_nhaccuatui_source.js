@@ -6,8 +6,26 @@ const { test, liveTest, pass, summary } = createTests();
 const assert = require('assert');
 const vm = require('vm');
 
+function assertStreamQuality(plugin, { id, oldKey, high, low, answer }) {
+  const { runScript } = require('../../harness/script_runner');
+  const initial = { [oldKey]: JSON.stringify({ e: 4e12, v: { url: 'https://old', bitrate: 1, expiresAtMs: 4e12 } }) };
+  const cacheStorage = require('../../../skills/hilody-plugin/scripts/run').createCacheStorage(initial);
+  const play = ([quality, bitrate], resolves) => {
+    const got = runScript(`streaming/${plugin}`, 'stream.js', { id }, answer, { config: { quality }, globals: { cacheStorage } });
+    assert.strictEqual(got.result.data.bitrate, bitrate, `${plugin}: bitrate at ${quality}`);
+    assert.strictEqual(got.calls.length > 0, resolves, `${plugin}: ${got.calls.length} requests at ${quality}`);
+  };
+  play(high, true);
+  assert.strictEqual(cacheStorage.getItem(oldKey), null, `${plugin}: the old entry is removed`);
+  play(high, false);
+  play(low, true);
+  play(low, false);
+  play(high, false);
+  console.log(`✓ ${plugin}: a stream link is kept per quality`);
+}
+
 // stream.js keeps a link per quality.
-require('../../harness/assert_stream_quality').assertStreamQuality('nhaccuatui-source', {
+assertStreamQuality('nhaccuatui-source', {
   id: 'CTCrPh2Yblky',
   oldKey: 'nct:st:CTCrPh2Yblky',
   high: ['320 kbps', 320000],
@@ -63,23 +81,19 @@ test('a failed fresh request evicts the stale link for that quality', () => {
 // 1. Manifest structure check
 test('plugin.json structure and fields', () => {
   assert.strictEqual(manifest.metadata.apiVersion, 1);
-  assert.strictEqual(manifest.metadata.type, 'streaming');
   assert.strictEqual(manifest.metadata.name, 'NhacCuaTui');
   assert.strictEqual(typeof manifest.metadata.version, 'number');
-  assert.ok(Array.isArray(manifest.metadata.hosts));
-  assert.ok(manifest.metadata.hosts.includes('graph.nhaccuatui.com'));
-  assert.ok(manifest.metadata.hosts.includes('stream.nct.vn'));
-  assert.strictEqual(manifest.script.search, 'search.js');
-  assert.strictEqual(manifest.script.stream, 'stream.js');
-  assert.strictEqual(manifest.script.playlist, 'playlist.js');
-  assert.strictEqual(manifest.script.album, 'album.js');
-  assert.strictEqual(manifest.script.artist, 'artist.js');
-  assert.strictEqual(manifest.script.related, 'related.js');
-  assert.strictEqual(manifest.script.home, 'home.js');
+  assert.strictEqual(manifest.script['music.search'], 'search.js');
+  assert.strictEqual(manifest.script['music.stream'], 'stream.js');
+  assert.strictEqual(manifest.script['music.playlist'], 'playlist.js');
+  assert.strictEqual(manifest.script['music.album'], 'album.js');
+  assert.strictEqual(manifest.script['music.artist'], 'artist.js');
+  assert.strictEqual(manifest.script['music.related'], 'related.js');
+  assert.strictEqual(manifest.script['music.home'], 'home.js');
   assert.strictEqual(manifest.script.tab, 'tab.js');
-  assert.strictEqual(manifest.script.genre, 'genre.js');
-  assert.strictEqual(manifest.script.resolve, 'resolve.js');
-  assert.strictEqual(manifest.script.autocomplete, 'autocomplete.js');
+  assert.strictEqual(manifest.script['music.genre'], 'genre.js');
+  assert.strictEqual(manifest.script['music.link'], 'resolve.js');
+  assert.strictEqual(manifest.script['music.suggest'], 'autocomplete.js');
   assert.ok(manifest.config && manifest.config.quality);
 });
 
@@ -181,7 +195,7 @@ test('stream.js: audio stream extraction, quality selector, and expire timestamp
       if (f === 'common.js') vm.runInContext(commonCode, ctx);
     },
     localConfig: { getItem: () => '320 kbps' },
-    cacheStorage: null,
+    cacheStorage: require('../../../skills/hilody-plugin/scripts/run').createCacheStorage(),
     localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
     fetch: (url) => {
       if (url.includes('/song/detail/CTCrPh2Yblky')) {
@@ -229,7 +243,7 @@ test('search.js: offline search parsing for all categories and filters', () => {
       if (f === 'common.js') vm.runInContext(commonCode, ctx);
     },
     localConfig: { getItem: () => null },
-    cacheStorage: null,
+    cacheStorage: require('../../../skills/hilody-plugin/scripts/run').createCacheStorage(),
     localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
     fetch: (url) => {
       if (url.includes('/search/all')) {
@@ -261,7 +275,7 @@ test('search.js: offline search parsing for all categories and filters', () => {
   assert.strictEqual(res.data.sections[0].title, 'Bài hát');
   assert.strictEqual(res.data.sections[1].title, 'Danh sách phát');
   assert.strictEqual(res.data.sections[2].title, 'Nghệ sĩ');
-  assert.strictEqual(res.data.items.length, 3);
+  assert.strictEqual(res.data.sections.flatMap(s => s.items).length, 3);
 });
 
 // 5. playlist.js & album.js verification
@@ -278,7 +292,7 @@ test('playlist.js and album.js parsing', () => {
       if (f === 'common.js') vm.runInContext(commonCode, ctx);
     },
     localConfig: { getItem: () => null },
-    cacheStorage: null,
+    cacheStorage: require('../../../skills/hilody-plugin/scripts/run').createCacheStorage(),
     localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
     fetch: (url) => {
       if (url.includes('/playlist/detail/1704876910JwGr')) {
@@ -310,8 +324,8 @@ test('playlist.js and album.js parsing', () => {
   vm.runInContext(playlistCode, ctx);
   const pRes = ctx.execute({ id: '1704876910JwGr' });
   assert.strictEqual(pRes.status, 'ok');
-  assert.strictEqual(pRes.data.title, 'Top 100 Pop');
-  assert.strictEqual(pRes.data.items.length, 1);
+  assert.strictEqual(pRes.data.info.title, 'Top 100 Pop');
+  assert.strictEqual(pRes.data.tracks.length, 1);
 
   // Test album.js
   vm.runInContext(albumCode, ctx);
@@ -335,7 +349,7 @@ test('related.js parsing', () => {
       if (f === 'common.js') vm.runInContext(commonCode, ctx);
     },
     localConfig: { getItem: () => null },
-    cacheStorage: null,
+    cacheStorage: require('../../../skills/hilody-plugin/scripts/run').createCacheStorage(),
     localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
     fetch: (url) => {
       if (url.includes('/song/similar/CTCrPh2Yblky')) {
@@ -475,7 +489,7 @@ test('cards carry one artists entry per person, each with its own key', () => {
   const one = plain(ctx.parseTrackCard({ key: 'k', name: 'T', artistName: 'GREY D', artistId: 154648 }));
   assert.deepStrictEqual(one.artists, [{ id: '154648', title: 'GREY D' }]);
   const unknown = plain(ctx.parsePlaylistCard({ key: 'p', name: 'P', artistName: 'A, B', listArtist: [], artistId: 1 }));
-  assert.deepStrictEqual(unknown.artists, [{ id: '', title: 'A, B' }]);
+  assert.deepStrictEqual(unknown.artists, [{ title: 'A, B' }]);
 });
 
 test('artist names match whole entries of the line, not parts of another name', () => {
@@ -538,7 +552,7 @@ test('artist.js attaches shelf more and tab.js pages artist-albums', () => {
       Response: mockResponse,
       load: () => {},
       localConfig: { getItem: () => null },
-      cacheStorage: null,
+      cacheStorage: require('../../../skills/hilody-plugin/scripts/run').createCacheStorage(),
       localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
       fetch: (url, opts) => {
         const q = (opts && opts.queries) || {};
@@ -587,6 +601,7 @@ test('artist.js takes the name and picture from the artist, not from the songs',
   const run = (id, songs, detail) => {
     const answer = (body) => ({ status: 200, header: () => null, json: () => body });
     const ctx = {
+      cacheStorage: require("../../../skills/hilody-plugin/scripts/run").createCacheStorage(),
       Response: { success: (data) => ({ data }), error: (msg, opts) => ({ error: { msg, ...opts } }) },
       fetch: (url) => {
         if (url.includes('/artist/song/')) return answer(songs.length ? { code: 0, data: songs } : { code: 224 });
@@ -639,7 +654,7 @@ test('resolve.js parses NhacCuaTui URLs', () => {
       if (f === 'common.js') vm.runInContext(commonCode, ctx);
     },
     localConfig: { getItem: () => null },
-    cacheStorage: null,
+    cacheStorage: require('../../../skills/hilody-plugin/scripts/run').createCacheStorage(),
     localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
     fetch: (url) => {
       if (url.includes('/song/detail/CTCrPh2Yblky')) {
@@ -697,7 +712,6 @@ test('regexp takes only the links resolve.js can open', () => {
     'https://nhaccuatui.com.example.com/song/CTCrPh2Yblky',
   ];
   for (const url of others) assert.ok(!pattern.test(url), `should not match ${url}`);
-  assert.ok(manifest.metadata.hosts.includes(new URL(manifest.metadata.webPage).host));
 });
 
 test('autocomplete.js returns names, nothing for no match, and an error when the site fails', () => {
@@ -708,7 +722,7 @@ test('autocomplete.js returns names, nothing for no match, and an error when the
         error: (m, o) => ({ status: 'scriptError', message: m, opts: o }),
       },
       load: () => {},
-      cacheStorage: null,
+      cacheStorage: require('../../../skills/hilody-plugin/scripts/run').createCacheStorage(),
       localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
       fetch: () => ({ header: () => null, ...response }),
     });

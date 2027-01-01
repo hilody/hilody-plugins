@@ -27,7 +27,6 @@ function execute(input) {
             sections: [
                 { title: "Direct Link", layout: "list", items: [directCard] }
             ],
-            items: [directCard],
             next: null
         });
     }
@@ -85,10 +84,12 @@ function execute(input) {
             sections: items.length ? [
                 { title: "Tracks", layout: "list", items: items }
             ] : [],
-            items: items,
             next: nextCursor
         };
 
+    if (pageResult.sections && !pageResult.sections.length) {
+        pageResult = { filters: filters, items: [], next: null };
+    }
     cacheSet(cacheKey, pageResult, 60000);
     return Response.success(pageResult);
 }

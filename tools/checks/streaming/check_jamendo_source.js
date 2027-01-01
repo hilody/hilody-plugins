@@ -50,22 +50,19 @@ const autocompleteCode = fs.readFileSync(path.join(pluginDir, 'src', 'autocomple
 // 1. Manifest structure check
 test('plugin.json structure and fields', () => {
   assert.strictEqual(manifest.metadata.apiVersion, 1);
-  assert.strictEqual(manifest.metadata.type, 'streaming');
   assert.strictEqual(manifest.metadata.name, 'Jamendo Music');
   assert.strictEqual(typeof manifest.metadata.version, 'number');
-  assert.ok(Array.isArray(manifest.metadata.hosts));
-  assert.ok(manifest.metadata.hosts.includes('api.jamendo.com'));
-  assert.strictEqual(manifest.script.search, 'search.js');
-  assert.strictEqual(manifest.script.stream, 'stream.js');
-  assert.strictEqual(manifest.script.playlist, 'playlist.js');
-  assert.strictEqual(manifest.script.album, 'album.js');
-  assert.strictEqual(manifest.script.artist, 'artist.js');
-  assert.strictEqual(manifest.script.related, 'related.js');
-  assert.strictEqual(manifest.script.home, 'home.js');
+  assert.strictEqual(manifest.script['music.search'], 'search.js');
+  assert.strictEqual(manifest.script['music.stream'], 'stream.js');
+  assert.strictEqual(manifest.script['music.playlist'], 'playlist.js');
+  assert.strictEqual(manifest.script['music.album'], 'album.js');
+  assert.strictEqual(manifest.script['music.artist'], 'artist.js');
+  assert.strictEqual(manifest.script['music.related'], 'related.js');
+  assert.strictEqual(manifest.script['music.home'], 'home.js');
   assert.strictEqual(manifest.script.tab, 'tab.js');
-  assert.strictEqual(manifest.script.genre, 'genre.js');
-  assert.strictEqual(manifest.script.resolve, 'resolve.js');
-  assert.strictEqual(manifest.script.autocomplete, 'autocomplete.js');
+  assert.strictEqual(manifest.script['music.genre'], 'genre.js');
+  assert.strictEqual(manifest.script['music.link'], 'resolve.js');
+  assert.strictEqual(manifest.script['music.suggest'], 'autocomplete.js');
   assert.ok(manifest.config && manifest.config.audioQuality);
   assert.ok(manifest.config && manifest.config.clientId);
 });
@@ -147,7 +144,7 @@ test('stream.js: stream URL and audio quality selection', () => {
       if (f === 'common.js') vm.runInContext(commonCode, ctx);
     },
     localConfig: { getItem: (k) => k === 'audioQuality' ? 'mp32' : null },
-    cacheStorage: null,
+    cacheStorage: require('../../../skills/hilody-plugin/scripts/run').createCacheStorage(),
     localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
     fetch: (url) => {
       if (url.includes('/tracks/')) {
@@ -201,7 +198,7 @@ test('search.js: offline search parsing and filters', () => {
       if (f === 'common.js') vm.runInContext(commonCode, ctx);
     },
     localConfig: { getItem: () => null },
-    cacheStorage: null,
+    cacheStorage: require('../../../skills/hilody-plugin/scripts/run').createCacheStorage(),
     localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
     fetch: (url) => {
       return {
@@ -225,8 +222,8 @@ test('search.js: offline search parsing and filters', () => {
 
   const res = ctx.execute({ query: 'love' });
   assert.strictEqual(res.status, 'ok');
-  assert.strictEqual(res.data.items.length, 2);
-  assert.strictEqual(res.data.items[0].id, '101');
+  assert.strictEqual(res.data.sections[0].items.length, 2);
+  assert.strictEqual(res.data.sections[0].items[0].id, '101');
   assert.strictEqual(res.data.filters.length, 5);
   assert.ok(res.data.filters.every((f) => typeof f.input === 'string' && f.input.length > 0 && typeof f.title === 'string' && f.title.length > 0));
 });
@@ -245,7 +242,7 @@ test('album.js & playlist.js multi-track parsing', () => {
       if (f === 'common.js') vm.runInContext(commonCode, ctx);
     },
     localConfig: { getItem: () => null },
-    cacheStorage: null,
+    cacheStorage: require('../../../skills/hilody-plugin/scripts/run').createCacheStorage(),
     localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
     fetch: (url) => {
       return {
@@ -273,9 +270,9 @@ test('album.js & playlist.js multi-track parsing', () => {
 
   const res = ctx.execute({ id: '145774' });
   assert.strictEqual(res.status, 'ok');
-  assert.strictEqual(res.data.title, 'Wish You Were Here');
-  assert.strictEqual(res.data.items.length, 1);
-  assert.strictEqual(res.data.items[0].id, '1214935');
+  assert.strictEqual(res.data.info.title, 'Wish You Were Here');
+  assert.strictEqual(res.data.tracks.length, 1);
+  assert.strictEqual(res.data.tracks[0].id, '1214935');
 });
 
 // 6. resolve.js URL routing
@@ -292,7 +289,7 @@ test('resolve.js: detects Jamendo URL and returns unified metadata', () => {
       if (f === 'common.js') vm.runInContext(commonCode, ctx);
     },
     localConfig: { getItem: () => null },
-    cacheStorage: null,
+    cacheStorage: require('../../../skills/hilody-plugin/scripts/run').createCacheStorage(),
     localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
     fetch: (url) => {
       return {
@@ -331,7 +328,7 @@ test('autocomplete.js returns an array of strings, as the app reader requires', 
   });
   assert.ok(Array.isArray(found.result.data));
   assert.deepStrictEqual(Array.from(found.result.data), ['Love Song', 'Jam Artist']);
-  const cached = run({ query: 'love' }, { initialStorage: found.storage, mockFetch: () => { throw new Error('cached'); } });
+  const cached = run({ query: 'love' }, { initialCacheStorage: found.cacheStorage, mockFetch: () => { throw new Error('cached'); } });
   assert.deepStrictEqual(Array.from(cached.result.data), ['Love Song', 'Jam Artist']);
   const failed = run({ query: 'love' }, { mockFetch: () => ({ status: 500, ok: false }) });
   const short = run({ query: 'a' }, { mockFetch: () => { throw new Error('no fetch'); } });

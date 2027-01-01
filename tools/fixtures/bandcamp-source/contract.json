@@ -1,0 +1,1750 @@
+{
+  "cases": [
+    {
+      "script": "music.home",
+      "input": {}
+    },
+    {
+      "script": "music.genre",
+      "input": {}
+    },
+    {
+      "script": "music.lyrics",
+      "input": {
+        "id": "c418.bandcamp.com/track/sweden"
+      },
+      "fake": [
+        {
+          "url": "/track/sweden",
+          "body": "<html><body>challenge</body></html>"
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "music.suggest",
+      "input": {
+        "query": "lofi"
+      },
+      "fake": [
+        {
+          "url": "/api/fuzzysearch/2/app_autocomplete?q=lofi",
+          "body": {
+            "results": [
+              {
+                "name": "Lofi Nights",
+                "band_name": "Sleepy Band"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "a"
+      },
+      "fake": [
+        {
+          "url": "/api/fuzzysearch/2/app_autocomplete?q=a",
+          "body": {
+            "results": [
+              {
+                "type": "b",
+                "id": 1,
+                "name": "b1",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/1"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.lyrics",
+      "input": {
+        "id": "carseatheadrest.bandcamp.com/album/twin-fantasy#9999999999"
+      },
+      "fake": [
+        {
+          "url": "/album/twin-fantasy",
+          "body": "<script data-tralbum=\"{&quot;trackinfo&quot;:[{&quot;id&quot;:1661928256,&quot;title&quot;:&quot;My Boy&quot;}]}\"></script>"
+        }
+      ],
+      "error": "unavailable"
+    },
+    {
+      "script": "music.link",
+      "input": {
+        "url": "https://solo.bandcamp.com/track/solo-single"
+      },
+      "fake": [
+        {
+          "url": "/track/solo-single",
+          "body": "<div data-tralbum=\"{&quot;current&quot;:{&quot;title&quot;:&quot;Solo Single&quot;},&quot;artist&quot;:&quot;Solo Artist&quot;,&quot;trackinfo&quot;:[{&quot;id&quot;:77,&quot;title&quot;:&quot;Solo Single&quot;,&quot;duration&quot;:205}]}\"></div>"
+        }
+      ]
+    },
+    {
+      "script": "music.album",
+      "input": {
+        "id": "https://star.bandcamp.com/album/ep-2026"
+      },
+      "fake": [
+        {
+          "url": "/album/ep-2026",
+          "body": "<div data-tralbum=\"{&quot;current&quot;:{&quot;title&quot;:&quot;EP 2026&quot;},&quot;artist&quot;:&quot;Indie Star&quot;,&quot;art_id&quot;:5555,&quot;trackinfo&quot;:[{&quot;id&quot;:1,&quot;title&quot;:&quot;Intro&quot;,&quot;duration&quot;:120},{&quot;id&quot;:2,&quot;title&quot;:&quot;Outro&quot;,&quot;duration&quot;:180}]}\"></div>"
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "lofi"
+      },
+      "fake": [
+        {
+          "url": "/api/fuzzysearch/2/app_autocomplete?q=lofi",
+          "body": {
+            "results": [
+              {
+                "type": "a",
+                "name": "Lofi Album",
+                "band_name": "Chill Beats",
+                "url": "chillbeats.bandcamp.com/album/lofi-album",
+                "img": "https://f4.bcbits.com/img/a1.jpg",
+                "band_id": 11
+              },
+              {
+                "type": "t",
+                "name": "Lofi Loop",
+                "band_name": "Chill Beats",
+                "url": "chillbeats.bandcamp.com/track/lofi-loop",
+                "img": "https://f4.bcbits.com/img/a2.jpg",
+                "band_id": 11
+              },
+              {
+                "type": "b",
+                "name": "Artist Only",
+                "band_name": "Chill Beats",
+                "url": "chillbeats.bandcamp.com",
+                "band_id": 11
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "synthwave"
+      },
+      "fake": [
+        {
+          "url": "/api/fuzzysearch/2/app_autocomplete?q=synthwave",
+          "body": {
+            "results": [
+              {
+                "type": "a",
+                "name": "Lofi Album",
+                "band_name": "Chill Beats",
+                "url": "chillbeats.bandcamp.com/album/lofi-album",
+                "img": "https://f4.bcbits.com/img/a1.jpg",
+                "band_id": 11
+              },
+              {
+                "type": "t",
+                "name": "Lofi Loop",
+                "band_name": "Chill Beats",
+                "url": "chillbeats.bandcamp.com/track/lofi-loop",
+                "img": "https://f4.bcbits.com/img/a2.jpg",
+                "band_id": 11
+              },
+              {
+                "type": "b",
+                "name": "Artist Only",
+                "band_name": "Chill Beats",
+                "url": "chillbeats.bandcamp.com",
+                "band_id": 11
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "game"
+      },
+      "fake": [
+        {
+          "url": "/api/fuzzysearch/2/app_autocomplete?q=game%20soundtrack",
+          "body": {
+            "results": [
+              {
+                "type": "a",
+                "name": "Lofi Album",
+                "band_name": "Chill Beats",
+                "url": "chillbeats.bandcamp.com/album/lofi-album",
+                "img": "https://f4.bcbits.com/img/a1.jpg",
+                "band_id": 11
+              },
+              {
+                "type": "t",
+                "name": "Lofi Loop",
+                "band_name": "Chill Beats",
+                "url": "chillbeats.bandcamp.com/track/lofi-loop",
+                "img": "https://f4.bcbits.com/img/a2.jpg",
+                "band_id": 11
+              },
+              {
+                "type": "b",
+                "name": "Artist Only",
+                "band_name": "Chill Beats",
+                "url": "chillbeats.bandcamp.com",
+                "band_id": 11
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "a",
+        "filter": "album"
+      },
+      "fake": [
+        {
+          "url": "/api/fuzzysearch/2/app_autocomplete?q=a",
+          "body": {
+            "results": [
+              {
+                "type": "a",
+                "id": 1,
+                "name": "a1",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/1"
+              },
+              {
+                "type": "a",
+                "id": 2,
+                "name": "a2",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/2"
+              },
+              {
+                "type": "a",
+                "id": 3,
+                "name": "a3",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/3"
+              },
+              {
+                "type": "a",
+                "id": 4,
+                "name": "a4",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/4"
+              },
+              {
+                "type": "a",
+                "id": 5,
+                "name": "a5",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/5"
+              },
+              {
+                "type": "a",
+                "id": 6,
+                "name": "a6",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/6"
+              },
+              {
+                "type": "a",
+                "id": 7,
+                "name": "a7",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/7"
+              },
+              {
+                "type": "a",
+                "id": 8,
+                "name": "a8",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/8"
+              },
+              {
+                "type": "a",
+                "id": 9,
+                "name": "a9",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/9"
+              },
+              {
+                "type": "a",
+                "id": 10,
+                "name": "a10",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/10"
+              },
+              {
+                "type": "a",
+                "id": 11,
+                "name": "a11",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/11"
+              },
+              {
+                "type": "a",
+                "id": 12,
+                "name": "a12",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/12"
+              },
+              {
+                "type": "a",
+                "id": 13,
+                "name": "a13",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/13"
+              },
+              {
+                "type": "a",
+                "id": 14,
+                "name": "a14",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/14"
+              },
+              {
+                "type": "a",
+                "id": 15,
+                "name": "a15",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/15"
+              },
+              {
+                "type": "a",
+                "id": 16,
+                "name": "a16",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/16"
+              },
+              {
+                "type": "a",
+                "id": 17,
+                "name": "a17",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/17"
+              },
+              {
+                "type": "a",
+                "id": 18,
+                "name": "a18",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/18"
+              },
+              {
+                "type": "a",
+                "id": 19,
+                "name": "a19",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/19"
+              },
+              {
+                "type": "a",
+                "id": 20,
+                "name": "a20",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/20"
+              },
+              {
+                "type": "a",
+                "id": 21,
+                "name": "a21",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/21"
+              },
+              {
+                "type": "a",
+                "id": 22,
+                "name": "a22",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/22"
+              },
+              {
+                "type": "a",
+                "id": 23,
+                "name": "a23",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/23"
+              },
+              {
+                "type": "a",
+                "id": 24,
+                "name": "a24",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/24"
+              },
+              {
+                "type": "a",
+                "id": 25,
+                "name": "a25",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/25"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "a",
+        "filter": "album",
+        "next": "20"
+      },
+      "fake": [
+        {
+          "url": "/api/fuzzysearch/2/app_autocomplete?q=a",
+          "body": {
+            "results": [
+              {
+                "type": "a",
+                "id": 1,
+                "name": "a1",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/1"
+              },
+              {
+                "type": "a",
+                "id": 2,
+                "name": "a2",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/2"
+              },
+              {
+                "type": "a",
+                "id": 3,
+                "name": "a3",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/3"
+              },
+              {
+                "type": "a",
+                "id": 4,
+                "name": "a4",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/4"
+              },
+              {
+                "type": "a",
+                "id": 5,
+                "name": "a5",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/5"
+              },
+              {
+                "type": "a",
+                "id": 6,
+                "name": "a6",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/6"
+              },
+              {
+                "type": "a",
+                "id": 7,
+                "name": "a7",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/7"
+              },
+              {
+                "type": "a",
+                "id": 8,
+                "name": "a8",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/8"
+              },
+              {
+                "type": "a",
+                "id": 9,
+                "name": "a9",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/9"
+              },
+              {
+                "type": "a",
+                "id": 10,
+                "name": "a10",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/10"
+              },
+              {
+                "type": "a",
+                "id": 11,
+                "name": "a11",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/11"
+              },
+              {
+                "type": "a",
+                "id": 12,
+                "name": "a12",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/12"
+              },
+              {
+                "type": "a",
+                "id": 13,
+                "name": "a13",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/13"
+              },
+              {
+                "type": "a",
+                "id": 14,
+                "name": "a14",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/14"
+              },
+              {
+                "type": "a",
+                "id": 15,
+                "name": "a15",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/15"
+              },
+              {
+                "type": "a",
+                "id": 16,
+                "name": "a16",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/16"
+              },
+              {
+                "type": "a",
+                "id": 17,
+                "name": "a17",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/17"
+              },
+              {
+                "type": "a",
+                "id": 18,
+                "name": "a18",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/18"
+              },
+              {
+                "type": "a",
+                "id": 19,
+                "name": "a19",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/19"
+              },
+              {
+                "type": "a",
+                "id": 20,
+                "name": "a20",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/20"
+              },
+              {
+                "type": "a",
+                "id": 21,
+                "name": "a21",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/21"
+              },
+              {
+                "type": "a",
+                "id": 22,
+                "name": "a22",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/22"
+              },
+              {
+                "type": "a",
+                "id": 23,
+                "name": "a23",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/23"
+              },
+              {
+                "type": "a",
+                "id": 24,
+                "name": "a24",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/24"
+              },
+              {
+                "type": "a",
+                "id": 25,
+                "name": "a25",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/25"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "a",
+        "filter": "artist"
+      },
+      "fake": [
+        {
+          "url": "/api/fuzzysearch/2/app_autocomplete?q=a",
+          "body": {
+            "results": [
+              {
+                "type": "b",
+                "id": 1,
+                "name": "b1",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/1"
+              },
+              {
+                "type": "b",
+                "id": 2,
+                "name": "b2",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/2"
+              },
+              {
+                "type": "b",
+                "id": 3,
+                "name": "b3",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/3"
+              },
+              {
+                "type": "b",
+                "id": 4,
+                "name": "b4",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/4"
+              },
+              {
+                "type": "b",
+                "id": 5,
+                "name": "b5",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/5"
+              },
+              {
+                "type": "b",
+                "id": 6,
+                "name": "b6",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/6"
+              },
+              {
+                "type": "b",
+                "id": 7,
+                "name": "b7",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/7"
+              },
+              {
+                "type": "b",
+                "id": 8,
+                "name": "b8",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/8"
+              },
+              {
+                "type": "b",
+                "id": 9,
+                "name": "b9",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/9"
+              },
+              {
+                "type": "b",
+                "id": 10,
+                "name": "b10",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/10"
+              },
+              {
+                "type": "b",
+                "id": 11,
+                "name": "b11",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/11"
+              },
+              {
+                "type": "b",
+                "id": 12,
+                "name": "b12",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/12"
+              },
+              {
+                "type": "b",
+                "id": 13,
+                "name": "b13",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/13"
+              },
+              {
+                "type": "b",
+                "id": 14,
+                "name": "b14",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/14"
+              },
+              {
+                "type": "b",
+                "id": 15,
+                "name": "b15",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/15"
+              },
+              {
+                "type": "b",
+                "id": 16,
+                "name": "b16",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/16"
+              },
+              {
+                "type": "b",
+                "id": 17,
+                "name": "b17",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/17"
+              },
+              {
+                "type": "b",
+                "id": 18,
+                "name": "b18",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/18"
+              },
+              {
+                "type": "b",
+                "id": 19,
+                "name": "b19",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/19"
+              },
+              {
+                "type": "b",
+                "id": 20,
+                "name": "b20",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/20"
+              },
+              {
+                "type": "b",
+                "id": 21,
+                "name": "b21",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/21"
+              },
+              {
+                "type": "b",
+                "id": 22,
+                "name": "b22",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/22"
+              },
+              {
+                "type": "b",
+                "id": 23,
+                "name": "b23",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/23"
+              },
+              {
+                "type": "b",
+                "id": 24,
+                "name": "b24",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/24"
+              },
+              {
+                "type": "b",
+                "id": 25,
+                "name": "b25",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/25"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "a",
+        "filter": "artist",
+        "next": "20"
+      },
+      "fake": [
+        {
+          "url": "/api/fuzzysearch/2/app_autocomplete?q=a",
+          "body": {
+            "results": [
+              {
+                "type": "b",
+                "id": 1,
+                "name": "b1",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/1"
+              },
+              {
+                "type": "b",
+                "id": 2,
+                "name": "b2",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/2"
+              },
+              {
+                "type": "b",
+                "id": 3,
+                "name": "b3",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/3"
+              },
+              {
+                "type": "b",
+                "id": 4,
+                "name": "b4",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/4"
+              },
+              {
+                "type": "b",
+                "id": 5,
+                "name": "b5",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/5"
+              },
+              {
+                "type": "b",
+                "id": 6,
+                "name": "b6",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/6"
+              },
+              {
+                "type": "b",
+                "id": 7,
+                "name": "b7",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/7"
+              },
+              {
+                "type": "b",
+                "id": 8,
+                "name": "b8",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/8"
+              },
+              {
+                "type": "b",
+                "id": 9,
+                "name": "b9",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/9"
+              },
+              {
+                "type": "b",
+                "id": 10,
+                "name": "b10",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/10"
+              },
+              {
+                "type": "b",
+                "id": 11,
+                "name": "b11",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/11"
+              },
+              {
+                "type": "b",
+                "id": 12,
+                "name": "b12",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/12"
+              },
+              {
+                "type": "b",
+                "id": 13,
+                "name": "b13",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/13"
+              },
+              {
+                "type": "b",
+                "id": 14,
+                "name": "b14",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/14"
+              },
+              {
+                "type": "b",
+                "id": 15,
+                "name": "b15",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/15"
+              },
+              {
+                "type": "b",
+                "id": 16,
+                "name": "b16",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/16"
+              },
+              {
+                "type": "b",
+                "id": 17,
+                "name": "b17",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/17"
+              },
+              {
+                "type": "b",
+                "id": 18,
+                "name": "b18",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/18"
+              },
+              {
+                "type": "b",
+                "id": 19,
+                "name": "b19",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/19"
+              },
+              {
+                "type": "b",
+                "id": 20,
+                "name": "b20",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/20"
+              },
+              {
+                "type": "b",
+                "id": 21,
+                "name": "b21",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/21"
+              },
+              {
+                "type": "b",
+                "id": 22,
+                "name": "b22",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/22"
+              },
+              {
+                "type": "b",
+                "id": 23,
+                "name": "b23",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/23"
+              },
+              {
+                "type": "b",
+                "id": 24,
+                "name": "b24",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/24"
+              },
+              {
+                "type": "b",
+                "id": 25,
+                "name": "b25",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/25"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "a",
+        "next": "20"
+      },
+      "fake": [
+        {
+          "url": "/api/fuzzysearch/2/app_autocomplete?q=a",
+          "body": {
+            "results": [
+              {
+                "type": "t",
+                "id": 1,
+                "name": "t1",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/t/1"
+              },
+              {
+                "type": "t",
+                "id": 2,
+                "name": "t2",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/t/2"
+              },
+              {
+                "type": "t",
+                "id": 3,
+                "name": "t3",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/t/3"
+              },
+              {
+                "type": "t",
+                "id": 4,
+                "name": "t4",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/t/4"
+              },
+              {
+                "type": "t",
+                "id": 5,
+                "name": "t5",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/t/5"
+              },
+              {
+                "type": "a",
+                "id": 1,
+                "name": "a1",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/1"
+              },
+              {
+                "type": "a",
+                "id": 2,
+                "name": "a2",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/2"
+              },
+              {
+                "type": "a",
+                "id": 3,
+                "name": "a3",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/3"
+              },
+              {
+                "type": "a",
+                "id": 4,
+                "name": "a4",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/4"
+              },
+              {
+                "type": "a",
+                "id": 5,
+                "name": "a5",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/5"
+              },
+              {
+                "type": "a",
+                "id": 6,
+                "name": "a6",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/6"
+              },
+              {
+                "type": "a",
+                "id": 7,
+                "name": "a7",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/7"
+              },
+              {
+                "type": "a",
+                "id": 8,
+                "name": "a8",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/8"
+              },
+              {
+                "type": "a",
+                "id": 9,
+                "name": "a9",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/9"
+              },
+              {
+                "type": "a",
+                "id": 10,
+                "name": "a10",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/10"
+              },
+              {
+                "type": "a",
+                "id": 11,
+                "name": "a11",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/11"
+              },
+              {
+                "type": "a",
+                "id": 12,
+                "name": "a12",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/12"
+              },
+              {
+                "type": "a",
+                "id": 13,
+                "name": "a13",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/13"
+              },
+              {
+                "type": "a",
+                "id": 14,
+                "name": "a14",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/14"
+              },
+              {
+                "type": "a",
+                "id": 15,
+                "name": "a15",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/15"
+              },
+              {
+                "type": "b",
+                "id": 1,
+                "name": "b1",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/1"
+              },
+              {
+                "type": "b",
+                "id": 2,
+                "name": "b2",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/2"
+              },
+              {
+                "type": "b",
+                "id": 3,
+                "name": "b3",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/3"
+              },
+              {
+                "type": "b",
+                "id": 4,
+                "name": "b4",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/4"
+              },
+              {
+                "type": "b",
+                "id": 5,
+                "name": "b5",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/5"
+              },
+              {
+                "type": "b",
+                "id": 6,
+                "name": "b6",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/6"
+              },
+              {
+                "type": "b",
+                "id": 7,
+                "name": "b7",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/7"
+              },
+              {
+                "type": "b",
+                "id": 8,
+                "name": "b8",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/8"
+              },
+              {
+                "type": "b",
+                "id": 9,
+                "name": "b9",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/9"
+              },
+              {
+                "type": "b",
+                "id": 10,
+                "name": "b10",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/10"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "a",
+        "filter": "track"
+      },
+      "fake": [
+        {
+          "url": "/api/fuzzysearch/2/app_autocomplete?q=a",
+          "body": {
+            "results": [
+              {
+                "type": "t",
+                "id": 1,
+                "name": "t1",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/t/1"
+              },
+              {
+                "type": "t",
+                "id": 2,
+                "name": "t2",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/t/2"
+              },
+              {
+                "type": "t",
+                "id": 3,
+                "name": "t3",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/t/3"
+              },
+              {
+                "type": "t",
+                "id": 4,
+                "name": "t4",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/t/4"
+              },
+              {
+                "type": "t",
+                "id": 5,
+                "name": "t5",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/t/5"
+              },
+              {
+                "type": "t",
+                "id": 6,
+                "name": "t6",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/t/6"
+              },
+              {
+                "type": "t",
+                "id": 7,
+                "name": "t7",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/t/7"
+              },
+              {
+                "type": "t",
+                "id": 8,
+                "name": "t8",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/t/8"
+              },
+              {
+                "type": "t",
+                "id": 9,
+                "name": "t9",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/t/9"
+              },
+              {
+                "type": "t",
+                "id": 10,
+                "name": "t10",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/t/10"
+              },
+              {
+                "type": "t",
+                "id": 11,
+                "name": "t11",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/t/11"
+              },
+              {
+                "type": "t",
+                "id": 12,
+                "name": "t12",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/t/12"
+              },
+              {
+                "type": "t",
+                "id": 13,
+                "name": "t13",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/t/13"
+              },
+              {
+                "type": "t",
+                "id": 14,
+                "name": "t14",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/t/14"
+              },
+              {
+                "type": "t",
+                "id": 15,
+                "name": "t15",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/t/15"
+              },
+              {
+                "type": "t",
+                "id": 16,
+                "name": "t16",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/t/16"
+              },
+              {
+                "type": "t",
+                "id": 17,
+                "name": "t17",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/t/17"
+              },
+              {
+                "type": "t",
+                "id": 18,
+                "name": "t18",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/t/18"
+              },
+              {
+                "type": "t",
+                "id": 19,
+                "name": "t19",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/t/19"
+              },
+              {
+                "type": "t",
+                "id": 20,
+                "name": "t20",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/t/20"
+              },
+              {
+                "type": "t",
+                "id": 21,
+                "name": "t21",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/t/21"
+              },
+              {
+                "type": "t",
+                "id": 22,
+                "name": "t22",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/t/22"
+              },
+              {
+                "type": "t",
+                "id": 23,
+                "name": "t23",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/t/23"
+              },
+              {
+                "type": "t",
+                "id": 24,
+                "name": "t24",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/t/24"
+              },
+              {
+                "type": "t",
+                "id": 25,
+                "name": "t25",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/t/25"
+              },
+              {
+                "type": "a",
+                "id": 1,
+                "name": "a1",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/1"
+              },
+              {
+                "type": "a",
+                "id": 2,
+                "name": "a2",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/2"
+              },
+              {
+                "type": "a",
+                "id": 3,
+                "name": "a3",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/3"
+              },
+              {
+                "type": "a",
+                "id": 4,
+                "name": "a4",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/4"
+              },
+              {
+                "type": "a",
+                "id": 5,
+                "name": "a5",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/5"
+              },
+              {
+                "type": "a",
+                "id": 6,
+                "name": "a6",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/6"
+              },
+              {
+                "type": "a",
+                "id": 7,
+                "name": "a7",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/7"
+              },
+              {
+                "type": "a",
+                "id": 8,
+                "name": "a8",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/8"
+              },
+              {
+                "type": "a",
+                "id": 9,
+                "name": "a9",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/9"
+              },
+              {
+                "type": "a",
+                "id": 10,
+                "name": "a10",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/10"
+              },
+              {
+                "type": "a",
+                "id": 11,
+                "name": "a11",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/11"
+              },
+              {
+                "type": "a",
+                "id": 12,
+                "name": "a12",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/a/12"
+              },
+              {
+                "type": "b",
+                "id": 1,
+                "name": "b1",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/1"
+              },
+              {
+                "type": "b",
+                "id": 2,
+                "name": "b2",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/2"
+              },
+              {
+                "type": "b",
+                "id": 3,
+                "name": "b3",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/3"
+              },
+              {
+                "type": "b",
+                "id": 4,
+                "name": "b4",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/4"
+              },
+              {
+                "type": "b",
+                "id": 5,
+                "name": "b5",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/5"
+              },
+              {
+                "type": "b",
+                "id": 6,
+                "name": "b6",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/6"
+              },
+              {
+                "type": "b",
+                "id": 7,
+                "name": "b7",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/7"
+              },
+              {
+                "type": "b",
+                "id": 8,
+                "name": "b8",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/8"
+              },
+              {
+                "type": "b",
+                "id": 9,
+                "name": "b9",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/9"
+              },
+              {
+                "type": "b",
+                "id": 10,
+                "name": "b10",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/10"
+              },
+              {
+                "type": "b",
+                "id": 11,
+                "name": "b11",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/11"
+              },
+              {
+                "type": "b",
+                "id": 12,
+                "name": "b12",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/b/12"
+              },
+              {
+                "type": "f",
+                "id": 1,
+                "name": "f1",
+                "band_name": "A",
+                "url": "https://a.bandcamp.com/f/1"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "star.bandcamp.com/track/intro"
+      },
+      "fake": [
+        {
+          "body": "<div data-tralbum=\"{&quot;artist&quot;: &quot;Indie Star&quot;, &quot;current&quot;: {&quot;title&quot;: &quot;Intro&quot;, &quot;lyrics&quot;: &quot;A quiet sky&quot;}, &quot;trackinfo&quot;: [{&quot;id&quot;: 77, &quot;title&quot;: &quot;Intro&quot;, &quot;file&quot;: {&quot;mp3-128&quot;: &quot;https://t4.bcbits.com/stream/abc/mp3-128/77&quot;}}]}\"></div>",
+          "url": "/track/intro"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "star.bandcamp.com/track/intro"
+      },
+      "fake": [
+        {
+          "body": "<div data-tralbum=\"{&quot;artist&quot;: &quot;Indie Star&quot;, &quot;current&quot;: {&quot;title&quot;: &quot;Intro&quot;, &quot;lyrics&quot;: &quot;A quiet sky&quot;}, &quot;trackinfo&quot;: [{&quot;id&quot;: 77, &quot;title&quot;: &quot;Intro&quot;, &quot;file&quot;: null}]}\"></div>",
+          "url": "/track/intro"
+        }
+      ],
+      "config": null,
+      "error": "restricted"
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "star.bandcamp.com/track/intro"
+      },
+      "fake": [
+        {
+          "status": 500,
+          "url": "/track/intro"
+        }
+      ],
+      "config": null,
+      "error": "network"
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "star.bandcamp.com/track/intro"
+      },
+      "fake": [
+        {
+          "body": "<div data-tralbum=\"{&quot;trackinfo&quot;:[]}\"></div>",
+          "url": "/track/intro"
+        }
+      ],
+      "config": null,
+      "error": "unsupported"
+    },
+    {
+      "script": "music.lyrics",
+      "input": {
+        "id": "star.bandcamp.com/track/intro"
+      },
+      "fake": [
+        {
+          "body": "<div data-tralbum=\"{&quot;artist&quot;: &quot;Indie Star&quot;, &quot;current&quot;: {&quot;title&quot;: &quot;Intro&quot;, &quot;lyrics&quot;: &quot;A quiet sky&quot;}, &quot;trackinfo&quot;: [{&quot;id&quot;: 77, &quot;title&quot;: &quot;Intro&quot;, &quot;file&quot;: null}]}\"></div>",
+          "url": "/track/intro"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.playlist",
+      "input": {
+        "id": "star.bandcamp.com/album/ep"
+      },
+      "fake": [
+        {
+          "body": "<div data-tralbum=\"{&quot;artist&quot;: &quot;Indie Star&quot;, &quot;current&quot;: {&quot;title&quot;: &quot;Intro&quot;, &quot;lyrics&quot;: &quot;A quiet sky&quot;}, &quot;trackinfo&quot;: [{&quot;id&quot;: 77, &quot;title&quot;: &quot;Intro&quot;, &quot;file&quot;: null}]}\"></div>",
+          "url": "/album/ep"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.genre",
+      "input": {
+        "input": "rock"
+      },
+      "fake": [
+        {
+          "body": {
+            "results": [
+              {
+                "type": "t",
+                "band_id": 11,
+                "band_name": "Indie Star",
+                "name": "Outro",
+                "url": "https://star.bandcamp.com/track/outro"
+              }
+            ]
+          },
+          "url": "/api/fuzzysearch/2/app_autocomplete?q=rock"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.related",
+      "input": {
+        "id": "star.bandcamp.com/track/intro"
+      },
+      "fake": [
+        {
+          "body": "<div data-tralbum=\"{&quot;artist&quot;: &quot;Indie Star&quot;, &quot;current&quot;: {&quot;title&quot;: &quot;Intro&quot;, &quot;lyrics&quot;: &quot;A quiet sky&quot;}, &quot;trackinfo&quot;: [{&quot;id&quot;: 77, &quot;title&quot;: &quot;Intro&quot;, &quot;file&quot;: null}]}\"></div>",
+          "url": "/track/intro"
+        },
+        {
+          "body": {
+            "results": [
+              {
+                "type": "t",
+                "band_id": 11,
+                "band_name": "Indie Star",
+                "name": "Outro",
+                "url": "https://star.bandcamp.com/track/outro"
+              }
+            ]
+          },
+          "url": "/api/fuzzysearch/2/app_autocomplete?q=Indie%20Star"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.artist",
+      "input": {
+        "id": "11"
+      },
+      "fake": [
+        {
+          "body": {
+            "id": 11,
+            "name": "Indie Star"
+          },
+          "url": "/api/mobile/24/band_details"
+        },
+        {
+          "body": {
+            "results": [
+              {
+                "type": "t",
+                "band_id": 11,
+                "band_name": "Indie Star",
+                "name": "Outro",
+                "url": "https://star.bandcamp.com/track/outro"
+              }
+            ]
+          },
+          "url": "/api/fuzzysearch/2/app_autocomplete?q=Indie%20Star"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "star.bandcamp.com/track/intro"
+      },
+      "fake": [
+        {
+          "status": 401,
+          "url": "/track/intro"
+        }
+      ],
+      "config": null,
+      "error": "auth"
+    }
+  ]
+}

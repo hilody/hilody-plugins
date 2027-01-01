@@ -30,7 +30,6 @@ function resolveBilibiliUrl(url) {
     return {
         filters: [],
         sections: [{ title: "Link Result", layout: "list", items: [card] }],
-        items: [card],
         next: null
     };
 }
@@ -77,7 +76,7 @@ function extraSection(filter, layout, query, deadline) {
     try {
         var found = searchUsers(query, 1, 20, left);
         if (!found.failure && found.items.length) {
-            return { title: KINDS[filter].title, layout: layout, items: found.items.slice(0, 10), more: { filter: filter } };
+            return { title: KINDS[filter].title, layout: layout, items: found.items.slice(0, 10) };
         }
     } catch (e) {}
     return null;
@@ -91,7 +90,7 @@ function execute(input) {
     var next = input.next ? trimText(input.next) : null;
 
     if (!query && !next) {
-        return Response.success({ filters: [], sections: [], items: [], next: null });
+        return Response.success({ filters: [], items: [], next: null });
     }
 
     var filters = [
@@ -126,9 +125,11 @@ function execute(input) {
         var kindPage = {
             filters: filters,
             sections: found.items.length ? [{ title: KINDS[filter].title, layout: "list", items: found.items }] : [],
-            items: found.items,
             next: found.next
         };
+        if (kindPage.sections && !kindPage.sections.length) {
+            kindPage = { filters: filters, items: [], next: null };
+        }
         cacheSet(cacheKey, kindPage, 60000);
         return Response.success(kindPage);
     }
@@ -180,20 +181,20 @@ function execute(input) {
                 items: [items[0]]
             });
             if (items.length > 1) {
-                sections.push({ title: "Videos & Songs", layout: "list", items: items.slice(1), more: { filter: "videos" } });
-            } else {
-                sections[0].more = { filter: "videos" };
+                sections.push({ title: "Videos & Songs", layout: "list", items: items.slice(1) });
             }
         }
         if (!filter) sections.push(extraSection("users", "shelf", query, Math.min(extraDeadline, Date.now() + EXTRA_MS)));
         result = {
             filters: filters,
             sections: sections.filter(Boolean),
-            items: items,
             next: nextToken
         };
     }
 
+    if (result.sections && !result.sections.length) {
+        result = { filters: filters, items: [], next: null };
+    }
     cacheSet(cacheKey, result, 60000);
     return Response.success(result);
 }

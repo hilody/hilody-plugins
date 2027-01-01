@@ -42,12 +42,12 @@ function execute(input) {
     }
 
     var result = {
-        kind: "playlist",
-        id: playlistId,
-        title: title,
-        artist: creator,
-        artworkUrl: artworkUrl,
-        items: items
+        info: {
+            title: title,
+            artist: creator,
+            artworkUrl: artworkUrl
+        },
+        tracks: items
     };
 
     cacheSet(cacheKey, result, 300000);

@@ -1,0 +1,860 @@
+{
+  "cases": [
+    {
+      "script": "music.home",
+      "input": {}
+    },
+    {
+      "script": "music.genre",
+      "input": {}
+    },
+    {
+      "script": "music.link",
+      "input": {
+        "url": "https://www.nhaccuatui.com/artist/432378"
+      }
+    },
+    {
+      "script": "music.suggest",
+      "input": {
+        "query": "love"
+      },
+      "fake": [
+        {
+          "url": "/api/v1/search/song?keyword=love&pageindex=1&pagesize=10&correct=false",
+          "status": 500
+        }
+      ],
+      "error": "network"
+    },
+    {
+      "script": "music.related",
+      "input": {
+        "id": "CTCrPh2Yblky"
+      },
+      "fake": [
+        {
+          "url": "/api/v1/song/similar/CTCrPh2Yblky",
+          "body": {
+            "code": 0,
+            "data": {
+              "list": [
+                {
+                  "key": "sim1",
+                  "name": "Similar Track",
+                  "artistName": "Avicii",
+                  "duration": 190
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.suggest",
+      "input": {
+        "query": "love"
+      },
+      "fake": [
+        {
+          "url": "/api/v1/search/song?keyword=love&pageindex=1&pagesize=10&correct=false",
+          "body": {
+            "code": 0,
+            "data": {
+              "songs": [
+                {
+                  "name": "Love",
+                  "artistName": "Avicii"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "a",
+        "filter": "artists"
+      },
+      "fake": [
+        {
+          "url": "/api/v1/search/all?keyword=a",
+          "body": {
+            "code": 0,
+            "data": {
+              "songs": [
+                {
+                  "key": "k1",
+                  "name": "N"
+                }
+              ],
+              "playlists": [
+                {
+                  "key": "k1",
+                  "name": "N"
+                }
+              ],
+              "artists": [
+                {
+                  "key": "k1",
+                  "name": "N"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "a",
+        "filter": "playlists"
+      },
+      "fake": [
+        {
+          "url": "/api/v1/search/playlist?keyword=a&pageindex=1&pagesize=20",
+          "body": {
+            "code": 0,
+            "data": {
+              "songs": [
+                {
+                  "key": "k1",
+                  "name": "N"
+                }
+              ],
+              "playlists": [
+                {
+                  "key": "k1",
+                  "name": "N"
+                }
+              ],
+              "artists": [
+                {
+                  "key": "k1",
+                  "name": "N"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "a",
+        "filter": "songs"
+      },
+      "fake": [
+        {
+          "url": "/api/v1/search/song?keyword=a&pageindex=1&pagesize=20&correct=false",
+          "body": {
+            "code": 0,
+            "data": {
+              "songs": [
+                {
+                  "key": "k1",
+                  "name": "N"
+                }
+              ],
+              "playlists": [
+                {
+                  "key": "k1",
+                  "name": "N"
+                }
+              ],
+              "artists": [
+                {
+                  "key": "k1",
+                  "name": "N"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.playlist",
+      "input": {
+        "id": "1704876910JwGr"
+      },
+      "fake": [
+        {
+          "url": "/api/v1/playlist/detail/1704876910JwGr",
+          "body": {
+            "code": 0,
+            "data": {
+              "key": "1704876910JwGr",
+              "name": "Top 100 Pop",
+              "artistName": "Various Artists",
+              "listSong": [
+                {
+                  "key": "s1",
+                  "name": "Track 1",
+                  "artistName": "Singer 1",
+                  "duration": 200
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.album",
+      "input": {
+        "id": "1704876910JwGr"
+      },
+      "fake": [
+        {
+          "url": "/api/v1/playlist/detail/1704876910JwGr",
+          "body": {
+            "code": 0,
+            "data": {
+              "key": "1704876910JwGr",
+              "name": "Top 100 Pop",
+              "artistName": "Various Artists",
+              "listSong": [
+                {
+                  "key": "s1",
+                  "name": "Track 1",
+                  "artistName": "Singer 1",
+                  "duration": 200
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "CTCrPh2Yblky"
+      },
+      "fake": [
+        {
+          "url": "/api/v1/song/detail/CTCrPh2Yblky",
+          "body": {
+            "code": 0,
+            "data": {
+              "key": "CTCrPh2Yblky",
+              "streamURL": [
+                {
+                  "type": "128",
+                  "stream": "https://stream.nct.vn/128.mp3?e=4000000000"
+                },
+                {
+                  "type": "320",
+                  "stream": "https://stream.nct.vn/320.mp3?e=4000000000"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.artist",
+      "input": {
+        "id": "9"
+      },
+      "fake": [
+        {
+          "url": "/api/v1/search/artist/song/9?pageindex=1&pagesize=20",
+          "body": {
+            "code": 224
+          }
+        },
+        {
+          "url": "/api/v1/search/artist/album/9?pageindex=1&pagesize=10",
+          "body": {
+            "code": 0,
+            "data": []
+          }
+        },
+        {
+          "url": "/api/v1/artist/detail/9",
+          "body": {
+            "code": 0,
+            "data": {
+              "key": "9",
+              "image": ""
+            }
+          }
+        }
+      ],
+      "error": "unavailable"
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "Artist 1"
+      },
+      "fake": [
+        {
+          "url": "/api/v1/search/all?keyword=Artist%201",
+          "body": {
+            "code": 0,
+            "data": {
+              "songs": [
+                {
+                  "key": "song1",
+                  "name": "Song 1",
+                  "artistName": "Artist 1",
+                  "duration": 180
+                }
+              ],
+              "playlists": [
+                {
+                  "key": "pl1",
+                  "name": "Playlist 1",
+                  "totalSongs": 10,
+                  "artistName": "Artist 1"
+                }
+              ],
+              "artists": [
+                {
+                  "key": "art1",
+                  "name": "Artist 1",
+                  "national": "Vietnam"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "artist-albums:63207",
+        "next": "2"
+      },
+      "fake": [
+        {
+          "url": "/api/v1/search/artist/album/63207?pageindex=2&pagesize=20",
+          "body": {
+            "code": 0,
+            "data": [
+              {
+                "key": "alb2_0",
+                "name": "Album 2-0",
+                "artistName": "Sơn Tùng M-TP"
+              },
+              {
+                "key": "alb2_1",
+                "name": "Album 2-1",
+                "artistName": "Sơn Tùng M-TP"
+              },
+              {
+                "key": "alb2_2",
+                "name": "Album 2-2",
+                "artistName": "Sơn Tùng M-TP"
+              },
+              {
+                "key": "alb2_3",
+                "name": "Album 2-3",
+                "artistName": "Sơn Tùng M-TP"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.artist",
+      "input": {
+        "id": "2"
+      },
+      "fake": [
+        {
+          "url": "/api/v1/search/artist/song/2?pageindex=1&pagesize=20",
+          "body": {
+            "code": 0,
+            "data": [
+              {
+                "key": "s",
+                "name": "S",
+                "artistName": "A, B",
+                "artist": [
+                  {
+                    "key": "1",
+                    "name": "A"
+                  },
+                  {
+                    "key": "2",
+                    "name": "B"
+                  }
+                ],
+                "image": "https://x/song.jpg"
+              }
+            ]
+          }
+        },
+        {
+          "url": "/api/v1/search/artist/album/2?pageindex=1&pagesize=10",
+          "body": {
+            "code": 0,
+            "data": []
+          }
+        },
+        {
+          "url": "/api/v1/artist/detail/2",
+          "status": 500
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "discover"
+      },
+      "fake": [
+        {
+          "url": "/api/v1/app/playlist/top-100",
+          "body": {
+            "code": 0,
+            "data": [
+              {
+                "area": "US-UK",
+                "data": [
+                  {
+                    "key": "usuk0",
+                    "name": "Top 100 usuk 0",
+                    "subName": "Artist"
+                  },
+                  {
+                    "key": "usuk1",
+                    "name": "Top 100 usuk 1",
+                    "subName": "Artist"
+                  },
+                  {
+                    "key": "usuk2",
+                    "name": "Top 100 usuk 2",
+                    "subName": "Artist"
+                  },
+                  {
+                    "key": "usuk3",
+                    "name": "Top 100 usuk 3",
+                    "subName": "Artist"
+                  },
+                  {
+                    "key": "usuk4",
+                    "name": "Top 100 usuk 4",
+                    "subName": "Artist"
+                  },
+                  {
+                    "key": "usuk5",
+                    "name": "Top 100 usuk 5",
+                    "subName": "Artist"
+                  }
+                ]
+              },
+              {
+                "area": "Vietnam",
+                "data": [
+                  {
+                    "key": "vn0",
+                    "name": "Top 100 vn 0",
+                    "subName": "Artist"
+                  },
+                  {
+                    "key": "vn1",
+                    "name": "Top 100 vn 1",
+                    "subName": "Artist"
+                  },
+                  {
+                    "key": "vn2",
+                    "name": "Top 100 vn 2",
+                    "subName": "Artist"
+                  },
+                  {
+                    "key": "vn3",
+                    "name": "Top 100 vn 3",
+                    "subName": "Artist"
+                  },
+                  {
+                    "key": "vn4",
+                    "name": "Top 100 vn 4",
+                    "subName": "Artist"
+                  },
+                  {
+                    "key": "vn5",
+                    "name": "Top 100 vn 5",
+                    "subName": "Artist"
+                  }
+                ]
+              },
+              {
+                "area": "Asia",
+                "data": [
+                  {
+                    "key": "asia0",
+                    "name": "Top 100 asia 0",
+                    "subName": "Artist"
+                  },
+                  {
+                    "key": "asia1",
+                    "name": "Top 100 asia 1",
+                    "subName": "Artist"
+                  },
+                  {
+                    "key": "asia2",
+                    "name": "Top 100 asia 2",
+                    "subName": "Artist"
+                  }
+                ]
+              },
+              {
+                "area": "Lo-fi",
+                "data": [
+                  {
+                    "key": "lofi0",
+                    "name": "Top 100 lofi 0",
+                    "subName": "Artist"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "artist-albums:63207"
+      },
+      "fake": [
+        {
+          "url": "/api/v1/search/artist/album/63207?pageindex=1&pagesize=20",
+          "body": {
+            "code": 0,
+            "data": [
+              {
+                "key": "alb1_0",
+                "name": "Album 1-0",
+                "artistName": "Sơn Tùng M-TP"
+              },
+              {
+                "key": "alb1_1",
+                "name": "Album 1-1",
+                "artistName": "Sơn Tùng M-TP"
+              },
+              {
+                "key": "alb1_2",
+                "name": "Album 1-2",
+                "artistName": "Sơn Tùng M-TP"
+              },
+              {
+                "key": "alb1_3",
+                "name": "Album 1-3",
+                "artistName": "Sơn Tùng M-TP"
+              },
+              {
+                "key": "alb1_4",
+                "name": "Album 1-4",
+                "artistName": "Sơn Tùng M-TP"
+              },
+              {
+                "key": "alb1_5",
+                "name": "Album 1-5",
+                "artistName": "Sơn Tùng M-TP"
+              },
+              {
+                "key": "alb1_6",
+                "name": "Album 1-6",
+                "artistName": "Sơn Tùng M-TP"
+              },
+              {
+                "key": "alb1_7",
+                "name": "Album 1-7",
+                "artistName": "Sơn Tùng M-TP"
+              },
+              {
+                "key": "alb1_8",
+                "name": "Album 1-8",
+                "artistName": "Sơn Tùng M-TP"
+              },
+              {
+                "key": "alb1_9",
+                "name": "Album 1-9",
+                "artistName": "Sơn Tùng M-TP"
+              },
+              {
+                "key": "alb1_10",
+                "name": "Album 1-10",
+                "artistName": "Sơn Tùng M-TP"
+              },
+              {
+                "key": "alb1_11",
+                "name": "Album 1-11",
+                "artistName": "Sơn Tùng M-TP"
+              },
+              {
+                "key": "alb1_12",
+                "name": "Album 1-12",
+                "artistName": "Sơn Tùng M-TP"
+              },
+              {
+                "key": "alb1_13",
+                "name": "Album 1-13",
+                "artistName": "Sơn Tùng M-TP"
+              },
+              {
+                "key": "alb1_14",
+                "name": "Album 1-14",
+                "artistName": "Sơn Tùng M-TP"
+              },
+              {
+                "key": "alb1_15",
+                "name": "Album 1-15",
+                "artistName": "Sơn Tùng M-TP"
+              },
+              {
+                "key": "alb1_16",
+                "name": "Album 1-16",
+                "artistName": "Sơn Tùng M-TP"
+              },
+              {
+                "key": "alb1_17",
+                "name": "Album 1-17",
+                "artistName": "Sơn Tùng M-TP"
+              },
+              {
+                "key": "alb1_18",
+                "name": "Album 1-18",
+                "artistName": "Sơn Tùng M-TP"
+              },
+              {
+                "key": "alb1_19",
+                "name": "Album 1-19",
+                "artistName": "Sơn Tùng M-TP"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.genre",
+      "input": {
+        "input": "V-Pop"
+      },
+      "fake": [
+        {
+          "body": {
+            "code": 0,
+            "data": {
+              "songs": [
+                {
+                  "key": "CTCrPh2Yblky",
+                  "name": "Love"
+                }
+              ]
+            }
+          },
+          "url": "/api/v1/search/song?keyword=V-Pop&pageindex=1&pagesize=25&correct=false"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.lyrics",
+      "input": {
+        "id": "CTCrPh2Yblky"
+      },
+      "fake": [
+        {
+          "body": {
+            "code": 0,
+            "data": {
+              "content": "A quiet sky"
+            }
+          },
+          "url": "/api/v1/song/lyric/detail?songKey=CTCrPh2Yblky"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "area:Vietnam"
+      },
+      "fake": [
+        {
+          "body": {
+            "code": 0,
+            "data": [
+              {
+                "area": "Vietnam",
+                "data": [
+                  {
+                    "key": "1704876910JwGr",
+                    "name": "Pop"
+                  }
+                ]
+              }
+            ]
+          },
+          "url": "/api/v1/app/playlist/top-100"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "area:US-UK"
+      },
+      "fake": [
+        {
+          "body": {
+            "code": 0,
+            "data": [
+              {
+                "area": "US-UK",
+                "data": [
+                  {
+                    "key": "1704876910JwGr",
+                    "name": "Pop"
+                  }
+                ]
+              }
+            ]
+          },
+          "url": "/api/v1/app/playlist/top-100"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "area:Asia"
+      },
+      "fake": [
+        {
+          "body": {
+            "code": 0,
+            "data": [
+              {
+                "area": "Asia",
+                "data": [
+                  {
+                    "key": "1704876910JwGr",
+                    "name": "Pop"
+                  }
+                ]
+              }
+            ]
+          },
+          "url": "/api/v1/app/playlist/top-100"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "CTCrPh2Yblky"
+      },
+      "fake": [
+        {
+          "body": {
+            "code": 0,
+            "data": {
+              "streamURL": [
+                {
+                  "type": "320",
+                  "stream": "https://stream.nct.vn/t.mp3",
+                  "onlyVIP": true
+                }
+              ]
+            }
+          },
+          "url": "/api/v1/song/detail/CTCrPh2Yblky"
+        }
+      ],
+      "config": null,
+      "error": "restricted"
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "CTCrPh2Yblky"
+      },
+      "fake": [
+        {
+          "body": {
+            "code": 0,
+            "data": {
+              "streamURL": []
+            }
+          },
+          "url": "/api/v1/song/detail/CTCrPh2Yblky"
+        }
+      ],
+      "config": null,
+      "error": "unsupported"
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "CTCrPh2Yblky"
+      },
+      "fake": [
+        {
+          "body": "{",
+          "url": "/api/v1/song/detail/CTCrPh2Yblky"
+        }
+      ],
+      "config": null,
+      "error": "invalidResponse"
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "CTCrPh2Yblky"
+      },
+      "fake": [
+        {
+          "status": 401,
+          "url": "/api/v1/song/detail/CTCrPh2Yblky"
+        }
+      ],
+      "config": null,
+      "error": "auth"
+    },
+    {
+      "script": "music.lyrics",
+      "input": {
+        "id": "CTCrPh2Yblky"
+      },
+      "fake": [
+        {
+          "body": {
+            "code": 0,
+            "data": {
+              "timedLyric": "https://lyric.nct.vn/t.txt"
+            }
+          },
+          "url": "/api/v1/song/lyric/detail?songKey=CTCrPh2Yblky"
+        },
+        {
+          "status": 500,
+          "url": "/t.txt"
+        }
+      ],
+      "config": null,
+      "error": "server"
+    }
+  ]
+}

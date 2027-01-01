@@ -46,7 +46,7 @@ function execute(input) {
             id: pageId,
             title: title,
             artist: artist,
-            artists: [{ id: "", title: artist }],
+            artists: [{ title: artist }],
             artworkUrl: artworkUrl,
             webUrl: pageUrl
         };
@@ -58,7 +58,7 @@ function execute(input) {
             id: pageId,
             title: title,
             artist: artist,
-            artists: [{ id: "", title: artist }],
+            artists: [{ title: artist }],
             artworkUrl: artworkUrl,
             webUrl: pageUrl
         };

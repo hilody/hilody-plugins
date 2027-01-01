@@ -1,0 +1,1439 @@
+{
+  "cases": [
+    {
+      "script": "music.home",
+      "input": {}
+    },
+    {
+      "script": "music.genre",
+      "input": {}
+    },
+    {
+      "script": "music.link",
+      "input": {
+        "url": "https://www.bilibili.com/video/BV1GJ411x7h7"
+      },
+      "fake": [
+        {
+          "url": "www.bilibili.com/"
+        },
+        {
+          "url": "/x/web-interface/view?bvid=BV1GJ411x7h7",
+          "status": 412
+        }
+      ],
+      "error": "network"
+    },
+    {
+      "script": "music.link",
+      "input": {
+        "url": "https://www.bilibili.com/video/BV1GJ411x7h7"
+      },
+      "fake": [
+        {
+          "url": "www.bilibili.com/"
+        },
+        {
+          "url": "/x/web-interface/view?bvid=BV1GJ411x7h7",
+          "body": {
+            "code": -404,
+            "message": "啥都木有"
+          }
+        }
+      ],
+      "error": "unavailable"
+    },
+    {
+      "script": "music.link",
+      "input": {
+        "url": "https://www.bilibili.com/video/BV1GJ411x7h7"
+      },
+      "fake": [
+        {
+          "url": "www.bilibili.com/"
+        },
+        {
+          "url": "/x/web-interface/view?bvid=BV1GJ411x7h7",
+          "body": {
+            "code": -999,
+            "message": "unexpected"
+          }
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "BV1oM4m1X7QB?p=3"
+      },
+      "fake": [
+        {
+          "url": "/x/web-interface/view?bvid=BV1oM4m1X7QB",
+          "body": {
+            "code": 0,
+            "data": {
+              "bvid": "BV1oM4m1X7QB",
+              "cid": 111,
+              "title": "T",
+              "pages": [
+                {
+                  "page": 1,
+                  "cid": 111
+                },
+                {
+                  "page": 2,
+                  "cid": 222
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "error": "unsupported"
+    },
+    {
+      "script": "music.album",
+      "input": {
+        "id": "av170001"
+      },
+      "fake": [
+        {
+          "url": "www.bilibili.com/"
+        },
+        {
+          "url": "/x/web-interface/view?aid=170001",
+          "body": {
+            "code": 0,
+            "data": {
+              "bvid": "BV1oM4m1X7QB",
+              "cid": 111,
+              "title": "T",
+              "pages": [
+                {
+                  "page": 1,
+                  "cid": 111
+                },
+                {
+                  "page": 2,
+                  "cid": 222
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.playlist",
+      "input": {
+        "id": "av170001"
+      },
+      "fake": [
+        {
+          "url": "www.bilibili.com/"
+        },
+        {
+          "url": "/x/web-interface/view?aid=170001",
+          "body": {
+            "code": 0,
+            "data": {
+              "bvid": "BV1oM4m1X7QB",
+              "cid": 111,
+              "title": "T",
+              "pages": [
+                {
+                  "page": 1,
+                  "cid": 111
+                },
+                {
+                  "page": 2,
+                  "cid": 222
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.link",
+      "input": {
+        "url": "https://www.bilibili.com/video/av170001"
+      },
+      "fake": [
+        {
+          "url": "www.bilibili.com/"
+        },
+        {
+          "url": "/x/web-interface/view?aid=170001",
+          "body": {
+            "code": 0,
+            "data": {
+              "bvid": "BV1oM4m1X7QB",
+              "cid": 111,
+              "title": "T",
+              "pages": [
+                {
+                  "page": 1,
+                  "cid": 111
+                },
+                {
+                  "page": 2,
+                  "cid": 222
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "https://www.bilibili.com/video/av170001"
+      },
+      "fake": [
+        {
+          "url": "www.bilibili.com/"
+        },
+        {
+          "url": "/x/web-interface/view?aid=170001",
+          "body": {
+            "code": 0,
+            "data": {
+              "bvid": "BV1oM4m1X7QB",
+              "cid": 111,
+              "title": "T",
+              "pages": [
+                {
+                  "page": 1,
+                  "cid": 111
+                },
+                {
+                  "page": 2,
+                  "cid": 222
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "a",
+        "filter": "videos"
+      },
+      "fake": [
+        {
+          "url": "www.bilibili.com/"
+        },
+        {
+          "url": "/x/web-interface/search/type?search_type=video&keyword=a&page=1&page_size=20",
+          "body": {
+            "code": 0,
+            "data": {
+              "result": [
+                {
+                  "bvid": "BV1",
+                  "title": "T1",
+                  "author": "A"
+                },
+                {
+                  "bvid": "BV2",
+                  "title": "T2",
+                  "author": "A"
+                },
+                {
+                  "bvid": "BV3",
+                  "title": "T3",
+                  "author": "A"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "a",
+        "next": "2"
+      },
+      "fake": [
+        {
+          "url": "www.bilibili.com/"
+        },
+        {
+          "url": "/x/web-interface/search/type?search_type=video&keyword=a&page=2&page_size=20",
+          "body": {
+            "code": 0,
+            "data": {
+              "result": [
+                {
+                  "bvid": "BV1",
+                  "title": "T1",
+                  "author": "A"
+                },
+                {
+                  "bvid": "BV2",
+                  "title": "T2",
+                  "author": "A"
+                },
+                {
+                  "bvid": "BV3",
+                  "title": "T3",
+                  "author": "A"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "BV1oM4m1X7QB"
+      },
+      "fake": [
+        {
+          "url": "/x/web-interface/view?bvid=BV1oM4m1X7QB",
+          "body": {
+            "code": 0,
+            "message": "OK",
+            "data": {
+              "bvid": "BV1oM4m1X7QB",
+              "cid": 123456
+            }
+          }
+        },
+        {
+          "url": "/x/player/playurl?bvid=BV1oM4m1X7QB&cid=123456&fnval=16",
+          "body": {
+            "code": 0,
+            "data": {
+              "dash": {
+                "audio": [
+                  {
+                    "id": 30280,
+                    "bandwidth": 101420,
+                    "mimeType": "audio/mp4",
+                    "baseUrl": "https://upos.akamaized.net/audio.m4s"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "a",
+        "filter": "users"
+      },
+      "fake": [
+        {
+          "url": "www.bilibili.com/"
+        },
+        {
+          "url": "/x/web-interface/search/type?search_type=bili_user&keyword=a&page=1&page_size=20",
+          "body": {
+            "code": 0,
+            "data": {
+              "result": [
+                {
+                  "mid": 1,
+                  "uname": "U1"
+                },
+                {
+                  "mid": 2,
+                  "uname": "U2"
+                },
+                {
+                  "mid": 3,
+                  "uname": "U3"
+                },
+                {
+                  "mid": 4,
+                  "uname": "U4"
+                },
+                {
+                  "mid": 5,
+                  "uname": "U5"
+                },
+                {
+                  "mid": 6,
+                  "uname": "U6"
+                },
+                {
+                  "mid": 7,
+                  "uname": "U7"
+                },
+                {
+                  "mid": 8,
+                  "uname": "U8"
+                },
+                {
+                  "mid": 9,
+                  "uname": "U9"
+                },
+                {
+                  "mid": 10,
+                  "uname": "U10"
+                },
+                {
+                  "mid": 11,
+                  "uname": "U11"
+                },
+                {
+                  "mid": 12,
+                  "uname": "U12"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "a",
+        "filter": "users",
+        "next": "2"
+      },
+      "fake": [
+        {
+          "url": "www.bilibili.com/"
+        },
+        {
+          "url": "/x/web-interface/search/type?search_type=bili_user&keyword=a&page=2&page_size=20",
+          "body": {
+            "code": 0,
+            "data": {
+              "result": [
+                {
+                  "mid": 1,
+                  "uname": "U1"
+                },
+                {
+                  "mid": 2,
+                  "uname": "U2"
+                },
+                {
+                  "mid": 3,
+                  "uname": "U3"
+                },
+                {
+                  "mid": 4,
+                  "uname": "U4"
+                },
+                {
+                  "mid": 5,
+                  "uname": "U5"
+                },
+                {
+                  "mid": 6,
+                  "uname": "U6"
+                },
+                {
+                  "mid": 7,
+                  "uname": "U7"
+                },
+                {
+                  "mid": 8,
+                  "uname": "U8"
+                },
+                {
+                  "mid": 9,
+                  "uname": "U9"
+                },
+                {
+                  "mid": 10,
+                  "uname": "U10"
+                },
+                {
+                  "mid": 11,
+                  "uname": "U11"
+                },
+                {
+                  "mid": 12,
+                  "uname": "U12"
+                },
+                {
+                  "mid": 13,
+                  "uname": "U13"
+                },
+                {
+                  "mid": 14,
+                  "uname": "U14"
+                },
+                {
+                  "mid": 15,
+                  "uname": "U15"
+                },
+                {
+                  "mid": 16,
+                  "uname": "U16"
+                },
+                {
+                  "mid": 17,
+                  "uname": "U17"
+                },
+                {
+                  "mid": 18,
+                  "uname": "U18"
+                },
+                {
+                  "mid": 19,
+                  "uname": "U19"
+                },
+                {
+                  "mid": 20,
+                  "uname": "U20"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "rank"
+      },
+      "fake": [
+        {
+          "url": "www.bilibili.com/",
+          "status": 404
+        },
+        {
+          "url": "/x/web-interface/ranking/v2?rid=3&type=all",
+          "body": {
+            "code": 0,
+            "data": {
+              "list": [
+                {
+                  "bvid": "BV1xx411c7m20",
+                  "title": "Video 20",
+                  "author": "UP chủ",
+                  "mid": 1020,
+                  "duration": 200,
+                  "pic": "http://i0.hdslb.com/bfs/archive/20.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m20"
+                },
+                {
+                  "bvid": "BV1xx411c7m21",
+                  "title": "Video 21",
+                  "author": "UP chủ",
+                  "mid": 1021,
+                  "duration": 201,
+                  "pic": "http://i0.hdslb.com/bfs/archive/21.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m21"
+                },
+                {
+                  "bvid": "BV1xx411c7m22",
+                  "title": "Video 22",
+                  "author": "UP chủ",
+                  "mid": 1022,
+                  "duration": 202,
+                  "pic": "http://i0.hdslb.com/bfs/archive/22.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m22"
+                },
+                {
+                  "bvid": "BV1xx411c7m23",
+                  "title": "Video 23",
+                  "author": "UP chủ",
+                  "mid": 1023,
+                  "duration": 203,
+                  "pic": "http://i0.hdslb.com/bfs/archive/23.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m23"
+                },
+                {
+                  "bvid": "BV1xx411c7m24",
+                  "title": "Video 24",
+                  "author": "UP chủ",
+                  "mid": 1024,
+                  "duration": 204,
+                  "pic": "http://i0.hdslb.com/bfs/archive/24.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m24"
+                },
+                {
+                  "bvid": "BV1xx411c7m25",
+                  "title": "Video 25",
+                  "author": "UP chủ",
+                  "mid": 1025,
+                  "duration": 205,
+                  "pic": "http://i0.hdslb.com/bfs/archive/25.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m25"
+                },
+                {
+                  "bvid": "BV1xx411c7m26",
+                  "title": "Video 26",
+                  "author": "UP chủ",
+                  "mid": 1026,
+                  "duration": 206,
+                  "pic": "http://i0.hdslb.com/bfs/archive/26.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m26"
+                },
+                {
+                  "bvid": "BV1xx411c7m27",
+                  "title": "Video 27",
+                  "author": "UP chủ",
+                  "mid": 1027,
+                  "duration": 207,
+                  "pic": "http://i0.hdslb.com/bfs/archive/27.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m27"
+                },
+                {
+                  "bvid": "BV1xx411c7m28",
+                  "title": "Video 28",
+                  "author": "UP chủ",
+                  "mid": 1028,
+                  "duration": 208,
+                  "pic": "http://i0.hdslb.com/bfs/archive/28.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m28"
+                },
+                {
+                  "bvid": "BV1xx411c7m29",
+                  "title": "Video 29",
+                  "author": "UP chủ",
+                  "mid": 1029,
+                  "duration": 209,
+                  "pic": "http://i0.hdslb.com/bfs/archive/29.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m29"
+                },
+                {
+                  "bvid": "BV1xx411c7m30",
+                  "title": "Video 30",
+                  "author": "UP chủ",
+                  "mid": 1030,
+                  "duration": 210,
+                  "pic": "http://i0.hdslb.com/bfs/archive/30.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m30"
+                },
+                {
+                  "bvid": "BV1xx411c7m31",
+                  "title": "Video 31",
+                  "author": "UP chủ",
+                  "mid": 1031,
+                  "duration": 211,
+                  "pic": "http://i0.hdslb.com/bfs/archive/31.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m31"
+                },
+                {
+                  "bvid": "BV1xx411c7m32",
+                  "title": "Video 32",
+                  "author": "UP chủ",
+                  "mid": 1032,
+                  "duration": 212,
+                  "pic": "http://i0.hdslb.com/bfs/archive/32.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m32"
+                },
+                {
+                  "bvid": "BV1xx411c7m33",
+                  "title": "Video 33",
+                  "author": "UP chủ",
+                  "mid": 1033,
+                  "duration": 213,
+                  "pic": "http://i0.hdslb.com/bfs/archive/33.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m33"
+                },
+                {
+                  "bvid": "BV1xx411c7m34",
+                  "title": "Video 34",
+                  "author": "UP chủ",
+                  "mid": 1034,
+                  "duration": 214,
+                  "pic": "http://i0.hdslb.com/bfs/archive/34.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m34"
+                },
+                {
+                  "bvid": "BV1xx411c7m35",
+                  "title": "Video 35",
+                  "author": "UP chủ",
+                  "mid": 1035,
+                  "duration": 215,
+                  "pic": "http://i0.hdslb.com/bfs/archive/35.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m35"
+                },
+                {
+                  "bvid": "BV1xx411c7m36",
+                  "title": "Video 36",
+                  "author": "UP chủ",
+                  "mid": 1036,
+                  "duration": 216,
+                  "pic": "http://i0.hdslb.com/bfs/archive/36.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m36"
+                },
+                {
+                  "bvid": "BV1xx411c7m37",
+                  "title": "Video 37",
+                  "author": "UP chủ",
+                  "mid": 1037,
+                  "duration": 217,
+                  "pic": "http://i0.hdslb.com/bfs/archive/37.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m37"
+                },
+                {
+                  "bvid": "BV1xx411c7m38",
+                  "title": "Video 38",
+                  "author": "UP chủ",
+                  "mid": 1038,
+                  "duration": 218,
+                  "pic": "http://i0.hdslb.com/bfs/archive/38.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m38"
+                },
+                {
+                  "bvid": "BV1xx411c7m39",
+                  "title": "Video 39",
+                  "author": "UP chủ",
+                  "mid": 1039,
+                  "duration": 219,
+                  "pic": "http://i0.hdslb.com/bfs/archive/39.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m39"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "popular",
+        "next": "3"
+      },
+      "fake": [
+        {
+          "url": "www.bilibili.com/",
+          "status": 404
+        },
+        {
+          "url": "/x/web-interface/popular?pn=3&ps=20",
+          "body": {
+            "code": 0,
+            "data": {
+              "list": [
+                {
+                  "bvid": "BV1xx411c7m60",
+                  "title": "Video 60",
+                  "author": "UP chủ",
+                  "mid": 1060,
+                  "duration": 240,
+                  "pic": "http://i0.hdslb.com/bfs/archive/60.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m60"
+                },
+                {
+                  "bvid": "BV1xx411c7m61",
+                  "title": "Video 61",
+                  "author": "UP chủ",
+                  "mid": 1061,
+                  "duration": 241,
+                  "pic": "http://i0.hdslb.com/bfs/archive/61.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m61"
+                },
+                {
+                  "bvid": "BV1xx411c7m62",
+                  "title": "Video 62",
+                  "author": "UP chủ",
+                  "mid": 1062,
+                  "duration": 242,
+                  "pic": "http://i0.hdslb.com/bfs/archive/62.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m62"
+                },
+                {
+                  "bvid": "BV1xx411c7m63",
+                  "title": "Video 63",
+                  "author": "UP chủ",
+                  "mid": 1063,
+                  "duration": 243,
+                  "pic": "http://i0.hdslb.com/bfs/archive/63.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m63"
+                },
+                {
+                  "bvid": "BV1xx411c7m64",
+                  "title": "Video 64",
+                  "author": "UP chủ",
+                  "mid": 1064,
+                  "duration": 244,
+                  "pic": "http://i0.hdslb.com/bfs/archive/64.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m64"
+                },
+                {
+                  "bvid": "BV1xx411c7m65",
+                  "title": "Video 65",
+                  "author": "UP chủ",
+                  "mid": 1065,
+                  "duration": 245,
+                  "pic": "http://i0.hdslb.com/bfs/archive/65.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m65"
+                },
+                {
+                  "bvid": "BV1xx411c7m66",
+                  "title": "Video 66",
+                  "author": "UP chủ",
+                  "mid": 1066,
+                  "duration": 246,
+                  "pic": "http://i0.hdslb.com/bfs/archive/66.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m66"
+                },
+                {
+                  "bvid": "BV1xx411c7m67",
+                  "title": "Video 67",
+                  "author": "UP chủ",
+                  "mid": 1067,
+                  "duration": 247,
+                  "pic": "http://i0.hdslb.com/bfs/archive/67.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m67"
+                },
+                {
+                  "bvid": "BV1xx411c7m68",
+                  "title": "Video 68",
+                  "author": "UP chủ",
+                  "mid": 1068,
+                  "duration": 248,
+                  "pic": "http://i0.hdslb.com/bfs/archive/68.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m68"
+                },
+                {
+                  "bvid": "BV1xx411c7m69",
+                  "title": "Video 69",
+                  "author": "UP chủ",
+                  "mid": 1069,
+                  "duration": 249,
+                  "pic": "http://i0.hdslb.com/bfs/archive/69.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m69"
+                },
+                {
+                  "bvid": "BV1xx411c7m70",
+                  "title": "Video 70",
+                  "author": "UP chủ",
+                  "mid": 1070,
+                  "duration": 250,
+                  "pic": "http://i0.hdslb.com/bfs/archive/70.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m70"
+                },
+                {
+                  "bvid": "BV1xx411c7m71",
+                  "title": "Video 71",
+                  "author": "UP chủ",
+                  "mid": 1071,
+                  "duration": 251,
+                  "pic": "http://i0.hdslb.com/bfs/archive/71.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m71"
+                },
+                {
+                  "bvid": "BV1xx411c7m72",
+                  "title": "Video 72",
+                  "author": "UP chủ",
+                  "mid": 1072,
+                  "duration": 252,
+                  "pic": "http://i0.hdslb.com/bfs/archive/72.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m72"
+                },
+                {
+                  "bvid": "BV1xx411c7m73",
+                  "title": "Video 73",
+                  "author": "UP chủ",
+                  "mid": 1073,
+                  "duration": 253,
+                  "pic": "http://i0.hdslb.com/bfs/archive/73.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m73"
+                },
+                {
+                  "bvid": "BV1xx411c7m74",
+                  "title": "Video 74",
+                  "author": "UP chủ",
+                  "mid": 1074,
+                  "duration": 254,
+                  "pic": "http://i0.hdslb.com/bfs/archive/74.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m74"
+                },
+                {
+                  "bvid": "BV1xx411c7m75",
+                  "title": "Video 75",
+                  "author": "UP chủ",
+                  "mid": 1075,
+                  "duration": 255,
+                  "pic": "http://i0.hdslb.com/bfs/archive/75.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m75"
+                },
+                {
+                  "bvid": "BV1xx411c7m76",
+                  "title": "Video 76",
+                  "author": "UP chủ",
+                  "mid": 1076,
+                  "duration": 256,
+                  "pic": "http://i0.hdslb.com/bfs/archive/76.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m76"
+                },
+                {
+                  "bvid": "BV1xx411c7m77",
+                  "title": "Video 77",
+                  "author": "UP chủ",
+                  "mid": 1077,
+                  "duration": 257,
+                  "pic": "http://i0.hdslb.com/bfs/archive/77.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m77"
+                },
+                {
+                  "bvid": "BV1xx411c7m78",
+                  "title": "Video 78",
+                  "author": "UP chủ",
+                  "mid": 1078,
+                  "duration": 258,
+                  "pic": "http://i0.hdslb.com/bfs/archive/78.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m78"
+                },
+                {
+                  "bvid": "BV1xx411c7m79",
+                  "title": "Video 79",
+                  "author": "UP chủ",
+                  "mid": 1079,
+                  "duration": 259,
+                  "pic": "http://i0.hdslb.com/bfs/archive/79.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m79"
+                }
+              ],
+              "no_more": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "popular",
+        "next": null
+      },
+      "fake": [
+        {
+          "url": "www.bilibili.com/",
+          "status": 404
+        },
+        {
+          "url": "/x/web-interface/popular?pn=1&ps=20",
+          "body": {
+            "code": 0,
+            "data": {
+              "list": [
+                {
+                  "bvid": "BV1xx411c7m20",
+                  "title": "Video 20",
+                  "author": "UP chủ",
+                  "mid": 1020,
+                  "duration": 200,
+                  "pic": "http://i0.hdslb.com/bfs/archive/20.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m20"
+                },
+                {
+                  "bvid": "BV1xx411c7m21",
+                  "title": "Video 21",
+                  "author": "UP chủ",
+                  "mid": 1021,
+                  "duration": 201,
+                  "pic": "http://i0.hdslb.com/bfs/archive/21.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m21"
+                },
+                {
+                  "bvid": "BV1xx411c7m22",
+                  "title": "Video 22",
+                  "author": "UP chủ",
+                  "mid": 1022,
+                  "duration": 202,
+                  "pic": "http://i0.hdslb.com/bfs/archive/22.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m22"
+                },
+                {
+                  "bvid": "BV1xx411c7m23",
+                  "title": "Video 23",
+                  "author": "UP chủ",
+                  "mid": 1023,
+                  "duration": 203,
+                  "pic": "http://i0.hdslb.com/bfs/archive/23.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m23"
+                },
+                {
+                  "bvid": "BV1xx411c7m24",
+                  "title": "Video 24",
+                  "author": "UP chủ",
+                  "mid": 1024,
+                  "duration": 204,
+                  "pic": "http://i0.hdslb.com/bfs/archive/24.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m24"
+                },
+                {
+                  "bvid": "BV1xx411c7m25",
+                  "title": "Video 25",
+                  "author": "UP chủ",
+                  "mid": 1025,
+                  "duration": 205,
+                  "pic": "http://i0.hdslb.com/bfs/archive/25.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m25"
+                },
+                {
+                  "bvid": "BV1xx411c7m26",
+                  "title": "Video 26",
+                  "author": "UP chủ",
+                  "mid": 1026,
+                  "duration": 206,
+                  "pic": "http://i0.hdslb.com/bfs/archive/26.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m26"
+                },
+                {
+                  "bvid": "BV1xx411c7m27",
+                  "title": "Video 27",
+                  "author": "UP chủ",
+                  "mid": 1027,
+                  "duration": 207,
+                  "pic": "http://i0.hdslb.com/bfs/archive/27.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m27"
+                },
+                {
+                  "bvid": "BV1xx411c7m28",
+                  "title": "Video 28",
+                  "author": "UP chủ",
+                  "mid": 1028,
+                  "duration": 208,
+                  "pic": "http://i0.hdslb.com/bfs/archive/28.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m28"
+                },
+                {
+                  "bvid": "BV1xx411c7m29",
+                  "title": "Video 29",
+                  "author": "UP chủ",
+                  "mid": 1029,
+                  "duration": 209,
+                  "pic": "http://i0.hdslb.com/bfs/archive/29.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m29"
+                },
+                {
+                  "bvid": "BV1xx411c7m30",
+                  "title": "Video 30",
+                  "author": "UP chủ",
+                  "mid": 1030,
+                  "duration": 210,
+                  "pic": "http://i0.hdslb.com/bfs/archive/30.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m30"
+                },
+                {
+                  "bvid": "BV1xx411c7m31",
+                  "title": "Video 31",
+                  "author": "UP chủ",
+                  "mid": 1031,
+                  "duration": 211,
+                  "pic": "http://i0.hdslb.com/bfs/archive/31.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m31"
+                },
+                {
+                  "bvid": "BV1xx411c7m32",
+                  "title": "Video 32",
+                  "author": "UP chủ",
+                  "mid": 1032,
+                  "duration": 212,
+                  "pic": "http://i0.hdslb.com/bfs/archive/32.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m32"
+                },
+                {
+                  "bvid": "BV1xx411c7m33",
+                  "title": "Video 33",
+                  "author": "UP chủ",
+                  "mid": 1033,
+                  "duration": 213,
+                  "pic": "http://i0.hdslb.com/bfs/archive/33.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m33"
+                },
+                {
+                  "bvid": "BV1xx411c7m34",
+                  "title": "Video 34",
+                  "author": "UP chủ",
+                  "mid": 1034,
+                  "duration": 214,
+                  "pic": "http://i0.hdslb.com/bfs/archive/34.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m34"
+                },
+                {
+                  "bvid": "BV1xx411c7m35",
+                  "title": "Video 35",
+                  "author": "UP chủ",
+                  "mid": 1035,
+                  "duration": 215,
+                  "pic": "http://i0.hdslb.com/bfs/archive/35.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m35"
+                },
+                {
+                  "bvid": "BV1xx411c7m36",
+                  "title": "Video 36",
+                  "author": "UP chủ",
+                  "mid": 1036,
+                  "duration": 216,
+                  "pic": "http://i0.hdslb.com/bfs/archive/36.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m36"
+                },
+                {
+                  "bvid": "BV1xx411c7m37",
+                  "title": "Video 37",
+                  "author": "UP chủ",
+                  "mid": 1037,
+                  "duration": 217,
+                  "pic": "http://i0.hdslb.com/bfs/archive/37.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m37"
+                },
+                {
+                  "bvid": "BV1xx411c7m38",
+                  "title": "Video 38",
+                  "author": "UP chủ",
+                  "mid": 1038,
+                  "duration": 218,
+                  "pic": "http://i0.hdslb.com/bfs/archive/38.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m38"
+                },
+                {
+                  "bvid": "BV1xx411c7m39",
+                  "title": "Video 39",
+                  "author": "UP chủ",
+                  "mid": 1039,
+                  "duration": 219,
+                  "pic": "http://i0.hdslb.com/bfs/archive/39.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m39"
+                }
+              ],
+              "no_more": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "new",
+        "next": null
+      },
+      "fake": [
+        {
+          "url": "www.bilibili.com/",
+          "status": 404
+        },
+        {
+          "url": "/x/web-interface/newlist?rid=3&type=0&pn=1&ps=50",
+          "body": {
+            "code": 0,
+            "data": {
+              "archives": [
+                {
+                  "bvid": "BV1xx411c7m20",
+                  "title": "Video 20",
+                  "author": "UP chủ",
+                  "mid": 1020,
+                  "duration": 200,
+                  "pic": "http://i0.hdslb.com/bfs/archive/20.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m20"
+                },
+                {
+                  "bvid": "BV1xx411c7m21",
+                  "title": "Video 21",
+                  "author": "UP chủ",
+                  "mid": 1021,
+                  "duration": 201,
+                  "pic": "http://i0.hdslb.com/bfs/archive/21.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m21"
+                },
+                {
+                  "bvid": "BV1xx411c7m22",
+                  "title": "Video 22",
+                  "author": "UP chủ",
+                  "mid": 1022,
+                  "duration": 202,
+                  "pic": "http://i0.hdslb.com/bfs/archive/22.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m22"
+                },
+                {
+                  "bvid": "BV1xx411c7m23",
+                  "title": "Video 23",
+                  "author": "UP chủ",
+                  "mid": 1023,
+                  "duration": 203,
+                  "pic": "http://i0.hdslb.com/bfs/archive/23.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m23"
+                },
+                {
+                  "bvid": "BV1xx411c7m24",
+                  "title": "Video 24",
+                  "author": "UP chủ",
+                  "mid": 1024,
+                  "duration": 204,
+                  "pic": "http://i0.hdslb.com/bfs/archive/24.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m24"
+                },
+                {
+                  "bvid": "BV1xx411c7m25",
+                  "title": "Video 25",
+                  "author": "UP chủ",
+                  "mid": 1025,
+                  "duration": 205,
+                  "pic": "http://i0.hdslb.com/bfs/archive/25.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m25"
+                },
+                {
+                  "bvid": "BV1xx411c7m26",
+                  "title": "Video 26",
+                  "author": "UP chủ",
+                  "mid": 1026,
+                  "duration": 206,
+                  "pic": "http://i0.hdslb.com/bfs/archive/26.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m26"
+                },
+                {
+                  "bvid": "BV1xx411c7m27",
+                  "title": "Video 27",
+                  "author": "UP chủ",
+                  "mid": 1027,
+                  "duration": 207,
+                  "pic": "http://i0.hdslb.com/bfs/archive/27.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m27"
+                },
+                {
+                  "bvid": "BV1xx411c7m28",
+                  "title": "Video 28",
+                  "author": "UP chủ",
+                  "mid": 1028,
+                  "duration": 208,
+                  "pic": "http://i0.hdslb.com/bfs/archive/28.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m28"
+                },
+                {
+                  "bvid": "BV1xx411c7m29",
+                  "title": "Video 29",
+                  "author": "UP chủ",
+                  "mid": 1029,
+                  "duration": 209,
+                  "pic": "http://i0.hdslb.com/bfs/archive/29.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m29"
+                },
+                {
+                  "bvid": "BV1xx411c7m30",
+                  "title": "Video 30",
+                  "author": "UP chủ",
+                  "mid": 1030,
+                  "duration": 210,
+                  "pic": "http://i0.hdslb.com/bfs/archive/30.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m30"
+                },
+                {
+                  "bvid": "BV1xx411c7m31",
+                  "title": "Video 31",
+                  "author": "UP chủ",
+                  "mid": 1031,
+                  "duration": 211,
+                  "pic": "http://i0.hdslb.com/bfs/archive/31.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m31"
+                },
+                {
+                  "bvid": "BV1xx411c7m32",
+                  "title": "Video 32",
+                  "author": "UP chủ",
+                  "mid": 1032,
+                  "duration": 212,
+                  "pic": "http://i0.hdslb.com/bfs/archive/32.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m32"
+                },
+                {
+                  "bvid": "BV1xx411c7m33",
+                  "title": "Video 33",
+                  "author": "UP chủ",
+                  "mid": 1033,
+                  "duration": 213,
+                  "pic": "http://i0.hdslb.com/bfs/archive/33.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m33"
+                },
+                {
+                  "bvid": "BV1xx411c7m34",
+                  "title": "Video 34",
+                  "author": "UP chủ",
+                  "mid": 1034,
+                  "duration": 214,
+                  "pic": "http://i0.hdslb.com/bfs/archive/34.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m34"
+                },
+                {
+                  "bvid": "BV1xx411c7m35",
+                  "title": "Video 35",
+                  "author": "UP chủ",
+                  "mid": 1035,
+                  "duration": 215,
+                  "pic": "http://i0.hdslb.com/bfs/archive/35.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m35"
+                },
+                {
+                  "bvid": "BV1xx411c7m36",
+                  "title": "Video 36",
+                  "author": "UP chủ",
+                  "mid": 1036,
+                  "duration": 216,
+                  "pic": "http://i0.hdslb.com/bfs/archive/36.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m36"
+                },
+                {
+                  "bvid": "BV1xx411c7m37",
+                  "title": "Video 37",
+                  "author": "UP chủ",
+                  "mid": 1037,
+                  "duration": 217,
+                  "pic": "http://i0.hdslb.com/bfs/archive/37.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m37"
+                },
+                {
+                  "bvid": "BV1xx411c7m38",
+                  "title": "Video 38",
+                  "author": "UP chủ",
+                  "mid": 1038,
+                  "duration": 218,
+                  "pic": "http://i0.hdslb.com/bfs/archive/38.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m38"
+                },
+                {
+                  "bvid": "BV1xx411c7m39",
+                  "title": "Video 39",
+                  "author": "UP chủ",
+                  "mid": 1039,
+                  "duration": 219,
+                  "pic": "http://i0.hdslb.com/bfs/archive/39.jpg",
+                  "arcurl": "https://www.bilibili.com/video/BV1xx411c7m39"
+                }
+              ],
+              "page": {
+                "count": 0,
+                "num": 1,
+                "size": 50
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.genre",
+      "input": {
+        "input": "VOCALOID"
+      },
+      "fake": [
+        {
+          "body": "",
+          "url": "www.bilibili.com/"
+        },
+        {
+          "body": {
+            "code": 0,
+            "data": {
+              "result": [
+                {
+                  "bvid": "BV1oM4m1X7QB",
+                  "title": "Rain",
+                  "author": "River",
+                  "mid": 42
+                }
+              ]
+            }
+          },
+          "url": "/x/web-interface/search/type?search_type=video&keyword=VOCALOID&page=1&page_size=20"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.related",
+      "input": {
+        "id": "BV1xx411c7mD"
+      },
+      "fake": [
+        {
+          "body": "",
+          "url": "www.bilibili.com/"
+        },
+        {
+          "body": {
+            "code": 0,
+            "data": [
+              {
+                "bvid": "BV1oM4m1X7QB",
+                "title": "Rain",
+                "author": "River",
+                "mid": 42
+              }
+            ]
+          },
+          "url": "/x/web-interface/archive/related?bvid=BV1xx411c7mD"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.suggest",
+      "input": {
+        "query": "rain"
+      },
+      "fake": [
+        {
+          "body": "",
+          "url": "www.bilibili.com/"
+        },
+        {
+          "body": {
+            "code": 0,
+            "data": {
+              "result": {
+                "tag": [
+                  {
+                    "value": "Rain"
+                  }
+                ]
+              }
+            }
+          },
+          "url": "/x/web-interface/suggest?term=rain"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.artist",
+      "input": {
+        "id": "River"
+      },
+      "fake": [
+        {
+          "body": "",
+          "url": "www.bilibili.com/"
+        },
+        {
+          "body": {
+            "code": 0,
+            "data": {
+              "result": [
+                {
+                  "bvid": "BV1oM4m1X7QB",
+                  "title": "Rain",
+                  "author": "River",
+                  "mid": 42
+                }
+              ]
+            }
+          },
+          "url": "/x/web-interface/search/type?search_type=video&keyword=River&page=1&page_size=20"
+        }
+      ],
+      "config": null
+    }
+  ]
+}

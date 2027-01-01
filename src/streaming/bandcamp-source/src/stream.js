@@ -63,7 +63,7 @@ function execute(input) {
     }
 
     if (!selectedTrack || !selectedTrack.file || !selectedTrack.file["mp3-128"]) {
-        return Response.error("This track is not available for free streaming on Bandcamp (album purchase required)", { kind: ERROR_KIND.UNSUPPORTED });
+        return Response.error("This track is not available for free streaming on Bandcamp (album purchase required)", { kind: ERROR_KIND.RESTRICTED });
     }
 
     var streamUrl = selectedTrack.file["mp3-128"];
