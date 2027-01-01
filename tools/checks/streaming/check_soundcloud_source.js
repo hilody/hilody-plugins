@@ -560,6 +560,13 @@ test('stream.js: cache hit, fresh bypass, and eviction on failure', () => {
   assert.strictEqual(fetchCount, 0);
   assert.ok(r4.data.url.includes('stream_2.m3u8'));
 
+  const fetch = ctx.fetch;
+  ctx.fetch = () => { throw new Error('offline'); };
+  assert.throws(() => ctx.execute({ id: '24715050', fresh: true }), /offline/);
+  assert.strictEqual(ctx.cacheGet('st:24715050'), null);
+  ctx.fetch = fetch;
+  assert.strictEqual(ctx.execute({ id: '24715050' }).status, 'ok');
+
   // 5. fresh: true call that fails: evicts old cache
   mockStatus = 404;
   fetchCount = 0;
