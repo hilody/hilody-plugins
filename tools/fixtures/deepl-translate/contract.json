@@ -1,0 +1,132 @@
+{
+  "config": {
+    "apiKey": [
+      "test:fx"
+    ]
+  },
+  "cases": [
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "Hello"
+        ],
+        "to": "vi"
+      },
+      "fake": [
+        {
+          "url": "api-free.deepl.com/v2/translate",
+          "method": "POST",
+          "body": {
+            "translations": [
+              {
+                "text": "Xin chào",
+                "detected_source_language": "EN"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "Hello"
+        ],
+        "to": "vi"
+      },
+      "fake": [
+        {
+          "url": "api-free.deepl.com/v2/translate",
+          "method": "POST",
+          "status": 403,
+          "body": {
+            "message": "Forbidden"
+          }
+        }
+      ],
+      "error": "auth"
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "Hello"
+        ],
+        "to": "vi"
+      },
+      "fake": [
+        {
+          "url": "api-free.deepl.com/v2/translate",
+          "method": "POST",
+          "status": 429,
+          "body": {
+            "message": "Too many requests"
+          }
+        }
+      ],
+      "error": "rateLimited"
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "Hello"
+        ],
+        "to": "vi"
+      },
+      "fake": [
+        {
+          "url": "api-free.deepl.com/v2/translate",
+          "method": "POST",
+          "status": 400,
+          "body": {
+            "message": "Bad request"
+          }
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "Hello"
+        ],
+        "to": "vi"
+      },
+      "fake": [
+        {
+          "url": "api-free.deepl.com/v2/translate",
+          "method": "POST",
+          "status": 500,
+          "body": {
+            "message": "Internal server error"
+          }
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "Hello"
+        ],
+        "to": "vi"
+      },
+      "fake": [
+        {
+          "url": "api-free.deepl.com/v2/translate",
+          "method": "POST",
+          "status": 456,
+          "body": {
+            "message": "Quota exceeded"
+          }
+        }
+      ],
+      "error": "quota"
+    }
+  ]
+}

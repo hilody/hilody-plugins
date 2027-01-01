@@ -49,9 +49,8 @@ const t = (name, f) => {
 
 t('plugin manifest structure and fields', () => {
   assert.strictEqual(manifest.metadata.name, 'Baidu Translate');
-  assert.strictEqual(manifest.metadata.type, 'translate');
-  assert(manifest.metadata.hosts.includes('fanyi-api.baidu.com'));
-  assert.strictEqual(manifest.script.translate, 'translate.js');
+  assert.strictEqual(manifest.metadata.usesAi, undefined);
+  assert.strictEqual(manifest.script['translate.lines'], 'translate.js');
   assert(manifest.translate.languages.includes('vi'));
   assert(manifest.translate.languages.includes('zh-Hans'));
 });
@@ -77,7 +76,11 @@ t('translates lines with MD5 signature, sign calculation and detected language m
   assert.strictEqual(calls[0].url, 'https://fanyi-api.baidu.com/api/trans/vip/translate');
   assert.strictEqual(calls[0].formParams.appid, 'test_app_id');
   assert.strictEqual(calls[0].formParams.to, 'vie');
-  assert(calls[0].formParams.sign && calls[0].formParams.sign.length === 32);
+  const { q, salt, sign } = calls[0].formParams;
+  assert.strictEqual(q, 'Hello world\nHow are you?');
+  assert.ok(salt);
+  assert.strictEqual(sign, require('node:crypto').createHash('md5')
+    .update('test_app_id' + q + salt + 'test_secret').digest('hex'));
   assert.deepStrictEqual(result.ok, [
     { text: '[vi] Hello world', detected: 'en' },
     { text: '' },

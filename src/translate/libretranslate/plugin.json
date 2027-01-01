@@ -1,21 +1,17 @@
 {
   "metadata": {
     "apiVersion": 1,
-    "type": "translate",
     "name": "LibreTranslate",
     "version": 3,
-    "hosts": [
-      "libretranslate.com"
-    ],
     "webPage": "https://libretranslate.com/",
     "languages": [
       "*"
     ],
-    "author": "Hilody Contributors",
+    "author": "hilody",
     "description": "Translates lyrics line by line using a LibreTranslate server (self-hosted HTTPS or libretranslate.com). Supports batch translation, language auto-detection, and optional API key rotation."
   },
   "script": {
-    "translate": "translate.js"
+    "translate.lines": "translate.js"
   },
   "translate": {
     "languages": [

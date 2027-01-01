@@ -1,22 +1,17 @@
 {
   "metadata": {
     "apiVersion": 1,
-    "type": "translate",
     "name": "Naver Papago Translate",
     "version": 7,
-    "hosts": [
-      "papago.apigw.ntruss.com",
-      "naveropenapi.apigw.ntruss.com",
-      "openapi.naver.com",
-      "papago.naver.com"
-    ],
     "webPage": "https://papago.naver.com/",
-    "languages": ["*"],
+    "languages": [
+      "*"
+    ],
     "author": "hilody",
     "description": "Translates lyrics line by line with Naver Papago Translation API (NAVER Cloud Platform / Naver Developers). Renowned for superior Korean and Japanese translation quality."
   },
   "script": {
-    "translate": "translate.js"
+    "translate.lines": "translate.js"
   },
   "translate": {
     "languages": [

@@ -1,0 +1,138 @@
+{
+  "config": {
+    "appId": "test-id",
+    "appSecret": "test-secret"
+  },
+  "cases": [
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "Hello"
+        ],
+        "to": "vi"
+      },
+      "fake": [
+        {
+          "url": "fanyi-api.baidu.com/api/trans/vip/translate",
+          "method": "POST",
+          "body": {
+            "from": "en",
+            "to": "vie",
+            "trans_result": [
+              {
+                "src": "Hello",
+                "dst": "Xin chào"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "Hello"
+        ],
+        "to": "vi"
+      },
+      "fake": [
+        {
+          "url": "fanyi-api.baidu.com/api/trans/vip/translate",
+          "method": "POST",
+          "status": 200,
+          "body": {
+            "error_code": "52003",
+            "error_msg": "Forbidden"
+          }
+        }
+      ],
+      "error": "auth"
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "Hello"
+        ],
+        "to": "vi"
+      },
+      "fake": [
+        {
+          "url": "fanyi-api.baidu.com/api/trans/vip/translate",
+          "method": "POST",
+          "status": 200,
+          "body": {
+            "error_code": "54003",
+            "error_msg": "Too many requests"
+          }
+        }
+      ],
+      "error": "rateLimited"
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "Hello"
+        ],
+        "to": "vi"
+      },
+      "fake": [
+        {
+          "url": "fanyi-api.baidu.com/api/trans/vip/translate",
+          "method": "POST",
+          "status": 200,
+          "body": {
+            "error_code": "54000",
+            "error_msg": "Bad request"
+          }
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "Hello"
+        ],
+        "to": "vi"
+      },
+      "fake": [
+        {
+          "url": "fanyi-api.baidu.com/api/trans/vip/translate",
+          "method": "POST",
+          "status": 200,
+          "body": {
+            "error_code": "52002",
+            "error_msg": "Internal server error"
+          }
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "Hello"
+        ],
+        "to": "vi"
+      },
+      "fake": [
+        {
+          "url": "fanyi-api.baidu.com/api/trans/vip/translate",
+          "method": "POST",
+          "status": 200,
+          "body": {
+            "error_code": "54004",
+            "error_msg": "Quota exceeded"
+          }
+        }
+      ],
+      "error": "quota"
+    }
+  ]
+}
