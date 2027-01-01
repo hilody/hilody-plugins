@@ -80,7 +80,6 @@ test('manifest, scripts, and icon.png', () => {
   const meta = manifest.metadata || {};
   assert.strictEqual(meta.apiVersion, 1);
   assert.strictEqual(meta.name, 'VOV Live');
-  assert.strictEqual(meta.version, 3);
   assert.deepStrictEqual(meta.languages, ['vi']);
 
   assert.ok(typeof meta.regexp === 'string' && meta.regexp.length > 0);

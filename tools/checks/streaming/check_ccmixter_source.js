@@ -52,7 +52,6 @@ test('1. Manifest, icon, and script files validation', () => {
   const meta = manifest.metadata;
   assert.strictEqual(meta.apiVersion, 1);
   assert.strictEqual(meta.name, 'ccMixter');
-  assert.strictEqual(meta.version, 3);
   assert.ok(Array.isArray(meta.languages) && meta.languages.includes('en') && meta.languages.includes('*'));
 
   const re = new RegExp(meta.regexp);

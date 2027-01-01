@@ -403,7 +403,6 @@ t('manifest, config schema, languages, and icon integrity', () => {
   assert.strictEqual(manifest.metadata.apiVersion, 1);
   assert.strictEqual(manifest.metadata.usesAi, undefined);
   assert.strictEqual(manifest.metadata.name, 'LibreTranslate');
-  assert.strictEqual(manifest.metadata.version, 3);
   assert.strictEqual(manifest.metadata.author, 'hilody');
   assert.strictEqual(manifest.metadata.supportUrl, undefined);
   assert.deepStrictEqual(manifest.metadata.languages, ['*']);

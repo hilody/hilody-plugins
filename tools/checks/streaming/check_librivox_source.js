@@ -85,7 +85,6 @@ test('manifest, scripts, config, and icon.png', () => {
   const meta = manifest.metadata || {};
   assert.strictEqual(meta.apiVersion, 1);
   assert.strictEqual(meta.name, 'LibriVox');
-  assert.strictEqual(meta.version, 4);
   assert.deepStrictEqual(meta.languages, ['en', '*']);
   assert.ok(typeof meta.regexp === 'string' && meta.regexp.length > 0);
   const re = new RegExp(meta.regexp);

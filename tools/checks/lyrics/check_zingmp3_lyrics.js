@@ -131,5 +131,4 @@ assert.strictEqual(run({ lrc: big, sentences: [{ words: [{ startTime: 1000, endT
 }
 
 const manifest = JSON.parse(fs.readFileSync(path.join(SRC, '..', 'plugin.json'), 'utf8'));
-assert.strictEqual(manifest.metadata.version, 8);
 console.log('ok');

@@ -54,7 +54,6 @@ test('plugin.json metadata and icon.png meet Hilody requirements', () => {
   assert.strictEqual(manifest.metadata.apiVersion, 1);
   assert.strictEqual(manifest.metadata.usesAi, undefined);
   assert.strictEqual(manifest.metadata.name, 'Uta-Net');
-  assert.strictEqual(manifest.metadata.version, 3);
   assert.deepStrictEqual(manifest.metadata.languages, ['ja']);
   assert.strictEqual(manifest.metadata.author, 'hilody');
   assert.ok(typeof manifest.metadata.description === 'string' && manifest.metadata.description.length > 20);

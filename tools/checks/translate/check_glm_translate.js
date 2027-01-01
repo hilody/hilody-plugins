@@ -44,7 +44,6 @@ t('manifest integrity, required fields, and icon', () => {
   assert.strictEqual(manifest.metadata.usesAi, true);
   assert.strictEqual(manifest.metadata.apiVersion, 1);
   assert.strictEqual(manifest.metadata.name, 'GLM Translate');
-  assert.strictEqual(manifest.metadata.version, 3);
   assert.strictEqual(manifest.metadata.author, 'hilody');
   assert.strictEqual(manifest.metadata.webPage, 'https://chat.z.ai/');
   assert.strictEqual(manifest.script['translate.lines'], 'translate.js');

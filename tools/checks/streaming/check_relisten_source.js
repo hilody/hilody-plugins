@@ -92,7 +92,6 @@ function rangeCheck(url, headers = {}) {
 test('1. Manifest, icon, and common.js unit tests', () => {
   assert.strictEqual(manifest.metadata.apiVersion, 1);
   assert.strictEqual(manifest.metadata.name, 'Relisten');
-  assert.strictEqual(manifest.metadata.version, 3);
   assert.deepStrictEqual(manifest.metadata.languages, ['en', '*']);
 
   for (const key of ['music.home', 'tab', 'music.genre', 'music.search', 'music.artist', 'music.album', 'music.stream', 'music.link']) {

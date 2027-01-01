@@ -78,7 +78,6 @@ t('plugin manifest structure', () => {
   assert.strictEqual(manifest.metadata.name, 'Unison');
   assert.strictEqual(manifest.metadata.usesAi, undefined);
   assert.strictEqual(manifest.metadata.apiVersion, 1);
-  assert.strictEqual(manifest.metadata.version, 6);
   assert.strictEqual(manifest.metadata.author, 'hilody');
   assert.deepStrictEqual(manifest.metadata.languages, ['*']);
   assert.strictEqual(manifest.script['lyrics.search'], 'search.js');

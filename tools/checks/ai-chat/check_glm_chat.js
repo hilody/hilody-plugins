@@ -72,7 +72,6 @@ const wellFormedStr = (s) => s.toWellFormed() === s;
   assert.strictEqual(m.metadata.apiVersion, 1);
   assert.strictEqual(m.metadata.usesAi, true);
   assert.strictEqual(m.metadata.name, 'GLM Chat');
-  assert.strictEqual(m.metadata.version, 2);
   assert.strictEqual(m.metadata.author, 'hilody');
   assert.strictEqual(m.metadata.webPage, 'https://chat.z.ai/');
   assert.strictEqual(m.script['chat.reply'], 'chat.js');

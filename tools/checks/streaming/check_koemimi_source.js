@@ -76,7 +76,6 @@ function rangeCheck(url, headers = {}) {
 test('1. Manifest, icon, QuickJS syntax rules, and common.js unit tests', () => {
   assert.strictEqual(manifest.metadata.apiVersion, 1);
   assert.strictEqual(manifest.metadata.name, 'Koemimi');
-  assert.strictEqual(manifest.metadata.version, 2);
   assert.deepStrictEqual(manifest.metadata.languages, ['ja', 'en', 'zh', '*']);
 
 

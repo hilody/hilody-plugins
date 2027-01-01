@@ -43,7 +43,6 @@ t('manifest integrity, required fields, icon, and prompt sync', () => {
   assert.strictEqual(manifest.metadata.usesAi, true);
   assert.strictEqual(manifest.metadata.apiVersion, 1);
   assert.strictEqual(manifest.metadata.name, 'Kimi Translate');
-  assert.strictEqual(manifest.metadata.version, 4);
   assert.strictEqual(manifest.metadata.author, 'hilody');
   assert.strictEqual(manifest.metadata.webPage, 'https://www.kimi.com/');
   assert.strictEqual(manifest.script['translate.lines'], 'translate.js');

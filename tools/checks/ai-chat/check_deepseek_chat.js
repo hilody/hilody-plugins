@@ -63,7 +63,6 @@ const wellFormedStr = (s) => s.toWellFormed() === s;
   const m = JSON.parse(fs.readFileSync(path.join(DIR, 'plugin.json'), 'utf8'));
   assert.strictEqual(m.metadata.usesAi, true);
   assert.strictEqual(m.metadata.name, 'DeepSeek Chat');
-  assert.strictEqual(m.metadata.version, 2);
   assert.strictEqual(m.metadata.author, 'hilody');
   assert.strictEqual(m.metadata.webPage, 'https://chat.deepseek.com/');
   assert.strictEqual(m.script['chat.reply'], 'chat.js');

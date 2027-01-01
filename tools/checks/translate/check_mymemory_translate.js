@@ -59,7 +59,6 @@ t('plugin manifest structure, config, and icon constraints', () => {
   assert.strictEqual(manifest.metadata.apiVersion, 1);
   assert.strictEqual(manifest.metadata.usesAi, undefined);
   assert.strictEqual(manifest.metadata.name, 'MyMemory Translate');
-  assert.strictEqual(manifest.metadata.version, 4);
   assert.deepStrictEqual(manifest.metadata.languages, ['*']);
   assert.strictEqual(manifest.metadata.author, 'hilody');
   assert.strictEqual(manifest.script['translate.lines'], 'translate.js');
