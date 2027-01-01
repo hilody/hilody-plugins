@@ -21,12 +21,12 @@ function buildPageResult(items, playlists, channels, continuationToken, filter, 
                 pItems.push(allP[pi]);
             }
         }
+        if (!pItems.length) return { filters: filters, items: [], next: continuationToken };
         return {
             filters: filters,
-            sections: pItems.length ? [
+            sections: [
                 { title: "Playlists", layout: "list", items: pItems }
-            ] : [],
-            items: pItems,
+            ],
             next: continuationToken
         };
     }
@@ -41,12 +41,12 @@ function buildPageResult(items, playlists, channels, continuationToken, filter, 
                 cItems.push(allC[ci]);
             }
         }
+        if (!cItems.length) return { filters: filters, items: [], next: continuationToken };
         return {
             filters: filters,
-            sections: cItems.length ? [
+            sections: [
                 { title: "Channels", layout: "list", items: cItems }
-            ] : [],
-            items: cItems,
+            ],
             next: continuationToken
         };
     }
@@ -81,8 +81,7 @@ function buildPageResult(items, playlists, channels, continuationToken, filter, 
             sections.push({
                 title: "Songs & Videos",
                 layout: "list",
-                items: remainingTracks.slice(0, 15),
-                more: { filter: "videos" }
+                items: remainingTracks.slice(0, 15)
             });
         }
     } else if (trackItems.length > 0) {
@@ -91,11 +90,10 @@ function buildPageResult(items, playlists, channels, continuationToken, filter, 
             layout: "top",
             items: [trackItems[0]]
         });
-        sections.push({
+        if (trackItems.length > 1) sections.push({
             title: "Songs & Videos",
             layout: "list",
-            items: trackItems.slice(1, 15),
-            more: { filter: "videos" }
+            items: trackItems.slice(1, 15)
         });
     }
 
@@ -107,8 +105,7 @@ function buildPageResult(items, playlists, channels, continuationToken, filter, 
         sections.push({
             title: "Playlists",
             layout: "shelf",
-            items: shelfPlaylists.slice(0, 10),
-            more: { filter: "playlists" }
+            items: shelfPlaylists.slice(0, 10)
         });
     }
 
@@ -120,17 +117,8 @@ function buildPageResult(items, playlists, channels, continuationToken, filter, 
         sections.push({
             title: "Channels",
             layout: "shelf",
-            items: shelfChannels.slice(0, 10),
-            more: { filter: "channels" }
+            items: shelfChannels.slice(0, 10)
         });
-    }
-
-    // The app learns which filter lists a kind from a section of that kind: when
-    // the top result is the only one of its kind, it has to say so itself.
-    if (sections.length > 0) {
-        var topFilter = { track: "videos", playlist: "playlists", artist: "channels" }[sections[0].items[0].kind];
-        var listed = sections.some(function(s) { return s.more && s.more.filter === topFilter && s.items.length > 0; });
-        if (topFilter && !listed) sections[0].more = { filter: topFilter };
     }
 
     if (sections.length === 0 && items.length > 0) {
@@ -141,10 +129,10 @@ function buildPageResult(items, playlists, channels, continuationToken, filter, 
         });
     }
 
+    if (!sections.length) return { filters: filters, items: [], next: null };
     return {
         filters: filters,
         sections: sections,
-        items: items,
         next: null
     };
 }
@@ -197,11 +185,11 @@ function execute(input) {
     var next = input.next ? trimText(input.next) : null;
 
     if (!query && !next) {
-        return Response.success({ filters: [], sections: [], items: [], next: null });
+        return Response.success({ filters: [], items: [], next: null });
     }
 
     // Cache check
-    var cacheKey = "s2:q:" + query + ":f:" + filter + (next ? ":n:" + next.slice(0, 32) : "");
+    var cacheKey = "s3:q:" + query + ":f:" + filter + (next ? ":n:" + next.slice(0, 32) : "");
     var cached = cacheGet(cacheKey);
     if (cached) {
         return Response.success(cached);
@@ -219,7 +207,7 @@ function execute(input) {
             kind: "track",
             id: videoId,
             title: oembedJson.title || "YouTube Video",
-            artists: itemArtist ? [{ id: "", title: itemArtist }] : [],
+            artists: itemArtist ? [{ title: itemArtist }] : [],
             artworkUrl: sanitizeArtworkUrl(oembedJson.thumbnail_url, videoId),
             webUrl: YT_BASE + "/watch?v=" + videoId
         };

@@ -1,0 +1,1172 @@
+{
+  "cases": [
+    {
+      "script": "music.home",
+      "input": {}
+    },
+    {
+      "script": "music.genre",
+      "input": {}
+    },
+    {
+      "script": "music.album",
+      "input": {
+        "id": "MPREb_a"
+      },
+      "fake": [
+        {
+          "url": "music.youtube.com/youtubei/v1/browse",
+          "method": "POST",
+          "body": {
+            "header": {
+              "musicResponsiveHeaderRenderer": {
+                "title": {
+                  "runs": [
+                    {
+                      "text": "Debut"
+                    }
+                  ]
+                }
+              }
+            },
+            "contents": [
+              {
+                "musicShelfRenderer": {
+                  "contents": [
+                    {
+                      "musicResponsiveListItemRenderer": {
+                        "flexColumns": [
+                          {
+                            "musicResponsiveListItemFlexColumnRenderer": {
+                              "text": {
+                                "runs": [
+                                  {
+                                    "text": "Hit",
+                                    "navigationEndpoint": {
+                                      "watchEndpoint": {
+                                        "videoId": "CHw1b_1LVBA"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "musicResponsiveListItemFlexColumnRenderer": {
+                              "text": {
+                                "runs": [
+                                  {
+                                    "text": "Artist X",
+                                    "navigationEndpoint": {
+                                      "browseEndpoint": {
+                                        "browseId": "UC1234567890123456789012",
+                                        "browseEndpointContextSupportedConfigs": {
+                                          "browseEndpointContextMusicConfig": {
+                                            "pageType": "MUSIC_PAGE_TYPE_ARTIST"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ],
+                        "fixedColumns": [
+                          {
+                            "musicResponsiveListItemFixedColumnRenderer": {
+                              "text": {
+                                "simpleText": "3:00"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.artist",
+      "input": {
+        "id": "UC1234567890123456789012"
+      },
+      "fake": [
+        {
+          "url": "music.youtube.com/youtubei/v1/browse",
+          "method": "POST",
+          "body": {
+            "contents": {
+              "singleColumnBrowseResultsRenderer": {
+                "tabs": [
+                  {
+                    "tabRenderer": {
+                      "content": {
+                        "sectionListRenderer": {
+                          "contents": [
+                            {
+                              "musicShelfRenderer": {
+                                "contents": [
+                                  {
+                                    "musicResponsiveListItemRenderer": {
+                                      "flexColumns": [
+                                        {
+                                          "musicResponsiveListItemFlexColumnRenderer": {
+                                            "text": {
+                                              "runs": [
+                                                {
+                                                  "text": "Hit",
+                                                  "navigationEndpoint": {
+                                                    "watchEndpoint": {
+                                                      "videoId": "CHw1b_1LVBA"
+                                                    }
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        },
+                                        {
+                                          "musicResponsiveListItemFlexColumnRenderer": {
+                                            "text": {
+                                              "runs": [
+                                                {
+                                                  "text": "Artist X",
+                                                  "navigationEndpoint": {
+                                                    "browseEndpoint": {
+                                                      "browseId": "UC1234567890123456789012",
+                                                      "browseEndpointContextSupportedConfigs": {
+                                                        "browseEndpointContextMusicConfig": {
+                                                          "pageType": "MUSIC_PAGE_TYPE_ARTIST"
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        }
+                                      ],
+                                      "fixedColumns": [
+                                        {
+                                          "musicResponsiveListItemFixedColumnRenderer": {
+                                            "text": {
+                                              "simpleText": "3:00"
+                                            }
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "header": {
+              "musicImmersiveHeaderRenderer": {
+                "title": {
+                  "runs": [
+                    {
+                      "text": "Artist X"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.lyrics",
+      "input": {
+        "id": "CHw1b_1LVBA"
+      },
+      "fake": [
+        {
+          "url": "music.youtube.com/youtubei/v1/next",
+          "method": "POST",
+          "body": {
+            "tabs": [
+              {
+                "tabRenderer": {
+                  "endpoint": {
+                    "browseEndpoint": {
+                      "browseId": "MPLYtest"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "url": "music.youtube.com/youtubei/v1/browse",
+          "method": "POST",
+          "body": {
+            "contents": [
+              {
+                "musicDescriptionShelfRenderer": {
+                  "description": {
+                    "runs": [
+                      {
+                        "text": "Blue sky"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.related",
+      "input": {
+        "id": "CHw1b_1LVBA"
+      },
+      "fake": [
+        {
+          "url": "music.youtube.com/youtubei/v1/next",
+          "method": "POST",
+          "body": {
+            "contents": {
+              "playlistPanelRenderer": {
+                "contents": [
+                  {
+                    "playlistPanelVideoRenderer": {
+                      "videoId": "mixTrack001",
+                      "title": {
+                        "runs": [
+                          {
+                            "text": "Mix Song"
+                          }
+                        ]
+                      },
+                      "shortBylineText": {
+                        "runs": [
+                          {
+                            "text": "Artist X"
+                          }
+                        ]
+                      },
+                      "lengthText": {
+                        "runs": [
+                          {
+                            "text": "3:20"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "CHw1b_1LVBA"
+      },
+      "fake": [
+        {
+          "url": "/youtubei/v1/visitor_id",
+          "method": "POST",
+          "body": {
+            "responseContext": {
+              "visitorData": "v"
+            }
+          }
+        },
+        {
+          "url": "/youtubei/v1/player",
+          "method": "POST",
+          "status": 200,
+          "body": {
+            "playabilityStatus": {
+              "status": "OK"
+            },
+            "streamingData": {
+              "adaptiveFormats": [
+                {
+                  "itag": 251,
+                  "mimeType": "audio/webm; codecs=\"opus\"",
+                  "bitrate": 160000,
+                  "url": "https://rr1.googlevideo.com/videoplayback?expire=2094122958&itag=251"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "CHw1b_1LVBA"
+      },
+      "fake": [
+        {
+          "url": "/youtubei/v1/visitor_id",
+          "method": "POST",
+          "body": {
+            "responseContext": {
+              "visitorData": "v"
+            }
+          }
+        },
+        {
+          "url": "/youtubei/v1/player",
+          "method": "POST",
+          "status": 200,
+          "body": {
+            "playabilityStatus": {
+              "status": "OK"
+            },
+            "streamingData": {
+              "adaptiveFormats": [
+                {
+                  "itag": 251,
+                  "mimeType": "audio/webm; codecs=\"opus\"",
+                  "bitrate": 160000,
+                  "url": "https://rr1.googlevideo.com/videoplayback?expire=2094122958&itag=251"
+                }
+              ]
+            },
+            "videoDetails": {
+              "isLiveContent": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "CHw1b_1LVBA"
+      },
+      "fake": [
+        {
+          "url": "/youtubei/v1/visitor_id",
+          "method": "POST",
+          "body": {
+            "responseContext": {
+              "visitorData": "v"
+            }
+          }
+        },
+        {
+          "url": "/youtubei/v1/player",
+          "method": "POST",
+          "status": 200,
+          "body": {
+            "videoDetails": {
+              "isLive": true
+            },
+            "playabilityStatus": {
+              "status": "OK"
+            }
+          }
+        }
+      ],
+      "error": "live"
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "CHw1b_1LVBA"
+      },
+      "fake": [
+        {
+          "url": "/youtubei/v1/visitor_id",
+          "method": "POST",
+          "body": {
+            "responseContext": {
+              "visitorData": "v"
+            }
+          }
+        },
+        {
+          "url": "/youtubei/v1/player",
+          "method": "POST",
+          "status": 200,
+          "body": {
+            "playabilityStatus": {
+              "status": "LOGIN_REQUIRED",
+              "reason": "Sign in to confirm your age"
+            }
+          }
+        }
+      ],
+      "error": "restricted"
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "CHw1b_1LVBA"
+      },
+      "fake": [
+        {
+          "url": "/youtubei/v1/visitor_id",
+          "method": "POST",
+          "body": {
+            "responseContext": {
+              "visitorData": "v"
+            }
+          }
+        },
+        {
+          "url": "/youtubei/v1/player",
+          "method": "POST",
+          "status": 200,
+          "body": {
+            "playabilityStatus": {
+              "status": "LOGIN_REQUIRED",
+              "reason": "Sign in to confirm you're not a bot"
+            }
+          }
+        }
+      ],
+      "error": "auth"
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "CHw1b_1LVBA"
+      },
+      "fake": [
+        {
+          "url": "/youtubei/v1/visitor_id",
+          "method": "POST",
+          "body": {
+            "responseContext": {
+              "visitorData": "v"
+            }
+          }
+        },
+        {
+          "url": "/youtubei/v1/player",
+          "method": "POST",
+          "status": 200,
+          "body": {
+            "playabilityStatus": {
+              "status": "LOGIN_REQUIRED",
+              "reason": "Sign in to continue"
+            }
+          }
+        }
+      ],
+      "error": "auth"
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "CHw1b_1LVBA"
+      },
+      "fake": [
+        {
+          "url": "/youtubei/v1/visitor_id",
+          "method": "POST",
+          "body": {
+            "responseContext": {
+              "visitorData": "v"
+            }
+          }
+        },
+        {
+          "url": "/youtubei/v1/player",
+          "method": "POST",
+          "status": 200,
+          "body": {
+            "playabilityStatus": {
+              "status": "UNPLAYABLE",
+              "reason": "Video unavailable in your country"
+            }
+          }
+        }
+      ],
+      "error": "restricted"
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "CHw1b_1LVBA"
+      },
+      "fake": [
+        {
+          "url": "/youtubei/v1/visitor_id",
+          "method": "POST",
+          "body": {
+            "responseContext": {
+              "visitorData": "v"
+            }
+          }
+        },
+        {
+          "url": "/youtubei/v1/player",
+          "method": "POST",
+          "status": 200,
+          "body": {
+            "playabilityStatus": {
+              "status": "UNPLAYABLE",
+              "reason": "Join this channel to get access to members-only content"
+            }
+          }
+        }
+      ],
+      "error": "restricted"
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "CHw1b_1LVBA"
+      },
+      "fake": [
+        {
+          "url": "/youtubei/v1/visitor_id",
+          "method": "POST",
+          "body": {
+            "responseContext": {
+              "visitorData": "v"
+            }
+          }
+        },
+        {
+          "url": "/youtubei/v1/player",
+          "method": "POST",
+          "status": 200,
+          "body": {
+            "playabilityStatus": {
+              "status": "UNPLAYABLE",
+              "reason": "Video has been removed"
+            }
+          }
+        }
+      ],
+      "error": "unavailable"
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "CHw1b_1LVBA"
+      },
+      "fake": [
+        {
+          "url": "/youtubei/v1/visitor_id",
+          "method": "POST",
+          "body": {
+            "responseContext": {
+              "visitorData": "v"
+            }
+          }
+        },
+        {
+          "url": "/youtubei/v1/player",
+          "method": "POST",
+          "status": 200,
+          "body": {
+            "playabilityStatus": {
+              "status": "OK",
+              "reason": ""
+            }
+          }
+        }
+      ],
+      "error": "unsupported"
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "CHw1b_1LVBA"
+      },
+      "fake": [
+        {
+          "url": "/youtubei/v1/visitor_id",
+          "method": "POST",
+          "body": {
+            "responseContext": {
+              "visitorData": "v"
+            }
+          }
+        },
+        {
+          "url": "/youtubei/v1/player",
+          "method": "POST",
+          "status": 401,
+          "body": {
+            "error": {
+              "code": 401
+            }
+          }
+        }
+      ],
+      "error": "auth"
+    },
+    {
+      "script": "music.lyrics",
+      "input": {
+        "id": "CHw1b_1LVBA"
+      },
+      "fake": [
+        {
+          "url": "/youtubei/v1/next",
+          "method": "POST",
+          "status": 503,
+          "body": {
+            "error": {
+              "code": 503
+            }
+          }
+        }
+      ],
+      "error": "network"
+    },
+    {
+      "script": "music.lyrics",
+      "input": {
+        "id": "CHw1b_1LVBA"
+      },
+      "fake": [
+        {
+          "url": "music.youtube.com/youtubei/v1/next",
+          "method": "POST",
+          "body": {
+            "responseContext": {}
+          }
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "hit"
+      },
+      "fake": [
+        {
+          "url": "/results?search_query=hit",
+          "body": "<script>var ytInitialData = {\"contents\":[{\"videoRenderer\":{\"videoId\":\"CHw1b_1LVBA\",\"title\":{\"runs\":[{\"text\":\"Hit\"}]},\"shortBylineText\":{\"runs\":[{\"text\":\"Artist X\"}]},\"lengthText\":{\"simpleText\":\"3:00\"}}},{\"channelRenderer\":{\"channelId\":\"UC1234567890123456789012\",\"title\":{\"simpleText\":\"Artist X\"}}},{\"playlistRenderer\":{\"playlistId\":\"PLaaaaaaaaaaaa\",\"title\":{\"runs\":[{\"text\":\"Set\"}]}}}]};</script>"
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "hit",
+        "filter": "videos"
+      },
+      "fake": [
+        {
+          "url": "/results?search_query=hit&sp=EgIQAQ",
+          "body": "<script>var ytInitialData = {\"contents\":[{\"videoRenderer\":{\"videoId\":\"CHw1b_1LVBA\",\"title\":{\"runs\":[{\"text\":\"Hit\"}]},\"shortBylineText\":{\"runs\":[{\"text\":\"Artist X\"}]},\"lengthText\":{\"simpleText\":\"3:00\"}}}]};</script>"
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "hit",
+        "filter": "playlists"
+      },
+      "fake": [
+        {
+          "url": "/results?search_query=hit&sp=EgIQAw",
+          "body": "<script>var ytInitialData = {\"contents\":[{\"playlistRenderer\":{\"playlistId\":\"PLaaaaaaaaaaaa\",\"title\":{\"runs\":[{\"text\":\"Set\"}]}}}]};</script>"
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "hit",
+        "filter": "channels"
+      },
+      "fake": [
+        {
+          "url": "/results?search_query=hit&sp=EgIQAg",
+          "body": "<script>var ytInitialData = {\"contents\":[{\"channelRenderer\":{\"channelId\":\"UC1234567890123456789012\",\"title\":{\"simpleText\":\"Artist X\"}}}]};</script>"
+        }
+      ]
+    },
+    {
+      "script": "music.genre",
+      "input": {
+        "input": "Pop top hits"
+      },
+      "fake": [
+        {
+          "url": "/results?search_query=Pop%20top%20hits",
+          "body": "<script>var ytInitialData = {\"contents\":[{\"videoRenderer\":{\"videoId\":\"CHw1b_1LVBA\",\"title\":{\"runs\":[{\"text\":\"Hit\"}]},\"shortBylineText\":{\"runs\":[{\"text\":\"Artist X\"}]},\"lengthText\":{\"simpleText\":\"3:00\"}}}]};</script>"
+        }
+      ]
+    },
+    {
+      "script": "music.suggest",
+      "input": {
+        "query": "hit"
+      },
+      "fake": [
+        {
+          "url": "/complete/search?client=youtube&ds=yt&q=hit",
+          "body": "window.google.ac.h([\"hit\",[[\"hit songs\",0]]])"
+        }
+      ]
+    },
+    {
+      "script": "music.link",
+      "input": {
+        "url": "https://youtu.be/CHw1b_1LVBA"
+      },
+      "fake": [
+        {
+          "url": "/oembed?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DCHw1b_1LVBA",
+          "body": {
+            "title": "Hit",
+            "author_name": "Artist X"
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.playlist",
+      "input": {
+        "id": "PLaaaaaaaaaaaa"
+      },
+      "fake": [
+        {
+          "url": "/playlist?list=PLaaaaaaaaaaaa",
+          "body": "<script>var ytInitialData = {\"contents\":[{\"playlistVideoRenderer\":{\"videoId\":\"CHw1b_1LVBA\",\"title\":{\"runs\":[{\"text\":\"Hit\"}]},\"shortBylineText\":{\"runs\":[{\"text\":\"Artist X\"}]},\"lengthText\":{\"simpleText\":\"3:00\"}}},{\"continuationItemRenderer\":{\"continuationEndpoint\":{\"continuationCommand\":{\"token\":\"PAGE2\"}}}}],\"microformat\":{\"microformatDataRenderer\":{\"title\":\"Set\"}}};</script>"
+        }
+      ]
+    },
+    {
+      "script": "music.playlist",
+      "input": {
+        "id": "PLaaaaaaaaaaaa",
+        "next": "PAGE2"
+      },
+      "fake": [
+        {
+          "url": "www.youtube.com/youtubei/v1/browse",
+          "method": "POST",
+          "body": {
+            "onResponseReceivedActions": [
+              {
+                "appendContinuationItemsAction": {
+                  "continuationItems": [
+                    {
+                      "playlistVideoRenderer": {
+                        "videoId": "mixTrack001",
+                        "title": {
+                          "runs": [
+                            {
+                              "text": "Second"
+                            }
+                          ]
+                        },
+                        "shortBylineText": {
+                          "runs": [
+                            {
+                              "text": "Artist X"
+                            }
+                          ]
+                        },
+                        "lengthText": {
+                          "simpleText": "3:00"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "discover"
+      },
+      "fake": [
+        {
+          "url": "www.youtube.com/youtubei/v1/browse",
+          "method": "POST",
+          "body": {
+            "contents": [
+              {
+                "videoRenderer": {
+                  "videoId": "CHw1b_1LVBA",
+                  "title": {
+                    "runs": [
+                      {
+                        "text": "Hit"
+                      }
+                    ]
+                  },
+                  "shortBylineText": {
+                    "runs": [
+                      {
+                        "text": "Artist X"
+                      }
+                    ]
+                  },
+                  "lengthText": {
+                    "simpleText": "3:00"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "chart"
+      },
+      "fake": [
+        {
+          "url": "music.youtube.com/youtubei/v1/browse",
+          "method": "POST",
+          "body": {
+            "contents": [
+              {
+                "musicShelfRenderer": {
+                  "contents": [
+                    {
+                      "musicResponsiveListItemRenderer": {
+                        "flexColumns": [
+                          {
+                            "musicResponsiveListItemFlexColumnRenderer": {
+                              "text": {
+                                "runs": [
+                                  {
+                                    "text": "Hit",
+                                    "navigationEndpoint": {
+                                      "watchEndpoint": {
+                                        "videoId": "CHw1b_1LVBA"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "musicResponsiveListItemFlexColumnRenderer": {
+                              "text": {
+                                "runs": [
+                                  {
+                                    "text": "Artist X",
+                                    "navigationEndpoint": {
+                                      "browseEndpoint": {
+                                        "browseId": "UC1234567890123456789012",
+                                        "browseEndpointContextSupportedConfigs": {
+                                          "browseEndpointContextMusicConfig": {
+                                            "pageType": "MUSIC_PAGE_TYPE_ARTIST"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ],
+                        "fixedColumns": [
+                          {
+                            "musicResponsiveListItemFixedColumnRenderer": {
+                              "text": {
+                                "simpleText": "3:00"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "url": "www.youtube.com/youtubei/v1/browse",
+          "method": "POST",
+          "body": {
+            "contents": [
+              {
+                "lockupViewModel": {
+                  "contentId": "CHw1b_1LVBA",
+                  "metadata": {
+                    "lockupMetadataViewModel": {
+                      "metadataRows": [
+                        {
+                          "metadataParts": [
+                            {
+                              "text": {
+                                "content": "2M views"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "new"
+      },
+      "fake": [
+        {
+          "url": "music.youtube.com/youtubei/v1/browse",
+          "method": "POST",
+          "body": {
+            "contents": [
+              {
+                "musicCarouselShelfRenderer": {
+                  "contents": [
+                    {
+                      "musicTwoRowItemRenderer": {
+                        "menu": {
+                          "playlistId": "OLAK5uy_a"
+                        },
+                        "title": {
+                          "runs": [
+                            {
+                              "text": "Debut"
+                            }
+                          ]
+                        },
+                        "subtitle": {
+                          "runs": [
+                            {
+                              "text": "Artist X"
+                            }
+                          ]
+                        },
+                        "navigationEndpoint": {
+                          "browseEndpoint": {
+                            "browseId": "MPREb_a",
+                            "browseEndpointContextSupportedConfigs": {
+                              "browseEndpointContextMusicConfig": {
+                                "pageType": "MUSIC_PAGE_TYPE_ALBUM"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "{\"b\":\"VLOLAK5uy_songs\",\"p\":\"pS\"}"
+      },
+      "fake": [
+        {
+          "url": "music.youtube.com/youtubei/v1/browse",
+          "method": "POST",
+          "body": {
+            "contents": [
+              {
+                "musicShelfRenderer": {
+                  "contents": [
+                    {
+                      "musicResponsiveListItemRenderer": {
+                        "flexColumns": [
+                          {
+                            "musicResponsiveListItemFlexColumnRenderer": {
+                              "text": {
+                                "runs": [
+                                  {
+                                    "text": "Hit",
+                                    "navigationEndpoint": {
+                                      "watchEndpoint": {
+                                        "videoId": "CHw1b_1LVBA"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "musicResponsiveListItemFlexColumnRenderer": {
+                              "text": {
+                                "runs": [
+                                  {
+                                    "text": "Artist X",
+                                    "navigationEndpoint": {
+                                      "browseEndpoint": {
+                                        "browseId": "UC1234567890123456789012",
+                                        "browseEndpointContextSupportedConfigs": {
+                                          "browseEndpointContextMusicConfig": {
+                                            "pageType": "MUSIC_PAGE_TYPE_ARTIST"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ],
+                        "fixedColumns": [
+                          {
+                            "musicResponsiveListItemFixedColumnRenderer": {
+                              "text": {
+                                "simpleText": "3:00"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "{\"b\":\"MPADUC_alb\",\"p\":\"pA\"}"
+      },
+      "fake": [
+        {
+          "url": "music.youtube.com/youtubei/v1/browse",
+          "method": "POST",
+          "body": {
+            "contents": [
+              {
+                "musicCarouselShelfRenderer": {
+                  "contents": [
+                    {
+                      "musicTwoRowItemRenderer": {
+                        "menu": {
+                          "playlistId": "OLAK5uy_a"
+                        },
+                        "title": {
+                          "runs": [
+                            {
+                              "text": "Debut"
+                            }
+                          ]
+                        },
+                        "subtitle": {
+                          "runs": [
+                            {
+                              "text": "Artist X"
+                            }
+                          ]
+                        },
+                        "navigationEndpoint": {
+                          "browseEndpoint": {
+                            "browseId": "MPREb_a",
+                            "browseEndpointContextSupportedConfigs": {
+                              "browseEndpointContextMusicConfig": {
+                                "pageType": "MUSIC_PAGE_TYPE_ALBUM"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "subscriptions"
+      },
+      "fake": [
+        {
+          "url": "m.youtube.com/feed/channels",
+          "body": "<script>var ytInitialData = {\"contents\":[{\"channelRenderer\":{\"channelId\":\"UC1234567890123456789012\",\"title\":{\"simpleText\":\"Artist X\"}}}]};</script>"
+        }
+      ],
+      "config": {
+        "webSession": true
+      }
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "history"
+      },
+      "fake": [
+        {
+          "url": "m.youtube.com/feed/history",
+          "body": "<script>var ytInitialData = {\"contents\":[{\"videoWithContextRenderer\":{\"videoId\":\"CHw1b_1LVBA\",\"headline\":{\"runs\":[{\"text\":\"Hit\"}]},\"shortBylineText\":{\"runs\":[{\"text\":\"Artist X\"}]},\"lengthText\":{\"runs\":[{\"text\":\"3:00\"}]}}}]};</script>"
+        }
+      ],
+      "config": {
+        "webSession": true
+      }
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "playlists"
+      },
+      "fake": [
+        {
+          "url": "m.youtube.com/feed/playlists",
+          "body": "<script>var ytInitialData = {\"contents\":[{\"compactPlaylistRenderer\":{\"playlistId\":\"WL\",\"title\":{\"runs\":[{\"text\":\"Watch later\"}]}}}]};</script>"
+        }
+      ],
+      "config": {
+        "webSession": true
+      }
+    }
+  ]
+}

@@ -1,34 +1,25 @@
 {
   "metadata": {
     "name": "YouTube",
-    "author": "Hilody Contributors",
+    "author": "hilody",
     "version": 43,
     "apiVersion": 1,
-    "type": "streaming",
     "description": "YouTube audio-only music source for Hilody. Supports search, discover, regional charts, genres, radio, playlists, artists, and YouTube links.",
-    "hosts": [
-      "www.youtube.com",
-      "*.ytimg.com",
-      "yt3.googleusercontent.com",
-      "*.googlevideo.com",
-      "music.youtube.com",
-      "m.youtube.com"
-    ],
     "regexp": "^https?:\\/\\/(?:(?:www|m|music)\\.)?youtube\\.com\\/(?:.*[?&](?:v=[A-Za-z0-9_-]{11}|list=[A-Za-z0-9_-]+)|(?:shorts|live|embed|v)\\/(?!videoseries|live_stream)[A-Za-z0-9_-]{11}|(?:channel|c|user)\\/[A-Za-z0-9_-]+(?:[\\/?#]|$)|@[A-Za-z0-9_.-]+(?:[\\/?#]|$))|^https?:\\/\\/youtu\\.be\\/(?:[A-Za-z0-9_-]{11}|@[A-Za-z0-9_.-]+(?:[\\/?#]|$)|.*[?&]v=[A-Za-z0-9_-]{11})",
     "webPage": "https://m.youtube.com/"
   },
   "script": {
-    "search": "search.js",
-    "stream": "stream.js",
-    "lyrics": "lyrics.js",
-    "home": "home.js",
-    "genre": "genre.js",
-    "album": "album.js",
-    "playlist": "playlist.js",
-    "artist": "artist.js",
-    "related": "related.js",
-    "autocomplete": "autocomplete.js",
-    "resolve": "resolve.js",
+    "music.search": "search.js",
+    "music.stream": "stream.js",
+    "music.lyrics": "lyrics.js",
+    "music.home": "home.js",
+    "music.genre": "genre.js",
+    "music.album": "album.js",
+    "music.playlist": "playlist.js",
+    "music.artist": "artist.js",
+    "music.related": "related.js",
+    "music.suggest": "autocomplete.js",
+    "music.link": "resolve.js",
     "tab": "tab.js"
   },
   "config": {

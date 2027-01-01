@@ -69,21 +69,19 @@ function findAudio(videoId, visitor, preferLow) {
         var status = playability.status || "";
         var reason = playability.reason || "";
 
-        if (status === "LOGIN_REQUIRED") {
-            if (/tuổi|age|robot|xác nhận|sign in/i.test(reason)) {
-                return failure("Age-restricted or verification required: " + reason, ERROR_KIND.AUTH);
-            }
-            lastError = "Sign-in required: " + reason;
-            continue;
+        if (playerJson.videoDetails && playerJson.videoDetails.isLive === true) {
+            return failure("Livestream audio is not supported", ERROR_KIND.LIVE);
         }
-
-        if (playerJson.videoDetails && (playerJson.videoDetails.isLive || playerJson.videoDetails.isLiveContent)) {
-            return failure("Livestream audio is not supported", ERROR_KIND.UNSUPPORTED);
+        if (status === "GEO_RESTRICTED" || status === "AGE_CHECK_REQUIRED" || status === "AGE_VERIFICATION_REQUIRED"
+            || (status !== "OK" && /\bage\b|tuổi|18\+|country|region|quốc gia|khu vực|vùng|members.only|join this channel|premium|purchase|rent or buy|trả phí|hội viên/i.test(reason))) {
+            return failure("Age-restricted, paid or region-restricted video: " + (reason || status), ERROR_KIND.RESTRICTED);
         }
-
+        if (status === "LOGIN_REQUIRED" || playerResult.status === 401) {
+            return failure("Sign-in required: " + reason, ERROR_KIND.AUTH);
+        }
         if (status && status !== "OK") {
-            if (status === "UNPLAYABLE" || status === "GEO_RESTRICTED" || /chặn|vùng|quốc gia|country/i.test(reason)) {
-                return failure("Video unavailable or region-restricted: " + (reason || status), ERROR_KIND.UNAVAILABLE);
+            if (status === "UNPLAYABLE" || status === "ERROR" || /chặn|removed|unavailable/i.test(reason)) {
+                return failure("Video unavailable: " + (reason || status), ERROR_KIND.UNAVAILABLE);
             }
             lastError = "YouTube playback error: " + (reason || status);
             continue;
@@ -126,9 +124,6 @@ function execute(input) {
     var cacheKey = videoId ? ("st:" + videoId + (preferLow ? ":low" : ":high")) : "";
 
     function fail(message, kind) {
-        if (isFresh && cacheKey) {
-            cacheRemove(cacheKey);
-        }
         return Response.error(message, { kind: kind || ERROR_KIND.INVALID_RESPONSE });
     }
 
@@ -137,7 +132,9 @@ function execute(input) {
     }
 
     // Cache check (ignored when fresh: true)
-    if (!isFresh) {
+    if (isFresh) {
+        cacheRemove(cacheKey);
+    } else {
         var cached = cacheGet(cacheKey);
         if (cached && cached.expiresAtMs) {
             var nowMs = Date.now();
@@ -156,7 +153,7 @@ function execute(input) {
     // A visitor that works is kept.
     var found = null;
     var refused = false;
-    var visitor = isFresh ? "" : cacheGet("visitor");
+    var visitor = isFresh ? "" : readVisitor("visitor");
     for (var attempt = 0; attempt < 3; attempt++) {
         try {
             if (!visitor) visitor = newVisitor();
@@ -180,8 +177,10 @@ function execute(input) {
         visitor = "";
     }
     // Refused each time: the app is refused the last link too, and asks again.
-    if (refused) cacheRemove("visitor");
-    else cacheSet("visitor", visitor, 6 * 60 * 60 * 1000);
+    if (!usingWebSession()) {
+        if (refused) localStorage.removeItem(CACHE_PREFIX + "visitor");
+        else saveVisitor("visitor", visitor, 6 * 60 * 60 * 1000);
+    }
     var chosenFormat = found.format;
     var chosenClient = found.client;
 
@@ -214,9 +213,6 @@ function execute(input) {
 
     if (ttlMs > 0 && !refused) {
         cacheSet(cacheKey, result, ttlMs);
-    } else if (isFresh) {
-        // If refused, expired or expiring immediately, clear old entry
-        cacheRemove(cacheKey);
     }
 
     return Response.success(result);

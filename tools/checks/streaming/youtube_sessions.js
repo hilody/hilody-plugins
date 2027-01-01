@@ -1,0 +1,87 @@
+// Both YouTube sources use the same player and the same two visitor lifetimes.
+'use strict';
+const assert = require('assert');
+const { runScript } = require('../../harness/script_runner');
+const { createCacheStorage } = require('../../../skills/hilody-plugin/scripts/run');
+
+function checkSessions(slug, prefix) {
+  const id = 'CHw1b_1LVBA';
+  const oldKey = prefix + 'st:' + id;
+  const old = JSON.stringify({ e: 4e12, v: { url: 'https://old', bitrate: 1, expiresAtMs: 4e12 } });
+  const cacheStorage = createCacheStorage({ [oldKey]: old });
+  const storage = { old: 'x'.repeat(65533) };
+  const run = (script, input, answer, config = {}) => runScript(
+    'streaming/' + slug, script, input, answer, { storage, config, globals: { cacheStorage } });
+  const answer = (url, options) => {
+    if (url.includes('/visitor_id')) return { json: { responseContext: { visitorData: 'v' } } };
+    assert.strictEqual(JSON.parse(options.body).videoId, id);
+    return { json: {
+      playabilityStatus: { status: 'OK' },
+      videoDetails: { isLiveContent: true },
+      streamingData: { adaptiveFormats: [160000, 128000].map((bitrate) => ({
+        mimeType: 'audio/webm', bitrate, url: 'https://rr1.googlevideo.com/videoplayback?expire=4000000000&b=' + bitrate,
+      })) },
+    } };
+  };
+  const play = (quality, bitrate, sends) => {
+    const got = run('stream.js', { id }, answer, { quality });
+    assert.strictEqual(got.result.data.bitrate, bitrate);
+    assert.strictEqual(got.calls.length, sends);
+    if (sends === 1) assert.strictEqual(got.calls[0].options.headers['X-Goog-Visitor-Id'], 'v');
+  };
+  play('Highest', 160000, 2);
+  assert.strictEqual(cacheStorage.getItem(oldKey), null);
+  assert.deepStrictEqual(Object.keys(storage), [prefix + 'visitor']);
+  play('Highest', 160000, 0);
+  play('Data Saver', 128000, 1);
+  play('Data Saver', 128000, 0);
+  play('Highest', 160000, 0);
+  cacheStorage.clear();
+  play('Highest', 160000, 1);
+  assert.throws(() => run('stream.js', { id, fresh: true }, () => { throw new Error('offline'); }, { quality: 'Highest' }), /offline/);
+  play('Highest', 160000, 1);
+  const key = oldKey + ':high';
+  cacheStorage.setItem(key, JSON.stringify({ e: 4e12, v: { expiresAtMs: Date.now() - 1, bitrate: 1 } }));
+  play('Highest', 160000, 1);
+
+  const lyrics = (webSession) => run('lyrics.js', { id }, () => ({ json: {
+    responseContext: { visitorData: webSession ? 'account' : 'guest' },
+    contents: { tabs: [{ tabRenderer: { unselectable: true } }] },
+  } }), { webSession });
+  delete storage[prefix + 'visitor'];
+  storage.old = 'x'.repeat(65533);
+  assert.strictEqual(lyrics(false).result.data, null);
+  assert.deepStrictEqual(Object.keys(storage), [prefix + 'ytm:vd']);
+  cacheStorage.clear();
+  assert.strictEqual(lyrics(false).calls[0].options.headers['X-Goog-Visitor-Id'], 'guest');
+  const before = { ...storage };
+  assert.strictEqual(lyrics(true).result.data, null);
+  assert.ok(run('stream.js', { id, fresh: true }, answer, { webSession: true }).result.ok);
+  assert.deepStrictEqual(storage, before);
+  assert.strictEqual(lyrics(false).calls[0].options.headers['X-Goog-Visitor-Id'], 'guest');
+}
+
+module.exports = { checkSessions };
+
+// The contract runner matches URLs only. Check the IDs inside POST bodies too.
+function checkRequests(slug, expected) {
+  const { cases } = require('../../fixtures/' + slug + '/contract.json');
+  const { script } = require('../../../src/streaming/' + slug + '/plugin.json');
+  for (const sample of cases) {
+    if (sample.error || sample.script === 'music.stream' || !sample.fake?.some(f => f.method === 'POST')) continue;
+    const replies = sample.fake.slice();
+    const got = runScript('streaming/' + slug, script[sample.script], sample.input, () => {
+      const reply = replies.shift();
+      return { json: reply.body, status: reply.status };
+    });
+    const actual = got.calls.map(({ options }) => {
+      const body = JSON.parse(options.body);
+      delete body.context;
+      return body;
+    });
+    assert.deepStrictEqual(actual, expected(sample.script, sample.input), JSON.stringify(sample.input));
+    assert.ok(got.result.ok);
+  }
+}
+
+module.exports.checkRequests = checkRequests;

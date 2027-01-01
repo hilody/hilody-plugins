@@ -16,7 +16,7 @@ function parseYtmAlbumArtists(header) {
         var key = (cid || name.toLowerCase());
         if (!seen[key]) {
             seen[key] = true;
-            artists.push({ id: cid, title: name });
+            artists.push(cid ? { id: cid, title: name } : { title: name });
         }
     }
     return artists;
@@ -73,8 +73,7 @@ function fetchYtmAlbum(id) {
             card.artists = artists;
         }
         if (!card.album && title) {
-            card.album = title;
-            card.albums = [{ id: id, title: title }];
+            card.album = { id: id, title: title };
         }
         tracks.push(card);
     }
@@ -166,9 +165,8 @@ function execute(input) {
 
     for (var i = 0; i < tracks.length; i++) {
         var track = tracks[i];
-        if (!track.album) track.album = title;
-        if (track.album === title && (!track.albums || !track.albums.length)) {
-            track.albums = [{ id: albumId, title: title }];
+        if (!track.album || (track.album.title === title && !track.album.id)) {
+            track.album = { id: albumId, title: title };
         }
     }
 

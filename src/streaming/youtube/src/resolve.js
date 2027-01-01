@@ -28,7 +28,7 @@ function execute(input) {
             kind: "track",
             id: videoId,
             title: oembedJson.title || "YouTube Video",
-            artists: author ? [{ id: "", title: author }] : [],
+            artists: author ? [{ title: author }] : [],
             artworkUrl: sanitizeArtworkUrl(oembedJson.thumbnail_url, videoId),
             webUrl: YT_BASE + "/watch?v=" + videoId
         };
