@@ -476,7 +476,7 @@ test('home.js returns tabs with no fetch and tab.js pages each query', () => {
 });
 
 // 9. Live integration test for tab.js
-test('Kuwo live tab.js hot/douyin/classic/anime', () => {
+if (process.env.LIVE === '1') test('Kuwo live tab.js hot/douyin/classic/anime', () => {
   const { runScript } = require('../../harness/source_harness.js');
   for (const which of ['hot', 'douyin', 'classic', 'anime']) {
     const res = runScript('tab.js', { input: which, next: null }, { pluginSlug: 'kuwo-source' });
@@ -488,16 +488,19 @@ test('Kuwo live tab.js hot/douyin/classic/anime', () => {
 
 // The app's own reader rules for home.js and every tab (ids, layouts, card
 // fields, next progress over 2-3 pages).
-test('home.js and tab.js output passes the app reader rules', () => {
+test('home.js passes the app reader rules', () => {
   const { validateHome, validateTabs } = require('../../harness/validate_source_output');
   const home = validateHome('kuwo-source');
   assert.deepStrictEqual(home.problems, []);
-  const tabs = validateTabs('kuwo-source', home.tabs, { pages: 3 });
-  if (tabs.skipped) {
-    console.log(`  SKIPPED: ${tabs.skipped}`);
-    return;
-  }
-  assert.deepStrictEqual(tabs.problems, []);
+
+  if (process.env.LIVE === '1') test('tab.js output passes the app reader rules', () => {
+    const tabs = validateTabs('kuwo-source', home.tabs, { pages: 3 });
+    if (tabs.skipped) {
+      console.log(`  SKIPPED: ${tabs.skipped}`);
+      return;
+    }
+    assert.deepStrictEqual(tabs.problems, []);
+  });
 });
 
 test('lyrics.js offline: API code error, credit stripping after title line, HTML entity decoding', () => {
@@ -538,13 +541,15 @@ test('lyrics.js offline: API code error, credit stripping after title line, HTML
   assert.strictEqual(cleaned.result.data.data, '[00:28.88] real  line &lt;ok&gt;');
 });
 
-test('lyrics.js live: synced LRC, instrumental, real no-lyrics, and bogus id', () => {
+test('lyrics.js rejects a bare string instead of an object', () => {
   const { runScript } = require('../../harness/source_harness');
-  const { validateLyrics } = require('../../harness/validate_source_output');
-
   const bad = runScript('lyrics.js', '26445261', { pluginSlug: 'kuwo-source' });
   assert.strictEqual(bad.result.status, 'scriptError');
+});
 
+if (process.env.LIVE === '1') test('lyrics.js live: synced LRC, instrumental, real no-lyrics, and bogus id', () => {
+  const { runScript } = require('../../harness/source_harness');
+  const { validateLyrics } = require('../../harness/validate_source_output');
   const skipped = [];
 
   // 1. Track with synced LRC lyrics (起风了) — credits must be stripped

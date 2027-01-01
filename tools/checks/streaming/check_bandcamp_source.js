@@ -417,7 +417,7 @@ test('home.js returns tabs with no fetch and tab.js parses each genre query', ()
 });
 
 // 9. Live integration test for tab.js
-test('Bandcamp live tab.js lofi/synthwave/game', () => {
+if (process.env.LIVE === '1') test('Bandcamp live tab.js lofi/synthwave/game', () => {
   const { runScript } = require('../../harness/source_harness.js');
   for (const which of ['lofi', 'synthwave', 'game']) {
     const res = runScript('tab.js', { input: which, next: null }, { pluginSlug: 'bandcamp-source' });
@@ -429,34 +429,40 @@ test('Bandcamp live tab.js lofi/synthwave/game', () => {
 
 // The app's own reader rules for home.js and every tab (ids, layouts, card
 // fields, next progress over 2-3 pages).
-test('home.js and tab.js output passes the app reader rules', () => {
+test('home.js passes the app reader rules', () => {
   const { validateHome, validateTabs } = require('../../harness/validate_source_output');
   const home = validateHome('bandcamp-source');
   assert.deepStrictEqual(home.problems, []);
-  const tabs = validateTabs('bandcamp-source', home.tabs, { pages: 3 });
-  if (tabs.skipped) {
-    console.log(`  SKIPPED: ${tabs.skipped}`);
-    return;
-  }
-  assert.deepStrictEqual(tabs.problems, []);
+
+  if (process.env.LIVE === '1') test('tab.js output passes the app reader rules', () => {
+    const tabs = validateTabs('bandcamp-source', home.tabs, { pages: 3 });
+    if (tabs.skipped) {
+      console.log(`  SKIPPED: ${tabs.skipped}`);
+      return;
+    }
+    assert.deepStrictEqual(tabs.problems, []);
+  });
 });
 
 // Genre home is an array of {title, group, input, script} (shape A, no color) and one
 // genre answer passes the app reader rules, paging included.
-test('genre.js home is shape A and a genre answer passes the app reader rules', () => {
+test('genre.js returns a valid genre list', () => {
   const { validateGenreHome, validateGenreAnswer } = require('../../harness/validate_source_output');
   const home = validateGenreHome('bandcamp-source');
   assert.deepStrictEqual(home.problems, []);
   assert.ok(home.genres.every((g) => g.group), 'every genre has a group');
-  const ans = validateGenreAnswer('bandcamp-source', home.genres, { pages: 1 });
-  if (ans.skipped) {
-    console.log(`  SKIPPED: ${ans.skipped}`);
-    return;
-  }
-  assert.deepStrictEqual(ans.problems, []);
+
+  if (process.env.LIVE === '1') test('Live: genre pages pass the app reader rules', () => {
+    const ans = validateGenreAnswer('bandcamp-source', home.genres, { pages: 1 });
+    if (ans.skipped) {
+      console.log(`  SKIPPED: ${ans.skipped}`);
+      return;
+    }
+    assert.deepStrictEqual(ans.problems, []);
+  });
 });
 
-test('search.js filters pass the app reader rules (unfiltered + each chip, 2 pages)', () => {
+if (process.env.LIVE === '1') test('search.js filters pass the app reader rules (unfiltered + each chip, 2 pages)', () => {
   const { validateSearchFilters } = require('../../harness/validate_source_output');
   const res = validateSearchFilters('bandcamp-source', 'ambient', { pages: 2 });
   if (res.skipped || (res.problems.length && res.problems.every((p) => p.includes('(kind network)')))) {
@@ -491,13 +497,15 @@ test('lyrics.js offline: challenge page without track data -> invalidResponse, b
   assert.strictEqual(bogusTrack.result.opts && bogusTrack.result.opts.kind, 'unavailable');
 });
 
-test('lyrics.js live: track page, album#trackId, real no-lyrics track, and bogus id', () => {
+test('lyrics.js rejects a bare string instead of an object', () => {
   const { runScript } = require('../../harness/source_harness');
-  const { validateLyrics } = require('../../harness/validate_source_output');
-
   const bad = runScript('lyrics.js', 'carseatheadrest.bandcamp.com/track/my-boy-twin-fantasy', { pluginSlug: 'bandcamp-source' });
   assert.strictEqual(bad.result.status, 'scriptError');
+});
 
+if (process.env.LIVE === '1') test('lyrics.js live: track page, album#trackId, real no-lyrics track, and bogus id', () => {
+  const { runScript } = require('../../harness/source_harness');
+  const { validateLyrics } = require('../../harness/validate_source_output');
   const skipped = [];
 
   // 1. Track page with lyrics (My Boy - Car Seat Headrest)

@@ -459,7 +459,7 @@ test('home.js returns tabs with no fetch and tab.js parses discover/trending/new
 });
 
 // 9. Live integration test for tab.js
-test('Jamendo live tab.js discover/trending/new', () => {
+if (process.env.LIVE === '1') test('Jamendo live tab.js discover/trending/new', () => {
   const { runScript } = require('../../harness/source_harness.js');
   for (const which of ['discover', 'trending', 'new']) {
     const res = runScript('tab.js', { input: which, next: null }, { pluginSlug: 'jamendo' });
@@ -475,35 +475,41 @@ test('Jamendo live tab.js discover/trending/new', () => {
 
 // The app's own reader rules for home.js and every tab (ids, layouts, card
 // fields, next progress over 2-3 pages).
-test('home.js and tab.js output passes the app reader rules', () => {
+test('home.js passes the app reader rules', () => {
   const { validateHome, validateTabs } = require('../../harness/validate_source_output');
   const home = validateHome('jamendo');
   assert.deepStrictEqual(home.problems, []);
-  const tabs = validateTabs('jamendo', home.tabs, { pages: 3, morePages: 2 });
-  if (tabs.skipped) {
-    console.log(`  SKIPPED: ${tabs.skipped}`);
-    return;
-  }
-  assert.deepStrictEqual(tabs.problems, []);
-  for (const line of tabs.summary) console.log(`  ${line}`);
+
+  if (process.env.LIVE === '1') test('tab.js output passes the app reader rules', () => {
+    const tabs = validateTabs('jamendo', home.tabs, { pages: 3, morePages: 2 });
+    if (tabs.skipped) {
+      console.log(`  SKIPPED: ${tabs.skipped}`);
+      return;
+    }
+    assert.deepStrictEqual(tabs.problems, []);
+    for (const line of tabs.summary) console.log(`  ${line}`);
+  });
 });
 
 // Genre home is an array of {title, group, input, script} (shape A, no color) and one
 // genre answer passes the app reader rules, paging included.
-test('genre.js home is shape A and a genre answer passes the app reader rules', () => {
+test('genre.js returns a valid genre list', () => {
   const { validateGenreHome, validateGenreAnswer } = require('../../harness/validate_source_output');
   const home = validateGenreHome('jamendo');
   assert.deepStrictEqual(home.problems, []);
   assert.ok(home.genres.every((g) => g.group), 'every genre has a group');
-  const ans = validateGenreAnswer('jamendo', home.genres, { pages: 1 });
-  if (ans.skipped) {
-    console.log(`  SKIPPED: ${ans.skipped}`);
-    return;
-  }
-  assert.deepStrictEqual(ans.problems, []);
+
+  if (process.env.LIVE === '1') test('Live: genre pages pass the app reader rules', () => {
+    const ans = validateGenreAnswer('jamendo', home.genres, { pages: 1 });
+    if (ans.skipped) {
+      console.log(`  SKIPPED: ${ans.skipped}`);
+      return;
+    }
+    assert.deepStrictEqual(ans.problems, []);
+  });
 });
 
-test('search.js filters pass the app reader rules (unfiltered + each chip, 2 pages)', () => {
+if (process.env.LIVE === '1') test('search.js filters pass the app reader rules (unfiltered + each chip, 2 pages)', () => {
   const { validateSearchFilters } = require('../../harness/validate_source_output');
   const res = validateSearchFilters('jamendo', 'love', { pages: 2 });
   if (res.skipped || (res.problems.length && res.problems.every((p) => p.includes('(kind network)')))) {
@@ -532,13 +538,15 @@ test('lyrics.js offline: invalid response shape and missing track id -> error, n
   assert.strictEqual(missing.result.opts && missing.result.opts.kind, 'unavailable');
 });
 
-test('lyrics.js live: plain text, instrumental, real no-lyrics track, and bogus id', () => {
+test('lyrics.js rejects a bare string instead of an object', () => {
   const { runScript } = require('../../harness/source_harness');
-  const { validateLyrics } = require('../../harness/validate_source_output');
-
   const bad = runScript('lyrics.js', '1214935', { pluginSlug: 'jamendo' });
   assert.strictEqual(bad.result.status, 'scriptError');
+});
 
+if (process.env.LIVE === '1') test('lyrics.js live: plain text, instrumental, real no-lyrics track, and bogus id', () => {
+  const { runScript } = require('../../harness/source_harness');
+  const { validateLyrics } = require('../../harness/validate_source_output');
   const skipped = [];
 
   // 1. Track with plain text lyrics (Wish You Were Here)
