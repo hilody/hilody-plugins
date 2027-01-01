@@ -93,6 +93,30 @@ function checkSessions(slug, prefix) {
     assert.strictEqual(got.result.kind, kind, 'F4 ' + reason);
     assert.strictEqual(got.calls.length, kind === 'auth' ? 6 : 2);
   }
+  for (const next of ['', 'page2']) {
+    for (const mode of ['empty', 'changed', 'signed']) {
+      const signed = mode === 'signed';
+      const expected = signed ? 'current-account' : 'legacy';
+      const input = JSON.stringify({ b: 'VLsongs', v: 'legacy', a: { id: 'UCowner', title: 'Artist' } });
+      const store = mode === 'empty' ? {} : { [prefix + 'ytm:vd']: JSON.stringify({ v: 'other', e: 4e12 }) };
+      const got = runScript('streaming/' + slug, 'tab.js', { input, next }, (url, options) => {
+        const body = JSON.parse(options.body);
+        if (body.browseId === 'UCowner') return { json: { responseContext: { visitorData: 'current-account' } } };
+        if (url.includes('get_queue')) return { json: {} };
+        if (body.context.client.visitorData !== expected) return { json: { contents: [{ messageRenderer: {} }] } };
+        return { json: { contents: [{ musicTwoRowItemRenderer: {
+          title: { runs: [{ text: 'Song' }] },
+          navigationEndpoint: { watchEndpoint: { videoId: id } },
+        } }] } };
+      }, { storage: store, config: { webSession: signed } });
+      assert.ok(got.result.ok, '03d-3 legacy visitor ' + mode + ' ' + next);
+      const call = got.calls[signed ? 1 : 0];
+      assert.strictEqual(call.options.headers['X-Goog-Visitor-Id'], expected);
+      const body = JSON.parse(call.options.body);
+      assert.strictEqual(next ? body.continuation : body.browseId, next || 'VLsongs');
+      if (signed) assert.ok(!JSON.stringify(got.calls).includes('legacy'));
+    }
+  }
   const oldKey = prefix + 'st:' + id;
   const old = JSON.stringify({ e: 4e12, v: { url: 'https://old', bitrate: 1, expiresAtMs: 4e12 } });
   const cacheStorage = createCacheStorage({ [oldKey]: old });

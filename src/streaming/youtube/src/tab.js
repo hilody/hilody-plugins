@@ -377,9 +377,12 @@ function buildMorePage(which, next) {
         }
         owner = spec.a;
     }
-    // Visitor data is read from localStorage by ytmRequest. Cached page inputs do
-    // not carry session identifiers.
-    var visitorData = "";
+    // Only legacy targets carry a visitor. Never forward it across sign-in.
+    var visitorData = spec.v || "";
+    if (visitorData && usingWebSession()) {
+        var origin = ytmBrowse(owner ? owner.id : spec.b);
+        visitorData = origin.json && origin.json.responseContext && origin.json.responseContext.visitorData || "";
+    }
     var wrap = next ? ytmContinue(next, visitorData) : ytmBrowse(spec.b, spec.p || "", visitorData);
     if (wrap.failure) return wrap;
 
