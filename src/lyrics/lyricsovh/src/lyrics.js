@@ -1,9 +1,13 @@
 // lyrics.js: fetch plain text lyrics from Lyrics.ovh /v1/<artist>/<title>.
 //
-// execute(id) -> Response.success({ data, type: 'txt' }) | Response.success(null)
+// execute({id}) -> Response.success({ data, type: 'txt' }) | Response.success(null)
 load('common.js');
 
-function execute(id) {
+function execute(input) {
+  var id = input && input.id;
+  if (typeof id !== 'string' || !id.trim()) {
+    return Response.error('Expected a non-empty song ID', { kind: 'invalidResponse' });
+  }
   var parsed = decodeTrackId(id);
   if (!parsed) {
     return Response.error('Lyrics.ovh: invalid track ID', { kind: 'invalidResponse' });

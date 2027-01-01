@@ -1,13 +1,8 @@
 {
   "metadata": {
     "apiVersion": 1,
-    "type": "lyrics",
     "name": "BiniLyrics",
     "version": 7,
-    "hosts": [
-      "lyricsplus.binimum.org",
-      "lrc.red"
-    ],
     "webPage": "https://lrc.red/",
     "languages": [
       "*"
@@ -16,8 +11,8 @@
     "description": "LyricsPlus lyrics with line readings when available."
   },
   "script": {
-    "search": "search.js",
-    "lyrics": "lyrics.js"
+    "lyrics.search": "search.js",
+    "lyrics.get": "lyrics.js"
   },
   "lyrics": {
     "synced": true,

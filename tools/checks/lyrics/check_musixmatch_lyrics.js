@@ -10,6 +10,16 @@ const commonCode = fs.readFileSync(path.join(pluginDir, 'src', 'common.js'), 'ut
 const searchCode = fs.readFileSync(path.join(pluginDir, 'src', 'search.js'), 'utf8');
 const lyricsCode = fs.readFileSync(path.join(pluginDir, 'src', 'lyrics.js'), 'utf8');
 
+// A bad call must never be cached as a song without lyrics.
+{
+  const get = new Function('load', 'Response', 'fetch', lyricsCode + '\nreturn execute;')(
+    () => {}, { error: (_, options) => options, success: () => assert.fail('unexpected success') },
+    () => assert.fail('invalid input reached fetch'));
+  for (const input of [undefined, null, '123', {}, { id: null }, { id: 123 }, { id: ['123'] }, { id: '' }, { id: ' ' }]) {
+    assert.strictEqual(get(input).kind, 'invalidResponse');
+  }
+}
+
 let n = 0;
 function test(name, fn) {
   fn();
@@ -26,13 +36,11 @@ async function testAsync(name, fn) {
 // 1. Manifest structure check
 test('plugin.json structure and fields', () => {
   assert.strictEqual(manifest.metadata.apiVersion, 1);
-  assert.strictEqual(manifest.metadata.type, 'lyrics');
+  assert.strictEqual(manifest.metadata.usesAi, undefined);
   assert.strictEqual(manifest.metadata.name, 'Musixmatch');
   assert.strictEqual(typeof manifest.metadata.version, 'number');
-  assert.ok(Array.isArray(manifest.metadata.hosts));
-  assert.ok(manifest.metadata.hosts.includes('apic-appmobile.musixmatch.com'));
-  assert.strictEqual(manifest.script.search, 'search.js');
-  assert.strictEqual(manifest.script.lyrics, 'lyrics.js');
+  assert.strictEqual(manifest.script['lyrics.search'], 'search.js');
+  assert.strictEqual(manifest.script['lyrics.get'], 'lyrics.js');
 });
 
 // 2. Token management
@@ -232,7 +240,7 @@ test('lyrics.js correctly handles timed, plain, instrumental, and 404', () => {
       }
       return { status: 404, json: () => ({ message: { header: { status_code: 404 } } }) };
     });
-    const res = fn('101');
+    const res = fn({ id: '101' });
     assert.deepStrictEqual(res, { ok: { data: '[00:05.00] Hello\n[00:10.00] World', type: 'lrc' } });
   }
 
@@ -252,7 +260,7 @@ test('lyrics.js correctly handles timed, plain, instrumental, and 404', () => {
       }
       return { status: 404, json: () => ({ message: { header: { status_code: 404 } } }) };
     });
-    const res = fn('102');
+    const res = fn({ id: '102' });
     assert.deepStrictEqual(res, { ok: { instrumental: true } });
   }
 
@@ -278,7 +286,7 @@ test('lyrics.js correctly handles timed, plain, instrumental, and 404', () => {
       }
       return { status: 404, json: () => ({ message: { header: { status_code: 404 } } }) };
     });
-    const res = fn('103');
+    const res = fn({ id: '103' });
     assert.deepStrictEqual(res, { ok: { data: 'Line 1\nLine 2', type: 'txt' } });
   }
 
@@ -288,7 +296,7 @@ test('lyrics.js correctly handles timed, plain, instrumental, and 404', () => {
       status: 200,
       json: () => ({ message: { header: { status_code: 404 } }, body: {} })
     }));
-    const res = fn('104');
+    const res = fn({ id: '104' });
     assert.deepStrictEqual(res, { ok: null });
   }
 });
@@ -330,7 +338,7 @@ function wordEnv({ subtitle = fixture.subtitle, rich, store = { mxm_token: 't', 
 
 test('word times: only matching lines are tagged, stripping tags gives the old text', () => {
   const env = wordEnv();
-  const res = env.lyrics('7');
+  const res = env.lyrics({ id: '7' });
   assert.strictEqual(res.ok.type, 'lrc');
   assert.strictEqual(stripTags(res.ok.data.replace('Say <00:01.00>', 'Say ')), baseline.replace('Say <00:01.00>', 'Say '));
   const got = res.ok.data.split('\n');
@@ -344,11 +352,11 @@ test('word times: only matching lines are tagged, stripping tags gives the old t
 
 test('word times: no request unless search said has_richsync and the subtitle is timed', () => {
   for (const env of [wordEnv({ store: { mxm_token: 't' } }), wordEnv({ store: { mxm_token: 't', mxm_richsync: 'bad' } })]) {
-    assert.strictEqual(env.lyrics('7').ok.data, baseline);
+    assert.strictEqual(env.lyrics({ id: '7' }).ok.data, baseline);
     assert.deepStrictEqual(env.calls, ['track.subtitle.get']);
   }
   const plain = wordEnv({ subtitle: 'No times here' });
-  assert.deepStrictEqual(plain.lyrics('7'), { ok: { data: 'No times here', type: 'txt' } });
+  assert.deepStrictEqual(plain.lyrics({ id: '7' }), { ok: { data: 'No times here', type: 'txt' } });
   assert.deepStrictEqual(plain.calls, ['track.subtitle.get']);
 });
 
@@ -365,7 +373,7 @@ test('word times: every richsync failure keeps the old result and the token', ()
   ];
   for (const rich of failures) {
     const env = wordEnv({ rich });
-    assert.deepStrictEqual(env.lyrics('7'), { ok: { data: baseline, type: 'lrc' } });
+    assert.deepStrictEqual(env.lyrics({ id: '7' }), { ok: { data: baseline, type: 'lrc' } });
     assert.strictEqual(env.store.mxm_token, 't');
     assert.deepStrictEqual(env.calls, ['track.subtitle.get', 'track.richsync.get']);
   }
@@ -373,7 +381,7 @@ test('word times: every richsync failure keeps the old result and the token', ()
 
 test('word times: only the extra richsync request has a short timeout', () => {
   const env = wordEnv();
-  env.lyrics('7');
+  env.lyrics({ id: '7' });
   assert.deepStrictEqual(env.timeouts, [undefined, 5000]);
 });
 
@@ -381,7 +389,7 @@ test('word times: a line end before its last word drops only the closing tag; st
   const tagged = (line) => wordEnv({
     subtitle: '[00:01.00] ab cd',
     rich: () => reply({ richsync: { richsync_body: JSON.stringify([line]) } }),
-  }).lyrics('7').ok.data;
+  }).lyrics({ id: '7' }).ok.data;
   const l = [{ c: 'ab', o: 0 }, { c: ' ', o: 0.2 }, { c: 'cd', o: 0.5 }];
   const x = 'ab cd';
   assert.strictEqual(tagged({ ts: 1, te: 1.2, x, l }), '[00:01.00] <00:01.00>ab<00:01.20> <00:01.50>cd');
@@ -393,12 +401,12 @@ test('word times: a source tag cut between two words is left alone', () => {
   const rich = () => reply({ richsync: { richsync_body: JSON.stringify(
     [{ ts: 1, te: 2, x: 'a<00:05.00>b', l: [{ c: 'a<00:', o: 0 }, { c: '05.00>b', o: 0.5 }] }]) } });
   const subtitle = '[00:01.00] a<00:05.00>b';
-  assert.strictEqual(wordEnv({ subtitle, rich }).lyrics('7').ok.data, subtitle);
+  assert.strictEqual(wordEnv({ subtitle, rich }).lyrics({ id: '7' }).ok.data, subtitle);
 });
 
 test('word times: a tagged result over 1 MiB keeps the old one', () => {
   const big = baseline + '\n[02:00.00] ' + 'é'.repeat((1024 * 1024 - Buffer.byteLength(baseline) - 40) / 2 | 0);
-  assert.strictEqual(wordEnv({ subtitle: big }).lyrics('7').ok.data, big);
+  assert.strictEqual(wordEnv({ subtitle: big }).lyrics({ id: '7' }).ok.data, big);
 });
 
 test('search remembers has_richsync ids, at most 500, and survives a failing write', () => {
@@ -493,7 +501,7 @@ if (process.env.LIVE) test('live Musixmatch API search and lyrics smoke test', (
 
   // Run lyrics for the found track
   const lyricsFn = new Function(...Object.keys(g), commonCode + '\n' + lyricsCode + '\nreturn execute;')(...Object.values(g));
-  const lyrRes = lyricsFn(firstTrack.id);
+  const lyrRes = lyricsFn({ id: firstTrack.id });
   assert.ok(lyrRes && lyrRes.ok && lyrRes.ok.data, 'Should return lyrics data');
   assert.strictEqual(lyrRes.ok.type, 'lrc');
   assert.ok(lyrRes.ok.data.includes('Yesterday'), 'Lyrics should contain "Yesterday"');
@@ -501,7 +509,7 @@ if (process.env.LIVE) test('live Musixmatch API search and lyrics smoke test', (
   // Test instrumental: "River Flows In You - Yiruma"
   const instSearch = searchFn({ title: 'River Flows In You', artist: 'Yiruma' });
   assert.ok(instSearch && instSearch.ok && instSearch.ok.length > 0);
-  const instLyr = lyricsFn(instSearch.ok[0].id);
+  const instLyr = lyricsFn({ id: instSearch.ok[0].id });
   assert.ok(instLyr && instLyr.ok && (instLyr.ok.instrumental === true || instLyr.ok.data), 'Instrumental track handled');
 });
 

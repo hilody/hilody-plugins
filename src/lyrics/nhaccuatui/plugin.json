@@ -1,18 +1,16 @@
 {
   "metadata": {
     "apiVersion": 1,
-    "type": "lyrics",
     "name": "NhacCuaTui",
     "version": 8,
-    "hosts": ["graph.nhaccuatui.com", "lyric.nct.vn", "www.nhaccuatui.com"],
     "webPage": "https://www.nhaccuatui.com/",
     "languages": ["vi"],
     "author": "hilody",
     "description": "Finds synced (LRC) lyrics at NhacCuaTui through its unofficial web API. Not affiliated with NhacCuaTui; it may stop working when the service changes."
   },
   "script": {
-    "search": "search.js",
-    "lyrics": "lyrics.js"
+    "lyrics.search": "search.js",
+    "lyrics.get": "lyrics.js"
   },
   "lyrics": {
     "synced": true

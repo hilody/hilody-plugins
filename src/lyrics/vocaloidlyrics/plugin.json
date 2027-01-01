@@ -1,12 +1,8 @@
 {
   "metadata": {
     "apiVersion": 1,
-    "type": "lyrics",
     "name": "Vocaloid Lyrics Wiki",
     "version": 4,
-    "hosts": [
-      "vocaloidlyrics.miraheze.org"
-    ],
     "webPage": "https://vocaloidlyrics.miraheze.org/",
     "languages": [
       "ja",
@@ -17,8 +13,8 @@
     "description": "Vocaloid, CeVIO and Utaite lyrics with ruby and Romaji."
   },
   "script": {
-    "search": "search.js",
-    "lyrics": "lyrics.js"
+    "lyrics.search": "search.js",
+    "lyrics.get": "lyrics.js"
   },
   "lyrics": {
     "romanized": true

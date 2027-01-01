@@ -1,0 +1,70 @@
+{
+  "cases": [
+    {
+      "script": "lyrics.search",
+      "input": {
+        "title": "Blinding Lights",
+        "artist": "The Weeknd",
+        "durationMs": 200000
+      },
+      "fake": [
+        {
+          "url": "/v1/songlist/search?q=Blinding%20Lights%20The%20Weeknd",
+          "bodyFile": "search_blinding_lights.json"
+        }
+      ]
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "title=Shape%20of%20You&artist=Ed%20Sheeran&duration=234&isrc=GBAHS1600463"
+      },
+      "fake": [
+        {
+          "url": "/v2/lyrics/get?title=Shape%20of%20You&artist=Ed%20Sheeran&duration=234&isrc=GBAHS1600463",
+          "bodyFile": "lyrics_shape_of_you.json"
+        }
+      ]
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "title=Shape%20of%20You&artist=Ed%20Sheeran&duration=234&isrc=GBAHS1600463"
+      },
+      "fake": [
+        {
+          "url": "/v2/lyrics/get?title=Shape%20of%20You&artist=Ed%20Sheeran&duration=234&isrc=GBAHS1600463",
+          "status": 429
+        }
+      ],
+      "error": "rateLimited"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "title=Shape%20of%20You&artist=Ed%20Sheeran&duration=234&isrc=GBAHS1600463"
+      },
+      "fake": [
+        {
+          "url": "/v2/lyrics/get?title=Shape%20of%20You&artist=Ed%20Sheeran&duration=234&isrc=GBAHS1600463",
+          "status": 500
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "title=Shape%20of%20You&artist=Ed%20Sheeran&duration=234&isrc=GBAHS1600463"
+      },
+      "fake": [
+        {
+          "url": "/v2/lyrics/get?title=Shape%20of%20You&artist=Ed%20Sheeran&duration=234&isrc=GBAHS1600463",
+          "status": 200,
+          "body": "<html>maintenance</html>"
+        }
+      ],
+      "error": "invalidResponse"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "cases": [
+    {
+      "script": "lyrics.search",
+      "input": {
+        "title": "アイドル",
+        "artist": "YOASOBI"
+      },
+      "fake": [
+        {
+          "url": "/search.php?kt=%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB&ct=2&ka=YOASOBI&ca=2",
+          "body": "\n    <div id=\"mnb\">\n      <div class=\"cap\"><h2>検索結果.</h2></div>\n      <div class=\"bdy\">\n        <p class=\"mid\"><a href=\"/artist/a061652/l05c79f.html\" title=\"YOASOBI アイドル 歌詞\">アイドル</a></p>\n        <p class=\"sml\">歌：<a href=\"/artist/a061652/\" title=\"YOASOBI 歌詞リスト\">YOASOBI</a></p>\n      </div>\n      <div class=\"bdy\">\n        <p class=\"mid\"><a href=\"/artist/a002b56/l05d189.html\" title=\"筋肉少女帯 50を過ぎたらバンドはアイドル 歌詞\">50を過ぎたらバンドはアイドル</a></p>\n        <p class=\"sml\">歌：筋肉少女帯</p>\n      </div>\n    </div>\n  "
+        }
+      ]
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "/artist/a061652/l05c79f.html"
+      },
+      "fake": [
+        {
+          "url": "/artist/a061652/l05c79f.html",
+          "body": "\n    <!DOCTYPE html><html><body>\n    <div id=\"mnb\">\n      <p id=\"Lyric\">青い箱が七つ<br>小さな窓が三つ<br><br>箱の上の猫</p>\n    </div>\n    </body></html>\n  "
+        }
+      ]
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "/artist/a061652/l05c79f.html"
+      },
+      "fake": [
+        {
+          "url": "/artist/a061652/l05c79f.html",
+          "status": 429
+        }
+      ],
+      "error": "rateLimited"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "/artist/a061652/l05c79f.html"
+      },
+      "fake": [
+        {
+          "url": "/artist/a061652/l05c79f.html",
+          "status": 500
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": " "
+      },
+      "error": "invalidResponse"
+    }
+  ]
+}

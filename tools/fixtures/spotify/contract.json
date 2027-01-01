@@ -1,0 +1,229 @@
+{
+  "config": {
+    "spDc": "test"
+  },
+  "cases": [
+    {
+      "script": "lyrics.search",
+      "input": {
+        "title": "Yesterday",
+        "artist": "The Beatles"
+      },
+      "fake": [
+        {
+          "url": "/api/server-time",
+          "body": {
+            "serverTime": 1793511565
+          }
+        },
+        {
+          "url": "/api/token?",
+          "body": {
+            "accessToken": "mock",
+            "isAnonymous": false
+          }
+        },
+        {
+          "url": "/pathfinder/v2/query",
+          "body": {
+            "data": {
+              "searchV2": {
+                "tracksV2": {
+                  "items": [
+                    {
+                      "item": {
+                        "data": {
+                          "id": "track1",
+                          "name": "Yesterday - Remastered 2009",
+                          "artists": {
+                            "items": [
+                              {
+                                "profile": {
+                                  "name": "The Beatles"
+                                }
+                              }
+                            ]
+                          },
+                          "albumOfTrack": {
+                            "name": "Help!"
+                          },
+                          "duration": {
+                            "totalMilliseconds": 125666
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "item": {
+                        "data": {
+                          "id": "track2",
+                          "name": "Shape of You",
+                          "artists": {
+                            "items": [
+                              {
+                                "profile": {
+                                  "name": "Ed Sheeran"
+                                }
+                              },
+                              {
+                                "profile": {
+                                  "name": "Guest"
+                                }
+                              }
+                            ]
+                          },
+                          "albumOfTrack": {
+                            "name": "÷ (Divide)"
+                          },
+                          "duration": {
+                            "totalMilliseconds": 233712
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "item": {
+                        "data": {
+                          "__typename": "NotFound"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "method": "POST"
+        }
+      ]
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "track1"
+      },
+      "fake": [
+        {
+          "url": "/api/server-time",
+          "body": {
+            "serverTime": 1793511565
+          }
+        },
+        {
+          "url": "/api/token?",
+          "body": {
+            "accessToken": "mock",
+            "isAnonymous": false
+          }
+        },
+        {
+          "url": "/color-lyrics/v2/track/track1?format=json&market=from_token",
+          "body": {
+            "lyrics": {
+              "syncType": "LINE_SYNCED",
+              "lines": [
+                {
+                  "startTimeMs": "13420",
+                  "words": "Yesterday"
+                },
+                {
+                  "startTimeMs": "17250",
+                  "words": "All my troubles seemed so far away"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "track1"
+      },
+      "fake": [
+        {
+          "url": "/api/server-time",
+          "body": {
+            "serverTime": 1793511565
+          }
+        },
+        {
+          "url": "/api/token?",
+          "body": {
+            "accessToken": "mock",
+            "isAnonymous": false
+          }
+        },
+        {
+          "url": "/color-lyrics/v2/track/track1?format=json&market=from_token",
+          "status": 429
+        }
+      ],
+      "error": "rateLimited"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "track1"
+      },
+      "fake": [
+        {
+          "url": "/api/server-time",
+          "body": {
+            "serverTime": 1793511565
+          }
+        },
+        {
+          "url": "/api/token?",
+          "body": {
+            "accessToken": "mock",
+            "isAnonymous": false
+          }
+        },
+        {
+          "url": "/color-lyrics/v2/track/track1?format=json&market=from_token",
+          "status": 500
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "track1"
+      },
+      "fake": [
+        {
+          "url": "/api/server-time",
+          "body": {
+            "serverTime": 1793511565
+          }
+        },
+        {
+          "url": "/api/token?",
+          "body": {
+            "accessToken": "mock",
+            "isAnonymous": false
+          }
+        },
+        {
+          "url": "/color-lyrics/v2/track/track1?format=json&market=from_token",
+          "status": 200,
+          "body": "<html>maintenance</html>"
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "track1"
+      },
+      "config": {
+        "spDc": ""
+      },
+      "error": "auth"
+    }
+  ]
+}

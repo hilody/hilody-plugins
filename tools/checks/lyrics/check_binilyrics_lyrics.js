@@ -9,6 +9,17 @@ const manifest = JSON.parse(fs.readFileSync(path.join(DIR, 'plugin.json'), 'utf8
 const commonCode = fs.readFileSync(path.join(DIR, 'src', 'common.js'), 'utf8');
 const searchCode = fs.readFileSync(path.join(DIR, 'src', 'search.js'), 'utf8');
 const lyricsCode = fs.readFileSync(path.join(DIR, 'src', 'lyrics.js'), 'utf8');
+
+// A bad call must never be cached as a song without lyrics.
+{
+  const get = new Function('load', 'Response', 'fetch', lyricsCode + '\nreturn execute;')(
+    () => {}, { error: (_, options) => options, success: () => assert.fail('unexpected success') },
+    () => assert.fail('invalid input reached fetch'));
+  for (const input of [undefined, null, '123', {}, { id: null }, { id: 123 }, { id: ['123'] }, { id: '' }, { id: ' ' }]) {
+    assert.strictEqual(get(input).kind, 'invalidResponse');
+  }
+}
+
 const searchFixture = JSON.parse(
   fs.readFileSync(path.join(FIXTURE_DIR, 'search_blinding_lights.json'), 'utf8')
 );
@@ -56,16 +67,15 @@ const t = (name, f) => {
   }
 };
 
-t('plugin manifest structure and hosts', () => {
+t('plugin manifest structure', () => {
   assert.strictEqual(manifest.metadata.name, 'BiniLyrics');
-  assert.strictEqual(manifest.metadata.type, 'lyrics');
+  assert.strictEqual(manifest.metadata.usesAi, undefined);
   assert.strictEqual(manifest.metadata.apiVersion, 1);
   assert.strictEqual(manifest.metadata.version, 7);
   assert.strictEqual(manifest.metadata.author, 'hilody');
   assert.deepStrictEqual(manifest.metadata.languages, ['*']);
-  assert.deepStrictEqual(manifest.metadata.hosts, ['lyricsplus.binimum.org', 'lrc.red']);
-  assert.strictEqual(manifest.script.search, 'search.js');
-  assert.strictEqual(manifest.script.lyrics, 'lyrics.js');
+  assert.strictEqual(manifest.script['lyrics.search'], 'search.js');
+  assert.strictEqual(manifest.script['lyrics.get'], 'lyrics.js');
 });
 
 t('search.js parses recorded Blinding Lights songlist fixture and builds valid IDs', () => {
@@ -103,7 +113,7 @@ t('search.js parses recorded Blinding Lights songlist fixture and builds valid I
   const lyricsMod = loadModule(lyricsCode, {
     fetch: () => mockResponse(200, lyricsFixture),
   });
-  const remixRes = lyricsMod.execute(remix.id);
+  const remixRes = lyricsMod.execute({ id: remix.id });
   assert.strictEqual(remixRes.ok.type, 'lrc');
 });
 
@@ -120,7 +130,7 @@ t('lyrics.js parses the recorded word-synced shape (own words) into line-synced 
     durationMs: 233712,
     isrc: 'GBAHS1600463',
   });
-  const res = mod.execute(id);
+  const res = mod.execute({ id });
 
   assert.strictEqual(calls.length, 1);
   assert.strictEqual(calls[0], 'https://lyricsplus.binimum.org/v2/lyrics/get?' + id);
@@ -201,7 +211,7 @@ t('word/syllable edge cases: no-space syllables, background vocals, instrumental
   assert.strictEqual(parsed.lines[0].words.length, 4);
   assert.strictEqual(parsed.lines[1].bgWords.length, 2);
 
-  const res = mod.execute('title=Edge&artist=Test');
+  const res = mod.execute({ id: 'title=Edge&artist=Test' });
   assert.strictEqual(res.ok.type, 'lrc');
   assert.deepStrictEqual(stripTags(res.ok.data).split('\n'), [
     '[00:12.35] together forever',
@@ -220,7 +230,7 @@ t('word/syllable edge cases: no-space syllables, background vocals, instrumental
         ],
       }),
   });
-  assert.deepStrictEqual(lineMod.execute('title=Line&artist=Test').ok, {
+  assert.deepStrictEqual(lineMod.execute({ id: 'title=Line&artist=Test' }).ok, {
     data: '[00:05.00] Line one\n[00:08.50] Line two',
     type: 'lrc',
   });
@@ -233,7 +243,7 @@ t('word/syllable edge cases: no-space syllables, background vocals, instrumental
         lyrics: [{ text: 'First plain line' }, { text: 'Second plain line' }],
       }),
   });
-  assert.deepStrictEqual(staticMod.execute('title=Plain&artist=Test').ok, {
+  assert.deepStrictEqual(staticMod.execute({ id: 'title=Plain&artist=Test' }).ok, {
     data: 'First plain line\nSecond plain line',
     type: 'txt',
   });
@@ -245,7 +255,7 @@ t('404, empty results, and direct fallback in search.js', () => {
   assert.deepStrictEqual(searchMod.execute({ title: 'No Song', artist: 'No Artist' }).ok, []);
 
   const lyricsMod = loadModule(lyricsCode, { fetch: fetch404 });
-  assert.strictEqual(lyricsMod.execute('title=No%20Song&artist=No%20Artist').ok, null);
+  assert.strictEqual(lyricsMod.execute({ id: 'title=No%20Song&artist=No%20Artist' }).ok, null);
 
   // Songlist empty -> falls back to direct /v2/lyrics/get
   const fallbackCalls = [];
@@ -279,14 +289,14 @@ t('ID length stays <= 256 chars for very long metadata and rejects invalid IDs',
   });
   assert.ok(longId.length > 0 && longId.length <= 256);
 
-  const badRes = mod.execute('../../../etc/passwd');
+  const badRes = mod.execute({ id: '../../../etc/passwd' });
   assert.strictEqual(badRes.kind, 'invalidResponse');
 });
 
 t('handles rate limit 429', () => {
   const fetch = () => mockResponse(429, {}, { 'retry-after': '5' });
   const mod = loadModule(lyricsCode, { fetch });
-  const res = mod.execute('title=Test&artist=Test');
+  const res = mod.execute({ id: 'title=Test&artist=Test' });
   assert.strictEqual(res.kind, 'rateLimited');
   assert.strictEqual(res.retryAfterSec, 5);
 });
@@ -298,7 +308,7 @@ t('transliteration follows each delivered line including search fallback', () =>
   ] };
   const fetch = url => mockResponse(200, url.includes('songlist') ? [] : payload);
   const mod = loadModule(lyricsCode, { fetch });
-  const result = mod.execute('title=A').ok;
+  const result = mod.execute({ id: 'title=A' }).ok;
   assert.strictEqual(result.data, '[00:01.00] 箱\n[00:02.00] 紙');
   assert.deepStrictEqual(result.romanized, { data: '[00:01.00] hako' });
   const inline = loadModule(searchCode, { fetch }).execute({ title: 'A', artist: 'B' }).ok[0];
@@ -312,7 +322,7 @@ t('transliteration follows each delivered line including search fallback', () =>
 
 t('application errors are not empty results', () => {
   const fetch = () => mockResponse(200, { success: false, error: { status: 500 } });
-  assert.strictEqual(loadModule(lyricsCode, { fetch }).execute('title=A').kind, 'server');
+  assert.strictEqual(loadModule(lyricsCode, { fetch }).execute({ id: 'title=A' }).kind, 'server');
 });
 
 t('direct fallback takes length, title and artist from the service, never our echo', () => {

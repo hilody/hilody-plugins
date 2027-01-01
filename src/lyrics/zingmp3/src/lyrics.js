@@ -1,6 +1,6 @@
 // lyrics.js: the lyrics of one ZingMP3 song.
 //
-// input is the `id` (encodeId) of a search result. Returns null (no lyrics) or
+// input.id is the identifier (encodeId) of a search result. Returns null (no lyrics) or
 // {data, type: 'lrc'|'txt'}. Sources, best first: the .lrc file, the
 // per-sentence timings, a plain text field. Synced lines that match a sentence
 // get its word times.
@@ -13,11 +13,15 @@ var CREDIT = /^(bài hát|ca sĩ|sáng tác|nhạc sĩ|tác giả|trình bày|th
 var TIME_TAG = /\[\d{1,3}:\d{1,2}(?:[.:]\d{1,3})?\]/g;
 var META_LINE = /^\[[a-z]+:.*\]$/i;
 
-function execute(id) {
-  if (!/^[A-Za-z0-9]{1,32}$/.test(String(id))) {
+function execute(input) {
+  var id = input && input.id;
+  if (typeof id !== 'string' || !id.trim()) {
+    return Response.error('Expected a non-empty song ID', { kind: 'invalidResponse' });
+  }
+  if (!/^[A-Za-z0-9]{1,32}$/.test(id)) {
     return invalidResponse('the id is not a ZingMP3 song id');
   }
-  var got = zingGet('/lyric/get/lyric', { id: String(id) });
+  var got = zingGet('/lyric/get/lyric', { id: id });
   if (got.failure) return got.failure;
   var data = got.data;
 

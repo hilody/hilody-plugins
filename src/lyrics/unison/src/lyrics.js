@@ -1,13 +1,14 @@
 // lyrics.js: fetch lyrics for one Unison track ID.
 //
-// execute(id) -> Response.success({ data, type }) | Response.success(null)
+// execute({id}) -> Response.success({ data, type }) | Response.success(null)
 load('common.js');
 
-function execute(id) {
-  var idStr = String(id == null ? '' : id).trim();
-  if (!idStr) {
-    return Response.error('Unison: missing track ID', { kind: 'invalidResponse' });
+function execute(input) {
+  var id = input && input.id;
+  if (typeof id !== 'string' || !id.trim()) {
+    return Response.error('Expected a non-empty song ID', { kind: 'invalidResponse' });
   }
+  var idStr = id.trim();
 
   var res = unisonGet('/lyrics/' + encodeURIComponent(idStr));
   if (res.notFound) {

@@ -8,7 +8,7 @@
       },
       "fake": [
         {
-          "url": "/api/cloudsearch/pc",
+          "url": "/api/cloudsearch/pc?s=%E6%99%B4%E5%A4%A9%20%E5%91%A8%E6%9D%B0%E4%BC%A6",
           "body": {
             "code": 200,
             "result": {
@@ -40,18 +40,18 @@
       },
       "fake": [
         {
-          "url": "/api/song/lyric/v1",
-          "body": {
-            "code": 200
-          }
-        },
-        {
           "url": "/api/song/lyric?id=186016",
           "body": {
             "code": 200,
             "lrc": {
               "lyric": "[00:10.00]red kite flies\n[00:20.00]纸船过河"
             }
+          }
+        },
+        {
+          "url": "/api/song/lyric/v1?id=186016",
+          "body": {
+            "code": 200
           }
         }
       ]
@@ -63,11 +63,38 @@
       },
       "fake": [
         {
-          "url": "/api/song/lyric",
+          "url": "/api/song/lyric?id=186016",
           "status": 429
         }
       ],
       "error": "rateLimited"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "186016"
+      },
+      "fake": [
+        {
+          "url": "/api/song/lyric?id=186016",
+          "status": 500
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "186016"
+      },
+      "fake": [
+        {
+          "url": "/api/song/lyric?id=186016",
+          "status": 200,
+          "body": "<html>maintenance</html>"
+        }
+      ],
+      "error": "invalidResponse"
     }
   ]
 }

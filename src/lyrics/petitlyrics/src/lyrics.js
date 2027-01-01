@@ -1,11 +1,15 @@
 // lyrics.js: the lyrics of one PetitLyrics song.
 //
-// input is the `id` (lyricsId) string of a search result. Returns null (no lyrics),
+// input.id is the identifier (lyricsId) of a search result. Returns null (no lyrics),
 // {instrumental: true}, or {data, type: 'lrc'|'txt'}.
 load('common.js');
 
-function execute(id) {
-  var idStr = String(id).trim();
+function execute(input) {
+  var id = input && input.id;
+  if (typeof id !== 'string' || !id.trim()) {
+    return Response.error('Expected a non-empty song ID', { kind: 'invalidResponse' });
+  }
+  var idStr = id.trim();
   if (!/^\d{1,64}$/.test(idStr)) {
     return invalidResponse('the id is not a PetitLyrics lyricsId');
   }

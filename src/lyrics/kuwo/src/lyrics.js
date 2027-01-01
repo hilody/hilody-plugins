@@ -1,12 +1,16 @@
 // lyrics.js: fetch and format synced LRC lyrics for Kuwo Music.
 //
-// execute(id) → Response.success({ data, type: 'lrc', instrumental? }) | Response.success(null)
+// execute({id}) → Response.success({ data, type: 'lrc', instrumental? }) | Response.success(null)
 load('common.js');
 
 var LYRIC_URL = 'https://kuwo.cn/openapi/v1/www/lyric/getlyric';
 
-function execute(id) {
-  var idStr = String(id == null ? '' : id).replace(/^MUSIC_/, '').trim();
+function execute(input) {
+  var id = input && input.id;
+  if (typeof id !== 'string' || !id.trim()) {
+    return Response.error('Expected a non-empty song ID', { kind: 'invalidResponse' });
+  }
+  var idStr = id.replace(/^MUSIC_/, '').trim();
   if (!idStr || !/^\d+$/.test(idStr)) {
     return Response.error('Kuwo Music: invalid track ID', { kind: 'invalidResponse' });
   }

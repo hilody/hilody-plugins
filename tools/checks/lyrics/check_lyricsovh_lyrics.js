@@ -12,6 +12,16 @@ const commonCode = fs.readFileSync(path.join(DIR, 'src', 'common.js'), 'utf8');
 const searchCode = fs.readFileSync(path.join(DIR, 'src', 'search.js'), 'utf8');
 const lyricsCode = fs.readFileSync(path.join(DIR, 'src', 'lyrics.js'), 'utf8');
 
+// A bad call must never be cached as a song without lyrics.
+{
+  const get = new Function('load', 'Response', 'fetch', lyricsCode + '\nreturn execute;')(
+    () => {}, { error: (_, options) => options, success: () => assert.fail('unexpected success') },
+    () => assert.fail('invalid input reached fetch'));
+  for (const input of [undefined, null, '123', {}, { id: null }, { id: 123 }, { id: ['123'] }, { id: '' }, { id: ' ' }]) {
+    assert.strictEqual(get(input).kind, 'invalidResponse');
+  }
+}
+
 const Response = {
   success: (data) => ({ ok: data === undefined ? null : data }),
   error: (message, options) => ({ error: String(message), ...(options || {}) }),
@@ -119,14 +129,13 @@ const t = (name, f) => {
 
 t('plugin manifest structure and metadata', () => {
   assert.strictEqual(manifest.metadata.apiVersion, 1);
-  assert.strictEqual(manifest.metadata.type, 'lyrics');
+  assert.strictEqual(manifest.metadata.usesAi, undefined);
   assert.strictEqual(manifest.metadata.name, 'Lyrics.ovh');
   assert.strictEqual(manifest.metadata.version, 4);
-  assert.deepStrictEqual(manifest.metadata.hosts, ['api.lyrics.ovh', 'lyrics.ovh']);
   assert.deepStrictEqual(manifest.metadata.languages, ['*']);
-  assert.strictEqual(manifest.metadata.author, 'Hilody Contributors');
-  assert.strictEqual(manifest.script.search, 'search.js');
-  assert.strictEqual(manifest.script.lyrics, 'lyrics.js');
+  assert.strictEqual(manifest.metadata.author, 'hilody');
+  assert.strictEqual(manifest.script['lyrics.search'], 'search.js');
+  assert.strictEqual(manifest.script['lyrics.get'], 'lyrics.js');
 });
 
 t('icon.png exists and meets PNG dimension & size requirements', () => {
@@ -370,7 +379,7 @@ t('lyrics.js fetches /v1/<artist>/<title> and cleans output', () => {
   };
   const mod = loadModule(lyricsCode, { fetch });
   const id = mod.encodeTrackId('AC/DC', 'Back in Black');
-  const res = mod.execute(id);
+  const res = mod.execute({ id });
 
   assert.deepStrictEqual(calls, ['https://api.lyrics.ovh/v1/AC%2FDC/Back%20in%20Black']);
   assert.deepStrictEqual(res.ok, {
@@ -383,33 +392,33 @@ t('lyrics.js handles 404, empty lyrics, invalid ID, and HTTP errors', () => {
   const notFoundMod = loadModule(lyricsCode, {
     fetch: () => mockResponse(404, { error: 'No lyrics found' }),
   });
-  assert.deepStrictEqual(notFoundMod.execute('v1|Coldplay|Missing'), { ok: null });
+  assert.deepStrictEqual(notFoundMod.execute({ id: 'v1|Coldplay|Missing' }), { ok: null });
 
   const emptyMod = loadModule(lyricsCode, {
     fetch: () => mockResponse(200, { lyrics: '  \r\n  ' }),
   });
-  assert.deepStrictEqual(emptyMod.execute('v1|Coldplay|Empty'), { ok: null });
+  assert.deepStrictEqual(emptyMod.execute({ id: 'v1|Coldplay|Empty' }), { ok: null });
 
-  const badIdRes = notFoundMod.execute('bad-id');
+  const badIdRes = notFoundMod.execute({ id: 'bad-id' });
   assert.strictEqual(badIdRes.kind, 'invalidResponse');
 
   const rateLimitMod = loadModule(lyricsCode, {
     fetch: () => mockResponse(429, {}, { 'retry-after': '7' }),
   });
-  const rl = rateLimitMod.execute('v1|Coldplay|Yellow');
+  const rl = rateLimitMod.execute({ id: 'v1|Coldplay|Yellow' });
   assert.strictEqual(rl.kind, 'rateLimited');
   assert.strictEqual(rl.retryAfterSec, 7);
 
   const serverErrMod = loadModule(lyricsCode, {
     fetch: () => mockResponse(503, 'Service Unavailable'),
   });
-  const se = serverErrMod.execute('v1|Coldplay|Yellow');
+  const se = serverErrMod.execute({ id: 'v1|Coldplay|Yellow' });
   assert.strictEqual(se.kind, 'server');
 
   const badJsonMod = loadModule(lyricsCode, {
     fetch: () => mockResponse(200, 'not-json'),
   });
-  const bj = badJsonMod.execute('v1|Coldplay|Yellow');
+  const bj = badJsonMod.execute({ id: 'v1|Coldplay|Yellow' });
   assert.strictEqual(bj.kind, 'invalidResponse');
 });
 
@@ -450,7 +459,7 @@ if (process.env.LIVE) t('live auto-lookup + lyrics fetch end-to-end (Coldplay - 
   assert.strictEqual(top.title, 'Adventure of a Lifetime');
   assertValidId(top.id);
 
-  const lyrRes = lyricsMod.execute(top.id);
+  const lyrRes = lyricsMod.execute({ id: top.id });
   assert.ok(lyrRes && lyrRes.ok && typeof lyrRes.ok.data === 'string', 'Expected live lyrics');
   assert.strictEqual(lyrRes.ok.type, 'txt');
   assert.ok(lyrRes.ok.data.includes('Turn your magic on'), 'Expected lyric phrase');
@@ -463,7 +472,7 @@ if (process.env.LIVE) t('live lyrics fetch with slash in artist name (AC/DC - Ba
   const id = lyricsMod.encodeTrackId('AC/DC', 'Back in Black');
   assertValidId(id);
 
-  const lyrRes = lyricsMod.execute(id);
+  const lyrRes = lyricsMod.execute({ id });
   assert.ok(lyrRes && lyrRes.ok && typeof lyrRes.ok.data === 'string', 'Expected AC/DC lyrics');
   assert.strictEqual(lyrRes.ok.type, 'txt');
   assert.ok(lyrRes.ok.data.toLowerCase().includes('back in black'));
@@ -472,7 +481,7 @@ if (process.env.LIVE) t('live lyrics fetch with slash in artist name (AC/DC - Ba
 if (process.env.LIVE) t('live lyrics fetch returns null on 404 non-existent track', () => {
   const lyricsMod = loadModule(lyricsCode, { fetch: syncLiveFetch });
   const id = lyricsMod.encodeTrackId('NoSuchArtist99999XYZ', 'NoSuchTrack99999XYZ');
-  const lyrRes = lyricsMod.execute(id);
+  const lyrRes = lyricsMod.execute({ id });
   assert.deepStrictEqual(lyrRes, { ok: null });
 });
 

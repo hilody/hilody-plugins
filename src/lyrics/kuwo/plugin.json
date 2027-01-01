@@ -1,14 +1,8 @@
 {
   "metadata": {
     "apiVersion": 1,
-    "type": "lyrics",
     "name": "Kuwo Music",
     "version": 7,
-    "hosts": [
-      "search.kuwo.cn",
-      "kuwo.cn",
-      "www.kuwo.cn"
-    ],
     "webPage": "https://www.kuwo.cn/",
     "languages": [
       "zh",
@@ -18,8 +12,8 @@
     "description": "Finds synced (LRC) lyrics at Kuwo Music (酷我音乐) through its public web API."
   },
   "script": {
-    "search": "search.js",
-    "lyrics": "lyrics.js"
+    "lyrics.search": "search.js",
+    "lyrics.get": "lyrics.js"
   },
   "lyrics": {
     "synced": true

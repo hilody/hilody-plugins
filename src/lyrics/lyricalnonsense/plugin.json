@@ -1,13 +1,8 @@
 {
   "metadata": {
     "apiVersion": 1,
-    "type": "lyrics",
     "name": "Lyrical Nonsense",
     "version": 4,
-    "hosts": [
-      "www.utatime.com",
-      "www.lyrical-nonsense.com"
-    ],
     "webPage": "https://www.lyrical-nonsense.com/",
     "languages": [
       "ja",
@@ -18,8 +13,8 @@
     "description": "Original J-Pop and K-Pop lyrics with furigana and separate Romanization."
   },
   "script": {
-    "search": "search.js",
-    "lyrics": "lyrics.js"
+    "lyrics.search": "search.js",
+    "lyrics.get": "lyrics.js"
   },
   "lyrics": {
     "romanized": true

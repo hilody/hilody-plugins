@@ -1,18 +1,16 @@
 {
   "metadata": {
     "apiVersion": 1,
-    "type": "lyrics",
     "name": "Musixmatch",
     "version": 10,
-    "hosts": ["apic-appmobile.musixmatch.com", "www.musixmatch.com"],
     "webPage": "https://www.musixmatch.com/",
     "languages": ["*"],
     "author": "hilody",
     "description": "Finds synced (LRC) lyrics at Musixmatch through its mobile API. Not affiliated with Musixmatch; it may stop working when the service changes."
   },
   "script": {
-    "search": "search.js",
-    "lyrics": "lyrics.js"
+    "lyrics.search": "search.js",
+    "lyrics.get": "lyrics.js"
   },
   "config": {
     "userToken": {

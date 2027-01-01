@@ -1,13 +1,14 @@
 // lyrics.js: fetch lyrics for one BiniLyrics track ID (encoded query parameters).
 //
-// execute(id) -> Response.success({ data, type }) | Response.success(null)
+// execute({id}) -> Response.success({ data, type }) | Response.success(null)
 load('common.js');
 
-function execute(id) {
-  var idStr = String(id == null ? '' : id).trim();
-  if (!idStr) {
-    return Response.error('BiniLyrics: missing track ID', { kind: 'invalidResponse' });
+function execute(input) {
+  var id = input && input.id;
+  if (typeof id !== 'string' || !id.trim()) {
+    return Response.error('Expected a non-empty song ID', { kind: 'invalidResponse' });
   }
+  var idStr = id.trim();
 
   // Only allow safe query string characters (key=value&...) produced by search.js.
   if (!/^[A-Za-z0-9._~%&=+!'()*-]+$/.test(idStr) || (idStr.indexOf('title=') === -1 && idStr.indexOf('isrc=') === -1)) {
