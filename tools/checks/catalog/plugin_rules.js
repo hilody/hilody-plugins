@@ -19,13 +19,11 @@ const OLD_CODE = [
   [/typeof\s+cacheStorage/, 'asks whether cacheStorage exists: every package in role names has it'],
 ];
 
-function pluginProblems(folder, slug) {
-  const dir = path.join(ROOT, 'src', folder, slug);
-  const found = check(dir).filter((p) => p.level === 'error').map((p) => `${p.place}: ${p.what}`);
-  const manifest = JSON.parse(fs.readFileSync(path.join(dir, 'plugin.json'), 'utf8'));
-  const { metadata, script } = manifest;
+/** The repository's own rules, on a manifest and `[file, text]` scripts. */
+function repoProblems(folder, slug, { metadata, script }, sources) {
   const rule = FOLDERS[folder];
-  if (!rule) return found.concat(`src/${folder} is not a plugin folder`);
+  if (!rule) return [`src/${folder} is not a plugin folder`];
+  const found = [];
   for (const key of ['type', 'hosts']) {
     if (key in metadata) found.push(`metadata.${key}: old contract, remove it`);
   }
@@ -40,9 +38,7 @@ function pluginProblems(folder, slug) {
   if (folder === 'streaming' && ('music.stream' in script) === VIEW_ONLY.includes(slug)) {
     found.push(`script.music.stream: ${VIEW_ONLY.includes(slug) ? 'this source is view only' : 'missing'}`);
   }
-  const code = path.join(dir, 'src');
-  for (const file of fs.readdirSync(code).filter((f) => f.endsWith('.js'))) {
-    const text = fs.readFileSync(path.join(code, file), 'utf8');
+  for (const [file, text] of sources) {
     for (const [pattern, what] of OLD_CODE) {
       if (pattern.test(text)) found.push(`src/${file}: ${what}`);
     }
@@ -50,4 +46,14 @@ function pluginProblems(folder, slug) {
   return found;
 }
 
-module.exports = { pluginProblems, VIEW_ONLY };
+function pluginProblems(folder, slug) {
+  const dir = path.join(ROOT, 'src', folder, slug);
+  const refused = check(dir).filter((p) => p.level === 'error').map((p) => `${p.place}: ${p.what}`);
+  const manifest = JSON.parse(fs.readFileSync(path.join(dir, 'plugin.json'), 'utf8'));
+  const code = path.join(dir, 'src');
+  const sources = fs.readdirSync(code).filter((f) => f.endsWith('.js'))
+    .map((f) => [f, fs.readFileSync(path.join(code, f), 'utf8')]);
+  return refused.concat(repoProblems(folder, slug, manifest, sources));
+}
+
+module.exports = { pluginProblems, repoProblems, VIEW_ONLY };

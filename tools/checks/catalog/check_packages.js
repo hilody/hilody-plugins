@@ -7,12 +7,50 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const { execFileSync } = require('child_process');
 
 const ROOT = path.join(__dirname, '..', '..', '..');
 const SCRIPTS = path.join(ROOT, 'skills', 'hilody-plugin', 'scripts');
 const { run } = require(path.join(SCRIPTS, 'run.js'));
-const { pluginProblems, VIEW_ONLY } = require('./plugin_rules');
+const { pluginProblems, repoProblems, VIEW_ONLY } = require('./plugin_rules');
 const SRC = path.join(ROOT, 'src');
+
+// Each rule of the repository takes the right plugin and refuses the wrong one.
+{
+  const good = { metadata: { author: 'hilody' }, script: { 'music.search': 's.js', 'music.stream': 't.js' } };
+  const of = (metadata, script = good.script, folder = 'streaming', slug = 'x', code = '') =>
+    repoProblems(folder, slug, { metadata: { ...good.metadata, ...metadata }, script }, [['s.js', code]]).length;
+  const view = { 'music.search': 's.js' };
+  assert.strictEqual(of({}), 0);
+  assert.strictEqual(of({}, view, 'streaming', VIEW_ONLY[0]), 0);
+  assert.strictEqual(of({}, good.script, 'streaming', VIEW_ONLY[0]), 1);
+  assert.strictEqual(of({}, view), 1);
+  assert.strictEqual(of({ type: 'streaming' }), 1);
+  assert.strictEqual(of({ hosts: [] }), 1);
+  assert.strictEqual(of({ usesAi: true }), 1);
+  assert.strictEqual(of({ author: 'Hilody Contributors' }), 1);
+  assert.strictEqual(of({ author: ' ' }), 1);
+  assert.strictEqual(of({ usesAi: true }, { 'chat.reply': 'c.js' }, 'ai-chat'), 0);
+  assert.strictEqual(of({}, { 'chat.reply': 'c.js' }, 'ai-chat'), 1);
+  assert.strictEqual(of({}, { 'translate.lines': 't.js' }, 'lyrics'), 2);
+  for (const code of ['card.albums = [x];', 'x = { albums: [{ id: 1 }] };', 'more: { filter: "a" }', 's.more = { filter: a };',
+    'typeof cacheStorage']) assert.strictEqual(of({}, good.script, 'streaming', 'x', code), 1, code);
+  for (const code of ['var albums = [];', 'card.album = { title: a };', 'more: { script: "tab" }', 'cacheStorage.getItem(k)']) {
+    assert.strictEqual(of({}, good.script, 'streaming', 'x', code), 0, code);
+  }
+}
+
+// The builder stops on a plugin that is not (wholly) in the current form.
+execFileSync('python3', ['-I', '-c', `
+import sys, runpy
+old_form = runpy.run_path(sys.argv[1])["old_form"]
+good = {"music.search": "s.js"}
+assert not old_form("streaming", {"metadata": {}, "script": good})
+assert not old_form("ai-chat", {"metadata": {"usesAi": True}, "script": {"chat.reply": "c.js"}})
+for meta, script in [({"type": "streaming"}, good), ({"hosts": []}, good), ({}, {"search": "s.js"}),
+                     ({}, {**good, "stream": "t.js"}), ({"usesAi": True}, good)]:
+    assert old_form("streaming", {"metadata": meta, "script": script}), (meta, script)
+`, path.join(ROOT, 'tools', 'build.py')]);
 
 const folders = (dir) => fs.readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
 const all = folders(SRC).flatMap((type) => folders(path.join(SRC, type)).map((slug) => [type, slug]));
@@ -52,7 +90,6 @@ for (const file of ['plugins.json', 'plugins-basic.json', 'plugins-streaming.jso
     for (const key of ['type', 'hosts']) assert.ok(!(key in entry), `${where}: ${key}`);
   }
 }
-assert.strictEqual(VIEW_ONLY.length, 4);
 
 // Podcasts plays an episode from any https address.
 const podcasts = path.join(SRC, 'streaming', 'podcasts');
