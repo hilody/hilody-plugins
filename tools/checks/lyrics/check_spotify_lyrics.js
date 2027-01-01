@@ -156,7 +156,12 @@ test('missing sp_dc handling in search and lyrics', () => {
   vm.runInContext(lyricsCode, sandbox);
   const lyricsRes = sandbox.execute({ id: 'track_123' });
   assert.strictEqual(lyricsRes.ok, false);
-  assert.ok(lyricsRes.message.includes('sp_dc'));
+  for (const result of [searchRes, lyricsRes]) {
+    assert.strictEqual(result.kind, 'auth');
+    assert.match(result.message, /Kho plugin > Đã cài > Spotify > Chi tiết/);
+    assert.match(result.message, /bật "Dùng tài khoản đã đăng nhập".*sp_dc.*Cài đặt của plugin/);
+    assert.ok(result.message.indexOf('Dùng tài khoản đã đăng nhập') < result.message.indexOf('sp_dc'));
+  }
 });
 
 // 4. search.js candidate mapping
@@ -332,6 +337,7 @@ test('the switch on without a sign-in is an auth error, never the typed cookie',
     const { failure } = sandbox.getSpotifyToken(false);
     assert.strictEqual(failure.kind, 'auth');
     assert.ok(failure.message.includes('đăng nhập'));
+    assert.match(failure.message, /Mở trong app.*tắt "Dùng tài khoản đã đăng nhập".*sp_dc.*Cài đặt của plugin/);
     assert.strictEqual(calls.length, 1);
     assert.ok(!JSON.stringify(calls).includes('typed_secret'));
   }
