@@ -73,8 +73,13 @@ function execute(input) {
     var item = data[k];
     var transText = item && item.translations && item.translations[0] ? item.translations[0].text : '';
     var detected = item && item.detectedLanguage ? item.detectedLanguage.language : undefined;
+    if (!item || !item.translations || !Array.isArray(item.translations) ||
+        !item.translations[0] || typeof item.translations[0].text !== 'string' ||
+        item.translations[0].text.trim() === '') {
+      return Response.error('Edge Translate returned a line without a translation', { kind: 'invalidResponse' });
+    }
     out[todo[k]] = {
-      text: decodeHtml(String(transText || '').trim()),
+      text: decodeHtml(item.translations[0].text.trim()),
       detected: detectedTag(detected),
     };
   }
