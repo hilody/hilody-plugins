@@ -110,7 +110,11 @@ function findAudio(videoId, visitor, preferLow, budget) {
         var formats = streamingData.formats || [];
         var allFormats = adaptive.concat(formats);
 
-        var best = selectBestAudioFormat(allFormats, preferLow);
+        var now = Date.now();
+        var best = selectBestAudioFormat(allFormats.filter(function (format) {
+            var expiry = format && String(format.url).match(/[?&]expire=(\d+)/);
+            return !expiry || Number(expiry[1]) * 1000 > now;
+        }), preferLow);
         if (best && best.url) {
             return { format: best, client: client };
         }
@@ -212,7 +216,7 @@ function execute(input) {
         expiresAtMs = nowMs + 5 * 60 * 1000;
         console.log("No expire parameter found on stream URL, defaulting expiresAtMs to now + 5m");
     }
-    if (expiresAtMs <= nowMs + 60000) {
+    if (expiresAtMs <= nowMs) {
         cacheRemove(cacheKey);
         return fail("YouTube audio stream has expired", ERROR_KIND.UNAVAILABLE);
     }

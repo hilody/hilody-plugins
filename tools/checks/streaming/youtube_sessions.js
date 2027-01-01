@@ -117,6 +117,24 @@ function checkSessions(slug, prefix) {
       if (signed) assert.ok(!JSON.stringify(got.calls).includes('legacy'));
     }
   }
+  for (const seconds of [[45], [-1, 45], [-1]]) {
+    const cache = createCacheStorage();
+    const timed = runScript('streaming/' + slug, 'stream.js', { id, fresh: true }, url => {
+      if (url.includes('/visitor_id')) return visitor;
+      if (!url.includes('/player')) return { status: 200 };
+      return { json: { streamingData: { adaptiveFormats: seconds.map((delta, i) => ({
+        ...audio.json.streamingData.adaptiveFormats[0], bitrate: 160000 - i * 32000,
+        url: 'https://media.example/audio?expire=' + (1800000000 + delta),
+      })) } } };
+    }, { globals: { Date: { now: () => 1800000000000 }, cacheStorage: cache } });
+    if (seconds.includes(45)) {
+      assert.ok(timed.result.ok, '03d-4 YouTube 45s');
+      assert.strictEqual(timed.result.data.expiresAtMs, 1800000045000);
+      assert.strictEqual(timed.calls.length, 3);
+      assert.ok(timed.calls.at(-1).url.endsWith('1800000045'));
+    } else assert.strictEqual(timed.result.ok, false);
+    assert.strictEqual(cache.getItem(prefix + 'st:' + id + ':high'), null);
+  }
   const oldKey = prefix + 'st:' + id;
   const old = JSON.stringify({ e: 4e12, v: { url: 'https://old', bitrate: 1, expiresAtMs: 4e12 } });
   const cacheStorage = createCacheStorage({ [oldKey]: old });
