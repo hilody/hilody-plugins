@@ -158,6 +158,8 @@ const wellFormedStr = (s) => s.toWellFormed() === s;
   }), [{ sse: fx('text_basic.sse') }]);
   const am = r2.requests[0].body.messages.find((m) => m.role === 'assistant');
   assert.strictEqual(am.tool_calls[0].id, 'call_gx_1');
+  const tm = r2.requests[0].body.messages.find((m) => m.role === 'tool');
+  assert.strictEqual(tm.tool_call_id, 'call_gx_1');
   assert.ok(!('reasoning_content' in am));
 }
 {
