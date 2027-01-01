@@ -1,0 +1,62 @@
+{
+  "cases": [
+    {
+      "script": "info.search",
+      "input": {
+        "title": "千本桜",
+        "artist": "初音ミク"
+      },
+      "fake": [
+        {
+          "url": "/api/songs?query=%E5%8D%83%E6%9C%AC%E6%A1%9C&maxResults=50",
+          "bodyFile": "senbonzakura.json"
+        }
+      ]
+    },
+    {
+      "script": "info.search",
+      "input": {
+        "title": "千本桜",
+        "artist": "初音ミク"
+      },
+      "fake": [
+        {
+          "url": "/api/songs?query=%E5%8D%83%E6%9C%AC%E6%A1%9C&maxResults=50",
+          "status": 429,
+          "body": "<html>"
+        }
+      ],
+      "error": "rateLimited"
+    },
+    {
+      "script": "info.search",
+      "input": {
+        "title": "千本桜",
+        "artist": "初音ミク"
+      },
+      "fake": [
+        {
+          "url": "/api/songs?query=%E5%8D%83%E6%9C%AC%E6%A1%9C&maxResults=50",
+          "status": 500,
+          "body": "<html>"
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "info.search",
+      "input": {
+        "title": "千本桜",
+        "artist": "初音ミク"
+      },
+      "fake": [
+        {
+          "url": "/api/songs?query=%E5%8D%83%E6%9C%AC%E6%A1%9C&maxResults=50",
+          "status": 200,
+          "body": "<html>"
+        }
+      ],
+      "error": "invalidResponse"
+    }
+  ]
+}
