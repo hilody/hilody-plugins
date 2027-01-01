@@ -1,21 +1,19 @@
 {
   "metadata": {
     "apiVersion": 1,
-    "type": "streaming",
     "name": "Template Streaming Source",
     "version": 1,
-    "hosts": ["api.example.com", "cdn.example.com"],
     "regexp": "^https://(?:www\\.)?example\\.com/track/[A-Za-z0-9_-]+",
     "languages": ["*"],
     "author": "Your Name",
     "description": "Search, browse and play tracks from api.example.com, and open example.com track links."
   },
   "script": {
-    "search": "search.js",
-    "stream": "stream.js",
-    "home": "home.js",
+    "music.search": "search.js",
+    "music.stream": "stream.js",
+    "music.home": "home.js",
     "tab": "tab.js",
-    "resolve": "resolve.js"
+    "music.link": "resolve.js"
   },
   "config": {
     "quality": {

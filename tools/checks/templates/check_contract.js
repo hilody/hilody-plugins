@@ -1,4 +1,6 @@
-// The rules of the plugin contract that the app's two verdict files do not hold yet.
+// The rules of the plugin contract that the app's two verdict files do not hold
+// yet. contract_*_verdicts.json have the format of those files, so the app's own
+// copies can replace them once it reads the new forms.
 'use strict';
 
 const assert = require('assert');
@@ -8,10 +10,27 @@ const path = require('path');
 
 const SCRIPTS = path.join(__dirname, '..', '..', '..', 'skills', 'hilody-plugin', 'scripts');
 const { run, createCacheStorage } = require(path.join(SCRIPTS, 'run.js'));
-const { webPageFits } = require(path.join(SCRIPTS, 'check.js'));
+const { check, parseManifest, webPageFits, Refused } = require(path.join(SCRIPTS, 'check.js'));
 
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'hilody-contract-'));
 process.on('exit', () => fs.rmSync(temp, { recursive: true, force: true }));
+
+// --- the manifest -----------------------------------------------------------------
+
+for (const c of require('./contract_manifest_verdicts.json').cases) {
+  let manifest = null;
+  try {
+    manifest = parseManifest(c.manifest);
+  } catch (e) {
+    if (!(e instanceof Refused)) throw e;
+  }
+  assert.deepStrictEqual([!!manifest, manifest ? manifest.kind : undefined], [c.accept, c.kind], c.name);
+}
+
+// `features` is read before anything else: the rest may be of a shape this version has never seen.
+assert.throws(() => parseManifest(JSON.stringify({
+  metadata: { apiVersion: 1, features: ['x'] }, script: { 'tool.x': 's.js' }, config: { a: { mode: 'new' } },
+})), { place: 'metadata.features' });
 
 // --- cacheStorage ---------------------------------------------------------------
 
@@ -46,12 +65,12 @@ function script(manifest, key, body, input = {}) {
 }
 
 const SOURCE = {
-  metadata: { apiVersion: 1, type: 'streaming', name: 'N', version: 1 },
-  script: { search: 's.js' },
+  metadata: { apiVersion: 1, name: 'N', version: 1 },
+  script: { 'music.search': 's.js' },
 };
 
 {
-  const out = script(SOURCE, 'search', `
+  const out = script(SOURCE, 'music.search', `
     cacheStorage.setItem('k', 'v');
     var full = '';
     try { cacheStorage.setItem('big', new Array(1048578).join('a')); } catch (e) { full = e.name; }
@@ -61,10 +80,10 @@ const SOURCE = {
 
   // Error kinds.
   for (const kind of ['restricted', 'live', 'unavailable', 'auth']) {
-    const answer = script(SOURCE, 'search', `return Response.error('x', { kind: '${kind}' });`, { query: 'q' });
+    const answer = script(SOURCE, 'music.search', `return Response.error('x', { kind: '${kind}' });`, { query: 'q' });
     assert.deepStrictEqual([answer.error.kind, answer.dropped], [kind, []], kind);
   }
-  const unknown = script(SOURCE, 'search', `return Response.error('x', { kind: 'vip' });`, { query: 'q' });
+  const unknown = script(SOURCE, 'music.search', `return Response.error('x', { kind: 'vip' });`, { query: 'q' });
   assert.strictEqual(unknown.error.kind, 'server');
   assert.match(unknown.dropped.join(), /"vip" is unknown/);
 }
@@ -76,7 +95,7 @@ const SOURCE = {
   assert.ok(webPageFits(link(2048)));
   assert.ok(!webPageFits(link(2049)));
 
-  const cards = (card) => script(SOURCE, 'search', `return Response.success({ items: [${JSON.stringify(card)}] });`, { query: 'q' });
+  const cards = (card) => script(SOURCE, 'music.search', `return Response.success({ items: [${JSON.stringify(card)}] });`, { query: 'q' });
   const kept = (card) => assert.deepStrictEqual(cards(card).dropped, [], JSON.stringify(card).slice(0, 80));
   const left = (card) => assert.strictEqual(cards(card).dropped.length, 1, JSON.stringify(card).slice(0, 80));
   const card = { id: '1', title: 'T' };
@@ -87,19 +106,70 @@ const SOURCE = {
   left({ ...card, artworkUrl: link(2049) });
   left({ ...card, durationMs: 86400001 });
 
-  const lyrics = { metadata: { ...SOURCE.metadata, type: 'lyrics' }, script: { search: 's.js', lyrics: 's.js' } };
-  const found = (more) => script(lyrics, 'search',
+  const lyrics = { metadata: SOURCE.metadata, script: { 'lyrics.search': 's.js', 'lyrics.get': 's.js' } };
+  const found = (more) => script(lyrics, 'lyrics.search',
     `return Response.success([${JSON.stringify({ id: '1', title: 'T', artist: 'A', ...more })}]);`, { text: 'q' }).dropped.join();
   assert.strictEqual(found({ durationMs: 86400000, artworkUrl: link(2048) }), '');
   assert.match(found({ durationMs: 86400001 }), /durationMs/);
   assert.match(found({ artworkUrl: 'http://site.com/a' }), /artworkUrl/);
 
-  const info = { metadata: { ...SOURCE.metadata, type: 'metadata' }, script: { song: 's.js' } };
-  const song = (more) => script(info, 'song',
+  const info = { metadata: SOURCE.metadata, script: { 'info.search': 's.js' } };
+  const song = (more) => script(info, 'info.search',
     `return Response.success([${JSON.stringify({ id: '1', title: 'T', artists: ['A'], ...more })}]);`).dropped.join();
   assert.strictEqual(song({ durationMs: 86400000, artworkUrl: link(2048) }), '');
   assert.match(song({ durationMs: 86400001 }), /durationMs/);
   assert.match(song({ artworkUrl: link(2049) }), /artworkUrl/);
+}
+
+// --- what the app accepts and ignores, which a plugin never means -----------------
+
+{
+  const found = (scripts, { metadata = {}, ...root } = {}) => {
+    const dir = fs.mkdtempSync(path.join(temp, 'l-'));
+    fs.mkdirSync(path.join(dir, 'src'));
+    const manifest = {
+      metadata: { ...SOURCE.metadata, ...metadata },
+      script: Object.fromEntries(scripts.map((key) => [key, 's.js'])),
+      ...root,
+    };
+    fs.writeFileSync(path.join(dir, 'plugin.json'), JSON.stringify(manifest));
+    fs.writeFileSync(path.join(dir, 'src', 's.js'), 'function execute() {}');
+    return check(dir).filter((p) => p.place !== 'script.music.stream').map((p) => `${p.level} ${p.place}`);
+  };
+  assert.deepStrictEqual(found(['music.search', 'tab']), []);
+  assert.deepStrictEqual(found(['music.search', 'stream']), ['error script.stream']);
+  assert.deepStrictEqual(found(['music.search', 'music.serach']), ['error script.music.serach']);
+  assert.deepStrictEqual(found(['music.search', 'tool.x']), ['warning script.tool.x']);
+  const chat = { chat: {}, config: { model: { title: 'M', mode: 'select', custom: true } } };
+  assert.ok(found(['chat.reply'], chat).includes('error metadata.usesAi'));
+  assert.ok(!found(['chat.reply'], { ...chat, metadata: { usesAi: true } }).includes('error metadata.usesAi'));
+  const translate = { languages: ['vi'] };
+  assert.deepStrictEqual(found(['translate.lines'], { translate }), []);
+  assert.deepStrictEqual(found(['music.search'], { translate }), ['error translate']);
+  const config = { model: chat.config.model, style: chat.config.model, customInstruction: { title: 'C', mode: 'input' } };
+  config.model = { ...config.model, required: true };
+  assert.ok(found(['translate.lines', 'romanize.lines'], { metadata: { usesAi: true }, translate, config })
+    .includes('warning script.romanize.lines'));
+  assert.deepStrictEqual(found(['music.search'], { metadata: { type: 'streaming', hosts: [] } }),
+    ['warning metadata.type', 'warning metadata.hosts']);
+}
+
+// --- a script of the plugin's own -------------------------------------------------
+
+{
+  const manifest = { metadata: SOURCE.metadata, script: { 'music.home': 'h.js', 'music.search': 's.js', 'music.stream': 'st.js', tab: 'tab.js', same: 's.js' } };
+  const tabs = (name) => script(manifest, 'music.home', `return Response.success([{ title: 'T', script: 'tab' }, { title: 'U', script: '${name}' }]);`).dropped.length;
+  for (const name of ['tab', 'tab.js']) assert.strictEqual(tabs(name), 0, name);
+  for (const name of ['music.stream', 'st.js', 'music.x', 'same', 's.js']) assert.strictEqual(tabs(name), 1, name);
+}
+
+// --- the input of the lyrics scripts ----------------------------------------------
+
+for (const [key, scripts] of [['lyrics.get', ['lyrics.search', 'lyrics.get']], ['music.lyrics', ['music.search', 'music.lyrics']]]) {
+  const manifest = { metadata: SOURCE.metadata, script: Object.fromEntries(scripts.map((name) => [name, 's.js'])) };
+  const get = (input) => script(manifest, key, 'return Response.success(null);', input);
+  assert.strictEqual(get({ id: '1' }).outcome, 'success', key);
+  assert.match(get('1').refused.join(), /with \{"id"/, key);
 }
 
 console.log('ok contract');

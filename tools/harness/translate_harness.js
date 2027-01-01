@@ -47,7 +47,9 @@ function loadPlugin(pluginDir, { fetch, config = {}, logs = [], script = 'transl
     const code = fs.readFileSync(path.join(srcDir, name), 'utf8');
     return code.replace(/^\s*load\(['"]([^'"]+)['"]\);?\s*$/gm, (_, dep) => inline(dep));
   };
-  const code = inline(manifest.script[script]);
+  const entry = manifest.script[`${script}.lines`];
+  if (!entry) throw new Error(`plugin.json has no script "${script}.lines"`);
+  const code = inline(entry);
   const localConfig = createLocalConfig(pluginDir, config);
   const console = { log: (...a) => logs.push(a.join(' ')), warn: (...a) => logs.push(a.join(' ')) };
   const sleep = () => {};

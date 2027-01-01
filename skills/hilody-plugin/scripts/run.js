@@ -47,7 +47,6 @@ const PLAYABLE = [
   'application/vnd.apple.mpegurl', 'application/x-mpegurl', 'audio/mpegurl', 'audio/x-mpegurl',
 ];
 const CHAT_CODES = ['key', 'quota', 'rate_limit', 'config', 'bad_request', 'model_not_found', 'context_length', 'too_large', 'blocked', 'empty', 'server'];
-const FIXED_SCRIPTS = ['search', 'stream', 'autocomplete', 'lyrics', 'home', 'genre', 'album', 'playlist', 'artist', 'related', 'resolve'];
 
 // ---------------------------------------------------------------- the cache
 
@@ -381,12 +380,12 @@ const PRELUDE = `(function (n, streaming) {
 })`;
 
 function wallTime(manifest, key) {
-  const block = key === 'romanize' ? manifest.root.romanize : manifest.root.translate;
+  const block = key === 'romanize.lines' ? manifest.root.romanize : manifest.root.translate;
   switch (manifest.kind) {
     case 'lyrics': return 30900;
     case 'metadata': return 30000;
     case 'ai-chat': return 300000;
-    case 'streaming': return key === 'autocomplete' ? 5900 : 20900;
+    case 'streaming': return key === 'music.suggest' ? 5900 : 20900;
     default: return Math.min(90000, ((block && block.timeoutSec) || 15) * 1000 + 900);
   }
 }
@@ -472,7 +471,8 @@ function scriptRef(manifest, name) {
     if (keys.length !== 1) return false;
     [key] = keys;
   }
-  return !FIXED_SCRIPTS.includes(key) && !FIXED_SCRIPTS.some((k) => scripts[k] === scripts[key]);
+  // Names with a dot are the app's, and so are their files.
+  return !key.includes('.') && !Object.keys(scripts).some((k) => k.includes('.') && scripts[k] === scripts[key]);
 }
 
 /** A `{script, input?}` call the app can run. */
@@ -846,28 +846,31 @@ function checkChat(data, ctx) {
 }
 
 function validate(manifest, key, ctx, data, json) {
-  const kind = manifest.kind;
-  if (kind === 'ai-chat') return checkChat(data, ctx);
-  if (kind === 'metadata') return checkSongs(data, ctx, json);
-  if (kind === 'translate' || kind === 'ai-translate') return key === 'romanize' ? checkRomanize(data, ctx) : checkTranslate(data, ctx);
-  if (key === 'lyrics') return checkLyrics(data, ctx);
-  if (kind === 'lyrics') return key === 'search' ? checkLyricsSearch(data, ctx) : undefined;
   const readers = {
-    search: () => checkPage(data, ctx, true),
-    stream: () => checkStream(data, ctx),
-    autocomplete: () => checkSuggestions(data, ctx),
-    home: () => checkHome(data, ctx),
-    genre: () => checkGenre(data, ctx),
-    album: () => checkDetail(data, ctx),
-    playlist: () => checkDetail(data, ctx),
-    artist: () => checkDetail(data, ctx),
-    resolve: () => {
+    'chat.reply': () => checkChat(data, ctx),
+    'info.search': () => checkSongs(data, ctx, json),
+    'translate.lines': () => checkTranslate(data, ctx),
+    'romanize.lines': () => checkRomanize(data, ctx),
+    'lyrics.search': () => checkLyricsSearch(data, ctx),
+    'lyrics.get': () => checkLyrics(data, ctx),
+    'music.lyrics': () => checkLyrics(data, ctx),
+    'music.search': () => checkPage(data, ctx, true),
+    'music.stream': () => checkStream(data, ctx),
+    'music.suggest': () => checkSuggestions(data, ctx),
+    'music.home': () => checkHome(data, ctx),
+    'music.genre': () => checkGenre(data, ctx),
+    'music.album': () => checkDetail(data, ctx),
+    'music.playlist': () => checkDetail(data, ctx),
+    'music.artist': () => checkDetail(data, ctx),
+    'music.link': () => {
       const problem = cardProblem(data);
-      if (problem) ctx.out.refused.push(`resolve: ${problem}`);
-      else cardFields(data, 'resolve', ctx.host, ctx.out);
+      if (problem) ctx.out.refused.push(`music.link: ${problem}`);
+      else cardFields(data, 'music.link', ctx.host, ctx.out);
     },
   };
-  return (readers[key] || (() => checkPage(data, ctx, false)))();
+  // A source's own scripts and "music.related" answer with a page.
+  if (readers[key]) return readers[key]();
+  return manifest.kind === 'streaming' ? checkPage(data, ctx, false) : undefined;
 }
 
 // --------------------------------------------------------------------- run
@@ -888,6 +891,10 @@ function run(target, key, input, { config = {}, fake = null } = {}) {
   const entry = manifest.scripts[key];
   if (!entry) {
     out.refused.push(`plugin.json has no script "${key}" (it has: ${Object.keys(manifest.scripts).join(', ')})`);
+    return out;
+  }
+  if ((key === 'lyrics.get' || key === 'music.lyrics') && !(isObject(input) && typeof input.id === 'string')) {
+    out.refused.push(`the app calls "${key}" with {"id": "…"}`);
     return out;
   }
   const { values, missing } = settings(manifest, config, out.notes);

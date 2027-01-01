@@ -28,20 +28,6 @@ const { ERROR_KINDS } = require('../../skills/hilody-plugin/scripts/run');
 
 const SRC_ROOT = path.join(__dirname, '..', '..', 'src');
 
-// Mirrors lib/src/online/domain/contract/declared_scripts.dart
-const FIXED_SCRIPTS = [
-  'search',
-  'stream',
-  'lyrics',
-  'autocomplete',
-  'home',
-  'genre',
-  'album',
-  'playlist',
-  'artist',
-  'related',
-  'resolve',
-];
 const SCRIPT_NAME = /^[A-Za-z0-9_.-]{1,64}$/;
 
 // Mirrors lib/src/online/domain/contract/contract_limits.dart
@@ -98,9 +84,8 @@ function resolveScript(manifest, name) {
     if (keys.length !== 1) return null;
     key = keys[0];
   }
-  if (FIXED_SCRIPTS.includes(key)) return null;
-  const fixedFiles = FIXED_SCRIPTS.map((k) => scripts[k]).filter(Boolean);
-  if (fixedFiles.includes(scripts[key])) return null;
+  // Names with a dot are the app's, and so are their files.
+  if (key.includes('.') || Object.keys(scripts).some((k) => k.includes('.') && scripts[k] === scripts[key])) return null;
   return key;
 }
 
@@ -936,10 +921,10 @@ function checkLyricsResult(data, where, problems) {
 function validateLyrics(slug, trackId, opts = {}) {
   const deadlineSec = opts.deadlineSec || 30;
   const manifest = readManifest(slug);
-  const scriptFile = manifest.script && manifest.script.lyrics;
+  const scriptFile = manifest.script && manifest.script['music.lyrics'];
   const problems = [];
   if (!scriptFile) {
-    problems.push(`${slug}: manifest.script.lyrics is not declared`);
+    problems.push(`${slug}: manifest script "music.lyrics" is not declared`);
     return { problems, result: null, data: null, skipped: null };
   }
   const label = `${slug} lyrics(${trackId})`;
