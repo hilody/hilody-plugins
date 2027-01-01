@@ -52,6 +52,21 @@ function checkSessions(slug, prefix) {
       assert.ok(last.calls.at(-1).url.includes('/visitor_id'));
     } else assert.ok(last.result.data.url.endsWith('&v=3'));
   }
+  for (const scenario of ['fallback', 'no audio', '401']) {
+    let calls = 0;
+    const login = fresh(url => {
+      if (url.includes('/visitor_id')) return visitor;
+      if (!url.includes('/player')) return { status: 206 };
+      if (++calls === 1) return {
+        status: scenario === '401' ? 401 : 200,
+        json: { playabilityStatus: { status: 'LOGIN_REQUIRED', reason: 'Authentication required' } },
+      };
+      return scenario === 'no audio' ? { json: {} } : audio;
+    });
+    if (scenario === 'fallback') assert.ok(login.result.ok, '03d-2 ambiguous login allows VR');
+    else assert.strictEqual(login.result.kind, 'auth');
+    assert.strictEqual(login.calls.length, scenario === '401' ? 2 : 4);
+  }
   const missing = fresh(url => {
     if (url.includes('/visitor_id')) return { json: {} };
     if (url.includes('/embed/')) return { text: '{"VISITOR_DATA":"fallback"}' };

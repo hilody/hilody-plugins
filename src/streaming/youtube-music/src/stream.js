@@ -64,6 +64,7 @@ function findAudio(videoId, visitor, preferLow, budget) {
     }
     var clients = [VISIONOS_CLIENT, ANDROID_VR_CLIENT, ANDROID_LEGACY_CLIENT];
     var lastError = null;
+    var loginFailure = null;
     var lastKind = ERROR_KIND.UNSUPPORTED;
 
     for (var c = 0; c < clients.length && budget.left >= 2; c++) {
@@ -88,6 +89,10 @@ function findAudio(videoId, visitor, preferLow, budget) {
         if (/video is private|private video|riêng tư/i.test(reason)) {
             return failure("This video is private", ERROR_KIND.RESTRICTED);
         }
+        if (status === "LOGIN_REQUIRED" && playerResult.status === 200) {
+            loginFailure = failure("Sign-in required: " + reason, ERROR_KIND.AUTH);
+            continue;
+        }
         if (status === "LOGIN_REQUIRED" || playerResult.status === 401) {
             return failure("Sign-in required: " + reason, ERROR_KIND.AUTH);
         }
@@ -111,7 +116,7 @@ function findAudio(videoId, visitor, preferLow, budget) {
         }
     }
 
-    return failure(lastError || "No playable audio stream found", lastKind);
+    return loginFailure || failure(lastError || "No playable audio stream found", lastKind);
 }
 
 function execute(input) {
