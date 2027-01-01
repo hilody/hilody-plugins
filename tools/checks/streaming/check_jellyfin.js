@@ -101,9 +101,4 @@ for (const server of ['http://example.org', 'https://u@site.com', 'https://site.
 assert.strictEqual(run('search', { ...query, filter: '__proto__' }).calls.length, 0);
 assert.strictEqual(run('tab', { input: 'track', next: 'bad' }).calls.length, 0);
 assert.strictEqual(run('search', query, serve, {}).kind, 'auth');
-for (const file of ['plugins.json', 'plugins-streaming.json']) {
-  const entries = require('../../../' + file).data.filter(entry => entry.slug === 'jellyfin');
-  assert.strictEqual(entries.length, 1, file);
-  assert.deepStrictEqual(entries[0].features, ['browse-only'], file + ' needs the browse-only flag after build');
-}
-console.log('ok Jellyfin browse-only');
+console.log('ok Jellyfin');

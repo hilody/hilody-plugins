@@ -3,7 +3,7 @@
  * Unified check runner for hilody-plugins.
  *
  * Usage:
- *   node tools/check.js              # run offline suite (ai-chat, translate, metadata, catalogue, templates, subtitle rules)
+ *   node tools/check.js              # run offline suite (every group, without the checks in NETWORK)
  *   node tools/check.js ai-chat      # run a single group: ai-chat | translate | metadata | catalog | templates | lyrics | streaming
  *   node tools/check.js all          # run all groups (includes live network checks in lyrics & streaming)
  */
@@ -23,10 +23,37 @@ function run(cmd, args) {
   execFileSync(cmd, args, { cwd: ROOT, stdio: 'inherit' });
 }
 
+// Checks that call the real services: only a named group or `all` runs them.
+// Every other check_*.js runs by default, so a new one cannot be left out.
+const NETWORK = new Set([
+  'check_archive_source.js',
+  'check_asmrone_source.js',
+  'check_audius_source.js',
+  'check_bandcamp_source.js',
+  'check_bilibili_source.js',
+  'check_ccmixter_source.js',
+  'check_frostedsakura_source.js',
+  'check_jamendo_source.js',
+  'check_jiosaavn_source.js',
+  'check_koemimi_source.js',
+  'check_kuwo_source.js',
+  'check_librivox_source.js',
+  'check_nhaccuatui_source.js',
+  'check_niconico_source.js',
+  'check_podcasts_source.js',
+  'check_relisten_source.js',
+  'check_soundcloud_source.js',
+  'check_tiktok_source.js',
+  'check_vovlive_source.js',
+  'check_youtube_music_source.js',
+  'check_youtube_source.js',
+  'check_zingmp3_source.js',
+]);
+
 function listJs(relDir) {
   const dir = path.join(TOOLS, relDir);
   return fs.readdirSync(dir)
-    .filter((f) => f.endsWith('.js') && f.startsWith('check_'))
+    .filter((f) => f.endsWith('.js') && f.startsWith('check_') && (targets.length || !NETWORK.has(f)))
     .sort()
     .map((f) => path.join('tools', relDir, f));
 }
@@ -58,11 +85,14 @@ const GROUPS = {
 };
 
 const targets = process.argv.slice(2);
-const selected = targets.length === 0
-  ? ['ai-chat', 'translate', 'metadata', 'catalog', 'templates']
-  : targets.includes('all')
-    ? ['ai-chat', 'translate', 'metadata', 'catalog', 'templates', 'lyrics', 'streaming']
-    : targets;
+const selected = targets.length === 0 || targets.includes('all') ? Object.keys(GROUPS) : targets;
+
+for (const entry of fs.readdirSync(path.join(TOOLS, 'checks'), { withFileTypes: true })) {
+  if (entry.isDirectory() && !GROUPS[entry.name]) throw new Error(`tools/checks/${entry.name} is in no group`);
+}
+for (const f of NETWORK) {
+  if (!fs.existsSync(path.join(TOOLS, 'checks/streaming', f))) throw new Error(`NETWORK lists a missing check: ${f}`);
+}
 
 for (const name of selected) {
   if (!GROUPS[name]) {
@@ -70,10 +100,6 @@ for (const name of selected) {
     process.exit(2);
   }
   GROUPS[name]();
-}
-
-if (targets.length === 0) {
-  run('node', ['tools/checks/streaming/check_subtitle_rules.js']);
 }
 
 console.log('\nAll selected checks passed.');

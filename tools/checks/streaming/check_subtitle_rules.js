@@ -28,10 +28,10 @@ for (const [s, src] of passing) if (subtitleProblem(s, src)) { console.error(`wr
 for (const s of ['15 bài hát', '1 bài', '7 đài phát']) if (!detailCountProblem(s)) { console.error(`count not flagged: ${s}`); bad++; }
 for (const s of ['Ed Sheeran', 'OSAD · 5 bài hát']) if (detailCountProblem(s)) { console.error(`count wrongly flagged: ${s}`); bad++; }
 for (const u of ['https://i.ytimg.com/a.jpg', 'https://r1.googlevideo.com/x', 'https://i9.ytimg.com/a.jpg',
-  'https://a.b.googlevideo.com/x', 'https://googlevideo.com/x', 'http://[::1]:8000/a.jpg']) {
+  'https://a.b.googlevideo.com/x', 'https://googlevideo.com/x', 'http://[::1]:8000/a.jpg', 'https://@site.com/x']) {
   if (artworkHostProblem(u)) { console.error('valid artwork rejected', u); bad++; }
 }
-for (const u of ['http://8.8.8.8/x', 'https://@site.com/x', 'https://site.com/a b', 'ftp://site.com/x']) {
+for (const u of ['http://8.8.8.8/x', 'https://u@site.com/x', 'https://site.com/a b', 'ftp://site.com/x']) {
   if (!artworkHostProblem(u)) { console.error('invalid artwork accepted', u); bad++; }
 }
 

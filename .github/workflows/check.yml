@@ -1,0 +1,46 @@
+name: Check
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+      - name: Read the pinned app commit
+        id: app
+        run: echo "commit=$(cat tools/app-commit.txt)" >> "$GITHUB_OUTPUT"
+      - name: The pinned commit is on the app's dev branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT: ${{ steps.app.outputs.commit }}
+        run: |
+          status=$(gh api "repos/hilody/hilody/compare/$COMMIT...dev" --jq .status)
+          echo "dev compared with $COMMIT: $status"
+          [ "$status" = ahead ] || [ "$status" = identical ]
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: hilody/hilody
+          ref: ${{ steps.app.outputs.commit }}
+          path: app
+          sparse-checkout: |
+            docs
+            rust/crates/hilody_plugin_runtime/src/js
+          persist-credentials: false
+      - name: Offline checks
+        env:
+          HILODY_APP: app
+        run: node tools/check.js
+      - name: Packages and catalogues match the sources
+        run: |
+          python3 tools/build.py
+          git add --intent-to-add -- . ':!app'
+          git diff --exit-code

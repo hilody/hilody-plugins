@@ -4,8 +4,8 @@
  * with them.
  *
  * manifest_verdicts.json holds manifests at and past each limit with the
- * baseline from the app parser at "appCommit", updated for host-api.md. check.js
- * has to give the same one.
+ * baseline from the app parser, updated for host-api.md as of the app commit in
+ * tools/app-commit.txt. check.js has to give the same one.
  */
 'use strict';
 
@@ -25,6 +25,7 @@ const template = (name) => path.join(TEMPLATES, name);
 
 // --- the app's verdicts ------------------------------------------------------
 
+const appCommit = fs.readFileSync(path.join(__dirname, '..', '..', 'app-commit.txt'), 'utf8').trim().slice(0, 9);
 const verdicts = require('./manifest_verdicts.json');
 const wrong = verdicts.cases.filter((c) => {
   let accept = true;
@@ -587,7 +588,9 @@ function plugin(name, manifest, script) {
   const { checkUrl } = require('../../harness/app_rules');
   assert.strictEqual(checkUrl('http://nas.lan/', () => ['8.8.8.8', '10.1.2.3']), '10.1.2.3');
   assert.throws(() => checkUrl('http://localhost/', () => ['8.8.8.8']), { name: 'BlockedHostError' });
-  const differ = results.urls.filter((c) => {
+  // "unresolvable" is not the app's URL judgement: it lets these through, but
+  // Dart keeps the name percent-encoded, so no request can reach a server.
+  const differ = [...results.urls, ...results.unresolvable.map((url) => ({ url, accept: false }))].filter((c) => {
     if (c.accept) assert.doesNotThrow(() => checkUrl(c.url), c.url);
     else assert.throws(() => checkUrl(c.url), { name: 'BlockedHostError' }, c.url);
     const out = run(dir, 'stream', c.url, { config: { server: results.userUrls }, fake: reply('') });
@@ -610,6 +613,8 @@ function plugin(name, manifest, script) {
   const sent = fine(`fetch(${URL_}, { headers: { Host: "x", "Proxy-A": "y", "X-A": "z" }, queries: { q: "a b*" } }); return Response.success(["a"]);`).requests[0];
   assert.deepStrictEqual(sent.headers, { 'X-A': 'z' });
   assert.strictEqual(sent.url, 'https://api.example.com/?q=a%20b%2A');
+  assert.strictEqual(fine('fetch("https://foo.123/x", { queries: { q: "a b" } }); return Response.success(["a"]);').requests[0].url, 'https://foo.123/x?q=a%20b');
+  failsWith('fetch("https://api.example.com:65536/x"); return Response.success([]);', /BlockedHostError/);
   failsWith(`fetch(${URL_}, { headers: { "X A": "z" } }); return Response.success([]);`, /InvalidRequestError/);
   failsWith(`fetch(${URL_}, { body: "x" }); return Response.success([]);`, /InvalidRequestError/);
   failsWith(`fetch(${URL_}, { method: "PUT" }); return Response.success([]);`, /GET or POST/);
@@ -688,8 +693,8 @@ function plugin(name, manifest, script) {
 
 // DNS answers are pinned. Only HTTP filters the result, including mixed answers.
 for (const [protocol, answers, expected] of [
-  ['http', ['8.8.8.8', '198.18.0.1', '64:ff9b::a00:1', '2001:db8::1'], []],
-  ['http', ['8.8.8.8', '10.1.2.3', 'fd00::1', '2001:db8::1'], ['10.1.2.3', 'fd00::1']],
+  ['http', ['8.8.8.8', '198.18.0.1', '64:ff9b::808:808', '2001:db8::1'], []],
+  ['http', ['8.8.8.8', '10.1.2.3', 'fd00::1', 'fec0::1', '64:ff9b::a00:1', '2001:db8::1'], ['10.1.2.3', 'fd00::1', 'fec0::1', '64:ff9b::a00:1']],
   ['https', ['8.8.8.8', '127.0.0.1', '::1'], ['8.8.8.8', '127.0.0.1', '::1']],
 ]) {
   const fake = `
@@ -734,4 +739,4 @@ for (const [own, agent] of [[{}, /^Hilody /], [{ 'User-Agent': 'Mine/1' }, /^Min
   assert.strictEqual(seen.address, '93.184.216.34');
 }
 
-console.log(`ok templates (${verdicts.cases.length} manifest and ${results.cases.length} result verdicts, baseline ${verdicts.appCommit})`);
+console.log(`ok templates (${verdicts.cases.length} manifest and ${results.cases.length} result verdicts, app ${appCommit})`);

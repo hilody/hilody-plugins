@@ -26,7 +26,7 @@ const fs = require('fs');
 const vm = require('vm');
 const { execFileSync } = require('child_process');
 const {
-  readPackage, valueFits, networkUrl, mediaUrl, localHost, urlFits, cleanText, Refused,
+  readPackage, valueFits, networkUrl, mediaUrl, localHost, cleanText, Refused,
 } = require('./check.js');
 
 const MIB = 1024 * 1024;
@@ -120,7 +120,8 @@ function makeFetch(host) {
     if (body !== null && Buffer.byteLength(body) > MAX_REQUEST_BODY) return fail('InvalidRequestError');
     const parsed = networkUrl(url);
     if (!parsed) {
-      if (/^[a-z][a-z\d+.-]*:\/\//i.test(url) && (!/^https?:/i.test(url) || /^[^/]+\/\/[^/?#]*@/.test(url))) {
+      const port = Number(/^https?:\/\/(?:\[[^\]]*\]|[^/?#:[\]]*):(\d+)(?=[/?#]|$)/i.exec(url)?.[1] ?? 1);
+      if (port < 1 || port > 65535 || (/^[a-z][a-z\d+.-]*:\/\//i.test(url) && (!/^https?:/i.test(url) || /^[^/]+\/\/[^/?#]*@/.test(url)))) {
         return fail('BlockedHostError');
       }
       return fail('InvalidRequestError');
@@ -373,7 +374,7 @@ const isToken = (v) => typeof v === 'string' && v !== '' && Buffer.byteLength(v)
 
 /** A link a card may carry: https, printable ASCII, no user, no written port. */
 function webLink(value, max) {
-  if (typeof value !== 'string' || value.length > max || !/^[\x21-\x7e]+$/.test(value) || !urlFits(value)) return null;
+  if (typeof value !== 'string' || value.length > max || !/^[\x21-\x7e]+$/.test(value) || !/^https:/i.test(value)) return null;
   // A written port is refused, ":443" included.
   if (/^https:\/\/(\[[^\]]*\]|[^/?#:]*):/i.test(value)) return null;
   return networkUrl(value);

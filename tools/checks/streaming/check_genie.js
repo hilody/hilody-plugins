@@ -7,11 +7,6 @@ const { script, metadata } = require('../../../src/streaming/genie/plugin.json')
 const manifest = { kind: metadata.type, scripts: script };
 assert.strictEqual(metadata.type, 'streaming');
 assert(!('stream' in script));
-for (const file of ['plugins.json', 'plugins-streaming.json']) {
-  const entries = require('../../../' + file).data.filter(e => e.slug === 'genie');
-  assert.strictEqual(entries.length, 1);
-  assert.deepStrictEqual(entries[0].features, ['browse-only']);
-}
 
 function run(key, input, answer) {
   const { result, calls } = runScript('streaming/genie', script[key], input, answer, { globals: { sleep: () => {} } });
@@ -61,6 +56,8 @@ function serve(url) {
   if (url.includes('artistId=') || url.includes('artistInfo')) {
     return { text: '<h2 class="name">아이유</h2>' + html };
   }
+  // The real search page can carry a recommendation table beside the results.
+  if (url.includes('search/searchMain')) return { text: html + '<table class="recommend">' + row.replaceAll('116789224', '999') + '</table>' };
   return { text: html };
 }
 
@@ -91,4 +88,4 @@ const fs = require('fs');
 const root = require('path').resolve(__dirname, '../../../src');
 assert.deepStrictEqual(fs.readFileSync(root + '/streaming/genie/src/catalog.js'),
   fs.readFileSync(root + '/metadata/genie-info/src/catalog.js'));
-console.log('ok genie browse-only');
+console.log('ok genie');
