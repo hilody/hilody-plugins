@@ -278,7 +278,7 @@ function parseTrackCard(track) {
         kind: "track",
         id: id,
         title: title,
-        artists: artist ? [{ id: userId, title: artist }] : [],
+        artists: artist ? [userId ? { id: userId, title: artist } : { title: artist }] : [],
         artworkUrl: artworkUrl,
         webUrl: webUrl
     };

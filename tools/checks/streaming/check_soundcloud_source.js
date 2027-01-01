@@ -37,6 +37,7 @@ const { runScript } = require('../../harness/soundcloud_harness');
   const top = ['top', 'track', 1, null];
 
   const all = run({ query: 'a' });
+  assert.deepStrictEqual(all.result.data.sections[0].items[0].artists, [{ title: 'A' }]);
   assert.deepStrictEqual(shape(all.result.data), [top, songs, ['list', 'playlist', 10, null], ['shelf', 'artist', 10, null]]);
   assert.deepStrictEqual(all.result.data.filters.map((f) => f.input), ['tracks', 'playlists', 'users']);
   require('../../harness/assert_filter_kinds').assertFilterKinds(
@@ -173,6 +174,9 @@ const { runScript } = require('../../harness/soundcloud_harness');
     assert.match(page.calls[0].url, /&limit=20&offset=0&/);
     assert.match(after.calls[0].url, /&limit=20&offset=20&/);
   }
+  const empty = run({ query: 'missing' }, { tracks: [], extra: { json: list([]) } }).result.data;
+  assert.deepStrictEqual(empty.items, []);
+  assert.strictEqual(empty.sections, undefined);
   pass('search: one section per chip, extras are best effort, chips and pages unchanged');
 }
 

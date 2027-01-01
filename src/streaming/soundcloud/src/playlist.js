@@ -55,7 +55,7 @@ function execute(input) {
             artworkUrl: artworkUrl,
             description: description,
             webUrl: webUrl,
-            artists: knownArtist ? [{ id: String(json.user ? json.user.id : ""), title: knownArtist }] : []
+            artists: knownArtist ? [json.user.id ? { id: String(json.user.id), title: knownArtist } : { title: knownArtist }] : []
         },
         tracks: tracks,
         next: nextOffset > 0 ? String(nextOffset) : null,
