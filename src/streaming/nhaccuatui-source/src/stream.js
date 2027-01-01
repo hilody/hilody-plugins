@@ -12,7 +12,15 @@ function execute(input) {
     }
 
     var id = extractNctKey(idParam);
-    var cacheKey = id ? ("st:" + id) : "";
+    var qualityPref = "";
+    try {
+        if (typeof localConfig !== "undefined" && localConfig.getItem) {
+            qualityPref = String(localConfig.getItem("quality") || "");
+        }
+    } catch (e) {}
+    var prefer128 = /128/i.test(qualityPref);
+    // The key names the quality the link was resolved for.
+    var cacheKey = id ? ("st:" + id + (prefer128 ? ":128" : ":320")) : "";
 
     function fail(message, kind) {
         if (isFresh && cacheKey) {
@@ -36,6 +44,9 @@ function execute(input) {
         }
     }
 
+    // An entry under the key without a quality is never read again: free its space.
+    cacheRemove("st:" + id);
+
     var detailRes = nctGet("/song/detail/" + id);
     if (detailRes.failure) {
         return detailRes.failure;
@@ -49,15 +60,6 @@ function execute(input) {
     if (!streamList.length) {
         return fail("Không có luồng phát trực tuyến cho bài hát này", ERROR_KIND.UNSUPPORTED);
     }
-
-    var qualityPref = "";
-    try {
-        if (typeof localConfig !== "undefined" && localConfig.getItem) {
-            qualityPref = String(localConfig.getItem("quality") || "");
-        }
-    } catch (e) {}
-
-    var prefer128 = /128/i.test(qualityPref);
 
     var chosen = null;
     var chosenBitrate = 128000;

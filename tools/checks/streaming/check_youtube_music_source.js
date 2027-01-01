@@ -4,6 +4,20 @@ const assert = require('assert');
 const { runScript } = require('../../harness/source_harness.js');
 const meta = require('../../../src/streaming/youtube-music/plugin.json').metadata;
 
+// stream.js keeps a link per quality.
+require('../../harness/assert_stream_quality').assertStreamQuality('youtube-music', {
+  id: 'CHw1b_1LVBA',
+  oldKey: 'ytm:st:CHw1b_1LVBA',
+  high: ['Highest', 160000],
+  low: ['Data Saver', 128000],
+  answer: (url) => ({ json: url.includes('/visitor_id') ? { responseContext: { visitorData: 'v' } } : {
+    playabilityStatus: { status: 'OK' },
+    streamingData: { adaptiveFormats: [160000, 128000].map((bitrate) => ({
+      mimeType: 'audio/webm', bitrate, url: `https://rr1.googlevideo.com/videoplayback?expire=4000000000&b=${bitrate}`,
+    })) },
+  } }),
+});
+
 const ARTIST = 'UC3muIvzjhubNpJ4Pn_0kCQw';
 const page = (browseId, pageType) => ({ browseEndpoint: {
   browseId, browseEndpointContextSupportedConfigs: { browseEndpointContextMusicConfig: { pageType: `MUSIC_PAGE_TYPE_${pageType}` } },

@@ -4,6 +4,16 @@ const path = require('path');
 const assert = require('assert');
 const vm = require('vm');
 
+// stream.js keeps a link per quality.
+require('../../harness/assert_stream_quality').assertStreamQuality('nhaccuatui-source', {
+  id: 'CTCrPh2Yblky',
+  oldKey: 'nct:st:CTCrPh2Yblky',
+  high: ['320 kbps', 320000],
+  low: ['128 kbps', 128000],
+  answer: () => ({ json: { code: 0, data: { key: 'CTCrPh2Yblky',
+    streamURL: ['128', '320'].map((type) => ({ type, stream: `https://stream.nct.vn/${type}.mp3?e=4000000000` })) } } }),
+});
+
 const pluginDir = path.join(__dirname, '..', '..', '..', 'src', 'streaming', 'nhaccuatui-source');
 const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'), 'utf8'));
 const commonCode = fs.readFileSync(path.join(pluginDir, 'src', 'common.js'), 'utf8');

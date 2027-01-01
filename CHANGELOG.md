@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **JioSaavn v4, LibriVox v4, NhacCuaTui v21, Relisten v3, VOV Live v3** and the plugins above — Each search filter now says what it lists (songs, albums, artists or playlists), for newer Hilody versions.
 
 ### Fixed
+- **YouTube v43, YouTube Music v5, Bilibili v22, NhacCuaTui v22** — Changing the audio quality applies to songs played before, instead of after up to 30 minutes.
 - **SoundCloud, Audius, ZingMP3, Bilibili** — A slow playlist, artist or creator search no longer holds back the songs for more than 3 seconds. On SoundCloud, the very first search shows songs only, while it gets connected.
 - **Internet Archive v16** — Song lengths are right (4:03 no longer shows as 0:04), and each song is listed once instead of once per file format.
 - **YouTube v40, YouTube Music v3** — Songs no longer fail with error 403 at random: YouTube refuses the audio of some anonymous visitors, so the plugin checks the link and takes another visitor. Songs also start with less data.
