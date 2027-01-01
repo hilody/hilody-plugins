@@ -356,7 +356,7 @@ function readFailure(res) {
     return { error: message, kind: 'auth', nextKey: true };
   }
   if (res.status === 400 || res.status === 404 || res.status === 413 || res.status === 414) {
-    return { error: message, kind: 'invalidResponse', nextKey: false, retryable: res.status === 400 && /max[_ ]tokens|token limit|too many tokens/i.test(msgText) };
+    return { error: message, kind: 'invalidResponse', nextKey: false, retryable: res.status === 400 && rejectedOutputLimit(msgText) };
   }
   return { error: message, kind: 'server', nextKey: false };
 }
@@ -430,4 +430,11 @@ function readApiKeys() {
 
 function normalizeModel(model) {
   return typeof model === 'string' && model.trim() ? model.trim() : DEFAULT_MODEL;
+}
+
+// Only a rejected output ceiling can be lowered without changing the prompt.
+function rejectedOutputLimit(detail) {
+  if (typeof detail !== 'string' || /context|prompt|input/i.test(detail)) return false;
+  return /\b(?:max(?:[_ ]?(?:completion|output))?[_ ]?tokens|output token limit)\b/i.test(detail) &&
+    /too (?:large|big|high|many|long)|exceed|at most|maximum|less than|out of range|above|cannot be greater|must be (?:between|<=)|limit (?:is|of)/i.test(detail);
 }

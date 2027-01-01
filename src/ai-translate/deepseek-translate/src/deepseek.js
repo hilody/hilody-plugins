@@ -115,7 +115,7 @@ function readFailure(res) {
     return { error: message, kind: 'rateLimited', retryAfterSec: retryAfter(res), nextKey: true };
   }
   if (badKey) return { error: message, kind: 'auth', nextKey: true };
-  return { error: message, kind: res.status === 400 ? 'invalidResponse' : 'server', retryable: res.status === 400 && /max[_ ]tokens|token limit|too many tokens/i.test(info.message || '') };
+  return { error: message, kind: res.status === 400 ? 'invalidResponse' : 'server', retryable: res.status === 400 && rejectedOutputLimit(info.message) };
 }
 
 function retryAfter(res) {
@@ -123,4 +123,11 @@ function retryAfter(res) {
   var header = raw === null || raw === '' ? NaN : Number(raw);
   if (header >= 0) return Math.floor(header);
   return undefined;
+}
+
+// Only a rejected output ceiling can be lowered without changing the prompt.
+function rejectedOutputLimit(detail) {
+  if (typeof detail !== 'string' || /context|prompt|input/i.test(detail)) return false;
+  return /\b(?:max(?:[_ ]?(?:completion|output))?[_ ]?tokens|output token limit)\b/i.test(detail) &&
+    /too (?:large|big|high|many|long)|exceed|at most|maximum|less than|out of range|above|cannot be greater|must be (?:between|<=)|limit (?:is|of)/i.test(detail);
 }

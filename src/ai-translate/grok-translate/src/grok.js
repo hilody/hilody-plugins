@@ -117,10 +117,7 @@ function readFailure(res) {
     return { error: message, kind: 'rateLimited', retryAfterSec: retryAfter(res), nextKey: true };
   }
   if (badKey) return { error: message, kind: 'auth', nextKey: true };
-  var detail = info.message || '';
-  var retryable = res.status === 400 && /\bmax_tokens\b/i.test(detail) &&
-    /too (?:large|high|many)|exceed|at most|maximum|less than|limit|out of range/i.test(detail) &&
-    !/context|prompt|input/i.test(detail);
+  var retryable = res.status === 400 && rejectedOutputLimit(info.message);
   return { error: message, kind: res.status === 400 ? 'invalidResponse' : 'server', retryable: retryable };
 }
 
@@ -129,4 +126,11 @@ function retryAfter(res) {
   var header = raw === null || raw === '' ? NaN : Number(raw);
   if (header >= 0) return Math.floor(header);
   return undefined;
+}
+
+// Only a rejected output ceiling can be lowered without changing the prompt.
+function rejectedOutputLimit(detail) {
+  if (typeof detail !== 'string' || /context|prompt|input/i.test(detail)) return false;
+  return /\b(?:max(?:[_ ]?(?:completion|output))?[_ ]?tokens|output token limit)\b/i.test(detail) &&
+    /too (?:large|big|high|many|long)|exceed|at most|maximum|less than|out of range|above|cannot be greater|must be (?:between|<=)|limit (?:is|of)/i.test(detail);
 }

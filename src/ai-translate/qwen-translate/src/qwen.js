@@ -107,11 +107,9 @@ function readFailure(res) {
     data = res.json();
   } catch (_) {}
 
-  var detail = '';
+  var err = data && (data.error || data);
   var isQuota = s === 402;
-  if (data) {
-    var err = data.error || data;
-    detail = '';
+  if (err) {
     if (err.code === 'Arrearage' || err.code === 'insufficient_quota' || /quota|balance|arrear/i.test(err.message || '')) {
       isQuota = true;
     }
@@ -121,6 +119,13 @@ function readFailure(res) {
   if (isQuota) return { error: message, kind: 'quota', nextKey: true };
   if (s === 401 || s === 403) return { error: message, kind: 'auth', nextKey: true };
   if (s === 429) return { error: message, kind: 'rateLimited', retryAfterSec: 2, nextKey: true };
-  if (s === 400 || s === 413 || s === 414) return { error: message, kind: 'invalidResponse', nextKey: false, retryable: s === 400 && /max[_ ]tokens|token limit|too many tokens/i.test(err.message || '') };
+  if (s === 400 || s === 413 || s === 414) return { error: message, kind: 'invalidResponse', nextKey: false, retryable: s === 400 && rejectedOutputLimit(err && err.message) };
   return { error: message, kind: 'server', nextKey: false };
+}
+
+// Only a rejected output ceiling can be lowered without changing the prompt.
+function rejectedOutputLimit(detail) {
+  if (typeof detail !== 'string' || /context|prompt|input/i.test(detail)) return false;
+  return /\b(?:max(?:[_ ]?(?:completion|output))?[_ ]?tokens|output token limit)\b/i.test(detail) &&
+    /too (?:large|big|high|many|long)|exceed|at most|maximum|less than|out of range|above|cannot be greater|must be (?:between|<=)|limit (?:is|of)/i.test(detail);
 }
