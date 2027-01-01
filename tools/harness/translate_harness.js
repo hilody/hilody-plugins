@@ -47,7 +47,8 @@ function loadPlugin(pluginDir, { fetch, config = {}, logs = [], script = 'transl
     const code = fs.readFileSync(path.join(srcDir, name), 'utf8');
     return code.replace(/^\s*load\(['"]([^'"]+)['"]\);?\s*$/gm, (_, dep) => inline(dep));
   };
-  const entry = manifest.script[`${script}.lines`];
+  // A manifest not yet on role.verb names has the bare role.
+  const entry = manifest.script[`${script}.lines`] || manifest.script[script];
   if (!entry) throw new Error(`plugin.json has no script "${script}.lines"`);
   const code = inline(entry);
   const localConfig = createLocalConfig(pluginDir, config);
