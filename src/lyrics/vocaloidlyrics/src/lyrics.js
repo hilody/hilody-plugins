@@ -20,16 +20,18 @@ function execute(input) {
   if (got.failure) return got.failure;
 
   var wikitext = got.data && got.data.parse && got.data.parse.wikitext && got.data.parse.wikitext['*'];
-  if (typeof wikitext !== 'string' || !wikitext.trim()) {
-    return Response.success(null);
+  if (typeof wikitext !== 'string') {
+    return Response.error('Invalid lyrics response', { kind: 'invalidResponse' });
   }
 
+  if (!wikitext.trim()) return Response.success(null);
   var parsed = parseLyricsTable(wikitext);
   if (!parsed || parsed.length === 0) {
-    return Response.success(null);
+    return Response.error('Invalid lyrics response', { kind: 'invalidResponse' });
   }
 
-  return Response.success(formatLyrics(parsed));
+  var result = formatLyrics(parsed);
+  return result ? Response.success(result) : Response.error('Invalid lyrics response', { kind: 'invalidResponse' });
 }
 
 function parseLyricsTable(wt) {

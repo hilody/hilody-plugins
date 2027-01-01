@@ -116,4 +116,14 @@ t('error handling: 52003 (auth), 54003 (rate limit), 54004 (quota)', () => {
   assert.strictEqual(rQuota.result.kind, 'quota');
 });
 
+t('Baidu hides error_msg and unsafe codes', () => {
+  for (const code of ['54004', 'https://example.org/?key=secret']) {
+    const { result } = run({ lines: ['hello'], to: 'vi' }, {
+      replies: makeResponse(200, { error_code: code, error_msg: 'key=secret' }),
+    });
+    assert.strictEqual(result.kind, code === '54004' ? 'quota' : 'server');
+    assert.doesNotMatch(result.error, /secret/);
+  }
+});
+
 console.log('check_baidu_translate: ' + n + ' tests passed');

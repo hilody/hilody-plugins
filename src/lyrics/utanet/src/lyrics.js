@@ -40,14 +40,15 @@ function execute(input) {
   }
 
   var html = res.text();
+  if (/verify (?:that )?you are human|just a moment\.\.\.|cf-chl-|<title>\s*access denied/i.test(html)) return Response.error('Blocked by the lyrics service', { kind: 'server' });
   if (!html) {
-    return Response.success(null);
+    return Response.error('Invalid lyrics response', { kind: 'invalidResponse' });
   }
 
   var doc = Html.parse(html);
   var area = doc.selectFirst('#kashi_area');
   if (!area) {
-    return Response.success(null);
+    return Response.error('Invalid lyrics response', { kind: 'invalidResponse' });
   }
 
   var result = readRuby(area, function (el) { return cleanLyricsText(el.text()); });

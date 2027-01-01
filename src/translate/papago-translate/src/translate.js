@@ -130,7 +130,7 @@ function failure(res) {
     var data = res.json();
     if (data) {
       if (data.error) {
-        detail = ': ' + String(data.error.message || data.error.errorCode || '');
+        detail = '';
         if (data.error.errorCode === '010' || /quota/i.test(data.error.message || '')) isQuota = true;
       } else if (data.errorMessage || data.errorCode) {
         detail = ': ' + String(data.errorMessage || data.errorCode);
@@ -139,7 +139,7 @@ function failure(res) {
     }
   } catch (_) {}
 
-  var message = 'Naver Papago HTTP ' + res.status + detail;
+  var message = 'Naver Papago HTTP ' + res.status;
   var s = res.status;
   if (isQuota) return Response.error(message, { kind: 'quota' });
   if (s === 401 || s === 403) return Response.error(message, { kind: 'auth' });

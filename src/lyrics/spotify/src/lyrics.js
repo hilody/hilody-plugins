@@ -8,6 +8,7 @@ function execute(input) {
   }
 
   var trackId = id.trim();
+  if (!/^[a-zA-Z0-9_-]+$/.test(trackId)) return Response.error('Invalid song ID', { kind: 'invalidResponse' });
   var tokenRes = getSpotifyToken(false);
   if (tokenRes.failure) return tokenRes.failure;
   var token = tokenRes.token;
@@ -30,6 +31,9 @@ function execute(input) {
     res = fetch(lyricsUrl, { headers: lyricsHeaders });
   }
 
+  if (res.status === 401) {
+    return Response.error('Spotify từ chối phiên đăng nhập. Hãy đăng nhập lại.', { kind: 'auth' });
+  }
   if (res.status === 404) {
     return Response.success(null);
   }
@@ -51,8 +55,14 @@ function execute(input) {
     return Response.error('Spotify Lyrics: invalid JSON', { kind: 'invalidResponse' });
   }
 
-  if (!json || !json.lyrics) {
-    return Response.success(null);
+  if (!json || !json.lyrics || !Array.isArray(json.lyrics.lines) ||
+      json.lyrics.lines.some(function (line) {
+        if (!line || typeof line.words !== 'string') return true;
+        return json.lyrics.syncType === 'LINE_SYNCED' && line.words.trim() &&
+          !((typeof line.startTimeMs === 'number' || typeof line.startTimeMs === 'string') &&
+            /^\d+$/.test(line.startTimeMs));
+      })) {
+    return Response.error('Invalid lyrics response', { kind: 'invalidResponse' });
   }
 
   var formatted = formatSpotifyLyrics(json.lyrics);

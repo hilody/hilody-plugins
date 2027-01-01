@@ -3,7 +3,11 @@
     {
       "script": "lyrics.search",
       "input": {
-        "title": "Gurenge"
+        "title": "Gurenge",
+        "artist": null,
+        "artists": null,
+        "album": null,
+        "durationMs": null
       },
       "fake": [
         {
@@ -56,6 +60,49 @@
         "id": "/"
       },
       "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "a/b"
+      },
+      "fake": [
+        {
+          "url": "/a/b",
+          "body": "<html><title>Verify you are human</title></html>"
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "a/b"
+      },
+      "fake": [
+        {
+          "url": "/a/b",
+          "body": "<html></html>"
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.search",
+      "input": {
+        "title": "Gurenge",
+        "artist": null,
+        "artists": null,
+        "album": null,
+        "durationMs": null
+      },
+      "fake": [
+        {
+          "url": "/results?q=Gurenge",
+          "body": "<html><title>Verify you are human</title></html>"
+        }
+      ],
+      "error": "server"
     }
   ]
 }

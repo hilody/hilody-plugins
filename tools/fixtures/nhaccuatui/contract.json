@@ -4,7 +4,12 @@
       "script": "lyrics.search",
       "input": {
         "title": "Lạc Trôi",
-        "artist": "Sơn Tùng M-TP"
+        "artist": "Sơn Tùng M-TP",
+        "artists": [
+          "Sơn Tùng M-TP"
+        ],
+        "album": null,
+        "durationMs": null
       },
       "fake": [
         {
@@ -90,6 +95,36 @@
           "url": "/api/v1/song/lyric/detail?songKey=abc123Key",
           "status": 200,
           "body": "<html>maintenance</html>"
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "abc123Key"
+      },
+      "fake": [
+        {
+          "url": "/api/v1/song/lyric/detail?songKey=abc123Key",
+          "body": {
+            "code": 0
+          }
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.search",
+      "input": {
+        "text": "T"
+      },
+      "fake": [
+        {
+          "url": "keyword=T",
+          "body": {
+            "code": 0
+          }
         }
       ],
       "error": "invalidResponse"

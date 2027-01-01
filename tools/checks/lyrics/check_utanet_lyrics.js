@@ -248,11 +248,11 @@ test('lyrics.js parses #kashi_area with line breaks, stanza breaks, entities, ru
   assert.strictEqual(res404.ok, true);
   assert.strictEqual(res404.data, null);
 
-  // Missing #kashi_area -> null
+  // Missing #kashi_area is a schema error
   const fnMissing = createRunner(lyricsCode, () => ({ status: 200, text: () => '<html><body>no lyrics</body></html>', header: () => null }));
   const resMissing = fnMissing({ id: '12345' });
-  assert.strictEqual(resMissing.ok, true);
-  assert.strictEqual(resMissing.data, null);
+  assert.strictEqual(resMissing.ok, false);
+  assert.strictEqual(resMissing.kind, 'invalidResponse');
 
   // Invalid id -> error without fetch
   let fetched = false;

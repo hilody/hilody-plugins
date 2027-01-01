@@ -1,0 +1,62 @@
+{
+  "cases": [
+    {
+      "script": "info.search",
+      "input": {
+        "title": "Kill This Love",
+        "artist": "BLACKPINK"
+      },
+      "fake": [
+        {
+          "bodyFile": "songs.json",
+          "url": "/api/cloudsearch/pc?s=Kill%20This%20Love%20BLACKPINK&type=1&limit=30"
+        }
+      ]
+    },
+    {
+      "script": "info.search",
+      "input": {
+        "title": "Kill This Love",
+        "artist": "BLACKPINK"
+      },
+      "fake": [
+        {
+          "url": "/api/cloudsearch/pc?s=Kill%20This%20Love%20BLACKPINK&type=1&limit=30",
+          "status": 429,
+          "body": "<html>"
+        }
+      ],
+      "error": "rateLimited"
+    },
+    {
+      "script": "info.search",
+      "input": {
+        "title": "Kill This Love",
+        "artist": "BLACKPINK"
+      },
+      "fake": [
+        {
+          "url": "/api/cloudsearch/pc?s=Kill%20This%20Love%20BLACKPINK&type=1&limit=30",
+          "status": 500,
+          "body": "<html>"
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "info.search",
+      "input": {
+        "title": "Kill This Love",
+        "artist": "BLACKPINK"
+      },
+      "fake": [
+        {
+          "url": "/api/cloudsearch/pc?s=Kill%20This%20Love%20BLACKPINK&type=1&limit=30",
+          "status": 200,
+          "body": "<html>"
+        }
+      ],
+      "error": "invalidResponse"
+    }
+  ]
+}

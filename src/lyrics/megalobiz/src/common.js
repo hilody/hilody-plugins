@@ -28,7 +28,12 @@ function megalobizGet(path, format) {
   }
 
   if (format === 'text') {
-    return { text: res.text() };
+    var raw = res.text();
+    if (/(?:text\/html|application\/xhtml\+xml)/i.test(res.header && res.header('content-type')) ||
+          /<(?:!doctype\s+html|html|head|title|body|script|iframe|form|div)\b/i.test(raw)) {
+      return { failure: Response.error('Blocked by the lyrics service', { kind: 'server' }) };
+    }
+    return { text: raw };
   }
 
   try {

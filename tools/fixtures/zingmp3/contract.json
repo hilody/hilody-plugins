@@ -184,6 +184,56 @@
         }
       ],
       "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "abc"
+      },
+      "fake": [
+        {
+          "url": "https://zingmp3.vn/",
+          "headers": {
+            "set-cookie": "zmp3_rqid=test"
+          },
+          "once": true
+        },
+        {
+          "url": "/api/v2/lyric/get/lyric?id=abc",
+          "body": {
+            "err": 0
+          },
+          "headers": {
+            "content-type": "application/json"
+          }
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.search",
+      "input": {
+        "text": "T"
+      },
+      "fake": [
+        {
+          "url": "https://zingmp3.vn/",
+          "headers": {
+            "set-cookie": "zmp3_rqid=test"
+          },
+          "once": true
+        },
+        {
+          "url": "/api/v2/search?q=T&type=song",
+          "body": {
+            "err": 0
+          },
+          "headers": {
+            "content-type": "application/json"
+          }
+        }
+      ],
+      "error": "invalidResponse"
     }
   ]
 }

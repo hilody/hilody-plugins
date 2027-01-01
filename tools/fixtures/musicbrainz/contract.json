@@ -1,0 +1,62 @@
+{
+  "cases": [
+    {
+      "script": "info.search",
+      "input": {
+        "title": "Muộn Màng Là Từ Lúc",
+        "artist": "Mỹ Tâm"
+      },
+      "fake": [
+        {
+          "bodyFile": "vietnamese.json",
+          "url": "/ws/2/recording?query=recording%3A%22Mu%E1%BB%99n%20M%C3%A0ng%20L%C3%A0%20T%E1%BB%AB%20L%C3%BAc%22%20AND%20artist%3A%22M%E1%BB%B9%20T%C3%A2m%22%20AND%20NOT%20comment%3Alive&fmt=json&limit=25"
+        }
+      ]
+    },
+    {
+      "script": "info.search",
+      "input": {
+        "title": "Muộn Màng Là Từ Lúc",
+        "artist": "Mỹ Tâm"
+      },
+      "fake": [
+        {
+          "url": "/ws/2/recording?query=recording%3A%22Mu%E1%BB%99n%20M%C3%A0ng%20L%C3%A0%20T%E1%BB%AB%20L%C3%BAc%22%20AND%20artist%3A%22M%E1%BB%B9%20T%C3%A2m%22%20AND%20NOT%20comment%3Alive&fmt=json&limit=25",
+          "status": 429,
+          "body": "<html>"
+        }
+      ],
+      "error": "rateLimited"
+    },
+    {
+      "script": "info.search",
+      "input": {
+        "title": "Muộn Màng Là Từ Lúc",
+        "artist": "Mỹ Tâm"
+      },
+      "fake": [
+        {
+          "url": "/ws/2/recording?query=recording%3A%22Mu%E1%BB%99n%20M%C3%A0ng%20L%C3%A0%20T%E1%BB%AB%20L%C3%BAc%22%20AND%20artist%3A%22M%E1%BB%B9%20T%C3%A2m%22%20AND%20NOT%20comment%3Alive&fmt=json&limit=25",
+          "status": 500,
+          "body": "<html>"
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "info.search",
+      "input": {
+        "title": "Muộn Màng Là Từ Lúc",
+        "artist": "Mỹ Tâm"
+      },
+      "fake": [
+        {
+          "url": "/ws/2/recording?query=recording%3A%22Mu%E1%BB%99n%20M%C3%A0ng%20L%C3%A0%20T%E1%BB%AB%20L%C3%BAc%22%20AND%20artist%3A%22M%E1%BB%B9%20T%C3%A2m%22%20AND%20NOT%20comment%3Alive&fmt=json&limit=25",
+          "status": 200,
+          "body": "<html>"
+        }
+      ],
+      "error": "invalidResponse"
+    }
+  ]
+}

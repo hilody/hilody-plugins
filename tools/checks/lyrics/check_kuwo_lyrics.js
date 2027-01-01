@@ -136,12 +136,12 @@ t('lyrics.js detects instrumental tracks', () => {
   assert.deepStrictEqual(res.ok, { instrumental: true });
 });
 
-t('lyrics.js rejects non-200 API code as invalidResponse, never null', () => {
+t('lyrics.js rejects non-200 API code as server, never null', () => {
   const fetch = () => mockResponse(200, { code: -1, msg: 'blocked', data: null });
   const mod = loadModule(lyricsCode, { fetch });
   const res = mod.execute({ id: '228908' });
   assert.ok(res.error, 'expected error for code !== 200');
-  assert.strictEqual(res.kind, 'invalidResponse');
+  assert.strictEqual(res.kind, 'server');
 });
 
 t('decodeHtml decodes &nbsp; and does not double-decode &amp;lt;', () => {

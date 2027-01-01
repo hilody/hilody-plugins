@@ -3,7 +3,11 @@
     {
       "script": "lyrics.search",
       "input": {
-        "title": "Cơn Mưa Ngang Qua"
+        "title": "Cơn Mưa Ngang Qua",
+        "artist": null,
+        "artists": null,
+        "album": null,
+        "durationMs": null
       },
       "fake": [
         {
@@ -56,6 +60,49 @@
         "id": " "
       },
       "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "2691/con-mua-ngang-qua"
+      },
+      "fake": [
+        {
+          "url": "/song/2691/con-mua-ngang-qua",
+          "body": "<html><title>Verify you are human</title></html>"
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "2691/con-mua-ngang-qua"
+      },
+      "fake": [
+        {
+          "url": "/song/2691/con-mua-ngang-qua",
+          "body": "<html></html>"
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.search",
+      "input": {
+        "title": "Cơn Mưa Ngang Qua",
+        "artist": null,
+        "artists": null,
+        "album": null,
+        "durationMs": null
+      },
+      "fake": [
+        {
+          "url": "/search?q=C%C6%A1n%20M%C6%B0a%20Ngang%20Qua",
+          "body": "<html><title>Verify you are human</title></html>"
+        }
+      ],
+      "error": "server"
     }
   ]
 }

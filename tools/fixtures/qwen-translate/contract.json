@@ -12,7 +12,12 @@
           "hello",
           "good night"
         ],
-        "to": "vi"
+        "to": "vi",
+        "song": {
+          "lyrics": "hello\ngood night",
+          "title": "",
+          "artist": ""
+        }
       },
       "fake": [
         {
@@ -37,7 +42,11 @@
         "lines": [
           "사랑해"
         ],
-        "from": "ko"
+        "from": "ko",
+        "ruby": false,
+        "song": {
+          "lyrics": "사랑해"
+        }
       },
       "fake": [
         {
@@ -63,7 +72,12 @@
           "hello",
           "good night"
         ],
-        "to": "vi"
+        "to": "vi",
+        "song": {
+          "lyrics": "hello\ngood night",
+          "title": "",
+          "artist": ""
+        }
       },
       "fake": [
         {
@@ -85,7 +99,12 @@
           "hello",
           "good night"
         ],
-        "to": "vi"
+        "to": "vi",
+        "song": {
+          "lyrics": "hello\ngood night",
+          "title": "",
+          "artist": ""
+        }
       },
       "fake": [
         {
@@ -108,7 +127,12 @@
           "hello",
           "good night"
         ],
-        "to": "vi"
+        "to": "vi",
+        "song": {
+          "lyrics": "hello\ngood night",
+          "title": "",
+          "artist": ""
+        }
       },
       "fake": [
         {
@@ -130,7 +154,12 @@
           "hello",
           "good night"
         ],
-        "to": "vi"
+        "to": "vi",
+        "song": {
+          "lyrics": "hello\ngood night",
+          "title": "",
+          "artist": ""
+        }
       },
       "fake": [
         {
@@ -152,7 +181,12 @@
           "hello",
           "good night"
         ],
-        "to": "vi"
+        "to": "vi",
+        "song": {
+          "lyrics": "hello\ngood night",
+          "title": "",
+          "artist": ""
+        }
       },
       "fake": [
         {
@@ -166,6 +200,131 @@
         }
       ],
       "error": "server"
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "hello",
+          "good night"
+        ],
+        "to": "vi",
+        "song": {
+          "lyrics": "hello\ngood night",
+          "title": "",
+          "artist": ""
+        }
+      },
+      "fake": [
+        {
+          "url": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions",
+          "status": 402,
+          "body": {
+            "error": "no credits"
+          }
+        }
+      ],
+      "error": "quota"
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "hello",
+          "good night"
+        ],
+        "to": "vi",
+        "song": {
+          "lyrics": "hello\ngood night",
+          "title": "",
+          "artist": ""
+        }
+      },
+      "fake": [
+        {
+          "url": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions",
+          "status": 400,
+          "body": {
+            "error": {
+              "code": "Arrearage",
+              "message": "Access denied, please make sure your account is in good standing."
+            }
+          }
+        }
+      ],
+      "error": "quota"
+    },
+    {
+      "script": "romanize.lines",
+      "input": {
+        "lines": [
+          "사랑해"
+        ],
+        "from": "ko",
+        "ruby": false,
+        "song": {
+          "lyrics": "사랑해"
+        }
+      },
+      "fake": [
+        {
+          "url": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions",
+          "status": 401,
+          "body": {
+            "error": {
+              "message": "Invalid API key"
+            }
+          }
+        }
+      ],
+      "error": "auth"
+    },
+    {
+      "script": "romanize.lines",
+      "input": {
+        "lines": [
+          "사랑해",
+          "하늘",
+          "바람",
+          "노래"
+        ],
+        "from": "ko",
+        "ruby": false,
+        "song": {
+          "lyrics": "사랑해\n하늘\n바람\n노래"
+        }
+      },
+      "fake": [
+        {
+          "url": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions",
+          "body": {
+            "choices": [
+              {
+                "message": {
+                  "role": "assistant",
+                  "content": "{\"lines\": [{\"i\": 0, \"t\": \"saranghae\", \"l\": \"사랑해\"}]}"
+                },
+                "finish_reason": "stop"
+              }
+            ]
+          }
+        },
+        {
+          "url": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions",
+          "body": {
+            "choices": [
+              {
+                "message": {
+                  "role": "assistant",
+                  "content": "{\"lines\": [{\"i\": 0, \"t\": \"saranghae\", \"l\": \"사랑해\"}]}"
+                },
+                "finish_reason": "stop"
+              }
+            ]
+          }
+        }
+      ],
+      "error": "invalidResponse"
     }
   ]
 }

@@ -3,7 +3,11 @@
     {
       "script": "lyrics.search",
       "input": {
-        "title": "晴天"
+        "title": "晴天",
+        "artist": null,
+        "artists": null,
+        "album": null,
+        "durationMs": null
       },
       "fake": [
         {
@@ -108,6 +112,73 @@
           "url": "/openapi/v1/www/lyric/getlyric?musicId=228908",
           "status": 200,
           "body": "<html>maintenance</html>"
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "228908"
+      },
+      "fake": [
+        {
+          "url": "/openapi/v1/www/lyric/getlyric?musicId=228908",
+          "body": {
+            "code": 200
+          }
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "228908"
+      },
+      "fake": [
+        {
+          "url": "/openapi/v1/www/lyric/getlyric?musicId=228908",
+          "body": {
+            "code": 200,
+            "data": {
+              "lrclist": [
+                {}
+              ]
+            }
+          }
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "228908"
+      },
+      "fake": [
+        {
+          "url": "/openapi/v1/www/lyric/getlyric?musicId=228908",
+          "body": {
+            "code": 500
+          }
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "lyrics.search",
+      "input": {
+        "title": "晴天",
+        "artist": null,
+        "artists": null,
+        "album": null,
+        "durationMs": null
+      },
+      "fake": [
+        {
+          "url": "/r.s?client=kt&all=%E6%99%B4%E5%A4%A9&pn=0&rn=20&vipver=1&ft=music&encoding=utf8&rformat=json&mobi=1",
+          "body": {}
         }
       ],
       "error": "invalidResponse"

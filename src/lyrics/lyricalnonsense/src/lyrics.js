@@ -18,12 +18,14 @@ function execute(input) {
   if (got.notFound) return Response.success(null);
   if (got.failure) return got.failure;
 
+  if (/verify (?:that )?you are human|just a moment\.\.\.|cf-chl-|<title>\s*access denied/i.test(got.text)) return Response.error('Blocked by the lyrics service', { kind: 'server' });
   var doc = Html.parse((got.text || '').replace(
     /<span\b[^>]*\bclass=["'][^"']*\bline-number\b[^"']*["'][^>]*>[^<]*<\/span>/gi, ''));
   var original = doc.selectFirst('#Original .olyrictext');
   var latin = extractLyricBlock(doc.selectFirst('#Romaji .olyrictext'));
   // An English song may only have the English block.
   if (!original && !latin) original = doc.selectFirst('.olyrictext');
+  if (!original && !latin) return Response.error('Invalid lyrics response', { kind: 'invalidResponse' });
   var result = original && readRuby(original, extractLyricBlock);
   if (!result || !result.data) {
     return Response.success(latin ? { data: latin, type: 'txt' } : null);

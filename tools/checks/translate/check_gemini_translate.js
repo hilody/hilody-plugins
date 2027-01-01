@@ -34,6 +34,15 @@ const system = (call) => call.body.systemInstruction.parts[0].text;
 let n = 0;
 const t = (name, f) => { try { f(); n++; } catch (e) { console.error('FAIL', name); throw e; } };
 
+t('quota (HTTP 402) advances to the next key', () => {
+  const failure = makeResponse(402, { error: 'no credits' });
+  const input = { lines: ['hello world'], to: 'vi' };
+  assert.strictEqual(run(input, { replies: [failure] }).result.kind, 'quota');
+  const { calls, result } = run(input, { replies: [failure, echo], config: { apiKeys: 'a,b' } });
+  assert.deepStrictEqual(calls.map((c) => c.headers['x-goog-api-key']), ['a', 'b']);
+  assert.strictEqual(result.ok[0].text, '[vi] hello world');
+});
+
 t('one item per line, blanks and symbols kept and not sent', () => {
   const { result, calls } = run({ lines: ['Hello there', '', '♪ ♪', 'Goodbye'], to: 'vi' }, { replies: echo });
   assert.strictEqual(calls.length, 1);
@@ -127,6 +136,13 @@ t('every key out of quota: rateLimited with RetryInfo delay', () => {
   assert.strictEqual(calls.length, 2);
   assert.strictEqual(result.kind, 'rateLimited');
   assert.strictEqual(result.retryAfterSec, 37);
+});
+
+t('Gemini uses a fixed HTTP 503 explanation', () => {
+  const { result } = run({ lines: ['hello'], to: 'vi' }, {
+    replies: [makeResponse(503, { error: { message: 'overloaded key=secret' } })],
+  });
+  assert.strictEqual(result.error, 'Gemini HTTP 503: overloaded');
 });
 
 t('a server error does not burn the other keys', () => {
@@ -307,8 +323,8 @@ t('send cap is shared with the retry call', () => {
 
 t('manifest: translate section matches the contract', () => {
   const m = manifest.translate;
-  assert.strictEqual(manifest.metadata.type, 'ai-translate');
-  assert.strictEqual(manifest.script.translate, 'translate.js');
+  assert.strictEqual(manifest.metadata.usesAi, true);
+  assert.strictEqual(manifest.script['translate.lines'], 'translate.js');
   assert.ok(m.maxLines >= 10 && m.maxLines <= 200 && m.maxChars >= 1000 && m.maxChars <= 20000 && m.timeoutSec <= 90);
   assert.strictEqual(manifest.metadata.supportUrl, undefined);
 });
@@ -337,7 +353,6 @@ t('manifest: default prompt in sync, config valid, languages known', () => {
 
 {
   const m = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', '..', '..', 'src', 'ai-translate/gemini-translate', 'plugin.json'), 'utf8'));
-  assert.ok(m.metadata.hosts.includes('gemini.google.com'));
   assert.strictEqual(m.metadata.webPage, 'https://gemini.google.com/');
 }
 

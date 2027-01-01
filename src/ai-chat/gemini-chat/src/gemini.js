@@ -409,7 +409,7 @@ function consumeEvent(ev, state, emitter) {
   var u = ev.usageMetadata;
   if (u && typeof u === 'object') {
     state.usage = u;
-    if (u.thoughtsTokenCount > 0) emitter.setStatus('thinking');
+    if (u.thoughtsTokenCount > 0) { state.thoughtSeen = true; emitter.setStatus('thinking'); }
   }
   var cand = Array.isArray(ev.candidates) ? ev.candidates[0] : null;
   if (!cand || typeof cand !== 'object') return;
@@ -417,7 +417,7 @@ function consumeEvent(ev, state, emitter) {
   for (var i = 0; i < parts.length; i++) {
     var p = parts[i];
     if (!isPlainObject(p)) continue;
-    if (p.thought === true) { // thinking never reaches the text, the emits or the blob
+    if (p.thought === true) { state.thoughtSeen = true; // thinking never reaches the text, the emits or the blob
       emitter.setStatus('thinking');
       continue;
     }
@@ -441,7 +441,7 @@ function consumeEvent(ev, state, emitter) {
  * for an error event (`rotate` only while nothing was shown to the user).
  */
 function readStream(res, emitter) {
-  var state = { text: '', calls: [], textSig: null, finishReason: null, blockReason: null, usage: null };
+  var state = { text: '', calls: [], textSig: null, finishReason: null, blockReason: null, usage: null, thoughtSeen: false };
   var line;
   while (true) {
     try {
@@ -465,7 +465,7 @@ function readStream(res, emitter) {
     if (ev.error) {
       var info = isPlainObject(ev.error) ? ev.error : {};
       var f = classify(typeof info.code === 'number' ? info.code : 500, info, null);
-      if (state.text || state.calls.length) f.rotate = false;
+      if (state.text || state.calls.length || state.thoughtSeen) f.rotate = false;
       return { failed: f };
     }
     consumeEvent(ev, state, emitter);

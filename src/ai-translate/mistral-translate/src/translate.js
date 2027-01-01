@@ -243,7 +243,10 @@ function readErrorInfo(res) {
 /** Maps an HTTP error to a result; `nextKey` says the next key may work. */
 function readFailure(res) {
   var info = readErrorInfo(res);
-  var message = 'Mistral HTTP ' + res.status + (info.message ? ': ' + String(info.message).slice(0, 300) : '');
+  var message = 'Mistral request failed (HTTP ' + res.status + ')';
+  if (res.status === 422 && /Extra inputs are not permitted/i.test(info.message || '')) {
+    message = 'Mistral HTTP 422: Extra inputs are not permitted';
+  }
   var badKey = res.status === 401 || res.status === 403;
 
   if (res.status === 402) {
@@ -258,7 +261,7 @@ function readFailure(res) {
   if (res.status === 400 && /api[ _-]?key/i.test(info.message)) {
     return { error: message, kind: 'auth', nextKey: true };
   }
-  return { error: message, kind: (res.status === 400 || res.status === 422) ? 'invalidResponse' : 'server' };
+  return { error: message, kind: (res.status === 400 || res.status === 422) ? 'invalidResponse' : 'server', retryable: res.status === 400 && rejectedOutputLimit(info.message) };
 }
 
 function retryAfter(res) {
@@ -459,4 +462,11 @@ function normalizeModel(model) {
   var m = String(model || '').trim();
   if (!m || m.length > 200 || /[\x00-\x1f\x7f]/.test(m)) return DEFAULT_MODEL;
   return RETIRED_MODELS.hasOwnProperty(m) ? RETIRED_MODELS[m] : m;
+}
+
+// Only a rejected output ceiling can be lowered without changing the prompt.
+function rejectedOutputLimit(detail) {
+  if (typeof detail !== 'string' || /context|prompt|input/i.test(detail)) return false;
+  return /\b(?:max(?:[_ ]?(?:completion|output))?[_ ]?tokens|output token limit)\b/i.test(detail) &&
+    /too (?:large|big|high|many|long)|exceed|at most|maximum|less than|out of range|above|cannot be greater|must be (?:between|<=)|limit (?:is|of)/i.test(detail);
 }

@@ -3,6 +3,12 @@
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
+for (const id of ['title=', '../a/b']) {
+  const { runScript } = require('../../harness/script_runner');
+  const { result } = runScript('lyrics/spotify', 'lyrics.js', { id }, () => assert.fail('invalid ID reached fetch'));
+  assert.strictEqual(result.kind, 'invalidResponse');
+}
+
 const cp = require('child_process');
 
 const pluginDir = path.join(__dirname, '..', '..', '..', 'src', 'lyrics', 'spotify');
@@ -159,6 +165,7 @@ test('missing sp_dc handling in search and lyrics', () => {
   for (const result of [searchRes, lyricsRes]) {
     assert.strictEqual(result.kind, 'auth');
     assert.match(result.message, /Kho plugin > Đã cài > Spotify > Chi tiết/);
+    assert.match(result.message, /Nếu có công tắc.*Mở trong app.*Nếu không có công tắc.*nhập sp_dc/);
     assert.match(result.message, /bật "Dùng tài khoản đã đăng nhập".*sp_dc.*Cài đặt của plugin/);
     assert.ok(result.message.indexOf('Dùng tài khoản đã đăng nhập') < result.message.indexOf('sp_dc'));
   }
@@ -305,6 +312,23 @@ const goodToken = {
   status: 200,
   json: () => ({ accessToken: 'mock', accessTokenExpirationTimestampMs: Date.now() + 3600000, isAnonymous: false })
 };
+
+test('a second 401 after one token refresh is an authentication error', () => {
+  const headers = [];
+  let tokens = 0;
+  const { sandbox } = createMockEnv({
+    localConfig: { spDc: 'test' },
+    fetch(url, options) {
+      if (url.includes('/api/server-time')) return { status: 200, json: () => ({ serverTime: 1793511565 }) };
+      if (url.includes('/api/token')) return { status: 200, json: () => ({ accessToken: 'mock' + ++tokens }) };
+      headers.push(options.headers.Authorization);
+      return { status: 401 };
+    }
+  });
+  require('vm').runInContext(lyricsCode, sandbox);
+  assert.strictEqual(sandbox.execute({ id: 'track1' }).kind, 'auth');
+  assert.deepStrictEqual(headers, ['Bearer mock1', 'Bearer mock2']);
+});
 
 test('the switch wins over the typed cookie, and a change of it drops the token', () => {
   const calls = [];

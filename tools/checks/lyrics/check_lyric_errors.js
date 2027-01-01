@@ -61,7 +61,9 @@ const petit = (answer) => runScript('lyrics/petitlyrics', 'lyrics.js', petitId, 
 test('petitlyrics does not answer "no lyrics" to an error', () => {
   assert.strictEqual(petit(() => ({ text: '<response><status>8150f001</status></response>' })).ok, false);
   assert.strictEqual(petit(() => ({ text: '<html>maintenance</html>' })).ok, false);
-  assert.strictEqual(petit(() => ({ text: '<response><status>00000000</status></response>' })).data, null);
+  assert.strictEqual(petit(() => ({ text: '<response><status>00000000</status></response>' })).kind, 'invalidResponse');
+  assert.deepStrictEqual(petit(() => ({ text: '<response><status>00000000</status><songs/></response>' })),
+    { ok: true, data: null });
 });
 
 test('colorcodedlyrics and jlyric report a later lookup that failed', () => {

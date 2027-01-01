@@ -30,14 +30,18 @@ function execute(input) {
   if (typeof file === 'string' && file.indexOf(ZING_LRC_PREFIX) === 0) {
     var res = fetch(file);
     if (res.status === 200) {
-      var text = cleanLrc(res.text('utf-8'));
+      var raw = res.text('utf-8');
+      var blocked = /(?:text\/html|application\/xhtml\+xml)/i.test(res.header && res.header('content-type')) ||
+          /<(?:!doctype\s+html|html|head|title|body|script|iframe|form|div)\b/i.test(raw);
+      if (blocked) failure = Response.error('Blocked by the lyrics service', { kind: 'server' });
+      var text = blocked ? null : cleanLrc(raw);
       if (text !== null) {
         if (!/\[\d{1,3}:\d{1,2}/.test(text)) return Response.success({ data: text, type: 'txt' });
         return Response.success({ data: addWords(text, data.sentences), type: 'lrc' });
       }
     } else {
       // Even a 404: the record promised a file, so this is not "no lyrics".
-      failure = Response.error('HTTP ' + res.status + ' for the lyric file', { kind: 'server' });
+      failure = Response.error('HTTP ' + res.status + ' for the lyric file', { kind: res.status === 429 ? 'rateLimited' : 'server' });
     }
   }
 
@@ -47,7 +51,14 @@ function execute(input) {
     return Response.success({ data: data.lyric, type: 'txt' });
   }
   // A failed file download is never "no lyrics": that would be cached.
-  return failure || Response.success(null);
+  if (failure) return failure;
+  if ((file != null && file !== '') ||
+      (data.sentences != null && (!Array.isArray(data.sentences) || data.sentences.length)) ||
+      (data.lyric != null && typeof data.lyric !== 'string') ||
+      (!Array.isArray(data.sentences) && typeof data.lyric !== 'string')) {
+    return invalidResponse('no usable lyric source');
+  }
+  return Response.success(null);
 }
 
 // The file text without BOM, CRLF and credit blocks; null when nothing real is
@@ -179,7 +190,7 @@ function sentencesToLrc(sentences) {
   for (var i = 0; i < sentences.length; i++) {
     var words = sentences[i] && sentences[i].words;
     if (!Array.isArray(words) || words.length === 0) continue;
-    var start = words[0].startTime;
+    var start = words[0] && words[0].startTime;
     if (typeof start !== 'number' || start < 0 || start % 1 !== 0) continue;
     var line = joinWords(words);
     if (line === '') continue;

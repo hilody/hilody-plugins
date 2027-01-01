@@ -4,7 +4,12 @@
       "script": "lyrics.search",
       "input": {
         "title": "Song",
-        "artist": "Artist"
+        "artist": "Artist",
+        "artists": [
+          "Artist"
+        ],
+        "album": null,
+        "durationMs": null
       },
       "fake": [
         {
@@ -109,6 +114,52 @@
         }
       ],
       "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "mid_001"
+      },
+      "fake": [
+        {
+          "url": "/lyric/fcgi-bin/fcg_query_lyric_new.fcg?songmid=mid_001",
+          "body": {
+            "code": 0,
+            "retcode": 500
+          }
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "mid_001"
+      },
+      "fake": [
+        {
+          "url": "/lyric/fcgi-bin/fcg_query_lyric_new.fcg?songmid=mid_001",
+          "body": {
+            "code": 0
+          }
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.search",
+      "input": {
+        "text": "T"
+      },
+      "fake": [
+        {
+          "url": "&w=T",
+          "body": {
+            "code": 500
+          }
+        }
+      ],
+      "error": "server"
     }
   ]
 }

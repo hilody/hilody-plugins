@@ -5,6 +5,10 @@
       "input": {
         "title": "Blinding Lights",
         "artist": "The Weeknd",
+        "artists": [
+          "The Weeknd"
+        ],
+        "album": null,
         "durationMs": 200000
       },
       "fake": [
@@ -62,6 +66,32 @@
           "url": "/v2/lyrics/get?title=Shape%20of%20You&artist=Ed%20Sheeran&duration=234&isrc=GBAHS1600463",
           "status": 200,
           "body": "<html>maintenance</html>"
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "title=Shape%20of%20You&artist=Ed%20Sheeran&duration=234&isrc=GBAHS1600463"
+      },
+      "fake": [
+        {
+          "url": "/v2/lyrics/get?title=Shape%20of%20You&artist=Ed%20Sheeran&duration=234&isrc=GBAHS1600463",
+          "body": {}
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.search",
+      "input": {
+        "text": "T"
+      },
+      "fake": [
+        {
+          "url": "/v1/songlist/search?q=T",
+          "body": {}
         }
       ],
       "error": "invalidResponse"

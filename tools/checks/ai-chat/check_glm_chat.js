@@ -182,6 +182,7 @@ const wellFormedStr = (s) => s.toWellFormed() === s;
   const am = r2.requests[0].body.messages.find((m) => m.role === 'assistant');
   assert.strictEqual(am.reasoning_content, 'Need to search the user library.');
   const tm = r2.requests[0].body.messages.find((m) => m.role === 'tool');
+  assert.strictEqual(am.tool_calls[0].id, 'call_glm_1');
   assert.strictEqual(tm.tool_call_id, 'call_glm_1');
   assert.strictEqual(tm.content, 'Error: not found');
 

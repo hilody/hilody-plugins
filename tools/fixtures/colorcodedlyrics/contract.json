@@ -4,7 +4,12 @@
       "script": "lyrics.search",
       "input": {
         "title": "Super Shy",
-        "artist": "NewJeans"
+        "artist": "NewJeans",
+        "artists": [
+          "NewJeans"
+        ],
+        "album": null,
+        "durationMs": null
       },
       "fake": [
         {
@@ -61,6 +66,36 @@
           "url": "/wp-json/wp/v2/posts/1",
           "status": 200,
           "body": "<html>maintenance</html>"
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "1"
+      },
+      "fake": [
+        {
+          "url": "/wp-json/wp/v2/posts/1",
+          "body": {}
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.search",
+      "input": {
+        "text": "T"
+      },
+      "fake": [
+        {
+          "url": "search=T",
+          "body": {}
+        },
+        {
+          "url": "slug=t",
+          "body": {}
         }
       ],
       "error": "invalidResponse"

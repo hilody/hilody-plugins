@@ -4,7 +4,12 @@
       "script": "lyrics.search",
       "input": {
         "title": "アイドル",
-        "artist": "YOASOBI"
+        "artist": "YOASOBI",
+        "artists": [
+          "YOASOBI"
+        ],
+        "album": null,
+        "durationMs": null
       },
       "fake": [
         {
@@ -57,6 +62,55 @@
         "id": " "
       },
       "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "/artist/a061652/l05c79f.html"
+      },
+      "fake": [
+        {
+          "url": "/artist/a061652/l05c79f.html",
+          "body": "<html><title>Verify you are human</title></html>"
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "/artist/a061652/l05c79f.html"
+      },
+      "fake": [
+        {
+          "url": "/artist/a061652/l05c79f.html",
+          "body": "<html></html>"
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.search",
+      "input": {
+        "title": "アイドル",
+        "artist": "YOASOBI",
+        "artists": [
+          "YOASOBI"
+        ],
+        "album": null,
+        "durationMs": null
+      },
+      "fake": [
+        {
+          "url": "/search.php?kt=%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB&ct=2&ka=YOASOBI&ca=2",
+          "body": "<html><title>Verify you are human</title></html>"
+        },
+        {
+          "url": "/search.php?kt=%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB&ct=2",
+          "body": "<html><title>Verify you are human</title></html>"
+        }
+      ],
+      "error": "server"
     }
   ]
 }

@@ -1,21 +1,15 @@
 {
   "metadata": {
     "apiVersion": 1,
-    "type": "translate",
     "name": "Immersive Translate",
     "version": 7,
-    "hosts": [
-      "api2.immersivetranslate.com",
-      "api2.imtedge.com",
-      "app.immersivetranslate.com"
-    ],
     "webPage": "https://app.immersivetranslate.com/text/",
     "languages": ["*"],
     "author": "hilody",
     "description": "Translates lyrics line by line using Immersive Translate (supporting BabelFast, DeepL Pro, GPT, Claude, Gemini, DeepSeek models with your Immersive Translate user token)."
   },
   "script": {
-    "translate": "translate.js"
+    "translate.lines": "translate.js"
   },
   "translate": {
     "languages": [

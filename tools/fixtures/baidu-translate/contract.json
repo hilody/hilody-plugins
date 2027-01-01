@@ -10,7 +10,12 @@
         "lines": [
           "Hello"
         ],
-        "to": "vi"
+        "to": "vi",
+        "song": {
+          "lyrics": "Hello",
+          "title": "",
+          "artist": ""
+        }
       },
       "fake": [
         {
@@ -35,7 +40,12 @@
         "lines": [
           "Hello"
         ],
-        "to": "vi"
+        "to": "vi",
+        "song": {
+          "lyrics": "Hello",
+          "title": "",
+          "artist": ""
+        }
       },
       "fake": [
         {
@@ -56,7 +66,12 @@
         "lines": [
           "Hello"
         ],
-        "to": "vi"
+        "to": "vi",
+        "song": {
+          "lyrics": "Hello",
+          "title": "",
+          "artist": ""
+        }
       },
       "fake": [
         {
@@ -77,7 +92,12 @@
         "lines": [
           "Hello"
         ],
-        "to": "vi"
+        "to": "vi",
+        "song": {
+          "lyrics": "Hello",
+          "title": "",
+          "artist": ""
+        }
       },
       "fake": [
         {
@@ -98,7 +118,12 @@
         "lines": [
           "Hello"
         ],
-        "to": "vi"
+        "to": "vi",
+        "song": {
+          "lyrics": "Hello",
+          "title": "",
+          "artist": ""
+        }
       },
       "fake": [
         {
@@ -119,7 +144,12 @@
         "lines": [
           "Hello"
         ],
-        "to": "vi"
+        "to": "vi",
+        "song": {
+          "lyrics": "Hello",
+          "title": "",
+          "artist": ""
+        }
       },
       "fake": [
         {
@@ -133,6 +163,75 @@
         }
       ],
       "error": "quota"
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "Hello"
+        ],
+        "to": "vi",
+        "song": {
+          "lyrics": "Hello",
+          "title": "",
+          "artist": ""
+        }
+      },
+      "fake": [
+        {
+          "url": "fanyi-api.baidu.com/api/trans/vip/translate",
+          "status": 401,
+          "body": "",
+          "method": "POST"
+        }
+      ],
+      "error": "auth"
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "Hello"
+        ],
+        "to": "vi",
+        "song": {
+          "lyrics": "Hello",
+          "title": "",
+          "artist": ""
+        }
+      },
+      "fake": [
+        {
+          "url": "fanyi-api.baidu.com/api/trans/vip/translate",
+          "status": 429,
+          "body": "",
+          "method": "POST"
+        }
+      ],
+      "error": "rateLimited"
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "Hello"
+        ],
+        "to": "vi",
+        "song": {
+          "lyrics": "Hello",
+          "title": "",
+          "artist": ""
+        }
+      },
+      "fake": [
+        {
+          "url": "fanyi-api.baidu.com/api/trans/vip/translate",
+          "status": 500,
+          "body": "",
+          "method": "POST"
+        }
+      ],
+      "error": "server"
     }
   ]
 }

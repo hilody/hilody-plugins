@@ -1,0 +1,235 @@
+{
+  "config": {
+    "apiKeys": [
+      "test-key"
+    ],
+    "preset": "openai"
+  },
+  "cases": [
+    {
+      "script": "chat.reply",
+      "input": {
+        "v": 1,
+        "messages": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "type": "text",
+                "text": "hi"
+              }
+            ]
+          }
+        ],
+        "tools": [],
+        "model": "gpt-4.1-mini",
+        "system": "You are the music assistant of a player app.",
+        "boundary": "k7f3a9c2e1",
+        "toolChoice": "auto",
+        "options": {
+          "maxOutputTokens": null
+        }
+      },
+      "fake": [
+        {
+          "url": "https://api.openai.com/v1/chat/completions",
+          "body": "data: {\"id\":\"c1\",\"object\":\"chat.completion.chunk\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"c1\",\"object\":\"chat.completion.chunk\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"Hello \"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"c1\",\"object\":\"chat.completion.chunk\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"there!\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"c1\",\"object\":\"chat.completion.chunk\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}]}\n\ndata: {\"id\":\"c1\",\"object\":\"chat.completion.chunk\",\"choices\":[],\"usage\":{\"prompt_tokens\":5,\"completion_tokens\":3,\"total_tokens\":8}}\n\ndata: [DONE]\n\n",
+          "method": "POST"
+        }
+      ]
+    },
+    {
+      "script": "chat.reply",
+      "input": {
+        "v": 1,
+        "messages": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "type": "text",
+                "text": "hi"
+              }
+            ]
+          }
+        ],
+        "tools": [],
+        "model": "gpt-4.1-mini",
+        "system": "You are the music assistant of a player app.",
+        "boundary": "k7f3a9c2e1",
+        "toolChoice": "auto",
+        "options": {
+          "maxOutputTokens": null
+        }
+      },
+      "fake": [
+        {
+          "url": "https://api.openai.com/v1/chat/completions",
+          "status": 401,
+          "body": {
+            "error": {
+              "message": "Invalid API key"
+            }
+          },
+          "method": "POST"
+        }
+      ],
+      "error": "auth"
+    },
+    {
+      "script": "chat.reply",
+      "input": {
+        "v": 1,
+        "messages": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "type": "text",
+                "text": "hi"
+              }
+            ]
+          }
+        ],
+        "tools": [],
+        "model": "gpt-4.1-mini",
+        "system": "You are the music assistant of a player app.",
+        "boundary": "k7f3a9c2e1",
+        "toolChoice": "auto",
+        "options": {
+          "maxOutputTokens": null
+        }
+      },
+      "fake": [
+        {
+          "url": "https://api.openai.com/v1/chat/completions",
+          "status": 429,
+          "body": {
+            "error": {
+              "message": "You exceeded your current quota, please check your plan and billing details.",
+              "type": "insufficient_quota",
+              "param": null,
+              "code": "insufficient_quota"
+            }
+          },
+          "method": "POST"
+        }
+      ],
+      "error": "quota"
+    },
+    {
+      "script": "chat.reply",
+      "input": {
+        "v": 1,
+        "messages": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "type": "text",
+                "text": "hi"
+              }
+            ]
+          }
+        ],
+        "tools": [],
+        "model": "gpt-4.1-mini",
+        "system": "You are the music assistant of a player app.",
+        "boundary": "k7f3a9c2e1",
+        "toolChoice": "auto",
+        "options": {
+          "maxOutputTokens": null
+        }
+      },
+      "fake": [
+        {
+          "url": "https://api.openai.com/v1/chat/completions",
+          "status": 429,
+          "body": {
+            "error": {
+              "message": "Rate limit exceeded"
+            }
+          },
+          "method": "POST"
+        }
+      ],
+      "error": "rateLimited"
+    },
+    {
+      "script": "chat.reply",
+      "input": {
+        "v": 1,
+        "messages": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "type": "text",
+                "text": "hi"
+              }
+            ]
+          }
+        ],
+        "tools": [],
+        "model": "gpt-4.1-mini",
+        "system": "You are the music assistant of a player app.",
+        "boundary": "k7f3a9c2e1",
+        "toolChoice": "auto",
+        "options": {
+          "maxOutputTokens": null
+        }
+      },
+      "fake": [
+        {
+          "url": "https://api.openai.com/v1/chat/completions",
+          "status": 400,
+          "body": {
+            "error": {
+              "message": "Invalid request"
+            }
+          },
+          "method": "POST"
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "chat.reply",
+      "input": {
+        "v": 1,
+        "messages": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "type": "text",
+                "text": "hi"
+              }
+            ]
+          }
+        ],
+        "tools": [],
+        "model": "gpt-4.1-mini",
+        "system": "You are the music assistant of a player app.",
+        "boundary": "k7f3a9c2e1",
+        "toolChoice": "auto",
+        "options": {
+          "maxOutputTokens": null
+        }
+      },
+      "fake": [
+        {
+          "url": "https://api.openai.com/v1/chat/completions",
+          "status": 500,
+          "body": {
+            "error": {
+              "message": "Internal server error"
+            }
+          },
+          "method": "POST"
+        }
+      ],
+      "error": "server"
+    }
+  ]
+}

@@ -228,8 +228,8 @@ function readFailure(res) {
 
   var code = typeof info.code === 'string' || typeof info.code === 'number' ? String(info.code) : '';
   var type = typeof info.type === 'string' ? info.type : '';
-  var detail = info.message ? ': ' + String(info.message).slice(0, 300) : '';
-  var message = 'Kimi HTTP ' + s + detail;
+  var detail = '';
+  var message = 'Kimi request failed (HTTP ' + s + ')';
 
   var isQuota =
     /exceeded_current_quota|insufficient_balance|insufficient_quota/i.test(type) ||
@@ -246,7 +246,7 @@ function readFailure(res) {
     return { error: message, kind: 'auth', nextKey: true };
   }
   if (s === 400 || s === 404 || s === 413 || s === 414 || s === 422) {
-    return { error: message, kind: 'invalidResponse', nextKey: false };
+    return { error: message, kind: 'invalidResponse', nextKey: false, retryable: s === 400 && rejectedOutputLimit(info.message) };
   }
   return { error: message, kind: 'server', nextKey: false };
 }
@@ -454,4 +454,11 @@ var RETIRED_MODELS = {
 function normalizeModel(model) {
   var id = typeof model === 'string' && model.trim() ? model.trim() : DEFAULT_MODEL;
   return RETIRED_MODELS.hasOwnProperty(id) ? RETIRED_MODELS[id] : id;
+}
+
+// Only a rejected output ceiling can be lowered without changing the prompt.
+function rejectedOutputLimit(detail) {
+  if (typeof detail !== 'string' || /context|prompt|input/i.test(detail)) return false;
+  return /\b(?:max(?:[_ ]?(?:completion|output))?[_ ]?tokens|output token limit)\b/i.test(detail) &&
+    /too (?:large|big|high|many|long)|exceed|at most|maximum|less than|out of range|above|cannot be greater|must be (?:between|<=)|limit (?:is|of)/i.test(detail);
 }

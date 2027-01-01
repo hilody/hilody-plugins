@@ -2,6 +2,14 @@
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
+{
+  const { runScript } = require('../../harness/script_runner');
+  for (const reply of [{ text: '<html>blocked</html>' }, { text: 'blocked', headers: { 'content-type': 'text/html' } }]) {
+    const { result } = runScript('lyrics/megalobiz', 'lyrics.js', { id: '731' }, () => reply);
+    assert.strictEqual(result.kind, 'server');
+  }
+}
+
 
 const DIR = path.join(__dirname, '..', '..', '..', 'src', 'lyrics', 'megalobiz');
 const manifest = JSON.parse(fs.readFileSync(path.join(DIR, 'plugin.json'), 'utf8'));

@@ -20,7 +20,7 @@ function execute(input) {
     subtitle_format: 'lrc'
   });
 
-  if (gotSub.failure) return gotSub.failure;
+  if (gotSub.failure && !gotSub.malformed) return gotSub.failure;
 
   if (gotSub.header && gotSub.header.instrumental === 1) {
     return Response.success({ instrumental: true });
@@ -58,5 +58,10 @@ function execute(input) {
     }
   }
 
+  if (gotSub.failure) return gotSub.failure;
+  if ((!gotSub.notFound && (typeof rawLrc !== 'string' || rawLrc.trim())) ||
+      (!gotLyr.notFound && (typeof rawTxt !== 'string' || rawTxt.trim()))) {
+    return invalidResponse('missing or unreadable Musixmatch lyrics');
+  }
   return Response.success(null);
 }

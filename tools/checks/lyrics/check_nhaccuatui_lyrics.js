@@ -2,6 +2,15 @@
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
+{
+  const { runScript } = require('../../harness/script_runner');
+  const timedLyric = 'https://lyric.nct.vn/song';
+  const read = content => runScript('lyrics/nhaccuatui', 'lyrics.js', { id: 'abc' }, url =>
+    url === timedLyric ? { text: '123' } : { json: { code: 0, data: { timedLyric, content } } }).result;
+  assert.strictEqual(read('').kind, 'invalidResponse');
+  assert.deepStrictEqual(read('backup').data, { type: 'txt', data: 'backup' });
+}
+
 
 const commonCode = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'src', 'lyrics', 'nhaccuatui', 'src', 'common.js'), 'utf8');
 const searchCode = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'src', 'lyrics', 'nhaccuatui', 'src', 'search.js'), 'utf8');
@@ -68,6 +77,9 @@ test('RC4 decrypt and UTF-8 decode', () => {
   
   const sample = '[00:12.34]Người theo hương hoa mây mù giăng lối\n[00:15.50]Lạc Trôi';
   const key = 'TestKey123';
+  assert.strictEqual(env.decodeUtf8([0xe2, 0x82]), '');
+  assert.strictEqual(env.decodeUtf8([0xed, 0xa0, 0x80]), '');
+  assert.strictEqual(env.decodeUtf8([0xf0, 0x9f, 0x8c, 0xb8]), '🌸');
   const hex = rc4Encrypt(sample, key);
   const decrypted = env.decryptNctLyric(hex, key);
   assert.strictEqual(decrypted, sample);

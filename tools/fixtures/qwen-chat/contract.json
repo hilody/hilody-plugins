@@ -20,7 +20,14 @@
             ]
           }
         ],
-        "tools": []
+        "tools": [],
+        "model": "qwen-plus",
+        "system": "You are the music assistant of a player app.",
+        "boundary": "k7f3a9c2e1",
+        "toolChoice": "auto",
+        "options": {
+          "maxOutputTokens": null
+        }
       },
       "fake": [
         {
@@ -44,7 +51,14 @@
             ]
           }
         ],
-        "tools": []
+        "tools": [],
+        "model": "qwen-plus",
+        "system": "You are the music assistant of a player app.",
+        "boundary": "k7f3a9c2e1",
+        "toolChoice": "auto",
+        "options": {
+          "maxOutputTokens": null
+        }
       },
       "fake": [
         {
@@ -74,7 +88,14 @@
             ]
           }
         ],
-        "tools": []
+        "tools": [],
+        "model": "qwen-plus",
+        "system": "You are the music assistant of a player app.",
+        "boundary": "k7f3a9c2e1",
+        "toolChoice": "auto",
+        "options": {
+          "maxOutputTokens": null
+        }
       },
       "fake": [
         {
@@ -105,7 +126,14 @@
             ]
           }
         ],
-        "tools": []
+        "tools": [],
+        "model": "qwen-plus",
+        "system": "You are the music assistant of a player app.",
+        "boundary": "k7f3a9c2e1",
+        "toolChoice": "auto",
+        "options": {
+          "maxOutputTokens": null
+        }
       },
       "fake": [
         {
@@ -135,7 +163,14 @@
             ]
           }
         ],
-        "tools": []
+        "tools": [],
+        "model": "qwen-plus",
+        "system": "You are the music assistant of a player app.",
+        "boundary": "k7f3a9c2e1",
+        "toolChoice": "auto",
+        "options": {
+          "maxOutputTokens": null
+        }
       },
       "fake": [
         {
@@ -165,7 +200,14 @@
             ]
           }
         ],
-        "tools": []
+        "tools": [],
+        "model": "qwen-plus",
+        "system": "You are the music assistant of a player app.",
+        "boundary": "k7f3a9c2e1",
+        "toolChoice": "auto",
+        "options": {
+          "maxOutputTokens": null
+        }
       },
       "fake": [
         {

@@ -2,6 +2,12 @@
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
+for (const id of ['title=', '../a/b']) {
+  const { runScript } = require('../../harness/script_runner');
+  const { result } = runScript('lyrics/jlyric', 'lyrics.js', { id }, () => assert.fail('invalid ID reached fetch'));
+  assert.strictEqual(result.kind, 'invalidResponse');
+}
+
 
 const pluginDir = path.join(__dirname, '..', '..', '..', 'src', 'lyrics', 'jlyric');
 const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'), 'utf8'));
@@ -128,15 +134,15 @@ test('lyrics.js fetches and parses lyric body', () => {
   assert.strictEqual(res200.data.ruby, undefined);
   const html = '<p id="Lyric">青い<ruby><b>箱</b><rp>(</rp><rt>はこ</rt><rp>)</rp></ruby>だ<br>' +
     '<odd>紙</odd><ruby>窓</ruby></p>';
-  const result = createEnv(200, html)({ id: '/song' }).data;
+  const result = createEnv(200, html)({ id: '/artist/a123/l123.html' }).data;
   assert.strictEqual(result.data, '青い箱だ\n紙窓');
   assert.deepStrictEqual(result.ruby, [{ text: '青い箱だ',
     segments: [{ text: '青い' }, { text: '箱', ruby: 'はこ' }, { text: 'だ' }] }]);
-  assert.strictEqual(createEnv(500, '')({ id: '/song' }).kind, 'server');
+  assert.strictEqual(createEnv(500, '')({ id: '/artist/a123/l123.html' }).kind, 'server');
 
   // Case B: 404 Not Found
   const fn404 = createEnv(404, '');
-  const res404 = fn404({ id: '/artist/nonexistent.html' });
+  const res404 = fn404({ id: '/artist/a123/l000.html' });
   assert.strictEqual(res404.ok, true);
   assert.strictEqual(res404.data, null);
 });

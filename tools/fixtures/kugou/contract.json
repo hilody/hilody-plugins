@@ -4,7 +4,12 @@
       "script": "lyrics.search",
       "input": {
         "title": "Song",
-        "artist": "Singer"
+        "artist": "Singer",
+        "artists": [
+          "Singer"
+        ],
+        "album": null,
+        "durationMs": null
       },
       "fake": [
         {
@@ -96,6 +101,68 @@
           "url": "/download?ver=1&client=pc&id=101&accesskey=A&fmt=lrc",
           "status": 200,
           "body": "<html>maintenance</html>"
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "101_A"
+      },
+      "fake": [
+        {
+          "url": "/download?ver=1&client=pc&id=101&accesskey=A&fmt=lrc",
+          "body": {
+            "status": 500
+          }
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "101_A"
+      },
+      "fake": [
+        {
+          "url": "/download?ver=1&client=pc&id=101&accesskey=A&fmt=lrc",
+          "body": {
+            "status": 200,
+            "content": "!!"
+          }
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.search",
+      "input": {
+        "text": "T"
+      },
+      "fake": [
+        {
+          "url": "keyword=T",
+          "body": {
+            "status": 500
+          }
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "101_A"
+      },
+      "fake": [
+        {
+          "url": "/download?ver=1&client=pc&id=101&accesskey=A&fmt=lrc",
+          "body": {
+            "status": 200,
+            "content": "/w=="
+          }
         }
       ],
       "error": "invalidResponse"

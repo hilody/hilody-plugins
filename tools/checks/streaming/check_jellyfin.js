@@ -84,7 +84,16 @@ for (const [kind, row, field] of [['artist', artist, 'ArtistIds'], ['album', alb
   assert.strictEqual(more.calls[0].options.queries.StartIndex, 20);
   assert.strictEqual(more.data.next, null);
   assert.strictEqual(more.data.info, undefined);
-  assert.strictEqual(run(`music.${kind}`, { id: '../Users' }).calls.length, 0);
+  const wrong = run(`music.${kind}`, { id: row.Id }, () => ({ json: { ...row, Id: song.Id } }));
+  assert.strictEqual(wrong.kind, 'invalidResponse');
+  assert.strictEqual(wrong.calls.length, 1);
+  const failed = run(`music.${kind}`, { id: row.Id }, url =>
+    url.endsWith(row.Id) ? { json: row } : { status: 503 });
+  assert.strictEqual(failed.calls.length, 2);
+  assert.strictEqual(failed.kind, 'rateLimited');
+  const invalidId = run(`music.${kind}`, { id: '../Users' });
+  assert.strictEqual(invalidId.calls.length, 0);
+  assert.strictEqual(invalidId.kind, 'unsupported');
 }
 const songs = { ...query, filter: 'track' };
 const paged = run('music.search', songs, () => page([null, song, song], 8));
@@ -92,6 +101,7 @@ assert.strictEqual(paged.data.next, '3');
 assert.deepStrictEqual(paged.data.items, [track]);
 for (const [reply, kind] of [
   [{ status: 401 }, 'auth'], [{ status: 404 }, 'unavailable'], [{ status: 500 }, 'server'],
+  [{ status: 403 }, 'unavailable'], [{ status: 503 }, 'rateLimited'],
   [{ status: 302 }, 'server'], [{ text: '<html>' }, 'invalidResponse'],
   [page([{}]), 'invalidResponse'], [{ json: {} }, 'invalidResponse']
 ]) assert.strictEqual(run('music.search', songs, () => reply).kind, kind);
@@ -115,8 +125,13 @@ assert.strictEqual(publicHttp.error.kind, 'network');
 for (const server of ['ftp://example.org', 'http://u@site.com', 'https://u@site.com', 'https://site.com/?x', 'https://site.com/#x']) {
   assert.strictEqual(run('music.search', query, serve, { ...config, server }).calls.length, 0);
 }
-assert.strictEqual(run('music.search', { ...query, filter: '__proto__' }).calls.length, 0);
-assert.strictEqual(run('tab', { input: 'track', next: 'bad' }).calls.length, 0);
+for (const invalid of [
+  run('music.search', { ...query, filter: '__proto__' }),
+  run('tab', { input: 'track', next: 'bad' }),
+]) {
+  assert.strictEqual(invalid.calls.length, 0);
+  assert.strictEqual(invalid.kind, 'unsupported');
+}
 assert.strictEqual(run('music.search', query, serve, {}).kind, 'auth');
 
 // A failure in any one category must leave both other categories reachable.

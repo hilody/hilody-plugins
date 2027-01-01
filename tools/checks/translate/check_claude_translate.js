@@ -82,6 +82,23 @@ t('token limit reached reports length error', () => {
   assert.match(result.error, /token limit/i);
 });
 
+t('Claude 400 credit balance reports quota', () => {
+  const { result } = run({ lines: ['hello world'], to: 'vi' }, {
+    replies: [makeResponse(400, { error: { message: 'Your credit balance is too low key=secret' } })],
+  });
+  assert.strictEqual(result.kind, 'quota');
+  assert.doesNotMatch(result.error, /secret/);
+});
+
+t('Claude 400 credit balance rotates keys', () => {
+  const { result, calls } = run({ lines: ['hello world'], to: 'vi' }, {
+    config: { apiKeys: 'empty, funded' },
+    replies: [makeResponse(400, { error: { message: 'Your credit balance is too low' } }), echo],
+  });
+  assert.deepStrictEqual(calls.map(c => c.headers['x-api-key']), ['empty', 'funded']);
+  assert.strictEqual(result.ok[0].text, '[vi] hello world');
+});
+
 t('auth error rotates through keys until success', () => {
   const { result, calls } = run({ lines: ['hello world'], to: 'vi' }, {
     replies: [

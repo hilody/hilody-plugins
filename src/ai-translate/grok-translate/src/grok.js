@@ -88,7 +88,7 @@ function readAnswer(res) {
   if (finish === 'length') {
     return {
       error: 'Grok stopped at the output token limit; raise "Max output tokens"',
-      kind: 'invalidResponse',
+      kind: 'invalidResponse', retryable: false,
     };
   }
   if (!text) {
@@ -107,16 +107,18 @@ function readFailure(res) {
     info = (res.json() || {}).error || {};
   } catch (e) {}
 
-  var message = 'Grok HTTP ' + res.status + (info.message ? ': ' + String(info.message).slice(0, 300) : '');
+  var message = 'Grok request failed (HTTP ' + res.status + ')';
   var badKey = res.status === 401 || res.status === 403;
 
+  if (res.status === 402) return { error: message, kind: 'quota', nextKey: true };
   if (res.status === 429) {
     var isQuota = info.code === 'insufficient_quota' || /quota|credits/i.test(info.message || '');
     if (isQuota) return { error: message, kind: 'quota', nextKey: true };
     return { error: message, kind: 'rateLimited', retryAfterSec: retryAfter(res), nextKey: true };
   }
   if (badKey) return { error: message, kind: 'auth', nextKey: true };
-  return { error: message, kind: res.status === 400 ? 'invalidResponse' : 'server' };
+  var retryable = res.status === 400 && rejectedOutputLimit(info.message);
+  return { error: message, kind: res.status === 400 ? 'invalidResponse' : 'server', retryable: retryable };
 }
 
 function retryAfter(res) {
@@ -124,4 +126,11 @@ function retryAfter(res) {
   var header = raw === null || raw === '' ? NaN : Number(raw);
   if (header >= 0) return Math.floor(header);
   return undefined;
+}
+
+// Only a rejected output ceiling can be lowered without changing the prompt.
+function rejectedOutputLimit(detail) {
+  if (typeof detail !== 'string' || /context|prompt|input/i.test(detail)) return false;
+  return /\b(?:max(?:[_ ]?(?:completion|output))?[_ ]?tokens|output token limit)\b/i.test(detail) &&
+    /too (?:large|big|high|many|long)|exceed|at most|maximum|less than|out of range|above|cannot be greater|must be (?:between|<=)|limit (?:is|of)/i.test(detail);
 }

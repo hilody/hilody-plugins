@@ -394,6 +394,8 @@ t('lyrics.js handles 404, empty lyrics, invalid ID, and HTTP errors', () => {
   });
   assert.deepStrictEqual(notFoundMod.execute({ id: 'v1|Coldplay|Missing' }), { ok: null });
 
+  const missing = loadModule(lyricsCode, { fetch: () => mockResponse(200, { error: 'No lyrics found' }) });
+  assert.deepStrictEqual(missing.execute({ id: 'v1|Coldplay|Empty' }), { ok: null });
   const emptyMod = loadModule(lyricsCode, {
     fetch: () => mockResponse(200, { lyrics: '  \r\n  ' }),
   });

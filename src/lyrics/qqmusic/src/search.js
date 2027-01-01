@@ -20,6 +20,7 @@ function execute(input) {
   }
 
   var items = [];
+  var failure;
   for (var i = 0; i < queries.length && items.length === 0; i++) {
     var got = qqGet(QQ_SEARCH_URL, {
       p: 1,
@@ -27,14 +28,21 @@ function execute(input) {
       w: queries[i],
       format: 'json'
     });
-    if (got.failure) return got.failure;
+    if (got.failure) {
+      failure = failure || got.failure;
+      continue;
+    }
     var data = got.data;
     var songList = data && data.data && data.data.song && data.data.song.list;
-    if (Array.isArray(songList)) {
+    if (data.code === 1101 || data.retcode === 1101) continue;
+    if (!Array.isArray(songList)) {
+      failure = failure || invalidResponse('missing song list');
+    } else {
       items = mapSongs(songList);
     }
   }
 
+  if (!items.length && failure) return failure;
   return Response.success(items);
 }
 

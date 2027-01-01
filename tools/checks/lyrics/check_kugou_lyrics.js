@@ -3,6 +3,14 @@
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
+{
+  const { runScript } = require('../../harness/script_runner');
+  const { calls } = runScript('lyrics/kugou', 'lyrics.js', { id: '101_KEY_AAA' },
+    () => ({ json: { status: 200, content: Buffer.from('[00:01]Hello').toString('base64') } }));
+  assert.deepStrictEqual(calls.map(({ options: { queries: q } }) => [q.fmt, q.id, q.accesskey]),
+    [['lrc', '101', 'KEY_AAA'], ['krc', '101', 'KEY_AAA']]);
+}
+
 const cp = require('child_process');
 
 const pluginDir = path.join(__dirname, '..', '..', '..', 'src', 'lyrics', 'kugou');

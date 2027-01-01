@@ -2,17 +2,17 @@
 const assert = require('assert');
 const { runScript } = require('../../harness/script_runner');
 const manifest = require('../../../src/metadata/genie-info/plugin.json');
-assert.strictEqual(manifest.metadata.type, 'metadata');
+assert.strictEqual(manifest.metadata.author, 'hilody');
 assert.strictEqual(manifest.config, undefined);
-assert(!manifest.metadata.hosts.some(h => h.includes('*')));
+assert.deepStrictEqual(manifest.script, { 'info.search': 'song.js' });
 const input = {"title":"Dear my crazy soulmate","artist":"아이유"};
 function run(reply, query = input) {
-  const { result, calls } = runScript('metadata/genie-info', 'song.js', query, (url, opts) => {
+  const { result, calls } = runScript('metadata/genie-info', manifest.script['info.search'], query, (url, opts) => {
     if (!reply) throw new Error('offline');
     return typeof reply === 'function' ? reply(url, opts) : reply;
   }, { globals: { sleep: () => {} } });
   assert(calls.length >= 1 && calls.length <= 3);
-  assert(calls.every(c => c.url.startsWith('https://') && manifest.metadata.hosts.includes(new URL(c.url).hostname)));
+  assert(calls.every(c => c.url.startsWith('https://') && ['www.genie.co.kr'].includes(new URL(c.url).hostname)));
   assert(!/preview|encrypted_media|streamUrl|track_token/i.test(JSON.stringify(result)));
   return result;
 }
@@ -43,6 +43,9 @@ assert.strictEqual(song.releases[0].album, '이 별로부터');
 assert.strictEqual(song.releases[0].date, '2026-09-10');
 assert(song.releases[0].artworkUrl.startsWith('https://image.genie.co.kr/'));
 assert.deepStrictEqual(run({ text: '<p>검색 결과가 없습니다.</p>' }).data, []);
+const suggestions = '<table class="recommendations">' + row.replaceAll('116789224', '111111111') + '</table>';
+assert.deepStrictEqual(run(url => url.includes('/search/')
+  ? { text: suggestions + html } : { status: 503 }).data.map(item => item.id), ['116789224']);
 assert.strictEqual(run({ text: '<table><tr>broken</tr></table>' }).kind, 'invalidResponse');
 assert.strictEqual(run(url => url.includes('/search/') ? { text: html } : { status: 503 }).data[0].title, input.title);
 

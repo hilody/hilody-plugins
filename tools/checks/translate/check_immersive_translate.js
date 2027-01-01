@@ -38,9 +38,8 @@ const t = (name, f) => {
 
 t('plugin manifest structure and fields', () => {
   assert.strictEqual(manifest.metadata.name, 'Immersive Translate');
-  assert.strictEqual(manifest.metadata.type, 'translate');
-  assert(manifest.metadata.hosts.includes('api2.immersivetranslate.com'));
-  assert.strictEqual(manifest.script.translate, 'translate.js');
+  assert.strictEqual(manifest.metadata.author, 'hilody');
+  assert.strictEqual(manifest.script['translate.lines'], 'translate.js');
   assert(manifest.translate.languages.includes('vi'));
 });
 
@@ -68,6 +67,10 @@ t('BabelFast Pro SSE translation', () => {
   assert.strictEqual(calls.length, 1);
   assert.strictEqual(calls[0].headers.token, 'test-token');
   assert.strictEqual(calls[0].jsonBody.to, 'vi');
+  assert.deepStrictEqual(calls[0].jsonBody.items, [
+    { id: 0, s: [{ k: 'p', cnt: 'Hello' }] },
+    { id: 1, s: [{ k: 'p', cnt: 'World' }] },
+  ]);
   assert.deepStrictEqual(result.ok, [
     { text: 'Xin chào' },
     { text: '' },
@@ -93,6 +96,8 @@ t('DeepL Pro model translation', () => {
   });
 
   assert.strictEqual(calls.length, 1);
+  assert.deepStrictEqual(calls[0].jsonBody.text, ['Hello', 'Goodbye']);
+  assert.strictEqual(calls[0].jsonBody.target_lang, 'VI');
   assert.strictEqual(calls[0].url, 'https://api2.immersivetranslate.com/deepl/translate');
   assert.deepStrictEqual(result.ok, [
     { text: 'Xin chào', detected: 'en' },
@@ -120,6 +125,9 @@ t('LLM model translation with numbered lines', () => {
   });
 
   assert.strictEqual(calls.length, 1);
+  assert.deepStrictEqual(calls[0].jsonBody.messages[1], {
+    role: 'user', content: '[1] Hello friend\n[2] Have a nice day',
+  });
   assert(calls[0].url.includes('openai/v1/chat/completions'));
   assert.deepStrictEqual(result.ok, [
     { text: 'Xin chào bạn' },
@@ -143,6 +151,31 @@ t('a missing translation is an error, never the source line', () => {
   const plain = run({ lines: ['One', 'Two'], to: 'vi' },
     { replies: chat('Một\nHai'), config: { model: 'openai-pro' } }).result;
   assert.deepStrictEqual(plain.ok, [{ text: 'Một' }, { text: 'Hai' }]);
+});
+
+t('Immersive SSE exposes only safe codes', () => {
+  for (const [code, kind, safe] of [
+    [401, 'auth', true], ['429', 'rateLimited', true], ['quota_exceeded', 'quota', true],
+    ['bad-1', 'server', true], ['https://example.org/?key=secret', 'server', false],
+    ['x'.repeat(33), 'server', false], [['401'], 'server', false],
+  ]) {
+    const body = { code, errorMessage: 'key=secret', error: 'token=secret' };
+    const { result } = run({ lines: ['hello'], to: 'vi' }, {
+      config: { model: 'babelfast-pro' }, replies: makeResponse(200, 'data: ' + JSON.stringify(body)),
+    });
+    assert.strictEqual(result.kind, kind);
+    assert.strictEqual(result.error, 'Immersive Translate failed' + (safe ? ' (code ' + code + ')' : ''));
+  }
+});
+
+t('Immersive HTTP hides provider errors', () => {
+  for (const body of [{ errorMessage: 'key=secret' }, { error: 'token=secret' }]) {
+    const { result } = run({ lines: ['hello'], to: 'vi' }, {
+      config: { model: 'babelfast-pro' }, replies: makeResponse(429, body),
+    });
+    assert.strictEqual(result.kind, 'rateLimited');
+    assert.match(result.error, /HTTP 429$/);
+  }
 });
 
 console.log('check_immersive_translate: ' + n + ' tests passed');

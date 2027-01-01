@@ -70,12 +70,9 @@ const t = (name, f) => {
 
 t('plugin manifest structure and fields', () => {
   assert.strictEqual(manifest.metadata.name, 'Google Translate');
-  assert.strictEqual(manifest.metadata.type, 'translate');
+  assert.strictEqual(manifest.metadata.author, 'hilody');
   assert.strictEqual(manifest.metadata.apiVersion, 1);
-  assert(manifest.metadata.hosts.includes('translate.googleapis.com'));
-  assert(manifest.metadata.hosts.includes('translate.google.com'));
-  assert(manifest.metadata.hosts.includes('translation.googleapis.com'));
-  assert.strictEqual(manifest.script.translate, 'translate.js');
+  assert.strictEqual(manifest.script['translate.lines'], 'translate.js');
   assert(Array.isArray(manifest.translate.languages));
   assert(manifest.translate.languages.includes('vi'));
   assert(manifest.translate.languages.includes('en'));
@@ -167,6 +164,16 @@ t('free endpoint: handles HTML entities decoding', () => {
   ]);
   const { result } = run({ lines: ['test'], to: 'vi' }, { replies: answerWithEntities });
   assert.strictEqual(result.ok[0].text, '"Hello" & \'World\' <3>');
+});
+
+t('Google free rejects a missing line on both hosts', () => {
+  const missing = () => freeAnswer([['xin chào', 'en'], ['', 'en']]);
+  const { result, calls } = run({ lines: ['hello', 'world'], to: 'vi' }, {
+    replies: [missing(), missing()],
+  });
+  assert.deepStrictEqual(calls.map(c => new URL(c.url).hostname),
+    ['translate.googleapis.com', 'translate.google.com']);
+  assert.strictEqual(result && result.kind, 'invalidResponse');
 });
 
 t('free endpoint: 429 rate limit with Retry-After header', () => {

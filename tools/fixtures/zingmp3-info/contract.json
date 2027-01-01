@@ -1,0 +1,94 @@
+{
+  "cases": [
+    {
+      "script": "info.search",
+      "input": {
+        "title": "You Belong With Me",
+        "artist": "Taylor Swift"
+      },
+      "fake": [
+        {
+          "headers": {
+            "set-cookie": "zmp3_rqid=mock"
+          },
+          "body": "",
+          "url": "https://zingmp3.vn/",
+          "once": true
+        },
+        {
+          "bodyFile": "taylor.json",
+          "url": "&q=You%20Belong%20With%20Me%20Taylor%20Swift"
+        }
+      ]
+    },
+    {
+      "script": "info.search",
+      "input": {
+        "title": "You Belong With Me",
+        "artist": "Taylor Swift"
+      },
+      "fake": [
+        {
+          "headers": {
+            "set-cookie": "zmp3_rqid=mock"
+          },
+          "body": "",
+          "url": "https://zingmp3.vn/",
+          "once": true
+        },
+        {
+          "url": "&q=You%20Belong%20With%20Me%20Taylor%20Swift",
+          "status": 429,
+          "body": "<html>"
+        }
+      ],
+      "error": "rateLimited"
+    },
+    {
+      "script": "info.search",
+      "input": {
+        "title": "You Belong With Me",
+        "artist": "Taylor Swift"
+      },
+      "fake": [
+        {
+          "headers": {
+            "set-cookie": "zmp3_rqid=mock"
+          },
+          "body": "",
+          "url": "https://zingmp3.vn/",
+          "once": true
+        },
+        {
+          "url": "&q=You%20Belong%20With%20Me%20Taylor%20Swift",
+          "status": 500,
+          "body": "<html>"
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "info.search",
+      "input": {
+        "title": "You Belong With Me",
+        "artist": "Taylor Swift"
+      },
+      "fake": [
+        {
+          "headers": {
+            "set-cookie": "zmp3_rqid=mock"
+          },
+          "body": "",
+          "url": "https://zingmp3.vn/",
+          "once": true
+        },
+        {
+          "url": "&q=You%20Belong%20With%20Me%20Taylor%20Swift",
+          "status": 200,
+          "body": "<html>"
+        }
+      ],
+      "error": "invalidResponse"
+    }
+  ]
+}

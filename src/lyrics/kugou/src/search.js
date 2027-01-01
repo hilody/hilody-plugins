@@ -31,6 +31,7 @@ function execute(input) {
   }
 
   var items = [];
+  var failure;
   for (var i = 0; i < queries.length && items.length === 0; i++) {
     var q = queries[i];
 
@@ -43,9 +44,10 @@ function execute(input) {
         keyword: q,
         duration: Math.round(durationMs)
       });
-      if (gotDur.failure) return gotDur.failure;
       var cDur = gotDur.data && gotDur.data.candidates;
-      if (Array.isArray(cDur) && cDur.length > 0) {
+      if (gotDur.failure || (!Array.isArray(cDur) && gotDur.data.status !== 404)) {
+        failure = failure || gotDur.failure || invalidResponse('missing candidates');
+      } else if (Array.isArray(cDur)) {
         items = mapCandidates(cDur);
       }
     }
@@ -58,14 +60,16 @@ function execute(input) {
         client: 'pc',
         keyword: q
       });
-      if (got.failure) return got.failure;
       var cList = got.data && got.data.candidates;
-      if (Array.isArray(cList) && cList.length > 0) {
+      if (got.failure || (!Array.isArray(cList) && got.data.status !== 404)) {
+        failure = failure || got.failure || invalidResponse('missing candidates');
+      } else if (Array.isArray(cList)) {
         items = mapCandidates(cList);
       }
     }
   }
 
+  if (!items.length && failure) return failure;
   return Response.success(items);
 }
 
@@ -79,7 +83,7 @@ function mapCandidates(candidates) {
 
     var lyricId = c.id != null ? String(c.id).trim() : '';
     var accessKey = c.accesskey != null ? String(c.accesskey).trim() : '';
-    if (lyricId === '' || accessKey === '') continue;
+    if (!validIdentifiers(lyricId, accessKey)) continue;
 
     var id = lyricId + '_' + accessKey;
     if (id.length > 256 || seen[id]) continue;

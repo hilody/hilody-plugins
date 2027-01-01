@@ -98,9 +98,12 @@ t('no key: kind auth, nothing sent', () => {
 
 t('HTTP errors map to kinds', () => {
   const kind = (status, headers) => run({ lines: ['hi there'], to: 'vi' }, {
-    replies: [makeResponse(status, { message: 'm' }, headers)],
+    replies: [makeResponse(status, { message: 'provider-only-detail' }, headers)],
   }).result;
-  assert.strictEqual(kind(403).kind, 'auth');
+  const forbidden = kind(403);
+  assert.strictEqual(forbidden.kind, 'auth');
+  assert.strictEqual(forbidden.error, 'DeepL HTTP 403');
+  assert.doesNotMatch(forbidden.error, /provider-only-detail/);
   assert.strictEqual(kind(456).kind, 'quota');
   assert.strictEqual(kind(400).kind, 'invalidResponse');
   assert.strictEqual(kind(500).kind, 'server');
@@ -110,7 +113,6 @@ t('HTTP errors map to kinds', () => {
   assert.strictEqual(limited.retryAfterSec, 7);
   assert.strictEqual(kind(529).kind, 'rateLimited');
   assert.strictEqual(kind(529).retryAfterSec, undefined);
-  assert.match(kind(403).error, /HTTP 403: m/);
 });
 
 t('one send per chunk, never more', () => {

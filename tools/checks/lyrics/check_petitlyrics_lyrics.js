@@ -31,7 +31,7 @@ function test(name, fn) {
 test('a song without lyrics returns success(null)', () => {
   const { runScript } = require('../../harness/script_runner');
   const { result } = runScript('lyrics/petitlyrics', 'lyrics.js', { id: '101' },
-    () => ({ text: '<response><status>00000000</status></response>' }));
+    () => ({ text: '<response><status>00000000</status><songs></songs></response>' }));
   assert.deepStrictEqual(result, { ok: true, data: null });
 });
 
@@ -187,6 +187,29 @@ test('lyrics.js executes and decodes lyrics by lyricsId', () => {
   const res = fn({ id: '101' });
 
   assert.deepStrictEqual(res, { ok: { data: '[00:03.50] Line from lyrics.js', type: 'lrc' } });
+});
+
+test('type 2 fetches plain text for the same song and checks both replies', () => {
+  const { runScript } = require('../../harness/script_runner');
+  const lsy = Buffer.alloc(0xce);
+  lsy.writeUInt32LE(1, 0x38);
+  lsy.writeUInt16LE(150, 0xcc);
+  const song = (type, bytes) => '<response><status>00000000</status><songs><song>' +
+    '<lyricsType>' + type + '</lyricsType><lyricsData>' + bytes.toString('base64') +
+    '</lyricsData></song></songs></response>';
+  function read(second) {
+    const replies = [song(2, lsy), second];
+    const { calls, result } = runScript('lyrics/petitlyrics', 'lyrics.js', { id: '101' },
+      () => ({ text: replies.shift() }));
+    assert.deepStrictEqual(calls.map(({ options }) => {
+      const form = new URLSearchParams(options.body);
+      return [options.method, form.getAll('key_lyricsId'), form.getAll('lyricsType')];
+    }), [['POST', ['101'], ['3']], ['POST', ['101'], ['1']]]);
+    return result;
+  }
+  assert.deepStrictEqual(read(song(1, Buffer.from('Paper'))).data, { type: 'lrc', data: '[00:01.50] Paper' });
+  assert.strictEqual(read('<response><status>8150f001</status></response>').kind, 'server');
+  assert.strictEqual(read('<response/>').kind, 'invalidResponse');
 });
 
 // 5. Live network test

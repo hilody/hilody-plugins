@@ -25,7 +25,8 @@ function execute(input) {
   var got = kuwoGet(url);
   if (got.failure) return got.failure;
 
-  var list = got.data && Array.isArray(got.data.abslist) ? got.data.abslist : [];
+  var list = got.data && got.data.abslist;
+  if (!Array.isArray(list)) return Response.error('Missing search results', { kind: 'invalidResponse' });
   return Response.success(mapCandidates(list));
 }
 

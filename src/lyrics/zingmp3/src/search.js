@@ -16,14 +16,22 @@ function execute(input) {
 
   // The next query runs only when the earlier one gave nothing usable.
   var items = [];
+  var failure;
   for (var i = 0; i < queries.length && items.length === 0; i++) {
     var got = zingGet('/search', { q: queries[i], type: 'song', page: 1, count: 20 });
-    if (got.failure) return got.failure;
+    if (got.failure) {
+      failure = failure || got.failure;
+      continue;
+    }
     var raw = got.data.items;
     if (raw === undefined) continue;
-    if (!Array.isArray(raw)) return invalidResponse('items is not an array');
+    if (!Array.isArray(raw)) {
+      failure = failure || invalidResponse('items is not an array');
+      continue;
+    }
     items = mapItems(raw);
   }
+  if (!items.length && failure) return failure;
   return Response.success(items);
 }
 

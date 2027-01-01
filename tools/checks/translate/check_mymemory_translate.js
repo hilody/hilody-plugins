@@ -317,6 +317,9 @@ t('quota exceeded responses map to kind: quota', () => {
     ),
   });
   assert.strictEqual(r3.result.kind, 'quota');
+  for (const { result } of [r1, r2, r3]) {
+    assert.strictEqual(result.error, 'MyMemory Translate quota exceeded');
+  }
 });
 
 t('an error inside a split half or a long line keeps its kind', () => {

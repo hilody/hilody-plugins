@@ -1,0 +1,232 @@
+{
+  "config": {
+    "apiKeys": [
+      "test-key"
+    ]
+  },
+  "cases": [
+    {
+      "script": "chat.reply",
+      "input": {
+        "v": 1,
+        "messages": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "type": "text",
+                "text": "hi"
+              }
+            ]
+          }
+        ],
+        "tools": [],
+        "model": "gemini-3.5-flash-lite",
+        "system": "You are the music assistant of a player app.",
+        "boundary": "k7f3a9c2e1",
+        "toolChoice": "auto",
+        "options": {
+          "maxOutputTokens": null
+        }
+      },
+      "fake": [
+        {
+          "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:streamGenerateContent?alt=sse",
+          "body": "data: {\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hello \"}]}}],\"modelVersion\":\"gemini-3.5-flash-lite\"}\n\ndata: {\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"world\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":12,\"candidatesTokenCount\":2,\"thoughtsTokenCount\":5,\"totalTokenCount\":19}}\n\n",
+          "method": "POST"
+        }
+      ]
+    },
+    {
+      "script": "chat.reply",
+      "input": {
+        "v": 1,
+        "messages": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "type": "text",
+                "text": "hi"
+              }
+            ]
+          }
+        ],
+        "tools": [],
+        "model": "gemini-3.5-flash-lite",
+        "system": "You are the music assistant of a player app.",
+        "boundary": "k7f3a9c2e1",
+        "toolChoice": "auto",
+        "options": {
+          "maxOutputTokens": null
+        }
+      },
+      "fake": [
+        {
+          "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:streamGenerateContent?alt=sse",
+          "status": 401,
+          "body": {
+            "error": {
+              "message": "Invalid API key"
+            }
+          },
+          "method": "POST"
+        }
+      ],
+      "error": "auth"
+    },
+    {
+      "script": "chat.reply",
+      "input": {
+        "v": 1,
+        "messages": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "type": "text",
+                "text": "hi"
+              }
+            ]
+          }
+        ],
+        "tools": [],
+        "model": "gemini-3.5-flash-lite",
+        "system": "You are the music assistant of a player app.",
+        "boundary": "k7f3a9c2e1",
+        "toolChoice": "auto",
+        "options": {
+          "maxOutputTokens": null
+        }
+      },
+      "fake": [
+        {
+          "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:streamGenerateContent?alt=sse",
+          "status": 429,
+          "body": {
+            "error": {
+              "status": "RESOURCE_EXHAUSTED",
+              "message": "Quota exceeded per day"
+            }
+          },
+          "method": "POST"
+        }
+      ],
+      "error": "quota"
+    },
+    {
+      "script": "chat.reply",
+      "input": {
+        "v": 1,
+        "messages": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "type": "text",
+                "text": "hi"
+              }
+            ]
+          }
+        ],
+        "tools": [],
+        "model": "gemini-3.5-flash-lite",
+        "system": "You are the music assistant of a player app.",
+        "boundary": "k7f3a9c2e1",
+        "toolChoice": "auto",
+        "options": {
+          "maxOutputTokens": null
+        }
+      },
+      "fake": [
+        {
+          "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:streamGenerateContent?alt=sse",
+          "status": 429,
+          "body": {
+            "error": {
+              "message": "Rate limit exceeded"
+            }
+          },
+          "method": "POST"
+        }
+      ],
+      "error": "rateLimited"
+    },
+    {
+      "script": "chat.reply",
+      "input": {
+        "v": 1,
+        "messages": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "type": "text",
+                "text": "hi"
+              }
+            ]
+          }
+        ],
+        "tools": [],
+        "model": "gemini-3.5-flash-lite",
+        "system": "You are the music assistant of a player app.",
+        "boundary": "k7f3a9c2e1",
+        "toolChoice": "auto",
+        "options": {
+          "maxOutputTokens": null
+        }
+      },
+      "fake": [
+        {
+          "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:streamGenerateContent?alt=sse",
+          "status": 400,
+          "body": {
+            "error": {
+              "message": "Invalid request"
+            }
+          },
+          "method": "POST"
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "chat.reply",
+      "input": {
+        "v": 1,
+        "messages": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "type": "text",
+                "text": "hi"
+              }
+            ]
+          }
+        ],
+        "tools": [],
+        "model": "gemini-3.5-flash-lite",
+        "system": "You are the music assistant of a player app.",
+        "boundary": "k7f3a9c2e1",
+        "toolChoice": "auto",
+        "options": {
+          "maxOutputTokens": null
+        }
+      },
+      "fake": [
+        {
+          "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:streamGenerateContent?alt=sse",
+          "status": 500,
+          "body": {
+            "error": {
+              "message": "Internal server error"
+            }
+          },
+          "method": "POST"
+        }
+      ],
+      "error": "server"
+    }
+  ]
+}

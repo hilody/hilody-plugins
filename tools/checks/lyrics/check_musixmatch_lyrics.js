@@ -290,6 +290,20 @@ test('lyrics.js correctly handles timed, plain, instrumental, and 404', () => {
     assert.deepStrictEqual(res, { ok: { data: 'Line 1\nLine 2', type: 'txt' } });
   }
 
+  const fallback = createEnv(url => ({
+    status: 200,
+    json: () => ({ message: {
+      header: { status_code: 200 },
+      body: url.includes('track.lyrics.get') ? { lyrics: { lyrics_body: 'backup' } } : undefined,
+    } }),
+  }));
+  assert.deepStrictEqual(fallback({ id: '101' }).ok, { type: 'txt', data: 'backup' });
+
+  const missingHeader = createEnv(url => url.includes('track.subtitle.get')
+    ? { status: 200, json: () => ({}) }
+    : reply({ lyrics: { lyrics_body: 'backup' } }));
+  assert.deepStrictEqual(missingHeader({ id: '101' }).ok, { type: 'txt', data: 'backup' });
+
   // Case D: Both 404
   {
     const fn = createEnv(() => ({

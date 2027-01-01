@@ -208,6 +208,9 @@ const wellFormedStr = (s) => s.toWellFormed() === s;
   assert.strictEqual(msgs[2].role, 'user');
   assert.deepStrictEqual(msgs[2].content.map((b) => b.type), ['tool_result', 'tool_result', 'text']);
   assert.strictEqual(msgs[2].content[1].is_error, true);
+  const ids = ['toolu_abc_1', 'toolu_abc_2'];
+  assert.deepStrictEqual(msgs[1].content.slice(3).map((b) => b.id), ids);
+  assert.deepStrictEqual(msgs[2].content.slice(0, 2).map((b) => b.tool_use_id), ids);
 
   // Blob mismatch: NO thinking blocks replayed (all or nothing)
   const r3 = okRun(harness({}), input({

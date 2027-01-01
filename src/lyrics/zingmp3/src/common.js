@@ -133,9 +133,13 @@ function zingGet(path, params) {
     if (json.err === -104) {
       return { failure: invalidResponse('signature refused: check apiKey, secretKey and version') };
     }
+    if (typeof json.err !== 'number') return { failure: invalidResponse('missing status code') };
     if (json.err !== 0) {
       return { failure: Response.error('ZingMP3 error ' + json.err, { kind: 'server' }) };
     }
-    return { data: json.data && typeof json.data === 'object' ? json.data : {} };
+    if (!json.data || typeof json.data !== 'object' || Array.isArray(json.data)) {
+      return { failure: invalidResponse('missing data object') };
+    }
+    return { data: json.data };
   }
 }

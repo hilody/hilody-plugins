@@ -1,0 +1,62 @@
+{
+  "cases": [
+    {
+      "script": "info.search",
+      "input": {
+        "title": "Yellow",
+        "artist": "Coldplay"
+      },
+      "fake": [
+        {
+          "bodyFile": "yellow.json",
+          "url": "/api/v1/json/123/searchtrack.php?s=Coldplay&t=Yellow"
+        }
+      ]
+    },
+    {
+      "script": "info.search",
+      "input": {
+        "title": "Yellow",
+        "artist": "Coldplay"
+      },
+      "fake": [
+        {
+          "url": "/api/v1/json/123/searchtrack.php?s=Coldplay&t=Yellow",
+          "status": 429,
+          "body": "<html>"
+        }
+      ],
+      "error": "rateLimited"
+    },
+    {
+      "script": "info.search",
+      "input": {
+        "title": "Yellow",
+        "artist": "Coldplay"
+      },
+      "fake": [
+        {
+          "url": "/api/v1/json/123/searchtrack.php?s=Coldplay&t=Yellow",
+          "status": 500,
+          "body": "<html>"
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "info.search",
+      "input": {
+        "title": "Yellow",
+        "artist": "Coldplay"
+      },
+      "fake": [
+        {
+          "url": "/api/v1/json/123/searchtrack.php?s=Coldplay&t=Yellow",
+          "status": 200,
+          "body": "<html>"
+        }
+      ],
+      "error": "invalidResponse"
+    }
+  ]
+}

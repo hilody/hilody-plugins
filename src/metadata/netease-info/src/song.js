@@ -26,7 +26,7 @@ function execute(input) {
   }
   var result = json.result;
   if (result === undefined || result === null) return Response.success([]);
-  if (typeof result !== 'object') return invalid('no result');
+  if (Array.isArray(result) || typeof result !== 'object') return invalid('no result');
   if (!result.songs && !result.songCount) return Response.success([]);
   if (!Array.isArray(result.songs) || (!result.songs.length && result.songCount)) return invalid('no songs');
   var found = result.songs.map(song).filter(Boolean);

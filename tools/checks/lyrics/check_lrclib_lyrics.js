@@ -2,6 +2,21 @@
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
+{
+  const { runScript } = require('../../harness/script_runner');
+  const lookup = records => runScript('lyrics/lrclib', 'search.js', { title: 'T', artist: 'A' },
+    url => ({ json: url.includes('track_name=') ? {} : records })).result;
+  assert.strictEqual(lookup([]).kind, 'invalidResponse');
+  const track = { id: 101, artistName: 'A', trackName: 'T', plainLyrics: 'line' };
+  assert.strictEqual(lookup([track]).data[0].id, '101');
+}
+
+for (const id of ['title=', '../a/b']) {
+  const { runScript } = require('../../harness/script_runner');
+  const { result } = runScript('lyrics/lrclib', 'lyrics.js', { id }, () => assert.fail('invalid ID reached fetch'));
+  assert.strictEqual(result.kind, 'invalidResponse');
+}
+
 
 const DIR = path.join(__dirname, '..', '..', '..', 'src', 'lyrics', 'lrclib');
 const manifest = JSON.parse(fs.readFileSync(path.join(DIR, 'plugin.json'), 'utf8'));
