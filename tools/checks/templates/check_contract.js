@@ -257,7 +257,7 @@ const album = (body) => ({
   't.js': 'function execute() { return Response.success({ url: "https://a.example.com/1.mp3", mimeType: "audio/mpeg" }); }',
   'a.js': `function execute() { return Response.success(${body}); }`,
 });
-const ran = { cases: [{ script: 'music.search' }, { script: 'music.stream' }, { script: 'music.album', input: { id: '1' } }] };
+const ran = { cases: [{ script: 'music.search', input: { query: 'q' } }, { script: 'music.stream', input: { id: '1' } }, { script: 'music.album', input: { id: '1' } }] };
 const answer = (card, info = '') => `{ info: { title: "A"${info} }, tracks: [{ id: "1", title: "T"${card} }] }`;
 assert.strictEqual(problems('streaming', music, album(answer(', album: { id: "5", title: "A" }')), ran), '');
 for (const [body, why] of [
@@ -268,6 +268,27 @@ for (const [body, why] of [
   ['{ title: "A", tracks: [] }', /move or remove/],
   [answer('').replace(' }] }', ' }], next: "2" }'), /later page/],
 ]) assert.match(problems('streaming', music, album(body), ran), why, body);
+
+// Samples that would let a broken script pass.
+const lazy = (body, ...more) => problems('streaming', music, album(body), { cases: [...ran.cases.slice(0, 2), ...more] });
+const first = { script: 'music.album', input: { id: '1' } };
+const next = { script: 'music.album', input: { id: '1', next: '2' } };
+const paged = `input.next ? { tracks: [{ id: "2", title: "U" }] } : ${answer('').replace(' }] }', ' }], next: "2" }')}`;
+const pagedAlbum = { ...album('{}'), 'a.js': `function execute(input) { return Response.success(${paged}); }` };
+assert.strictEqual(problems('streaming', music, pagedAlbum, { cases: [...ran.cases.slice(0, 2), first, next] }), '');
+assert.match(problems('streaming', music, pagedAlbum, { cases: [...ran.cases.slice(0, 2), next] }), /script\.music\.album: no successful case/);
+assert.match(problems('streaming', music, pagedAlbum, { cases: [...ran.cases.slice(0, 2), first, { ...next, error: 'network' }] }), /later page/);
+assert.match(lazy(answer(''), { ...first, input: undefined }), /always sends "id"/);
+assert.match(lazy(answer(''), { ...first, inputs: {} }), /unknown "inputs"/);
+assert.match(lazy(answer(''), { ...first, fake: [{ url: '', body: {} }] }), /must name the address/);
+const searchNext = { ...album(answer('')), 's.js': 'function execute() { return Response.success({ items: [{ id: "1", title: "T" }], next: "2" }); }' };
+assert.match(problems('streaming', music, searchNext, ran), /script\.music\.search: the answer has "next"/);
+
+// The list of genres and one genre are two questions.
+const genres = { ...music, script: { ...music.script, 'music.genre': 'n.js' } };
+const genreFiles = { ...album(answer('')), 'n.js': 'function execute(input) { return Response.success(input.input ? { items: [{ id: "1", title: "T" }] } : [{ title: "Pop", script: "music.genre", input: "pop" }]); }' };
+const genreList = { script: 'music.genre', input: {} };
+assert.match(problems('streaming', genres, genreFiles, { cases: [...ran.cases, genreList] }), /needs the list/);
 
 assert.strictEqual(hasCacheStorage(repo('lyrics', lyrics, right).dir), true);
 assert.strictEqual(hasCacheStorage(repo('lyrics', { ...lyrics, script: { search: 's.js' } }, right).dir), false);

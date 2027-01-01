@@ -18,8 +18,9 @@
 //
 // Every script needs a case that succeeds with an answer that is not empty, and
 // nothing in any answer may be dropped by the app. "music.genre" needs the list
-// (input {}) and a page ({"input": "…"}). A detail script whose answer has a
-// "next" needs a case for that later page. The network is never used.
+// (input {}) and a page ({"input": "…"}). A script whose answer has a "next"
+// needs a case for that later page. A case holds the input the app always sends
+// and names the address each reply is for. The network is never used.
 'use strict';
 
 const fs = require('fs');
@@ -28,7 +29,13 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..', '..', '..');
 const { run, shortfalls } = require(path.join(ROOT, 'skills', 'hilody-plugin', 'scripts', 'run.js'));
 
-const DETAILS = ['music.album', 'music.playlist', 'music.artist'];
+// What the app always sends these scripts.
+const GIVEN = {
+  'lyrics.get': ['id'], 'music.lyrics': ['id'], 'music.album': ['id'], 'music.playlist': ['id'],
+  'music.artist': ['id'], 'music.stream': ['id'], 'music.related': ['id'], 'music.search': ['query'],
+  'music.link': ['url'], 'translate.lines': ['lines', 'to'], 'romanize.lines': ['lines'],
+};
+const CASE_KEYS = ['script', 'input', 'fake', 'config', 'error'];
 
 /** The host parts run.js lacks: the app's own CryptoJS and the repository's Html. */
 function libs() {
@@ -57,11 +64,18 @@ function sampleProblems(dir, samples, scripts) {
       const where = `${shown} case #${i + 1} (${c.script})`;
       const fake = (c.fake || []).map(({ bodyFile, ...reply }) => (bodyFile
         ? { ...reply, body: fs.readFileSync(path.join(samples, bodyFile), 'utf8') } : reply));
-      const out = run(dir, c.script, c.input || {}, { config: { ...config, ...c.config }, fake, libs: host });
+      const input = c.input || {};
+      for (const key of Object.keys(c)) if (!CASE_KEYS.includes(key)) found.push(`${where}: unknown "${key}"`);
+      for (const key of GIVEN[c.script] || []) {
+        if (!input[key]?.length) found.push(`${where}: the app always sends "${key}"`);
+      }
+      if (!c.error && fake.some((x) => !x.url)) found.push(`${where}: "url" must name the address that is asked`);
+      const out = run(dir, c.script, input, { config: { ...config, ...c.config }, fake, libs: host });
       found.push(...shortfalls(out, { error: c.error, data: true }).map((what) => `${where}: ${what}`));
-      (inputs[c.script] = inputs[c.script] || []).push(c.input || {});
-      if (!c.error) ran.add(c.script);
-      if (DETAILS.includes(c.script) && out.data?.next) later.add(c.script);
+      if (c.error) return;
+      (inputs[c.script] = inputs[c.script] || []).push(input);
+      if (!input.next) ran.add(c.script);
+      if (out.data?.next) later.add(c.script);
     });
   } catch (e) {
     return [`${shown}: cannot be read: ${e.message}`];
