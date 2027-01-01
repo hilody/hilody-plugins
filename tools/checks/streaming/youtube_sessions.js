@@ -31,6 +31,27 @@ function checkSessions(slug, prefix) {
     return { json: { playabilityStatus: { status: 'ERROR', reason: 'Unsupported client' } } };
   });
   assert.ok(incompatible.result.ok, 'F1 client error must allow fallback');
+  for (const missingLast of [false, true]) {
+    let visits = 0;
+    let player = 0;
+    const last = fresh(url => {
+      if (url.includes('/visitor_id')) {
+        visits++;
+        return missingLast && visits === 3 ? { json: {} } : visitor;
+      }
+      if (url.includes('/player')) {
+        if (++player === 1) return { json: {} };
+        const format = audio.json.streamingData.adaptiveFormats[0];
+        return { json: { streamingData: { adaptiveFormats: [{ ...format, url: format.url + '&v=' + visits }] } } };
+      }
+      return { status: visits === 3 ? 206 : 403 };
+    });
+    assert.strictEqual(last.calls.length, missingLast ? 8 : 10, '03d-1 last visitor POST');
+    if (missingLast) {
+      assert.strictEqual(last.result.kind, 'unavailable');
+      assert.ok(last.calls.at(-1).url.includes('/visitor_id'));
+    } else assert.ok(last.result.data.url.endsWith('&v=3'));
+  }
   const missing = fresh(url => {
     if (url.includes('/visitor_id')) return { json: {} };
     if (url.includes('/embed/')) return { text: '{"VISITOR_DATA":"fallback"}' };

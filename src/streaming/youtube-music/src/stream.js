@@ -40,6 +40,7 @@ function newVisitor(budget) {
     var json = safeJsonParse(rsp.text());
     var visitor = json && json.responseContext && json.responseContext.visitorData;
     if (visitor) return visitor;
+    if (budget.left < 3) return null; // embed would leave no room for player and Range
     budget.left--;
     var page = fetch(YT_BASE + "/embed/jNQXAC9IVRw", { headers: buildPreferredHeaders() });
     return extractWebClientConfigFromHtml(page.text()).visitorData;
@@ -167,12 +168,13 @@ function execute(input) {
     var found = null;
     var refused = false;
     var visitor = isFresh ? "" : readVisitor("visitor");
-    // A new visitor may need both the POST and the embed page before player + Range.
-    for (var attempt = 0; attempt < 3 && budget.left >= (visitor ? 2 : 4); attempt++) {
+    // Reserve player and Range. The visitor POST may succeed without embed.
+    for (var attempt = 0; attempt < 3 && budget.left >= (visitor ? 2 : 3); attempt++) {
         if (!visitor) visitor = newVisitor(budget);
+        if (visitor === null) break;
         var answer = findAudio(videoId, visitor, preferLow, budget);
         if (answer.message) {
-            if (/robot|not a bot/i.test(answer.message) && attempt < 2 && budget.left >= 4) {
+            if (/robot|not a bot/i.test(answer.message) && attempt < 2 && budget.left >= 3) {
                 visitor = "";
                 continue;
             }
