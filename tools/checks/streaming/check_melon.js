@@ -44,6 +44,22 @@ assert.strictEqual(run('tab', { input: 'constructor' }).kind, 'unsupported');
 assert.strictEqual(run('search', { ...query, filter: '__proto__' }).kind, 'unsupported');
 const row = "<tr><td><a href=\"javascript:melon.play.playSong('26020103',603052340);\">Dear my crazy soulmate</a>\n<a href=\"javascript:melon.link.goArtistDetail('261143');\">아이유</a>\n<a href=\"javascript:melon.link.goArtistDetail('261143');\">아이유</a>\n<a href=\"javascript:melon.link.goAlbumDetail('14535765');\">이&nbsp;별로부터</a></td></tr>";
 const html = '<table class="list-wrap">' + row + row + '</table>';
+
+const related = '<table class="recommendations">' + row.replaceAll('603052340', '999') + '</table>';
+const results = html.replace('"list-wrap"', "'songs list-wrap active'");
+for (const [name, text, expected] of [
+  ['missing table', '<div>' + row + '</div><script>검색 결과가 없습니다.</script>', 'invalidResponse'],
+  ['recommendations only', related, 'invalidResponse'],
+  ['empty notice with recommendations', '<p>검색 결과가 없습니다.</p>' + related, []],
+  ['both tables', related + results, ['603052340']],
+  ['blocked page', '<title>Access Denied</title>' + html, 'invalidResponse'],
+]) {
+  const answer = url => url.includes('/search/') ? { text } : { status: 503 };
+  const page = run('search', { ...query, filter: 'track' }, answer);
+  const actual = page.ok ? page.data.items.map(item => item.id) : page.kind;
+  assert.deepStrictEqual(actual, expected, name);
+}
+
 const details = { json: { response: { RESULTCODE: '0',
   SONGINFO: { SONGID: '603052340', PLAYTIME: '156' },
   ALBUMINFO: { ALBUMID: '14535765', ISSUEDATE: '2026.09.10', ALBUMIMGLARGE: 'https://cdnimg.melon.co.kr/cm2/cover.jpg' } } } };
