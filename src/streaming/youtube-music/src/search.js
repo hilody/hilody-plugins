@@ -94,21 +94,17 @@ function overviewPage(json) {
     fillDurations(tracks);
 
     var sections = top ? [{ title: "Top Result", layout: "top", items: [top] }] : [];
-    // The app learns which filter lists a kind from a section of that kind: when
-    // the top result is the only one of its kind, it has to say so itself.
-    var topFilter = top && (top.kind === "track" ? "songs" : top.kind + "s");
-    if (top && groups[topFilter] && !groups[topFilter].length) sections[0].more = { filter: topFilter };
     for (var f = 0; f < SEARCH_FILTERS.length; f++) {
         var name = SEARCH_FILTERS[f].input;
         if (!groups[name].length) continue;
         sections.push({
             title: SEARCH_FILTERS[f].title,
             layout: name === "songs" || name === "videos" ? "list" : "shelf",
-            items: groups[name],
-            more: { filter: name }
+            items: groups[name]
         });
     }
-    return { filters: SEARCH_FILTERS, sections: sections, items: [], next: null };
+    if (!sections.length) return { filters: SEARCH_FILTERS, items: [], next: null };
+    return { filters: SEARCH_FILTERS, sections: sections, next: null };
 }
 
 function execute(input) {
@@ -117,11 +113,11 @@ function execute(input) {
     var filter = trimText(input.filter || "");
     var next = trimText(input.next || "");
     if (!query && !next) {
-        return Response.success({ filters: [], sections: [], items: [], next: null });
+        return Response.success({ filters: [], items: [], next: null });
     }
     if (!SEARCH_PARAMS[filter]) filter = "";
 
-    var cacheKey = "s:" + filter + ":" + (next || query);
+    var cacheKey = "s2:" + filter + ":" + (next || query);
     var cached = cacheGet(cacheKey);
     if (cached) return Response.success(cached);
 

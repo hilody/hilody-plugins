@@ -7,7 +7,7 @@ var _ytmVisitorData = "";
 function getYtmVisitorData(override) {
     if (typeof override === "string" && override) return override;
     if (_ytmVisitorData) return _ytmVisitorData;
-    var cached = cacheGet(YTM_VISITOR_CACHE_KEY);
+    var cached = readVisitor(YTM_VISITOR_CACHE_KEY);
     if (typeof cached === "string" && cached) {
         _ytmVisitorData = cached;
         return cached;
@@ -16,12 +16,13 @@ function getYtmVisitorData(override) {
 }
 
 function saveYtmVisitorData(json) {
+    if (usingWebSession()) return;
     var vd = json && json.responseContext && json.responseContext.visitorData;
     if (typeof vd !== "string" || !vd) return;
     // Do not overwrite/seed the session visitorData from an empty messageRenderer error page.
     if (collectRenderers(json, "messageRenderer").length) return;
     _ytmVisitorData = vd;
-    cacheSet(YTM_VISITOR_CACHE_KEY, vd, YTM_VISITOR_TTL_MS);
+    saveVisitor(YTM_VISITOR_CACHE_KEY, vd, YTM_VISITOR_TTL_MS);
 }
 
 function ytmContext(visitorData) {
@@ -56,7 +57,7 @@ function ytmRequest(body, endpoint, visitorData) {
     });
     if (!rsp.ok) {
         // 429 and 5xx are the server's; a 4xx means the request/browse id is wrong.
-        var kind = (rsp.status === 429 || rsp.status >= 500) ? ERROR_KIND.NETWORK : ERROR_KIND.UNAVAILABLE;
+        var kind = rsp.status === 401 ? ERROR_KIND.AUTH : (rsp.status === 429 || rsp.status >= 500) ? ERROR_KIND.NETWORK : ERROR_KIND.UNAVAILABLE;
         return { failure: Response.error("Failed to load YouTube Music data (HTTP " + rsp.status + ")", { kind: kind }) };
     }
     var json = safeJsonParse(rsp.text());
@@ -148,8 +149,8 @@ function parsePlaylistPanelVideo(panel) {
     };
     if (artist) card.artist = artist;
     if (parsed.albumInfo && parsed.albumInfo.title) {
-        card.album = parsed.albumInfo.title;
-        if (parsed.albumInfo.id) card.albums = [{ id: parsed.albumInfo.id, title: parsed.albumInfo.title }];
+        card.album = { title: parsed.albumInfo.title };
+        if (parsed.albumInfo.id) card.album.id = parsed.albumInfo.id;
     }
     if (parsed.plays > 0) card.plays = parsed.plays;
     if (extra) card.subtitle = extra;
@@ -409,8 +410,8 @@ function parseResponsiveListItem(item, ranked) {
     };
     if (artist) card.artist = artist;
     if (albumInfo && albumInfo.title) {
-        card.album = albumInfo.title;
-        if (albumInfo.id) card.albums = [{ id: albumInfo.id, title: albumInfo.title }];
+        card.album = { title: albumInfo.title };
+        if (albumInfo.id) card.album.id = albumInfo.id;
     }
     if (plays > 0) card.plays = plays;
     if (extra) card.subtitle = extra;
@@ -453,8 +454,8 @@ function parseYtmTwoRow(item, owner) {
         if (artist) trackCard.artist = artist;
         if (hasOwner) trackCard.artists = artistsOnOwnerPage(trackCard, owner);
         if (parsedTrack.albumInfo && parsedTrack.albumInfo.title) {
-            trackCard.album = parsedTrack.albumInfo.title;
-            if (parsedTrack.albumInfo.id) trackCard.albums = [{ id: parsedTrack.albumInfo.id, title: parsedTrack.albumInfo.title }];
+            trackCard.album = { title: parsedTrack.albumInfo.title };
+            if (parsedTrack.albumInfo.id) trackCard.album.id = parsedTrack.albumInfo.id;
         }
         if (parsedTrack.plays > 0) trackCard.plays = parsedTrack.plays;
         if (trackExtra) trackCard.subtitle = trackExtra;

@@ -6,20 +6,6 @@ const { pass, liveTest, summary } = createTests();
 const { runScript } = require('../../harness/source_harness.js');
 const meta = require('../../../src/streaming/youtube-music/plugin.json').metadata;
 
-// stream.js keeps a link per quality.
-require('../../harness/assert_stream_quality').assertStreamQuality('youtube-music', {
-  id: 'CHw1b_1LVBA',
-  oldKey: 'ytm:st:CHw1b_1LVBA',
-  high: ['Highest', 160000],
-  low: ['Data Saver', 128000],
-  answer: (url) => ({ json: url.includes('/visitor_id') ? { responseContext: { visitorData: 'v' } } : {
-    playabilityStatus: { status: 'OK' },
-    streamingData: { adaptiveFormats: [160000, 128000].map((bitrate) => ({
-      mimeType: 'audio/webm', bitrate, url: `https://rr1.googlevideo.com/videoplayback?expire=4000000000&b=${bitrate}`,
-    })) },
-  } }),
-});
-pass(); // assertStreamQuality prints its own check mark.
 
 const ARTIST = 'UC3muIvzjhubNpJ4Pn_0kCQw';
 const page = (browseId, pageType) => ({ browseEndpoint: {
@@ -82,11 +68,11 @@ pass('regexp takes only YouTube Music links');
   assert.deepStrictEqual(data.sections.map((s) => s.title), ['Top Result', 'Songs', 'Videos', 'Albums', 'Playlists'], 'no podcasts, episodes or profiles');
   const [top, song, clip, album, list] = data.sections.map((s) => s.items[0]);
   assert.strictEqual(top.kind, 'artist');
-  assert.deepStrictEqual(data.sections[0].more, { filter: 'artists' }, 'the only artist still tells which filter lists artists');
+  assert.strictEqual(data.filters.find(f => f.kind === top.kind).input, 'artists');
   assert.strictEqual(song.artist, 'Sơn Tùng M-TP', 'a song under the artist result gets the name');
   assert.strictEqual(song.durationMs, 155000);
   assert.strictEqual(song.plays, 12000000);
-  assert.strictEqual(song.artworkUrl, 'https://yt3.googleusercontent.com/abc=w544-h544-l90-rj', 'large cover on a declared host');
+  assert.strictEqual(song.artworkUrl, 'https://yt3.googleusercontent.com/abc=w544-h544-l90-rj', 'large cover');
   assert.strictEqual(clip.durationMs, 207000, 'missing length comes from the queue');
   assert.deepStrictEqual([album.kind, album.id, album.artist, album.subtitle], ['album', 'MPREb_sky', 'Sơn Tùng M-TP', '2020']);
   assert.deepStrictEqual([list.kind, list.id, list.artist], ['playlist', 'RDCLAK5uy_x', undefined], 'the service is not an artist');
@@ -95,14 +81,14 @@ pass('regexp takes only YouTube Music links');
   const shelf = reply('').contents[0];
   const other = row([[{ text: 'Other' }], [{ text: 'Artist' }]], { navigationEndpoint: page('UCother', 'ARTIST') });
   const two = run('search.js', { query: 'two' }, () => ({ contents: [shelf, other] })).data;
-  assert.deepStrictEqual(two.sections.filter((s) => s.more && s.more.filter === 'artists').map((s) => s.title), ['Artists'], 'one section names a filter');
+  assert.deepStrictEqual(two.sections.filter((s) => s.layout !== 'top' && s.items[0].kind === 'artist').map((s) => s.title), ['Artists'], 'one dedicated artist section');
   const onlySong = { musicCardShelfRenderer: {
     title: { runs: [{ text: 'Song', navigationEndpoint: { watchEndpoint: { videoId: 'fffffffffff' } } }] },
     onTap: { watchEndpoint: { videoId: 'fffffffffff' } }, thumbnail: cover('https://yt3.googleusercontent.com/a=w120-h120'),
     subtitle: { runs: [{ text: 'Song' }, dot, artistRun, dot, { text: '3:00' }] },
   } };
   const one = run('search.js', { query: 'one' }, () => ({ contents: [onlySong] })).data;
-  assert.deepStrictEqual(one.sections.map((s) => [s.title, s.more]), [['Top Result', { filter: 'songs' }]]);
+  assert.deepStrictEqual(one.sections.map((s) => [s.title, s.more]), [['Top Result', undefined]]);
   pass('search groups songs, videos, albums and playlists');
 }
 
@@ -130,7 +116,7 @@ pass('regexp takes only YouTube Music links');
   const first = run('search.js', { query: 'x', filter: 'songs' }, reply, calls).data;
   assert.ok(calls[0].body.params && calls[0].body.query === 'x');
   assert.strictEqual(first.next, 'TOKEN2');
-  assert.deepStrictEqual(first.items[0].albums, [{ id: 'MPREb_run', title: 'Chạy Ngay Đi' }]);
+  assert.deepStrictEqual(first.items[0].album, { id: 'MPREb_run', title: 'Chạy Ngay Đi' });
   const second = run('search.js', { query: 'x', filter: 'songs', next: 'TOKEN2' }, reply, calls).data;
   assert.strictEqual(calls[1].body.continuation, 'TOKEN2');
   assert.strictEqual(second.next, null, 'the same token again ends the paging');
@@ -192,5 +178,43 @@ liveTest('live: search, tabs, genres, album and stream', () => {
   assert.ok(live('album.js', { id: 'MPREb_02D9VvpRQPT' }).data.tracks.length >= 8);
   assert.ok(/^https:\/\/[^/]+\.googlevideo\.com\//.test(live('stream.js', { id: 'qHpE45b4INk' }).data.url));
 });
+
+const fs = require('fs');
+const player = slug => fs.readFileSync(require.resolve('../../../src/streaming/' + slug + '/src/stream.js'), 'utf8');
+assert.strictEqual(player('youtube-music'), player('youtube'), 'YouTube Music plays the same way');
+const { checkSessions, checkRequests } = require('./youtube_sessions');
+checkSessions('youtube-music', 'ytm:');
+pass('quality, expiry, storage quota and signed-in visitor isolation');
+
+checkRequests('youtube-music', (script, input) => {
+  if (script === 'music.lyrics') return [{ videoId: input.id, isAudioOnly: true }, { browseId: 'MPLYtest' }];
+  if (script === 'music.related') return [{
+    videoId: input.id, playlistId: 'RDAMVM' + input.id, isAudioOnly: true, enablePersistentPlaylistPanel: true,
+  }];
+  if (input.next) return [{ continuation: input.next }];
+  if (script === 'music.playlist') return [{ browseId: 'VL' + input.id }];
+  if (input.id) return [{ browseId: input.id }];
+  if (script === 'music.link') return [{ browseId: input.url.split('/').pop() }];
+  if (script === 'music.suggest') return [{ input: input.query }];
+  if (script === 'music.search') {
+    const params = {
+      songs: 'EgWKAQIIAWoSEAUQEBAEEAMQCRAKEBUQDhAR',
+      videos: 'EgWKAQIQAWoSEAUQEBAEEAMQCRAKEBUQDhAR',
+      albums: 'EgWKAQIYAWoSEAUQEBAEEAMQCRAKEBUQDhAR',
+      artists: 'EgWKAQIgAWoSEAUQEBAEEAMQCRAKEBUQDhAR',
+      playlists: 'EgeKAQQoAEABahIQBRAQEAQQAxAJEAoQFRAOEBE%3D',
+    };
+    return [{ query: input.query, ...(input.filter && { params: params[input.filter] }) }];
+  }
+  if (script === 'music.genre') return [input.input
+    ? { browseId: 'FEmusic_moods_and_genres_category', params: input.input }
+    : { browseId: 'FEmusic_moods_and_genres' }];
+  if (input.input === 'discover') return [{ browseId: 'FEmusic_home' }];
+  if (input.input === 'new') return [{ browseId: 'FEmusic_explore' }];
+  if (input.input === 'chart') return [{ browseId: 'VLPL4fGSI1pDJn5kI81J1fYWK5eZRl1zJ5kM' }];
+  const { b, p } = JSON.parse(input.input);
+  return [{ browseId: b, ...(p && { params: p }) }];
+});
+pass('POST bodies match requested IDs, filters and continuation');
 
 summary();

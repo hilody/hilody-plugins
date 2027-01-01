@@ -28,8 +28,8 @@ function execute(input) {
     if (/^OLAK5uy_/.test(id)) {
         // An album shared as a list: its own page has the cover, year and artists.
         var row = parseResponsiveListItem(collectRenderers(wrap.json, "musicResponsiveListItemRenderer")[0], false);
-        var release = row && row.albums && row.albums[0];
-        if (release && !collectRenderers(wrap.json, "musicResponsiveHeaderRenderer").length) {
+        var release = row && row.album;
+        if (release && release.id && !collectRenderers(wrap.json, "musicResponsiveHeaderRenderer").length) {
             return Response.success({
                 kind: "album", id: release.id, title: release.title, artist: row.artist, artists: row.artists,
                 artworkUrl: row.artworkUrl, webUrl: YTM_BASE + "/browse/" + release.id

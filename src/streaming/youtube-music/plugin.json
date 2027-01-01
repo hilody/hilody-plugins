@@ -1,33 +1,25 @@
 {
   "metadata": {
     "name": "YouTube Music",
-    "author": "Hilody Contributors",
+    "author": "hilody",
     "version": 5,
     "apiVersion": 1,
-    "type": "streaming",
     "description": "YouTube Music songs, albums, artists, playlists, charts, moods and genres, radio and lyrics.",
-    "hosts": [
-      "www.youtube.com",
-      "*.ytimg.com",
-      "yt3.googleusercontent.com",
-      "*.googlevideo.com",
-      "music.youtube.com"
-    ],
     "regexp": "^https?:\\/\\/music\\.youtube\\.com\\/(?:watch\\?(?:.*&)?v=[A-Za-z0-9_-]{11}|playlist\\?(?:.*&)?list=[A-Za-z0-9_-]+|channel\\/UC[A-Za-z0-9_-]{22}|browse\\/(?:MPREb_|VL|UC)[A-Za-z0-9_-]+)",
     "webPage": "https://music.youtube.com/"
   },
   "script": {
-    "search": "search.js",
-    "stream": "stream.js",
-    "lyrics": "lyrics.js",
-    "home": "home.js",
-    "genre": "genre.js",
-    "album": "album.js",
-    "playlist": "playlist.js",
-    "artist": "artist.js",
-    "related": "related.js",
-    "autocomplete": "autocomplete.js",
-    "resolve": "resolve.js",
+    "music.search": "search.js",
+    "music.stream": "stream.js",
+    "music.lyrics": "lyrics.js",
+    "music.home": "home.js",
+    "music.genre": "genre.js",
+    "music.album": "album.js",
+    "music.playlist": "playlist.js",
+    "music.artist": "artist.js",
+    "music.related": "related.js",
+    "music.suggest": "autocomplete.js",
+    "music.link": "resolve.js",
     "tab": "tab.js"
   },
   "config": {
