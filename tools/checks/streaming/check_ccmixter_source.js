@@ -112,7 +112,7 @@ test('2. Unit tests: playable audio filtering, URL/avatar/artist sanitization', 
   assert.strictEqual(picked.durationMs, 181000);
   assert.strictEqual(picked.bitrate, 192000);
 
-  // Spaces in URL percent-encoded; tiff & default gif rejected for avatars; undeclared host rejected
+  // Spaces in URL percent-encoded; tiff & default gif rejected for avatars; URLs outside ccMixter rejected
   assert.strictEqual(ctx.sanitizeAvatarUrl('https://ccmixter.org/content/stefsax/Foto 2006-10-18.tiff'), '');
   assert.strictEqual(ctx.sanitizeAvatarUrl('https://ccmixter.org/mixter-files/images/mixter-default.gif'), '');
   assert.strictEqual(ctx.sanitizeAvatarUrl('https://evil.example.com/a.png'), '');
@@ -289,8 +289,6 @@ liveTest('10. stream.js + real HTTP Range (bytes=0-1023) returns 200/206 audio/m
   console.log(`   stream(${trackId}): HTTP ${httpStatus}, ${ctMatch[1].trim()}, bitrate=${stream.bitrate}, url=${stream.url}`);
 });
 
-summary(passed => `\nAll ${passed} ccMixter checks passed with 0 problems.`);
-
 test('no matches return an empty items page without sections', () => {
   const { runScript } = require('../../harness/script_runner');
   const { result } = runScript('streaming/ccmixter', 'search.js', { query: 'zzqx' },
@@ -317,3 +315,5 @@ test('a failed fresh lookup cannot revive the previous stream', () => {
   assert.strictEqual(play(true, offline).result.ok, false);
   assert.strictEqual(play(false, offline).result.ok, false);
 });
+
+summary(passed => `\nAll ${passed} ccMixter checks passed with 0 problems.`);

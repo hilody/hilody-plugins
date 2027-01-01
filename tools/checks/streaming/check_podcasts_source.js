@@ -111,8 +111,6 @@ test('home.js passes the app reader rules and genre.js returns a valid list', ()
   });
 });
 
-summary(passed => `\nAll ${passed} Podcasts tests passed successfully.`);
-
 test('episode URLs may use any HTTPS server but never public HTTP', () => {
   const { runScript } = require('../../harness/script_runner');
   const rows = ['https', 'http'].map((scheme, i) => ({
@@ -134,3 +132,5 @@ test('no matches return an empty items page without sections', () => {
   assert.deepStrictEqual(result.data.items, []);
   assert.strictEqual(result.data.sections, undefined);
 });
+
+summary(passed => `\nAll ${passed} Podcasts tests passed successfully.`);

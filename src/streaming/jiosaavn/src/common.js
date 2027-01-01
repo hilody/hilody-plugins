@@ -201,7 +201,7 @@ function jioGet(callName, extraQueries, opts) {
     return { data: json };
 }
 
-// Storage / Cache helpers (quota-safe < 64 KiB)
+// Short-lived responses and links.
 function cacheGet(key) {
     var store = cacheStorage;
     try {

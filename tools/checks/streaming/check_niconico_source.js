@@ -92,7 +92,7 @@ test('common.js: extractNicoId and snapshot card parser', () => {
   // Snapshot thumbnailUrl stays unchanged (no blind .L append that 404s on older videos)
   assert.strictEqual(card.artworkUrl, 'https://nicovideo.cdn.nimg.jp/thumb.jpg');
 
-  // chooseNicoThumbnail: prefers ogp/player/nHdUrl/largeUrl on declared hosts, skips undeclared hosts
+  // chooseNicoThumbnail: prefers ogp/player/nHdUrl/largeUrl on NicoNico domains, skips other domains
   assert.strictEqual(
     ctx.chooseNicoThumbnail({
       url: 'https://nicovideo.cdn.nimg.jp/thumbnails/31791630/31791630',
@@ -465,8 +465,6 @@ liveTest('search.js filters pass the app reader rules (unfiltered + each chip, 2
   assert.ok(res.filters.length > 0, 'expected search filters');
 });
 
-summary(passed => `\nAll ${passed} unit tests passed for NicoNico Douga!`);
-
 test('no matches return an empty items page without sections', () => {
   const { runScript } = require('../../harness/script_runner');
   const { result } = runScript('streaming/niconico-source', 'search.js', { query: 'zzqx' },
@@ -493,3 +491,5 @@ test('a failed fresh lookup cannot revive the previous stream', () => {
   assert.strictEqual(play(true, offline).result.ok, false);
   assert.strictEqual(play(false, offline).result.ok, false);
 });
+
+summary(passed => `\nAll ${passed} unit tests passed for NicoNico Douga!`);

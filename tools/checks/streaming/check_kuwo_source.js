@@ -560,8 +560,6 @@ liveTest('lyrics.js live: Made-up track id — Kuwo getlyric returns {code:200, 
   assert.strictEqual(bogus.data, null);
 });
 
-summary(passed => `\nAll ${passed} unit tests passed for Kuwo Music!`);
-
 test('no matches return an empty items page without sections', () => {
   const { runScript } = require('../../harness/script_runner');
   const { result } = runScript('streaming/kuwo-source', 'search.js', { query: 'zzqx' },
@@ -595,3 +593,5 @@ test('a failed fresh lookup cannot revive the previous stream', () => {
   assert.strictEqual(play(true, offline).result.ok, false);
   assert.strictEqual(play(false, offline).result.ok, false);
 });
+
+summary(passed => `\nAll ${passed} unit tests passed for Kuwo Music!`);

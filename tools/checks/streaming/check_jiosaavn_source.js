@@ -273,8 +273,6 @@ liveTest('8. Live stream.js (320/160/96 kbps) + real HTTP Range audio check', ()
   }
 }, searchSkip);
 
-summary(passed => `\nAll ${passed} JioSaavn tests passed successfully.`);
-
 test('no matches return an empty items page without sections', () => {
   const { runScript } = require('../../harness/script_runner');
   const { result } = runScript('streaming/jiosaavn', 'search.js', { query: 'zzqx' },
@@ -308,3 +306,5 @@ test('a failed fresh lookup cannot revive the previous stream', () => {
   assert.strictEqual(play(true, offline).result.ok, false);
   assert.strictEqual(play(false, offline).result.ok, false);
 });
+
+summary(passed => `\nAll ${passed} JioSaavn tests passed successfully.`);

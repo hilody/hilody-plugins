@@ -87,8 +87,6 @@ test('home.js passes the app reader rules', () => {
   });
 });
 
-summary(passed => `\nAll ${passed} Frostedsakura Stash tests passed successfully.`);
-
 test('OpenList POST bodies identify the selected folder, song and search', () => {
   const { runScript } = require('../../harness/script_runner');
   for (const c of require('../../fixtures/frostedsakura/contract.json').cases) {
@@ -101,3 +99,5 @@ test('OpenList POST bodies identify the selected folder, song and search', () =>
     else assert.strictEqual(body.path, c.input.id || c.input.input);
   }
 });
+
+summary(passed => `\nAll ${passed} Frostedsakura Stash tests passed successfully.`);

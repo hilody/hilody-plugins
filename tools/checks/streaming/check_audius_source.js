@@ -699,8 +699,6 @@ liveTest('search.js filters pass the app reader rules (unfiltered + each chip, 2
   assert.ok(res.filters.length > 0, 'expected search filters');
 });
 
-summary(passed => `\nAll ${passed} Audius tests passed successfully.`);
-
 test('no matches return an empty items page without sections', () => {
   const { runScript } = require('../../harness/script_runner');
   const { result } = runScript('streaming/audius', 'search.js', { query: 'zzqx' },
@@ -727,3 +725,5 @@ test('a failed fresh lookup cannot revive the previous stream', () => {
   assert.strictEqual(play(true, offline).result.ok, false);
   assert.strictEqual(play(false, offline).result.ok, false);
 });
+
+summary(passed => `\nAll ${passed} Audius tests passed successfully.`);

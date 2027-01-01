@@ -107,3 +107,4 @@ for (const [status, kind] of [[401, 'auth'], [429, 'rateLimited']]) {
   assert.deepStrictEqual(partial.data.sections, all.data.sections.slice(0, 1));
 }
 assert.strictEqual(run('search', query, url => url.includes('/search/album') ? { status: 500 } : empty()).kind, 'server');
+console.log('ok deezer');

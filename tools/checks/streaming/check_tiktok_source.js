@@ -348,8 +348,6 @@ test('home.js passes the app reader rules and genre.js returns a valid list', ()
   });
 });
 
-summary(passed => `\nAll ${passed} TikTok tests passed successfully.`);
-
 test('a failed refresh never replays an expired URL', () => {
   const stored = run('resolve.js', { url: videoUrl }, serve(goodPage)).storage;
   const key = 'tiktok:item:' + SAMPLE_ITEM.id;
@@ -366,3 +364,5 @@ test('a full legacy store can save a profile and reuse it across calls', () => {
   assert.ok(storage['tiktok.profile.v1']);
   assert.strictEqual(open().calls[0].url, first.calls[0].url);
 });
+
+summary(passed => `\nAll ${passed} TikTok tests passed successfully.`);

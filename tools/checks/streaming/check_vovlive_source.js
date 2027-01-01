@@ -272,8 +272,6 @@ liveTest('Live: stream.js + real HTTP Range 200/206 audio/mpeg check', () => {
   console.log(`    stream ${sampleTrackId} -> HTTP ${probe.status} ${probe.contentType} (${data.url})`);
 }, albumSkip);
 
-summary(passed => `\nAll ${passed} VOV Live tests passed successfully.`);
-
 test('paging requests carry the selected channel, album and search type', () => {
   const { runScript } = require('../../harness/script_runner');
   const body = (script, input) => {
@@ -296,3 +294,5 @@ test('no matches return an empty items page without sections', () => {
   assert.deepStrictEqual(result.data.items, []);
   assert.strictEqual(result.data.sections, undefined);
 });
+
+summary(passed => `\nAll ${passed} VOV Live tests passed successfully.`);

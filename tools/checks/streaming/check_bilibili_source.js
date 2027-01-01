@@ -881,8 +881,6 @@ liveTest('search.js filters pass the app reader rules (unfiltered + each chip, 2
   assert.ok(res.filters.length > 0, 'expected search filters');
 });
 
-summary(passed => `\nAll ${passed} Bilibili tests passed successfully.`);
-
 test('the anonymous session survives a cold page cache and a full legacy store', () => {
   const { runScript } = require('../../harness/script_runner');
   const storage = { legacy: 'x'.repeat(65529) };
@@ -928,3 +926,5 @@ test('a failed fresh lookup cannot revive the previous stream', () => {
   assert.strictEqual(play(true, offline).result.ok, false);
   assert.strictEqual(play(false, offline).result.ok, false);
 });
+
+summary(passed => `\nAll ${passed} Bilibili tests passed successfully.`);

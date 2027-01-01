@@ -504,8 +504,6 @@ liveTest('lyrics.js live: Made-up track URL -> error (HTTP 404), never null', ()
   assert.strictEqual(bogus.result.status, 'scriptError', 'made-up Bandcamp track URL must return error');
 });
 
-summary(passed => `\nAll ${passed} unit tests passed for Bandcamp!`);
-
 test('artist lookup posts the requested band number', () => {
   const { runScript } = require('../../harness/script_runner');
   const { calls } = runScript('streaming/bandcamp-source', 'artist.js', { id: '42' },
@@ -547,3 +545,5 @@ test('a failed fresh lookup cannot revive the previous stream', () => {
   assert.strictEqual(play(true, offline).result.ok, false);
   assert.strictEqual(play(false, offline).result.ok, false);
 });
+
+summary(passed => `\nAll ${passed} unit tests passed for Bandcamp!`);

@@ -246,8 +246,6 @@ liveTest('7. Live stream.js + real HTTP Range check (bytes=0-1023) across Archiv
   }
 }, detailSkip);
 
-summary(passed => `\nAll ${passed} Relisten tests passed successfully.`);
-
 test('no matches return an empty items page without sections', () => {
   const { runScript } = require('../../harness/script_runner');
   const { result } = runScript('streaming/relisten', 'search.js', { query: 'zzqx' },
@@ -256,3 +254,5 @@ test('no matches return an empty items page without sections', () => {
   assert.deepStrictEqual(result.data.items, []);
   assert.strictEqual(result.data.sections, undefined);
 });
+
+summary(passed => `\nAll ${passed} Relisten tests passed successfully.`);

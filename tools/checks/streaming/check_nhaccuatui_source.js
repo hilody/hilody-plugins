@@ -775,8 +775,6 @@ liveTest('lyrics.js live: Made-up songKey — NCT lyric endpoint returns code 22
   assert.strictEqual(bogus.data, null);
 });
 
-summary(passed => `\nAll ${passed} tests passed successfully.`);
-
 test('no matches return an empty items page without sections', () => {
   const { runScript } = require('../../harness/script_runner');
   const { result } = runScript('streaming/nhaccuatui-source', 'search.js', { query: 'zzqx' },
@@ -792,3 +790,5 @@ test('a song without lyrics returns null', () => {
     () => ({ json: { code: 224 } }));
   assert.deepStrictEqual(result, { ok: true, data: null });
 });
+
+summary(passed => `\nAll ${passed} tests passed successfully.`);
