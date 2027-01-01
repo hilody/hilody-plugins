@@ -2,6 +2,12 @@
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
+for (const id of ['title=', '../a/b']) {
+  const { runScript } = require('../../harness/script_runner');
+  const { result } = runScript('lyrics/lrclib', 'lyrics.js', { id }, () => assert.fail('invalid ID reached fetch'));
+  assert.strictEqual(result.kind, 'invalidResponse');
+}
+
 
 const DIR = path.join(__dirname, '..', '..', '..', 'src', 'lyrics', 'lrclib');
 const manifest = JSON.parse(fs.readFileSync(path.join(DIR, 'plugin.json'), 'utf8'));

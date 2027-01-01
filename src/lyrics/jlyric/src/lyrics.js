@@ -12,6 +12,7 @@ function execute(input) {
     path = '/' + path;
   }
 
+  if (!/^\/artist\/(?!\.{1,2}\/)[^/?#\\\s]+\/l[0-9a-f]+\.html$/.test(path)) return Response.error('Invalid song ID', { kind: 'invalidResponse' });
   var url = JLYRIC_HOST + path;
   var res = fetch(url, {
     headers: {

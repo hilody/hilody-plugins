@@ -79,7 +79,7 @@ function mapCandidates(candidates) {
 
     var lyricId = c.id != null ? String(c.id).trim() : '';
     var accessKey = c.accesskey != null ? String(c.accesskey).trim() : '';
-    if (lyricId === '' || accessKey === '') continue;
+    if (!validIdentifiers(lyricId, accessKey)) continue;
 
     var id = lyricId + '_' + accessKey;
     if (id.length > 256 || seen[id]) continue;

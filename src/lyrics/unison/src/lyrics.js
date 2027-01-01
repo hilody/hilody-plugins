@@ -9,6 +9,7 @@ function execute(input) {
     return Response.error('Expected a non-empty song ID', { kind: 'invalidResponse' });
   }
   var idStr = id.trim();
+  if (!/^\d+$/.test(idStr)) return Response.error('Invalid song ID', { kind: 'invalidResponse' });
 
   var res = unisonGet('/lyrics/' + encodeURIComponent(idStr));
   if (res.notFound) {

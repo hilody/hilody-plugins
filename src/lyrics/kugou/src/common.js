@@ -24,6 +24,10 @@ var CREDIT = new RegExp(
   '^\\s*(?:(?:written|composed|arranged|arranger|produced|producer|lyrics?|mixed|mastered|recorded|vocals?|guitars?|bass|drums?)\\s*(?:by)?|(?:' +
   CREDIT_ROOTS.join('|') + ')[\u3400-\u9fff]{0,6}|词|曲)\\s*[:：]', 'i');
 
+function validIdentifiers(id, key) {
+  return /^\d{1,32}$/.test(id) && /^[A-Za-z0-9_-]+$/.test(key) && id.length + key.length < 256;
+}
+
 function invalidResponse(why) {
   return Response.error(why, { kind: 'invalidResponse' });
 }

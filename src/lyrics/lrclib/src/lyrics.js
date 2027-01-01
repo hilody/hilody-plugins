@@ -9,6 +9,7 @@ function execute(input) {
     return Response.error('Expected a non-empty song ID', { kind: 'invalidResponse' });
   }
   var idStr = id.trim();
+  if (!/^\d+$/.test(idStr)) return Response.error('Invalid song ID', { kind: 'invalidResponse' });
 
   var res = lrclibGet('/get/' + encodeURIComponent(idStr));
   if (res.notFound) {

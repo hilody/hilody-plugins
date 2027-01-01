@@ -9,7 +9,7 @@ function execute(input) {
     return Response.error('Expected a non-empty song ID', { kind: 'invalidResponse' });
   }
   var slug = id.trim().replace(/^\/+|\/+$/g, '');
-  if (!slug) {
+  if (!/^(?!\.{1,2}(?:\/|$))[^/?#\\\s]+(?:\/(?!\.{1,2}(?:\/|$))[^/?#\\\s]+)+$/.test(slug)) {
     return Response.error('Anime Song Lyrics: missing song slug', { kind: 'invalidResponse' });
   }
 

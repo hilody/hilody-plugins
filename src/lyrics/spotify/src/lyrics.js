@@ -8,6 +8,7 @@ function execute(input) {
   }
 
   var trackId = id.trim();
+  if (!/^[a-zA-Z0-9_-]+$/.test(trackId)) return Response.error('Invalid song ID', { kind: 'invalidResponse' });
   var tokenRes = getSpotifyToken(false);
   if (tokenRes.failure) return tokenRes.failure;
   var token = tokenRes.token;

@@ -3,6 +3,12 @@
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
+for (const id of ['title=', '../a/b']) {
+  const { runScript } = require('../../harness/script_runner');
+  const { result } = runScript('lyrics/spotify', 'lyrics.js', { id }, () => assert.fail('invalid ID reached fetch'));
+  assert.strictEqual(result.kind, 'invalidResponse');
+}
+
 const cp = require('child_process');
 
 const pluginDir = path.join(__dirname, '..', '..', '..', 'src', 'lyrics', 'spotify');

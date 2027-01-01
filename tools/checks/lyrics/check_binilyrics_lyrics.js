@@ -2,6 +2,12 @@
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
+for (const id of ['title=', 'title=%20', 'notitle=x', 'isrc=%ZZ']) {
+  const { runScript } = require('../../harness/script_runner');
+  const { result } = runScript('lyrics/binilyrics', 'lyrics.js', { id }, () => assert.fail('invalid ID reached fetch'));
+  assert.strictEqual(result.kind, 'invalidResponse');
+}
+
 
 const DIR = path.join(__dirname, '..', '..', '..', 'src', 'lyrics', 'binilyrics');
 const FIXTURE_DIR = path.join(__dirname, '..', '..', 'fixtures', 'binilyrics');

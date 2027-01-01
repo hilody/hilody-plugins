@@ -10,15 +10,15 @@ function execute(input) {
     return Response.error('Expected a non-empty song ID', { kind: 'invalidResponse' });
   }
   var idStr = id.trim();
-  var parts = idStr.split('_');
-  if (parts.length < 2) {
+  var separator = idStr.indexOf('_');
+  if (separator < 1) {
     return invalidResponse('the id is not a valid Kugou lyric id');
   }
 
-  var lyricId = parts[0].trim();
-  var accessKey = parts[1].trim();
+  var lyricId = idStr.slice(0, separator);
+  var accessKey = idStr.slice(separator + 1);
 
-  if (!/^\d{1,32}$/.test(lyricId) || !/^[A-Za-z0-9]{1,64}$/.test(accessKey)) {
+  if (!validIdentifiers(lyricId, accessKey)) {
     return invalidResponse('the id contains invalid Kugou lyric identifiers');
   }
 

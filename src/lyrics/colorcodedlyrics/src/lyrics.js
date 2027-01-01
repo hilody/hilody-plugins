@@ -8,6 +8,7 @@ function execute(input) {
   }
 
   var postId = id.trim();
+  if (!/^\d+$/.test(postId)) return Response.error('Invalid song ID', { kind: 'invalidResponse' });
   var url = CCL_HOST + '/wp-json/wp/v2/posts/' + encodeURIComponent(postId);
   var res = fetch(url, {
     headers: {
