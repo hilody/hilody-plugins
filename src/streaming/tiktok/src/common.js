@@ -127,7 +127,12 @@ function readApiProfile() {
             if (typeof localStorage !== "undefined" && localStorage) {
                 localStorage.setItem(TT_PROFILE_KEY, JSON.stringify(profile));
             }
-        } catch (e2) {}
+        } catch (e2) {
+            if (e2.name === "QuotaExceededError") {
+                localStorage.clear();
+                localStorage.setItem(TT_PROFILE_KEY, JSON.stringify(profile));
+            }
+        }
     }
     return profile;
 }
@@ -417,7 +422,7 @@ function buildCompactRecord(item, mediaCookie) {
     };
 }
 
-// The app gives a plugin no cacheStorage, only localStorage with 64 KiB.
+// Preserve recently discovered records across app restarts within 64 KiB.
 function cacheRecord(record) {
     if (!record || !record.id) return;
     var old = safeJsonParse(localStorage.getItem(TT_CACHE_INDEX_KEY));

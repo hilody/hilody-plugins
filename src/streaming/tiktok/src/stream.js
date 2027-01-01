@@ -18,23 +18,20 @@ function execute(input) {
     var now = Date.now();
 
     // `fresh` means the app was refused the last link (403 / 410): ask for a new one.
-    var cachedUrl = rec ? (pref === "video" && rec.videoUrl ? rec.videoUrl : rec.musicUrl) : "";
+    var preferVideo = rec && pref === "video" && rec.videoUrl && (rec.mediaCookie || getUserCookie());
+    var cachedUrl = rec ? (preferVideo ? rec.videoUrl : (rec.musicUrl || rec.videoUrl)) : "";
     var cachedExpiry = cachedUrl ? parseTikTokUrlExpiryMs(cachedUrl) : 0;
     var needsRefresh = !cachedUrl || !!input.fresh || cachedExpiry - now < 5 * 60 * 1000;
-    var failKind = ERROR_KIND.SERVER;
 
     if (needsRefresh) {
         var detailTarget = rec && rec.webUrl ? rec.webUrl : (TT_BASE_URL + "/@tiktok/video/" + id);
         var refreshed = fetchVideoDetail(detailTarget);
         if (refreshed.rec) {
             rec = refreshed.rec;
-        } else {
-            failKind = refreshed.kind || failKind;
+        } else if (!rec || input.fresh || cachedExpiry <= now) {
+            localStorage.removeItem(TT_CACHE_PREFIX + id);
+            return Response.error("Could not load the TikTok video", { kind: refreshed.kind || ERROR_KIND.SERVER });
         }
-    }
-
-    if (!rec || ((input.fresh || (cachedExpiry > 0 && cachedExpiry <= now)) && !refreshed.rec)) {
-        return Response.error("Could not load the TikTok video", { kind: failKind });
     }
 
     var useVideo = pref === "video" && !!rec.videoUrl && !!(rec.mediaCookie || getUserCookie());

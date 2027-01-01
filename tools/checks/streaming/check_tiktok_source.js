@@ -356,3 +356,13 @@ test('a failed refresh never replays an expired URL', () => {
   stored[key] = JSON.stringify({ ...JSON.parse(stored[key]), musicUrl: 'https://v77.tiktokcdn.com/old.m4a?x-expires=1700000000' });
   assert.strictEqual(run('stream.js', { id: SAMPLE_ITEM.id }, () => ({ status: 403 }), stored).result.opts.kind, 'restricted');
 });
+
+test('a full legacy store can save a profile and reuse it across calls', () => {
+  const { runScript } = require('../../harness/script_runner');
+  const storage = { legacy: 'x'.repeat(65529) };
+  const open = () => runScript('streaming/tiktok', 'tab.js', { input: '119' },
+    () => ({ json: { itemList: [] } }), { storage });
+  const first = open();
+  assert.ok(storage['tiktok.profile.v1']);
+  assert.strictEqual(open().calls[0].url, first.calls[0].url);
+});
