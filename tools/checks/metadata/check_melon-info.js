@@ -25,6 +25,11 @@ assert.strictEqual(busy.retryAfterSec, 23);
 assert.strictEqual(run({ text: '<html>blocked</html>' }).kind, 'invalidResponse');
 const row = "<tr><td><a href=\"javascript:melon.play.playSong('26020103',603052340);\">Dear my crazy soulmate</a>\n<a href=\"javascript:melon.link.goArtistDetail('261143');\">아이유</a>\n<a href=\"javascript:melon.link.goArtistDetail('261143');\">아이유</a>\n<a href=\"javascript:melon.link.goAlbumDetail('14535765');\">이&nbsp;별로부터</a></td></tr>";
 const html = '<table class="list-wrap">' + row + row + '</table>';
+const fixtureHtml = require('fs').readFileSync(require('path').resolve(__dirname, '../../../tools/fixtures/melon-info/search-results.html'), 'utf8');
+const fixtureAnswer = run(() => ({ text: fixtureHtml })).data;
+assert.deepStrictEqual(fixtureAnswer.map(item => item.id), ['603052340', '603052341']);
+assert(!fixtureAnswer.some(item => item.id === '999999999'));
+
 
 const related = '<table class="recommendations">' + row.replaceAll('603052340', '999') + '</table>';
 const results = html.replace('"list-wrap"', "'songs list-wrap active'");

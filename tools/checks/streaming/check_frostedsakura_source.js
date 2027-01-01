@@ -56,7 +56,18 @@ test('a search without a match is an empty page, not an error', () => {
     });
     // The app needs a section or an items array.
     assert.strictEqual(res.result.data.items && res.result.data.items.length, 0);
+    assert.strictEqual(Array.isArray(res.result.data.sections), true);
+    assert.strictEqual(res.result.data.sections.length, 0);
   }
+});
+
+test('a non-empty search keeps the section page shape', () => {
+  const res = runScript('search.js', { query: 'rain' }, {
+    pluginSlug: 'frostedsakura',
+    mockFetch: () => ({ status: 200, text: () => JSON.stringify({ code: 200, data: { total: 1, content: [{ name: 'rain.mp3', type: 3, parent: '/Archive' }] } }) }),
+  });
+  assert.strictEqual(res.result.status, 'ok');
+  assert.strictEqual(res.result.data.sections[0].items[0].title, 'rain.mp3');
 });
 
 test('home.js passes the app reader rules', () => {
