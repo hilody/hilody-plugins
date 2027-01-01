@@ -15,7 +15,7 @@
   {"reader":"music.search","name":"both empty","input":null,"output":{"sections":[],"items":[]},"accept":false,"drops":false},
   {"reader":"music.search","name":"neither","input":null,"output":{"next":null},"accept":false,"drops":false},
   {"reader":"tab","name":"sections and items on a page","input":null,"output":{"sections":[{"title":"S","items":[{"id":"t1","title":"T"}]}],"items":[{"id":"t1","title":"T"}]},"accept":false,"drops":false},
-  {"reader":"music.search","name":"more with a script","input":null,"output":{"sections":[{"title":"S","items":[{"id":"t1","title":"T"}],"more":{"script":"tab","input":"x"}}]},"accept":true,"drops":false},
+  {"reader":"music.search","name":"more with a script","input":null,"output":{"sections":[{"title":"S","items":[{"id":"t1","title":"T"}],"more":{"script":"tab","input":"x"}}]},"accept":true,"drops":true},
   {"reader":"music.search","name":"more with a filter","input":null,"output":{"sections":[{"title":"S","items":[{"id":"t1","title":"T"}],"more":{"filter":"songs"}}]},"accept":false,"drops":false},
   {"reader":"tab","name":"more with a filter on a page","input":null,"output":{"sections":[{"title":"S","items":[{"id":"t1","title":"T"}],"more":{"filter":"songs"}}]},"accept":false,"drops":false},
   {"reader":"tab","name":"more naming a script of the app","input":null,"output":{"sections":[{"title":"S","items":[{"id":"t1","title":"T"}],"more":{"script":"music.stream"}}]},"accept":true,"drops":true},

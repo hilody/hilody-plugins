@@ -557,6 +557,7 @@ function checkSections(sections, ctx, lazy) {
     if (isSet(section.more)) {
       const old = moreShapeProblem(section.more);
       if (old) ctx.out.refused.push(`${where}: ${old}`);
+      else if (!lazy) ctx.out.dropped.push(`${where}: the app reads no "more" on music.search`);
       else if (!isObject(section.more) || !isCall(ctx.manifest, section.more)) ctx.out.dropped.push(`${where}: "more" needs a "script" of your own and a string "input"`);
     }
     if (!Array.isArray(section.items)) {
