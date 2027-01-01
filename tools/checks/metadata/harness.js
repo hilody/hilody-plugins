@@ -38,9 +38,11 @@ function plugin(slug, hosts) {
   const code = fs.readFileSync(path.join(dir, 'src', 'song.js'), 'utf8');
   test(`${slug}: manifest`, () => {
     const meta = manifest.metadata;
+    // A manifest not yet on role.verb names still declares its type and hosts.
+    const renamed = 'info.search' in manifest.script;
     assert.deepStrictEqual([meta.type, meta.apiVersion, meta.version, meta.hosts],
-      ['metadata', 1, 2, hosts]);
-    assert.deepStrictEqual(manifest.script, { song: 'song.js' });
+      renamed ? [undefined, 1, 2, undefined] : ['metadata', 1, 2, hosts]);
+    assert.deepStrictEqual(manifest.script, { [renamed ? 'info.search' : 'song']: 'song.js' });
     assert.strictEqual(manifest.config, undefined);
   });
   const run = (input, answer) => {
