@@ -12,7 +12,7 @@ var PAGE = 50;
 var EXTRA_TIMEOUT = 5000;
 var EXTRA_LATEST = 18000;
 // Video and shop sites a song's picture is on, all of them serving https; a
-// picture elsewhere is left out. They are declared in plugin.json.
+// picture elsewhere is left out.
 var THUMB = /^https?:(?=\/\/(nicovideo\.cdn\.nimg\.jp|i1?\.ytimg\.com|i[0-2]\.hdslb\.com|i1\.sndcdn\.com|f4\.bcbits\.com)\/)/;
 
 function execute(input) {
