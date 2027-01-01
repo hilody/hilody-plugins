@@ -726,6 +726,19 @@
       ],
       "config": null,
       "error": "network"
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "1234"
+      },
+      "error": "auth",
+      "fake": [
+        {
+          "url": "convert_url&rid=1234",
+          "status": 401
+        }
+      ]
     }
   ]
 }

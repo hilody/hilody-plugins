@@ -56,6 +56,7 @@ function kuwoGet(url, headers) {
 
     if (!res.ok) {
         var msg = "Kuwo Music HTTP " + res.status;
+        if (res.status === 401) return { failure: Response.error(msg, { kind: ERROR_KIND.AUTH }) };
         if (res.status === 429) {
             return { failure: Response.error(msg, { kind: ERROR_KIND.NETWORK, retryAfterSec: 5 }) };
         }
