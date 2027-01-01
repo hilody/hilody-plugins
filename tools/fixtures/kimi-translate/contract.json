@@ -12,7 +12,12 @@
           "hello",
           "good night"
         ],
-        "to": "vi"
+        "to": "vi",
+        "song": {
+          "lyrics": "hello\ngood night",
+          "title": "",
+          "artist": ""
+        }
       },
       "fake": [
         {
@@ -37,7 +42,11 @@
         "lines": [
           "사랑해"
         ],
-        "from": "ko"
+        "from": "ko",
+        "ruby": false,
+        "song": {
+          "lyrics": "사랑해"
+        }
       },
       "fake": [
         {
@@ -63,7 +72,12 @@
           "hello",
           "good night"
         ],
-        "to": "vi"
+        "to": "vi",
+        "song": {
+          "lyrics": "hello\ngood night",
+          "title": "",
+          "artist": ""
+        }
       },
       "fake": [
         {
@@ -85,7 +99,12 @@
           "hello",
           "good night"
         ],
-        "to": "vi"
+        "to": "vi",
+        "song": {
+          "lyrics": "hello\ngood night",
+          "title": "",
+          "artist": ""
+        }
       },
       "fake": [
         {
@@ -107,7 +126,12 @@
           "hello",
           "good night"
         ],
-        "to": "vi"
+        "to": "vi",
+        "song": {
+          "lyrics": "hello\ngood night",
+          "title": "",
+          "artist": ""
+        }
       },
       "fake": [
         {
@@ -129,7 +153,12 @@
           "hello",
           "good night"
         ],
-        "to": "vi"
+        "to": "vi",
+        "song": {
+          "lyrics": "hello\ngood night",
+          "title": "",
+          "artist": ""
+        }
       },
       "fake": [
         {
@@ -151,7 +180,12 @@
           "hello",
           "good night"
         ],
-        "to": "vi"
+        "to": "vi",
+        "song": {
+          "lyrics": "hello\ngood night",
+          "title": "",
+          "artist": ""
+        }
       },
       "fake": [
         {
@@ -173,7 +207,12 @@
           "hello",
           "good night"
         ],
-        "to": "vi"
+        "to": "vi",
+        "song": {
+          "lyrics": "hello\ngood night",
+          "title": "",
+          "artist": ""
+        }
       },
       "fake": [
         {
