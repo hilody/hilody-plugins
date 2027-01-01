@@ -41,7 +41,7 @@ A script is named `role.verb`, and the names say what the plugin is. There is no
 | the lyrics script takes the id, a string | it takes `{ "id": "…" }`, like `music.lyrics` |
 | `home` may answer with one page | `music.home` answers with tabs only: one page is one tab |
 | a page has `sections` or `items` (`sections` wins) | send exactly one of the two |
-| `more: { filter }` on a search section | give the filter a `kind`; `more` is `{ script, input }` |
+| `more: { filter }` on a search section | give the filter a `kind`; `more` is `{ script, input }`, on pages only, not on `music.search` |
 | `album` is a string, or `albums[0]` | `album: { id?, title }` |
 | a flat detail answer, or `items` for its tracks | `{ info, tracks?, sections?, next? }`; no `info` on later pages, no `kind` or `id` in `info` |
 | ids of 200, links of 2000 | ids 256 code points, links 2048 characters, a song up to 24 h |
