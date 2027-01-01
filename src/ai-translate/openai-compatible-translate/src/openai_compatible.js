@@ -9,6 +9,11 @@ function normalizeBaseUrl(url) {
     .replace(/\s+/g, '')
     .replace(/\/+$/, '');
   if (!value) return DEFAULT_BASE_URL;
+  // A base URL may contain a query for the user's server, but the API path
+  // must be appended to the path, never after a query or fragment.
+  var cut = value.search(/[?#]/);
+  if (cut !== -1) value = value.slice(0, cut).replace(/\/+$/, '');
+  if (!value) return DEFAULT_BASE_URL;
 
   // Pasting the full chat path is common; remove it.
   value = value.replace(/\/chat\/completions$/i, '').replace(/\/+$/, '');
