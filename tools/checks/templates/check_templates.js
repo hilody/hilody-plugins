@@ -24,6 +24,12 @@ const TEMPLATES = path.join(SKILL, 'templates');
 const template = (name) => path.join(TEMPLATES, name);
 
 // --- the app's verdicts ------------------------------------------------------
+//
+// The two files are the verdicts of the app at that commit and are never edited
+// here. SUPERSEDED names the cases the contract now answers the other way; each
+// has to keep disagreeing, so a stale name fails too. Replace both files and
+// clear the list when the app ships its own copies of the new contract.
+const SUPERSEDED = require('./superseded_verdicts.js');
 
 const appCommit = fs.readFileSync(path.join(__dirname, '..', '..', 'app-commit.txt'), 'utf8').trim().slice(0, 9);
 const verdicts = require('./manifest_verdicts.json');
@@ -36,7 +42,7 @@ const wrong = verdicts.cases.filter((c) => {
   }
   return accept !== c.accept;
 });
-assert.deepStrictEqual(wrong.map((c) => c.name), [], 'check.js disagrees with the app');
+assert.deepStrictEqual(wrong.map((c) => c.name).sort(), Object.keys(SUPERSEDED.manifest).sort(), 'check.js disagrees with the app');
 
 // result_verdicts.json: script outputs with the verdict of the app's own reader
 // ("accept", and "drops" when it left a part out).
@@ -59,7 +65,7 @@ const disagree = results.cases.filter((c) => {
   const checkDrops = c.drops || /artworkUrl|webUrl|^picture /.test(c.name);
   return accept !== c.accept || (checkDrops && c.drops !== !!out.dropped.length);
 });
-assert.deepStrictEqual(disagree.map((c) => `${c.reader}: ${c.name}`), [], 'run.js disagrees with the app');
+assert.deepStrictEqual(disagree.map((c) => `${c.reader}: ${c.name}`).sort(), Object.keys(SUPERSEDED.results).sort(), 'run.js disagrees with the app');
 
 // --- every template is clean --------------------------------------------------
 

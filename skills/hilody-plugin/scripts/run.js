@@ -27,7 +27,7 @@ const path = require('path');
 const vm = require('vm');
 const { execFileSync } = require('child_process');
 const {
-  readPackage, valueFits, networkUrl, mediaUrl, localHost, cleanText, Refused,
+  readPackage, valueFits, networkUrl, mediaUrl, localHost, cleanText, Refused, MAX_ID, MAX_LINK, MAX_DURATION_MS,
 } = require('./check.js');
 
 const MIB = 1024 * 1024;
@@ -442,8 +442,8 @@ function cardProblem(card) {
   if (!isObject(card)) return 'a card must be an object';
   if (isSet(card.kind) && !['track', 'album', 'playlist', 'artist'].includes(card.kind)) return `unknown kind "${card.kind}"`;
   const id = card.id;
-  if (typeof id !== 'string' || !within(id, 1, 200) || /\p{Cc}/u.test(id) || id === '.' || id === '..'
-    || id.includes('://') || id.startsWith('//') || !id.isWellFormed()) return 'bad "id" (1 to 200 characters, not a URL)';
+  if (typeof id !== 'string' || !within(id, 1, MAX_ID) || /\p{Cc}/u.test(id) || id === '.' || id === '..'
+    || id.includes('://') || id.startsWith('//') || !id.isWellFormed()) return `bad "id" (1 to ${MAX_ID} characters, not a URL)`;
   if (!within(clean(card.title), 1, 300)) return '"title" must be 1 to 300 characters';
   return null;
 }
@@ -454,12 +454,12 @@ function cardFields(card, where, host, out) {
   for (const [name, max] of [['subtitle', 300], ['artist', 200]]) {
     if (isSet(card[name]) && (typeof card[name] !== 'string' || runes(clean(card[name])) > max)) drop(`"${name}" is ignored (not a string of at most ${max})`);
   }
-  if (isSet(card.durationMs) && !isWhole(card.durationMs, 1, 86400000)) drop('"durationMs" is ignored (whole milliseconds, 24 h at most)');
+  if (isSet(card.durationMs) && !isWhole(card.durationMs, 1, MAX_DURATION_MS)) drop('"durationMs" is ignored (whole milliseconds, 24 h at most)');
   for (const name of ['artworkUrl', 'webUrl']) {
     if (!isSet(card[name]) || card[name] === '') continue;
     if (name === 'artworkUrl') {
       if (!mediaUrl(card[name], true)) drop('"artworkUrl" is ignored (printable ASCII, no user info, http only locally)');
-    } else if (!webLink(card[name], 2000)) drop('"webUrl" is ignored (https, no port, printable ASCII)');
+    } else if (!webLink(card[name], MAX_LINK)) drop('"webUrl" is ignored (https, no port, printable ASCII)');
   }
 }
 
@@ -587,7 +587,7 @@ function checkLyricsSearch(data, ctx) {
     }
     const id = item.id;
     let problem = null;
-    if (typeof id !== 'string' || !id.trim() || runes(id) > 256 || /[\x00-\x1f\x7f]/.test(id)) problem = '"id" must be a string of 1 to 256 characters';
+    if (typeof id !== 'string' || !id.trim() || runes(id) > MAX_ID || /[\x00-\x1f\x7f]/.test(id)) problem = `"id" must be a string of 1 to ${MAX_ID} characters`;
     else if (!within(label(item.title), 1, 512)) problem = '"title" must be 1 to 512 characters';
     else if (!within(label(item.artist), 1, 512)) problem = '"artist" must be 1 to 512 characters';
     else if (isSet(item.album) && typeof item.album !== 'string') problem = '"album" must be a string';
@@ -595,7 +595,13 @@ function checkLyricsSearch(data, ctx) {
     else if (isSet(item.lyrics) && (typeof item.lyrics !== 'string' || Buffer.byteLength(item.lyrics) > MIB)) problem = '"lyrics" must be a string of at most 1 MiB';
     else if (seen.has(id)) problem = '"id" repeats an earlier result';
     if (problem) drop(problem);
-    else seen.add(id);
+    else {
+      seen.add(id);
+      if (item.durationMs > MAX_DURATION_MS) drop('"durationMs" is ignored (24 h at most)');
+      if (isSet(item.artworkUrl) && item.artworkUrl !== '' && !mediaUrl(item.artworkUrl, true)) {
+        drop('"artworkUrl" is ignored (printable ASCII, no user info, http only locally)');
+      }
+    }
   }
   if (!data.length) ctx.empty = true;
   else if (!seen.size) out.refused.push('no result is valid');
@@ -766,8 +772,8 @@ function checkSongs(data, ctx, json) {
     const drop = (why) => out.dropped.push(`${where}: ${why}`);
     if (!isObject(song)) {
       drop('not an object');
-    } else if (typeof song.id !== 'string' || !within(song.id, 1, 256) || /[\p{Cc}\p{Cf}\u2028\u2029]/u.test(song.id) || !song.id.isWellFormed()) {
-      drop('"id" must be 1 to 256 visible characters');
+    } else if (typeof song.id !== 'string' || !within(song.id, 1, MAX_ID) || /[\p{Cc}\p{Cf}\u2028\u2029]/u.test(song.id) || !song.id.isWellFormed()) {
+      drop(`"id" must be 1 to ${MAX_ID} visible characters`);
     } else if (!within(text(song.title), 1, 300) || !names(song.artists)) {
       drop('needs "title" and 1 to 20 "artists" of 1 to 300 characters');
     } else if (tooLong(text(song.title), song.artists)) {
@@ -790,10 +796,10 @@ function checkSongs(data, ctx, json) {
 /** The parts of a kept candidate the app drops one by one. */
 function songExtras(song, where, host, out, { text, names, tooLong }) {
   const drop = (why) => out.dropped.push(`${where}: ${why}`);
-  if (isSet(song.durationMs) && !isWhole(song.durationMs, 1, 86399999)) drop('"durationMs" is ignored');
+  if (isSet(song.durationMs) && !isWhole(song.durationMs, 1, MAX_DURATION_MS)) drop('"durationMs" is ignored');
   const picture = (url, name) => {
     if (!isSet(url)) return;
-    if (typeof url !== 'string' || url.length > 2048 || networkUrl(url)?.protocol !== 'https:') {
+    if (typeof url !== 'string' || url.length > MAX_LINK || networkUrl(url)?.protocol !== 'https:') {
       drop(name + ' is not shown (https without user info required)');
     }
   };

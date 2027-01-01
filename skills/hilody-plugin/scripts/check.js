@@ -28,6 +28,10 @@ const LIMITS = {
   icon: 64 * KIB,
   iconSide: 256,
 };
+// The limits shared by every reader, in code points, characters and milliseconds.
+const MAX_ID = 256;
+const MAX_LINK = 2048;
+const MAX_DURATION_MS = 24 * 60 * 60 * 1000;
 const KINDS = {
   lyrics: ['search', 'lyrics'],
   translate: ['translate'],
@@ -197,13 +201,13 @@ function parseUrl([value, scheme, authority, rest]) {
 }
 
 function mediaUrl(value, artwork = false) {
-  if (artwork && (typeof value !== 'string' || value.length > 2000 || !/^[\x21-\x7e]+$/.test(value))) return null;
+  if (artwork && (typeof value !== 'string' || value.length > MAX_LINK || !/^[\x21-\x7e]+$/.test(value))) return null;
   const u = networkUrl(value);
   return u && (u.protocol === 'https:' || localHost(u.hostname)) ? u : null;
 }
 
 function webPageFits(value) {
-  if (typeof value !== 'string' || value.length > 2000 || value.includes('\\')) return false;
+  if (typeof value !== 'string' || value.length > MAX_LINK || value.includes('\\')) return false;
   const authority = /^https:\/\/([^/?#]+)/i.exec(value)?.[1].toLowerCase();
   return !!authority && !publicHostProblem(authority);
 }
@@ -936,7 +940,7 @@ function check(target) {
 }
 
 module.exports = {
-  check, parseManifest, readPackage, valueFits, localAddress, localHost, networkUrl, mediaUrl, webPageFits, publicHostProblem, urlFits, cleanText, lex, Refused, Dbl,
+  check, parseManifest, readPackage, valueFits, localAddress, localHost, networkUrl, mediaUrl, webPageFits, publicHostProblem, urlFits, cleanText, lex, Refused, Dbl, MAX_ID, MAX_LINK, MAX_DURATION_MS,
 };
 
 if (require.main === module) {

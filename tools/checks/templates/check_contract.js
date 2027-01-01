@@ -8,6 +8,7 @@ const path = require('path');
 
 const SCRIPTS = path.join(__dirname, '..', '..', '..', 'skills', 'hilody-plugin', 'scripts');
 const { run, createCacheStorage } = require(path.join(SCRIPTS, 'run.js'));
+const { webPageFits } = require(path.join(SCRIPTS, 'check.js'));
 
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'hilody-contract-'));
 process.on('exit', () => fs.rmSync(temp, { recursive: true, force: true }));
@@ -66,6 +67,39 @@ const SOURCE = {
   const unknown = script(SOURCE, 'search', `return Response.error('x', { kind: 'vip' });`, { query: 'q' });
   assert.strictEqual(unknown.error.kind, 'server');
   assert.match(unknown.dropped.join(), /"vip" is unknown/);
+}
+
+// --- the shared limits ------------------------------------------------------------
+
+{
+  const link = (length) => 'https://site.com/' + 'a'.repeat(length - 'https://site.com/'.length);
+  assert.ok(webPageFits(link(2048)));
+  assert.ok(!webPageFits(link(2049)));
+
+  const cards = (card) => script(SOURCE, 'search', `return Response.success({ items: [${JSON.stringify(card)}] });`, { query: 'q' });
+  const kept = (card) => assert.deepStrictEqual(cards(card).dropped, [], JSON.stringify(card).slice(0, 80));
+  const left = (card) => assert.strictEqual(cards(card).dropped.length, 1, JSON.stringify(card).slice(0, 80));
+  const card = { id: '1', title: 'T' };
+  kept({ ...card, id: 'a'.repeat(256) });
+  left({ ...card, id: 'a'.repeat(257) });
+  kept({ ...card, webUrl: link(2048), artworkUrl: link(2048), durationMs: 86400000 });
+  left({ ...card, webUrl: link(2049) });
+  left({ ...card, artworkUrl: link(2049) });
+  left({ ...card, durationMs: 86400001 });
+
+  const lyrics = { metadata: { ...SOURCE.metadata, type: 'lyrics' }, script: { search: 's.js', lyrics: 's.js' } };
+  const found = (more) => script(lyrics, 'search',
+    `return Response.success([${JSON.stringify({ id: '1', title: 'T', artist: 'A', ...more })}]);`, { text: 'q' }).dropped.join();
+  assert.strictEqual(found({ durationMs: 86400000, artworkUrl: link(2048) }), '');
+  assert.match(found({ durationMs: 86400001 }), /durationMs/);
+  assert.match(found({ artworkUrl: 'http://site.com/a' }), /artworkUrl/);
+
+  const info = { metadata: { ...SOURCE.metadata, type: 'metadata' }, script: { song: 's.js' } };
+  const song = (more) => script(info, 'song',
+    `return Response.success([${JSON.stringify({ id: '1', title: 'T', artists: ['A'], ...more })}]);`).dropped.join();
+  assert.strictEqual(song({ durationMs: 86400000, artworkUrl: link(2048) }), '');
+  assert.match(song({ durationMs: 86400001 }), /durationMs/);
+  assert.match(song({ artworkUrl: link(2049) }), /artworkUrl/);
 }
 
 console.log('ok contract');
