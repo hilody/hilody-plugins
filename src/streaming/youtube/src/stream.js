@@ -30,7 +30,8 @@ function selectBestAudioFormat(formats, preferLowQuality) {
 }
 
 // A new anonymous visitor; the watch page has one too, in a far larger answer.
-function newVisitor() {
+function newVisitor(budget) {
+    budget.left--;
     var rsp = fetch(YT_BASE + "/youtubei/v1/visitor_id?prettyPrint=false", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -39,14 +40,16 @@ function newVisitor() {
     var json = safeJsonParse(rsp.text());
     var visitor = json && json.responseContext && json.responseContext.visitorData;
     if (visitor) return visitor;
+    budget.left--;
     var page = fetch(YT_BASE + "/embed/jNQXAC9IVRw", { headers: buildPreferredHeaders() });
     return extractWebClientConfigFromHtml(page.text()).visitorData;
 }
 
 // Whether YouTube refuses the end of this audio.
-function isRefused(found) {
+function isRefused(found, budget) {
     var size = Number(found.format.contentLength) || 0;
     if (size < 2) return false;
+    budget.left--;
     var rsp = fetch(found.format.url, {
         headers: { "User-Agent": found.client.userAgent, "Range": "bytes=" + (size - 2) + "-" + (size - 1) }
     });
@@ -54,14 +57,15 @@ function isRefused(found) {
 }
 
 // The best audio of the first client that has one: { format, client } or { message, kind }.
-function findAudio(videoId, visitor, preferLow) {
+function findAudio(videoId, visitor, preferLow, budget) {
     function failure(message, kind) {
         return { message: message, kind: kind };
     }
     var clients = [VISIONOS_CLIENT, ANDROID_VR_CLIENT, ANDROID_LEGACY_CLIENT];
     var lastError = null;
 
-    for (var c = 0; c < clients.length; c++) {
+    for (var c = 0; c < clients.length && budget.left >= 2; c++) {
+        budget.left--; // player, reserving one more for Range
         var client = clients[c];
         var playerResult = postPlayer(videoId, { visitorData: visitor }, client);
         var playerJson = playerResult.json || {};
@@ -157,41 +161,36 @@ function execute(input) {
     // YouTube refuses the audio of about one anonymous visitor in four, whatever the
     // song, only past its first bytes: check the link and go on with another visitor.
     // A visitor that works is kept.
+    var budget = { left: 10 };
     var found = null;
     var refused = false;
     var visitor = isFresh ? "" : readVisitor("visitor");
-    for (var attempt = 0; attempt < 3; attempt++) {
-        try {
-            if (!visitor) visitor = newVisitor();
-            var answer = findAudio(videoId, visitor, preferLow);
-            if (answer.message) {
-                if (/robot|not a bot/i.test(answer.message) && attempt < 2) {
-                    visitor = "";
-                    continue;
-                }
-                if (!found) return fail(answer.message, answer.kind);
-                break;
+    // A new visitor may need both the POST and the embed page before player + Range.
+    for (var attempt = 0; attempt < 3 && budget.left >= (visitor ? 2 : 4); attempt++) {
+        if (!visitor) visitor = newVisitor(budget);
+        var answer = findAudio(videoId, visitor, preferLow, budget);
+        if (answer.message) {
+            if (/robot|not a bot/i.test(answer.message) && attempt < 2 && budget.left >= 4) {
+                visitor = "";
+                continue;
             }
-            found = answer;
-            refused = true; // until the check has answered
-            refused = isRefused(found);
-            if (refused) found = null;
+            return fail(answer.message, answer.kind);
+        }
+        found = answer;
+        try {
+            refused = isRefused(found, budget);
         } catch (e) {
-            if (!found) throw e;
+            // An inconclusive probe still leaves a usable candidate for immediate playback.
+            refused = true;
             break;
         }
         if (!refused) break;
+        found = null;
         visitor = "";
-    }
-    // Refused each time: the app is refused the last link too, and asks again.
-    if (!found) {
         if (!usingWebSession()) localStorage.removeItem(CACHE_PREFIX + "visitor");
-        return fail("No playable audio stream found after refused links", ERROR_KIND.UNAVAILABLE);
     }
-    if (!usingWebSession()) {
-        if (refused) localStorage.removeItem(CACHE_PREFIX + "visitor");
-        else saveVisitor("visitor", visitor, 6 * 60 * 60 * 1000);
-    }
+    if (!found) return fail("No playable audio stream found after refused links", ERROR_KIND.UNAVAILABLE);
+    if (!refused && !usingWebSession()) saveVisitor("visitor", visitor, 6 * 60 * 60 * 1000);
     var chosenFormat = found.format;
     var chosenClient = found.client;
 

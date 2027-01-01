@@ -22,6 +22,23 @@ function checkSessions(slug, prefix) {
     assert.strictEqual(got.calls.length, target === '28' ? 4 : 5);
     assert.strictEqual(got.calls.at(-1).options.headers.Range, 'bytes=98-99');
   }
+  const missing = fresh(url => {
+    if (url.includes('/visitor_id')) return { json: {} };
+    if (url.includes('/embed/')) return { text: '{"VISITOR_DATA":"fallback"}' };
+    if (url.includes('/player')) return audio;
+    return { status: 403 };
+  });
+  assert.strictEqual(missing.calls.length, 8, 'F2 reserve a complete round after embed');
+  assert.strictEqual(missing.result.kind, 'unavailable');
+  let players = 0;
+  const probe = fresh(url => {
+    if (url.includes('/visitor_id')) return visitor;
+    if (url.includes('/player')) return ++players % 3 ? { json: {} } : audio;
+    if (players === 3) return { status: 410 };
+    throw new Error('Range timeout');
+  });
+  assert.strictEqual(probe.calls.length, 10);
+  assert.ok(probe.result.ok, 'F2 keep the last unrefused link on probe timeout');
   const oldKey = prefix + 'st:' + id;
   const old = JSON.stringify({ e: 4e12, v: { url: 'https://old', bitrate: 1, expiresAtMs: 4e12 } });
   const cacheStorage = createCacheStorage({ [oldKey]: old });
