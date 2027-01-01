@@ -58,6 +58,22 @@ function pluginDirForSlug(slug) {
   throw new Error(`plugin not found in src/<type>/: ${slug}`);
 }
 
+// As in the app: the saved value, else the manifest default, with its JSON type, fresh on each read.
+// shortcut: a saved value that does not fit its field is passed on (the app reads null);
+// check the fit here when a test needs that.
+function createLocalConfig(pluginDir, config) {
+  const manifestPath = path.join(pluginDir, 'plugin.json');
+  const fields = (pluginDir && JSON.parse(fs.readFileSync(manifestPath, 'utf8')).config) || {};
+  const own = (object, key) => (Object.prototype.hasOwnProperty.call(object, key) ? object[key] : undefined);
+  return {
+    getItem: (key) => {
+      const k = String(key);
+      const value = own(config, k) ?? own(fields, k)?.default ?? null;
+      return JSON.parse(JSON.stringify(value));
+    },
+  };
+}
+
 function createHostEnvironment(options = {}) {
   const {
     pluginSlug = '',
@@ -121,19 +137,7 @@ function createHostEnvironment(options = {}) {
     return res;
   };
 
-  // As in the app: the saved value, else the manifest default, with its JSON type, fresh on each read.
-  // shortcut: a saved value that does not fit its field is passed on (the app reads null);
-  // check the fit here when a test needs that.
-  const manifestPath = path.join(pluginDir, 'plugin.json');
-  const fields = (pluginDir && JSON.parse(fs.readFileSync(manifestPath, 'utf8')).config) || {};
-  const own = (object, key) => (Object.prototype.hasOwnProperty.call(object, key) ? object[key] : undefined);
-  const localConfig = {
-    getItem: (key) => {
-      const k = String(key);
-      const value = own(config, k) ?? own(fields, k)?.default ?? null;
-      return JSON.parse(JSON.stringify(value));
-    },
-  };
+  const localConfig = createLocalConfig(pluginDir, config);
 
   const storageMap = { ...initialStorage };
   const localStorage = {
@@ -452,6 +456,7 @@ function runScript(scriptName, input, options = {}) {
 }
 
 module.exports = {
+  createLocalConfig,
   createHostEnvironment,
   runScript,
   calculateStorageBytes,

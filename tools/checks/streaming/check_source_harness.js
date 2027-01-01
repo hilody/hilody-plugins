@@ -50,4 +50,10 @@ try {
   cp.spawnSync = real;
 }
 assert.strictEqual(curlArgs[curlArgs.indexOf('--resolve') + 1], 'nas.lan:8096:10.1.2.3');
+for (const name of ['audius', 'soundcloud']) {
+  const { createHostEnvironment: create } = require(`../../harness/${name}_harness`);
+  const { localConfig } = create({ config: { explicit: true, mirrors: ['a'] } });
+  assert.strictEqual(localConfig.getItem('explicit'), true);
+  assert.deepStrictEqual(localConfig.getItem('mirrors'), ['a']);
+}
 console.log('ok source harness');
