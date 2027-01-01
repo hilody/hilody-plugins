@@ -89,7 +89,7 @@ function resolveScript(manifest, name) {
     key = keys[0];
   }
   // Names with a dot are the app's, and so are their files.
-  if (key.includes('.') || Object.keys(scripts).some((k) => k.includes('.') && scripts[k] === scripts[key])) return null;
+  if (Object.keys(scripts).some((k) => k.includes('.') && scripts[k] === scripts[key])) return null;
   return key;
 }
 

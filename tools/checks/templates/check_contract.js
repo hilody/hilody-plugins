@@ -27,6 +27,10 @@ for (const c of require('./contract_manifest_verdicts.json').cases) {
   assert.deepStrictEqual([!!manifest, manifest ? manifest.kind : undefined], [c.accept, c.kind], c.name);
 }
 
+// No dotted name at all is a broken file, not one for a newer app.
+assert.throws(() => parseManifest(JSON.stringify({ metadata: { apiVersion: 1, name: 'N', version: 1 }, script: { search: 's.js' } })),
+  { place: 'script', message: /role\.verb/ });
+
 // `features` is read before anything else: the rest may be of a shape this version has never seen.
 assert.throws(() => parseManifest(JSON.stringify({
   metadata: { apiVersion: 1, features: ['x'] }, script: { 'tool.x': 's.js' }, config: { a: { mode: 'new' } },

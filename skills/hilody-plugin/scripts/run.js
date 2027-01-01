@@ -502,7 +502,7 @@ function scriptRef(manifest, name) {
     [key] = keys;
   }
   // Names with a dot are the app's, and so are their files.
-  return !key.includes('.') && !Object.keys(scripts).some((k) => k.includes('.') && scripts[k] === scripts[key]);
+  return !Object.keys(scripts).some((k) => k.includes('.') && scripts[k] === scripts[key]);
 }
 
 /** A `{script, input?}` call the app can run. */
