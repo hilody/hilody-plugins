@@ -134,6 +134,35 @@
         }
       ],
       "error": "auth"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "101"
+      },
+      "fake": [
+        {
+          "url": "&commontrack_id=101&subtitle_format=lrc",
+          "body": {
+            "message": {
+              "header": {
+                "status_code": 200
+              }
+            }
+          }
+        },
+        {
+          "url": "track.lyrics.get?",
+          "body": {
+            "message": {
+              "header": {
+                "status_code": 200
+              }
+            }
+          }
+        }
+      ],
+      "error": "invalidResponse"
     }
   ]
 }

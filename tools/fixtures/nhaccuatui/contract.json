@@ -93,6 +93,21 @@
         }
       ],
       "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "abc123Key"
+      },
+      "fake": [
+        {
+          "url": "/api/v1/song/lyric/detail?songKey=abc123Key",
+          "body": {
+            "code": 0
+          }
+        }
+      ],
+      "error": "invalidResponse"
     }
   ]
 }

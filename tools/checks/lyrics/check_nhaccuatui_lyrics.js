@@ -2,6 +2,15 @@
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
+{
+  const { runScript } = require('../../harness/script_runner');
+  const timedLyric = 'https://lyric.nct.vn/song';
+  const read = content => runScript('lyrics/nhaccuatui', 'lyrics.js', { id: 'abc' }, url =>
+    url === timedLyric ? { text: '123' } : { json: { code: 0, data: { timedLyric, content } } }).result;
+  assert.strictEqual(read('').kind, 'invalidResponse');
+  assert.deepStrictEqual(read('backup').data, { type: 'txt', data: 'backup' });
+}
+
 
 const commonCode = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'src', 'lyrics', 'nhaccuatui', 'src', 'common.js'), 'utf8');
 const searchCode = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'src', 'lyrics', 'nhaccuatui', 'src', 'search.js'), 'utf8');

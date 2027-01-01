@@ -45,18 +45,22 @@ function nctGet(path, queries) {
   if (json.code === 224) {
     return { empty: true };
   }
+  if (typeof json.code !== 'number') return { failure: invalidResponse('missing status code') };
   if (json.code !== 0) {
     var msg = typeof json.msg === 'string' && json.msg.trim() !== '' ? ': ' + json.msg.trim() : '';
     return { failure: Response.error('NhacCuaTui error ' + json.code + msg, { kind: 'server' }) };
   }
-  return { data: json.data && typeof json.data === 'object' ? json.data : {} };
+  if (!json.data || typeof json.data !== 'object' || Array.isArray(json.data)) {
+    return { failure: invalidResponse('missing data object') };
+  }
+  return { data: json.data };
 }
 
 // Decrypts NCT's RC4-encrypted hex string into a UTF-8 string.
 function decryptNctLyric(hexStr, keyStr) {
   if (typeof hexStr !== 'string' || typeof keyStr !== 'string') return null;
   var cleanHex = hexStr.trim();
-  if (cleanHex.length % 2 !== 0) return null;
+  if (cleanHex.length % 2 !== 0 || !/^[0-9a-f]+$/i.test(cleanHex)) return null;
 
   var ciphertext = [];
   for (var r = 0; r < cleanHex.length; r += 2) {

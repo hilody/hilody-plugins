@@ -58,5 +58,9 @@ function execute(input) {
     }
   }
 
+  if ((!gotSub.notFound && (typeof rawLrc !== 'string' || rawLrc.trim())) ||
+      (!gotLyr.notFound && (typeof rawTxt !== 'string' || rawTxt.trim()))) {
+    return invalidResponse('missing or unreadable Musixmatch lyrics');
+  }
   return Response.success(null);
 }

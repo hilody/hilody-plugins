@@ -19,7 +19,7 @@ function execute(input) {
   }
   var got = nctGet('/api/v1/song/lyric/detail', { songKey: id });
   if (got.failure) return got.failure;
-  if (got.empty || !got.data) return Response.success(null);
+  if (got.empty) return Response.success(null);
   var data = got.data;
 
   var timedUrl = data.timedLyric;
@@ -40,7 +40,7 @@ function execute(input) {
         }
       }
     } else {
-      failure = Response.error('HTTP ' + res.status + ' for the lyric file', { kind: 'server' });
+      failure = Response.error('HTTP ' + res.status + ' for the lyric file', { kind: res.status === 429 ? 'rateLimited' : 'server' });
     }
   }
 
@@ -52,7 +52,11 @@ function execute(input) {
     }
   }
 
-  return failure || Response.success(null);
+  if (failure) return failure;
+  if ((timedUrl != null && timedUrl !== '') || typeof data.content !== 'string' || data.content.trim()) {
+    return invalidResponse('no usable lyric source');
+  }
+  return Response.success(null);
 }
 
 function cleanLrc(raw) {

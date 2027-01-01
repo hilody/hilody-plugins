@@ -55,7 +55,10 @@ function run(fixture) {
   return out.kind || out.ok;
 }
 
-assert.strictEqual(run({}), null);
+assert.strictEqual(run({ sentences: [] }), null);
+assert.strictEqual(run({}), 'invalidResponse');
+assert.strictEqual(run({ lrc: '' }), 'invalidResponse');
+assert.strictEqual(run({ sentences: [{ words: [null] }] }), 'invalidResponse');
 
 const fileFixture = JSON.parse(read('file.json'));
 const sentencesFixture = JSON.parse(read('sentences.json'));
