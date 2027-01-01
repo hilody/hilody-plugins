@@ -335,7 +335,7 @@ function readFailure(res) {
   var code = info && (typeof info.code === 'string' || typeof info.code === 'number')
     ? String(info.code).toLowerCase() : '';
   var msgText = info && typeof info.message === 'string' ? info.message : '';
-  var message = 'GLM HTTP ' + res.status + (msgText ? ': ' + msgText.slice(0, 300) : '');
+  var message = 'GLM request failed (HTTP ' + res.status + ')';
 
   if (res.status === 402 || code === '1113' || code === 'insufficient_quota') {
     return { error: message, kind: 'quota', nextKey: true };

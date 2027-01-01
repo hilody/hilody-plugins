@@ -228,8 +228,8 @@ function readFailure(res) {
 
   var code = typeof info.code === 'string' || typeof info.code === 'number' ? String(info.code) : '';
   var type = typeof info.type === 'string' ? info.type : '';
-  var detail = info.message ? ': ' + String(info.message).slice(0, 300) : '';
-  var message = 'Kimi HTTP ' + s + detail;
+  var detail = '';
+  var message = 'Kimi request failed (HTTP ' + s + ')';
 
   var isQuota =
     /exceeded_current_quota|insufficient_balance|insufficient_quota/i.test(type) ||

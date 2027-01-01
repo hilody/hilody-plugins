@@ -243,7 +243,7 @@ function readErrorInfo(res) {
 /** Maps an HTTP error to a result; `nextKey` says the next key may work. */
 function readFailure(res) {
   var info = readErrorInfo(res);
-  var message = 'Mistral HTTP ' + res.status + (info.message ? ': ' + String(info.message).slice(0, 300) : '');
+  var message = 'Mistral request failed (HTTP ' + res.status + ')';
   var badKey = res.status === 401 || res.status === 403;
 
   if (res.status === 402) {
