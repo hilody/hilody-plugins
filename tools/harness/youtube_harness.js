@@ -11,6 +11,7 @@ const path = require('path');
 const cp = require('child_process');
 const os = require('os');
 const vm = require('vm');
+const { createLocalConfig } = require('./source_harness');
 
 const DEFAULT_STORAGE_QUOTA = 64 * 1024; // 64 KiB
 const DEFAULT_CACHE_STORAGE_QUOTA = 1024 * 1024; // 1 MiB
@@ -180,9 +181,7 @@ function createHostEnvironment(options = {}) {
   };
 
   // 3. localConfig
-  const localConfig = {
-    getItem: (key) => (Object.prototype.hasOwnProperty.call(config, key) ? config[key] : null),
-  };
+  const localConfig = createLocalConfig(pluginDir, config);
 
   // 4. Console simulation (50 lines max, 500 chars/line)
   const consoleObj = {

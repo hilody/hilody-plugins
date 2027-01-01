@@ -6,6 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const nodeCrypto = require('crypto');
 const { MAX_SENDS, appError, checkUrl } = require('./app_rules');
+const { createLocalConfig } = require('./source_harness');
 
 // The app's Response: a failure has no `error` field, and no `retryAfterSec`
 // but null when none was given.
@@ -47,9 +48,7 @@ function loadPlugin(pluginDir, { fetch, config = {}, logs = [], script = 'transl
     return code.replace(/^\s*load\(['"]([^'"]+)['"]\);?\s*$/gm, (_, dep) => inline(dep));
   };
   const code = inline(manifest.script[script]);
-  const localConfig = {
-    getItem: (key) => (Object.prototype.hasOwnProperty.call(config, key) ? config[key] : null),
-  };
+  const localConfig = createLocalConfig(pluginDir, config);
   const console = { log: (...a) => logs.push(a.join(' ')), warn: (...a) => logs.push(a.join(' ')) };
   const sleep = () => {};
   let sends = 0;

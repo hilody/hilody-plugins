@@ -4,6 +4,7 @@
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const { createLocalConfig } = require('./source_harness');
 
 const ROOT = path.join(__dirname, '..', '..', 'src');
 
@@ -14,7 +15,7 @@ function runScript(plugin, script, input, answer, { config = {}, storage = {}, g
       success: (data) => ({ ok: true, data }),
       error: (message, options) => ({ ok: false, message, ...options }),
     },
-    localConfig: { getItem: (k) => (k in config ? config[k] : null) },
+    localConfig: createLocalConfig(path.join(ROOT, plugin), config),
     localStorage: {
       getItem: (k) => (k in storage ? storage[k] : null),
       setItem: (k, v) => { storage[k] = String(v); },
