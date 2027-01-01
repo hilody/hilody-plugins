@@ -158,6 +158,9 @@ function readFailure(res) {
     info = (res.json() || {}).error || {};
   } catch (e) {}
   var message = 'Gemini request failed (HTTP ' + res.status + ')';
+  if (res.status === 503 && /overloaded/i.test(info.message || '')) {
+    message = 'Gemini HTTP 503: overloaded';
+  }
   var reasons = JSON.stringify(info.details || []);
   var badKey = res.status === 401 || res.status === 403 ||
     (res.status === 400 && /API_KEY_INVALID|API key not valid/.test(reasons + (info.message || '')));

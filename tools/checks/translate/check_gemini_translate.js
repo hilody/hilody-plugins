@@ -138,6 +138,13 @@ t('every key out of quota: rateLimited with RetryInfo delay', () => {
   assert.strictEqual(result.retryAfterSec, 37);
 });
 
+t('Gemini uses a fixed HTTP 503 explanation', () => {
+  const { result } = run({ lines: ['hello'], to: 'vi' }, {
+    replies: [makeResponse(503, { error: { message: 'overloaded key=secret' } })],
+  });
+  assert.strictEqual(result.error, 'Gemini HTTP 503: overloaded');
+});
+
 t('a server error does not burn the other keys', () => {
   const { result, calls } = run({ lines: ['hi there'], to: 'vi' }, {
     config: { apiKeys: 'a,b' }, replies: [makeResponse(503, { error: { message: 'overloaded' } })],

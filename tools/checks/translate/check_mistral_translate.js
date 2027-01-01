@@ -207,6 +207,13 @@ t('rate limit with retry-after header reports wait time and ranks highest across
   assert.strictEqual(result.retryAfterSec, 15);
 });
 
+t('Mistral uses a fixed HTTP 422 explanation', () => {
+  const { result } = run({ lines: ['hello'], to: 'vi' }, {
+    replies: [makeResponse(422, { error: { message: 'Extra inputs are not permitted key=secret' } })],
+  });
+  assert.strictEqual(result.error, 'Mistral HTTP 422: Extra inputs are not permitted');
+});
+
 t('422 validation error and 500 server error do not rotate', () => {
   const r422 = run({ lines: ['hello'], to: 'vi' }, {
     replies: [makeResponse(422, { detail: [{ msg: 'Extra inputs are not permitted' }] })],

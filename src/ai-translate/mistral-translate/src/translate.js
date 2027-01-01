@@ -244,6 +244,9 @@ function readErrorInfo(res) {
 function readFailure(res) {
   var info = readErrorInfo(res);
   var message = 'Mistral request failed (HTTP ' + res.status + ')';
+  if (res.status === 422 && /Extra inputs are not permitted/i.test(info.message || '')) {
+    message = 'Mistral HTTP 422: Extra inputs are not permitted';
+  }
   var badKey = res.status === 401 || res.status === 403;
 
   if (res.status === 402) {
