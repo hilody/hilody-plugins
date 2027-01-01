@@ -44,6 +44,22 @@ assert.strictEqual(run('tab', { input: 'constructor' }).kind, 'unsupported');
 assert.strictEqual(run('search', { ...query, filter: '__proto__' }).kind, 'unsupported');
 const row = "<tr class=\"list\" songid=\"116789224\"><td><img src=\"//image.genie.co.kr/Y/album.JPG\"/>\n<a class=\"title ellipsis\" onclick=\"fnPlaySong('116789224;','1');\"><span class=\"icon icon-title\">TITLE</span> Dear my crazy soulmate</a>\n<a class=\"artist ellipsis\" onclick=\"fnViewArtist('67872918');\">아이유 (<span>IU</span>)</a>\n<a class=\"albumtitle ellipsis\" onclick=\"fnViewAlbumLayer('88135998');\">이 별로부터</a></td></tr>";
 const html = '<table class="list-wrap">' + row + row + '</table>';
+
+const related = '<table class="recommendations">' + row.replaceAll('116789224', '999') + '</table>';
+const results = html.replace('"list-wrap"', "'songs list-wrap active'");
+for (const [name, text, expected] of [
+  ['missing table', '<div>' + row + '</div><script>검색 결과가 없습니다.</script>', 'invalidResponse'],
+  ['recommendations only', related, 'invalidResponse'],
+  ['empty notice with recommendations', '<p>검색 결과가 없습니다.</p>' + related, []],
+  ['both tables', related + results, ['116789224']],
+  ['blocked page', '<title>Access Denied</title>' + html, 'invalidResponse'],
+]) {
+  const answer = url => url.includes('/search/') ? { text } : { status: 503 };
+  const page = run('search', { ...query, filter: 'track' }, answer);
+  const actual = page.ok ? page.data.items.map(item => item.id) : page.kind;
+  assert.deepStrictEqual(actual, expected, name);
+}
+
 const details = { text: '<span><img alt="재생시간" /></span> <span class="value">02:36</span>' };
 
 const empty = () => ({ text: '<p>검색 결과가 없습니다.</p>' });
@@ -89,7 +105,7 @@ const recommendation = '<table class="recommend">' + row + '</table>';
 const noMatches = run('search', query, () => ({ text: empty().text + recommendation }));
 assert.deepStrictEqual(noMatches.data.items, []);
 assert.strictEqual(noMatches.calls.length, 1);
-assert.deepStrictEqual(run('search', query, () => ({ text: recommendation })).data.items, []);
+assert.strictEqual(run('search', query, () => ({ text: recommendation })).kind, 'invalidResponse');
 const fs = require('fs');
 const root = require('path').resolve(__dirname, '../../../src');
 assert.deepStrictEqual(fs.readFileSync(root + '/streaming/genie/src/catalog.js'),
