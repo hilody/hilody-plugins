@@ -1,6 +1,8 @@
 // Check of the YouTube Music source plugin: `node tools/checks/streaming/check_youtube_music_source.js`
 // Offline with small replies in YouTube Music's shape; the last part asks the real service.
 const assert = require('assert');
+const { createTests, runLive } = require('./streaming_tests');
+const { pass, liveTest, summary } = createTests();
 const { runScript } = require('../../harness/source_harness.js');
 const meta = require('../../../src/streaming/youtube-music/plugin.json').metadata;
 
@@ -17,6 +19,7 @@ require('../../harness/assert_stream_quality').assertStreamQuality('youtube-musi
     })) },
   } }),
 });
+pass(); // assertStreamQuality prints its own check mark.
 
 const ARTIST = 'UC3muIvzjhubNpJ4Pn_0kCQw';
 const page = (browseId, pageType) => ({ browseEndpoint: {
@@ -55,7 +58,7 @@ for (const url of [
   meta.webPage, 'https://music.youtube.com/explore', 'https://music.youtube.com/search?q=a', 'https://music.youtube.com/watch',
   'https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'https://youtu.be/dQw4w9WgXcQ', 'https://music.youtube.com.evil.com/watch?v=dQw4w9WgXcQ',
 ]) assert.ok(!link.test(url), `regexp should not match ${url}`);
-console.log('✓ regexp takes only YouTube Music links');
+pass('regexp takes only YouTube Music links');
 
 // Search without a filter
 {
@@ -100,7 +103,7 @@ console.log('✓ regexp takes only YouTube Music links');
   } };
   const one = run('search.js', { query: 'one' }, () => ({ contents: [onlySong] })).data;
   assert.deepStrictEqual(one.sections.map((s) => [s.title, s.more]), [['Top Result', { filter: 'songs' }]]);
-  console.log('✓ search groups songs, videos, albums and playlists');
+  pass('search groups songs, videos, albums and playlists');
 }
 
 {
@@ -114,7 +117,7 @@ console.log('✓ regexp takes only YouTube Music links');
   require('../../harness/assert_filter_kinds').assertFilterKinds(
     { songs: 'track', videos: 'track', albums: 'album', artists: 'artist', playlists: 'playlist' },
     (filter) => run('search.js', { query: 'x', filter }, () => ({ shelf: [rows[filter]] })).data);
-  console.log('✓ each search filter declares the card it returns');
+  pass('each search filter declares the card it returns');
 }
 
 // Filter, paging, errors
@@ -132,7 +135,7 @@ console.log('✓ regexp takes only YouTube Music links');
   assert.strictEqual(calls[1].body.continuation, 'TOKEN2');
   assert.strictEqual(second.next, null, 'the same token again ends the paging');
   assert.strictEqual(run('search.js', { query: 'x' }, () => ({ status: 503 })).status, 'scriptError');
-  console.log('✓ search pages, and a failed request is an error');
+  pass('search pages, and a failed request is an error');
 }
 
 // Playlist: only the token inside the shelf is the next page
@@ -148,7 +151,7 @@ console.log('✓ regexp takes only YouTube Music links');
   const { data } = run('playlist.js', { id: 'PL1' }, reply);
   assert.deepStrictEqual([data.info.title, data.info.subtitle, data.tracks.length, data.next], ['Mine', 'Owner', 1, 'MORE']);
   assert.strictEqual(run('playlist.js', { id: 'PL1' }, () => ({})).status, 'scriptError', 'an empty answer is not an empty playlist');
-  console.log('✓ playlist reads its own next page');
+  pass('playlist reads its own next page');
 }
 
 // Genres and their shelves
@@ -162,7 +165,7 @@ console.log('✓ regexp takes only YouTube Music links');
   } });
   const { data } = run('genre.js', { input: 'P1' }, () => ({ a: [shelf('One', 'FEmusic_x'), shelf('Two', 'FEmusic_new_releases_albums')] }));
   assert.deepStrictEqual(data.sections.map((s) => [s.title, s.items.length, !!s.more]), [['One', 12, true], ['Two', 12, false]]);
-  console.log('✓ genres list and open');
+  pass('genres list and open');
 }
 
 // An album shared as a list opens as the album
@@ -172,24 +175,22 @@ console.log('✓ regexp takes only YouTube Music links');
   ] } });
   const { data } = run('resolve.js', { url: 'https://music.youtube.com/playlist?list=OLAK5uy_1' }, reply);
   assert.deepStrictEqual([data.kind, data.id, data.title], ['album', 'MPREb_sky', 'Sky Tour']);
-  console.log('✓ album links resolve to the album');
+  pass('album links resolve to the album');
 }
 
 // Live
-if (process.env.LIVE === '1') {
-  const live = (script, input) => runScript(script, input, { pluginSlug: 'youtube-music', deadlineSec: 40 }).result;
-  let first;
-  try {
-    first = live('search.js', { query: 'son tung mtp' });
-  } catch (err) {
-    console.log(`SKIPPED live part (offline): ${err.message}`);
-    process.exit(0);
-  }
-  assert.strictEqual(first.status, 'ok');
+liveTest('live: search, tabs, genres, album and stream', () => {
+  const live = (script, input) => {
+    const { result } = runLive(runScript, script, input, { pluginSlug: 'youtube-music', deadlineSec: 40 });
+    assert.strictEqual(result.status, 'ok', script);
+    return result;
+  };
+  const first = live('search.js', { query: 'son tung mtp' });
   assert.ok(first.data.sections.length >= 3);
   for (const input of ['discover', 'chart', 'new']) assert.strictEqual(live('tab.js', { input }).status, 'ok', `tab ${input}`);
   assert.ok(live('genre.js', {}).data.length > 10);
   assert.ok(live('album.js', { id: 'MPREb_02D9VvpRQPT' }).data.tracks.length >= 8);
   assert.ok(/^https:\/\/[^/]+\.googlevideo\.com\//.test(live('stream.js', { id: 'qHpE45b4INk' }).data.url));
-  console.log('✓ live: search, tabs, genres, album and stream');
-}
+});
+
+summary();
