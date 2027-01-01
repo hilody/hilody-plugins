@@ -43,6 +43,23 @@ const autocompleteCode = fs.readFileSync(path.join(pluginDir, 'src', 'autocomple
   pass('each search filter declares the card it returns');
 }
 
+test('a failed fresh request evicts the stale link for that quality', () => {
+  const { runScript } = require('../../harness/script_runner');
+  const cacheStorage = require('../../../skills/hilody-plugin/scripts/run').createCacheStorage();
+  const id = 'CTCrPh2Yblky';
+  for (const failure of [() => ({ status: 503 }), () => { throw new Error('offline'); }]) {
+    const play = (fresh, answer) => runScript('streaming/nhaccuatui-source', 'stream.js',
+      { id, fresh }, answer, { globals: { cacheStorage } });
+    const link = (name) => () => ({ json: { code: 0, data: {
+      streamURL: [{ type: '320', stream: 'https://stream.nct.vn/' + name }],
+    } } });
+    assert.ok(play(true, link('old')).result.ok);
+    assert.strictEqual(play(false, link('unused')).calls.length, 0);
+    assert.strictEqual(play(true, failure).result.kind, 'network');
+    assert.strictEqual(play(false, link('new')).result.data.url, 'https://stream.nct.vn/new');
+  }
+});
+
 // 1. Manifest structure check
 test('plugin.json structure and fields', () => {
   assert.strictEqual(manifest.metadata.apiVersion, 1);

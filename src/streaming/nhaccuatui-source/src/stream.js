@@ -47,7 +47,13 @@ function execute(input) {
     // An entry under the key without a quality is never read again: free its space.
     cacheRemove("st:" + id);
 
-    var detailRes = nctGet("/song/detail/" + id);
+    if (isFresh) cacheRemove(cacheKey);
+    var detailRes;
+    try {
+        detailRes = nctGet("/song/detail/" + id);
+    } catch (e) {
+        return fail("Không thể kết nối với NhacCuaTui", ERROR_KIND.NETWORK);
+    }
     if (detailRes.failure) {
         return detailRes.failure;
     }
