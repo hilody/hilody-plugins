@@ -79,14 +79,9 @@ function rangeCheckAudio(url, headers) {
 test('manifest, scripts, and icon.png', () => {
   const meta = manifest.metadata || {};
   assert.strictEqual(meta.apiVersion, 1);
-  assert.strictEqual(meta.type, 'streaming');
   assert.strictEqual(meta.name, 'VOV Live');
   assert.strictEqual(meta.version, 3);
   assert.deepStrictEqual(meta.languages, ['vi']);
-  assert.ok(Array.isArray(meta.hosts));
-  for (const h of ['vovlive.vn', 'www.vovlive.vn', 'cdn.vovlive.vn', '*.vovlive.vn']) {
-    assert.ok(meta.hosts.includes(h), `missing required host: ${h}`);
-  }
 
   assert.ok(typeof meta.regexp === 'string' && meta.regexp.length > 0);
   const re = new RegExp(meta.regexp);
@@ -94,10 +89,10 @@ test('manifest, scripts, and icon.png', () => {
   assert.ok(re.test('https://www.vovlive.vn/giai-ma-hang-gio-f61439.html'));
   assert.ok(!re.test('https://vovlive.vn/tin-tuc-517625.html'));
 
-  const expectedScripts = ['home', 'tab', 'genre', 'search', 'album', 'stream', 'resolve'];
+  const expectedScripts = ['music.home', 'tab', 'music.genre', 'music.search', 'music.album', 'music.stream', 'music.link'];
   for (const key of expectedScripts) {
     const file = manifest.script && manifest.script[key];
-    assert.strictEqual(file, `${key}.js`);
+    assert.strictEqual(file, `${key.replace(/^music\./, '').replace(/^link$/, 'resolve')}.js`);
     assert.ok(fs.existsSync(path.join(pluginDir, 'src', file)), `missing src/${file}`);
   }
   assert.ok(fs.existsSync(path.join(pluginDir, 'src', 'common.js')), 'missing src/common.js');
@@ -211,7 +206,7 @@ const albumSkip = liveTest('Live: album.js (Đọc truyện đêm khuya p10 + Ja
   console.log(`    p10 -> "${d10.data.info.title}" (${d10.data.tracks.length} tracks p1, first: ${sampleTrackId} "${d10.data.tracks[0].title}")`);
 
   // Verify headerless page 2 of p10
-  const p2Run = runLive(runScript, 'album.js', { id: 'p10', next: d10.data.next }, { pluginSlug: 'vovlive', disableCacheStorage: true });
+  const p2Run = runLive(runScript, 'album.js', { id: 'p10', next: d10.data.next }, { pluginSlug: 'vovlive' });
   assert.strictEqual(p2Run.result.status, 'ok');
   const p2Tracks = p2Run.result.data.tracks || [];
   assert.ok(p2Tracks.length > 0, 'expected tracks on album page 2');
@@ -228,7 +223,7 @@ const albumSkip = liveTest('Live: album.js (Đọc truyện đêm khuya p10 + Ja
 });
 
 test('resolve.js rejects an unsupported URL', () => {
-  const badRun = runScript('resolve.js', { url: 'https://vovlive.vn/tin-tuc-517625.html' }, { pluginSlug: 'vovlive', disableCacheStorage: true });
+  const badRun = runScript('resolve.js', { url: 'https://vovlive.vn/tin-tuc-517625.html' }, { pluginSlug: 'vovlive' });
   assert.strictEqual(badRun.result.status, 'scriptError');
   assert.strictEqual(badRun.result.opts.kind, 'unsupported');
 });
@@ -238,7 +233,7 @@ liveTest('Live: resolve.js (album URL, episode URL)', () => {
   // Prime validator metadata
   validated(validateHome('vovlive'), 'Home');
 
-  const albumRun = runLive(runScript, 'resolve.js', { url: sampleAlbumWebUrl }, { pluginSlug: 'vovlive', disableCacheStorage: true });
+  const albumRun = runLive(runScript, 'resolve.js', { url: sampleAlbumWebUrl }, { pluginSlug: 'vovlive' });
   assert.strictEqual(albumRun.result.status, 'ok', `resolve album failed: ${albumRun.result.message}`);
   const albumProblems = [];
   checkCard(albumRun.result.data, 'resolve(album)', albumProblems);
@@ -247,7 +242,7 @@ liveTest('Live: resolve.js (album URL, episode URL)', () => {
   assert.strictEqual(albumRun.result.data.id, 'p10');
   console.log(`    resolve ${sampleAlbumWebUrl} -> album ${albumRun.result.data.id} ("${albumRun.result.data.title}")`);
 
-  const trackRun = runLive(runScript, 'resolve.js', { url: sampleTrackWebUrl }, { pluginSlug: 'vovlive', disableCacheStorage: true });
+  const trackRun = runLive(runScript, 'resolve.js', { url: sampleTrackWebUrl }, { pluginSlug: 'vovlive' });
   assert.strictEqual(trackRun.result.status, 'ok', `resolve track failed: ${trackRun.result.message}`);
   const trackProblems = [];
   checkCard(trackRun.result.data, 'resolve(track)', trackProblems);
@@ -260,7 +255,7 @@ liveTest('Live: resolve.js (album URL, episode URL)', () => {
 liveTest('Live: stream.js + real HTTP Range 200/206 audio/mpeg check', () => {
   assert.ok(sampleTrackId, 'sampleTrackId must be set by album test');
 
-  const run = runLive(runScript, 'stream.js', { id: sampleTrackId }, { pluginSlug: 'vovlive', disableCacheStorage: true });
+  const run = runLive(runScript, 'stream.js', { id: sampleTrackId }, { pluginSlug: 'vovlive' });
   assert.strictEqual(run.result.status, 'ok', `stream.js failed: ${run.result.message}`);
   const data = run.result.data;
   assert.ok(/^https:\/\/(?:[a-z0-9-]+\.)?vovlive\.vn\//i.test(data.url), `unexpected stream host: ${data.url}`);
@@ -278,3 +273,17 @@ liveTest('Live: stream.js + real HTTP Range 200/206 audio/mpeg check', () => {
 }, albumSkip);
 
 summary(passed => `\nAll ${passed} VOV Live tests passed successfully.`);
+
+test('paging requests carry the selected channel, album and search type', () => {
+  const { runScript } = require('../../harness/script_runner');
+  const body = (script, input) => {
+    const { calls } = runScript('streaming/vovlive', script, input, () => ({ json: [] }));
+    const post = calls.find(c => c.options.method === 'POST');
+    return Object.fromEntries(new URLSearchParams(post.options.body));
+  };
+  assert.deepStrictEqual(body('tab.js', { input: 'ch:39', next: '12' }), { ChannelId: '39', AlbumId: '12' });
+  assert.deepStrictEqual(body('album.js', { id: 'p10', next: '{"o":16}' }), { AlbumId: '10', LastMediaAlbumFileId: '16' });
+  for (const [filter, type] of [['book', '1'], ['podcast', '2'], ['music', '3']]) {
+    assert.deepStrictEqual(body('search.js', { query: 'sách', filter }), { keyword: 'sách', type, lastId: '0' });
+  }
+});

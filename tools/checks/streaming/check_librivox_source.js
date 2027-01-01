@@ -84,24 +84,19 @@ function rangeCheckAudio(url) {
 test('manifest, scripts, config, and icon.png', () => {
   const meta = manifest.metadata || {};
   assert.strictEqual(meta.apiVersion, 1);
-  assert.strictEqual(meta.type, 'streaming');
   assert.strictEqual(meta.name, 'LibriVox');
   assert.strictEqual(meta.version, 4);
   assert.deepStrictEqual(meta.languages, ['en', '*']);
-  assert.ok(Array.isArray(meta.hosts));
-  for (const h of ['librivox.org', 'archive.org', 'www.archive.org', '*.archive.org']) {
-    assert.ok(meta.hosts.includes(h), `missing required host: ${h}`);
-  }
   assert.ok(typeof meta.regexp === 'string' && meta.regexp.length > 0);
   const re = new RegExp(meta.regexp);
   assert.ok(re.test('https://librivox.org/the-count-of-monte-cristo-by-alexandre-dumas/'));
   assert.ok(re.test('https://librivox.org/rss/47'));
   assert.ok(re.test('https://librivox.org/author/155'));
 
-  const expectedScripts = ['home', 'tab', 'genre', 'search', 'album', 'artist', 'stream', 'resolve'];
+  const expectedScripts = ['music.home', 'tab', 'music.genre', 'music.search', 'music.album', 'music.artist', 'music.stream', 'music.link'];
   for (const key of expectedScripts) {
     const file = manifest.script && manifest.script[key];
-    assert.strictEqual(file, `${key}.js`);
+    assert.strictEqual(file, `${key.replace(/^music\./, '').replace(/^link$/, 'resolve')}.js`);
     assert.ok(fs.existsSync(path.join(pluginDir, 'src', file)), `missing src/${file}`);
   }
   assert.ok(fs.existsSync(path.join(pluginDir, 'src', 'common.js')), 'missing src/common.js');
@@ -263,7 +258,7 @@ liveTest('Live: resolve.js (book page URL, RSS URL, and author URL, 0 problems)'
   validated(validateHome('librivox'), 'Home');
 
   for (const c of cases) {
-    const run = runLive(runScript, 'resolve.js', { url: c.url }, { pluginSlug: 'librivox', disableCacheStorage: true });
+    const run = runLive(runScript, 'resolve.js', { url: c.url }, { pluginSlug: 'librivox' });
     assert.strictEqual(run.result.status, 'ok', `resolve failed for ${c.url}: ${run.result.message}`);
     const card = run.result.data;
     const problems = [];
@@ -282,7 +277,6 @@ liveTest('Live: stream.js (128 kbps & 64 kbps + real HTTP Range 200/206 audio/mp
     const run = runLive(runScript, 'stream.js', { id: sampleChapterId }, {
       pluginSlug: 'librivox',
       config: { quality },
-      disableCacheStorage: true,
     });
     assert.strictEqual(run.result.status, 'ok', `stream.js failed (${quality}): ${run.result.message}`);
     const data = run.result.data;

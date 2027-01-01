@@ -91,15 +91,11 @@ function rangeCheck(url, headers = {}) {
 
 test('1. Manifest, icon, and common.js unit tests', () => {
   assert.strictEqual(manifest.metadata.apiVersion, 1);
-  assert.strictEqual(manifest.metadata.type, 'streaming');
   assert.strictEqual(manifest.metadata.name, 'Relisten');
   assert.strictEqual(manifest.metadata.version, 3);
   assert.deepStrictEqual(manifest.metadata.languages, ['en', '*']);
 
-  for (const host of ['api.relisten.net', 'audio.relisten.net', 'relisten.net', 'archive.org', '*.archive.org', 'phish.in']) {
-    assert.ok(manifest.metadata.hosts.includes(host), `missing host ${host}`);
-  }
-  for (const key of ['home', 'tab', 'genre', 'search', 'artist', 'album', 'stream', 'resolve']) {
+  for (const key of ['music.home', 'tab', 'music.genre', 'music.search', 'music.artist', 'music.album', 'music.stream', 'music.link']) {
     assert.ok(manifest.script[key], `missing script.${key}`);
     assert.ok(fs.existsSync(path.join(pluginDir, 'src', manifest.script[key])), `missing file ${manifest.script[key]}`);
   }
@@ -198,7 +194,7 @@ const detailSkip = liveTest('5. Live artist.js and album.js validation (0 proble
 });
 
 test('resolve.js rejects an unsupported URL', () => {
-  const badRun = runScript('resolve.js', { url: 'https://example.com/not-relisten' }, { pluginSlug: SLUG, disableCacheStorage: true });
+  const badRun = runScript('resolve.js', { url: 'https://example.com/not-relisten' }, { pluginSlug: SLUG });
   assert.strictEqual(badRun.result.status, 'scriptError', 'expected non-relisten URL to fail');
 });
 
@@ -209,7 +205,7 @@ liveTest('6. Live resolve.js (artist, concert, track)', () => {
     { kind: 'track', url: 'https://relisten.net/grateful-dead/1977/05/08/scarlet-begonias' },
   ];
   for (const c of cases) {
-    const run = runLive(runScript, 'resolve.js', { url: c.url }, { pluginSlug: SLUG, disableCacheStorage: true });
+    const run = runLive(runScript, 'resolve.js', { url: c.url }, { pluginSlug: SLUG });
     assert.strictEqual(run.result.status, 'ok', `resolve failed for ${c.url}: ${run.result.message}`);
     const problems = [];
     checkCard(run.result.data, `resolve(${c.kind})`, problems);
@@ -228,7 +224,7 @@ liveTest('7. Live stream.js + real HTTP Range check (bytes=0-1023) across Archiv
 
   for (const t of targets) {
     assert.ok(t.id, `missing track id for ${t.label}`);
-    const run = runLive(runScript, 'stream.js', { id: t.id, fresh: true }, { pluginSlug: SLUG, disableCacheStorage: true });
+    const run = runLive(runScript, 'stream.js', { id: t.id, fresh: true }, { pluginSlug: SLUG });
     assert.strictEqual(run.result.status, 'ok', `stream failed for ${t.label}: ${run.result.message}`);
     const s = run.result.data;
     assert.ok(typeof s.url === 'string' && s.url.startsWith('https://'), `stream URL must be https: ${s.url}`);

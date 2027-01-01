@@ -24,7 +24,7 @@ function execute(input) {
         return Response.error("Không tìm thấy đường dẫn tệp âm thanh trên VOV Live", { kind: ERROR_KIND.UNAVAILABLE });
     }
     if (/\.m3u8(?:$|\?)/i.test(audioUrl) || /stream\.vovlive\.vn|audio-lss\.vov\.vn/i.test(audioUrl)) {
-        return Response.error("VOV Live không hỗ trợ phát luồng radio trực tiếp (HLS/live)", { kind: ERROR_KIND.UNSUPPORTED });
+        return Response.error("VOV Live không hỗ trợ phát luồng radio trực tiếp (HLS/live)", { kind: "live" });
     }
     if (!isAllowedVovHost(audioUrl)) {
         return Response.error("Nguồn phát âm thanh nằm ngoài tên miền VOV Live", { kind: ERROR_KIND.UNSUPPORTED });

@@ -1,0 +1,617 @@
+{
+  "cases": [
+    {
+      "script": "music.home",
+      "input": {}
+    },
+    {
+      "script": "music.genre",
+      "input": {}
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "Austen",
+        "filter": "authors"
+      },
+      "fake": [
+        {
+          "url": "/advanced_search?title=&author=Austen&reader=&keywords=&genre_id=0&status=complete&project_type=either&recorded_language=&sort_order=alpha&search_page=1&search_form=advanced",
+          "status": 500,
+          "once": true
+        },
+        {
+          "url": "/advanced_search?title=&author=Austen&reader=&keywords=&genre_id=0&status=complete&project_type=either&recorded_language=&sort_order=alpha&search_page=1&search_form=advanced",
+          "status": 500,
+          "once": true
+        },
+        {
+          "url": "/api/feed/audiobooks/?format=json&author=Austen&limit=20&offset=0",
+          "body": {
+            "books": [
+              {
+                "id": "1",
+                "title": "Emma",
+                "authors": [
+                  {
+                    "id": "2",
+                    "first_name": "Jane",
+                    "last_name": "Austen"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "Austen",
+        "filter": "titles"
+      },
+      "fake": [
+        {
+          "url": "/advanced_search?title=Austen&author=&reader=&keywords=&genre_id=0&status=complete&project_type=either&recorded_language=&sort_order=alpha&search_page=1&search_form=advanced",
+          "status": 500,
+          "once": true
+        },
+        {
+          "url": "/advanced_search?title=Austen&author=&reader=&keywords=&genre_id=0&status=complete&project_type=either&recorded_language=&sort_order=alpha&search_page=1&search_form=advanced",
+          "status": 500,
+          "once": true
+        },
+        {
+          "url": "/api/feed/audiobooks/?format=json&title=%5EAusten&limit=20&offset=0",
+          "body": {
+            "books": [
+              {
+                "id": "1",
+                "title": "Emma",
+                "authors": [
+                  {
+                    "id": "2",
+                    "first_name": "Jane",
+                    "last_name": "Austen"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "featured"
+      },
+      "fake": [
+        {
+          "body": {
+            "books": [
+              {
+                "id": "123",
+                "title": "Emma",
+                "authors": [
+                  {
+                    "id": "155",
+                    "first_name": "Jane",
+                    "last_name": "Austen"
+                  }
+                ],
+                "sections": [
+                  {
+                    "id": "1",
+                    "title": "Chapter One",
+                    "listen_url": "https://archive.org/download/book/one.mp3"
+                  }
+                ],
+                "language": "English"
+              }
+            ]
+          },
+          "url": "/api/feed/audiobooks/?format=json&limit=20&offset=0"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "recent"
+      },
+      "fake": [
+        {
+          "body": {
+            "books": [
+              {
+                "id": "123",
+                "title": "Emma",
+                "authors": [
+                  {
+                    "id": "155",
+                    "first_name": "Jane",
+                    "last_name": "Austen"
+                  }
+                ],
+                "sections": [
+                  {
+                    "id": "1",
+                    "title": "Chapter One",
+                    "listen_url": "https://archive.org/download/book/one.mp3"
+                  }
+                ],
+                "language": "English"
+              }
+            ]
+          },
+          "url": "/api/feed/audiobooks/?format=json&limit=20&offset=0&since=1783209600"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "genre:General Fiction"
+      },
+      "fake": [
+        {
+          "body": {
+            "books": [
+              {
+                "id": "123",
+                "title": "Emma",
+                "authors": [
+                  {
+                    "id": "155",
+                    "first_name": "Jane",
+                    "last_name": "Austen"
+                  }
+                ],
+                "sections": [
+                  {
+                    "id": "1",
+                    "title": "Chapter One",
+                    "listen_url": "https://archive.org/download/book/one.mp3"
+                  }
+                ],
+                "language": "English"
+              }
+            ]
+          },
+          "url": "/api/feed/audiobooks/?format=json&limit=20&offset=0&genre=General%20Fiction"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "genre:Science Fiction"
+      },
+      "fake": [
+        {
+          "body": {
+            "books": [
+              {
+                "id": "123",
+                "title": "Emma",
+                "authors": [
+                  {
+                    "id": "155",
+                    "first_name": "Jane",
+                    "last_name": "Austen"
+                  }
+                ],
+                "sections": [
+                  {
+                    "id": "1",
+                    "title": "Chapter One",
+                    "listen_url": "https://archive.org/download/book/one.mp3"
+                  }
+                ],
+                "language": "English"
+              }
+            ]
+          },
+          "url": "/api/feed/audiobooks/?format=json&limit=20&offset=0&genre=Science%20Fiction"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "genre:Detective Fiction"
+      },
+      "fake": [
+        {
+          "body": {
+            "books": [
+              {
+                "id": "123",
+                "title": "Emma",
+                "authors": [
+                  {
+                    "id": "155",
+                    "first_name": "Jane",
+                    "last_name": "Austen"
+                  }
+                ],
+                "sections": [
+                  {
+                    "id": "1",
+                    "title": "Chapter One",
+                    "listen_url": "https://archive.org/download/book/one.mp3"
+                  }
+                ],
+                "language": "English"
+              }
+            ]
+          },
+          "url": "/api/feed/audiobooks/?format=json&limit=20&offset=0&genre=Detective%20Fiction"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "genre:Short Stories"
+      },
+      "fake": [
+        {
+          "body": {
+            "books": [
+              {
+                "id": "123",
+                "title": "Emma",
+                "authors": [
+                  {
+                    "id": "155",
+                    "first_name": "Jane",
+                    "last_name": "Austen"
+                  }
+                ],
+                "sections": [
+                  {
+                    "id": "1",
+                    "title": "Chapter One",
+                    "listen_url": "https://archive.org/download/book/one.mp3"
+                  }
+                ],
+                "language": "English"
+              }
+            ]
+          },
+          "url": "/api/feed/audiobooks/?format=json&limit=20&offset=0&genre=Short%20Stories"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "genre:History"
+      },
+      "fake": [
+        {
+          "body": {
+            "books": [
+              {
+                "id": "123",
+                "title": "Emma",
+                "authors": [
+                  {
+                    "id": "155",
+                    "first_name": "Jane",
+                    "last_name": "Austen"
+                  }
+                ],
+                "sections": [
+                  {
+                    "id": "1",
+                    "title": "Chapter One",
+                    "listen_url": "https://archive.org/download/book/one.mp3"
+                  }
+                ],
+                "language": "English"
+              }
+            ]
+          },
+          "url": "/api/feed/audiobooks/?format=json&limit=20&offset=0&genre=History"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "genre:Poetry"
+      },
+      "fake": [
+        {
+          "body": {
+            "books": [
+              {
+                "id": "123",
+                "title": "Emma",
+                "authors": [
+                  {
+                    "id": "155",
+                    "first_name": "Jane",
+                    "last_name": "Austen"
+                  }
+                ],
+                "sections": [
+                  {
+                    "id": "1",
+                    "title": "Chapter One",
+                    "listen_url": "https://archive.org/download/book/one.mp3"
+                  }
+                ],
+                "language": "English"
+              }
+            ]
+          },
+          "url": "/api/feed/audiobooks/?format=json&limit=20&offset=0&genre=Poetry"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.genre",
+      "input": {
+        "input": "General Fiction"
+      },
+      "fake": [
+        {
+          "body": {
+            "books": [
+              {
+                "id": "123",
+                "title": "Emma",
+                "authors": [
+                  {
+                    "id": "155",
+                    "first_name": "Jane",
+                    "last_name": "Austen"
+                  }
+                ],
+                "sections": [
+                  {
+                    "id": "1",
+                    "title": "Chapter One",
+                    "listen_url": "https://archive.org/download/book/one.mp3"
+                  }
+                ],
+                "language": "English"
+              }
+            ]
+          },
+          "url": "/api/feed/audiobooks/?format=json&genre=General%20Fiction&limit=20&offset=0"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.album",
+      "input": {
+        "id": "book:123"
+      },
+      "fake": [
+        {
+          "body": {
+            "books": [
+              {
+                "id": "123",
+                "title": "Emma",
+                "authors": [
+                  {
+                    "id": "155",
+                    "first_name": "Jane",
+                    "last_name": "Austen"
+                  }
+                ],
+                "sections": [
+                  {
+                    "id": "1",
+                    "title": "Chapter One",
+                    "listen_url": "https://archive.org/download/book/one.mp3"
+                  }
+                ],
+                "language": "English"
+              }
+            ]
+          },
+          "url": "/api/feed/audiobooks/?id=123&format=json&extended=1"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.artist",
+      "input": {
+        "id": "author:155"
+      },
+      "fake": [
+        {
+          "body": {
+            "authors": [
+              {
+                "id": "155",
+                "first_name": "Jane",
+                "last_name": "Austen"
+              }
+            ]
+          },
+          "url": "/api/feed/authors/?id=155&format=json"
+        },
+        {
+          "body": {
+            "books": [
+              {
+                "id": "123",
+                "title": "Emma",
+                "authors": [
+                  {
+                    "id": "155",
+                    "first_name": "Jane",
+                    "last_name": "Austen"
+                  }
+                ],
+                "sections": [
+                  {
+                    "id": "1",
+                    "title": "Chapter One",
+                    "listen_url": "https://archive.org/download/book/one.mp3"
+                  }
+                ],
+                "language": "English"
+              }
+            ]
+          },
+          "url": "/api/feed/audiobooks/?format=json&author=Austen&limit=50&offset=0"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.link",
+      "input": {
+        "url": "https://librivox.org/rss/123"
+      },
+      "fake": [
+        {
+          "body": {
+            "books": [
+              {
+                "id": "123",
+                "title": "Emma",
+                "authors": [
+                  {
+                    "id": "155",
+                    "first_name": "Jane",
+                    "last_name": "Austen"
+                  }
+                ],
+                "sections": [
+                  {
+                    "id": "1",
+                    "title": "Chapter One",
+                    "listen_url": "https://archive.org/download/book/one.mp3"
+                  }
+                ],
+                "language": "English"
+              }
+            ]
+          },
+          "url": "/api/feed/audiobooks/?format=json&id=123"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "book:123"
+      },
+      "fake": [
+        {
+          "body": {
+            "sections": [
+              {
+                "id": "1",
+                "title": "Chapter One",
+                "listen_url": "https://archive.org/download/book/one.mp3"
+              }
+            ]
+          },
+          "url": "/api/feed/audiotracks/?project_id=123&format=json"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.album",
+      "input": {
+        "id": "book:123"
+      },
+      "fake": [
+        {
+          "status": 429,
+          "url": "/api/feed/audiobooks/?id=123&format=json&extended=1"
+        }
+      ],
+      "config": null,
+      "error": "rateLimited"
+    },
+    {
+      "script": "music.album",
+      "input": {
+        "id": "book:123"
+      },
+      "fake": [
+        {
+          "status": 500,
+          "url": "/api/feed/audiobooks/?id=123&format=json&extended=1",
+          "once": true
+        },
+        {
+          "status": 500,
+          "url": "/api/feed/audiobooks/?id=123&format=json&extended=1",
+          "once": true
+        }
+      ],
+      "config": null,
+      "error": "server"
+    },
+    {
+      "script": "music.album",
+      "input": {
+        "id": "book:123"
+      },
+      "fake": [
+        {
+          "body": "{",
+          "url": "/api/feed/audiobooks/?id=123&format=json&extended=1",
+          "once": true
+        },
+        {
+          "body": "{",
+          "url": "/api/feed/audiobooks/?id=123&format=json&extended=1",
+          "once": true
+        }
+      ],
+      "config": null,
+      "error": "invalidResponse"
+    },
+    {
+      "script": "music.album",
+      "input": {
+        "id": "book:123"
+      },
+      "fake": [
+        {
+          "body": {
+            "books": []
+          },
+          "url": "/api/feed/audiobooks/?id=123&format=json&extended=1"
+        }
+      ],
+      "config": null,
+      "error": "unavailable"
+    },
+    {
+      "script": "music.link",
+      "input": {
+        "url": "https://example.org/a"
+      },
+      "config": null,
+      "error": "unsupported"
+    }
+  ]
+}

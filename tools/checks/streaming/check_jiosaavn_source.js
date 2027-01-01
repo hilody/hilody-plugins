@@ -85,12 +85,8 @@ function rangeCheck(url, headers = {}) {
 
 test('1. Manifest, icon, config, and HTML entity decoding unit tests', () => {
   assert.strictEqual(manifest.metadata.apiVersion, 1);
-  assert.strictEqual(manifest.metadata.type, 'streaming');
   assert.strictEqual(manifest.metadata.name, 'JioSaavn');
   assert.strictEqual(manifest.metadata.version, 4);
-  assert.ok(Array.isArray(manifest.metadata.hosts) && manifest.metadata.hosts.includes('aac.saavncdn.com'));
-  assert.ok(manifest.metadata.hosts.includes('c.saavncdn.com'));
-  assert.ok(manifest.metadata.hosts.includes('www.jiosaavn.com'));
   assert.ok(manifest.config && manifest.config.quality && manifest.config.quality.mode === 'select');
   assert.ok(manifest.config.language && manifest.config.language.mode === 'select');
 
@@ -256,7 +252,6 @@ liveTest('8. Live stream.js (320/160/96 kbps) + real HTTP Range audio check', ()
     const run = runLive(runScript, 'stream.js', { id: t.id, fresh: true }, {
       pluginSlug: SLUG,
       config: { quality: t.quality },
-      disableCacheStorage: true,
     });
     assert.strictEqual(run.result.status, 'ok', `stream failed for ${t.label}: ${run.result.message}`);
     const s = run.result.data;

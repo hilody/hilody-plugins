@@ -319,8 +319,8 @@ function buildTrackCardFromApi(item, albumContext) {
         webUrl: webUrl
     };
     if (ctx.albumId && ctx.albumTitle) {
-        card.album = ctx.albumTitle;
-        card.albums = [{ id: "p" + ctx.albumId, title: ctx.albumTitle }];
+        card.album = { title: ctx.albumTitle };
+        card.album.id = "p" + ctx.albumId;
     }
     if (ctx.artworkUrl) card.artworkUrl = ctx.artworkUrl;
     if (durationMs > 0) card.durationMs = durationMs;

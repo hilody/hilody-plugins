@@ -1,0 +1,307 @@
+{
+  "cases": [
+    {
+      "script": "music.home",
+      "input": {}
+    },
+    {
+      "script": "music.link",
+      "input": {
+        "url": "https://example.com/en/c/abc123"
+      },
+      "error": "unsupported"
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "latest"
+      },
+      "fake": [
+        {
+          "body": "<ol data-testid=\"clip-list\"><li class=\"vrow\" data-clip-id=\"rain\"><span class=\"rt\">Rain</span><span class=\"rd num\">1:23</span></li></ol>",
+          "url": "/en?voice=all"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "hot"
+      },
+      "fake": [
+        {
+          "body": "<ol data-testid=\"clip-list\"><li class=\"vrow\" data-clip-id=\"rain\"><span class=\"rt\">Rain</span><span class=\"rd num\">1:23</span></li></ol>",
+          "url": "/en?sort=hot&voice=all"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "best"
+      },
+      "fake": [
+        {
+          "body": "<ol data-testid=\"clip-list\"><li class=\"vrow\" data-clip-id=\"rain\"><span class=\"rt\">Rain</span><span class=\"rd num\">1:23</span></li></ol>",
+          "url": "/en?sort=best&voice=all"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "rank:all"
+      },
+      "fake": [
+        {
+          "body": "<ol data-testid=\"clip-list\"><li class=\"vrow\" data-clip-id=\"rain\"><span class=\"rt\">Rain</span><span class=\"rd num\">1:23</span></li></ol>",
+          "url": "/en/ranking?period=all&metric=plays&voice=all"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "creators"
+      },
+      "fake": [
+        {
+          "body": "<ol data-testid=\"user-rank-list\"><li class=\"vrow\" data-user-id=\"user1\"><a data-testid=\"user-rank-link\">River</a></li></ol>",
+          "url": "/en/ranking?by=user&period=all&metric=plays&voice=all"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.genre",
+      "input": {},
+      "fake": [
+        {
+          "body": "<a href=\"/en?tag=rain\">#rain (5)</a>",
+          "url": "/en/tags?voice=all"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.genre",
+      "input": {
+        "input": "genre:asmr"
+      },
+      "fake": [
+        {
+          "body": "<ol data-testid=\"clip-list\"><li class=\"vrow\" data-clip-id=\"rain\"><span class=\"rt\">Rain</span><span class=\"rd num\">1:23</span></li></ol>",
+          "url": "/en?genre=asmr&voice=all"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.genre",
+      "input": {
+        "input": "cat:female"
+      },
+      "fake": [
+        {
+          "body": "<ol data-testid=\"clip-list\"><li class=\"vrow\" data-clip-id=\"rain\"><span class=\"rt\">Rain</span><span class=\"rd num\">1:23</span></li></ol>",
+          "url": "/en?category=female&voice=all"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.genre",
+      "input": {
+        "input": "lang:en"
+      },
+      "fake": [
+        {
+          "body": "<ol data-testid=\"clip-list\"><li class=\"vrow\" data-clip-id=\"rain\"><span class=\"rt\">Rain</span><span class=\"rd num\">1:23</span></li></ol>",
+          "url": "/en?voice=en"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.genre",
+      "input": {
+        "input": "tag:rain"
+      },
+      "fake": [
+        {
+          "body": "<ol data-testid=\"clip-list\"><li class=\"vrow\" data-clip-id=\"rain\"><span class=\"rt\">Rain</span><span class=\"rd num\">1:23</span></li></ol>",
+          "url": "/en?tag=rain&voice=all"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "rain",
+        "filter": ""
+      },
+      "fake": [
+        {
+          "body": "<ol data-testid=\"clip-list\"><li class=\"vrow\" data-clip-id=\"rain\"><span class=\"rt\">Rain</span><span class=\"rd num\">1:23</span></li></ol>",
+          "url": "/en/search?q=rain&voice=all"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "rain",
+        "filter": "cat:female"
+      },
+      "fake": [
+        {
+          "body": "<ol data-testid=\"clip-list\"><li class=\"vrow\" data-clip-id=\"rain\"><span class=\"rt\">Rain</span><span class=\"rd num\">1:23</span></li></ol>",
+          "url": "/en/search?q=rain&voice=all&category=female"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "rain",
+        "filter": "cat:male"
+      },
+      "fake": [
+        {
+          "body": "<ol data-testid=\"clip-list\"><li class=\"vrow\" data-clip-id=\"rain\"><span class=\"rt\">Rain</span><span class=\"rd num\">1:23</span></li></ol>",
+          "url": "/en/search?q=rain&voice=all&category=male"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "rain",
+        "filter": "cat:couple"
+      },
+      "fake": [
+        {
+          "body": "<ol data-testid=\"clip-list\"><li class=\"vrow\" data-clip-id=\"rain\"><span class=\"rt\">Rain</span><span class=\"rd num\">1:23</span></li></ol>",
+          "url": "/en/search?q=rain&voice=all&category=couple"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "clip:rain"
+      },
+      "fake": [
+        {
+          "body": "<article data-testid=\"clip-page\"><h1 data-testid=\"clip-title\">Rain</h1>https://audio.koemimi.com/a/rain-ab.mp3<ol data-testid=\"next-list\"><li class=\"vrow\" data-clip-id=\"snow\"><span class=\"rt\">Rain</span><span class=\"rd num\">1:23</span></li></ol></article>",
+          "url": "/en/c/rain"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.related",
+      "input": {
+        "id": "clip:rain"
+      },
+      "fake": [
+        {
+          "body": "<article data-testid=\"clip-page\"><h1 data-testid=\"clip-title\">Rain</h1>https://audio.koemimi.com/a/rain-ab.mp3<ol data-testid=\"next-list\"><li class=\"vrow\" data-clip-id=\"snow\"><span class=\"rt\">Rain</span><span class=\"rd num\">1:23</span></li></ol></article>",
+          "url": "/en/c/rain"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.link",
+      "input": {
+        "url": "https://koemimi.com/en/c/rain"
+      },
+      "fake": [
+        {
+          "body": "<article data-testid=\"clip-page\"><h1 data-testid=\"clip-title\">Rain</h1>https://audio.koemimi.com/a/rain-ab.mp3<ol data-testid=\"next-list\"><li class=\"vrow\" data-clip-id=\"snow\"><span class=\"rt\">Rain</span><span class=\"rd num\">1:23</span></li></ol></article>",
+          "url": "/en/c/rain"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.artist",
+      "input": {
+        "id": "user:user1"
+      },
+      "fake": [
+        {
+          "body": "<h1 data-testid=\"poster-title\">River</h1><ol data-testid=\"clip-list\"><li class=\"vrow\" data-clip-id=\"rain\"><span class=\"rt\">Rain</span><span class=\"rd num\">1:23</span></li></ol>",
+          "url": "/en/u/user1"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "clip:rain"
+      },
+      "fake": [
+        {
+          "status": 404,
+          "url": "/en/c/rain"
+        }
+      ],
+      "config": null,
+      "error": "unavailable"
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "clip:rain"
+      },
+      "fake": [
+        {
+          "status": 429,
+          "url": "/en/c/rain"
+        }
+      ],
+      "config": null,
+      "error": "rateLimited"
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "clip:rain"
+      },
+      "fake": [
+        {
+          "status": 500,
+          "url": "/en/c/rain"
+        }
+      ],
+      "config": null,
+      "error": "server"
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "clip:rain"
+      },
+      "fake": [
+        {
+          "body": "<!DOCTYPE html>",
+          "url": "/en/c/rain"
+        }
+      ],
+      "config": null,
+      "error": "invalidResponse"
+    }
+  ]
+}

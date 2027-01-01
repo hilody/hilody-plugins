@@ -132,16 +132,14 @@ function execute(input) {
         sections.push({
             title: "Bands",
             layout: "shelf",
-            items: extracted.artists.slice(0, 12),
-            more: { filter: "artists" }
+            items: extracted.artists.slice(0, 12)
         });
     }
     if (extracted.shows.length > 0) {
         sections.push({
             title: "Live Concerts",
             layout: "list",
-            items: extracted.shows.slice(0, 20),
-            more: { filter: "shows" }
+            items: extracted.shows.slice(0, 20)
         });
     }
 

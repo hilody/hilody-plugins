@@ -75,16 +75,12 @@ function rangeCheck(url, headers = {}) {
 
 test('1. Manifest, icon, QuickJS syntax rules, and common.js unit tests', () => {
   assert.strictEqual(manifest.metadata.apiVersion, 1);
-  assert.strictEqual(manifest.metadata.type, 'streaming');
   assert.strictEqual(manifest.metadata.name, 'Koemimi');
   assert.strictEqual(manifest.metadata.version, 2);
   assert.deepStrictEqual(manifest.metadata.languages, ['ja', 'en', 'zh', '*']);
 
-  for (const host of ['koemimi.com', 'www.koemimi.com', 'audio.koemimi.com']) {
-    assert.ok(manifest.metadata.hosts.includes(host), `missing host ${host}`);
-  }
 
-  const requiredScripts = ['home', 'tab', 'genre', 'search', 'artist', 'related', 'stream', 'resolve'];
+  const requiredScripts = ['music.home', 'tab', 'music.genre', 'music.search', 'music.artist', 'music.related', 'music.stream', 'music.link'];
   for (const key of requiredScripts) {
     assert.ok(manifest.script[key], `missing script.${key}`);
     const filePath = path.join(pluginDir, 'src', manifest.script[key]);
@@ -142,19 +138,19 @@ test('home.js passes the app reader rules', () => {
     console.log('   ' + tabs.summary.join('\n   '));
 
     // Capture live track IDs and a creator ID for downstream tests
-    const latestRun = runLive(runScript, 'tab.js', { input: 'latest' }, { pluginSlug: SLUG, disableCacheStorage: true });
+    const latestRun = runLive(runScript, 'tab.js', { input: 'latest' }, { pluginSlug: SLUG });
     assert.strictEqual(latestRun.result.status, 'ok');
     assert.ok(latestRun.result.data.items.length >= 10);
     sampleTrackIds.push(latestRun.result.data.items[0].id);
     sampleTrackIds.push(latestRun.result.data.items[1].id);
 
-    const rankRun = runLive(runScript, 'tab.js', { input: 'rank:all' }, { pluginSlug: SLUG, disableCacheStorage: true });
+    const rankRun = runLive(runScript, 'tab.js', { input: 'rank:all' }, { pluginSlug: SLUG });
     assert.strictEqual(rankRun.result.status, 'ok');
     assert.strictEqual(rankRun.result.data.rank, true);
     assert.ok(rankRun.result.data.items.length >= 10);
     sampleTrackIds.push(rankRun.result.data.items[0].id);
 
-    const creatorsRun = runLive(runScript, 'tab.js', { input: 'creators' }, { pluginSlug: SLUG, disableCacheStorage: true });
+    const creatorsRun = runLive(runScript, 'tab.js', { input: 'creators' }, { pluginSlug: SLUG });
     assert.strictEqual(creatorsRun.result.status, 'ok');
     assert.strictEqual(creatorsRun.result.data.rank, true);
     assert.ok(creatorsRun.result.data.items.length >= 5);
@@ -168,7 +164,7 @@ liveTest('3. Live genre.js list and genre pages (0 problems)', () => {
   assert.ok(gh.genres.length >= 16, `expected >= 16 genres, got ${gh.genres.length}`);
 
   const directProblems = [];
-  const rawGenreRun = runLive(runScript, 'genre.js', {}, { pluginSlug: SLUG, disableCacheStorage: true });
+  const rawGenreRun = runLive(runScript, 'genre.js', {}, { pluginSlug: SLUG });
   assert.strictEqual(rawGenreRun.result.status, 'ok');
   checkGenres(rawGenreRun.result.data, directProblems);
   assert.deepStrictEqual(directProblems, [], `checkGenres problems: ${directProblems.join('; ')}`);
@@ -201,7 +197,7 @@ liveTest('5. Live artist.js and related.js validation (0 problems)', () => {
   assert.ok(Array.isArray(art.data.tracks) && art.data.tracks.length > 0);
   console.log(`   artist(${sampleCreatorId}): "${art.data.info.title}", ${art.data.tracks.length} tracks`);
 
-  const relRun = runLive(runScript, 'related.js', { id: sampleTrackIds[0] }, { pluginSlug: SLUG, disableCacheStorage: true });
+  const relRun = runLive(runScript, 'related.js', { id: sampleTrackIds[0] }, { pluginSlug: SLUG });
   assert.strictEqual(relRun.result.status, 'ok', `related.js failed: ${relRun.result.message}`);
   const relProblems = [];
   const relIds = checkPage(relRun.result.data, null, 'related.js', relProblems);
@@ -211,7 +207,7 @@ liveTest('5. Live artist.js and related.js validation (0 problems)', () => {
 }, tabsSkip);
 
 test('resolve.js rejects an unsupported URL', () => {
-  const badHost = runScript('resolve.js', { url: 'https://example.com/en/c/abc123' }, { pluginSlug: SLUG, disableCacheStorage: true });
+  const badHost = runScript('resolve.js', { url: 'https://example.com/en/c/abc123' }, { pluginSlug: SLUG });
   assert.strictEqual(badHost.result.status, 'scriptError', 'expected non-koemimi URL to fail');
 });
 
@@ -224,7 +220,7 @@ liveTest('6. Live resolve.js (clip URLs, creator URL)', () => {
     { kind: 'artist', url: `https://koemimi.com/en/u/${userSlug}` },
   ];
   for (const c of cases) {
-    const run = runLive(runScript, 'resolve.js', { url: c.url }, { pluginSlug: SLUG, disableCacheStorage: true });
+    const run = runLive(runScript, 'resolve.js', { url: c.url }, { pluginSlug: SLUG });
     assert.strictEqual(run.result.status, 'ok', `resolve failed for ${c.url}: ${run.result.message}`);
     const problems = [];
     checkCard(run.result.data, `resolve(${c.kind})`, problems);
@@ -233,7 +229,7 @@ liveTest('6. Live resolve.js (clip URLs, creator URL)', () => {
     console.log(`   resolve(${c.kind}): ${run.result.data.id} -> ${run.result.data.title}`);
   }
 
-  const notFound = runLive(runScript, 'resolve.js', { url: 'https://koemimi.com/en/c/nonexistent999' }, { pluginSlug: SLUG, disableCacheStorage: true });
+  const notFound = runLive(runScript, 'resolve.js', { url: 'https://koemimi.com/en/c/nonexistent999' }, { pluginSlug: SLUG });
   assert.strictEqual(notFound.result.status, 'scriptError', 'expected 404 clip URL to fail');
 }, tabsSkip);
 
@@ -242,7 +238,7 @@ liveTest('7. Live stream.js + real HTTP Range check (bytes=0-1023)', () => {
   assert.ok(uniqueIds.length >= 2, 'need at least 2 live track IDs');
 
   for (const id of uniqueIds) {
-    const run = runLive(runScript, 'stream.js', { id, fresh: true }, { pluginSlug: SLUG, disableCacheStorage: true });
+    const run = runLive(runScript, 'stream.js', { id, fresh: true }, { pluginSlug: SLUG });
     assert.strictEqual(run.result.status, 'ok', `stream failed for ${id}: ${run.result.message}`);
     const s = run.result.data;
     assert.ok(typeof s.url === 'string' && s.url.startsWith('https://audio.koemimi.com/'), `unexpected stream URL: ${s.url}`);

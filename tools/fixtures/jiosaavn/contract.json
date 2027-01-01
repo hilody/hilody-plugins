@@ -1,0 +1,728 @@
+{
+  "cases": [
+    {
+      "script": "music.home",
+      "input": {}
+    },
+    {
+      "script": "music.genre",
+      "input": {}
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "a",
+        "filter": "songs"
+      },
+      "fake": [
+        {
+          "url": "/api.php?__call=search.getResults&api_version=4&ctx=web6dot0&_format=json&_marker=0&q=a&p=1&n=20",
+          "body": {
+            "results": [
+              {
+                "id": "x1",
+                "title": "T"
+              }
+            ],
+            "total": 1
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "a",
+        "filter": "albums"
+      },
+      "fake": [
+        {
+          "url": "/api.php?__call=search.getAlbumResults&api_version=4&ctx=web6dot0&_format=json&_marker=0&q=a&p=1&n=20",
+          "body": {
+            "results": [
+              {
+                "id": "x1",
+                "title": "T"
+              }
+            ],
+            "total": 1
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "a",
+        "filter": "artists"
+      },
+      "fake": [
+        {
+          "url": "/api.php?__call=search.getArtistResults&api_version=4&ctx=web6dot0&_format=json&_marker=0&q=a&p=1&n=20",
+          "body": {
+            "results": [
+              {
+                "id": "x1",
+                "title": "T"
+              }
+            ],
+            "total": 1
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "a",
+        "filter": "playlists"
+      },
+      "fake": [
+        {
+          "url": "/api.php?__call=search.getPlaylistResults&api_version=4&ctx=web6dot0&_format=json&_marker=0&q=a&p=1&n=20",
+          "body": {
+            "results": [
+              {
+                "id": "x1",
+                "title": "T"
+              }
+            ],
+            "total": 1
+          }
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "discover"
+      },
+      "fake": [
+        {
+          "body": {
+            "new_trending": [
+              {
+                "id": "x1",
+                "title": "Rain",
+                "type": "song",
+                "more_info": {
+                  "album": "Sky",
+                  "album_id": "12",
+                  "encrypted_media_url": "test"
+                }
+              }
+            ],
+            "charts": [
+              {
+                "id": "12",
+                "title": "Sky",
+                "type": "playlist",
+                "list": [
+                  {
+                    "id": "x1",
+                    "title": "Rain",
+                    "type": "song",
+                    "more_info": {
+                      "album": "Sky",
+                      "album_id": "12",
+                      "encrypted_media_url": "test"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "url": "/api.php?__call=webapi.getLaunchData&api_version=4&ctx=web6dot0&_format=json&_marker=0"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "trending"
+      },
+      "fake": [
+        {
+          "body": [
+            {
+              "id": "x1",
+              "title": "Rain",
+              "type": "song",
+              "more_info": {
+                "album": "Sky",
+                "album_id": "12",
+                "encrypted_media_url": "test"
+              }
+            }
+          ],
+          "url": "/api.php?__call=content.getTrending&api_version=4&ctx=web6dot0&_format=json&_marker=0&entity_type=song&entity_language=english"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "charts"
+      },
+      "fake": [
+        {
+          "body": [
+            {
+              "id": "12",
+              "title": "Sky",
+              "type": "playlist",
+              "list": [
+                {
+                  "id": "x1",
+                  "title": "Rain",
+                  "type": "song",
+                  "more_info": {
+                    "album": "Sky",
+                    "album_id": "12",
+                    "encrypted_media_url": "test"
+                  }
+                }
+              ]
+            }
+          ],
+          "url": "/api.php?__call=content.getCharts&api_version=4&ctx=web6dot0&_format=json&_marker=0"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "playlists"
+      },
+      "fake": [
+        {
+          "body": {
+            "data": [
+              {
+                "id": "12",
+                "title": "Sky",
+                "type": "playlist",
+                "list": [
+                  {
+                    "id": "x1",
+                    "title": "Rain",
+                    "type": "song",
+                    "more_info": {
+                      "album": "Sky",
+                      "album_id": "12",
+                      "encrypted_media_url": "test"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "url": "/api.php?__call=content.getFeaturedPlaylists&api_version=4&ctx=web6dot0&_format=json&_marker=0&fetch_from_serialized_files=true&p=1&n=20"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "new_releases"
+      },
+      "fake": [
+        {
+          "body": {
+            "data": [
+              {
+                "id": "12",
+                "title": "Sky",
+                "type": "album",
+                "list": [
+                  {
+                    "id": "x1",
+                    "title": "Rain",
+                    "type": "song",
+                    "more_info": {
+                      "album": "Sky",
+                      "album_id": "12",
+                      "encrypted_media_url": "test"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "url": "/api.php?__call=content.getAlbums&api_version=4&ctx=web6dot0&_format=json&_marker=0&p=1&n=20"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "artist-songs:42"
+      },
+      "fake": [
+        {
+          "body": {
+            "topSongs": {
+              "songs": [
+                {
+                  "id": "x1",
+                  "title": "Rain",
+                  "type": "song",
+                  "more_info": {
+                    "album": "Sky",
+                    "album_id": "12",
+                    "encrypted_media_url": "test"
+                  }
+                }
+              ]
+            }
+          },
+          "url": "/api.php?__call=artist.getArtistMoreSong&api_version=4&ctx=web6dot0&_format=json&_marker=0&artistId=42&category=popularity&sort_order=desc&page=0"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "artist-albums:42"
+      },
+      "fake": [
+        {
+          "body": {
+            "topAlbums": {
+              "albums": [
+                {
+                  "id": "12",
+                  "title": "Sky",
+                  "type": "album",
+                  "list": [
+                    {
+                      "id": "x1",
+                      "title": "Rain",
+                      "type": "song",
+                      "more_info": {
+                        "album": "Sky",
+                        "album_id": "12",
+                        "encrypted_media_url": "test"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "url": "/api.php?__call=artist.getArtistMoreAlbum&api_version=4&ctx=web6dot0&_format=json&_marker=0&artistId=42&category=popularity&sort_order=desc&page=0"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.genre",
+      "input": {
+        "input": "ch:15"
+      },
+      "fake": [
+        {
+          "body": {
+            "top_songs": [
+              {
+                "id": "x1",
+                "title": "Rain",
+                "type": "song",
+                "more_info": {
+                  "album": "Sky",
+                  "album_id": "12",
+                  "encrypted_media_url": "test"
+                }
+              }
+            ]
+          },
+          "url": "/api.php?__call=channel.getDetails&api_version=4&ctx=web6dot0&_format=json&_marker=0&channel_id=15"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.genre",
+      "input": {
+        "input": "lang:hindi"
+      },
+      "fake": [
+        {
+          "body": [
+            {
+              "id": "x1",
+              "title": "Rain",
+              "type": "song",
+              "more_info": {
+                "album": "Sky",
+                "album_id": "12",
+                "encrypted_media_url": "test"
+              }
+            }
+          ],
+          "url": "/api.php?__call=content.getTrending&api_version=4&ctx=web6dot0&_format=json&_marker=0&entity_type=song&entity_language=hindi"
+        },
+        {
+          "body": {
+            "data": [
+              {
+                "id": "12",
+                "title": "Sky",
+                "type": "album",
+                "list": [
+                  {
+                    "id": "x1",
+                    "title": "Rain",
+                    "type": "song",
+                    "more_info": {
+                      "album": "Sky",
+                      "album_id": "12",
+                      "encrypted_media_url": "test"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "url": "/api.php?__call=content.getAlbums&api_version=4&ctx=web6dot0&_format=json&_marker=0&p=1&n=15"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.artist",
+      "input": {
+        "id": "artist:42"
+      },
+      "fake": [
+        {
+          "body": {
+            "id": "42",
+            "name": "River",
+            "topSongs": [
+              {
+                "id": "x1",
+                "title": "Rain",
+                "type": "song",
+                "more_info": {
+                  "album": "Sky",
+                  "album_id": "12",
+                  "encrypted_media_url": "test"
+                }
+              }
+            ],
+            "topAlbums": [
+              {
+                "id": "12",
+                "title": "Sky",
+                "type": "album",
+                "list": [
+                  {
+                    "id": "x1",
+                    "title": "Rain",
+                    "type": "song",
+                    "more_info": {
+                      "album": "Sky",
+                      "album_id": "12",
+                      "encrypted_media_url": "test"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "url": "/api.php?__call=artist.getArtistPageDetails&api_version=4&ctx=web6dot0&_format=json&_marker=0&artistId=42&n_song=15&n_album=10&p=0"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.album",
+      "input": {
+        "id": "album:12"
+      },
+      "fake": [
+        {
+          "body": {
+            "id": "12",
+            "title": "Sky",
+            "type": "album",
+            "list": [
+              {
+                "id": "x1",
+                "title": "Rain",
+                "type": "song",
+                "more_info": {
+                  "album": "Sky",
+                  "album_id": "12",
+                  "encrypted_media_url": "test"
+                }
+              }
+            ]
+          },
+          "url": "/api.php?__call=content.getAlbumDetails&api_version=4&ctx=web6dot0&_format=json&_marker=0&albumid=12"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.playlist",
+      "input": {
+        "id": "playlist:12"
+      },
+      "fake": [
+        {
+          "body": {
+            "id": "12",
+            "title": "Sky",
+            "type": "playlist",
+            "list": [
+              {
+                "id": "x1",
+                "title": "Rain",
+                "type": "song",
+                "more_info": {
+                  "album": "Sky",
+                  "album_id": "12",
+                  "encrypted_media_url": "test"
+                }
+              }
+            ]
+          },
+          "url": "/api.php?__call=playlist.getDetails&api_version=4&ctx=web6dot0&_format=json&_marker=0&listid=12&p=1&n=50"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.lyrics",
+      "input": {
+        "id": "song:x1"
+      },
+      "fake": [
+        {
+          "body": {
+            "lyrics": "A quiet sky"
+          },
+          "url": "/api.php?__call=lyrics.getLyrics&api_version=4&ctx=web6dot0&_format=json&_marker=0&lyrics_id=x1"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.suggest",
+      "input": {
+        "query": "rain"
+      },
+      "fake": [
+        {
+          "body": {
+            "songs": {
+              "data": [
+                {
+                  "id": "x1",
+                  "title": "Rain",
+                  "type": "song",
+                  "more_info": {
+                    "album": "Sky",
+                    "album_id": "12",
+                    "encrypted_media_url": "test"
+                  }
+                }
+              ]
+            }
+          },
+          "url": "/api.php?__call=autocomplete.get&api_version=4&ctx=web6dot0&_format=json&_marker=0&query=rain"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.link",
+      "input": {
+        "url": "https://www.jiosaavn.com/song/rain/ABCDEFGH"
+      },
+      "fake": [
+        {
+          "body": {
+            "songs": [
+              {
+                "id": "x1",
+                "title": "Rain",
+                "type": "song",
+                "more_info": {
+                  "album": "Sky",
+                  "album_id": "12",
+                  "encrypted_media_url": "test"
+                }
+              }
+            ]
+          },
+          "url": "www.jiosaavn.com/"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.related",
+      "input": {
+        "id": "song:x2"
+      },
+      "fake": [
+        {
+          "body": {
+            "songs": [
+              {
+                "id": "x2",
+                "title": "Rain",
+                "type": "song",
+                "more_info": {
+                  "album": "Sky",
+                  "album_id": "12",
+                  "encrypted_media_url": "test"
+                }
+              }
+            ]
+          },
+          "url": "/api.php?__call=song.getDetails&api_version=4&ctx=web6dot0&_format=json&_marker=0&pids=x2"
+        },
+        {
+          "body": [
+            {
+              "id": "x1",
+              "title": "Rain",
+              "type": "song",
+              "more_info": {
+                "album": "Sky",
+                "album_id": "12",
+                "encrypted_media_url": "test"
+              }
+            }
+          ],
+          "url": "/api.php?__call=reco.getreco&api_version=4&ctx=web6dot0&_format=json&_marker=0&pid=x2&language=english"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "song:x1"
+      },
+      "fake": [
+        {
+          "body": {
+            "songs": [
+              {
+                "id": "x1",
+                "title": "Rain",
+                "type": "song",
+                "more_info": {
+                  "album": "Sky",
+                  "album_id": "12",
+                  "encrypted_media_url": "test"
+                }
+              }
+            ]
+          },
+          "url": "/api.php?__call=song.getDetails&api_version=4&ctx=web6dot0&_format=json&_marker=0&pids=x1"
+        },
+        {
+          "body": {
+            "auth_url": "https://aac.saavncdn.com/12/rain_128.mp4"
+          },
+          "url": "/api.php?__call=song.generateAuthToken&api_version=4&ctx=web6dot0&_format=json&_marker=0&url=test&bitrate=96"
+        },
+        {
+          "status": 206,
+          "url": "/12/rain_160.mp4"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "song:x1"
+      },
+      "fake": [
+        {
+          "status": 429,
+          "url": "/api.php?__call=song.getDetails&api_version=4&ctx=web6dot0&_format=json&_marker=0&pids=x1"
+        }
+      ],
+      "config": null,
+      "error": "rateLimited"
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "song:x1"
+      },
+      "fake": [
+        {
+          "status": 500,
+          "url": "/api.php?__call=song.getDetails&api_version=4&ctx=web6dot0&_format=json&_marker=0&pids=x1"
+        }
+      ],
+      "config": null,
+      "error": "server"
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "song:x1"
+      },
+      "fake": [
+        {
+          "body": "{}",
+          "url": "/api.php?__call=song.getDetails&api_version=4&ctx=web6dot0&_format=json&_marker=0&pids=x1"
+        }
+      ],
+      "config": null,
+      "error": "unavailable"
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "song:x1"
+      },
+      "fake": [
+        {
+          "body": "{",
+          "url": "/api.php?__call=song.getDetails&api_version=4&ctx=web6dot0&_format=json&_marker=0&pids=x1"
+        }
+      ],
+      "config": null,
+      "error": "invalidResponse"
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "song:x1"
+      },
+      "fake": [
+        {
+          "error": true,
+          "url": "/api.php?__call=song.getDetails&api_version=4&ctx=web6dot0&_format=json&_marker=0&pids=x1"
+        }
+      ],
+      "config": null,
+      "error": "network"
+    },
+    {
+      "script": "music.link",
+      "input": {
+        "url": "https://www.jiosaavn.com/other"
+      },
+      "config": null,
+      "error": "unsupported"
+    }
+  ]
+}

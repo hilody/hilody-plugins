@@ -55,7 +55,7 @@ function execute(input) {
         return Response.error("Không tìm thấy nội dung âm thanh hợp lệ trên VOV Live", { kind: ERROR_KIND.UNAVAILABLE });
     }
     if (/\.m3u8(?:$|\?)/i.test(fileHeader.audioUrl)) {
-        return Response.error("Không hỗ trợ luồng phát trực tiếp (HLS/live)", { kind: ERROR_KIND.UNSUPPORTED });
+        return Response.error("Không hỗ trợ luồng phát trực tiếp (HLS/live)", { kind: "live" });
     }
 
     var trackCard = {
@@ -66,8 +66,8 @@ function execute(input) {
         webUrl: fileHeader.webUrl
     };
     if (fileHeader.albumId && fileHeader.albumTitle) {
-        trackCard.album = fileHeader.albumTitle;
-        trackCard.albums = [{ id: "p" + fileHeader.albumId, title: fileHeader.albumTitle }];
+        trackCard.album = { title: fileHeader.albumTitle };
+        trackCard.album.id = "p" + fileHeader.albumId;
     }
     if (fileHeader.artworkUrl) trackCard.artworkUrl = fileHeader.artworkUrl;
     return Response.success(trackCard);

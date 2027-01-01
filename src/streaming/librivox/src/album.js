@@ -33,8 +33,7 @@ function buildTrackCard(section, index, bookId, bookTitle, auth, bookArt) {
         id: "ch:" + String(bookId) + ":" + secKey,
         title: title,
         artist: auth.artist,
-        album: bookTitle,
-        albums: [{ id: "book:" + String(bookId), title: bookTitle }]
+        album: { id: "book:" + String(bookId), title: bookTitle }
     };
     if (auth.artists.length > 0) card.artists = auth.artists;
     if (bookArt) card.artworkUrl = bookArt;

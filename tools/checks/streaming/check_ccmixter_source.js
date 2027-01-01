@@ -51,11 +51,9 @@ const commonCode = fs.readFileSync(path.join(pluginDir, 'src', 'common.js'), 'ut
 test('1. Manifest, icon, and script files validation', () => {
   const meta = manifest.metadata;
   assert.strictEqual(meta.apiVersion, 1);
-  assert.strictEqual(meta.type, 'streaming');
   assert.strictEqual(meta.name, 'ccMixter');
   assert.strictEqual(meta.version, 3);
   assert.ok(Array.isArray(meta.languages) && meta.languages.includes('en') && meta.languages.includes('*'));
-  assert.ok(Array.isArray(meta.hosts) && meta.hosts.includes('ccmixter.org') && meta.hosts.includes('dig.ccmixter.org'));
 
   const re = new RegExp(meta.regexp);
   assert.ok(re.test('https://ccmixter.org/files/Javolenus/71581'));
@@ -63,7 +61,7 @@ test('1. Manifest, icon, and script files validation', () => {
   assert.ok(re.test('https://ccmixter.org/people/Javolenus'));
   assert.ok(!re.test('https://example.com/files/a/123'));
 
-  const expectedScripts = ['home', 'tab', 'genre', 'search', 'artist', 'related', 'stream', 'resolve'];
+  const expectedScripts = ['music.home', 'tab', 'music.genre', 'music.search', 'music.artist', 'music.related', 'music.stream', 'music.link'];
   for (const key of expectedScripts) {
     assert.ok(manifest.script && manifest.script[key], `missing script.${key}`);
     const full = path.join(pluginDir, 'src', manifest.script[key]);
