@@ -4,6 +4,8 @@
 
 const fs = require('fs');
 const path = require('path');
+const { createTests, runLive, validated, checkRange } = require('./streaming_tests');
+const { test, liveTest, pass, summary } = createTests();
 const assert = require('assert');
 const cp = require('child_process');
 const vm = require('vm');
@@ -29,7 +31,7 @@ const { runScript } = require('../../harness/source_harness');
     'https://www.jiosaavn.com/charts',
     'https://www.jiosaavn.com/mobile',
   ]) require('assert').ok(!link.test(url), `regexp should not match ${url}`);
-  console.log('✓ regexp takes only the links resolve.js can open');
+  pass('regexp takes only the links resolve.js can open');
 }
 const {
   validateHome,
@@ -49,7 +51,6 @@ const pluginDir = path.join(__dirname, '..', '..', '..', 'src', 'streaming', SLU
 const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'), 'utf8'));
 const commonCode = fs.readFileSync(path.join(pluginDir, 'src', 'common.js'), 'utf8');
 
-let passed = 0;
 // Each search filter declares the card its run returns.
 {
   const { runScript } = require('../../harness/script_runner');
@@ -57,18 +58,7 @@ let passed = 0;
   require('../../harness/assert_filter_kinds').assertFilterKinds(
     { songs: 'track', albums: 'album', playlists: 'playlist', artists: 'artist' },
     (filter) => runScript('streaming/jiosaavn', 'search.js', { query: 'a', filter }, answer).result.data);
-  console.log('✓ each search filter declares the card it returns');
-}
-
-function test(name, fn) {
-  try {
-    fn();
-    passed++;
-    console.log(`✓ ${name}`);
-  } catch (err) {
-    console.error(`✗ ${name}:`, err);
-    throw err;
-  }
+  pass('each search filter declares the card it returns');
 }
 
 function rangeCheck(url, headers = {}) {
@@ -84,7 +74,7 @@ function rangeCheck(url, headers = {}) {
   }
   args.push(url);
   const res = cp.spawnSync('curl', args, { encoding: 'utf8' });
-  if (res.error) throw res.error;
+  checkRange(res);
   const lines = res.stdout.trim().split('\n');
   return {
     status: parseInt(lines[0], 10) || 0,
@@ -154,13 +144,12 @@ let discoveredArtistUrl = null;
 
 test('home.js passes the app reader rules', () => {
   const home = validateHome(SLUG);
+  if (process.env.LIVE === '1') assert.ok(!home.skipped, home.skipped);
   assert.deepStrictEqual(home.problems, [], `home problems: ${home.problems.join('; ')}`);
   assert.ok(home.tabs.length >= 4, 'expected at least 4 tabs');
 
-  if (process.env.LIVE === '1') test('2. Live tab.js validation (0 problems)', () => {
-    const tabs = validateTabs(SLUG, home.tabs, { pages: 2, morePages: 1 });
-    assert.ok(!tabs.skipped, `tabs skipped: ${tabs.skipped}`);
-    assert.deepStrictEqual(tabs.problems, [], `tab problems: ${tabs.problems.join('; ')}`);
+  liveTest('2. Live tab.js validation (0 problems)', () => {
+    const tabs = validated(validateTabs(SLUG, home.tabs, { pages: 2, morePages: 1 }), 'Tabs');
     console.log('   ' + tabs.summary.join('\n   '));
   });
 });
@@ -171,18 +160,14 @@ test('genre.js returns a valid genre list', () => {
   assert.deepStrictEqual(gh.problems, [], `genre home problems: ${gh.problems.join('; ')}`);
   assert.ok(gh.genres.length >= 10, 'expected >= 10 genres');
 
-  if (process.env.LIVE === '1') test('Live: genre pages pass the app reader rules', () => {
-    const ga = validateGenreAnswer(SLUG, gh.genres, { sample: 4, pages: 1 });
-    assert.ok(!ga.skipped, `genre answer skipped: ${ga.skipped}`);
-    assert.deepStrictEqual(ga.problems, [], `genre answer problems: ${ga.problems.join('; ')}`);
+  liveTest('Live: genre pages pass the app reader rules', () => {
+    const ga = validated(validateGenreAnswer(SLUG, gh.genres, { sample: 4, pages: 1 }), 'GenreAnswer');
     console.log('   ' + ga.summary.join('\n   '));
   });
 });
 
-if (process.env.LIVE === '1') test('4. Live search.js (default + all filters) and autocomplete.js (0 problems)', () => {
-  const sf = validateSearchFilters(SLUG, 'Arijit Singh', { pages: 2 });
-  assert.ok(!sf.skipped, `search skipped: ${sf.skipped}`);
-  assert.deepStrictEqual(sf.problems, [], `search problems: ${sf.problems.join('; ')}`);
+const searchSkip = liveTest('4. Live search.js (default + all filters) and autocomplete.js (0 problems)', () => {
+  const sf = validated(validateSearchFilters(SLUG, 'Arijit Singh', { pages: 2 }), 'SearchFilters');
   assert.strictEqual(sf.filters.length, 4, 'expected 4 search filters');
 
   // Capture live IDs and URLs for detail, related, resolve, and stream checks
@@ -205,34 +190,31 @@ if (process.env.LIVE === '1') test('4. Live search.js (default + all filters) an
   }
   assert.ok(discoveredTrackId && discoveredAlbumId && discoveredPlaylistId && discoveredArtistId, 'failed to collect entity IDs from search');
 
-  const autoRun = runScript('autocomplete.js', { query: 'weeknd' }, { pluginSlug: SLUG });
+  const autoRun = runLive(runScript, 'autocomplete.js', { query: 'weeknd' }, { pluginSlug: SLUG });
   assert.strictEqual(autoRun.result.status, 'ok');
   assert.ok(Array.isArray(autoRun.result.data) && autoRun.result.data.length > 0, 'autocomplete returned no suggestions');
   assert.ok(autoRun.result.data.every((s) => typeof s === 'string' && s.trim().length > 0));
   console.log(`   autocomplete("weeknd"): ${autoRun.result.data.slice(0, 5).join(', ')}`);
 });
 
-if (process.env.LIVE === '1') test('5. Live detail scripts: album.js, playlist.js, artist.js, related.js (0 problems)', () => {
-  const alb = validateDetail(SLUG, discoveredAlbumId, { script: 'album.js' });
-  assert.deepStrictEqual(alb.problems, [], `album problems: ${alb.problems.join('; ')}`);
+liveTest('5. Live detail scripts: album.js, playlist.js, artist.js, related.js (0 problems)', () => {
+  validated(validateDetail(SLUG, discoveredAlbumId, { script: 'album.js' }), 'Detail');
 
-  const pl = validateDetail(SLUG, discoveredPlaylistId, { script: 'playlist.js' });
-  assert.deepStrictEqual(pl.problems, [], `playlist problems: ${pl.problems.join('; ')}`);
+  validated(validateDetail(SLUG, discoveredPlaylistId, { script: 'playlist.js' }), 'Detail');
 
-  const art = validateDetail(SLUG, discoveredArtistId, { script: 'artist.js', pages: 2 });
-  assert.deepStrictEqual(art.problems, [], `artist problems: ${art.problems.join('; ')}`);
+  const art = validated(validateDetail(SLUG, discoveredArtistId, { script: 'artist.js', pages: 2 }), 'Detail');
   console.log('   artist mores: ' + (art.summary || []).join(' | '));
 
-  const relRun = runScript('related.js', { id: discoveredTrackId }, { pluginSlug: SLUG });
+  const relRun = runLive(runScript, 'related.js', { id: discoveredTrackId }, { pluginSlug: SLUG });
   assert.strictEqual(relRun.result.status, 'ok');
   const relProblems = [];
   const relIds = checkPage(relRun.result.data, null, 'related.js', relProblems);
   assert.deepStrictEqual(relProblems, [], `related problems: ${relProblems.join('; ')}`);
   assert.ok(relIds.length > 0, 'related.js returned 0 tracks');
   console.log(`   related(${discoveredTrackId}): ${relIds.length} tracks`);
-});
+}, searchSkip);
 
-if (process.env.LIVE === '1') test('6. Live resolve.js for song, album, playlist, and artist URLs', () => {
+liveTest('6. Live resolve.js for song, album, playlist, and artist URLs', () => {
   const urls = [
     { kind: 'track', url: discoveredSongUrl },
     { kind: 'album', url: discoveredAlbumUrl },
@@ -241,32 +223,28 @@ if (process.env.LIVE === '1') test('6. Live resolve.js for song, album, playlist
   ];
   for (const u of urls) {
     assert.ok(u.url, `missing webUrl for ${u.kind}`);
-    const run = runScript('resolve.js', { url: u.url }, { pluginSlug: SLUG });
+    const run = runLive(runScript, 'resolve.js', { url: u.url }, { pluginSlug: SLUG });
     assert.strictEqual(run.result.status, 'ok', `resolve failed for ${u.url}: ${run.result.message}`);
     const problems = [];
     checkCard(run.result.data, `resolve(${u.kind})`, problems);
     assert.deepStrictEqual(problems, [], `resolve card problems: ${problems.join('; ')}`);
     assert.strictEqual(run.result.data.kind, u.kind);
   }
-});
+}, searchSkip);
 
-if (process.env.LIVE === '1') test('7. Live lyrics.js (song with lyrics + song without lyrics)', () => {
+liveTest('7. Live lyrics.js (song with lyrics + song without lyrics)', () => {
   // Known Hindi track with lyrics (Tum Hi Ho: aRZbUYD7)
-  const withLyr = validateLyrics(SLUG, 'song:aRZbUYD7');
-  assert.ok(!withLyr.skipped, `lyrics skipped: ${withLyr.skipped}`);
-  assert.deepStrictEqual(withLyr.problems, [], `lyrics problems: ${withLyr.problems.join('; ')}`);
+  const withLyr = validated(validateLyrics(SLUG, 'song:aRZbUYD7'), 'Lyrics');
   assert.strictEqual(withLyr.shape.kind, 'txt');
   assert.ok(withLyr.shape.lines >= 5, 'expected multi-line lyrics');
   console.log(`   lyrics(song:aRZbUYD7): ${withLyr.shape.lines} lines, ${withLyr.shape.bytes} bytes`);
 
   // Known track without lyrics (Blinding Lights: CEW6mQiQ) -> null
-  const noLyr = validateLyrics(SLUG, 'song:CEW6mQiQ');
-  assert.ok(!noLyr.skipped);
-  assert.deepStrictEqual(noLyr.problems, [], `no-lyrics problems: ${noLyr.problems.join('; ')}`);
+  const noLyr = validated(validateLyrics(SLUG, 'song:CEW6mQiQ'), 'Lyrics');
   assert.strictEqual(noLyr.shape.kind, 'null');
 });
 
-if (process.env.LIVE === '1') test('8. Live stream.js (320/160/96 kbps) + real HTTP Range audio check', () => {
+liveTest('8. Live stream.js (320/160/96 kbps) + real HTTP Range audio check', () => {
   const tracksToTest = [
     { label: 'Discovered Hindi/Search', id: discoveredTrackId, quality: '320' },
     { label: 'English (Blinding Lights) 320', id: 'song:CEW6mQiQ', quality: '320' },
@@ -275,7 +253,7 @@ if (process.env.LIVE === '1') test('8. Live stream.js (320/160/96 kbps) + real H
   ];
 
   for (const t of tracksToTest) {
-    const run = runScript('stream.js', { id: t.id, fresh: true }, {
+    const run = runLive(runScript, 'stream.js', { id: t.id, fresh: true }, {
       pluginSlug: SLUG,
       config: { quality: t.quality },
       disableCacheStorage: true,
@@ -298,6 +276,6 @@ if (process.env.LIVE === '1') test('8. Live stream.js (320/160/96 kbps) + real H
     assert.ok(probe.sizeDownload > 0, `Range check returned 0 bytes for ${t.label}`);
     console.log(`   ${t.label}: HTTP ${probe.status} ${probe.contentType} (${probe.sizeDownload} B, ${s.bitrate / 1000} kbps) -> ${s.url.slice(0, 65)}...`);
   }
-});
+}, searchSkip);
 
-console.log(`\nAll ${passed} JioSaavn tests passed successfully.`);
+summary(passed => `\nAll ${passed} JioSaavn tests passed successfully.`);

@@ -4,6 +4,8 @@
 
 const fs = require('fs');
 const path = require('path');
+const { createTests, runLive, validated, checkRange } = require('./streaming_tests');
+const { test, liveTest, pass, summary } = createTests();
 const assert = require('assert');
 const cp = require('child_process');
 const vm = require('vm');
@@ -32,7 +34,7 @@ const { runScript } = require('../../harness/source_harness');
     'https://librivox.org/2025/08/',
     'https://librivox.org/rss',
   ]) require('assert').ok(!link.test(url), `regexp should not match ${url}`);
-  console.log('✓ regexp takes only the links resolve.js can open');
+  pass('regexp takes only the links resolve.js can open');
 }
 const {
   validateHome,
@@ -49,7 +51,6 @@ const {
 const pluginDir = path.join(__dirname, '..', '..', '..', 'src', 'streaming', 'librivox');
 const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'), 'utf8'));
 
-let passed = 0;
 // Each search filter declares the card its run returns.
 {
   const { runScript } = require('../../harness/script_runner');
@@ -59,18 +60,7 @@ let passed = 0;
   require('../../harness/assert_filter_kinds').assertFilterKinds(
     { titles: 'album', authors: 'artist' },
     (filter) => runScript('streaming/librivox', 'search.js', { query: 'Austen', filter }, answer).result.data);
-  console.log('✓ each search filter declares the card it returns');
-}
-
-function test(name, fn) {
-  try {
-    fn();
-    passed++;
-    console.log(`✓ ${name}`);
-  } catch (err) {
-    console.error(`✗ ${name}:`, err && err.stack ? err.stack : err);
-    throw err;
-  }
+  pass('each search filter declares the card it returns');
 }
 
 function rangeCheckAudio(url) {
@@ -79,7 +69,7 @@ function rangeCheckAudio(url) {
     ['-sS', '-L', '-D', '-', '-o', '/dev/null', '-r', '0-1023', '--max-time', '20', url],
     { encoding: 'utf8' },
   );
-  if (res.error) throw res.error;
+  checkRange(res);
   const blocks = res.stdout.trim().split(/\r?\n\r?\n/);
   const lastBlock = blocks[blocks.length - 1] || '';
   const statusMatch = lastBlock.match(/^HTTP\/[\d.]+\s+(\d+)/m);
@@ -185,15 +175,14 @@ test('search results with three authors: a card names what fits, the author filt
 
 test('validateHome (0 network sends, 0 problems)', () => {
   const home = validateHome('librivox');
+  if (process.env.LIVE === '1') assert.ok(!home.skipped, home.skipped);
   assert.deepStrictEqual(home.problems, []);
   assert.ok(home.tabs.length >= 4, `expected >= 4 tabs, got ${home.tabs.length}`);
 });
 
-if (process.env.LIVE === '1') test('Live: validateTabs across home tabs (2 pages each, 0 problems)', () => {
-  const home = validateHome('librivox');
-  const tabs = validateTabs('librivox', home.tabs, { pages: 2, requireFirstPage: true });
-  assert.ok(!tabs.skipped, `tabs skipped: ${tabs.skipped}`);
-  assert.deepStrictEqual(tabs.problems, []);
+liveTest('Live: validateTabs across home tabs (2 pages each, 0 problems)', () => {
+  const home = validated(validateHome('librivox'), 'Home');
+  const tabs = validated(validateTabs('librivox', home.tabs, { pages: 2, requireFirstPage: true }), 'Tabs');
   for (const line of tabs.summary) console.log(`    ${line}`);
 });
 
@@ -209,20 +198,16 @@ test('genre.js returns a valid genre list', () => {
   checkGenres(rawGenreRun.result.data, gp);
   assert.deepStrictEqual(gp, []);
 
-  if (process.env.LIVE === '1') test('Live: genre pages pass the app reader rules', () => {
-    const ans = validateGenreAnswer('librivox', gh.genres, { sample: 3, pages: 2 });
-    assert.ok(!ans.skipped, `genre pages skipped: ${ans.skipped}`);
-    assert.deepStrictEqual(ans.problems, []);
+  liveTest('Live: genre pages pass the app reader rules', () => {
+    const ans = validated(validateGenreAnswer('librivox', gh.genres, { sample: 3, pages: 2 }), 'GenreAnswer');
     for (const line of ans.summary) console.log(`    ${line}`);
   });
 });
 
 let sampleSlugBookId = null;
 
-if (process.env.LIVE === '1') test('Live: search.js (Titles & Authors filters + substring search, 0 problems)', () => {
-  const sf = validateSearchFilters('librivox', 'austen', { pages: 2 });
-  assert.ok(!sf.skipped, `search skipped: ${sf.skipped}`);
-  assert.deepStrictEqual(sf.problems, []);
+const searchSkip = liveTest('Live: search.js (Titles & Authors filters + substring search, 0 problems)', () => {
+  const sf = validated(validateSearchFilters('librivox', 'austen', { pages: 2 }), 'SearchFilters');
   assert.strictEqual(sf.filters.length, 2);
   assert.deepStrictEqual(sf.filters.map((f) => f.input), ['titles', 'authors']);
 
@@ -231,8 +216,7 @@ if (process.env.LIVE === '1') test('Live: search.js (Titles & Authors filters + 
   const titlesChip = sf.results.find((r) => r.input === 'titles');
   assert.ok(titlesChip && titlesChip.pages[0] && titlesChip.pages[0].count > 0, 'expected title cards for "austen"');
 
-  const sherlock = validateSearch('librivox', 'sherlock', { filter: 'titles' });
-  assert.deepStrictEqual(sherlock.problems, []);
+  const sherlock = validated(validateSearch('librivox', 'sherlock', { filter: 'titles' }), 'Search');
   assert.ok(sherlock.count > 0, 'expected Sherlock Holmes search results');
   sampleSlugBookId = sherlock.ids[0];
   console.log(`    "austen" filters OK (${titlesChip.pages[0].count} titles, ${authorsChip.pages[0].count} authors); "sherlock" found ${sherlock.count} books (first: ${sampleSlugBookId})`);
@@ -240,9 +224,8 @@ if (process.env.LIVE === '1') test('Live: search.js (Titles & Authors filters + 
 
 let sampleChapterId = null;
 
-if (process.env.LIVE === '1') test('Live: album.js (chapters, plain-text description, numeric & slug IDs, 0 problems)', () => {
-  const detail = validateDetail('librivox', 'book:47', { script: 'album.js' });
-  assert.deepStrictEqual(detail.problems, []);
+const albumSkip = liveTest('Live: album.js (chapters, plain-text description, numeric ID, 0 problems)', () => {
+  const detail = validated(validateDetail('librivox', 'book:47', { script: 'album.js' }), 'Detail');
   assert.ok(detail.data && detail.data.info);
   assert.ok(Array.isArray(detail.data.tracks) && detail.data.tracks.length > 0);
   const desc = detail.data.info.description || '';
@@ -252,25 +235,24 @@ if (process.env.LIVE === '1') test('Live: album.js (chapters, plain-text descrip
   sampleChapterId = detail.data.tracks[0].id;
   assert.ok(sampleChapterId.startsWith('ch:47:'), `unexpected chapter ID format: ${sampleChapterId}`);
   console.log(`    book:47 -> "${detail.data.info.title}" (${detail.data.tracks.length} chapters, first: ${sampleChapterId})`);
-
-  if (sampleSlugBookId) {
-    const slugDetail = validateDetail('librivox', sampleSlugBookId, { script: 'album.js' });
-    assert.deepStrictEqual(slugDetail.problems, []);
-    assert.ok(slugDetail.data && Array.isArray(slugDetail.data.tracks) && slugDetail.data.tracks.length > 0);
-    console.log(`    ${sampleSlugBookId} -> "${slugDetail.data.info.title}" (${slugDetail.data.tracks.length} chapters)`);
-  }
 });
 
-if (process.env.LIVE === '1') test('Live: artist.js (Jane Austen author page, 0 problems)', () => {
-  const detail = validateDetail('librivox', 'author:155', { script: 'artist.js' });
-  assert.deepStrictEqual(detail.problems, []);
+liveTest('Live: album.js opens a slug from search', () => {
+  assert.ok(sampleSlugBookId);
+  const slugDetail = validated(validateDetail('librivox', sampleSlugBookId, { script: 'album.js' }), 'Detail');
+  assert.ok(slugDetail.data && Array.isArray(slugDetail.data.tracks) && slugDetail.data.tracks.length > 0);
+  console.log(`    ${sampleSlugBookId} -> "${slugDetail.data.info.title}" (${slugDetail.data.tracks.length} chapters)`);
+}, searchSkip);
+
+liveTest('Live: artist.js (Jane Austen author page, 0 problems)', () => {
+  const detail = validated(validateDetail('librivox', 'author:155', { script: 'artist.js' }), 'Detail');
   assert.ok(detail.data && detail.data.info);
   assert.strictEqual(detail.data.info.title, 'Jane Austen');
   assert.ok(detail.data.sections && detail.data.sections[0].items.length > 0);
   console.log(`    author:155 -> "${detail.data.info.title}" (${detail.data.sections[0].items.length} audiobooks)`);
 });
 
-if (process.env.LIVE === '1') test('Live: resolve.js (book page URL, RSS URL, and author URL, 0 problems)', () => {
+liveTest('Live: resolve.js (book page URL, RSS URL, and author URL, 0 problems)', () => {
   const cases = [
     { url: 'https://librivox.org/the-count-of-monte-cristo-by-alexandre-dumas/', expectedKind: 'album', expectedId: 'book:47' },
     { url: 'https://librivox.org/rss/47', expectedKind: 'album', expectedId: 'book:47' },
@@ -278,10 +260,10 @@ if (process.env.LIVE === '1') test('Live: resolve.js (book page URL, RSS URL, an
   ];
 
   // Prime activeSource/activeHosts in validator
-  validateHome('librivox');
+  validated(validateHome('librivox'), 'Home');
 
   for (const c of cases) {
-    const run = runScript('resolve.js', { url: c.url }, { pluginSlug: 'librivox', disableCacheStorage: true });
+    const run = runLive(runScript, 'resolve.js', { url: c.url }, { pluginSlug: 'librivox', disableCacheStorage: true });
     assert.strictEqual(run.result.status, 'ok', `resolve failed for ${c.url}: ${run.result.message}`);
     const card = run.result.data;
     const problems = [];
@@ -293,11 +275,11 @@ if (process.env.LIVE === '1') test('Live: resolve.js (book page URL, RSS URL, an
   }
 });
 
-if (process.env.LIVE === '1') test('Live: stream.js (128 kbps & 64 kbps + real HTTP Range 200/206 audio/mpeg check)', () => {
+liveTest('Live: stream.js (128 kbps & 64 kbps + real HTTP Range 200/206 audio/mpeg check)', () => {
   assert.ok(sampleChapterId, 'sampleChapterId must be set by album test');
 
   for (const quality of ['128', '64']) {
-    const run = runScript('stream.js', { id: sampleChapterId }, {
+    const run = runLive(runScript, 'stream.js', { id: sampleChapterId }, {
       pluginSlug: 'librivox',
       config: { quality },
       disableCacheStorage: true,
@@ -318,6 +300,6 @@ if (process.env.LIVE === '1') test('Live: stream.js (128 kbps & 64 kbps + real H
     assert.strictEqual(probe.contentType, 'audio/mpeg', `Range check Content-Type "${probe.contentType}" for ${data.url}`);
     console.log(`    quality=${quality} -> ${data.url} (HTTP ${probe.status}, ${probe.contentType}, bitrate=${data.bitrate})`);
   }
-});
+}, albumSkip);
 
-console.log(`\nAll ${passed} LibriVox checks passed with 0 problems.`);
+summary(passed => `\nAll ${passed} LibriVox checks passed with 0 problems.`);
