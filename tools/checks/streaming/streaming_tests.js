@@ -10,14 +10,14 @@ function runLive(runScript, script, input, options) {
   try {
     run = runScript(script, input, options);
   } catch (err) {
-    if (err instanceof TypeError || (err.name !== 'NetworkError' &&
-        !['ENOTFOUND', 'EAI_AGAIN', 'ECONNREFUSED', 'ECONNRESET', 'ETIMEDOUT', 'ENETUNREACH'].includes(err.code))) {
-      throw err;
-    }
+    const networkCodes = ['ENOTFOUND', 'EAI_AGAIN', 'ECONNREFUSED', 'ECONNRESET', 'ETIMEDOUT', 'ENETUNREACH'];
+    const transportError = err?.name === 'Error' && networkCodes.includes(err.code);
+    if (!transportError && err?.name !== 'NetworkError') throw err;
     throw new Offline(`${label}: ${err.message || err.code || err.name}`);
   }
   const result = run?.result;
   assert.ok(result && ['ok', 'scriptError'].includes(result.status), `${label}: missing or invalid result`);
+  if (result.status === 'ok') assert.ok(result.data != null, `${label}: missing data`);
   if (result.status === 'scriptError' && result.opts?.kind === 'network') {
     throw new Offline(`${label}: ${result.message || 'network error'}`);
   }
@@ -29,11 +29,17 @@ function runLive(runScript, script, input, options) {
 function validated(report, label) {
   const { problems, skipped } = report;
   assert.ok(Array.isArray(problems), `${label}: missing validator problems`);
-  if (problems.length && problems.every(p => /: error .* \(kind network\)$/.test(p))) {
+  if (problems.length && problems.every(p =>
+    /(?:\bpage [0-9]+| lyrics\(.+\)): error .* \(kind network\)$/.test(p) && !p.includes(': threw '))) {
     throw new Offline(`${label}: ${problems.join('; ')}`);
   }
   assert.deepStrictEqual(problems, [], `${label}: ${problems.join('; ')}`);
   assert.ok(!skipped, `${label}: unexplained validator skip: ${skipped}`);
+  if (label === 'Tabs' || label === 'GenreAnswer') {
+    assert.ok(report.pagesRead > 0, `${label}: no page read`);
+  }
+  if (label === 'Detail') assert.ok(report.data, 'missing detail data');
+  if (label === 'Lyrics') assert.strictEqual(report.result?.status, 'ok', 'missing lyrics result');
   return report;
 }
 
@@ -50,15 +56,17 @@ function createTests(live = process.env.LIVE === '1', output = console) {
   let passed = 0;
   let skipped = 0;
 
+  // Standalone checks historically printed a tick outside the offline total.
   function pass(name) {
-    passed++;
-    output.log(`✓ ${name}`);
+    if (live) passed++;
+    if (name) output.log(`✓ ${name}`);
   }
 
   function test(name, fn) {
     try {
       fn();
-      pass(name);
+      passed++;
+      output.log(`✓ ${name}`);
     } catch (err) {
       output.error(`✗ ${name}:`, err);
       throw err;
