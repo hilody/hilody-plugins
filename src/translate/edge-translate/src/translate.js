@@ -92,7 +92,7 @@ function failure(res) {
   try {
     var data = res.json();
     if (data && (data.error || data.message)) {
-      detail = ': ' + String(data.error.message || data.error || data.message).slice(0, 300);
+      detail = '';
     }
   } catch (_) {}
 

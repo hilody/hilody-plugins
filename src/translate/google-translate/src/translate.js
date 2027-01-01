@@ -240,9 +240,9 @@ function failure(res, prefix) {
   try {
     var data = res.json();
     if (data && data.error) {
-      detail = ': ' + String(data.error.message || data.error).slice(0, 300);
+      detail = '';
     } else if (data && data.message) {
-      detail = ': ' + String(data.message).slice(0, 300);
+      detail = '';
     }
   } catch (e) {}
 

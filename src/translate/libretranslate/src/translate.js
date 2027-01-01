@@ -278,7 +278,7 @@ function classifyHttpFailure(res, keys, sentArray) {
   } catch (e) {}
 
   detailText = '';
-  var message = 'LibreTranslate HTTP ' + res.status + (detailText ? ': ' + detailText : '');
+  var message = 'LibreTranslate HTTP ' + res.status + ('');
   var s = res.status;
 
   if (s === 401 || s === 403) {

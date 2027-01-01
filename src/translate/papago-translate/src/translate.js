@@ -130,7 +130,7 @@ function failure(res) {
     var data = res.json();
     if (data) {
       if (data.error) {
-        detail = ': ' + String(data.error.message || data.error.errorCode || '');
+        detail = '';
         if (data.error.errorCode === '010' || /quota/i.test(data.error.message || '')) isQuota = true;
       } else if (data.errorMessage || data.errorCode) {
         detail = ': ' + String(data.errorMessage || data.errorCode);

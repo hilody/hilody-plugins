@@ -313,7 +313,7 @@ function callMyMemory(text, sourceCode, targetCode, settings) {
   }
 
   if (rawStatus !== null && !isNaN(rawStatus) && rawStatus !== 200) {
-    var apiMsg = 'MyMemory Translate error ' + rawStatus + (details ? ': ' + details.slice(0, 300) : '');
+    var apiMsg = 'MyMemory Translate error ' + rawStatus + ('');
     if (rawStatus >= 500) return Response.error(apiMsg, { kind: 'server' });
     return Response.error(apiMsg, { kind: 'invalidResponse' });
   }
