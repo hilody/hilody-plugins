@@ -24,15 +24,19 @@
 const fs = require('fs');
 const path = require('path');
 const { runScript } = require('./source_harness');
-const { ERROR_KINDS } = require('../../skills/hilody-plugin/scripts/run');
+// The rules of the contract come from the skill's two tools; what is only this
+// repository's (subtitles, artist text, genres, paging) is below.
+const {
+  ERROR_KINDS, albumShapeProblem, pageShapeProblem, moreShapeProblem, detailShapeProblem,
+} = require('../../skills/hilody-plugin/scripts/run');
+const { mediaUrl, MAX_ID: MAX_ID_RUNES, MAX_DURATION_MS } = require('../../skills/hilody-plugin/scripts/check');
 
 const SRC_ROOT = path.join(__dirname, '..', '..', 'src');
 
 const SCRIPT_NAME = /^[A-Za-z0-9_.-]{1,64}$/;
 
-// Mirrors lib/src/online/domain/contract/contract_limits.dart
+// As the app's readers count them.
 const MAX_PAGE_CARDS = 200;
-const MAX_ID_RUNES = 200;
 const MAX_TITLE_RUNES = 300;
 const MAX_SECTIONS = 20;
 const MAX_TABS = 20;
@@ -166,7 +170,6 @@ function artistListProblem(card) {
   return null;
 }
 let activeSource = '';
-const { mediaUrl } = require('../../skills/hilody-plugin/scripts/check');
 // Sources whose upstream API genuinely omits creator/country on some records (the app falls back to "Không rõ nghệ sĩ").
 const MISSING_ARTIST_OPT_OUT = new Set(['archive-source']);
 let activeSlug = '';
@@ -215,8 +218,8 @@ function checkCard(card, where, problems) {
     if (hp) problems.push(`${where}: ${hp}`);
   }
   if (card.durationMs != null) {
-    const ok = Number.isInteger(card.durationMs) && card.durationMs > 0;
-    if (!ok) problems.push(`${where}: durationMs is not a positive integer (${card.durationMs})`);
+    const ok = Number.isInteger(card.durationMs) && card.durationMs > 0 && card.durationMs <= MAX_DURATION_MS;
+    if (!ok) problems.push(`${where}: durationMs is not a positive integer of 24 h at most (${card.durationMs})`);
   }
   if (card.plays != null) {
     const ok = Number.isInteger(card.plays) && card.plays >= 0;
@@ -240,15 +243,14 @@ function checkCard(card, where, problems) {
   }
   const lp = artistListProblem(card);
   if (lp) problems.push(`${where}: ${lp}`);
+  const album = albumShapeProblem(card);
+  if (album) problems.push(`${where}: ${album}`);
   if (card.subtitle != null) {
     const sub = typeof card.subtitle === 'string' ? card.subtitle.trim() : '';
-    const albumNames = [];
-    if (typeof card.album === 'string' && card.album.trim()) albumNames.push(card.album.trim());
-    if (Array.isArray(card.albums)) {
-      for (const a of card.albums) {
-        if (a && typeof a.title === 'string' && a.title.trim()) albumNames.push(a.title.trim());
-      }
-    }
+    // The old forms are reported below; their names are still compared with the subtitle.
+    const albumNames = [card.album, ...(Array.isArray(card.albums) ? card.albums : [])]
+      .map((a) => (typeof a === 'string' ? a : a && typeof a.title === 'string' ? a.title : '').trim())
+      .filter(Boolean);
     const albumDup = sub
       ? albumNames.find((a) => {
           const al = a.toLowerCase();
@@ -342,7 +344,8 @@ function checkFilters(filters, where, problems) {
 }
 
 /** One page object; returns the ids it shows. */
-function checkPage(page, inputNext, pageLabel, problems) {
+/** `detail` is set for the "sections" and "tracks" of a detail answer, which may hold both. */
+function checkPage(page, inputNext, pageLabel, problems, { detail = false } = {}) {
   if (!page || typeof page !== 'object' || Array.isArray(page)) {
     problems.push(`${pageLabel}: page must be an object`);
     return [];
@@ -352,6 +355,7 @@ function checkPage(page, inputNext, pageLabel, problems) {
   }
   const sections = page.sections;
   const items = page.items;
+  if (!detail && pageShapeProblem(page)) problems.push(`${pageLabel}: ${pageShapeProblem(page)}`);
   if (sections != null && !Array.isArray(sections)) {
     problems.push(`${pageLabel}: sections must be an array`);
     return [];
@@ -385,6 +389,8 @@ function checkPage(page, inputNext, pageLabel, problems) {
         problems.push(`${pageLabel} section ${i + 1}: no items (lazy sections are not checked here)`);
         continue;
       }
+      const more = moreShapeProblem(s.more);
+      if (more) problems.push(`${pageLabel} section ${i + 1}: ${more}`);
       const part = checkCardList(s.items, `${pageLabel} section ${i + 1}`, problems);
       ids.push(...part);
       count += part.length;
@@ -609,7 +615,9 @@ function validateDetail(slug, id, opts = {}) {
     return { problems: [`${script} failed: ${page && page.message}`], data: null };
   }
   const data = page.data;
-  const header = data.info || data;
+  const shape = detailShapeProblem(data, null);
+  if (shape) problems.push(`${script}: ${shape}`);
+  const header = data.info || {};
   const title = typeof header.title === 'string' ? header.title.trim() : '';
   if (!title || runes(title) > MAX_TITLE_RUNES) problems.push(`${script}: header title must be 1 to ${MAX_TITLE_RUNES} characters`);
   if (header.subtitle != null) {
@@ -625,7 +633,7 @@ function validateDetail(slug, id, opts = {}) {
     if (hp) problems.push(`${script}: ${hp}`);
   }
   if (typeof header.description === 'string' && runes(header.description) > 5000) problems.push(`${script}: description over 5000 characters (the app cuts it)`);
-  const ids = checkPage({ sections: data.sections || [], items: data.tracks ?? data.items }, null, script, problems);
+  const ids = checkPage({ sections: data.sections || [], items: data.tracks }, null, script, problems, { detail: true });
   if (!ids.length) problems.push(`${script}: no card`);
 
   const mores = [];

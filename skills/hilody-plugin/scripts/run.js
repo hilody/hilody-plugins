@@ -447,12 +447,42 @@ function cardProblem(card) {
   return null;
 }
 
+// The shapes of the old contract. The repository's page validator refuses them
+// with these same functions.
+
+/** One album, as {id?, title}. */
+function albumShapeProblem(card) {
+  if (card.albums !== undefined) return '"albums" is gone, send "album": {"id"?, "title"}';
+  return isSet(card.album) && !isObject(card.album) ? '"album" must be {"id"?, "title"}' : null;
+}
+
+const pageShapeProblem = (data) => (isSet(data.sections) && isSet(data.items) ? 'a page sends "sections" or "items", not both' : null);
+
+const moreShapeProblem = (more) => (isObject(more) && more.filter !== undefined ? '"more.filter" is gone, give the search filter a "kind"' : null);
+
+// What a detail answer carried at the top before its header moved into "info".
+const OLD_DETAIL_KEYS = ['kind', 'id', 'title', 'subtitle', 'artist', 'artists', 'artworkUrl', 'webUrl', 'description', 'year', 'trackCount', 'items'];
+
+/** Why an `album`, `playlist` or `artist` answer has not the shape {info, tracks?, sections?, next?}. */
+function detailShapeProblem(data, input) {
+  const old = OLD_DETAIL_KEYS.filter((key) => data[key] !== undefined);
+  if (old.length) return `the answer is {info, tracks?, sections?, next?}: move or remove "${old.join('", "')}"`;
+  if (input && isSet(input.next)) return data.info === undefined ? null : 'a later page sends no "info"';
+  if (!isObject(data.info)) return '"info" must be an object on the first page';
+  if (data.info.kind !== undefined || data.info.id !== undefined) return '"info" has no "kind" or "id"';
+  return within(clean(data.info.title), 1, 300) ? null : '"info.title" (1 to 300) is required on the first page';
+}
+
 /** Notes the optional fields the app reads as absent. */
 function cardFields(card, where, host, out) {
   const drop = (why) => out.dropped.push(`${where}: ${why}`);
   for (const [name, max] of [['subtitle', 300], ['artist', 200]]) {
     if (isSet(card[name]) && (typeof card[name] !== 'string' || runes(clean(card[name])) > max)) drop(`"${name}" is ignored (not a string of at most ${max})`);
   }
+  const album = albumShapeProblem(card);
+  if (album) out.refused.push(`${where}: ${album}`);
+  else if (isSet(card.album) && !within(clean(card.album.title), 1, 300)) drop('"album" is ignored ("title" must be 1 to 300 characters)');
+  if (isSet(card.plays) && !isWhole(card.plays, 0, 10000000000000)) drop('"plays" is ignored (a whole number from 0)');
   if (isSet(card.durationMs) && !isWhole(card.durationMs, 1, MAX_DURATION_MS)) drop('"durationMs" is ignored (whole milliseconds, 24 h at most)');
   for (const name of ['artworkUrl', 'webUrl']) {
     if (!isSet(card[name]) || card[name] === '') continue;
@@ -505,6 +535,11 @@ function checkSections(sections, ctx, lazy) {
   sections.slice(0, 20).forEach((section, i) => {
     const where = `section #${i + 1}`;
     if (!isObject(section)) return ctx.out.dropped.push(`${where}: not an object`);
+    if (isSet(section.more)) {
+      const old = moreShapeProblem(section.more);
+      if (old) ctx.out.refused.push(`${where}: ${old}`);
+      else if (!isObject(section.more) || !isCall(ctx.manifest, section.more)) ctx.out.dropped.push(`${where}: "more" needs a "script" of your own and a string "input"`);
+    }
     if (!Array.isArray(section.items)) {
       if (lazy && isCall(ctx.manifest, section)) kept++;
       else ctx.out.dropped.push(`${where}: no "items"${lazy ? ' and no usable "script" with a string "input"' : ''}`);
@@ -536,6 +571,7 @@ function checkPage(data, ctx, search) {
   for (const name of ['sections', 'items']) {
     if (isSet(data[name]) && !Array.isArray(data[name])) return out.refused.push(`"${name}" must be an array`);
   }
+  if (pageShapeProblem(data)) return out.refused.push(pageShapeProblem(data));
   const sections = data.sections && data.sections.length;
   if (!sections && !data.items) return out.refused.push('a page needs non-empty "sections" or an "items" array');
   if (!checkNext(data, ctx)) return undefined;
@@ -544,6 +580,7 @@ function checkPage(data, ctx, search) {
   if (search && Array.isArray(data.filters)) {
     data.filters.forEach((f, i) => {
       if (i >= 20 || !isObject(f) || !within(clean(f.title), 1, 50) || !isToken(f.input)) out.dropped.push(`filter #${i + 1}: needs "title" (1-50) and "input"; 20 at most`);
+      else if (isSet(f.kind) && !['track', 'album', 'artist', 'playlist'].includes(f.kind)) out.dropped.push(`filter #${i + 1}: unknown "kind" is ignored`);
     });
   }
   return undefined;
@@ -664,13 +701,10 @@ function checkRomanize(data, ctx) {
 
 function checkDetail(data, ctx) {
   const { out, input } = ctx;
-  if (!isObject(data)) return void out.refused.push('the output must be an object');
-  const first = !(input && isSet(input.next));
-  if (first) {
-    if (isSet(data.info) && !isObject(data.info)) return void out.refused.push('"info" must be an object');
-    if (!within(clean((data.info || data).title), 1, 300)) return void out.refused.push('"title" (1 to 300) is required on the first page');
-  }
-  const tracks = isSet(data.tracks) ? data.tracks : data.items;
+  if (!isObject(data)) return void out.refused.push('the output must be an object {info, tracks?, sections?, next?}');
+  const problem = detailShapeProblem(data, input);
+  if (problem) return void out.refused.push(problem);
+  const { tracks } = data;
   if (isSet(tracks) && !Array.isArray(tracks)) return void out.refused.push('"tracks" must be an array');
   if (isSet(data.sections) && !Array.isArray(data.sections)) return void out.refused.push('"sections" must be an array');
   if (!checkNext(data, ctx)) return;
@@ -681,8 +715,7 @@ function checkDetail(data, ctx) {
 
 function checkHome(data, ctx) {
   const { out, manifest } = ctx;
-  if (isObject(data)) return void checkPage(data, ctx, false);
-  if (!Array.isArray(data)) return void out.refused.push('home output must be an object or an array');
+  if (!Array.isArray(data)) return void out.refused.push('home output must be an array of tabs: send one page as one tab');
   let good = 0;
   data.forEach((tab, i) => {
     if (good < 20 && isObject(tab) && within(clean(tab.title), 1, 50) && isCall(manifest, tab)) good++;
@@ -1056,7 +1089,8 @@ function run(target, key, input, { config = {}, fake = null } = {}) {
   return out;
 }
 
-module.exports = { run, validate, wallTime, createCacheStorage, hasCacheStorage, ERROR_KINDS, CHILD };
+module.exports = { run, validate, wallTime, createCacheStorage, hasCacheStorage, ERROR_KINDS, CHILD,
+  albumShapeProblem, pageShapeProblem, moreShapeProblem, detailShapeProblem, };
 
 const USAGE = 'usage: node run.js <folder> <script> [input JSON] [--config file.json] [--fake replies.json] [--json]';
 

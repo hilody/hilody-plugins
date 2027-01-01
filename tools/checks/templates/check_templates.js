@@ -84,9 +84,22 @@ const SCRIPT_OF = {
   romanize: 'romanize.lines', song: 'info.search', chat: 'chat.reply',
 };
 const resultScripts = renameScripts(results.scripts, MUSIC);
+// Their detail answers have the header at the top and "items"; the same values
+// are moved to {info, tracks}, so the limits on them are still tried.
+const HEADER = ['title', 'subtitle', 'artist', 'artists', 'artworkUrl', 'webUrl', 'description', 'year', 'trackCount'];
+function detail(output, input) {
+  if (!output || typeof output !== 'object' || Array.isArray(output)) return output;
+  const { info, items, tracks, ...rest } = output;
+  const header = Object.fromEntries(HEADER.filter((key) => key in rest).map((key) => [key, rest[key]]));
+  for (const key of HEADER) delete rest[key];
+  const list = tracks === undefined || tracks === null ? items : tracks;
+  if (list !== undefined) rest.tracks = list;
+  if (!(input && input.next)) rest.info = info === undefined || info === null ? header : info;
+  return rest;
+}
 const disagree = results.cases.filter((c) => {
   const out = { refused: [], dropped: [], notes: [] };
-  const data = expand(c.output);
+  const data = ['album', 'playlist', 'artist'].includes(c.reader) ? detail(expand(c.output), c.input) : expand(c.output);
   const manifest = { kind: KIND_OF[c.reader] || 'streaming', scripts: resultScripts };
   validate(manifest, SCRIPT_OF[c.reader] || c.reader,
     { manifest, input: c.input || {}, host: manifest, out }, data, JSON.stringify(data));
@@ -294,7 +307,7 @@ function retries(name, script, input, config) {
   assert.strictEqual(out.data.sections[0].items[0].id, 't1');
   assert.strictEqual(out.data.next, '2');
   assert.match(ok('streaming', 'music.search', { query: 'q', next: '2' }, list).requests[0].url, /q=q&page=2$/);
-  assert.deepStrictEqual(ok('streaming', 'music.search', { query: 'q' }, none).data, { sections: [], items: [], next: null });
+  assert.deepStrictEqual(ok('streaming', 'music.search', { query: 'q' }, none).data, { items: [], next: null });
   const home = ok('streaming', 'music.home', {}, []).data;
   for (const tab of home) {
     assert.match(ok('streaming', tab.script, { input: tab.input }, list).requests[0].url, new RegExp(`/feeds/${tab.input}\\?page=1$`));
@@ -316,7 +329,7 @@ function retries(name, script, input, config) {
   errors('streaming', 'music.search', { query: 'q' }, {}, COMMON.concat([notList]));
   errors('streaming', 'tab', { input: 'new' }, {}, COMMON.concat(gone, [notList]));
   // A 403 for one track is that track, not the whole source.
-  const one = COMMON.map((c) => (c[0][0].status === 403 ? [c[0], 'unavailable'] : c)).concat(gone, [notList]);
+  const one = COMMON.map((c) => (c[0][0].status === 403 ? [c[0], 'restricted'] : c)).concat(gone, [notList]);
   errors('streaming', 'music.stream', { id: 't1' }, {}, one);
   errors('streaming', 'music.link', { url: link }, {}, one);
   retries('streaming', 'music.search', { query: 'q' });

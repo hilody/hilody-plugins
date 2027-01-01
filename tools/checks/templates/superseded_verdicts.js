@@ -23,5 +23,6 @@ module.exports = {
   },
   results: {
     'resolve: resolve id #12': LIMITS,
+    'home: home page object': 'home answers with tabs only',
   },
 };

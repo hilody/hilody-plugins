@@ -9,7 +9,7 @@ const os = require('os');
 const path = require('path');
 
 const SCRIPTS = path.join(__dirname, '..', '..', '..', 'skills', 'hilody-plugin', 'scripts');
-const { run, createCacheStorage } = require(path.join(SCRIPTS, 'run.js'));
+const { run, validate, createCacheStorage } = require(path.join(SCRIPTS, 'run.js'));
 const { check, parseManifest, webPageFits, Refused } = require(path.join(SCRIPTS, 'check.js'));
 
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'hilody-contract-'));
@@ -31,6 +31,16 @@ for (const c of require('./contract_manifest_verdicts.json').cases) {
 assert.throws(() => parseManifest(JSON.stringify({
   metadata: { apiVersion: 1, features: ['x'] }, script: { 'tool.x': 's.js' }, config: { a: { mode: 'new' } },
 })), { place: 'metadata.features' });
+
+// --- the answers ------------------------------------------------------------------
+
+for (const c of require('./contract_result_verdicts.json').cases) {
+  const out = { refused: [], dropped: [], notes: [] };
+  const manifest = { kind: 'streaming', scripts: { 'music.search': 's.js', 'music.stream': 'st.js', tab: 'tab.js' } };
+  validate(manifest, c.reader, { manifest, input: c.input || {}, host: manifest, out }, c.output, JSON.stringify(c.output));
+  assert.deepStrictEqual([!out.refused.length, !out.refused.length && !!out.dropped.length], [c.accept, c.drops],
+    `${c.reader}: ${c.name}: ${out.refused.concat(out.dropped).join('; ')}`);
+}
 
 // --- cacheStorage ---------------------------------------------------------------
 
