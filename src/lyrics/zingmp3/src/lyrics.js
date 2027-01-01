@@ -30,7 +30,11 @@ function execute(input) {
   if (typeof file === 'string' && file.indexOf(ZING_LRC_PREFIX) === 0) {
     var res = fetch(file);
     if (res.status === 200) {
-      var text = cleanLrc(res.text('utf-8'));
+      var raw = res.text('utf-8');
+      var blocked = /(?:text\/html|application\/xhtml\+xml)/i.test(res.header && res.header('content-type')) ||
+          /<(?:!doctype\s+html|html|head|title|body|script|iframe|form|div)\b/i.test(raw);
+      if (blocked) failure = Response.error('Blocked by the lyrics service', { kind: 'server' });
+      var text = blocked ? null : cleanLrc(raw);
       if (text !== null) {
         if (!/\[\d{1,3}:\d{1,2}/.test(text)) return Response.success({ data: text, type: 'txt' });
         return Response.success({ data: addWords(text, data.sentences), type: 'lrc' });

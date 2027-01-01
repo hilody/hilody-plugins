@@ -30,7 +30,7 @@ function run(fixture) {
   let signed;
   const fetch = (url, options) => {
     calls.push(url);
-    if (url === file) return { status: 200, text: () => fixture.lrc };
+    if (url === file) return { status: 200, header: () => fixture.mime, text: () => fixture.lrc };
     const home = url === 'https://zingmp3.vn/';
     if (!home) {
       assert.strictEqual(options.queries.id, 'abc');
@@ -44,7 +44,7 @@ function run(fixture) {
   };
   const hash = { toString: () => 'h' };
   const execute = new Function('Response', 'fetch', 'CryptoJS', 'localStorage', 'localConfig', code + '\nreturn execute;')(
-    { success: (v) => ({ ok: v }), error: (m) => ({ error: m }) },
+    { success: (v) => ({ ok: v }), error: (m, o) => ({ error: m, kind: o.kind }) },
     fetch,
     { SHA256: (value) => { signed = value; return hash; }, HmacSHA512: () => hash },
     { getItem: () => null, setItem: () => {} },
@@ -52,7 +52,7 @@ function run(fixture) {
   );
   const out = execute({ id: 'abc' });
   assert.strictEqual(calls.length, file ? 3 : 2, 'no extra request');
-  return out.ok;
+  return out.kind || out.ok;
 }
 
 assert.strictEqual(run({}), null);
@@ -83,6 +83,12 @@ assert.deepStrictEqual(got.data.split('\n'), [
 got = run(sentencesFixture);
 assert.strictEqual(strip(got.data), read('sentences.baseline.lrc'));
 assert.strictEqual(got.data.split('\n')[2], '[00:04.96]<00:04.96>bánh <00:05.30>đa<00:05.60>');
+
+for (const file of [{ lrc: '<title>Verify you are human</title>' }, { lrc: 'blocked', mime: 'text/html' }]) {
+  assert.strictEqual(run(file), 'server');
+  assert.deepStrictEqual(run({ ...file, ...sentencesFixture }), got);
+  assert.deepStrictEqual(run({ ...file, lyric: 'backup' }), { type: 'txt', data: 'backup' });
+}
 
 // The limit of 100 ms is inclusive; each sentence serves one line, in order.
 const two = [0, 1].map((i) => ({ words: [{ startTime: 1100 + i * 50, endTime: 1500, data: 'la' }] }));
