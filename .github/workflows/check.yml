@@ -44,7 +44,7 @@ jobs:
         run: |
           sudo unshare --net -- sh -ec '
             ip link set lo up
-            ! curl -s -o /dev/null --max-time 5 https://github.com
+            if curl -s -o /dev/null --max-time 5 https://github.com; then echo "still online"; exit 1; fi
             exec sudo -u "$1" env "PATH=$2" CI=true HILODY_APP=app node tools/check.js
           ' sh "$(id -un)" "$PATH"
       - name: Packages and catalogues match the sources
