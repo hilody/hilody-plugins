@@ -25,7 +25,7 @@ function run(key, input, reply = serve, settings = config) {
   assert.deepStrictEqual(storage, {});
   assert(!JSON.stringify(result).includes(config.accessToken));
   for (const call of calls) {
-    assert(call.url.startsWith(config.server + 'Items'));
+    assert(call.url.startsWith(settings.server.replace(/\/+$/, '') + '/Items'));
     assert(!call.url.includes(config.accessToken));
     assert(call.options.headers.Authorization.includes(config.accessToken));
   }
@@ -99,7 +99,20 @@ assert.strictEqual(run('music.search', query, () => { throw new Error('offline')
 const busy = run('music.search', query, () => ({ status: 429, headers: { 'retry-after': '17' } }));
 assert.strictEqual(busy.kind, 'rateLimited');
 assert.strictEqual(busy.retryAfterSec, 17);
-for (const server of ['http://example.org', 'https://u@site.com', 'https://site.com/?x', 'https://site.com/#x']) {
+const lan = { ...config, server: 'http://192.168.1.5:8096/base/' };
+const local = run('music.search', songs, serve, lan);
+assert.strictEqual(local.calls.length, 1);
+assert.strictEqual(local.data.items[0].artworkUrl, lan.server + 'Items/' + album.Id + '/Images/Primary?maxWidth=600');
+const named = run('music.search', songs, () => page([]), { ...config, server: 'http://nas.lan:8096' });
+assert.strictEqual(named.calls[0].url, 'http://nas.lan:8096/Items');
+// Only the host can decide whether a name resolves to a local address.
+const publicHttp = require('../../../skills/hilody-plugin/scripts/run').run(
+  require('path').resolve(__dirname, '../../../src/streaming/jellyfin'), 'music.search', songs,
+  { config: { ...config, server: 'http://example.org' }, fake: [] });
+assert.strictEqual(publicHttp.requests.length, 1);
+assert.strictEqual(publicHttp.requests[0].blocked, true);
+assert.strictEqual(publicHttp.error.kind, 'network');
+for (const server of ['ftp://example.org', 'http://u@site.com', 'https://u@site.com', 'https://site.com/?x', 'https://site.com/#x']) {
   assert.strictEqual(run('music.search', query, serve, { ...config, server }).calls.length, 0);
 }
 assert.strictEqual(run('music.search', { ...query, filter: '__proto__' }).calls.length, 0);

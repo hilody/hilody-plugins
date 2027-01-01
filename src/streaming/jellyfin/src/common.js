@@ -19,8 +19,8 @@ function server() {
 function get(path, queries) {
   var base = server();
   var token = (localConfig.getItem('accessToken') || '').trim();
-  if (!/^https:\/\/[^/?#@\\\s]+(?:\/[^?#\\\s]*)?$/i.test(base) || !/^[a-zA-Z0-9._~-]+$/.test(token)) {
-    return fail('auth', 'Check the Jellyfin HTTPS server and user access token');
+  if (!/^https?:\/\/[^/?#@\\\s]+(?:\/[^?#\\\s]*)?$/i.test(base) || !/^[a-zA-Z0-9._~-]+$/.test(token)) {
+    return fail('auth', 'Check the Jellyfin server and user access token');
   }
   var res;
   try {

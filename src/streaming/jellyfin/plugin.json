@@ -17,8 +17,8 @@
   "config": {
     "server": {
       "mode": "input", "format": "url", "required": true,
-      "title": "Jellyfin HTTPS server",
-      "subtitle": "Include the base path if present. No query, login or fragment."
+      "title": "Jellyfin server",
+      "subtitle": "Use HTTPS or local HTTP. Include any base path, without login, query or fragment."
     },
     "accessToken": {
       "mode": "input", "format": "text", "required": true,
