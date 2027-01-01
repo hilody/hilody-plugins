@@ -121,11 +121,17 @@ function createHostEnvironment(options = {}) {
     return res;
   };
 
+  // As in the app: the saved value, else the manifest default, with its JSON type, fresh on each read.
+  // shortcut: a saved value that does not fit its field is passed on (the app reads null);
+  // check the fit here when a test needs that.
+  const manifestPath = path.join(pluginDir, 'plugin.json');
+  const fields = (pluginDir && JSON.parse(fs.readFileSync(manifestPath, 'utf8')).config) || {};
+  const own = (object, key) => (Object.prototype.hasOwnProperty.call(object, key) ? object[key] : undefined);
   const localConfig = {
     getItem: (key) => {
       const k = String(key);
-      if (k in config) return String(config[k]);
-      return null;
+      const value = own(config, k) ?? own(fields, k)?.default ?? null;
+      return JSON.parse(JSON.stringify(value));
     },
   };
 

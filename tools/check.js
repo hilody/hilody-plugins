@@ -74,6 +74,7 @@ for (const name of selected) {
 
 if (targets.length === 0) {
   run('node', ['tools/checks/streaming/check_subtitle_rules.js']);
+  run('node', ['tools/checks/streaming/check_source_harness.js']);
 }
 
 console.log('\nAll selected checks passed.');
