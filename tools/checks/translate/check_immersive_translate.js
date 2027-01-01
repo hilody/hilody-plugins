@@ -153,4 +153,29 @@ t('a missing translation is an error, never the source line', () => {
   assert.deepStrictEqual(plain.ok, [{ text: 'Một' }, { text: 'Hai' }]);
 });
 
+t('Immersive SSE exposes only safe codes', () => {
+  for (const [code, kind, safe] of [
+    [401, 'auth', true], ['429', 'rateLimited', true], ['quota_exceeded', 'quota', true],
+    ['bad-1', 'server', true], ['https://example.org/?key=secret', 'server', false],
+    ['x'.repeat(33), 'server', false], [['401'], 'server', false],
+  ]) {
+    const body = { code, errorMessage: 'key=secret', error: 'token=secret' };
+    const { result } = run({ lines: ['hello'], to: 'vi' }, {
+      config: { model: 'babelfast-pro' }, replies: makeResponse(200, 'data: ' + JSON.stringify(body)),
+    });
+    assert.strictEqual(result.kind, kind);
+    assert.strictEqual(result.error, 'Immersive Translate failed' + (safe ? ' (code ' + code + ')' : ''));
+  }
+});
+
+t('Immersive HTTP hides provider errors', () => {
+  for (const body of [{ errorMessage: 'key=secret' }, { error: 'token=secret' }]) {
+    const { result } = run({ lines: ['hello'], to: 'vi' }, {
+      config: { model: 'babelfast-pro' }, replies: makeResponse(429, body),
+    });
+    assert.strictEqual(result.kind, 'rateLimited');
+    assert.match(result.error, /HTTP 429$/);
+  }
+});
+
 console.log('check_immersive_translate: ' + n + ' tests passed');

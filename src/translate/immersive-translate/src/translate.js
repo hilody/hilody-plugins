@@ -174,8 +174,12 @@ function translateBabelFast(lines, target, token, model) {
     } catch (_) {
       continue;
     }
-    if (json.code && json.code !== 0) {
-      return Response.error('Immersive Translate: ' + (json.errorMessage || json.error || 'code ' + json.code), { kind: 'auth' });
+    if (json.code && json.code !== '0') {
+      var code = json.code;
+      var safe = (typeof code === 'number' && isFinite(code)) ||
+        (typeof code === 'string' && /^[A-Za-z0-9_-]{1,32}$/.test(code));
+      var message = 'Immersive Translate failed' + (safe ? ' (code ' + code + ')' : '');
+      return Response.error(message, { kind: failureKind(safe ? String(code) : '') });
     }
     var rows = json.tr || [];
     for (var j = 0; j < rows.length; j++) {
@@ -328,20 +332,16 @@ function noTranslation(name) {
   return Response.error(name + ' left lines without a translation', { kind: 'invalidResponse' });
 }
 
-function failure(res, name) {
-  var detail = '';
-  try {
-    var data = res.json();
-    if (data && (data.errorMessage || data.error)) {
-      detail = ': ' + String(data.errorMessage || data.error).slice(0, 300);
-    }
-  } catch (_) {}
+function failureKind(code) {
+  if (/^(401|403|auth|unauthorized|forbidden|invalid_token)$/i.test(code)) return 'auth';
+  if (/^(402|quota|insufficient_quota|quota_exceeded)$/i.test(code)) return 'quota';
+  if (/^(429|rate_limit|rate_limited)$/i.test(code)) return 'rateLimited';
+  return 'server';
+}
 
+function failure(res, name) {
   var message = (name || 'Immersive Translate') + ' HTTP ' + res.status;
-  var s = res.status;
-  if (s === 401 || s === 403) return Response.error(message, { kind: 'auth' });
-  if (s === 429) return Response.error(message, { kind: 'rateLimited' });
-  return Response.error(message, { kind: 'server' });
+  return Response.error(message, { kind: failureKind(String(res.status)) });
 }
 
 function hasWords(line) {
