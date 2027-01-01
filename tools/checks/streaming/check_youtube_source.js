@@ -432,6 +432,9 @@ test('search.js: card parsing from videoRenderer and lockupViewModel', () => {
   const other = { kind: 'artist', id: 'UCother', title: 'Other' };
   const twoChannels = ctx.buildPageResult(parsedInitial.items, [], [parsedInitial.officialArtist, other], null, '', parsedInitial.officialArtist);
   assert.strictEqual(twoChannels.sections[0].more, undefined, 'filter kinds belong to filters');
+  const empty = ctx.buildPageResult([], [], [], null, '');
+  assert.strictEqual(empty.items.length, 0);
+  assert.strictEqual(empty.sections, undefined);
   const oneSong = ctx.buildPageResult(parsedInitial.items.slice(0, 1), [], [], null, '', null);
   assert.strictEqual(oneSong.filters.find(f => f.kind === oneSong.sections[0].items[0].kind).input, 'videos');
   const mixed = [...parsedInitial.items, { kind: 'playlist', id: 'PL1', title: 'P' }, other];

@@ -77,6 +77,10 @@ pass('regexp takes only YouTube Music links');
   assert.deepStrictEqual([album.kind, album.id, album.artist, album.subtitle], ['album', 'MPREb_sky', 'Sơn Tùng M-TP', '2020']);
   assert.deepStrictEqual([list.kind, list.id, list.artist], ['playlist', 'RDCLAK5uy_x', undefined], 'the service is not an artist');
   assert.strictEqual(calls.length, 2);
+  assert.deepStrictEqual(calls[1].body.videoIds, ['bbbbbbbbbbb']);
+  const empty = run('search.js', { query: 'missing' }, () => ({ contents: [] })).data;
+  assert.deepStrictEqual(empty.items, []);
+  assert.strictEqual(empty.sections, undefined);
 
   const shelf = reply('').contents[0];
   const other = row([[{ text: 'Other' }], [{ text: 'Artist' }]], { navigationEndpoint: page('UCother', 'ARTIST') });
@@ -159,7 +163,9 @@ pass('regexp takes only YouTube Music links');
   const reply = () => ({ musicPlaylistShelfRenderer: { contents: [
     row([[{ text: 'Intro' }], [artistRun], [{ text: 'Sky Tour', navigationEndpoint: page('MPREb_sky', 'ALBUM') }]], video('fffffffffff')),
   ] } });
-  const { data } = run('resolve.js', { url: 'https://music.youtube.com/playlist?list=OLAK5uy_1' }, reply);
+  const calls = [];
+  const { data } = run('resolve.js', { url: 'https://music.youtube.com/playlist?list=OLAK5uy_1' }, reply, calls);
+  assert.strictEqual(calls[0].body.browseId, 'VLOLAK5uy_1');
   assert.deepStrictEqual([data.kind, data.id, data.title], ['album', 'MPREb_sky', 'Sky Tour']);
   pass('album links resolve to the album');
 }
