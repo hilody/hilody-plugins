@@ -45,7 +45,7 @@ function trackCard(track) {
     artist: track.artist ? String(track.artist) : undefined,
     album: track.album ? { title: String(track.album) } : undefined,
     durationMs: track.durationMs > 0 ? Math.round(track.durationMs) : undefined,
-    // Kept by the app only when its host is in metadata.hosts.
+    // Kept by the app only for https, or http on the home network.
     artworkUrl: track.artworkUrl || undefined,
     webUrl: track.webUrl || undefined
   };
