@@ -415,6 +415,53 @@ test('stream.js: resolves direct CDN stream URL and handles VIP restriction', ()
   assert.strictEqual(vipRes.opts.kind, 'restricted');
 });
 
+test('stream.js: maps the real ZingMP3 VIP API error through zingGet', () => {
+  let responseData = null;
+  const mockResponse = {
+    success: (d) => { responseData = { status: 'ok', data: d }; return responseData; },
+    error: (m, o) => { responseData = { status: 'scriptError', message: m, opts: o }; return responseData; },
+  };
+  let apiError = -1150;
+  const sandbox = {
+    Date: { now: () => 1800000000000 },
+    Response: mockResponse,
+    load: (f) => {
+      if (f === 'crypto.js') {
+        const crypto = require('crypto');
+        sandbox.CryptoJS = {
+          SHA256: (s) => ({ toString: () => crypto.createHash('sha256').update(String(s)).digest('hex') }),
+          HmacSHA512: (m, sec) => ({ toString: () => crypto.createHmac('sha512', String(sec)).update(String(m)).digest('hex') }),
+        };
+      }
+    },
+    localConfig: { getItem: () => null },
+    localStorage: {
+      getItem: (k) => k === 'zmp3_rqid' ? 'fake_rqid' : (k === 'zmp3_rqidAt' ? String(Date.now()) : null),
+      setItem: () => {}, removeItem: () => {},
+    },
+    cacheStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    fetch: (url) => ({
+      status: 200,
+      ok: true,
+      header: () => null,
+      text: () => JSON.stringify({ err: apiError, msg: apiError === -1150 ? 'Bài hát chỉ dành cho tài khoản VIP' : 'Lỗi khác' }),
+    }),
+  };
+
+  const ctx = vm.createContext(sandbox);
+  vm.runInContext(commonCode, ctx);
+  vm.runInContext(streamCode, ctx);
+
+  const vip = ctx.execute({ id: 'ZWZB96AB', fresh: true });
+  assert.strictEqual(vip.status, 'scriptError');
+  assert.strictEqual(vip.opts.kind, 'restricted');
+
+  apiError = -104;
+  const other = ctx.execute({ id: 'ZWZB96AB', fresh: true });
+  assert.strictEqual(other.status, 'scriptError');
+  assert.strictEqual(other.opts.kind, 'invalidResponse');
+});
+
 // 5. stream.js cache contract
 test('stream.js: cache hit on repeat call', () => {
   let responseData = null;

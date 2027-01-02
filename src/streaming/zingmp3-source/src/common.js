@@ -183,7 +183,10 @@ function zingGet(path, params, timeout) {
         }
 
         if (json.err !== 0) {
-            return { failure: Response.error((json.msg || "Lỗi từ ZingMP3") + " (code " + json.err + ")", { kind: ERROR_KIND.INVALID_RESPONSE }) };
+            var errorKind = path === "/song/get/streaming" && json.err === -1150
+                ? ERROR_KIND.RESTRICTED
+                : ERROR_KIND.INVALID_RESPONSE;
+            return { failure: Response.error((json.msg || "Lỗi từ ZingMP3") + " (code " + json.err + ")", { kind: errorKind }) };
         }
 
         return { data: json.data && typeof json.data === "object" ? json.data : {} };
