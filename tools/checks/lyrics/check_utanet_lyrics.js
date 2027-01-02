@@ -12,6 +12,16 @@ const commonCode = fs.readFileSync(path.join(pluginDir, 'src', 'common.js'), 'ut
 const searchCode = fs.readFileSync(path.join(pluginDir, 'src', 'search.js'), 'utf8');
 const lyricsCode = fs.readFileSync(path.join(pluginDir, 'src', 'lyrics.js'), 'utf8');
 
+// A bad call must never be cached as a song without lyrics.
+{
+  const get = new Function('load', 'Response', 'fetch', lyricsCode + '\nreturn execute;')(
+    () => {}, { error: (_, options) => options, success: () => assert.fail('unexpected success') },
+    () => assert.fail('invalid input reached fetch'));
+  for (const input of [undefined, null, '123', {}, { id: null }, { id: 123 }, { id: ['123'] }, { id: '' }, { id: ' ' }]) {
+    assert.strictEqual(get(input).kind, 'invalidResponse');
+  }
+}
+
 const Html = require('./html_host');
 
 const Response = {
@@ -42,15 +52,13 @@ function test(name, fn) {
 // 1. Manifest & icon checks
 test('plugin.json metadata and icon.png meet Hilody requirements', () => {
   assert.strictEqual(manifest.metadata.apiVersion, 1);
-  assert.strictEqual(manifest.metadata.type, 'lyrics');
+  assert.strictEqual(manifest.metadata.usesAi, undefined);
   assert.strictEqual(manifest.metadata.name, 'Uta-Net');
-  assert.strictEqual(manifest.metadata.version, 3);
-  assert.deepStrictEqual(manifest.metadata.hosts, ['www.uta-net.com']);
   assert.deepStrictEqual(manifest.metadata.languages, ['ja']);
-  assert.strictEqual(manifest.metadata.author, 'Hilody Contributors');
+  assert.strictEqual(manifest.metadata.author, 'hilody');
   assert.ok(typeof manifest.metadata.description === 'string' && manifest.metadata.description.length > 20);
-  assert.strictEqual(manifest.script.search, 'search.js');
-  assert.strictEqual(manifest.script.lyrics, 'lyrics.js');
+  assert.strictEqual(manifest.script['lyrics.search'], 'search.js');
+  assert.strictEqual(manifest.script['lyrics.get'], 'lyrics.js');
 
   const iconPath = path.join(pluginDir, 'icon.png');
   const iconBuf = fs.readFileSync(iconPath);
@@ -209,7 +217,7 @@ test('lyrics.js parses #kashi_area with line breaks, stanza breaks, entities, ru
     assert.strictEqual(url, 'https://www.uta-net.com/song/335761/');
     return { status: 200, text: () => sampleSongHtml, header: () => null };
   });
-  const res200 = fn200('335761');
+  const res200 = fn200({ id: '335761' });
   assert.strictEqual(res200.ok, true);
   assert.strictEqual(res200.data.type, 'txt');
   assert.strictEqual(
@@ -222,33 +230,33 @@ test('lyrics.js parses #kashi_area with line breaks, stanza breaks, entities, ru
     <html><body><div id="kashi_area"><ruby>漢<rt>かん</rt>字<rt>じ</rt></ruby><br />テスト<br /><br />二番</div></body></html>
   `;
   const fnRuby = createRunner(lyricsCode, () => ({ status: 200, text: () => rubyHtml, header: () => null }));
-  const resRuby = fnRuby('12345');
+  const resRuby = fnRuby({ id: '12345' });
   assert.strictEqual(resRuby.ok, true);
   assert.strictEqual(resRuby.data.data, '漢字\nテスト\n\n二番');
 
   assert.deepStrictEqual(resRuby.data.ruby, [{ text: '漢字',
     segments: [{ text: '漢', ruby: 'かん' }, { text: '字', ruby: 'じ' }] }]);
   const partial = '<div id="kashi_area"><ruby>紙</ruby><br><odd>と</odd><ruby>箱<rt>はこ</rt></ruby></div>';
-  const result = createRunner(lyricsCode, () => ({ status: 200, text: () => partial }))('12').data;
+  const result = createRunner(lyricsCode, () => ({ status: 200, text: () => partial }))({ id: '12' }).data;
   assert.strictEqual(result.data, '紙\nと箱');
   assert.deepStrictEqual(result.ruby, [{ text: 'と箱', segments: [{ text: 'と' }, { text: '箱', ruby: 'はこ' }] }]);
 
   // 404 -> null
   const fn404 = createRunner(lyricsCode, () => ({ status: 404, text: () => '<div id="kashi_area">err</div>', header: () => null }));
-  const res404 = fn404('999999999');
+  const res404 = fn404({ id: '999999999' });
   assert.strictEqual(res404.ok, true);
   assert.strictEqual(res404.data, null);
 
-  // Missing #kashi_area -> null
+  // Missing #kashi_area is a schema error
   const fnMissing = createRunner(lyricsCode, () => ({ status: 200, text: () => '<html><body>no lyrics</body></html>', header: () => null }));
-  const resMissing = fnMissing('12345');
-  assert.strictEqual(resMissing.ok, true);
-  assert.strictEqual(resMissing.data, null);
+  const resMissing = fnMissing({ id: '12345' });
+  assert.strictEqual(resMissing.ok, false);
+  assert.strictEqual(resMissing.kind, 'invalidResponse');
 
-  // Invalid id -> null without fetch
+  // Invalid id -> error without fetch
   let fetched = false;
   const fnBadId = createRunner(lyricsCode, () => { fetched = true; return { status: 200, text: () => '', header: () => null }; });
-  assert.deepStrictEqual(fnBadId('not-a-song-id'), { ok: true, data: null });
+  assert.strictEqual(fnBadId({ id: 'not-a-song-id' }).kind, 'invalidResponse');
   assert.strictEqual(fetched, false);
 });
 

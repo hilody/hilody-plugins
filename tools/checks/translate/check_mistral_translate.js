@@ -41,12 +41,11 @@ let n = 0;
 const t = (name, f) => { try { f(); n++; } catch (e) { console.error('FAIL', name); throw e; } };
 
 t('manifest integrity, required fields, languages, default prompt & icon', () => {
-  assert.strictEqual(manifest.metadata.type, 'ai-translate');
+  assert.strictEqual(manifest.metadata.usesAi, true);
   assert.strictEqual(manifest.metadata.apiVersion, 1);
   assert.strictEqual(manifest.metadata.name, 'Mistral Translate');
-  assert.deepStrictEqual(manifest.metadata.hosts, ['api.mistral.ai', 'chat.mistral.ai']);
   assert.strictEqual(manifest.metadata.webPage, 'https://chat.mistral.ai/');
-  assert.strictEqual(manifest.script.translate, 'translate.js');
+  assert.strictEqual(manifest.script['translate.lines'], 'translate.js');
 
   // Required 3 ai-translate config fields (per manifest_rules.dart)
   assert.strictEqual(manifest.config.model.mode, 'select');
@@ -206,6 +205,13 @@ t('rate limit with retry-after header reports wait time and ranks highest across
   assert.strictEqual(calls.length, 2);
   assert.strictEqual(result.kind, 'rateLimited');
   assert.strictEqual(result.retryAfterSec, 15);
+});
+
+t('Mistral uses a fixed HTTP 422 explanation', () => {
+  const { result } = run({ lines: ['hello'], to: 'vi' }, {
+    replies: [makeResponse(422, { error: { message: 'Extra inputs are not permitted key=secret' } })],
+  });
+  assert.strictEqual(result.error, 'Mistral HTTP 422: Extra inputs are not permitted');
 });
 
 t('422 validation error and 500 server error do not rotate', () => {

@@ -1,25 +1,26 @@
 {
   "metadata": {
     "apiVersion": 1,
-    "type": "ai-translate",
     "name": "Qwen Translate",
-    "version": 7,
-    "hosts": [
-      "dashscope-intl.aliyuncs.com",
-      "dashscope.aliyuncs.com",
-      "chat.qwen.ai"
-    ],
+    "version": 8,
     "webPage": "https://chat.qwen.ai/",
-    "languages": ["*"],
+    "languages": [
+      "*"
+    ],
     "author": "hilody",
-    "description": "Translates lyrics line by line with Alibaba Cloud DashScope (Qwen) API, keeping the singer’s voice and the lines in sync. Renowned for outstanding Chinese and Japanese comprehension. Needs your DashScope API key from alibabacloud.com or dashscope.console.aliyun.com. Also transliterates Japanese, Chinese and Korean lyrics."
+    "description": "Translates lyrics line by line with Alibaba Cloud DashScope (Qwen) API, keeping the singer’s voice and the lines in sync. Renowned for outstanding Chinese and Japanese comprehension. Needs your DashScope API key from alibabacloud.com or dashscope.console.aliyun.com. Also transliterates Japanese, Chinese and Korean lyrics.",
+    "usesAi": true
   },
   "script": {
-    "translate": "translate.js",
-    "romanize": "romanize.js"
+    "translate.lines": "translate.js",
+    "romanize.lines": "romanize.js"
   },
   "romanize": {
-    "languages": ["ja", "zh", "ko"],
+    "languages": [
+      "ja",
+      "zh",
+      "ko"
+    ],
     "ruby": true,
     "maxLines": 30,
     "maxChars": 1500,

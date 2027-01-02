@@ -1,6 +1,8 @@
 // Smoke test and offline unit test for Kuwo Music source plugin: `node tools/checks/streaming/check_kuwo_source.js`
 const fs = require('fs');
 const path = require('path');
+const { createTests, runLive, validated } = require('./streaming_tests');
+const { test, liveTest, pass, summary } = createTests();
 const assert = require('assert');
 const vm = require('vm');
 
@@ -25,7 +27,7 @@ const vm = require('vm');
     'https://www.kuwo.cn/download',
     'https://m.kuwo.cn/newh5app/',
   ]) require('assert').ok(!link.test(url), `regexp should not match ${url}`);
-  console.log('✓ regexp takes only the links resolve.js can open');
+  pass('regexp takes only the links resolve.js can open');
 }
 
 const pluginDir = path.join(__dirname, '..', '..', '..', 'src', 'streaming', 'kuwo-source');
@@ -43,39 +45,22 @@ const genreCode = fs.readFileSync(path.join(pluginDir, 'src', 'genre.js'), 'utf8
 const resolveCode = fs.readFileSync(path.join(pluginDir, 'src', 'resolve.js'), 'utf8');
 const autocompleteCode = fs.readFileSync(path.join(pluginDir, 'src', 'autocomplete.js'), 'utf8');
 
-let passedTests = 0;
-function test(name, fn) {
-  try {
-    fn();
-    passedTests++;
-    console.log(`✓ ${name}`);
-  } catch (err) {
-    console.error(`✗ ${name}:`, err);
-    throw err;
-  }
-}
-
 // 1. Manifest structure check
 test('plugin.json structure and fields', () => {
   assert.strictEqual(manifest.metadata.apiVersion, 1);
-  assert.strictEqual(manifest.metadata.type, 'streaming');
   assert.strictEqual(manifest.metadata.name, 'Kuwo Music');
   assert.strictEqual(typeof manifest.metadata.version, 'number');
-  assert.ok(Array.isArray(manifest.metadata.hosts));
-  assert.ok(manifest.metadata.hosts.includes('antiserver.kuwo.cn'));
-  assert.ok(manifest.metadata.hosts.includes('search.kuwo.cn'));
-  assert.ok(manifest.metadata.hosts.includes('kuwo.cn'));
-  assert.strictEqual(manifest.script.search, 'search.js');
-  assert.strictEqual(manifest.script.stream, 'stream.js');
-  assert.strictEqual(manifest.script.playlist, 'playlist.js');
-  assert.strictEqual(manifest.script.album, 'album.js');
-  assert.strictEqual(manifest.script.artist, 'artist.js');
-  assert.strictEqual(manifest.script.related, 'related.js');
-  assert.strictEqual(manifest.script.home, 'home.js');
+  assert.strictEqual(manifest.script['music.search'], 'search.js');
+  assert.strictEqual(manifest.script['music.stream'], 'stream.js');
+  assert.strictEqual(manifest.script['music.playlist'], 'playlist.js');
+  assert.strictEqual(manifest.script['music.album'], 'album.js');
+  assert.strictEqual(manifest.script['music.artist'], 'artist.js');
+  assert.strictEqual(manifest.script['music.related'], 'related.js');
+  assert.strictEqual(manifest.script['music.home'], 'home.js');
   assert.strictEqual(manifest.script.tab, 'tab.js');
-  assert.strictEqual(manifest.script.genre, 'genre.js');
-  assert.strictEqual(manifest.script.resolve, 'resolve.js');
-  assert.strictEqual(manifest.script.autocomplete, 'autocomplete.js');
+  assert.strictEqual(manifest.script['music.genre'], 'genre.js');
+  assert.strictEqual(manifest.script['music.link'], 'resolve.js');
+  assert.strictEqual(manifest.script['music.suggest'], 'autocomplete.js');
   assert.ok(!(manifest.config && manifest.config.quality));
 });
 
@@ -111,7 +96,7 @@ test('common.js: extractKuwoId and card parsers', () => {
   assert.strictEqual(track.id, '1234567');
   assert.strictEqual(track.title, '晴天');
   assert.strictEqual(track.artist, '周杰伦');
-  assert.strictEqual(track.album, '叶惠美');
+  assert.strictEqual(track.album.title, '叶惠美');
   assert.strictEqual(track.durationMs, 269000);
   assert.ok(track.artworkUrl.includes('img1.kuwo.cn'));
 
@@ -143,14 +128,14 @@ test('a bare "&" splits artists; `allartistid` gives each one their own ID', () 
   const two = card('周杰伦&amp;费玉清', '336', '336&395');
   assert.strictEqual(two.artist, '周杰伦, 费玉清');
   assert.deepStrictEqual(two.artists, [{ id: '336', title: '周杰伦' }, { id: '395', title: '费玉清' }]);
-  assert.deepStrictEqual(card('A&B', '7', '7&amp;0').artists, [{ id: '7', title: 'A' }, { id: '', title: 'B' }]);
+  assert.deepStrictEqual(card('A&B', '7', '7&amp;0').artists, [{ id: '7', title: 'A' }, { title: 'B' }]);
   // Counts differ: only the first name has an ID.
-  assert.deepStrictEqual(card('A&B', '7', '7').artists, [{ id: '7', title: 'A' }, { id: '', title: 'B' }]);
+  assert.deepStrictEqual(card('A&B', '7', '7').artists, [{ id: '7', title: 'A' }, { title: 'B' }]);
   assert.deepStrictEqual(card('周杰伦', '336').artists, [{ id: '336', title: '周杰伦' }]);
   assert.deepStrictEqual(card('Simon &amp; Garfunkel', '5', '5').artists, [{ id: '5', title: 'Simon & Garfunkel' }]);
-  assert.deepStrictEqual(card('A&B', '0').artists, [{ id: '', title: 'A' }, { id: '', title: 'B' }]);
+  assert.deepStrictEqual(card('A&B', '0').artists, [{ title: 'A' }, { title: 'B' }]);
   // The dropped "Kuwo Music" name takes its ID with it.
-  assert.deepStrictEqual(card('Kuwo Music&X', '7').artists, [{ id: '', title: 'X' }]);
+  assert.deepStrictEqual(card('Kuwo Music&X', '7').artists, [{ title: 'X' }]);
   assert.deepStrictEqual(card('Kuwo Music&X', '7', '7&8').artists, [{ id: '8', title: 'X' }]);
 });
 
@@ -159,7 +144,6 @@ test('artist.js asks for an ID by ID, and searches for anything else', () => {
   const urls = [];
   const run = (id, body) => runScript('artist.js', { id }, {
     pluginSlug: 'kuwo-source',
-    disableCacheStorage: true,
     mockFetch: (url) => { urls.push(url); return { status: 200, ok: true, json: () => body }; },
   }).result;
   const song = { musicrid: '1', name: 'T', artist: '周杰伦&费玉清', artistid: '336', allartistid: '336&395', album: 'Al', albumid: '9', duration: '10' };
@@ -167,7 +151,7 @@ test('artist.js asks for an ID by ID, and searches for anything else', () => {
   assert.ok(urls[0].includes('stype=artist2music&artistid=395&'), urls[0]);
   assert.strictEqual(page.data.info.title, '费玉清');
   const track = page.data.sections[0].items[0];
-  assert.deepStrictEqual([track.id, track.albums[0].id, track.durationMs], ['1', '9', 10000]);
+  assert.deepStrictEqual([track.id, track.album.id, track.durationMs], ['1', '9', 10000]);
   run('周杰伦', { abslist: [] });
   assert.ok(urls[1].includes('all=%E5%91%A8%E6%9D%B0%E4%BC%A6'), urls[1]);
 });
@@ -185,7 +169,7 @@ test('album.js opens the album with this ID, not a text search for it', () => {
   const { info, tracks } = JSON.parse(JSON.stringify(album.data));
   assert.deepStrictEqual([info.title, info.year, info.artists], ['依然范特西', 2006, [{ id: '336', title: '周杰伦' }]]);
   assert.strictEqual(info.artworkUrl, 'https://img1.kuwo.cn/star/albumcover/1000/45/96/1.jpg');
-  assert.deepStrictEqual([tracks.length, tracks[0].albums[0].id, tracks[0].artists[1].id], [1, '9034', '90082']);
+  assert.deepStrictEqual([tracks.length, tracks[0].album.id, tracks[0].artists[1].id], [1, '9034', '90082']);
   assert.strictEqual(run('999999999', { songnum: '0', musiclist: [] }).opts.kind, 'unavailable');
 });
 
@@ -203,7 +187,7 @@ test('stream, search link and playlist reach Kuwo over https only', () => {
   // Kuwo's spoken notice stands in for a song it may not play.
   const notice = run('stream.js', { id: '1' }, 'https://kw-bj.kuwo.cn/h/6b2f632d/nf/588957081.mp3');
   assert.strictEqual(notice.status, 'scriptError');
-  assert.strictEqual(notice.opts.kind, 'unavailable');
+  assert.strictEqual(notice.opts.kind, 'restricted');
 
   assert.strictEqual(run('search.js', { query: 'https://www.kuwo.cn/play_detail/1' }, 'ok').status, 'ok');
   assert.strictEqual(run('playlist.js', { id: '1' }, '{"musiclist":[]}').status, 'ok');
@@ -225,7 +209,7 @@ test('stream.js: audio stream extraction, quality selector, and expire timestamp
       if (f === 'common.js') vm.runInContext(commonCode, ctx);
     },
     localConfig: { getItem: () => '320 kbps' },
-    cacheStorage: null,
+    cacheStorage: require('../../../skills/hilody-plugin/scripts/run').createCacheStorage(),
     localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
     fetch: (url) => {
       if (url.includes('antiserver.kuwo.cn/anti.s')) {
@@ -267,7 +251,7 @@ test('search.js: offline search parsing for all categories', () => {
       if (f === 'common.js') vm.runInContext(commonCode, ctx);
     },
     localConfig: { getItem: () => null },
-    cacheStorage: null,
+    cacheStorage: require('../../../skills/hilody-plugin/scripts/run').createCacheStorage(),
     localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
     fetch: (url) => {
       if (url.includes('search.kuwo.cn/r.s')) {
@@ -294,9 +278,9 @@ test('search.js: offline search parsing for all categories', () => {
 
   const res = ctx.execute({ query: 'Jay Chou' });
   assert.strictEqual(res.status, 'ok');
-  assert.strictEqual(res.data.items.length, 2);
+  assert.strictEqual(res.data.sections[0].items.length, 2);
   assert.strictEqual(res.data.sections[0].title, 'Tracks');
-  assert.strictEqual(res.data.items[0].id, '1001');
+  assert.strictEqual(res.data.sections[0].items[0].id, '1001');
 });
 
 // 5. playlist.js and album.js verification
@@ -313,7 +297,7 @@ test('playlist.js and album.js parsing', () => {
       if (f === 'common.js') vm.runInContext(commonCode, ctx);
     },
     localConfig: { getItem: () => null },
-    cacheStorage: null,
+    cacheStorage: require('../../../skills/hilody-plugin/scripts/run').createCacheStorage(),
     localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
     fetch: (url) => {
       if (url.includes('nplserver.kuwo.cn') || url.includes('pl.svc') || url.includes('playlist')) {
@@ -341,9 +325,9 @@ test('playlist.js and album.js parsing', () => {
 
   const res = ctx.execute({ id: '998877' });
   assert.strictEqual(res.status, 'ok');
-  assert.strictEqual(res.data.title, 'Top Hits');
-  assert.strictEqual(res.data.items.length, 1);
-  assert.strictEqual(res.data.items[0].id, '2001');
+  assert.strictEqual(res.data.info.title, 'Top Hits');
+  assert.strictEqual(res.data.tracks.length, 1);
+  assert.strictEqual(res.data.tracks[0].id, '2001');
 });
 
 // 6. resolve.js URL routing test
@@ -360,7 +344,7 @@ test('resolve.js: resolves Kuwo URLs to unified item metadata', () => {
       if (f === 'common.js') vm.runInContext(commonCode, ctx);
     },
     localConfig: { getItem: () => null },
-    cacheStorage: null,
+    cacheStorage: require('../../../skills/hilody-plugin/scripts/run').createCacheStorage(),
     localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
     fetch: (url) => {
       return {
@@ -476,10 +460,10 @@ test('home.js returns tabs with no fetch and tab.js pages each query', () => {
 });
 
 // 9. Live integration test for tab.js
-test('Kuwo live tab.js hot/douyin/classic/anime', () => {
+liveTest('Kuwo live tab.js hot/douyin/classic/anime', () => {
   const { runScript } = require('../../harness/source_harness.js');
   for (const which of ['hot', 'douyin', 'classic', 'anime']) {
-    const res = runScript('tab.js', { input: which, next: null }, { pluginSlug: 'kuwo-source' });
+    const res = runLive(runScript, 'tab.js', { input: which, next: null }, { pluginSlug: 'kuwo-source' });
     assert.strictEqual(res.result.status, 'ok', `tab ${which} failed: ${res.result.message} (${(res.result.opts || {}).kind})`);
     assert.ok(Array.isArray(res.result.data.items) && res.result.data.items.length > 0, `tab ${which} empty`);
   }
@@ -488,16 +472,15 @@ test('Kuwo live tab.js hot/douyin/classic/anime', () => {
 
 // The app's own reader rules for home.js and every tab (ids, layouts, card
 // fields, next progress over 2-3 pages).
-test('home.js and tab.js output passes the app reader rules', () => {
+test('home.js passes the app reader rules', () => {
   const { validateHome, validateTabs } = require('../../harness/validate_source_output');
   const home = validateHome('kuwo-source');
+  if (process.env.LIVE === '1') assert.ok(!home.skipped, home.skipped);
   assert.deepStrictEqual(home.problems, []);
-  const tabs = validateTabs('kuwo-source', home.tabs, { pages: 3 });
-  if (tabs.skipped) {
-    console.log(`  SKIPPED: ${tabs.skipped}`);
-    return;
-  }
-  assert.deepStrictEqual(tabs.problems, []);
+
+  liveTest('tab.js output passes the app reader rules', () => {
+    validated(validateTabs('kuwo-source', home.tabs, { pages: 3 }), 'Tabs');
+  });
 });
 
 test('lyrics.js offline: API code error, credit stripping after title line, HTML entity decoding', () => {
@@ -538,62 +521,77 @@ test('lyrics.js offline: API code error, credit stripping after title line, HTML
   assert.strictEqual(cleaned.result.data.data, '[00:28.88] real  line &lt;ok&gt;');
 });
 
-test('lyrics.js live: synced LRC, instrumental, real no-lyrics, and bogus id', () => {
+test('lyrics.js rejects a bare string instead of an object', () => {
   const { runScript } = require('../../harness/source_harness');
-  const { validateLyrics } = require('../../harness/validate_source_output');
-
   const bad = runScript('lyrics.js', '26445261', { pluginSlug: 'kuwo-source' });
   assert.strictEqual(bad.result.status, 'scriptError');
-
-  const skipped = [];
-
-  // 1. Track with synced LRC lyrics (起风了) — credits must be stripped
-  const synced = validateLyrics('kuwo-source', '26445261');
-  if (synced.skipped) {
-    skipped.push(`synced(26445261): ${synced.skipped}`);
-  } else {
-    assert.deepStrictEqual(synced.problems, []);
-    assert.strictEqual(synced.shape.kind, 'lrc');
-    assert.ok(!synced.data.data.includes('词：'), 'expected leading credit 词： stripped');
-    assert.ok(!synced.data.data.includes('曲：'), 'expected leading credit 曲： stripped');
-    assert.ok(!synced.data.data.includes('编曲：'), 'expected leading credit 编曲： stripped');
-    assert.ok(!synced.data.data.includes('未经著作人许可'), 'expected copyright notice stripped');
-  }
-
-  // 2. Instrumental track (Summer PIANO VER.)
-  const inst = validateLyrics('kuwo-source', '51554031');
-  if (inst.skipped) {
-    skipped.push(`instrumental(51554031): ${inst.skipped}`);
-  } else {
-    assert.deepStrictEqual(inst.problems, []);
-    assert.strictEqual(inst.shape.kind, 'instrumental');
-    assert.strictEqual(inst.data.instrumental, true);
-  }
-
-  // 3. Real track without lyrics (Kiss the Rain) — verify it resolves via stream
-  const exists = runScript('stream.js', { id: '38887115' }, { pluginSlug: 'kuwo-source', deadlineSec: 20 });
-  const none = validateLyrics('kuwo-source', '38887115');
-  if (none.skipped) {
-    skipped.push(`no-lyrics(38887115): ${none.skipped}`);
-  } else {
-    // Kuwo may keep the track for paying accounts; it still exists then.
-    assert.ok(exists.result.status === 'ok' || /VIP/.test(exists.result.message), `no-lyrics track id 38887115 must exist: ${exists.result.message}`);
-    assert.deepStrictEqual(none.problems, []);
-    assert.strictEqual(none.data, null);
-  }
-
-  // 4. Made-up track id — Kuwo getlyric returns {code:200, data:{}} identically to no-lyrics
-  const bogus = validateLyrics('kuwo-source', '999999999');
-  if (bogus.skipped) {
-    skipped.push(`bogus(999999999): ${bogus.skipped}`);
-  } else {
-    assert.deepStrictEqual(bogus.problems, []);
-    assert.strictEqual(bogus.data, null);
-  }
-
-  if (skipped.length > 0) {
-    console.log(`  SKIPPED (${skipped.length}/4): ${skipped.join('; ')}`);
-  }
 });
 
-console.log(`\nAll ${passedTests} unit tests passed for Kuwo Music!`);
+liveTest('lyrics.js live: Track with synced LRC lyrics (起风了) — credits must be stripped', () => {
+  const { validateLyrics } = require('../../harness/validate_source_output');
+  const synced = validated(validateLyrics('kuwo-source', '26445261'), 'Lyrics');
+  assert.strictEqual(synced.shape.kind, 'lrc');
+  assert.ok(!synced.data.data.includes('词：'), 'expected leading credit 词： stripped');
+  assert.ok(!synced.data.data.includes('曲：'), 'expected leading credit 曲： stripped');
+  assert.ok(!synced.data.data.includes('编曲：'), 'expected leading credit 编曲： stripped');
+  assert.ok(!synced.data.data.includes('未经著作人许可'), 'expected copyright notice stripped');
+});
+
+liveTest('lyrics.js live: Instrumental track (Summer PIANO VER.)', () => {
+  const { validateLyrics } = require('../../harness/validate_source_output');
+  const inst = validated(validateLyrics('kuwo-source', '51554031'), 'Lyrics');
+  assert.strictEqual(inst.shape.kind, 'instrumental');
+  assert.strictEqual(inst.data.instrumental, true);
+});
+
+liveTest('lyrics.js live: Real track without lyrics (Kiss the Rain) — verify it resolves via stream', () => {
+  const { runScript } = require('../../harness/source_harness');
+  const { validateLyrics } = require('../../harness/validate_source_output');
+  const exists = runLive(runScript, 'stream.js', { id: '38887115' }, { pluginSlug: 'kuwo-source', deadlineSec: 20 });
+  // Kuwo may keep the track for paying accounts; it still exists then.
+  assert.ok(exists.result.status === 'ok' || /VIP/.test(exists.result.message), `no-lyrics track id 38887115 must exist: ${exists.result.message}`);
+  const none = validated(validateLyrics('kuwo-source', '38887115'), 'Lyrics');
+  assert.strictEqual(none.data, null);
+});
+
+liveTest('lyrics.js live: Made-up track id — Kuwo getlyric returns {code:200, data:{}} identically to no-lyrics', () => {
+  const { validateLyrics } = require('../../harness/validate_source_output');
+  const bogus = validated(validateLyrics('kuwo-source', '999999999'), 'Lyrics');
+  assert.strictEqual(bogus.data, null);
+});
+
+test('no matches return an empty items page without sections', () => {
+  const { runScript } = require('../../harness/script_runner');
+  const { result } = runScript('streaming/kuwo-source', 'search.js', { query: 'zzqx' },
+    () => ({ json: { abslist: [] } }));
+  assert.strictEqual(result.ok, true);
+  assert.deepStrictEqual(result.data.items, []);
+  assert.strictEqual(result.data.sections, undefined);
+});
+
+test('a song without lyrics returns null', () => {
+  const { runScript } = require('../../harness/script_runner');
+  const { result } = runScript('streaming/kuwo-source', 'lyrics.js', { id: '1234' },
+    () => ({ json: { code: 200, data: { lrclist: [] } } }));
+  assert.deepStrictEqual(result, { ok: true, data: null });
+});
+
+test('a failed fresh lookup cannot revive the previous stream', () => {
+  const { runScript } = require('../../harness/script_runner');
+  const sample = require('../../fixtures/kuwo-source/contract.json').cases.find(c => c.script === 'music.stream' && !c.error);
+  const cacheStorage = require('../../../skills/hilody-plugin/scripts/run').createCacheStorage();
+  const play = (fresh, answer) => runScript('streaming/kuwo-source', 'stream.js',
+    { ...sample.input, fresh }, answer, { globals: { cacheStorage } });
+  const replies = sample.fake.slice();
+  const first = play(false, () => {
+    const { status, body, headers } = replies.shift();
+    return { status, headers, text: typeof body === 'string' ? body : JSON.stringify(body) };
+  });
+  assert.strictEqual(first.result.ok, true);
+  const offline = () => ({ status: 500 });
+  assert.strictEqual(play(false, offline).calls.length, 0);
+  assert.strictEqual(play(true, offline).result.ok, false);
+  assert.strictEqual(play(false, offline).result.ok, false);
+});
+
+summary(passed => `\nAll ${passed} unit tests passed for Kuwo Music!`);

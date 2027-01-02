@@ -42,13 +42,13 @@ function execute(input) {
     }
 
     var result = {
-        kind: "album",
-        id: albumId,
-        title: albumTitle,
-        artist: artistName,
-        artists: [{ id: String(albumData.artist_id || ""), title: artistName }],
-        artworkUrl: artworkUrl,
-        items: items
+        info: {
+            title: albumTitle,
+            artist: artistName,
+            artists: [{ id: String(albumData.artist_id || "") || undefined, title: artistName }],
+            artworkUrl: artworkUrl
+        },
+        tracks: items
     };
 
     cacheSet(cacheKey, result, 300000);

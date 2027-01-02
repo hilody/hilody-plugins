@@ -1,6 +1,8 @@
 // Smoke test and offline unit test for Internet Archive source plugin: `node tools/checks/streaming/check_archive_source.js`
 const fs = require('fs');
 const path = require('path');
+const { createTests, runLive, validated } = require('./streaming_tests');
+const { test, liveTest, pass, summary } = createTests();
 const assert = require('assert');
 const vm = require('vm');
 
@@ -28,7 +30,7 @@ const vm = require('vm');
     'https://archive.org/browse/audio',
     'https://archive.org/metadata/item',
   ]) require('assert').ok(!link.test(url), `regexp should not match ${url}`);
-  console.log('✓ regexp takes only the links resolve.js can open');
+  pass('regexp takes only the links resolve.js can open');
 }
 
 const pluginDir = path.join(__dirname, '..', '..', '..', 'src', 'streaming', 'archive-source');
@@ -46,37 +48,22 @@ const genreCode = fs.readFileSync(path.join(pluginDir, 'src', 'genre.js'), 'utf8
 const resolveCode = fs.readFileSync(path.join(pluginDir, 'src', 'resolve.js'), 'utf8');
 const autocompleteCode = fs.readFileSync(path.join(pluginDir, 'src', 'autocomplete.js'), 'utf8');
 
-let passedTests = 0;
-function test(name, fn) {
-  try {
-    fn();
-    passedTests++;
-    console.log(`✓ ${name}`);
-  } catch (err) {
-    console.error(`✗ ${name}:`, err);
-    throw err;
-  }
-}
-
 // 1. Manifest structure check
 test('plugin.json structure and fields', () => {
   assert.strictEqual(manifest.metadata.apiVersion, 1);
-  assert.strictEqual(manifest.metadata.type, 'streaming');
   assert.strictEqual(manifest.metadata.name, 'Internet Archive');
   assert.strictEqual(typeof manifest.metadata.version, 'number');
-  assert.ok(Array.isArray(manifest.metadata.hosts));
-  assert.ok(manifest.metadata.hosts.includes('archive.org'));
-  assert.strictEqual(manifest.script.search, 'search.js');
-  assert.strictEqual(manifest.script.stream, 'stream.js');
-  assert.strictEqual(manifest.script.playlist, 'playlist.js');
-  assert.strictEqual(manifest.script.album, 'album.js');
-  assert.strictEqual(manifest.script.artist, 'artist.js');
-  assert.strictEqual(manifest.script.related, 'related.js');
-  assert.strictEqual(manifest.script.home, 'home.js');
+  assert.strictEqual(manifest.script['music.search'], 'search.js');
+  assert.strictEqual(manifest.script['music.stream'], 'stream.js');
+  assert.strictEqual(manifest.script['music.playlist'], 'playlist.js');
+  assert.strictEqual(manifest.script['music.album'], 'album.js');
+  assert.strictEqual(manifest.script['music.artist'], 'artist.js');
+  assert.strictEqual(manifest.script['music.related'], 'related.js');
+  assert.strictEqual(manifest.script['music.home'], 'home.js');
   assert.strictEqual(manifest.script.tab, 'tab.js');
-  assert.strictEqual(manifest.script.genre, 'genre.js');
-  assert.strictEqual(manifest.script.resolve, 'resolve.js');
-  assert.strictEqual(manifest.script.autocomplete, 'autocomplete.js');
+  assert.strictEqual(manifest.script['music.genre'], 'genre.js');
+  assert.strictEqual(manifest.script['music.link'], 'resolve.js');
+  assert.strictEqual(manifest.script['music.suggest'], 'autocomplete.js');
   assert.ok(manifest.config && manifest.config.audioFormat);
 });
 
@@ -132,8 +119,8 @@ test('cards list each creator, and only those the 100-character line holds', () 
   const card = (creator) => JSON.parse(JSON.stringify(ctx.parseArchiveDoc({ identifier: 'i', title: 't', creator })));
   const two = card(['Louis Armstrong', 'Ella &amp; Duke']);
   assert.strictEqual(two.artist, 'Louis Armstrong, Ella & Duke');
-  assert.deepStrictEqual(two.artists, [{ id: '', title: 'Louis Armstrong' }, { id: '', title: 'Ella & Duke' }]);
-  assert.deepStrictEqual(card('Simon, Paul').artists, [{ id: '', title: 'Simon, Paul' }]);
+  assert.deepStrictEqual(two.artists, [{ title: 'Louis Armstrong' }, { title: 'Ella & Duke' }]);
+  assert.deepStrictEqual(card('Simon, Paul').artists, [{ title: 'Simon, Paul' }]);
   const long = card(['A'.repeat(50), 'B'.repeat(40), 'C'.repeat(40)]);
   assert.strictEqual(long.artist, `${'A'.repeat(50)}, ${'B'.repeat(40)}`);
   assert.strictEqual(long.artists.length, 2);
@@ -153,10 +140,9 @@ test('creators: no repeats, a name glued to a link stays whole, a link-only file
   for (const script of ['album.js', 'playlist.js']) {
     const data = runScript(script, { id: 'item' }, {
       pluginSlug: 'archive-source',
-      disableCacheStorage: true,
       mockFetch: () => ({ status: 200, ok: true, json: () => meta, text: () => JSON.stringify(meta) }),
     }).result.data;
-    const track = (data.tracks || data.items)[0];
+    const track = data.tracks[0];
     assert.strictEqual(track.artist, 'Band', script);
   }
 });
@@ -174,7 +160,7 @@ test('stream.js: direct compound ID and metadata lookup', () => {
       if (f === 'common.js') vm.runInContext(commonCode, ctx);
     },
     localConfig: { getItem: () => 'VBR MP3' },
-    cacheStorage: null,
+    cacheStorage: require('../../../skills/hilody-plugin/scripts/run').createCacheStorage(),
     localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
     fetch: (url) => {
       if (url.includes('/metadata/test_item/files')) {
@@ -216,6 +202,7 @@ test('stream.js: direct compound ID and metadata lookup', () => {
 test('related.js: an item with several creators searches by the first', () => {
   const asked = [];
   const ctx = vm.createContext({
+    cacheStorage: require('../../../skills/hilody-plugin/scripts/run').createCacheStorage(),
     Response: { success: (d) => ({ status: 'ok', data: d }), error: (m, o) => ({ status: 'scriptError', message: m, opts: o }) },
     load: () => vm.runInContext(commonCode, ctx),
     localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
@@ -248,7 +235,7 @@ test('search.js: offline search parsing and filters', () => {
       if (f === 'common.js') vm.runInContext(commonCode, ctx);
     },
     localConfig: { getItem: () => null },
-    cacheStorage: null,
+    cacheStorage: require('../../../skills/hilody-plugin/scripts/run').createCacheStorage(),
     localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
     fetch: (url) => {
       return {
@@ -273,9 +260,9 @@ test('search.js: offline search parsing and filters', () => {
 
   const res = ctx.execute({ query: 'Bach' });
   assert.strictEqual(res.status, 'ok');
-  assert.strictEqual(res.data.items.length, 1);
-  assert.strictEqual(res.data.items[0].id, 'item_bach');
-  assert.strictEqual(res.data.items[0].title, 'Bach Fugue');
+  assert.strictEqual(res.data.sections[0].items.length, 1);
+  assert.strictEqual(res.data.sections[0].items[0].id, 'item_bach');
+  assert.strictEqual(res.data.sections[0].items[0].title, 'Bach Fugue');
   assert.strictEqual(res.data.filters.length, 3);
   assert.ok(res.data.filters.every((f) => typeof f.input === 'string' && f.input.length > 0 && typeof f.title === 'string' && f.title.length > 0));
 });
@@ -294,7 +281,7 @@ test('album.js & playlist.js multi-track parsing', () => {
       if (f === 'common.js') vm.runInContext(commonCode, ctx);
     },
     localConfig: { getItem: () => null },
-    cacheStorage: null,
+    cacheStorage: require('../../../skills/hilody-plugin/scripts/run').createCacheStorage(),
     localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
     fetch: (url) => {
       return {
@@ -322,10 +309,10 @@ test('album.js & playlist.js multi-track parsing', () => {
 
   const res = ctx.execute({ id: 'grateful_dead_cornell' });
   assert.strictEqual(res.status, 'ok');
-  assert.strictEqual(res.data.title, 'Live at Cornell 5/8/77');
-  assert.strictEqual(res.data.items.length, 2);
-  assert.strictEqual(res.data.items[0].id, 'grateful_dead_cornell:gd77-05-08d1t01.mp3');
-  assert.strictEqual(res.data.items[0].durationMs, 280400);
+  assert.strictEqual(res.data.info.title, 'Live at Cornell 5/8/77');
+  assert.strictEqual(res.data.tracks.length, 2);
+  assert.strictEqual(res.data.tracks[0].id, 'grateful_dead_cornell:gd77-05-08d1t01.mp3');
+  assert.strictEqual(res.data.tracks[0].durationMs, 280400);
 });
 
 // 6. resolve.js URL routing
@@ -342,7 +329,7 @@ test('resolve.js: detects archive.org URL and returns unified metadata', () => {
       if (f === 'common.js') vm.runInContext(commonCode, ctx);
     },
     localConfig: { getItem: () => null },
-    cacheStorage: null,
+    cacheStorage: require('../../../skills/hilody-plugin/scripts/run').createCacheStorage(),
     localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
     fetch: (url) => {
       return {
@@ -374,7 +361,7 @@ test('resolve.js: a collection page is refused, not opened as a track', () => {
     Response: { success: (d) => ({ status: 'ok', data: d }), error: (m, o) => ({ status: 'scriptError', message: m, opts: o }) },
     load: () => vm.runInContext(commonCode, ctx),
     localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
-    cacheStorage: null,
+    cacheStorage: require('../../../skills/hilody-plugin/scripts/run').createCacheStorage(),
     localConfig: { getItem: () => null },
     fetch: () => ({
       status: 200, ok: true, header: () => null,
@@ -402,7 +389,6 @@ function runArchive(script, input, files, config) {
   const meta = { metadata: { title: 'Al', creator: 'Band' }, files };
   return runScript(script, input, {
     pluginSlug: 'archive-source',
-    disableCacheStorage: true,
     config,
     mockFetch: () => ({ status: 200, ok: true, json: () => meta, text: () => JSON.stringify(meta) }),
   }).result.data;
@@ -418,13 +404,13 @@ test('length is read as seconds or a clock, anything else is no duration', () =>
 
 test('one row per song, in the preferred format, with ids that are real files', () => {
   for (const script of ['album.js', 'playlist.js']) {
-    const items = runArchive(script, { id: 'item' }, SONG_FILES).items;
+    const items = runArchive(script, { id: 'item' }, SONG_FILES).tracks;
     assert.deepStrictEqual(Array.from(items, (t) => [t.id, t.title, t.durationMs]), [
       ['item:oar2006-01-14d1t01.mix.mp3', 'Introduction', 97000],
       ['item:art_of_war_01-02_sun_tzu.mp3', '1 Laying Plans - 2 Waging War', 507100],
     ], script);
   }
-  const flac = runArchive('album.js', { id: 'item' }, SONG_FILES, { audioFormat: 'FLAC' }).items;
+  const flac = runArchive('album.js', { id: 'item' }, SONG_FILES, { audioFormat: 'FLAC' }).tracks;
   assert.strictEqual(flac[0].id, 'item:oar2006-01-14d1t01.mix.flac');
 });
 
@@ -443,7 +429,7 @@ test('autocomplete.js returns an array of strings, as the app reader requires', 
   });
   assert.ok(Array.isArray(found.result.data));
   assert.deepStrictEqual(Array.from(found.result.data), ['Bach Fugue', 'J.S. Bach']);
-  const cached = run({ query: 'bach' }, { initialStorage: found.storage, mockFetch: () => { throw new Error('cached'); } });
+  const cached = run({ query: 'bach' }, { initialCacheStorage: found.cacheStorage, mockFetch: () => { throw new Error('cached'); } });
   assert.deepStrictEqual(Array.from(cached.result.data), ['Bach Fugue', 'J.S. Bach']);
   const failed = run({ query: 'bach' }, { mockFetch: () => ({ status: 500, ok: false }) });
   const short = run({ query: 'a' }, { mockFetch: () => { throw new Error('no fetch'); } });
@@ -503,10 +489,10 @@ test('home.js returns tabs with no fetch and tab.js parses each collection', () 
 });
 
 // 9. Live integration test for tab.js
-test('Internet Archive live tab.js etree/rpm78/classical/audiobooks', () => {
+liveTest('Internet Archive live tab.js etree/rpm78/classical/audiobooks', () => {
   const { runScript } = require('../../harness/source_harness.js');
   for (const which of ['etree', 'rpm78', 'classical', 'audiobooks']) {
-    const res = runScript('tab.js', { input: which, next: null }, { pluginSlug: 'archive-source' });
+    const res = runLive(runScript, 'tab.js', { input: which, next: null }, { pluginSlug: 'archive-source' });
     assert.strictEqual(res.result.status, 'ok', `tab ${which} failed`);
     assert.ok(Array.isArray(res.result.data.items) && res.result.data.items.length > 0, `tab ${which} empty`);
   }
@@ -515,42 +501,62 @@ test('Internet Archive live tab.js etree/rpm78/classical/audiobooks', () => {
 
 // The app's own reader rules for home.js and every tab (ids, layouts, card
 // fields, next progress over 2-3 pages).
-test('home.js and tab.js output passes the app reader rules', () => {
+test('home.js passes the app reader rules', () => {
   const { validateHome, validateTabs } = require('../../harness/validate_source_output');
   const home = validateHome('archive-source');
+  if (process.env.LIVE === '1') assert.ok(!home.skipped, home.skipped);
   assert.deepStrictEqual(home.problems, []);
-  const tabs = validateTabs('archive-source', home.tabs, { pages: 3 });
-  if (tabs.skipped) {
-    console.log(`  SKIPPED: ${tabs.skipped}`);
-    return;
-  }
-  assert.deepStrictEqual(tabs.problems, []);
+
+  liveTest('tab.js output passes the app reader rules', () => {
+    validated(validateTabs('archive-source', home.tabs, { pages: 3 }), 'Tabs');
+  });
 });
 
 // Genre home is an array of {title, group, input, script} (shape A, no color) and one
 // genre answer passes the app reader rules, paging included.
-test('genre.js home is shape A and a genre answer passes the app reader rules', () => {
+test('genre.js returns a valid genre list', () => {
   const { validateGenreHome, validateGenreAnswer } = require('../../harness/validate_source_output');
   const home = validateGenreHome('archive-source');
+  if (process.env.LIVE === '1') assert.ok(!home.skipped, home.skipped);
   assert.deepStrictEqual(home.problems, []);
   assert.ok(home.genres.every((g) => g.group), 'every genre has a group');
-  const ans = validateGenreAnswer('archive-source', home.genres, { pages: 1 });
-  if (ans.skipped) {
-    console.log(`  SKIPPED: ${ans.skipped}`);
-    return;
-  }
-  assert.deepStrictEqual(ans.problems, []);
+
+  liveTest('Live: genre pages pass the app reader rules', () => {
+    validated(validateGenreAnswer('archive-source', home.genres, { pages: 1 }), 'GenreAnswer');
+  });
 });
 
-test('search.js filters pass the app reader rules (unfiltered + each chip, 2 pages)', () => {
+liveTest('search.js filters pass the app reader rules (unfiltered + each chip, 2 pages)', () => {
   const { validateSearchFilters } = require('../../harness/validate_source_output');
-  const res = validateSearchFilters('archive-source', 'grateful dead', { pages: 2 });
-  if (res.skipped || (res.problems.length && res.problems.every((p) => p.includes('(kind network)')))) {
-    console.log(`  SKIPPED: ${res.skipped || res.problems.join('; ')}`);
-    return;
-  }
+  const res = validated(validateSearchFilters('archive-source', 'grateful dead', { pages: 2 }), 'SearchFilters');
   assert.ok(res.filters.length > 0, 'expected search filters');
-  assert.deepStrictEqual(res.problems, []);
 });
 
-console.log(`\nAll ${passedTests} unit tests passed for Internet Archive!`);
+test('no matches return an empty items page without sections', () => {
+  const { runScript } = require('../../harness/script_runner');
+  const { result } = runScript('streaming/archive-source', 'search.js', { query: 'zzqx' },
+    () => ({ json: { response: { docs: [] } } }));
+  assert.strictEqual(result.ok, true);
+  assert.deepStrictEqual(result.data.items, []);
+  assert.strictEqual(result.data.sections, undefined);
+});
+
+test('a failed fresh lookup cannot revive the previous stream', () => {
+  const { runScript } = require('../../harness/script_runner');
+  const sample = require('../../fixtures/archive-source/contract.json').cases.find(c => c.script === 'music.stream' && !c.error);
+  const cacheStorage = require('../../../skills/hilody-plugin/scripts/run').createCacheStorage();
+  const play = (fresh, answer) => runScript('streaming/archive-source', 'stream.js',
+    { ...sample.input, fresh }, answer, { globals: { cacheStorage } });
+  const replies = sample.fake.slice();
+  const first = play(false, () => {
+    const { status, body, headers } = replies.shift();
+    return { status, headers, text: typeof body === 'string' ? body : JSON.stringify(body) };
+  });
+  assert.strictEqual(first.result.ok, true);
+  const offline = () => ({ status: 500 });
+  assert.strictEqual(play(false, offline).calls.length, 0);
+  assert.strictEqual(play(true, offline).result.ok, false);
+  assert.strictEqual(play(false, offline).result.ok, false);
+});
+
+summary(passed => `\nAll ${passed} unit tests passed for Internet Archive!`);

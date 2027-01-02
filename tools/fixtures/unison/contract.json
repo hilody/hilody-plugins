@@ -1,0 +1,93 @@
+{
+  "cases": [
+    {
+      "script": "lyrics.search",
+      "input": {
+        "title": "Blinding Lights",
+        "artist": "The Weeknd",
+        "artists": [
+          "The Weeknd"
+        ],
+        "album": "Blinding Lights",
+        "durationMs": 200000
+      },
+      "fake": [
+        {
+          "url": "/lyrics?song=Blinding%20Lights&artist=The%20Weeknd&duration=200&album=Blinding%20Lights",
+          "bodyFile": "blinding_lights.json"
+        }
+      ]
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "19301"
+      },
+      "fake": [
+        {
+          "url": "/lyrics/19301",
+          "bodyFile": "blinding_lights.json"
+        }
+      ]
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "19301"
+      },
+      "fake": [
+        {
+          "url": "/lyrics/19301",
+          "status": 429
+        }
+      ],
+      "error": "rateLimited"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "19301"
+      },
+      "fake": [
+        {
+          "url": "/lyrics/19301",
+          "status": 500
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "19301"
+      },
+      "fake": [
+        {
+          "url": "/lyrics/19301",
+          "status": 200,
+          "body": "<html>maintenance</html>"
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "19301"
+      },
+      "fake": [
+        {
+          "url": "/lyrics/19301",
+          "body": {
+            "success": true,
+            "data": {
+              "format": "ttml",
+              "lyrics": "<tt>"
+            }
+          }
+        }
+      ],
+      "error": "invalidResponse"
+    }
+  ]
+}

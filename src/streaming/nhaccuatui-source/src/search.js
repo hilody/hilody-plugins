@@ -7,7 +7,7 @@ function execute(input) {
     var next = input.next ? trimText(input.next) : null;
 
     if (!query && !next) {
-        return Response.success({ filters: [], sections: [], items: [], next: null });
+        return Response.success({ filters: [], items: [], next: null });
     }
 
     var filters = [
@@ -34,7 +34,6 @@ function execute(input) {
                     sections: [
                         { title: "Bài hát", layout: "list", items: [item] }
                     ],
-                    items: [item],
                     next: null
                 };
                 cacheSet(cacheKey, directPage, 120000);
@@ -65,9 +64,11 @@ function execute(input) {
             sections: plItems.length ? [
                 { title: "Danh sách phát", layout: "list", items: plItems }
             ] : [],
-            items: plItems,
             next: nextPl
         };
+        if (plPage.sections && !plPage.sections.length) {
+            plPage = { filters: filters, items: [], next: null };
+        }
         cacheSet(cacheKey, plPage, 60000);
         return Response.success(plPage);
     }
@@ -91,9 +92,11 @@ function execute(input) {
             sections: arItems.length ? [
                 { title: "Nghệ sĩ", layout: "list", items: arItems }
             ] : [],
-            items: arItems,
             next: null
         };
+        if (arPage.sections && !arPage.sections.length) {
+            arPage = { filters: filters, items: [], next: null };
+        }
         cacheSet(cacheKey, arPage, 60000);
         return Response.success(arPage);
     }
@@ -128,7 +131,6 @@ function execute(input) {
 
     var data = allRes.data || {};
     var sections = [];
-    var allItems = [];
 
     // 1. Songs section
     var songs = Array.isArray(data.songs) ? data.songs : [];
@@ -137,15 +139,13 @@ function execute(input) {
         var sc = parseTrackCard(songs[a]);
         if (sc) {
             songCards.push(sc);
-            allItems.push(sc);
         }
     }
     if (songCards.length) {
         sections.push({
             title: "Bài hát",
             layout: "list",
-            items: songCards,
-            more: { filter: "songs" }
+            items: songCards
         });
     }
 
@@ -156,15 +156,13 @@ function execute(input) {
         var plc = parsePlaylistCard(playlists[b]);
         if (plc) {
             plCards.push(plc);
-            allItems.push(plc);
         }
     }
     if (plCards.length) {
         sections.push({
             title: "Danh sách phát",
             layout: "shelf",
-            items: plCards,
-            more: { filter: "playlists" }
+            items: plCards
         });
     }
 
@@ -175,25 +173,25 @@ function execute(input) {
         var arc = parseArtistCard(artists[c]);
         if (arc) {
             arCards.push(arc);
-            allItems.push(arc);
         }
     }
     if (arCards.length) {
         sections.push({
             title: "Nghệ sĩ",
             layout: "shelf",
-            items: arCards,
-            more: { filter: "artists" }
+            items: arCards
         });
     }
 
     var resultPage = {
         filters: filters,
         sections: sections,
-        items: allItems,
         next: null
     };
 
+    if (resultPage.sections && !resultPage.sections.length) {
+        resultPage = { filters: filters, items: [], next: null };
+    }
     cacheSet(cacheKey, resultPage, 60000);
     return Response.success(resultPage);
 }

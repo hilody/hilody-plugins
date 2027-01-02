@@ -48,11 +48,11 @@ function execute(input) {
     var artworkUrl = firstDoc ? ("https://archive.org/services/img/" + encodeURIComponent(firstDoc.identifier)) : "";
 
     var result = {
-        kind: "artist",
-        id: artistName,
-        title: artistName,
-        artworkUrl: artworkUrl,
-        items: items,
+        info: input.next ? undefined : {
+            title: artistName,
+            artworkUrl: artworkUrl
+        },
+        tracks: items,
         next: docs.length >= 20 ? String(page + 1) : null
     };
 

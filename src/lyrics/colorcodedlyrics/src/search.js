@@ -22,7 +22,8 @@ function fetchPosts(params) {
 
   try {
     var posts = JSON.parse(res.text());
-    return { ok: true, posts: Array.isArray(posts) ? posts : [] };
+    if (!Array.isArray(posts)) return { failure: Response.error('Missing search results', { kind: 'invalidResponse' }) };
+    return { ok: true, posts: posts };
   } catch (e) {
     return { failure: Response.error('Invalid JSON from Color Coded Lyrics', { kind: 'invalidResponse' }) };
   }
@@ -110,8 +111,7 @@ function execute(input) {
   if (input && typeof input.text === 'string' && input.text.trim().length > 0) {
     var queryText = input.text.trim();
 
-    var rText = fetchPosts('search=' + encodeURIComponent(queryText) + '&per_page=15');
-    if (rText.failure) return rText.failure;
+    var rText = lookup('search=' + encodeURIComponent(queryText) + '&per_page=15');
     if (rText.posts && rText.posts.length > 0) {
       addItems(toCandidates(rText.posts));
     }
@@ -147,8 +147,7 @@ function execute(input) {
 
   // Step A: Search title + artist
   if (cTitle && cArtist) {
-    var rBoth = fetchPosts('search=' + encodeURIComponent(cTitle + ' ' + cArtist) + '&per_page=15');
-    if (rBoth.failure) return rBoth.failure;
+    var rBoth = lookup('search=' + encodeURIComponent(cTitle + ' ' + cArtist) + '&per_page=15');
     if (rBoth.posts && rBoth.posts.length > 0) {
       addItems(toCandidates(rBoth.posts));
     }
@@ -156,8 +155,7 @@ function execute(input) {
 
   // Step B: Search title alone if needed
   if (allItems.length === 0 && cTitle) {
-    var rTitle = fetchPosts('search=' + encodeURIComponent(cTitle) + '&per_page=15');
-    if (rTitle.failure && allItems.length === 0) return rTitle.failure;
+    var rTitle = lookup('search=' + encodeURIComponent(cTitle) + '&per_page=15');
     if (rTitle.posts && rTitle.posts.length > 0) {
       addItems(toCandidates(rTitle.posts));
     }

@@ -68,8 +68,7 @@ function buildRankPage() {
 // The first video of page 1 of a paged tab, kept in the plugin's storage so a
 // later page can tell that the API answered page 1 again (it then stops).
 function firstPageMarker(which) {
-    var store = getStorage();
-    if (!store) return "";
+    var store = cacheStorage;
     try {
         return store.getItem("bili_first_" + which) || "";
     } catch (e) {
@@ -78,8 +77,8 @@ function firstPageMarker(which) {
 }
 
 function rememberFirstPageMarker(which, id) {
-    var store = getStorage();
-    if (!store || !id) return;
+    var store = cacheStorage;
+    if (!id) return;
     try {
         store.setItem("bili_first_" + which, id);
     } catch (e) {}

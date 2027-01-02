@@ -1,0 +1,202 @@
+{
+  "config": {
+    "userToken": "test"
+  },
+  "cases": [
+    {
+      "script": "lyrics.search",
+      "input": {
+        "title": "Song",
+        "artist": "Artist",
+        "artists": [
+          "Artist"
+        ],
+        "album": null,
+        "durationMs": null
+      },
+      "fake": [
+        {
+          "url": "&q_track=Song&q_artist=Artist",
+          "body": {
+            "message": {
+              "header": {
+                "status_code": 200
+              },
+              "body": {
+                "track_list": [
+                  {
+                    "track": {
+                      "commontrack_id": 101,
+                      "track_name": "Has Lyrics",
+                      "artist_name": "Artist 1",
+                      "album_name": "Album 1",
+                      "track_length": 180,
+                      "has_subtitles": 1,
+                      "has_lyrics": 1,
+                      "instrumental": 0
+                    }
+                  },
+                  {
+                    "track": {
+                      "commontrack_id": 102,
+                      "track_name": "Instrumental Track",
+                      "artist_name": "Artist 2",
+                      "track_length": 210,
+                      "has_subtitles": 0,
+                      "has_lyrics": 0,
+                      "instrumental": 1
+                    }
+                  },
+                  {
+                    "track": {
+                      "commontrack_id": 103,
+                      "track_name": "No Lyrics At All",
+                      "artist_name": "Artist 3",
+                      "has_subtitles": 0,
+                      "has_lyrics": 0,
+                      "instrumental": 0
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "101"
+      },
+      "fake": [
+        {
+          "url": "&commontrack_id=101&subtitle_format=lrc",
+          "body": {
+            "message": {
+              "header": {
+                "status_code": 200
+              },
+              "body": {
+                "subtitle": {
+                  "subtitle_body": "[00:05.00] Hello\n[00:10.00] World"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "101"
+      },
+      "fake": [
+        {
+          "url": "&commontrack_id=101&subtitle_format=lrc",
+          "status": 429
+        }
+      ],
+      "error": "rateLimited"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "101"
+      },
+      "fake": [
+        {
+          "url": "&commontrack_id=101&subtitle_format=lrc",
+          "status": 500
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "101"
+      },
+      "fake": [
+        {
+          "url": "&commontrack_id=101&subtitle_format=lrc",
+          "status": 200,
+          "body": "<html>maintenance</html>"
+        },
+        {
+          "url": "track.lyrics.get?",
+          "body": {
+            "message": {
+              "header": {
+                "status_code": 404
+              }
+            }
+          }
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "101"
+      },
+      "fake": [
+        {
+          "url": "&commontrack_id=101&subtitle_format=lrc",
+          "status": 401
+        }
+      ],
+      "error": "auth"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "101"
+      },
+      "fake": [
+        {
+          "url": "&commontrack_id=101&subtitle_format=lrc",
+          "body": {
+            "message": {
+              "header": {
+                "status_code": 200
+              }
+            }
+          }
+        },
+        {
+          "url": "track.lyrics.get?",
+          "body": {
+            "message": {
+              "header": {
+                "status_code": 200
+              }
+            }
+          }
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.search",
+      "input": {
+        "text": "T"
+      },
+      "fake": [
+        {
+          "url": "&q=T",
+          "body": {
+            "message": {
+              "header": {
+                "status_code": 200
+              }
+            }
+          }
+        }
+      ],
+      "error": "invalidResponse"
+    }
+  ]
+}

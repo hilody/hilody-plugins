@@ -13,14 +13,41 @@ Work in this order. Do not skip 2, 5 and 6: they are what makes the plugin work 
 
 ## 1. Pick the kind
 
-| The user wants | `type` | Start from | Scripts |
-|---|---|---|---|
-| Lyrics for songs | `lyrics` | `templates/lyrics` | `search`, `lyrics` |
-| Lyrics translated by a translation service | `translate` | `templates/translate` | `translate` |
-| Lyrics translated by an AI model | `ai-translate` | `templates/ai-translate` | `translate` |
-| Search and play music from an online service | `streaming` | `templates/streaming` | `search`, `stream`, and pages such as `home`; without `stream` it is a view-only source |
-| Song information to fill in tags | `metadata` | `templates/metadata` | `song` |
-| An AI service to chat with | `ai-chat` | `templates/ai-chat` | `chat` |
+A script is named `role.verb`, and the names say what the plugin is. There is no `type` field.
+
+| The user wants | Start from | Scripts (bold = required) |
+|---|---|---|
+| Lyrics for songs | `templates/lyrics` | **`lyrics.search`**, **`lyrics.get`** |
+| Lyrics translated by a translation service | `templates/translate` | **`translate.lines`** |
+| Lyrics translated by an AI model | `templates/ai-translate` | **`translate.lines`**, `romanize.lines`; `metadata.usesAi: true` |
+| Search and play music from an online service | `templates/streaming` | **`music.search`**, `music.stream` (without it: view only), `music.{home,genre,album,artist,playlist,related,suggest,link,lyrics}` |
+| Song information to fill in tags | `templates/metadata` | **`info.search`** |
+| An AI service to chat with | `templates/ai-chat` | **`chat.reply`**; `metadata.usesAi: true` |
+
+- A name with a dot is Hilody's: use only the names above. Your own scripts (tabs, "see all" pages) have no dot, such as `tab`, and are not one of the old one-word names (`search`, `stream`, …).
+- `metadata.usesAi: true` on every plugin that sends the user's data to an AI. The app then gives none of its scripts a signed-in account.
+- One package has one role (`translate.lines` with `romanize.lines` is the AI translator). A mix such as music with lyrics is refused until a later Hilody: write two plugins.
+
+## The reference still names the old scripts
+
+[references/host-api.md](references/host-api.md) is a copy from an app version before these names. Where it differs, this file and the two scripts are right:
+
+| The reference says | Write |
+|---|---|
+| `metadata.type`, `metadata.hosts`, the `browse-only` feature | nothing: leave them out |
+| scripts `search`, `lyrics` of a lyrics plugin | `lyrics.search`, `lyrics.get` |
+| `song`, `translate`, `romanize`, `chat` | `info.search`, `translate.lines`, `romanize.lines`, `chat.reply` |
+| `search`, `stream`, `autocomplete`, `resolve`, … of a music source | `music.search`, `music.stream`, `music.suggest`, `music.link`, `music.…` |
+| the lyrics script takes the id, a string | it takes `{ "id": "…" }`, like `music.lyrics` |
+| `home` may answer with one page | `music.home` answers with tabs only: one page is one tab |
+| a page has `sections` or `items` (`sections` wins) | send exactly one of the two |
+| `more: { filter }` on a search section | give the filter a `kind`; `more` is `{ script, input }`, on pages only, not on `music.search` |
+| `album` is a string, or `albums[0]` | `album: { id?, title }` |
+| a flat detail answer, or `items` for its tracks | `{ info, tracks?, sections?, next? }`; no `info` on later pages, no `kind` or `id` in `info` |
+| ids of 200, links of 2000 | ids 256 code points, links 2048 characters, a song up to 24 h |
+| no `cacheStorage` | `cacheStorage` works like `localStorage`, 1 MiB, in memory only: it drops the oldest entries when full and may be empty at any time. Keep sign-in and session codes in `localStorage` |
+| error kinds | also `restricted` (this one song needs a paid plan, an age, a region) and `live` |
+| a metadata plugin has no `config` | it may have one |
 
 Music on the user's own server: Hilody connects to Subsonic / Navidrome and WebDAV itself (**Online**, then **Cloud**), no plugin needed. For other servers, plugins can fetch and play from a name or IP address on any port. Use HTTPS for public addresses.
 
@@ -33,7 +60,7 @@ Ask only what you cannot find out: which service, and whether the user has an ac
 - For music sources look at the audio itself: the app plays MP3, M4A (AAC inside MP4, not a bare `.aac` file), FLAC, Ogg (Vorbis, Opus) and WebM, by the `mimeType` you return (the list is under "Streaming scripts" in the reference). HLS works only as a finished playlist (`#EXT-X-ENDLIST`) of fMP4 segments (`#EXT-X-MAP`) with AAC: no MPEG-TS (`.ts`), live stream or DRM. `run.js` cannot see this: open the playlist yourself.
 - Save the replies. Cut them down, remove keys and personal data, and keep them as fake replies for step 6. Save one "nothing found" and one error reply too.
 - Use absolute HTTP(S) URLs without user info for fetch, streaming media and card artwork. HTTP may connect only to loopback, private, link-local, CGNAT or unique-local addresses. DNS decides this at connection time. With mixed answers only local addresses are used. Fetch returns redirects to the script. Media and artwork must never redirect from HTTPS to HTTP.
-- Keep card webUrl links HTTPS without a written port (even :443). Card artwork and web links must be printable ASCII, at most 2000 characters. Metadata plugin pictures require HTTPS and at most 2048 characters.
+- Keep card webUrl links HTTPS without a written port (even :443). Card artwork and web links must be printable ASCII, at most 2048 characters. Metadata plugin pictures require HTTPS.
 - Use an API the user is allowed to use. Do not get around logins, payment, copy protection or bot checks; say so when the service offers no other way.
 
 ## 3. Copy the template and fill in `plugin.json`
@@ -42,12 +69,11 @@ Copy the folder out of the skill and keep the layout (`plugin.json`, `src/*.js`)
 
 - `name`, `author`: together they identify the plugin. Never change them later, or the app sees a new plugin. When the user gives no author, leave the field out and say so; do not invent one.
 - `version`: a whole number. The app refuses a zip whose version is not higher than the installed one.
-- `metadata.hosts` is optional information. It limits neither fetch nor media nor artwork. Keep existing entries for older apps. List up to 20 public DNS names without scheme, port or path. Only streaming plugins can use single-label `*.` wildcards (up to 10, no shared hosting or registries).
-- Optional `metadata.webPage` opens the service in a WebView. Use an HTTPS URL of at most 2000 characters with a public DNS name, no user info and no written port (even `:443`). Older versions also need its exact host in `metadata.hosts`.
+- Optional `metadata.webPage` opens the service in a WebView. Use an HTTPS URL of at most 2048 characters with a public DNS name, no user info and no written port (even `:443`).
 - `config`: only settings a script reads. There is no field type for secrets: a key goes into `input` / `text`, several keys into `list` / `text`, and is stored as plain text. Say that in `subtitle`.
 - `description`: what it does, in one sentence.
 
-Every field, limit and the input and output of each script are in [references/host-api.md](references/host-api.md). It is long: read the sections "Script contract", "Host API", "Manifest" and the one for your kind.
+Every field, limit and the input and output of each script are in [references/host-api.md](references/host-api.md). It is long: read the sections "Script contract", "Host API", "Manifest" and the one for your role.
 
 ## 4. Write the scripts
 
@@ -58,10 +84,10 @@ What goes wrong most often:
 - No `URL`, `URLSearchParams`, `Buffer`, `TextEncoder`, `Intl`, `require`, `import`, `eval`. Pass query values with `fetch(url, { queries: { q: text } })`.
 - Return `Response.success(data)` or `Response.error(message, { kind })`, always. Put `return` in front of it.
 - An empty result means "the service said there is nothing". A failed request, a wrong key or a page you could not read is an error with the right `kind`, never `[]` or `null`.
-- `auth` means "the key or login is wrong", and for a music source the app then stops and asks the user to check its settings. When the plugin has no key, a 401 or 403 is something else: `unavailable` for one item, `rateLimited` or `server` for the service.
+- `auth` means "the key or login is wrong", and for a music source the app then stops and asks the user to check its settings. When the plugin has no key, a 401 or 403 is something else: `unavailable` for an item that is gone, `restricted` for one that is there but not for this user, `rateLimited` or `server` for the service.
 - Wrap `fetch` in `try` / `catch` and return `{ kind: 'network' }`: an uncaught error looks like a broken plugin.
 - Every field of a reply can be missing or have another type. Skip the one bad item, not the whole answer.
-- At most 10 requests in one run. Time: 30 s for lyrics and song info, 20 s for music sources (5 s for `autocomplete`), 15 s for translation unless `timeoutSec` says more.
+- At most 10 requests in one run. Time: 30 s for lyrics and song info, 20 s for music sources (5 s for `music.suggest`), 15 s for translation unless `timeoutSec` says more.
 - The app names itself in `User-Agent`. When a service asks every client to say who it is, set your own (`headers: { 'User-Agent': 'MyPlugin/1.0' }`), without anything about the user.
 - Never log or return a key, a cookie or what the user typed.
 - Shared functions go into another file in `src/`, loaded with `load('common.js')`.
@@ -79,7 +105,7 @@ It applies the rules of the app's installer. Fix every `error`. Read every `warn
 First with the saved replies, no network needed. Without DNS, the runner treats only localhost and local IP literals as local for HTTP. Use a local IP for offline examples.
 
 ```sh
-node <skill>/scripts/run.js my-plugin search '{"title":"Song","artist":"Singer"}' --fake replies.json --config settings.json
+node <skill>/scripts/run.js my-plugin lyrics.search '{"title":"Song","artist":"Singer"}' --fake replies.json --config settings.json
 ```
 
 `replies.json` is a list; the first entry whose `url` is part of the requested address answers:
@@ -92,13 +118,13 @@ node <skill>/scripts/run.js my-plugin search '{"title":"Song","artist":"Singer"}
 ]
 ```
 
-`settings.json` holds the settings as the user would save them, for example `{ "apiKey": "test" }`. The input of each script is in the host API reference. For the `lyrics` script it is the id itself, a JSON string: `run.js my-plugin lyrics '"12345"'`.
+`settings.json` holds the settings as the user would save them, for example `{ "apiKey": "test" }`. The input of each script is in the host API reference. For `lyrics.get` it is `run.js my-plugin lyrics.get '{"id":"12345"}'`.
 
-Run each script with: a good reply, nothing found, refused (401 or 403), too many requests (429), a reply that is not what you expect, no network. The tool judges the answer the way the app does and prints what the app would drop or refuse. Exit code 0 means the app accepts the answer, also when it is a `Response.error`: read the `result:` line to see which it was. 1 means refused, 3 "cannot be checked here" (`Html`, `crypto.js`): do not call that a success.
+Run each script with: a good reply, nothing found, refused (401 or 403), too many requests (429), a reply that is not what you expect, no network. The tool judges the answer the way the app does and prints what the app would drop or refuse. Exit code 0 means the app takes the whole answer. 1 means it does not: refused, something dropped, an empty answer to `--fake` replies, or a `Response.error`; for an error you meant to get, name its kind with `--expect restricted`. 3 "cannot be checked here" (`Html`, `crypto.js`): do not call that a success.
 
 Then once without `--fake` on the real service, with the user's own key if it needs one. Let the user write the key into a file outside the plugin folder, pass that file with `--config`, and delete it afterwards. `run.js` prints whole addresses: do not repeat a `request:` line that has a key in it.
 
-For `stream`, also request the address it returned, with the headers it returned, and look at the first bytes: `run.js` checks the answer, not the audio.
+For `music.stream`, also request the address it returned, with the headers it returned, and look at the first bytes: `run.js` checks the answer, not the audio.
 
 These scripts run the plugin's code in Node without a sandbox: use them on your own plugin or one you have read.
 

@@ -1,20 +1,15 @@
 {
   "metadata": {
     "apiVersion": 1,
-    "type": "translate",
     "name": "Edge Translate",
-    "version": 4,
-    "hosts": [
-      "edge.microsoft.com",
-      "www.bing.com"
-    ],
+    "version": 5,
     "webPage": "https://www.bing.com/translator",
     "languages": ["*"],
     "author": "hilody",
     "description": "Translates lyrics line by line using Microsoft Edge Translation service. Works out of the box with no API key or token required."
   },
   "script": {
-    "translate": "translate.js"
+    "translate.lines": "translate.js"
   },
   "translate": {
     "languages": [

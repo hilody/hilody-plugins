@@ -87,32 +87,28 @@ function searchUnified(query) {
         sections.push({
             title: "Songs",
             layout: "list",
-            items: songCards,
-            more: { filter: "songs" }
+            items: songCards
         });
     }
     if (artistCards.length) {
         sections.push({
             title: "Artists",
             layout: "shelf",
-            items: artistCards,
-            more: { filter: "artists" }
+            items: artistCards
         });
     }
     if (albumCards.length) {
         sections.push({
             title: "Albums",
             layout: "shelf",
-            items: albumCards,
-            more: { filter: "albums" }
+            items: albumCards
         });
     }
     if (playlistCards.length) {
         sections.push({
             title: "Playlists",
             layout: "shelf",
-            items: playlistCards,
-            more: { filter: "playlists" }
+            items: playlistCards
         });
     }
 

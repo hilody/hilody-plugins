@@ -53,10 +53,8 @@ const t = (name, f) => {
 
 t('plugin manifest structure and fields', () => {
   assert.strictEqual(manifest.metadata.name, 'Naver Papago Translate');
-  assert.strictEqual(manifest.metadata.type, 'translate');
-  assert(manifest.metadata.hosts.includes('papago.apigw.ntruss.com'));
-  assert(manifest.metadata.hosts.includes('openapi.naver.com'));
-  assert.strictEqual(manifest.script.translate, 'translate.js');
+  assert.strictEqual(manifest.metadata.usesAi, undefined);
+  assert.strictEqual(manifest.script['translate.lines'], 'translate.js');
   assert(manifest.translate.languages.includes('vi'));
   assert(manifest.translate.languages.includes('ko'));
   assert(manifest.translate.languages.includes('ja'));
@@ -84,6 +82,7 @@ t('translates lines with NCP service by default, preserving symbols', () => {
   assert.strictEqual(calls[0].url, 'https://papago.apigw.ntruss.com/nmt/v1/translation');
   assert.strictEqual(calls[0].headers['X-NCP-APIGW-API-KEY-ID'], 'test_client_id');
   assert.strictEqual(calls[0].headers['X-NCP-APIGW-API-KEY'], 'test_client_secret');
+  assert.strictEqual(calls[0].formParams.text, '안녕하세요\n반갑습니다');
   assert.strictEqual(calls[0].formParams.source, 'auto');
   assert.strictEqual(calls[0].formParams.target, 'vi');
   assert.deepStrictEqual(result.ok, [

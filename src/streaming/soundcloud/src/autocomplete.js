@@ -1,6 +1,7 @@
 load("common.js");
 
 function execute(input) {
+    startRequests();
     input = input || {};
     var query = trimText(input.query || "");
     if (!query) {

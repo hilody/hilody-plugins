@@ -1,13 +1,14 @@
 // lyrics.js: fetch chord/lyrics for a song ID from Hợp Âm Chuẩn.
 //
-// execute(id) → Response.success({ data, type: 'txt' }) | Response.success(null)
+// execute({id}) → Response.success({ data, type: 'txt' }) | Response.success(null)
 load('common.js');
 
-function execute(id) {
-  var idStr = String(id == null ? '' : id).trim();
-  if (!idStr) {
-    return Response.error('Hợp Âm Chuẩn: missing song ID', { kind: 'invalidResponse' });
+function execute(input) {
+  var id = input && input.id;
+  if (typeof id !== 'string' || !id.trim()) {
+    return Response.error('Expected a non-empty song ID', { kind: 'invalidResponse' });
   }
+  var idStr = id.trim();
 
   // Ensure leading slash isn't doubled
   if (idStr.charAt(0) === '/') {
@@ -17,11 +18,13 @@ function execute(id) {
   var res = hopamGet('/song/' + idStr);
   if (res.failure) return res.failure;
 
+  if (/verify (?:that )?you are human|just a moment\.\.\.|cf-chl-|<title>\s*access denied/i.test(res.data)) return Response.error('Blocked by the lyrics service', { kind: 'server' });
   var showChords = localConfig.getItem('showChords') !== false;
   var lyrics = extractLyricsFromHtml(res.data, showChords);
 
   if (!lyrics || !lyrics.trim()) {
-    return Response.success(null);
+    if (/<div\b[^>]*id="song-lyric"[^>]*>\s*<\/div>/i.test(res.data)) return Response.success(null);
+    return Response.error('Invalid lyrics response', { kind: 'invalidResponse' });
   }
 
   return Response.success({

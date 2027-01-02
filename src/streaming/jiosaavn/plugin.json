@@ -1,23 +1,10 @@
 {
   "metadata": {
     "name": "JioSaavn",
-    "author": "Hilody Contributors",
-    "version": 4,
+    "author": "hilody",
+    "version": 5,
     "apiVersion": 1,
-    "type": "streaming",
     "description": "JioSaavn music streaming for Hilody (AAC up to 320 kbps). Supports search, charts, trending, genres, albums, playlists, artists, related tracks, lyrics, and URL resolving.",
-    "hosts": [
-      "www.jiosaavn.com",
-      "jiosaavn.com",
-      "www.saavn.com",
-      "saavn.com",
-      "c.saavncdn.com",
-      "c.sop.saavncdn.com",
-      "aac.saavncdn.com",
-      "web.saavncdn.com",
-      "static.saavncdn.com",
-      "*.saavncdn.com"
-    ],
     "regexp": "^https?:\\/\\/(?:(?:www|m)\\.)?(?:jio)?saavn\\.com\\/(?:song|album|featured|s\\/playlist|artist)\\/",
     "webPage": "https://www.jiosaavn.com/",
     "languages": [
@@ -27,18 +14,18 @@
     ]
   },
   "script": {
-    "home": "home.js",
+    "music.home": "home.js",
     "tab": "tab.js",
-    "genre": "genre.js",
-    "search": "search.js",
-    "autocomplete": "autocomplete.js",
-    "album": "album.js",
-    "playlist": "playlist.js",
-    "artist": "artist.js",
-    "related": "related.js",
-    "resolve": "resolve.js",
-    "stream": "stream.js",
-    "lyrics": "lyrics.js"
+    "music.genre": "genre.js",
+    "music.search": "search.js",
+    "music.suggest": "autocomplete.js",
+    "music.album": "album.js",
+    "music.playlist": "playlist.js",
+    "music.artist": "artist.js",
+    "music.related": "related.js",
+    "music.link": "resolve.js",
+    "music.stream": "stream.js",
+    "music.lyrics": "lyrics.js"
   },
   "config": {
     "quality": {

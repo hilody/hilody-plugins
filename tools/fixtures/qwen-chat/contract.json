@@ -1,0 +1,226 @@
+{
+  "config": {
+    "apiKeys": [
+      "test-key"
+    ]
+  },
+  "cases": [
+    {
+      "script": "chat.reply",
+      "input": {
+        "v": 1,
+        "messages": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "type": "text",
+                "text": "hi"
+              }
+            ]
+          }
+        ],
+        "tools": [],
+        "model": "qwen-plus",
+        "system": "You are the music assistant of a player app.",
+        "boundary": "k7f3a9c2e1",
+        "toolChoice": "auto",
+        "options": {
+          "maxOutputTokens": null
+        }
+      },
+      "fake": [
+        {
+          "url": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions",
+          "body": "data: {\"choices\": [{\"delta\": {\"content\": \"Hello.\"}}]}\n\ndata: {\"choices\": [{\"delta\": {}, \"finish_reason\": \"stop\"}]}\n\ndata: [DONE]\n\n"
+        }
+      ]
+    },
+    {
+      "script": "chat.reply",
+      "input": {
+        "v": 1,
+        "messages": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "type": "text",
+                "text": "hi"
+              }
+            ]
+          }
+        ],
+        "tools": [],
+        "model": "qwen-plus",
+        "system": "You are the music assistant of a player app.",
+        "boundary": "k7f3a9c2e1",
+        "toolChoice": "auto",
+        "options": {
+          "maxOutputTokens": null
+        }
+      },
+      "fake": [
+        {
+          "url": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions",
+          "status": 401,
+          "body": {
+            "error": {
+              "message": "Invalid API key"
+            }
+          }
+        }
+      ],
+      "error": "auth"
+    },
+    {
+      "script": "chat.reply",
+      "input": {
+        "v": 1,
+        "messages": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "type": "text",
+                "text": "hi"
+              }
+            ]
+          }
+        ],
+        "tools": [],
+        "model": "qwen-plus",
+        "system": "You are the music assistant of a player app.",
+        "boundary": "k7f3a9c2e1",
+        "toolChoice": "auto",
+        "options": {
+          "maxOutputTokens": null
+        }
+      },
+      "fake": [
+        {
+          "url": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions",
+          "status": 429,
+          "body": {
+            "error": {
+              "code": "insufficient_quota",
+              "message": "Quota exceeded"
+            }
+          }
+        }
+      ],
+      "error": "quota"
+    },
+    {
+      "script": "chat.reply",
+      "input": {
+        "v": 1,
+        "messages": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "type": "text",
+                "text": "hi"
+              }
+            ]
+          }
+        ],
+        "tools": [],
+        "model": "qwen-plus",
+        "system": "You are the music assistant of a player app.",
+        "boundary": "k7f3a9c2e1",
+        "toolChoice": "auto",
+        "options": {
+          "maxOutputTokens": null
+        }
+      },
+      "fake": [
+        {
+          "url": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions",
+          "status": 429,
+          "body": {
+            "error": {
+              "message": "Rate limit exceeded"
+            }
+          }
+        }
+      ],
+      "error": "rateLimited"
+    },
+    {
+      "script": "chat.reply",
+      "input": {
+        "v": 1,
+        "messages": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "type": "text",
+                "text": "hi"
+              }
+            ]
+          }
+        ],
+        "tools": [],
+        "model": "qwen-plus",
+        "system": "You are the music assistant of a player app.",
+        "boundary": "k7f3a9c2e1",
+        "toolChoice": "auto",
+        "options": {
+          "maxOutputTokens": null
+        }
+      },
+      "fake": [
+        {
+          "url": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions",
+          "status": 400,
+          "body": {
+            "error": {
+              "message": "Invalid request"
+            }
+          }
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "chat.reply",
+      "input": {
+        "v": 1,
+        "messages": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "type": "text",
+                "text": "hi"
+              }
+            ]
+          }
+        ],
+        "tools": [],
+        "model": "qwen-plus",
+        "system": "You are the music assistant of a player app.",
+        "boundary": "k7f3a9c2e1",
+        "toolChoice": "auto",
+        "options": {
+          "maxOutputTokens": null
+        }
+      },
+      "fake": [
+        {
+          "url": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions",
+          "status": 500,
+          "body": {
+            "error": {
+              "message": "Internal server error"
+            }
+          }
+        }
+      ],
+      "error": "server"
+    }
+  ]
+}

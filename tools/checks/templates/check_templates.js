@@ -24,19 +24,49 @@ const TEMPLATES = path.join(SKILL, 'templates');
 const template = (name) => path.join(TEMPLATES, name);
 
 // --- the app's verdicts ------------------------------------------------------
+//
+// The two files are the verdicts of the app at that commit and are never edited
+// here. SUPERSEDED names the cases the contract now answers the other way; each
+// has to keep disagreeing, so a stale name fails too. Replace both files and
+// clear the list when the app ships its own copies of the new contract.
+const SUPERSEDED = require('./superseded_verdicts.js');
 
 const appCommit = fs.readFileSync(path.join(__dirname, '..', '..', 'app-commit.txt'), 'utf8').trim().slice(0, 9);
 const verdicts = require('./manifest_verdicts.json');
+// The manifest verdicts are written with `metadata.type` and one-word script
+// names. Each is rewritten to role names, as the app does for an installed
+// plugin of that form, so their limits keep testing the reader.
+const LYRICS = { search: 'lyrics.search', lyrics: 'lyrics.get' };
+const TRANSLATE = { translate: 'translate.lines', romanize: 'romanize.lines' };
+const MUSIC = Object.fromEntries(['search', 'stream', 'home', 'genre', 'album', 'artist', 'playlist', 'related', 'lyrics']
+  .map((name) => [name, `music.${name}`]).concat([['autocomplete', 'music.suggest'], ['resolve', 'music.link']]));
+const RENAMES = {
+  lyrics: LYRICS, translate: TRANSLATE, 'ai-translate': TRANSLATE, streaming: MUSIC,
+  metadata: { song: 'info.search' }, 'ai-chat': { chat: 'chat.reply' },
+};
+const renameScripts = (scripts, table) => Object.fromEntries(Object.entries(scripts)
+  .map(([key, file]) => [Object.prototype.hasOwnProperty.call(table, key) ? table[key] : key, file]));
+function upgrade(root) {
+  const metadata = root && root.metadata;
+  const type = metadata && metadata.type;
+  if (!Object.prototype.hasOwnProperty.call(RENAMES, type)) return root;
+  delete metadata.type;
+  if (type === 'ai-translate' || type === 'ai-chat') metadata.usesAi = true;
+  if (root.script && typeof root.script === 'object' && !Array.isArray(root.script)) {
+    root.script = renameScripts(root.script, RENAMES[type]);
+  }
+  return root;
+}
 const wrong = verdicts.cases.filter((c) => {
   let accept = true;
   try {
-    parseManifest(c.manifest);
+    parseManifest(c.manifest, upgrade);
   } catch (e) {
     accept = false;
   }
   return accept !== c.accept;
 });
-assert.deepStrictEqual(wrong.map((c) => c.name), [], 'check.js disagrees with the app');
+assert.deepStrictEqual(wrong.map((c) => c.name).sort(), Object.keys(SUPERSEDED.manifest).sort(), 'check.js disagrees with the app');
 
 // result_verdicts.json: script outputs with the verdict of the app's own reader
 // ("accept", and "drops" when it left a part out).
@@ -48,18 +78,37 @@ const expand = (v) => {
   return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, expand(x)]));
 };
 const KIND_OF = { lyrics: 'lyrics', lyricsSearch: 'lyrics', translate: 'ai-translate', romanize: 'ai-translate', song: 'metadata', chat: 'ai-chat' };
+// The result verdicts name the script by its old name.
+const SCRIPT_OF = {
+  ...MUSIC, lyrics: 'lyrics.get', lyricsSearch: 'lyrics.search', translate: 'translate.lines',
+  romanize: 'romanize.lines', song: 'info.search', chat: 'chat.reply',
+};
+const resultScripts = renameScripts(results.scripts, MUSIC);
+// Their detail answers have the header at the top and "items"; the same values
+// are moved to {info, tracks}, so the limits on them are still tried.
+const HEADER = ['title', 'subtitle', 'artist', 'artists', 'artworkUrl', 'webUrl', 'description', 'year', 'trackCount'];
+function detail(output, input) {
+  if (!output || typeof output !== 'object' || Array.isArray(output)) return output;
+  const { info, items, tracks, ...rest } = output;
+  const header = Object.fromEntries(HEADER.filter((key) => key in rest).map((key) => [key, rest[key]]));
+  for (const key of HEADER) delete rest[key];
+  const list = tracks === undefined || tracks === null ? items : tracks;
+  if (list !== undefined) rest.tracks = list;
+  if (!(input && input.next)) rest.info = info === undefined || info === null ? header : info;
+  return rest;
+}
 const disagree = results.cases.filter((c) => {
   const out = { refused: [], dropped: [], notes: [] };
-  const data = expand(c.output);
-  const manifest = { kind: KIND_OF[c.reader] || 'streaming', hosts: results.hosts, scripts: results.scripts };
-  validate(manifest, c.reader === 'lyricsSearch' ? 'search' : c.reader,
+  const data = ['album', 'playlist', 'artist'].includes(c.reader) ? detail(expand(c.output), c.input) : expand(c.output);
+  const manifest = { kind: KIND_OF[c.reader] || 'streaming', scripts: resultScripts };
+  validate(manifest, SCRIPT_OF[c.reader] || c.reader,
     { manifest, input: c.input || {}, host: manifest, out }, data, JSON.stringify(data));
   const accept = !out.refused.length;
   // The baseline only recorded some drops. URL cases also assert retention.
   const checkDrops = c.drops || /artworkUrl|webUrl|^picture /.test(c.name);
   return accept !== c.accept || (checkDrops && c.drops !== !!out.dropped.length);
 });
-assert.deepStrictEqual(disagree.map((c) => `${c.reader}: ${c.name}`), [], 'run.js disagrees with the app');
+assert.deepStrictEqual(disagree.map((c) => `${c.reader}: ${c.name}`).sort(), Object.keys(SUPERSEDED.results).sort(), 'run.js disagrees with the app');
 
 // --- every template is clean --------------------------------------------------
 
@@ -116,28 +165,28 @@ function retries(name, script, input, config) {
 {
   const song = { results: [{ id: 'a1', title: 'T', artist: 'A', album: 'L', durationMs: 200000 }] };
   const input = { title: 'T', artist: 'A' };
-  let out = ok('lyrics', 'search', input, reply(song));
+  let out = ok('lyrics', 'lyrics.search', input, reply(song));
   assert.strictEqual(out.data[0].id, 'a1');
   assert.strictEqual(out.requests[0].url, 'https://api.example.com/v1/search?q=T%20A&limit=10');
   assert.strictEqual(out.requests[0].headers.authorization, undefined);
-  out = ok('lyrics', 'search', { text: 'x' }, reply(song), { apiKey: 'sk', resultLimit: 3 });
+  out = ok('lyrics', 'lyrics.search', { text: 'x' }, reply(song), { apiKey: 'sk', resultLimit: 3 });
   assert.match(out.requests[0].url, /q=x&limit=3$/);
   assert.strictEqual(out.requests[0].headers.authorization, 'Bearer sk');
-  assert.deepStrictEqual(ok('lyrics', 'search', input, reply({ results: [] })).data, []);
-  assert.deepStrictEqual(ok('lyrics', 'search', input, reply('', 404)).data, []);
+  assert.deepStrictEqual(ok('lyrics', 'lyrics.search', input, reply({ results: [] })).data, []);
+  assert.deepStrictEqual(ok('lyrics', 'lyrics.search', input, reply('', 404)).data, []);
 
   const both = { synced: '[00:00.10]Composed by: X\n[00:01.00]Line', plain: 'Composed by: X\nLine' };
-  assert.deepStrictEqual(ok('lyrics', 'lyrics', 'a1', reply(both)).data, { data: '[00:01.00]Line', type: 'lrc' });
-  assert.deepStrictEqual(ok('lyrics', 'lyrics', 'a1', reply(both), { preferredFormat: 'plain' }).data, { data: 'Line', type: 'txt' });
-  assert.match(ok('lyrics', 'lyrics', 'a1', reply(both), { stripCredits: false }).data.data, /Composed/);
-  assert.strictEqual(ok('lyrics', 'lyrics', 'a1', reply({ plain: 'Line' })).data.type, 'txt');
-  assert.strictEqual(ok('lyrics', 'lyrics', 'a1', reply({ synced: '[00:01.00]L' }), { preferredFormat: 'plain' }).data.type, 'lrc');
-  assert.deepStrictEqual(ok('lyrics', 'lyrics', 'a1', reply({ instrumental: true })).data, { instrumental: true });
-  assert.strictEqual(ok('lyrics', 'lyrics', 'a1', reply({})).data, null);
-  assert.strictEqual(ok('lyrics', 'lyrics', 'a1', reply('', 404)).data, null);
-  errors('lyrics', 'search', input, {}, COMMON.concat([[reply({}), 'invalidResponse']]));
-  errors('lyrics', 'lyrics', 'a1', {}, COMMON);
-  retries('lyrics', 'search', input);
+  assert.deepStrictEqual(ok('lyrics', 'lyrics.get', { id: 'a1' }, reply(both)).data, { data: '[00:01.00]Line', type: 'lrc' });
+  assert.deepStrictEqual(ok('lyrics', 'lyrics.get', { id: 'a1' }, reply(both), { preferredFormat: 'plain' }).data, { data: 'Line', type: 'txt' });
+  assert.match(ok('lyrics', 'lyrics.get', { id: 'a1' }, reply(both), { stripCredits: false }).data.data, /Composed/);
+  assert.strictEqual(ok('lyrics', 'lyrics.get', { id: 'a1' }, reply({ plain: 'Line' })).data.type, 'txt');
+  assert.strictEqual(ok('lyrics', 'lyrics.get', { id: 'a1' }, reply({ synced: '[00:01.00]L' }), { preferredFormat: 'plain' }).data.type, 'lrc');
+  assert.deepStrictEqual(ok('lyrics', 'lyrics.get', { id: 'a1' }, reply({ instrumental: true })).data, { instrumental: true });
+  assert.strictEqual(ok('lyrics', 'lyrics.get', { id: 'a1' }, reply({})).data, null);
+  assert.strictEqual(ok('lyrics', 'lyrics.get', { id: 'a1' }, reply('', 404)).data, null);
+  errors('lyrics', 'lyrics.search', input, {}, COMMON.concat([[reply({}), 'invalidResponse']]));
+  errors('lyrics', 'lyrics.get', { id: 'a1' }, {}, COMMON);
+  retries('lyrics', 'lyrics.search', input);
 }
 
 // translate
@@ -145,14 +194,14 @@ function retries(name, script, input, config) {
   const input = { lines: ['a', 'b'], to: 'vi' };
   const good = reply({ translations: [{ text: 'x', source: 'en' }, { text: 'y' }] });
   const config = { apiKey: 'sk' };
-  let out = ok('translate', 'translate', input, good, config);
+  let out = ok('translate', 'translate.lines', input, good, config);
   assert.deepStrictEqual(out.data, [{ text: 'x', detected: 'en' }, { text: 'y' }]);
   assert.deepStrictEqual(JSON.parse(out.requests[0].body), { texts: ['a', 'b'], target: 'vi' });
   assert.strictEqual(out.requests[0].headers.authorization, 'Bearer sk');
-  out = ok('translate', 'translate', input, good, { apiKey: 'sk', formality: 'more' });
+  out = ok('translate', 'translate.lines', input, good, { apiKey: 'sk', formality: 'more' });
   assert.strictEqual(JSON.parse(out.requests[0].body).formality, 'more');
-  errors('translate', 'translate', input, config, COMMON.concat([[reply({ translations: [] }), 'invalidResponse']]));
-  retries('translate', 'translate', input, config);
+  errors('translate', 'translate.lines', input, config, COMMON.concat([[reply({ translations: [] }), 'invalidResponse']]));
+  retries('translate', 'translate.lines', input, config);
 }
 
 // ai-translate
@@ -161,13 +210,13 @@ function retries(name, script, input, config) {
   const answer = (lines) => reply({ choices: [{ message: { content: JSON.stringify({ lines }) } }] });
   const good = answer([{ i: 1, t: 'y' }, { i: 0, t: 'x', l: 'en' }]);
   const config = { apiKeys: ['k1'] };
-  let out = ok('ai-translate', 'translate', input, good, config);
+  let out = ok('ai-translate', 'translate.lines', input, good, config);
   assert.deepStrictEqual(out.data, [{ text: 'x', detected: 'en' }, { text: 'y' }]);
   let body = JSON.parse(out.requests[0].body);
   assert.strictEqual(body.model, 'model-fast');
   assert.match(body.messages[0].content, /into vi\. Style: natural\./);
   assert.deepStrictEqual(JSON.parse(body.messages[1].content).song, { title: 'T', artist: 'A' });
-  out = ok('ai-translate', 'translate', input, good,
+  out = ok('ai-translate', 'translate.lines', input, good,
     { apiKeys: ['k1'], model: 'model-pro', style: 'poetic', customInstruction: 'NOTE', useSongContext: false });
   body = JSON.parse(out.requests[0].body);
   assert.strictEqual(body.model, 'model-pro');
@@ -175,10 +224,10 @@ function retries(name, script, input, config) {
   assert.strictEqual(JSON.parse(body.messages[1].content).song, undefined);
   // The next key is tried only when another key could help.
   const rotate = [{ url: '', status: 401, once: true }].concat(good);
-  out = ok('ai-translate', 'translate', input, rotate, { apiKeys: ['k1', 'k2'] });
+  out = ok('ai-translate', 'translate.lines', input, rotate, { apiKeys: ['k1', 'k2'] });
   assert.deepStrictEqual(out.requests.map((r) => r.headers.authorization), ['Bearer k1', 'Bearer k2']);
-  assert.strictEqual(run(template('ai-translate'), 'translate', input, { config: { apiKeys: ['k1', 'k2'] }, fake: reply('', 500) }).requests.length, 1);
-  errors('ai-translate', 'translate', input, config,
+  assert.strictEqual(run(template('ai-translate'), 'translate.lines', input, { config: { apiKeys: ['k1', 'k2'] }, fake: reply('', 500) }).requests.length, 1);
+  errors('ai-translate', 'translate.lines', input, config,
     COMMON.concat([[answer([{ i: 0, t: 'x' }]), 'invalidResponse'], [answer([]), 'invalidResponse']]));
 }
 
@@ -192,7 +241,7 @@ function retries(name, script, input, config) {
   const config = { apiKeys: ['k1'] };
 
   // One tool round: the first run asks for the tool, the second reads its result.
-  let out = ok('ai-chat', 'chat', input, sse([
+  let out = ok('ai-chat', 'chat.reply', input, sse([
     delta({ content: 'Looking. ' }),
     delta({ tool_calls: [{ index: 0, id: 'c1', function: { name: 'search_library', arguments: '{"que' } }] }),
     delta({ tool_calls: [{ index: 0, function: { arguments: 'ry":"x"}' } }] }, 'tool_calls'),
@@ -212,7 +261,7 @@ function retries(name, script, input, config) {
     messages: [user, { role: 'assistant', parts: [call] }, { role: 'tool', parts: [result] }],
     toolChoice: 'none',
   });
-  out = ok('ai-chat', 'chat', second, sse([delta({ content: 'Done' }, 'stop')]), { apiKeys: ['k1'], model: 'model-fast', maxOutputTokens: 512 });
+  out = ok('ai-chat', 'chat.reply', second, sse([delta({ content: 'Done' }, 'stop')]), { apiKeys: ['k1'], model: 'model-fast', maxOutputTokens: 512 });
   assert.deepStrictEqual(out.data, { finish: 'stop', text: 'Done', toolCalls: [] });
   body = JSON.parse(out.requests[0].body);
   assert.strictEqual(body.tools, undefined);
@@ -222,17 +271,17 @@ function retries(name, script, input, config) {
     { role: 'tool', tool_call_id: 'c1', content: 'R' },
   ]);
   // The saved model is used when the run names none.
-  out = ok('ai-chat', 'chat', Object.assign({}, input, { model: '' }), sse([delta({ content: 'a' })]), { apiKeys: ['k1'], model: 'model-fast' });
+  out = ok('ai-chat', 'chat.reply', Object.assign({}, input, { model: '' }), sse([delta({ content: 'a' })]), { apiKeys: ['k1'], model: 'model-fast' });
   assert.strictEqual(JSON.parse(out.requests[0].body).model, 'model-fast');
-  assert.strictEqual(ok('ai-chat', 'chat', input, sse([delta({ content: 'a' }, 'length')]), config).data.finish, 'length');
-  assert.strictEqual(ok('ai-chat', 'chat', input, sse([delta({}, 'content_filter')]), config).data.finish, 'blocked');
+  assert.strictEqual(ok('ai-chat', 'chat.reply', input, sse([delta({ content: 'a' }, 'length')]), config).data.finish, 'length');
+  assert.strictEqual(ok('ai-chat', 'chat.reply', input, sse([delta({}, 'content_filter')]), config).data.finish, 'blocked');
   // Arguments the model cut short stay a string, which the app answers with an error.
-  out = run(template('ai-chat'), 'chat', input, { config, fake: sse([delta({ tool_calls: [{ index: 0, id: 'c', function: { name: 'search_library', arguments: '{"q' } }] })]) });
+  out = run(template('ai-chat'), 'chat.reply', input, { config, fake: sse([delta({ tool_calls: [{ index: 0, id: 'c', function: { name: 'search_library', arguments: '{"q' } }] })]) });
   assert.strictEqual(out.data.toolCalls[0].args, '{"q');
   const rotate = [{ url: '', status: 429, once: true }].concat(sse([delta({ content: 'a' })]));
-  assert.strictEqual(ok('ai-chat', 'chat', input, rotate, { apiKeys: ['k1', 'k2'] }).requests.length, 2);
+  assert.strictEqual(ok('ai-chat', 'chat.reply', input, rotate, { apiKeys: ['k1', 'k2'] }).requests.length, 2);
 
-  errors('ai-chat', 'chat', input, config, [
+  errors('ai-chat', 'chat.reply', input, config, [
     [reply('', 401), 'auth', 'key'],
     [reply('', 402), 'quota', 'quota'],
     [reply('', 429), 'rateLimited', 'rate_limit'],
@@ -245,8 +294,8 @@ function retries(name, script, input, config) {
     [reply('data: {broken\n'), 'server', 'server'],
     [DOWN, 'network', 'server'],
   ], true);
-  errors('ai-chat', 'chat', Object.assign({}, input, { v: 2 }), config, [[reply(''), 'invalidResponse', 'bad_request']], true);
-  retries('ai-chat', 'chat', input, config);
+  errors('ai-chat', 'chat.reply', Object.assign({}, input, { v: 2 }), config, [[reply(''), 'invalidResponse', 'bad_request']], true);
+  retries('ai-chat', 'chat.reply', input, config);
 }
 
 // streaming
@@ -254,49 +303,49 @@ function retries(name, script, input, config) {
   const track = { id: 't1', title: 'T', artist: 'A', durationMs: 1000, artworkUrl: 'https://cdn.example.com/a.jpg', webUrl: 'https://example.com/track/t1' };
   const list = reply({ items: [track], hasMore: true });
   const none = reply({ items: [] });
-  let out = ok('streaming', 'search', { query: 'q' }, list);
+  let out = ok('streaming', 'music.search', { query: 'q' }, list);
   assert.strictEqual(out.data.sections[0].items[0].id, 't1');
   assert.strictEqual(out.data.next, '2');
-  assert.match(ok('streaming', 'search', { query: 'q', next: '2' }, list).requests[0].url, /q=q&page=2$/);
-  assert.deepStrictEqual(ok('streaming', 'search', { query: 'q' }, none).data, { sections: [], items: [], next: null });
-  const home = ok('streaming', 'home', {}, []).data;
+  assert.match(ok('streaming', 'music.search', { query: 'q', next: '2' }, list).requests[0].url, /q=q&page=2$/);
+  assert.deepStrictEqual(ok('streaming', 'music.search', { query: 'q' }, none).data, { items: [], next: null });
+  const home = ok('streaming', 'music.home', {}, []).data;
   for (const tab of home) {
     assert.match(ok('streaming', tab.script, { input: tab.input }, list).requests[0].url, new RegExp(`/feeds/${tab.input}\\?page=1$`));
   }
   assert.deepStrictEqual(ok('streaming', 'tab', { input: 'new' }, none).data.items, []);
 
   const media = reply({ url: 'https://cdn.example.com/t1.mp3', mimeType: 'audio/mpeg', bitrate: 320 });
-  assert.match(ok('streaming', 'stream', { id: 't1' }, media).requests[0].url, /bitrate=320$/);
-  assert.match(ok('streaming', 'stream', { id: 't1' }, media, { quality: '128' }).requests[0].url, /bitrate=128$/);
+  assert.match(ok('streaming', 'music.stream', { id: 't1' }, media).requests[0].url, /bitrate=320$/);
+  assert.match(ok('streaming', 'music.stream', { id: 't1' }, media, { quality: '128' }).requests[0].url, /bitrate=128$/);
 
   const link = 'https://www.example.com/track/t1';
   const manifest = require(path.join(TEMPLATES, 'streaming', 'plugin.json'));
   assert.match(link, new RegExp(manifest.metadata.regexp));
-  assert.strictEqual(ok('streaming', 'resolve', { url: link }, reply(track)).data.id, 't1');
-  errors('streaming', 'resolve', { url: 'https://example.com/album/1' }, {}, [[reply(''), 'unsupported']]);
+  assert.strictEqual(ok('streaming', 'music.link', { url: link }, reply(track)).data.id, 't1');
+  errors('streaming', 'music.link', { url: 'https://example.com/album/1' }, {}, [[reply(''), 'unsupported']]);
 
   const notList = [reply({}), 'invalidResponse'];
   const gone = [[reply('', 404), 'unavailable'], [reply('', 410), 'unavailable']];
-  errors('streaming', 'search', { query: 'q' }, {}, COMMON.concat([notList]));
+  errors('streaming', 'music.search', { query: 'q' }, {}, COMMON.concat([notList]));
   errors('streaming', 'tab', { input: 'new' }, {}, COMMON.concat(gone, [notList]));
   // A 403 for one track is that track, not the whole source.
-  const one = COMMON.map((c) => (c[0][0].status === 403 ? [c[0], 'unavailable'] : c)).concat(gone, [notList]);
-  errors('streaming', 'stream', { id: 't1' }, {}, one);
-  errors('streaming', 'resolve', { url: link }, {}, one);
-  retries('streaming', 'search', { query: 'q' });
+  const one = COMMON.map((c) => (c[0][0].status === 403 ? [c[0], 'restricted'] : c)).concat(gone, [notList]);
+  errors('streaming', 'music.stream', { id: 't1' }, {}, one);
+  errors('streaming', 'music.link', { url: link }, {}, one);
+  retries('streaming', 'music.search', { query: 'q' });
 }
 
 // metadata
 {
   const input = { title: 'T', artist: '' };
   const songs = { songs: [{ id: 1, title: 'T', artists: ['A'], durationMs: 1000, album: 'L', date: '2020-01-02', cover: 'https://cdn.example.com/c.jpg' }] };
-  const out = ok('metadata', 'song', input, reply(songs));
+  const out = ok('metadata', 'info.search', input, reply(songs));
   assert.strictEqual(out.data[0].releases[0].album, 'L');
   assert.strictEqual(out.requests[0].url, 'https://api.example.com/v1/songs?title=T&artist=');
-  assert.deepStrictEqual(ok('metadata', 'song', input, reply({ songs: [] })).data, []);
-  assert.deepStrictEqual(ok('metadata', 'song', input, reply('', 404)).data, []);
-  errors('metadata', 'song', input, {}, COMMON.concat([[reply({}), 'invalidResponse']]));
-  retries('metadata', 'song', input);
+  assert.deepStrictEqual(ok('metadata', 'info.search', input, reply({ songs: [] })).data, []);
+  assert.deepStrictEqual(ok('metadata', 'info.search', input, reply('', 404)).data, []);
+  errors('metadata', 'info.search', input, {}, COMMON.concat([[reply({}), 'invalidResponse']]));
+  retries('metadata', 'info.search', input);
 }
 
 // --- the tools say no when they should ------------------------------------------
@@ -306,8 +355,8 @@ function retries(name, script, input, config) {
   const write = (name, text) => fs.writeFileSync(path.join(dir, name), text);
   fs.mkdirSync(path.join(dir, 'src'));
   write('plugin.json', JSON.stringify({
-    metadata: { apiVersion: 1, type: 'metadata', name: 'N', version: 1, hosts: ['api.example.com'] },
-    script: { song: 'song.js', extra: 'extra.js' },
+    metadata: { apiVersion: 1, name: 'N', version: 1 },
+    script: { 'info.search': 'song.js', extra: 'extra.js' },
   }));
   write('src/song.js', 'load("gone.js");\nfunction execute() {\n  localConfig.getItem("key");\n  fetch("http://8.8.8.8/x");\n}\n');
   write('src/extra.js', 'var x = ;\n');
@@ -320,7 +369,7 @@ function retries(name, script, input, config) {
   const script = (body, fake = []) => {
     write('src/song.js', `function execute() {\n${body}\n}\n`);
     write('src/extra.js', '');
-    return run(dir, 'song', { title: 'T', artist: '' }, { fake });
+    return run(dir, 'info.search', { title: 'T', artist: '' }, { fake });
   };
   let out = script('Html.parse("<p>"); return Response.success([]);');
   assert.strictEqual(out.outcome, 'cannot');
@@ -349,7 +398,7 @@ function retries(name, script, input, config) {
   const tools = [{ name: 'search_library', description: 'd', parameters: { type: 'object' } }];
   const input = { v: 1, model: 'model-fast', system: '', boundary: 'b', messages: [], tools, toolChoice: 'auto', options: { maxOutputTokens: 100 } };
   const config = { apiKeys: ['k1', 'k2'] };
-  const chat = (fake, more) => run(template('ai-chat'), 'chat', Object.assign({}, input, more), { config, fake });
+  const chat = (fake, more) => run(template('ai-chat'), 'chat.reply', Object.assign({}, input, more), { config, fake });
 
   let out = chat(events([delta({ content: 'a' })]));
   assert.strictEqual(out.requests[0].headers.authorization, 'Bearer k1');
@@ -378,18 +427,18 @@ function retries(name, script, input, config) {
 
   const two = { lines: ['a', 'b'], to: 'vi' };
   const lines = (list) => reply({ choices: [{ message: { content: JSON.stringify({ lines: list }) } }] });
-  const translate = (fake) => run(template('ai-translate'), 'translate', two, { config: { apiKeys: ['k'] }, fake });
+  const translate = (fake) => run(template('ai-translate'), 'translate.lines', two, { config: { apiKeys: ['k'] }, fake });
   out = translate(lines([{ i: 0, t: 'x' }, { i: 0, t: 'again' }, { i: 1, t: 'y' }, { i: 2, t: 'z' }, { i: 0.5, t: 'z' }]));
   assert.deepStrictEqual(out.data, [{ text: 'x' }, { text: 'y' }]);
   assert.deepStrictEqual(JSON.parse(out.requests[0].body).response_format, { type: 'json_object' });
   assert.strictEqual(translate(reply('', 429, { 'Retry-After': '7' })).error.retryAfterSec, 7);
 
-  out = run(template('streaming'), 'stream', { id: 'a/b?c' }, { fake: reply('', 404) });
+  out = run(template('streaming'), 'music.stream', { id: 'a/b?c' }, { fake: reply('', 404) });
   assert.match(out.requests[0].url, /\/tracks\/a%2Fb%3Fc\/stream/);
 
   const song = (i) => ({ id: `s${i}`, title: 'T', artists: ['A'], durationMs: 1000.5 });
   const songs = [null, { title: 'no id' }].concat(Array.from({ length: 12 }, (_, i) => song(i)));
-  out = run(template('metadata'), 'song', { title: 'T', artist: '' }, { fake: reply({ songs }) });
+  out = run(template('metadata'), 'info.search', { title: 'T', artist: '' }, { fake: reply({ songs }) });
   assert.strictEqual(out.outcome, 'success', out.refused.join());
   assert.deepStrictEqual(out.dropped, []);
   assert.strictEqual(out.data.length, 10);
@@ -448,8 +497,8 @@ const errorsOf = (target) => check(target).filter((p) => p.level === 'error').ma
 
 {
   const manifest = JSON.stringify({
-    metadata: { apiVersion: 1, type: 'metadata', name: 'N', version: 1, hosts: ['api.example.com'] },
-    script: { song: 'song.js' },
+    metadata: { apiVersion: 1, name: 'N', version: 1 },
+    script: { 'info.search': 'song.js' },
   });
   const script = 'function execute() { return Response.success([]); }';
   const good = [['plugin.json', manifest], ['src/song.js', script]];
@@ -515,8 +564,8 @@ function plugin(name, manifest, script) {
 
 {
   const manifest = {
-    metadata: { apiVersion: 1, type: 'streaming', name: 'N', version: 1, hosts: ['api.example.com'] },
-    script: { search: 's.js', stream: 's.js' },
+    metadata: { apiVersion: 1, name: 'N', version: 1 },
+    script: { 'music.search': 's.js', 'music.stream': 's.js' },
   };
   const findings = (code, more) => check(plugin('rules', more || manifest, code));
   const found = (code, level, why) => assert.ok(findings(code).some((p) => p.level === level && why.test(p.what)), `${code}: ${JSON.stringify(findings(code))}`);
@@ -543,7 +592,7 @@ function plugin(name, manifest, script) {
   }
   for (const code of ['require("x")', 'setTimeout(f, 1)', 'setInterval(f, 1)', 'new XMLHttpRequest()', 'new WebSocket(u)', 'eval("1")',
     'Function("1")', 'new URL(u)', 'new URLSearchParams()', 'new TextEncoder()', 'new TextDecoder()', 'new Intl.NumberFormat()',
-    'Buffer.from("a")', 'process.env', 'structuredClone(a)', 'cacheStorage.getItem("a")', 'new Headers()', 'new AbortController()']) {
+    'Buffer.from("a")', 'process.env', 'structuredClone(a)', 'new Headers()', 'new AbortController()']) {
     found(body(code), 'error', /does not exist/);
   }
   clean(body('if (typeof URL !== "undefined") new URL("x");'));
@@ -568,16 +617,16 @@ function plugin(name, manifest, script) {
   const config = Object.assign({}, manifest, { config: { unused: { title: 'U', mode: 'toggle' } } });
   assert.match(findings('function execute() {}', config)[0].what, /no script reads it/);
   const linked = (regexp, scripts) => ({ metadata: Object.assign({ regexp }, manifest.metadata), script: scripts });
-  assert.match(findings('function execute() {}', linked('^x', manifest.script))[0].what, /without a "resolve"/);
-  assert.match(findings('function execute() {}', linked(null, Object.assign({ resolve: 's.js' }, manifest.script)))[0].what, /never called/);
+  assert.match(findings('function execute() {}', linked('^x', manifest.script))[0].what, /without a "music.link"/);
+  assert.match(findings('function execute() {}', linked(null, Object.assign({ 'music.link': 's.js' }, manifest.script)))[0].what, /never called/);
 }
 
 // --- what the runner refuses -----------------------------------------------------
 
 {
   const manifest = {
-    metadata: { apiVersion: 1, type: 'streaming', name: 'N', version: 1, hosts: results.urlHosts },
-    script: { search: 's.js', stream: 's.js', autocomplete: 's.js' },
+    metadata: { apiVersion: 1, name: 'N', version: 1 },
+    script: { 'music.search': 's.js', 'music.stream': 's.js', 'music.suggest': 's.js' },
     config: { server: { title: 'S', mode: 'list', format: 'url' } },
   };
   const dir = plugin('runner', manifest, `function execute(u) {
@@ -593,14 +642,14 @@ function plugin(name, manifest, script) {
   const differ = [...results.urls, ...results.unresolvable.map((url) => ({ url, accept: false }))].filter((c) => {
     if (c.accept) assert.doesNotThrow(() => checkUrl(c.url), c.url);
     else assert.throws(() => checkUrl(c.url), { name: 'BlockedHostError' }, c.url);
-    const out = run(dir, 'stream', c.url, { config: { server: results.userUrls }, fake: reply('') });
+    const out = run(dir, 'music.stream', c.url, { config: { server: results.userUrls }, fake: reply('') });
     return (out.requests.length === 1 && !out.requests[0].blocked) !== c.accept;
   });
   assert.deepStrictEqual(differ.map((c) => c.url), [], 'run.js disagrees with the app on a URL');
 
   const script = (code, options) => {
     const at = plugin('runner', manifest, `function execute(input) {\n${code}\n}`);
-    return run(at, 'autocomplete', {}, Object.assign({ fake: reply('') }, options));
+    return run(at, 'music.suggest', {}, Object.assign({ fake: reply('') }, options));
   };
   const URL_ = '"https://api.example.com/"';
   const failsWith = (code, why, options) => assert.match(script(code, options).refused.join('\n'), why, code);
@@ -631,14 +680,14 @@ function plugin(name, manifest, script) {
   failsWith('return Response.success([new Array(2097160).join("a")]);', /over 2 MiB/);
   failsWith('var v = new Array(66000).join("a"); localStorage.setItem("k", v); return Response.success([]);', /QuotaExceededError/);
   // A translate plugin may ask for a short wall time; the others are fixed.
-  assert.deepStrictEqual([['streaming', 'autocomplete'], ['streaming', 'search'], ['lyrics', 'search'], ['metadata', 'song'], ['ai-chat', 'chat']]
+  assert.deepStrictEqual([['streaming', 'music.suggest'], ['streaming', 'music.search'], ['lyrics', 'lyrics.search'], ['metadata', 'info.search'], ['ai-chat', 'chat.reply']]
     .map(([kind, key]) => wallTime({ kind, root: {} }, key)), [5900, 20900, 30900, 30000, 300000]);
   const quick = plugin('quick', {
-    metadata: { apiVersion: 1, type: 'translate', name: 'N', version: 1, hosts: ['api.example.com'] },
-    script: { translate: 's.js' },
+    metadata: { apiVersion: 1, name: 'N', version: 1 },
+    script: { 'translate.lines': 's.js' },
     translate: { languages: ['vi'], timeoutSec: 1 },
   }, 'function execute() { for (;;) {} }');
-  assert.match(run(quick, 'translate', {}).refused.join(), /timeout: over 1900 ms/);
+  assert.match(run(quick, 'translate.lines', {}).refused.join(), /timeout: over 1900 ms/);
 
   // A failed request behind an empty answer is what the app reports.
   const swallow = `try { fetch(${URL_}); } catch (e) {} return Response.success([]);`;
@@ -651,30 +700,34 @@ function plugin(name, manifest, script) {
 
   const out = script('return Response.success([]);', { config: { other: 1 } });
   assert.match(out.notes.join(), /not a setting/);
-  assert.match(run(path.join(temp, 'gone'), 'search', {}).refused.join(), /no such folder/);
+  assert.match(run(path.join(temp, 'gone'), 'music.search', {}).refused.join(), /no such folder/);
   assert.match(run(template('lyrics'), 'nothing', {}).refused.join(), /no script "nothing"/);
-  assert.match(run(template('translate'), 'translate', {}).refused.join(), /required settings are empty: apiKey/);
-  const custom = run(template('ai-translate'), 'translate', { lines: [], to: 'vi' }, { config: { apiKeys: ['k'] }, fake: DOWN });
+  assert.match(run(template('translate'), 'translate.lines', {}).refused.join(), /required settings are empty: apiKey/);
+  const custom = run(template('ai-translate'), 'translate.lines', { lines: [], to: 'vi' }, { config: { apiKeys: ['k'] }, fake: DOWN });
   assert.deepStrictEqual(custom.notes, []);
   const typed = plugin('typed', {
     metadata: manifest.metadata,
     script: manifest.script,
     config: { model: { title: 'M', mode: 'select', custom: true, required: true, options: [{ value: 'a', title: 'A' }] } },
   }, 'function execute() { return Response.success([localConfig.getItem("model")]); }');
-  assert.deepStrictEqual(run(typed, 'autocomplete', {}, { config: { model: 'my-own' } }).data, ['my-own']);
+  assert.deepStrictEqual(run(typed, 'music.suggest', {}, { config: { model: 'my-own' } }).data, ['my-own']);
 
   // Unlike the other kinds, "no such song" stands even after a 503.
-  const unsure = plugin('unsure', { metadata: { apiVersion: 1, type: 'metadata', name: 'N', version: 1, hosts: ['api.example.com'] }, script: { song: 's.js' } },
+  const unsure = plugin('unsure', { metadata: { apiVersion: 1, name: 'N', version: 1 }, script: { 'info.search': 's.js' } },
     'function execute() { fetch("https://api.example.com/"); return Response.success([]); }');
-  assert.strictEqual(run(unsure, 'song', { title: 'T', artist: '' }, { fake: reply('', 503) }).outcome, 'success');
+  assert.strictEqual(run(unsure, 'info.search', { title: 'T', artist: '' }, { fake: reply('', 503) }).outcome, 'success');
 
   // The command line: 0 accepted, 1 refused, 2 wrong usage, 3 cannot tell.
-  const code = (body, ...args) => cli(RUN, plugin('cli', manifest, `function execute() { ${body} }`), 'autocomplete', ...args);
+  const code = (body, ...args) => cli(RUN, plugin('cli', manifest, `function execute() { ${body} }`), 'music.suggest', ...args);
   const done = code('return Response.success([]);');
   assert.strictEqual(done.status, 0, done.stderr);
   assert.match(done.stderr, /only plugins you trust/);
   assert.match(done.stdout, /not checked here:/);
-  assert.strictEqual(code('return Response.error("x");').status, 0);
+  assert.strictEqual(code('return Response.error("x");').status, 1);
+  assert.strictEqual(code('return Response.error("x");', '{}', '--expect', 'server').status, 0);
+  assert.strictEqual(code('return Response.error("x", { kind: "restrict" });', '{}', '--expect', 'server').status, 1);
+  assert.strictEqual(code('return Response.success([]);', '{}', '--expect', 'auth').status, 1);
+  assert.strictEqual(code('return Response.success(["a", "a"]);').status, 1);
   const no = code('return Response.success({});');
   assert.strictEqual(no.status, 1);
   assert.match(no.stdout, /^returned:/m);

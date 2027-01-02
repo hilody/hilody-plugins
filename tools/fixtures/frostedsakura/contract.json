@@ -1,0 +1,163 @@
+{
+  "cases": [
+    {
+      "script": "music.home"
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "/Archive"
+      },
+      "fake": [
+        {
+          "url": "/api/fs/list",
+          "body": {
+            "code": 200,
+            "data": {
+              "content": [
+                {
+                  "name": "Singer",
+                  "is_dir": true
+                }
+              ],
+              "total": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "singer"
+      },
+      "fake": [
+        {
+          "url": "/api/fs/search",
+          "body": {
+            "code": 200,
+            "data": {
+              "content": [
+                {
+                  "name": "Singer",
+                  "parent": "/Archive",
+                  "is_dir": true
+                }
+              ],
+              "total": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.album",
+      "input": {
+        "id": "/Archive/Singer"
+      },
+      "fake": [
+        {
+          "url": "/api/fs/list",
+          "body": {
+            "code": 200,
+            "data": {
+              "content": [
+                {
+                  "name": "song.mp3",
+                  "type": 3,
+                  "is_dir": false
+                }
+              ],
+              "total": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "/Archive/Singer/song.mp3"
+      },
+      "fake": [
+        {
+          "url": "/api/fs/get",
+          "body": {
+            "code": 200,
+            "data": {
+              "name": "song.mp3",
+              "raw_url": "https://stash.frostedsakura.my.id/d/song.mp3"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "/Youtube"
+      },
+      "fake": [
+        {
+          "url": "/api/fs/list",
+          "body": {
+            "code": 200,
+            "data": {
+              "content": [
+                {
+                  "name": "Singer",
+                  "is_dir": true
+                }
+              ],
+              "total": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "/Archive/Singer/song.mp3"
+      },
+      "fake": [
+        {
+          "status": 500,
+          "url": "/api/fs/get"
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "/Archive/Singer/song.mp3"
+      },
+      "fake": [
+        {
+          "body": {
+            "code": 500
+          },
+          "url": "/api/fs/get"
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "/Archive/Singer/song.mp3"
+      },
+      "fake": [
+        {
+          "body": {
+            "code": 200,
+            "data": {}
+          },
+          "url": "/api/fs/get"
+        }
+      ],
+      "error": "unavailable"
+    }
+  ]
+}

@@ -1,13 +1,8 @@
 {
   "metadata": {
     "apiVersion": 1,
-    "type": "lyrics",
     "name": "Anime Song Lyrics",
-    "version": 4,
-    "hosts": [
-      "www.animesonglyrics.com",
-      "animesonglyrics.com"
-    ],
+    "version": 5,
     "webPage": "https://www.animesonglyrics.com/",
     "languages": [
       "ja",
@@ -18,8 +13,8 @@
     "description": "Anime theme lyrics from Anime Song Lyrics (animesonglyrics.com), with furigana and Romaji when available."
   },
   "script": {
-    "search": "search.js",
-    "lyrics": "lyrics.js"
+    "lyrics.search": "search.js",
+    "lyrics.get": "lyrics.js"
   },
   "lyrics": {
     "romanized": true

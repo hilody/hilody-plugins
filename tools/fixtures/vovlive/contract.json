@@ -1,0 +1,355 @@
+{
+  "cases": [
+    {
+      "script": "music.home",
+      "input": {}
+    },
+    {
+      "script": "music.genre",
+      "input": {}
+    },
+    {
+      "script": "music.link",
+      "input": {
+        "url": "https://vovlive.vn/tin-tuc-517625.html"
+      },
+      "error": "unsupported"
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "a",
+        "filter": "music"
+      },
+      "fake": [
+        {
+          "url": "/api/searchPodcastPaging",
+          "body": [
+            {
+              "AlbumId": 1,
+              "Title": "A"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "a",
+        "filter": "files"
+      },
+      "fake": [
+        {
+          "url": "/media/search?q=a&type=file",
+          "body": "<ul class=\"fAjax\"><li data-id=\"1\"><a class=\"audio-file\" data-title=\"T\" data-source=\"https://a/b.mp3\"></a></li></ul>"
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "ch:3"
+      },
+      "fake": [
+        {
+          "body": [
+            {
+              "AlbumId": 10,
+              "Title": "Truyện"
+            }
+          ],
+          "url": "/api/mediaAlbumPaging"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "ch:39"
+      },
+      "fake": [
+        {
+          "body": [
+            {
+              "AlbumId": 10,
+              "Title": "Truyện"
+            }
+          ],
+          "url": "/api/mediaAlbumPaging"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "ch:40"
+      },
+      "fake": [
+        {
+          "body": [
+            {
+              "AlbumId": 10,
+              "Title": "Truyện"
+            }
+          ],
+          "url": "/api/mediaAlbumPaging"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "ch:2"
+      },
+      "fake": [
+        {
+          "body": [
+            {
+              "AlbumId": 10,
+              "Title": "Truyện"
+            }
+          ],
+          "url": "/api/mediaAlbumPaging"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "ch:26"
+      },
+      "fake": [
+        {
+          "body": [
+            {
+              "AlbumId": 10,
+              "Title": "Truyện"
+            }
+          ],
+          "url": "/api/mediaAlbumPaging"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "ch:14"
+      },
+      "fake": [
+        {
+          "body": [
+            {
+              "AlbumId": 10,
+              "Title": "Truyện"
+            }
+          ],
+          "url": "/api/mediaAlbumPaging"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.genre",
+      "input": {
+        "input": "ch:3"
+      },
+      "fake": [
+        {
+          "body": [
+            {
+              "AlbumId": 10,
+              "Title": "Truyện"
+            }
+          ],
+          "url": "/api/mediaAlbumPaging"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "a",
+        "filter": "book"
+      },
+      "fake": [
+        {
+          "body": [
+            {
+              "AlbumId": 10,
+              "Title": "Truyện"
+            }
+          ],
+          "url": "/api/searchPodcastPaging"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "a",
+        "filter": "podcast"
+      },
+      "fake": [
+        {
+          "body": [
+            {
+              "AlbumId": 10,
+              "Title": "Truyện"
+            }
+          ],
+          "url": "/api/searchPodcastPaging"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.album",
+      "input": {
+        "id": "p10"
+      },
+      "fake": [
+        {
+          "body": "<h1>Truyện</h1>",
+          "url": "/a-p10.html"
+        },
+        {
+          "body": [
+            {
+              "FileId": 99,
+              "Name": "Tập 1",
+              "Ord": 1,
+              "Url": "https://cdn.vovlive.vn/audio.mp3"
+            }
+          ],
+          "url": "/api/mediaAlbumFilePaging"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.album",
+      "input": {
+        "id": "p10",
+        "next": "{\"o\":16,\"t\":\"Truyện\"}"
+      },
+      "fake": [
+        {
+          "body": [
+            {
+              "FileId": 99,
+              "Name": "Tập 1",
+              "Ord": 17,
+              "Url": "https://cdn.vovlive.vn/audio.mp3"
+            }
+          ],
+          "url": "/api/mediaAlbumFilePaging"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.link",
+      "input": {
+        "url": "https://vovlive.vn/truyen-p10.html"
+      },
+      "fake": [
+        {
+          "body": "<h1>Truyện</h1>",
+          "url": "/a-p10.html"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "f99"
+      },
+      "fake": [
+        {
+          "body": "<h1 class=\"b-grid__title\">Talk</h1><a class=\"audio-file\" data-source=\"https://cdn.vovlive.vn/audio.mp3\"></a>",
+          "url": "/a-f99.html"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "f99"
+      },
+      "fake": [
+        {
+          "status": 404,
+          "url": "/a-f99.html"
+        }
+      ],
+      "config": null,
+      "error": "unavailable"
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "f99"
+      },
+      "fake": [
+        {
+          "status": 500,
+          "url": "/a-f99.html"
+        }
+      ],
+      "config": null,
+      "error": "server"
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "f99"
+      },
+      "fake": [
+        {
+          "status": 429,
+          "url": "/a-f99.html"
+        }
+      ],
+      "config": null,
+      "error": "rateLimited"
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "f99"
+      },
+      "fake": [
+        {
+          "body": "<h1 class=\"b-grid__title\">Talk</h1><a class=\"audio-file\" data-source=\"https://cdn.vovlive.vn/audio.m3u8\"></a>",
+          "url": "/a-f99.html"
+        }
+      ],
+      "config": null,
+      "error": "live"
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "ch:3"
+      },
+      "fake": [
+        {
+          "body": "{",
+          "url": "/api/mediaAlbumPaging"
+        }
+      ],
+      "config": null,
+      "error": "invalidResponse"
+    }
+  ]
+}

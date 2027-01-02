@@ -168,32 +168,28 @@ function execute(input) {
         sections.push({
             title: "Sách nói",
             layout: "list",
-            items: books.items.slice(0, 8),
-            more: { filter: "book" }
+            items: books.items.slice(0, 8)
         });
     }
     if (files.ok && files.items.length > 0) {
         sections.push({
             title: "Tập phát thanh",
             layout: "list",
-            items: files.items.slice(0, 8),
-            more: { filter: "files" }
+            items: files.items.slice(0, 8)
         });
     }
     if (podcasts.ok && podcasts.items.length > 0) {
         sections.push({
             title: "Podcast",
             layout: "list",
-            items: podcasts.items.slice(0, 8),
-            more: { filter: "podcast" }
+            items: podcasts.items.slice(0, 8)
         });
     }
     if (music.ok && music.items.length > 0) {
         sections.push({
             title: "Âm nhạc",
             layout: "list",
-            items: music.items.slice(0, 8),
-            more: { filter: "music" }
+            items: music.items.slice(0, 8)
         });
     }
 

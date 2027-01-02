@@ -1,4 +1,4 @@
-// Entry of the MyMemory lyrics translator (`translate` plugin type).
+// Entry of the MyMemory lyrics translator (`translate.lines`).
 //
 // execute({lines, to, song?}) -> Response.success([{text, detected?}]), one
 // item per input line, in order.
@@ -286,11 +286,7 @@ function callMyMemory(text, sourceCode, targetCode, settings) {
     isQuotaWarning(combinedMsg) ||
     isQuotaWarning(rawText)
   ) {
-    var quotaDetail = (details || translatedText || rawText).slice(0, 300).trim();
-    return Response.error(
-      'MyMemory Translate quota exceeded' + (quotaDetail ? ': ' + quotaDetail : ''),
-      { kind: 'quota' }
-    );
+    return Response.error('MyMemory Translate quota exceeded', { kind: 'quota' });
   }
 
   // Same source and target language (e.g. autodetect detected the target language).
@@ -305,7 +301,7 @@ function callMyMemory(text, sourceCode, targetCode, settings) {
 
   // Non-2xx HTTP responses without a MyMemory quota/same-lang JSON error.
   if (!res.ok) {
-    return httpFailure(res, details || translatedText);
+    return httpFailure(res);
   }
 
   if (!data || typeof data !== 'object') {
@@ -313,7 +309,7 @@ function callMyMemory(text, sourceCode, targetCode, settings) {
   }
 
   if (rawStatus !== null && !isNaN(rawStatus) && rawStatus !== 200) {
-    var apiMsg = 'MyMemory Translate error ' + rawStatus + (details ? ': ' + details.slice(0, 300) : '');
+    var apiMsg = 'MyMemory Translate error ' + rawStatus;
     if (rawStatus >= 500) return Response.error(apiMsg, { kind: 'server' });
     return Response.error(apiMsg, { kind: 'invalidResponse' });
   }
@@ -333,9 +329,8 @@ function isQuotaWarning(str) {
   return /MYMEMORY WARNING/i.test(str) || /YOU USED ALL AVAILABLE FREE TRANSLATIONS/i.test(str);
 }
 
-function httpFailure(res, detailText) {
-  var detail = detailText ? ': ' + String(detailText).slice(0, 300) : '';
-  var message = 'MyMemory Translate HTTP ' + res.status + detail;
+function httpFailure(res) {
+  var message = 'MyMemory Translate HTTP ' + res.status;
   var s = res.status;
   if (s === 401 || s === 403) return Response.error(message, { kind: 'auth' });
   if (s === 429) {

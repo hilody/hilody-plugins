@@ -34,6 +34,9 @@ function execute(input) {
   if (typeof result !== 'object' || Array.isArray(result)) {
     return invalidResponse('result is not an object');
   }
+  if (result.songCount != null && !/^\d+$/.test(String(result.songCount))) {
+    return invalidResponse('invalid song count');
+  }
   var songs = result.songs;
   if (songs == null) {
     if (result.songCount == null || result.songCount === 0) {

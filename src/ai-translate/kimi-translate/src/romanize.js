@@ -149,7 +149,7 @@ execute = function (input) {
 
   var first = translateLines(lines, todo, system, settings, song, budget);
   // A small model (moonshot-v1-8k) refuses the raised limit: once more with the user's.
-  if (first.error && first.kind === 'invalidResponse' && settings.maxOutputTokens > userTokens &&
+  if (first.error && first.retryable === true && first.kind === 'invalidResponse' && settings.maxOutputTokens > userTokens &&
       budget.left > 0 && Date.now() - started <= 30000) {
     settings.maxOutputTokens = userTokens;
     first = translateLines(lines, todo, system, settings, song, budget);

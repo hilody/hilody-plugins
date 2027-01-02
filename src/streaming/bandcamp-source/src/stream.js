@@ -16,9 +16,11 @@ function execute(input) {
     }
 
     var cacheKey = "stream:" + pageUrl + ":" + targetTrackId;
-    if (!input.fresh) {
+    if (input.fresh) {
+        cacheStorage.removeItem(CACHE_PREFIX + cacheKey);
+    } else {
         var cached = cacheGet(cacheKey);
-        if (cached) {
+        if (cached && (!cached.expiresAtMs || cached.expiresAtMs > Date.now() + 60000)) {
             return Response.success(cached);
         }
     }
@@ -63,7 +65,7 @@ function execute(input) {
     }
 
     if (!selectedTrack || !selectedTrack.file || !selectedTrack.file["mp3-128"]) {
-        return Response.error("This track is not available for free streaming on Bandcamp (album purchase required)", { kind: ERROR_KIND.UNSUPPORTED });
+        return Response.error("This track is not available for free streaming on Bandcamp (album purchase required)", { kind: ERROR_KIND.RESTRICTED });
     }
 
     var streamUrl = selectedTrack.file["mp3-128"];

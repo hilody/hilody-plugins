@@ -1,19 +1,15 @@
 {
   "metadata": {
     "apiVersion": 1,
-    "type": "ai-chat",
+    "usesAi": true,
     "name": "Gemini Chat",
-    "version": 5,
-    "hosts": [
-      "generativelanguage.googleapis.com",
-      "gemini.google.com"
-    ],
+    "version": 6,
     "webPage": "https://gemini.google.com/",
     "author": "hilody",
     "description": "Chat with the Google Gemini API, with tools. Needs your own API key from aistudio.google.com/app/apikey; the conversation, and any song data the assistant reads, are sent to Google."
   },
   "script": {
-    "chat": "chat.js"
+    "chat.reply": "chat.js"
   },
   "chat": {
     "models": [

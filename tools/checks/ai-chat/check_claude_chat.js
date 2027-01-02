@@ -64,13 +64,11 @@ const wellFormedStr = (s) => s.toWellFormed() === s;
 // ---------------------------------------------------------------- manifest
 {
   const m = JSON.parse(fs.readFileSync(path.join(DIR, 'plugin.json'), 'utf8'));
-  assert.strictEqual(m.metadata.type, 'ai-chat');
+  assert.strictEqual(m.metadata.usesAi, true);
   assert.strictEqual(m.metadata.name, 'Claude Chat');
-  assert.strictEqual(m.metadata.version, 2);
   assert.strictEqual(m.metadata.author, 'hilody');
-  assert.deepStrictEqual(m.metadata.hosts, ['api.anthropic.com', 'claude.ai']);
   assert.strictEqual(m.metadata.webPage, 'https://claude.ai/');
-  assert.strictEqual(m.script.chat, 'chat.js');
+  assert.strictEqual(m.script['chat.reply'], 'chat.js');
   assert.strictEqual(m.chat.keyField, 'apiKeys');
   assert.strictEqual(m.chat.idleTimeoutSec, 90);
   const expectedModels = [
@@ -209,6 +207,9 @@ const wellFormedStr = (s) => s.toWellFormed() === s;
   assert.strictEqual(msgs[2].role, 'user');
   assert.deepStrictEqual(msgs[2].content.map((b) => b.type), ['tool_result', 'tool_result', 'text']);
   assert.strictEqual(msgs[2].content[1].is_error, true);
+  const ids = ['toolu_abc_1', 'toolu_abc_2'];
+  assert.deepStrictEqual(msgs[1].content.slice(3).map((b) => b.id), ids);
+  assert.deepStrictEqual(msgs[2].content.slice(0, 2).map((b) => b.tool_use_id), ids);
 
   // Blob mismatch: NO thinking blocks replayed (all or nothing)
   const r3 = okRun(harness({}), input({

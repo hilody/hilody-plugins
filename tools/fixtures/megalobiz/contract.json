@@ -1,0 +1,122 @@
+{
+  "cases": [
+    {
+      "script": "lyrics.search",
+      "input": {
+        "title": "Hello",
+        "artist": "Adele",
+        "artists": [
+          "Adele"
+        ],
+        "album": null,
+        "durationMs": 295000
+      },
+      "fake": [
+        {
+          "url": "/api/public/v1/search?title=Hello&artist=Adele&duration=295",
+          "body": {
+            "count": 1,
+            "results": [
+              {
+                "id": 505,
+                "title": "Hello",
+                "artist": "Adele",
+                "duration": 295
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "731"
+      },
+      "fake": [
+        {
+          "url": "/api/public/v1/lrc/731?format=lrc",
+          "body": "[re:Megalobiz]\n[00:10.00] Line one\n[00:15.00] Line two"
+        }
+      ]
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "731"
+      },
+      "fake": [
+        {
+          "url": "/api/public/v1/lrc/731?format=lrc",
+          "status": 429
+        }
+      ],
+      "error": "rateLimited"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "731"
+      },
+      "fake": [
+        {
+          "url": "/api/public/v1/lrc/731?format=lrc",
+          "status": 500
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "731"
+      },
+      "fake": [
+        {
+          "url": "/api/public/v1/lrc/731?format=lrc",
+          "status": 422
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "731"
+      },
+      "fake": [
+        {
+          "url": "/api/public/v1/lrc/731?format=lrc",
+          "status": 401
+        }
+      ],
+      "error": "auth"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "731"
+      },
+      "fake": [
+        {
+          "url": "/api/public/v1/lrc/731?format=lrc",
+          "body": ""
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.search",
+      "input": {
+        "text": "T"
+      },
+      "fake": [
+        {
+          "url": "/search?q=T",
+          "body": {}
+        }
+      ],
+      "error": "invalidResponse"
+    }
+  ]
+}

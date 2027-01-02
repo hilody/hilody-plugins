@@ -1,0 +1,139 @@
+{
+  "config": {},
+  "cases": [
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "Hello"
+        ],
+        "to": "vi"
+      },
+      "fake": [
+        {
+          "url": "api.mymemory.translated.net/get?q=Hello&langpair=autodetect%7Cvi",
+          "method": "GET",
+          "body": {
+            "responseData": {
+              "translatedText": "Xin chào",
+              "match": 1
+            },
+            "responseStatus": 200,
+            "quotaFinished": false,
+            "matches": []
+          }
+        }
+      ]
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "Hello"
+        ],
+        "to": "vi"
+      },
+      "fake": [
+        {
+          "url": "api.mymemory.translated.net/get?q=Hello&langpair=autodetect%7Cvi",
+          "method": "GET",
+          "status": 403,
+          "body": {
+            "responseStatus": 403,
+            "responseDetails": "Forbidden",
+            "responseData": null,
+            "quotaFinished": false
+          }
+        }
+      ],
+      "error": "auth"
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "Hello"
+        ],
+        "to": "vi"
+      },
+      "fake": [
+        {
+          "url": "api.mymemory.translated.net/get?q=Hello&langpair=autodetect%7Cvi",
+          "method": "GET",
+          "status": 429,
+          "body": "Too many requests"
+        }
+      ],
+      "error": "rateLimited"
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "Hello"
+        ],
+        "to": "vi"
+      },
+      "fake": [
+        {
+          "url": "api.mymemory.translated.net/get?q=Hello&langpair=autodetect%7Cvi",
+          "method": "GET",
+          "status": 400,
+          "body": {
+            "responseStatus": 400,
+            "responseDetails": "Bad request",
+            "responseData": null,
+            "quotaFinished": false
+          }
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "Hello"
+        ],
+        "to": "vi"
+      },
+      "fake": [
+        {
+          "url": "api.mymemory.translated.net/get?q=Hello&langpair=autodetect%7Cvi",
+          "method": "GET",
+          "status": 500,
+          "body": {
+            "responseStatus": 500,
+            "responseDetails": "Internal server error",
+            "responseData": null,
+            "quotaFinished": false
+          }
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "Hello"
+        ],
+        "to": "vi"
+      },
+      "fake": [
+        {
+          "url": "api.mymemory.translated.net/get?q=Hello&langpair=autodetect%7Cvi",
+          "method": "GET",
+          "status": 429,
+          "body": {
+            "responseStatus": 429,
+            "responseDetails": "Quota exceeded",
+            "responseData": null,
+            "quotaFinished": true
+          }
+        }
+      ],
+      "error": "quota"
+    }
+  ]
+}

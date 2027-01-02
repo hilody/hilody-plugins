@@ -18,8 +18,7 @@ function song(row) {
   var item = { kind: 'track', title: row.title, id: row.id, artist: artist,
     artists: row.artists, artworkUrl: row.artworkUrl, durationMs: row.durationMs, webUrl: link('track', row.id) };
   if (row.album && row.albumId) {
-    item.album = row.album;
-    item.albums = [{ id: row.albumId, title: row.album }];
+    item.album = { id: row.albumId, title: row.album };
   }
   return item;
 }

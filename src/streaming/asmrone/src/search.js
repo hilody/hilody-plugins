@@ -4,7 +4,7 @@ function execute(input) {
     input = input || {};
     var query = trimText(input.query || "");
     if (!query) {
-        return Response.success({ sections: [], items: [], next: null });
+        return Response.success({ items: [], next: null });
     }
 
     var page = input.next ? parseInt(input.next, 10) : 1;
@@ -31,9 +31,9 @@ function execute(input) {
     var p = res.json.pagination || {};
     var hasNext = Number(p.currentPage || page) * Number(p.pageSize || 20) < Number(p.totalCount || 0);
 
+    if (!items.length) return Response.success({ items: [], next: null });
     return Response.success({
-        sections: items.length > 0 ? [{ title: "Works", layout: "list", items: items }] : [],
-        items: [],
+        sections: [{ title: "Works", layout: "list", items: items }],
         next: hasNext ? String(page + 1) : null
     });
 }

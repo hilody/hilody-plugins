@@ -24,9 +24,9 @@ function execute(input) {
     }
 
     var total = Number(res.data.total || 0);
+    if (!items.length) return Response.success({ sections: [], items: [], next: null });
     return Response.success({
-        sections: items.length > 0 ? [{ title: "Archives", layout: "list", items: items }] : [],
-        items: [],
+        sections: [{ title: "Archives", layout: "list", items: items }],
         next: page * perPage < total ? String(page + 1) : null
     });
 }

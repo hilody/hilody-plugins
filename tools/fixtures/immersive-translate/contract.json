@@ -1,0 +1,202 @@
+{
+  "cases": [
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "Hello"
+        ],
+        "to": "vi",
+        "song": {
+          "lyrics": "Hello",
+          "title": "",
+          "artist": ""
+        }
+      },
+      "fake": [
+        {
+          "url": "https://api2.immersivetranslate.com/auto/translate",
+          "method": "POST",
+          "body": "data: {\"tr\":[{\"k\":\"ok\",\"id\":0,\"tr\":[{\"k\":\"p\",\"cnt\":\"Xin chào\"}]}]}\ndata: [DONE]"
+        }
+      ],
+      "config": {
+        "model": "babelfast-pro",
+        "userToken": "test-token"
+      }
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "Hello"
+        ],
+        "to": "vi",
+        "song": {
+          "lyrics": "Hello",
+          "title": "",
+          "artist": ""
+        }
+      },
+      "fake": [
+        {
+          "url": "https://api2.immersivetranslate.com/deepl/translate",
+          "method": "POST",
+          "body": {
+            "translations": [
+              {
+                "text": "Xin chào",
+                "detected_source_language": "EN"
+              }
+            ]
+          }
+        }
+      ],
+      "config": {
+        "model": "deepl-pro",
+        "userToken": "test-token"
+      }
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "Hello"
+        ],
+        "to": "vi",
+        "song": {
+          "lyrics": "Hello",
+          "title": "",
+          "artist": ""
+        }
+      },
+      "fake": [
+        {
+          "url": "https://api2.immersivetranslate.com/openai/v1/chat/completions",
+          "method": "POST",
+          "body": {
+            "choices": [
+              {
+                "message": {
+                  "content": "[1] Xin chào"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "config": {
+        "model": "openai-pro",
+        "userToken": "test-token"
+      }
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "Hello"
+        ],
+        "to": "vi",
+        "song": {
+          "lyrics": "Hello",
+          "title": "",
+          "artist": ""
+        }
+      },
+      "fake": [
+        {
+          "url": "https://api2.immersivetranslate.com/auto/translate",
+          "status": 401,
+          "body": "<html>",
+          "method": "POST"
+        }
+      ],
+      "config": {
+        "model": "babelfast-pro",
+        "userToken": "test-token"
+      },
+      "error": "auth"
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "Hello"
+        ],
+        "to": "vi",
+        "song": {
+          "lyrics": "Hello",
+          "title": "",
+          "artist": ""
+        }
+      },
+      "fake": [
+        {
+          "url": "https://api2.immersivetranslate.com/auto/translate",
+          "status": 429,
+          "body": "<html>",
+          "method": "POST"
+        }
+      ],
+      "config": {
+        "model": "babelfast-pro",
+        "userToken": "test-token"
+      },
+      "error": "rateLimited"
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "Hello"
+        ],
+        "to": "vi",
+        "song": {
+          "lyrics": "Hello",
+          "title": "",
+          "artist": ""
+        }
+      },
+      "fake": [
+        {
+          "url": "https://api2.immersivetranslate.com/auto/translate",
+          "status": 500,
+          "body": "<html>",
+          "method": "POST"
+        }
+      ],
+      "config": {
+        "model": "babelfast-pro",
+        "userToken": "test-token"
+      },
+      "error": "server"
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "Hello"
+        ],
+        "to": "vi",
+        "song": {
+          "lyrics": "Hello",
+          "title": "",
+          "artist": ""
+        }
+      },
+      "fake": [
+        {
+          "url": "https://api2.immersivetranslate.com/auto/translate",
+          "status": 200,
+          "body": "<html>",
+          "method": "POST"
+        }
+      ],
+      "config": {
+        "model": "babelfast-pro",
+        "userToken": "test-token"
+      },
+      "error": "invalidResponse"
+    }
+  ]
+}

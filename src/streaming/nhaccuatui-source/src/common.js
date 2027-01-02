@@ -4,6 +4,7 @@ var NCT_LRC_PREFIX = "https://lyric.nct.vn/";
 var DEFAULT_DECRYPT_KEY = "Lyr1cjust4nct";
 
 var ERROR_KIND = {
+    RESTRICTED: "restricted",
     AUTH: "auth",
     UNAVAILABLE: "unavailable",
     UNSUPPORTED: "unsupported",
@@ -46,6 +47,9 @@ function nctGet(path, queries) {
         queries: queries || {}
     });
 
+    if (res.status === 401) {
+        return { failure: Response.error("NhacCuaTui HTTP 401", { kind: ERROR_KIND.AUTH }) };
+    }
     if (res.status === 429 || res.status === 503) {
         var header = (res.header("retry-after") || "").trim();
         return {
@@ -83,22 +87,11 @@ function nctGet(path, queries) {
     return { data: json.data !== undefined ? json.data : json };
 }
 
-// Storage / Cache helpers (Quota-safe < 64 KiB)
+// Storage / Cache helpers (best effort)
 var CACHE_PREFIX = "nct:";
 
-function getStorage() {
-    if (typeof cacheStorage !== "undefined" && cacheStorage) {
-        return cacheStorage;
-    }
-    if (typeof localStorage !== "undefined" && localStorage) {
-        return localStorage;
-    }
-    return null;
-}
-
 function cacheGet(key) {
-    var store = getStorage();
-    if (!store) return null;
+    var store = cacheStorage;
     try {
         var raw = store.getItem(CACHE_PREFIX + key);
         if (!raw) return null;
@@ -114,8 +107,7 @@ function cacheGet(key) {
 }
 
 function cacheSet(key, value, ttlMs) {
-    var store = getStorage();
-    if (!store) return;
+    var store = cacheStorage;
     try {
         var entry = {
             v: value,
@@ -128,8 +120,7 @@ function cacheSet(key, value, ttlMs) {
 }
 
 function cacheRemove(key) {
-    var store = getStorage();
-    if (!store) return;
+    var store = cacheStorage;
     try {
         store.removeItem(CACHE_PREFIX + key);
     } catch (ignored) {}
@@ -183,7 +174,7 @@ function listedAt(line, name, taken) {
 function nctArtists(line, list, artistId) {
     if (!line) return [];
     if (!Array.isArray(list) || !list.length) {
-        return [{ id: line.indexOf(",") < 0 ? String(artistId || "") : "", title: line }];
+        return [{ id: line.indexOf(",") < 0 && artistId ? String(artistId) : undefined, title: line }];
     }
     var found = [];
     var taken = {};
@@ -198,7 +189,7 @@ function nctArtists(line, list, artistId) {
     var end = 0;
     for (var j = 0; j < found.length && out.length < 10; j++) {
         if (found[j].at < end) continue;
-        out.push({ id: found[j].id, title: found[j].title });
+        out.push({ id: found[j].id || undefined, title: found[j].title });
         end = found[j].at + found[j].title.length;
     }
     return out;
@@ -235,8 +226,8 @@ function parseTrackCard(s) {
     };
     if (artist) card.artist = artist;
     if (albumName) {
-        card.album = albumName;
-        if (albumId) card.albums = [{ id: albumId, title: albumName }];
+        card.album = { title: albumName };
+        if (albumId) card.album.id = albumId;
     }
     if (genreName && genreName.toLowerCase() !== artist.toLowerCase() && genreName.toLowerCase() !== albumName.toLowerCase() && genreName.toLowerCase() !== "nhaccuatui") {
         card.subtitle = genreName;

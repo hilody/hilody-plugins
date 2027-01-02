@@ -12,11 +12,11 @@ const cp = require('child_process');
 const os = require('os');
 const vm = require('vm');
 const { MAX_SENDS, checkUrl } = require('./app_rules');
+const { createCacheStorage, hasCacheStorage, ERROR_KINDS: KINDS } = require('../../skills/hilody-plugin/scripts/run');
 
 const DEFAULT_STORAGE_QUOTA = 64 * 1024; // 64 KiB
 const DEFAULT_CACHE_STORAGE_QUOTA = 1024 * 1024; // 1 MiB
 const DEFAULT_DEADLINE_SEC = 20;
-const KINDS = ['rateLimited', 'invalidResponse', 'server', 'auth', 'quota', 'unavailable', 'network', 'unsupported'];
 const FORCED_UA_STRING = 'Hilody/0.1.0 (+https://github.com/hilody/hilody)';
 
 class QuotaExceededError extends Error {
@@ -74,6 +74,33 @@ function createLocalConfig(pluginDir, config) {
   };
 }
 
+/** The app's localStorage over `storageMap`, which the caller may read. */
+function createLocalStorage(storageMap = {}, storageQuota = 64 * 1024) {
+  return {
+    getItem: (key) => {
+      const k = String(key);
+      return k in storageMap ? storageMap[k] : null;
+    },
+    setItem: (key, val) => {
+      const k = String(key);
+      const v = String(val);
+      const oldVal = storageMap[k];
+      storageMap[k] = v;
+      if (calculateStorageBytes(storageMap) > storageQuota) {
+        if (oldVal !== undefined) storageMap[k] = oldVal;
+        else delete storageMap[k];
+        throw new QuotaExceededError(`localStorage quota of ${storageQuota} bytes exceeded`);
+      }
+    },
+    removeItem: (key) => {
+      delete storageMap[String(key)];
+    },
+    clear: () => {
+      for (const k of Object.keys(storageMap)) delete storageMap[k];
+    },
+  };
+}
+
 function createHostEnvironment(options = {}) {
   const {
     pluginSlug = '',
@@ -81,7 +108,6 @@ function createHostEnvironment(options = {}) {
     uaMode = 'plugin',
     storageQuota = DEFAULT_STORAGE_QUOTA,
     cacheStorageQuota = DEFAULT_CACHE_STORAGE_QUOTA,
-    disableCacheStorage = true, // the app has no cacheStorage
     maxSends = MAX_SENDS,
     deadlineSec = DEFAULT_DEADLINE_SEC,
     initialStorage = {},
@@ -140,54 +166,9 @@ function createHostEnvironment(options = {}) {
   const localConfig = createLocalConfig(pluginDir, config);
 
   const storageMap = { ...initialStorage };
-  const localStorage = {
-    getItem: (key) => {
-      const k = String(key);
-      return k in storageMap ? storageMap[k] : null;
-    },
-    setItem: (key, val) => {
-      const k = String(key);
-      const v = String(val);
-      const oldVal = storageMap[k];
-      storageMap[k] = v;
-      if (calculateStorageBytes(storageMap) > storageQuota) {
-        if (oldVal !== undefined) storageMap[k] = oldVal;
-        else delete storageMap[k];
-        throw new QuotaExceededError(`localStorage quota of ${storageQuota} bytes exceeded`);
-      }
-    },
-    removeItem: (key) => {
-      delete storageMap[String(key)];
-    },
-    clear: () => {
-      for (const k of Object.keys(storageMap)) delete storageMap[k];
-    },
-  };
+  const localStorage = createLocalStorage(storageMap, storageQuota);
 
-  const cacheStorageMap = { ...initialCacheStorage };
-  const cacheStorage = disableCacheStorage ? undefined : {
-    getItem: (key) => {
-      const k = String(key);
-      return k in cacheStorageMap ? cacheStorageMap[k] : null;
-    },
-    setItem: (key, val) => {
-      const k = String(key);
-      const v = String(val);
-      const oldVal = cacheStorageMap[k];
-      cacheStorageMap[k] = v;
-      if (calculateStorageBytes(cacheStorageMap) > cacheStorageQuota) {
-        if (oldVal !== undefined) cacheStorageMap[k] = oldVal;
-        else delete cacheStorageMap[k];
-        throw new QuotaExceededError(`cacheStorage quota of ${cacheStorageQuota} bytes exceeded`);
-      }
-    },
-    removeItem: (key) => {
-      delete cacheStorageMap[String(key)];
-    },
-    clear: () => {
-      for (const k of Object.keys(cacheStorageMap)) delete cacheStorageMap[k];
-    },
-  };
+  const cacheStorage = createCacheStorage(initialCacheStorage, cacheStorageQuota);
 
   const consoleObj = {
     log: (...args) => metrics.logs.push(['log', args.map(String).join(' ')]),
@@ -365,8 +346,6 @@ function createHostEnvironment(options = {}) {
     localStorage,
     storageMap,
     cacheStorage,
-    cacheStorageMap,
-    calculateCacheStorageBytes: () => calculateStorageBytes(cacheStorageMap),
     console: consoleObj,
     sleep,
     fetch: fetchFn,
@@ -425,7 +404,7 @@ function runScript(scriptName, input, options = {}) {
   };
 
   // Undeclared, not undefined: a bare `cacheStorage` throws as in the app.
-  if (env.cacheStorage) sandbox.cacheStorage = env.cacheStorage;
+  if (hasCacheStorage(path.dirname(env.srcDir))) sandbox.cacheStorage = env.cacheStorage;
 
   vm.createContext(sandbox);
 
@@ -442,7 +421,7 @@ function runScript(scriptName, input, options = {}) {
   env.metrics.endTime = Date.now();
   env.metrics.durationMs = env.metrics.endTime - env.metrics.startTime;
   env.metrics.storageBytes = calculateStorageBytes(env.storageMap);
-  env.metrics.cacheStorageBytes = env.calculateCacheStorageBytes();
+  env.metrics.cacheStorageBytes = env.cacheStorage.bytes();
   if (result) {
     env.metrics.outputBytes = Buffer.byteLength(JSON.stringify(result), 'utf8');
   }
@@ -451,12 +430,13 @@ function runScript(scriptName, input, options = {}) {
     result,
     metrics: env.metrics,
     storage: env.storageMap,
-    cacheStorage: env.cacheStorageMap,
+    cacheStorage: env.cacheStorage.snapshot(),
   };
 }
 
 module.exports = {
   createLocalConfig,
+  createLocalStorage,
   createHostEnvironment,
   runScript,
   calculateStorageBytes,

@@ -4,6 +4,8 @@
 
 const fs = require('fs');
 const path = require('path');
+const { createTests, runLive, validated, checkRange } = require('./streaming_tests');
+const { test, liveTest, pass, summary } = createTests();
 const assert = require('assert');
 const cp = require('child_process');
 const vm = require('vm');
@@ -36,7 +38,7 @@ const { runScript } = require('../../harness/source_harness');
     'https://relisten.net/embed/x',
     'https://relisten.net/embed-track/x',
   ]) require('assert').ok(!link.test(url), `regexp should not match ${url}`);
-  console.log('✓ regexp takes only the links resolve.js can open');
+  pass('regexp takes only the links resolve.js can open');
 }
 const {
   validateHome,
@@ -54,7 +56,6 @@ const pluginDir = path.join(__dirname, '..', '..', '..', 'src', 'streaming', SLU
 const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'), 'utf8'));
 const commonCode = fs.readFileSync(path.join(pluginDir, 'src', 'common.js'), 'utf8');
 
-let passed = 0;
 // Each search filter declares the card its run returns.
 {
   const { runScript } = require('../../harness/script_runner');
@@ -62,18 +63,7 @@ let passed = 0;
   require('../../harness/assert_filter_kinds').assertFilterKinds(
     { artists: 'artist', shows: 'album' },
     (filter) => runScript('streaming/relisten', 'search.js', { query: 'a', filter }, answer).result.data);
-  console.log('✓ each search filter declares the card it returns');
-}
-
-function test(name, fn) {
-  try {
-    fn();
-    passed++;
-    console.log(`✓ ${name}`);
-  } catch (err) {
-    console.error(`✗ ${name}:`, err);
-    throw err;
-  }
+  pass('each search filter declares the card it returns');
 }
 
 function rangeCheck(url, headers = {}) {
@@ -89,7 +79,7 @@ function rangeCheck(url, headers = {}) {
   }
   args.push(url);
   const res = cp.spawnSync('curl', args, { encoding: 'utf8' });
-  if (res.error) throw res.error;
+  checkRange(res);
   const lines = res.stdout.trim().split('\n');
   return {
     status: parseInt(lines[0], 10) || 0,
@@ -101,15 +91,10 @@ function rangeCheck(url, headers = {}) {
 
 test('1. Manifest, icon, and common.js unit tests', () => {
   assert.strictEqual(manifest.metadata.apiVersion, 1);
-  assert.strictEqual(manifest.metadata.type, 'streaming');
   assert.strictEqual(manifest.metadata.name, 'Relisten');
-  assert.strictEqual(manifest.metadata.version, 3);
   assert.deepStrictEqual(manifest.metadata.languages, ['en', '*']);
 
-  for (const host of ['api.relisten.net', 'audio.relisten.net', 'relisten.net', 'archive.org', '*.archive.org', 'phish.in']) {
-    assert.ok(manifest.metadata.hosts.includes(host), `missing host ${host}`);
-  }
-  for (const key of ['home', 'tab', 'genre', 'search', 'artist', 'album', 'stream', 'resolve']) {
+  for (const key of ['music.home', 'tab', 'music.genre', 'music.search', 'music.artist', 'music.album', 'music.stream', 'music.link']) {
     assert.ok(manifest.script[key], `missing script.${key}`);
     assert.ok(fs.existsSync(path.join(pluginDir, 'src', manifest.script[key])), `missing file ${manifest.script[key]}`);
   }
@@ -146,43 +131,38 @@ test('1. Manifest, icon, and common.js unit tests', () => {
   );
 });
 
-test('2. Live home.js and tab.js validation (0 problems)', () => {
+test('home.js passes the app reader rules', () => {
   const home = validateHome(SLUG);
+  if (process.env.LIVE === '1') assert.ok(!home.skipped, home.skipped);
   assert.deepStrictEqual(home.problems, [], `home problems: ${home.problems.join('; ')}`);
   assert.strictEqual(home.tabs.length, 4, 'expected 4 home tabs');
 
-  const tabs = validateTabs(SLUG, home.tabs, { pages: 3, morePages: 1 });
-  assert.ok(!tabs.skipped, `tabs skipped: ${tabs.skipped}`);
-  assert.deepStrictEqual(tabs.problems, [], `tab problems: ${tabs.problems.join('; ')}`);
-  console.log('   ' + tabs.summary.join('\n   '));
+  liveTest('2. Live tab.js validation (0 problems)', () => {
+    const tabs = validated(validateTabs(SLUG, home.tabs, { pages: 3, morePages: 1 }), 'Tabs');
+    console.log('   ' + tabs.summary.join('\n   '));
+  });
 });
 
-test('3. Live genre.js list and genre pages (0 problems)', () => {
+test('genre.js returns a valid genre list', () => {
   const gh = validateGenreHome(SLUG);
   assert.ok(!gh.skipped, `genre home skipped: ${gh.skipped}`);
   assert.deepStrictEqual(gh.problems, [], `genre home problems: ${gh.problems.join('; ')}`);
   assert.ok(gh.genres.length >= 20, `expected >= 20 genres, got ${gh.genres.length}`);
 
-  const ga = validateGenreAnswer(SLUG, gh.genres, { sample: 5, pages: 2 });
-  assert.ok(!ga.skipped, `genre answer skipped: ${ga.skipped}`);
-  assert.deepStrictEqual(ga.problems, [], `genre answer problems: ${ga.problems.join('; ')}`);
-  console.log('   ' + ga.summary.join('\n   '));
+  liveTest('Live: genre pages pass the app reader rules', () => {
+    const ga = validated(validateGenreAnswer(SLUG, gh.genres, { sample: 5, pages: 2 }), 'GenreAnswer');
+    console.log('   ' + ga.summary.join('\n   '));
+  });
 });
 
-test('4. Live search.js (default + all filters + date & venue queries, 0 problems)', () => {
-  const sf = validateSearchFilters(SLUG, 'Grateful Dead', { pages: 2 });
-  assert.ok(!sf.skipped, `search skipped: ${sf.skipped}`);
-  assert.deepStrictEqual(sf.problems, [], `search problems: ${sf.problems.join('; ')}`);
+liveTest('4. Live search.js (default + all filters + date & venue queries, 0 problems)', () => {
+  const sf = validated(validateSearchFilters(SLUG, 'Grateful Dead', { pages: 2 }), 'SearchFilters');
   assert.strictEqual(sf.filters.length, 2, 'expected 2 search filters');
 
-  const dateSearch = validateSearch(SLUG, '1977-05-08');
-  assert.ok(!dateSearch.skipped);
-  assert.deepStrictEqual(dateSearch.problems, [], `date search problems: ${dateSearch.problems.join('; ')}`);
+  const dateSearch = validated(validateSearch(SLUG, '1977-05-08'), 'Search');
   assert.ok(dateSearch.count > 0, 'date search returned 0 cards');
 
-  const venueSearch = validateSearch(SLUG, 'Red Rocks');
-  assert.ok(!venueSearch.skipped);
-  assert.deepStrictEqual(venueSearch.problems, [], `venue search problems: ${venueSearch.problems.join('; ')}`);
+  const venueSearch = validated(validateSearch(SLUG, 'Red Rocks'), 'Search');
   assert.ok(venueSearch.count > 0, 'venue search returned 0 cards');
   console.log(`   search("Grateful Dead"): ${sf.unfiltered.count} cards | search("1977-05-08"): ${dateSearch.count} cards | search("Red Rocks"): ${venueSearch.count} cards`);
 });
@@ -191,40 +171,40 @@ let gdTrackId = null;
 let phishTrackId = null;
 let treyTrackId = null;
 
-test('5. Live artist.js and album.js validation (0 problems)', () => {
-  const gdArt = validateDetail(SLUG, 'artist:grateful-dead', { script: 'artist.js', pages: 2 });
-  assert.deepStrictEqual(gdArt.problems, [], `GD artist problems: ${gdArt.problems.join('; ')}`);
+const detailSkip = liveTest('5. Live artist.js and album.js validation (0 problems)', () => {
+  const gdArt = validated(validateDetail(SLUG, 'artist:grateful-dead', { script: 'artist.js', pages: 2 }), 'Detail');
   console.log('   GD artist mores: ' + (gdArt.summary || []).join(' | '));
 
-  const phishArt = validateDetail(SLUG, 'artist:phish', { script: 'artist.js', pages: 2 });
-  assert.deepStrictEqual(phishArt.problems, [], `Phish artist problems: ${phishArt.problems.join('; ')}`);
+  validated(validateDetail(SLUG, 'artist:phish', { script: 'artist.js', pages: 2 }), 'Detail');
 
-  const gdShow = validateDetail(SLUG, 'show:grateful-dead:1977-05-08', { script: 'album.js' });
-  assert.deepStrictEqual(gdShow.problems, [], `GD 1977-05-08 album problems: ${gdShow.problems.join('; ')}`);
+  const gdShow = validated(validateDetail(SLUG, 'show:grateful-dead:1977-05-08', { script: 'album.js' }), 'Detail');
   assert.ok(gdShow.data && gdShow.data.tracks && gdShow.data.tracks.length >= 15, 'expected >= 15 tracks in Cornell 77');
   gdTrackId = gdShow.data.tracks[0].id;
 
-  const phishShow = validateDetail(SLUG, 'show:phish:1999-12-31', { script: 'album.js' });
-  assert.deepStrictEqual(phishShow.problems, [], `Phish 1999-12-31 album problems: ${phishShow.problems.join('; ')}`);
+  const phishShow = validated(validateDetail(SLUG, 'show:phish:1999-12-31', { script: 'album.js' }), 'Detail');
   assert.ok(phishShow.data && phishShow.data.tracks && phishShow.data.tracks.length >= 10, 'expected >= 10 tracks in Big Cypress');
   phishTrackId = phishShow.data.tracks[0].id;
 
-  const treyShow = validateDetail(SLUG, 'show:trey:2001-10-21', { script: 'album.js' });
-  assert.deepStrictEqual(treyShow.problems, [], `Trey 2001-10-21 album problems: ${treyShow.problems.join('; ')}`);
+  const treyShow = validated(validateDetail(SLUG, 'show:trey:2001-10-21', { script: 'album.js' }), 'Detail');
   assert.ok(treyShow.data && treyShow.data.tracks && treyShow.data.tracks.length >= 5, 'expected >= 5 tracks in Trey 2001-10-21');
   treyTrackId = treyShow.data.tracks[0].id;
 
   console.log(`   GD Cornell 77: ${gdShow.data.tracks.length} tracks | Phish 99-12-31: ${phishShow.data.tracks.length} tracks | Trey 01-10-21: ${treyShow.data.tracks.length} tracks`);
 });
 
-test('6. Live resolve.js (artist, concert, track, and invalid URL rejection)', () => {
+test('resolve.js rejects an unsupported URL', () => {
+  const badRun = runScript('resolve.js', { url: 'https://example.com/not-relisten' }, { pluginSlug: SLUG });
+  assert.strictEqual(badRun.result.status, 'scriptError', 'expected non-relisten URL to fail');
+});
+
+liveTest('6. Live resolve.js (artist, concert, track)', () => {
   const cases = [
     { kind: 'artist', url: 'https://relisten.net/grateful-dead' },
     { kind: 'album', url: 'https://relisten.net/grateful-dead/1977/05/08' },
     { kind: 'track', url: 'https://relisten.net/grateful-dead/1977/05/08/scarlet-begonias' },
   ];
   for (const c of cases) {
-    const run = runScript('resolve.js', { url: c.url }, { pluginSlug: SLUG, disableCacheStorage: true });
+    const run = runLive(runScript, 'resolve.js', { url: c.url }, { pluginSlug: SLUG });
     assert.strictEqual(run.result.status, 'ok', `resolve failed for ${c.url}: ${run.result.message}`);
     const problems = [];
     checkCard(run.result.data, `resolve(${c.kind})`, problems);
@@ -232,12 +212,9 @@ test('6. Live resolve.js (artist, concert, track, and invalid URL rejection)', (
     assert.strictEqual(run.result.data.kind, c.kind, `expected kind ${c.kind}, got ${run.result.data.kind}`);
     console.log(`   resolve(${c.kind}): ${run.result.data.id} -> ${run.result.data.title}`);
   }
-
-  const badRun = runScript('resolve.js', { url: 'https://example.com/not-relisten' }, { pluginSlug: SLUG, disableCacheStorage: true });
-  assert.strictEqual(badRun.result.status, 'scriptError', 'expected non-relisten URL to fail');
 });
 
-test('7. Live stream.js + real HTTP Range check (bytes=0-1023) across Archive.org, Phish.in, and audio.relisten.net', () => {
+liveTest('7. Live stream.js + real HTTP Range check (bytes=0-1023) across Archive.org, Phish.in, and audio.relisten.net', () => {
   const targets = [
     { label: 'Grateful Dead (archive.org)', id: gdTrackId },
     { label: 'Phish (phish.in)', id: phishTrackId },
@@ -246,7 +223,7 @@ test('7. Live stream.js + real HTTP Range check (bytes=0-1023) across Archive.or
 
   for (const t of targets) {
     assert.ok(t.id, `missing track id for ${t.label}`);
-    const run = runScript('stream.js', { id: t.id, fresh: true }, { pluginSlug: SLUG, disableCacheStorage: true });
+    const run = runLive(runScript, 'stream.js', { id: t.id, fresh: true }, { pluginSlug: SLUG });
     assert.strictEqual(run.result.status, 'ok', `stream failed for ${t.label}: ${run.result.message}`);
     const s = run.result.data;
     assert.ok(typeof s.url === 'string' && s.url.startsWith('https://'), `stream URL must be https: ${s.url}`);
@@ -266,6 +243,15 @@ test('7. Live stream.js + real HTTP Range check (bytes=0-1023) across Archive.or
     assert.ok(probe.sizeDownload > 0, `Range check returned 0 bytes for ${t.label}`);
     console.log(`   ${t.label}: HTTP ${probe.status} ${probe.contentType} (${probe.sizeDownload} B) -> ${s.url.slice(0, 72)}...`);
   }
+}, detailSkip);
+
+test('no matches return an empty items page without sections', () => {
+  const { runScript } = require('../../harness/script_runner');
+  const { result } = runScript('streaming/relisten', 'search.js', { query: 'zzqx' },
+    () => ({ json: { Artists: [], Shows: [], Sources: [] } }));
+  assert.strictEqual(result.ok, true);
+  assert.deepStrictEqual(result.data.items, []);
+  assert.strictEqual(result.data.sections, undefined);
 });
 
-console.log(`\nAll ${passed} Relisten tests passed successfully.`);
+summary(passed => `\nAll ${passed} Relisten tests passed successfully.`);

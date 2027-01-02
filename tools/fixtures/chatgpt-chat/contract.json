@@ -1,0 +1,226 @@
+{
+  "config": {
+    "apiKeys": [
+      "test-key"
+    ]
+  },
+  "cases": [
+    {
+      "script": "chat.reply",
+      "input": {
+        "v": 1,
+        "messages": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "type": "text",
+                "text": "hi"
+              }
+            ]
+          }
+        ],
+        "tools": [],
+        "model": "gpt-6-luna",
+        "system": "You are the music assistant of a player app.",
+        "boundary": "k7f3a9c2e1",
+        "toolChoice": "auto",
+        "options": {
+          "maxOutputTokens": null
+        }
+      },
+      "fake": [
+        {
+          "url": "https://api.openai.com/v1/responses",
+          "body": "event: response.created\ndata: {\"type\":\"response.created\",\"response\":{\"id\":\"resp_1\",\"status\":\"in_progress\"}}\n\nevent: response.output_item.added\ndata: {\"type\":\"response.output_item.added\",\"output_index\":0,\"item\":{\"id\":\"msg_1\",\"type\":\"message\",\"role\":\"assistant\",\"status\":\"in_progress\",\"content\":[]}}\n\nevent: response.output_text.delta\ndata: {\"type\":\"response.output_text.delta\",\"item_id\":\"msg_1\",\"output_index\":0,\"content_index\":0,\"delta\":\"Hello \"}\n\nevent: response.output_text.delta\ndata: {\"type\":\"response.output_text.delta\",\"item_id\":\"msg_1\",\"output_index\":0,\"content_index\":0,\"delta\":\"world!\"}\n\nevent: response.output_item.done\ndata: {\"type\":\"response.output_item.done\",\"output_index\":0,\"item\":{\"id\":\"msg_1\",\"type\":\"message\",\"role\":\"assistant\",\"status\":\"completed\",\"content\":[{\"type\":\"output_text\",\"text\":\"Hello world!\"}]}}\n\nevent: response.completed\ndata: {\"type\":\"response.completed\",\"response\":{\"id\":\"resp_1\",\"status\":\"completed\",\"usage\":{\"input_tokens\":15,\"output_tokens\":6}}}\n"
+        }
+      ]
+    },
+    {
+      "script": "chat.reply",
+      "input": {
+        "v": 1,
+        "messages": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "type": "text",
+                "text": "hi"
+              }
+            ]
+          }
+        ],
+        "tools": [],
+        "model": "gpt-6-luna",
+        "system": "You are the music assistant of a player app.",
+        "boundary": "k7f3a9c2e1",
+        "toolChoice": "auto",
+        "options": {
+          "maxOutputTokens": null
+        }
+      },
+      "fake": [
+        {
+          "url": "https://api.openai.com/v1/responses",
+          "status": 401,
+          "body": {
+            "error": {
+              "message": "Invalid API key"
+            }
+          }
+        }
+      ],
+      "error": "auth"
+    },
+    {
+      "script": "chat.reply",
+      "input": {
+        "v": 1,
+        "messages": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "type": "text",
+                "text": "hi"
+              }
+            ]
+          }
+        ],
+        "tools": [],
+        "model": "gpt-6-luna",
+        "system": "You are the music assistant of a player app.",
+        "boundary": "k7f3a9c2e1",
+        "toolChoice": "auto",
+        "options": {
+          "maxOutputTokens": null
+        }
+      },
+      "fake": [
+        {
+          "url": "https://api.openai.com/v1/responses",
+          "status": 429,
+          "body": {
+            "error": {
+              "code": "insufficient_quota",
+              "message": "Quota exceeded"
+            }
+          }
+        }
+      ],
+      "error": "quota"
+    },
+    {
+      "script": "chat.reply",
+      "input": {
+        "v": 1,
+        "messages": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "type": "text",
+                "text": "hi"
+              }
+            ]
+          }
+        ],
+        "tools": [],
+        "model": "gpt-6-luna",
+        "system": "You are the music assistant of a player app.",
+        "boundary": "k7f3a9c2e1",
+        "toolChoice": "auto",
+        "options": {
+          "maxOutputTokens": null
+        }
+      },
+      "fake": [
+        {
+          "url": "https://api.openai.com/v1/responses",
+          "status": 429,
+          "body": {
+            "error": {
+              "message": "Rate limit exceeded"
+            }
+          }
+        }
+      ],
+      "error": "rateLimited"
+    },
+    {
+      "script": "chat.reply",
+      "input": {
+        "v": 1,
+        "messages": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "type": "text",
+                "text": "hi"
+              }
+            ]
+          }
+        ],
+        "tools": [],
+        "model": "gpt-6-luna",
+        "system": "You are the music assistant of a player app.",
+        "boundary": "k7f3a9c2e1",
+        "toolChoice": "auto",
+        "options": {
+          "maxOutputTokens": null
+        }
+      },
+      "fake": [
+        {
+          "url": "https://api.openai.com/v1/responses",
+          "status": 400,
+          "body": {
+            "error": {
+              "message": "Invalid request"
+            }
+          }
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "chat.reply",
+      "input": {
+        "v": 1,
+        "messages": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "type": "text",
+                "text": "hi"
+              }
+            ]
+          }
+        ],
+        "tools": [],
+        "model": "gpt-6-luna",
+        "system": "You are the music assistant of a player app.",
+        "boundary": "k7f3a9c2e1",
+        "toolChoice": "auto",
+        "options": {
+          "maxOutputTokens": null
+        }
+      },
+      "fake": [
+        {
+          "url": "https://api.openai.com/v1/responses",
+          "status": 500,
+          "body": {
+            "error": {
+              "message": "Internal server error"
+            }
+          }
+        }
+      ],
+      "error": "server"
+    }
+  ]
+}

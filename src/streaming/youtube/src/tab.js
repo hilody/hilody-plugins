@@ -58,8 +58,8 @@ function parseTwoRowItem(item) {
     };
     if (artist) trackCard.artist = artist;
     if (parsed.albumInfo && parsed.albumInfo.title) {
-        trackCard.album = parsed.albumInfo.title;
-        if (parsed.albumInfo.id) trackCard.albums = [{ id: parsed.albumInfo.id, title: parsed.albumInfo.title }];
+        trackCard.album = { title: parsed.albumInfo.title };
+        if (parsed.albumInfo.id) trackCard.album.id = parsed.albumInfo.id;
     }
     if (parsed.plays > 0) trackCard.plays = parsed.plays;
     if (extra) trackCard.subtitle = extra;
@@ -377,7 +377,12 @@ function buildMorePage(which, next) {
         }
         owner = spec.a;
     }
+    // Only legacy targets carry a visitor. Never forward it across sign-in.
     var visitorData = spec.v || "";
+    if (visitorData && usingWebSession()) {
+        var origin = ytmBrowse(owner ? owner.id : spec.b);
+        visitorData = origin.json && origin.json.responseContext && origin.json.responseContext.visitorData || "";
+    }
     var wrap = next ? ytmContinue(next, visitorData) : ytmBrowse(spec.b, spec.p || "", visitorData);
     if (wrap.failure) return wrap;
 

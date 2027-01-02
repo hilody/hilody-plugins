@@ -1,0 +1,308 @@
+{
+  "cases": [
+    {
+      "script": "music.home",
+      "input": {}
+    },
+    {
+      "script": "music.lyrics",
+      "input": {
+        "id": "h|sub|mp3"
+      },
+      "fake": [
+        {
+          "url": "/api/media/stream/sub",
+          "body": "hello"
+        }
+      ]
+    },
+    {
+      "script": "music.album",
+      "input": {
+        "id": "1"
+      },
+      "fake": [
+        {
+          "url": "/api/work/1?v=2",
+          "body": {
+            "id": 1,
+            "title": "W",
+            "name": "Circle X",
+            "vas": []
+          }
+        },
+        {
+          "url": "/api/tracks/1?v=1",
+          "body": [
+            {
+              "type": "audio",
+              "hash": "h",
+              "title": "t.mp3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "create_date"
+      },
+      "fake": [
+        {
+          "body": {
+            "works": [
+              {
+                "id": 123456,
+                "title": "Rain",
+                "source_id": "RJ123456",
+                "circle": {
+                  "name": "River"
+                }
+              }
+            ]
+          },
+          "url": "/api/works?order=create_date&sort=desc&pageSize=20&page=1"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "dl_count"
+      },
+      "fake": [
+        {
+          "body": {
+            "works": [
+              {
+                "id": 123456,
+                "title": "Rain",
+                "source_id": "RJ123456",
+                "circle": {
+                  "name": "River"
+                }
+              }
+            ]
+          },
+          "url": "/api/works?order=dl_count&sort=desc&pageSize=20&page=1"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "rate_average_2dp"
+      },
+      "fake": [
+        {
+          "body": {
+            "works": [
+              {
+                "id": 123456,
+                "title": "Rain",
+                "source_id": "RJ123456",
+                "circle": {
+                  "name": "River"
+                }
+              }
+            ]
+          },
+          "url": "/api/works?order=rate_average_2dp&sort=desc&pageSize=20&page=1"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "subtitle"
+      },
+      "fake": [
+        {
+          "body": {
+            "works": [
+              {
+                "id": 123456,
+                "title": "Rain",
+                "source_id": "RJ123456",
+                "circle": {
+                  "name": "River"
+                }
+              }
+            ]
+          },
+          "url": "/api/works?order=create_date&sort=desc&subtitle=1&pageSize=20&page=1"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "release"
+      },
+      "fake": [
+        {
+          "body": {
+            "works": [
+              {
+                "id": 123456,
+                "title": "Rain",
+                "source_id": "RJ123456",
+                "circle": {
+                  "name": "River"
+                }
+              }
+            ]
+          },
+          "url": "/api/works?order=release&sort=desc&pageSize=20&page=1"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "rain"
+      },
+      "fake": [
+        {
+          "body": {
+            "works": [
+              {
+                "id": 123456,
+                "title": "Rain",
+                "source_id": "RJ123456",
+                "circle": {
+                  "name": "River"
+                }
+              }
+            ]
+          },
+          "url": "/api/search/rain?order=dl_count&sort=desc&pageSize=20&page=1"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.genre",
+      "input": {},
+      "fake": [
+        {
+          "body": [
+            {
+              "name": "Rain",
+              "count": 1
+            }
+          ],
+          "url": "/api/tags/"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.genre",
+      "input": {
+        "input": "Rain"
+      },
+      "fake": [
+        {
+          "body": {
+            "works": [
+              {
+                "id": 123456,
+                "title": "Rain",
+                "source_id": "RJ123456",
+                "circle": {
+                  "name": "River"
+                }
+              }
+            ]
+          },
+          "url": "/api/search/%24tag%3ARain%24?order=release&sort=desc&pageSize=20&page=1"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.link",
+      "input": {
+        "url": "https://www.asmr.one/work/RJ123456"
+      },
+      "fake": [
+        {
+          "body": {
+            "id": 123456,
+            "title": "Rain",
+            "source_id": "RJ123456",
+            "circle": {
+              "name": "River"
+            }
+          },
+          "url": "/api/work/123456?v=2"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "h|sub|mp3"
+      },
+      "config": null
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "rain"
+      },
+      "fake": [
+        {
+          "status": 500,
+          "url": "/api/search/rain?order=dl_count&sort=desc&pageSize=20&page=1"
+        }
+      ],
+      "config": null,
+      "error": "server"
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "rain"
+      },
+      "fake": [
+        {
+          "status": 429,
+          "url": "/api/search/rain?order=dl_count&sort=desc&pageSize=20&page=1"
+        }
+      ],
+      "config": null,
+      "error": "rateLimited"
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "rain"
+      },
+      "fake": [
+        {
+          "body": "{",
+          "url": "/api/search/rain?order=dl_count&sort=desc&pageSize=20&page=1"
+        }
+      ],
+      "config": null,
+      "error": "invalidResponse"
+    },
+    {
+      "script": "music.link",
+      "input": {
+        "url": "https://asmr.one/"
+      },
+      "config": null,
+      "error": "unavailable"
+    }
+  ]
+}

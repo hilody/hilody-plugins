@@ -1,0 +1,796 @@
+{
+  "cases": [
+    {
+      "script": "music.home",
+      "input": {}
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "example",
+        "filter": "track"
+      },
+      "fake": [
+        {
+          "url": "/search?limit=20&index=0&q=example"
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "example",
+        "filter": "track"
+      },
+      "fake": [
+        {
+          "url": "/search?limit=20&index=0&q=example",
+          "status": 403
+        }
+      ],
+      "error": "unavailable"
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "example",
+        "filter": "track"
+      },
+      "fake": [
+        {
+          "url": "/search?limit=20&index=0&q=example",
+          "status": 500
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "example"
+      },
+      "fake": [
+        {
+          "url": "/search?limit=20&index=0&q=example",
+          "status": 429
+        }
+      ],
+      "error": "rateLimited"
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "artist"
+      },
+      "fake": [
+        {
+          "url": "/chart/0/artists?limit=20&index=0",
+          "body": {
+            "data": [
+              {
+                "type": "artist",
+                "id": 384236,
+                "name": "Ed Sheeran"
+              },
+              {
+                "type": "artist",
+                "id": 384236,
+                "name": "Ed Sheeran"
+              },
+              {}
+            ],
+            "total": 25,
+            "next": "https://example.org/path"
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "example",
+        "filter": "artist"
+      },
+      "fake": [
+        {
+          "url": "/search/artist?limit=20&index=0&q=example",
+          "body": {
+            "data": [
+              {
+                "type": "artist",
+                "id": 384236,
+                "name": "Ed Sheeran"
+              },
+              {
+                "type": "artist",
+                "id": 384236,
+                "name": "Ed Sheeran"
+              },
+              {}
+            ],
+            "total": 25,
+            "next": "https://example.org/path"
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "example",
+        "filter": "playlist"
+      },
+      "fake": [
+        {
+          "url": "/search/playlist?limit=20&index=0&q=example",
+          "body": {
+            "data": [
+              {
+                "type": "playlist",
+                "id": 10292968542,
+                "title": "Ed Sheeran"
+              },
+              {
+                "type": "playlist",
+                "id": 10292968542,
+                "title": "Ed Sheeran"
+              },
+              {}
+            ],
+            "total": 25,
+            "next": "https://example.org/path"
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.artist",
+      "input": {
+        "id": "384236"
+      },
+      "fake": [
+        {
+          "url": "/artist/384236",
+          "body": {
+            "type": "artist",
+            "id": 384236,
+            "name": "Ed Sheeran"
+          },
+          "once": true
+        },
+        {
+          "url": "/artist/384236/top?limit=20&index=0",
+          "body": {
+            "data": [
+              {
+                "type": "track",
+                "id": 139470659,
+                "title": "Shape of You",
+                "artist": {
+                  "type": "artist",
+                  "id": 384236,
+                  "name": "Ed Sheeran"
+                },
+                "duration": 233,
+                "preview": "omit"
+              }
+            ],
+            "total": 1
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.playlist",
+      "input": {
+        "id": "10292968542"
+      },
+      "fake": [
+        {
+          "url": "/playlist/10292968542",
+          "body": {
+            "type": "playlist",
+            "id": 10292968542,
+            "title": "Ed Sheeran"
+          },
+          "once": true
+        },
+        {
+          "url": "/playlist/10292968542/tracks?limit=20&index=0",
+          "body": {
+            "data": [
+              {
+                "type": "track",
+                "id": 139470659,
+                "title": "Shape of You",
+                "artist": {
+                  "type": "artist",
+                  "id": 384236,
+                  "name": "Ed Sheeran"
+                },
+                "duration": 233,
+                "preview": "omit"
+              }
+            ],
+            "total": 1
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.album",
+      "input": {
+        "id": "14996073"
+      },
+      "fake": [
+        {
+          "url": "/album/14996073",
+          "body": {
+            "type": "album",
+            "id": 14996073,
+            "title": "Shape of You",
+            "artist": {
+              "type": "artist",
+              "id": 384236,
+              "name": "Ed Sheeran"
+            },
+            "release_date": "2017-01-06",
+            "cover_big": "https://cdn-images.dzcdn.net/images/cover/a.jpg"
+          },
+          "once": true
+        },
+        {
+          "url": "/album/14996073/tracks?limit=20&index=0",
+          "body": {
+            "data": [
+              {
+                "type": "track",
+                "id": 139470659,
+                "title": "Shape of You",
+                "artist": {
+                  "type": "artist",
+                  "id": 384236,
+                  "name": "Ed Sheeran"
+                },
+                "duration": 233,
+                "preview": "omit"
+              }
+            ],
+            "total": 1
+          }
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "album"
+      },
+      "fake": [
+        {
+          "url": "/chart/0/albums?limit=20&index=0",
+          "body": {
+            "data": [
+              {
+                "type": "album",
+                "id": 14996073,
+                "title": "Shape of You",
+                "artist": {
+                  "type": "artist",
+                  "id": 384236,
+                  "name": "Ed Sheeran"
+                },
+                "release_date": "2017-01-06",
+                "cover_big": "https://cdn-images.dzcdn.net/images/cover/a.jpg"
+              },
+              {
+                "type": "album",
+                "id": 14996073,
+                "title": "Shape of You",
+                "artist": {
+                  "type": "artist",
+                  "id": 384236,
+                  "name": "Ed Sheeran"
+                },
+                "release_date": "2017-01-06",
+                "cover_big": "https://cdn-images.dzcdn.net/images/cover/a.jpg"
+              },
+              {}
+            ],
+            "total": 25,
+            "next": "https://example.org/path"
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "example",
+        "filter": "album"
+      },
+      "fake": [
+        {
+          "url": "/search/album?limit=20&index=0&q=example",
+          "body": {
+            "data": [
+              {
+                "type": "album",
+                "id": 14996073,
+                "title": "Shape of You",
+                "artist": {
+                  "type": "artist",
+                  "id": 384236,
+                  "name": "Ed Sheeran"
+                },
+                "release_date": "2017-01-06",
+                "cover_big": "https://cdn-images.dzcdn.net/images/cover/a.jpg"
+              },
+              {
+                "type": "album",
+                "id": 14996073,
+                "title": "Shape of You",
+                "artist": {
+                  "type": "artist",
+                  "id": 384236,
+                  "name": "Ed Sheeran"
+                },
+                "release_date": "2017-01-06",
+                "cover_big": "https://cdn-images.dzcdn.net/images/cover/a.jpg"
+              },
+              {}
+            ],
+            "total": 25,
+            "next": "https://example.org/path"
+          }
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "track"
+      },
+      "fake": [
+        {
+          "url": "/chart/0/tracks?limit=20&index=0",
+          "body": {
+            "data": [
+              {
+                "type": "track",
+                "id": 139470659,
+                "title": "Shape of You",
+                "artist": {
+                  "type": "artist",
+                  "id": 384236,
+                  "name": "Ed Sheeran"
+                },
+                "album": {
+                  "type": "album",
+                  "id": 14996073,
+                  "title": "Shape of You",
+                  "artist": {
+                    "type": "artist",
+                    "id": 384236,
+                    "name": "Ed Sheeran"
+                  },
+                  "release_date": "2017-01-06",
+                  "cover_big": "https://cdn-images.dzcdn.net/images/cover/a.jpg"
+                },
+                "duration": 233,
+                "preview": "omit"
+              },
+              {
+                "type": "track",
+                "id": 139470659,
+                "title": "Shape of You",
+                "artist": {
+                  "type": "artist",
+                  "id": 384236,
+                  "name": "Ed Sheeran"
+                },
+                "album": {
+                  "type": "album",
+                  "id": 14996073,
+                  "title": "Shape of You",
+                  "artist": {
+                    "type": "artist",
+                    "id": 384236,
+                    "name": "Ed Sheeran"
+                  },
+                  "release_date": "2017-01-06",
+                  "cover_big": "https://cdn-images.dzcdn.net/images/cover/a.jpg"
+                },
+                "duration": 233,
+                "preview": "omit"
+              },
+              {}
+            ],
+            "total": 25,
+            "next": "https://example.org/path"
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "example",
+        "filter": "track"
+      },
+      "fake": [
+        {
+          "url": "/search?limit=20&index=0&q=example",
+          "body": {
+            "data": [
+              {
+                "type": "track",
+                "id": 139470659,
+                "title": "Shape of You",
+                "artist": {
+                  "type": "artist",
+                  "id": 384236,
+                  "name": "Ed Sheeran"
+                },
+                "album": {
+                  "type": "album",
+                  "id": 14996073,
+                  "title": "Shape of You",
+                  "artist": {
+                    "type": "artist",
+                    "id": 384236,
+                    "name": "Ed Sheeran"
+                  },
+                  "release_date": "2017-01-06",
+                  "cover_big": "https://cdn-images.dzcdn.net/images/cover/a.jpg"
+                },
+                "duration": 233,
+                "preview": "omit"
+              },
+              {
+                "type": "track",
+                "id": 139470659,
+                "title": "Shape of You",
+                "artist": {
+                  "type": "artist",
+                  "id": 384236,
+                  "name": "Ed Sheeran"
+                },
+                "album": {
+                  "type": "album",
+                  "id": 14996073,
+                  "title": "Shape of You",
+                  "artist": {
+                    "type": "artist",
+                    "id": 384236,
+                    "name": "Ed Sheeran"
+                  },
+                  "release_date": "2017-01-06",
+                  "cover_big": "https://cdn-images.dzcdn.net/images/cover/a.jpg"
+                },
+                "duration": 233,
+                "preview": "omit"
+              },
+              {}
+            ],
+            "total": 25,
+            "next": "https://example.org/path"
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "example",
+        "filter": "track",
+        "next": "3"
+      },
+      "fake": [
+        {
+          "url": "/search?limit=20&index=3&q=example",
+          "body": {
+            "data": [
+              {
+                "type": "track",
+                "id": 139470659,
+                "title": "Shape of You",
+                "artist": {
+                  "type": "artist",
+                  "id": 384236,
+                  "name": "Ed Sheeran"
+                },
+                "album": {
+                  "type": "album",
+                  "id": 14996073,
+                  "title": "Shape of You",
+                  "artist": {
+                    "type": "artist",
+                    "id": 384236,
+                    "name": "Ed Sheeran"
+                  },
+                  "release_date": "2017-01-06",
+                  "cover_big": "https://cdn-images.dzcdn.net/images/cover/a.jpg"
+                },
+                "duration": 233,
+                "preview": "omit"
+              },
+              {
+                "type": "track",
+                "id": 139470659,
+                "title": "Shape of You",
+                "artist": {
+                  "type": "artist",
+                  "id": 384236,
+                  "name": "Ed Sheeran"
+                },
+                "album": {
+                  "type": "album",
+                  "id": 14996073,
+                  "title": "Shape of You",
+                  "artist": {
+                    "type": "artist",
+                    "id": 384236,
+                    "name": "Ed Sheeran"
+                  },
+                  "release_date": "2017-01-06",
+                  "cover_big": "https://cdn-images.dzcdn.net/images/cover/a.jpg"
+                },
+                "duration": 233,
+                "preview": "omit"
+              },
+              {}
+            ],
+            "total": 25,
+            "next": "https://example.org/path"
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "example"
+      },
+      "fake": [
+        {
+          "url": "/search?limit=20&index=0&q=example",
+          "body": {
+            "data": [
+              {
+                "type": "track",
+                "id": 139470659,
+                "title": "Shape of You",
+                "artist": {
+                  "type": "artist",
+                  "id": 384236,
+                  "name": "Ed Sheeran"
+                },
+                "album": {
+                  "type": "album",
+                  "id": 14996073,
+                  "title": "Shape of You",
+                  "artist": {
+                    "type": "artist",
+                    "id": 384236,
+                    "name": "Ed Sheeran"
+                  },
+                  "release_date": "2017-01-06",
+                  "cover_big": "https://cdn-images.dzcdn.net/images/cover/a.jpg"
+                },
+                "duration": 233,
+                "preview": "omit"
+              },
+              {
+                "type": "track",
+                "id": 139470659,
+                "title": "Shape of You",
+                "artist": {
+                  "type": "artist",
+                  "id": 384236,
+                  "name": "Ed Sheeran"
+                },
+                "album": {
+                  "type": "album",
+                  "id": 14996073,
+                  "title": "Shape of You",
+                  "artist": {
+                    "type": "artist",
+                    "id": 384236,
+                    "name": "Ed Sheeran"
+                  },
+                  "release_date": "2017-01-06",
+                  "cover_big": "https://cdn-images.dzcdn.net/images/cover/a.jpg"
+                },
+                "duration": 233,
+                "preview": "omit"
+              },
+              {}
+            ],
+            "total": 25,
+            "next": "https://example.org/path"
+          }
+        },
+        {
+          "url": "/search/album?limit=20&index=0&q=example",
+          "body": {
+            "data": [
+              {
+                "type": "album",
+                "id": 14996073,
+                "title": "Shape of You",
+                "artist": {
+                  "type": "artist",
+                  "id": 384236,
+                  "name": "Ed Sheeran"
+                },
+                "release_date": "2017-01-06",
+                "cover_big": "https://cdn-images.dzcdn.net/images/cover/a.jpg"
+              },
+              {
+                "type": "album",
+                "id": 14996073,
+                "title": "Shape of You",
+                "artist": {
+                  "type": "artist",
+                  "id": 384236,
+                  "name": "Ed Sheeran"
+                },
+                "release_date": "2017-01-06",
+                "cover_big": "https://cdn-images.dzcdn.net/images/cover/a.jpg"
+              },
+              {}
+            ],
+            "total": 25,
+            "next": "https://example.org/path"
+          }
+        },
+        {
+          "url": "/search/artist?limit=20&index=0&q=example",
+          "body": {
+            "data": [
+              {
+                "type": "artist",
+                "id": 384236,
+                "name": "Ed Sheeran"
+              },
+              {
+                "type": "artist",
+                "id": 384236,
+                "name": "Ed Sheeran"
+              },
+              {}
+            ],
+            "total": 25,
+            "next": "https://example.org/path"
+          }
+        },
+        {
+          "url": "/search/playlist?limit=20&index=0&q=example",
+          "body": {
+            "data": [
+              {
+                "type": "playlist",
+                "id": 10292968542,
+                "title": "Ed Sheeran"
+              },
+              {
+                "type": "playlist",
+                "id": 10292968542,
+                "title": "Ed Sheeran"
+              },
+              {}
+            ],
+            "total": 25,
+            "next": "https://example.org/path"
+          }
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "bad"
+      },
+      "config": null,
+      "error": "unsupported"
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "example",
+        "filter": "track"
+      },
+      "fake": [
+        {
+          "error": true,
+          "url": "/search?limit=20&index=0&q=example"
+        }
+      ],
+      "config": null,
+      "error": "network"
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "track",
+        "next": "3"
+      },
+      "fake": [
+        {
+          "body": {
+            "data": [
+              {
+                "type": "track",
+                "id": 139470659,
+                "title": "Shape of You",
+                "artist": {
+                  "type": "artist",
+                  "id": 384236,
+                  "name": "Ed Sheeran"
+                },
+                "album": {
+                  "type": "album",
+                  "id": 14996073,
+                  "title": "Shape of You",
+                  "artist": {
+                    "type": "artist",
+                    "id": 384236,
+                    "name": "Ed Sheeran"
+                  },
+                  "release_date": "2017-01-06",
+                  "cover_big": "https://cdn-images.dzcdn.net/images/cover/a.jpg"
+                },
+                "duration": 233,
+                "preview": "omit"
+              },
+              {
+                "type": "track",
+                "id": 139470659,
+                "title": "Shape of You",
+                "artist": {
+                  "type": "artist",
+                  "id": 384236,
+                  "name": "Ed Sheeran"
+                },
+                "album": {
+                  "type": "album",
+                  "id": 14996073,
+                  "title": "Shape of You",
+                  "artist": {
+                    "type": "artist",
+                    "id": 384236,
+                    "name": "Ed Sheeran"
+                  },
+                  "release_date": "2017-01-06",
+                  "cover_big": "https://cdn-images.dzcdn.net/images/cover/a.jpg"
+                },
+                "duration": 233,
+                "preview": "omit"
+              },
+              {}
+            ],
+            "total": 25,
+            "next": "https://example.org/path"
+          },
+          "url": "/chart/0/tracks?limit=20&index=3"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "example"
+      },
+      "fake": [
+        {
+          "url": "/search?limit=20&index=0&q=example",
+          "status": 401
+        }
+      ],
+      "error": "auth"
+    }
+  ]
+}

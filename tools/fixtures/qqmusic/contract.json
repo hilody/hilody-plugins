@@ -1,0 +1,165 @@
+{
+  "cases": [
+    {
+      "script": "lyrics.search",
+      "input": {
+        "title": "Song",
+        "artist": "Artist",
+        "artists": [
+          "Artist"
+        ],
+        "album": null,
+        "durationMs": null
+      },
+      "fake": [
+        {
+          "url": "/soso/fcgi-bin/client_search_cp?p=1&n=20&w=Song%20Artist",
+          "body": {
+            "code": 0,
+            "data": {
+              "song": {
+                "list": [
+                  {
+                    "songmid": "mid_001",
+                    "songname": "Song &amp; One",
+                    "singer": [
+                      {
+                        "name": "Artist &apos;A&apos;"
+                      },
+                      {
+                        "name": "Artist B"
+                      }
+                    ],
+                    "albumname": "Album &quot;X&quot;",
+                    "interval": 200
+                  },
+                  {
+                    "songmid": "mid_001",
+                    "songname": "Song One Duplicate",
+                    "singer": [
+                      {
+                        "name": "Artist A"
+                      }
+                    ],
+                    "interval": 200
+                  },
+                  {
+                    "songmid": "mid_002",
+                    "songname": "Song Two",
+                    "singer": [
+                      {
+                        "name": "Artist C"
+                      }
+                    ],
+                    "interval": 150
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "mid_001"
+      },
+      "fake": [
+        {
+          "url": "/lyric/fcgi-bin/fcg_query_lyric_new.fcg?songmid=mid_001",
+          "body": {
+            "code": 0,
+            "lyric": "[00:01.00]词：作者\n[00:05.00]Line One\n[00:10.00]Line Two"
+          }
+        }
+      ]
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "mid_001"
+      },
+      "fake": [
+        {
+          "url": "/lyric/fcgi-bin/fcg_query_lyric_new.fcg?songmid=mid_001",
+          "status": 429
+        }
+      ],
+      "error": "rateLimited"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "mid_001"
+      },
+      "fake": [
+        {
+          "url": "/lyric/fcgi-bin/fcg_query_lyric_new.fcg?songmid=mid_001",
+          "status": 500
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "mid_001"
+      },
+      "fake": [
+        {
+          "url": "/lyric/fcgi-bin/fcg_query_lyric_new.fcg?songmid=mid_001",
+          "status": 200,
+          "body": "<html>maintenance</html>"
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "mid_001"
+      },
+      "fake": [
+        {
+          "url": "/lyric/fcgi-bin/fcg_query_lyric_new.fcg?songmid=mid_001",
+          "body": {
+            "code": 0,
+            "retcode": 500
+          }
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "mid_001"
+      },
+      "fake": [
+        {
+          "url": "/lyric/fcgi-bin/fcg_query_lyric_new.fcg?songmid=mid_001",
+          "body": {
+            "code": 0
+          }
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.search",
+      "input": {
+        "text": "T"
+      },
+      "fake": [
+        {
+          "url": "&w=T",
+          "body": {
+            "code": 500
+          }
+        }
+      ],
+      "error": "server"
+    }
+  ]
+}

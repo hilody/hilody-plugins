@@ -15,9 +15,6 @@ function execute(input) {
     var cacheKey = id ? ("st:" + id) : "";
 
     function fail(message, kind) {
-        if (isFresh && cacheKey) {
-            cacheRemove(cacheKey);
-        }
         return Response.error(message, { kind: kind || ERROR_KIND.INVALID_RESPONSE });
     }
 
@@ -27,7 +24,9 @@ function execute(input) {
 
     // Cache check
     var nowMs = Date.now();
-    if (!isFresh) {
+    if (isFresh) {
+        cacheRemove(cacheKey);
+    } else {
         var cached = cacheGet(cacheKey);
         if (cached && cached.expiresAtMs) {
             if (cached.expiresAtMs - nowMs > 60000) {
@@ -45,7 +44,7 @@ function execute(input) {
     var streamUrl = data["128"] || "";
 
     if (streamUrl === "VIP" || data["320"] === "VIP" && !streamUrl) {
-        return fail("Bài hát yêu cầu tài khoản Zing VIP để phát", ERROR_KIND.AUTH);
+        return fail("Bài hát yêu cầu tài khoản Zing VIP để phát", ERROR_KIND.RESTRICTED);
     }
 
     if (!streamUrl || typeof streamUrl !== "string") {
@@ -53,10 +52,14 @@ function execute(input) {
     }
 
     // Extract expire timestamp from query e.g. authen=exp=1794122958~acl=...
+    nowMs = Date.now();
     var expiresAtMs = nowMs + 24 * 60 * 60 * 1000;
     var expMatch = streamUrl.match(/exp=(\d+)/);
     if (expMatch && expMatch[1]) {
         expiresAtMs = parseInt(expMatch[1], 10) * 1000;
+    }
+    if (expiresAtMs <= nowMs) {
+        return fail("Link phát ZingMP3 đã hết hạn", ERROR_KIND.UNAVAILABLE);
     }
 
     var result = {
@@ -73,8 +76,6 @@ function execute(input) {
     var ttlMs = Math.min(30 * 60 * 1000, expiresAtMs - nowMs - 60000);
     if (ttlMs > 0) {
         cacheSet(cacheKey, result, ttlMs);
-    } else if (isFresh) {
-        cacheRemove(cacheKey);
     }
 
     return Response.success(result);

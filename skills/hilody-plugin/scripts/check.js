@@ -28,14 +28,49 @@ const LIMITS = {
   icon: 64 * KIB,
   iconSide: 256,
 };
-const KINDS = {
-  lyrics: ['search', 'lyrics'],
-  translate: ['translate'],
-  'ai-translate': ['translate'],
-  streaming: ['search'], // without `stream` it is a view-only source
-  metadata: ['song'],
-  'ai-chat': ['chat'],
+// The limits shared by every reader, in code points, characters and milliseconds.
+const MAX_ID = 256;
+const MAX_LINK = 2048;
+const MAX_DURATION_MS = 24 * 60 * 60 * 1000;
+// A script named "role.verb" is the app's; a name without a dot is the plugin's own.
+const ROLE_SCRIPTS = {
+  music: ['search', 'stream', 'home', 'genre', 'album', 'artist', 'playlist', 'related', 'suggest', 'link', 'lyrics'],
+  lyrics: ['search', 'get'],
+  info: ['search'],
+  translate: ['lines'],
+  romanize: ['lines'],
+  chat: ['reply'],
 };
+const REQUIRED = {
+  music: ['music.search'], // without `music.stream` it is a view-only source
+  lyrics: ['lyrics.search', 'lyrics.get'],
+  info: ['info.search'],
+  translate: ['translate.lines'],
+  romanize: ['romanize.lines'],
+  chat: ['chat.reply'],
+};
+// The names scripts had before roles. As a plugin's own name one of them is almost
+// surely a script that was not renamed, which the app would never run.
+const OLD_NAMES = ['search', 'stream', 'lyrics', 'song', 'autocomplete', 'resolve', 'translate', 'romanize', 'chat', 'home', 'genre', 'album', 'playlist', 'artist', 'related'];
+// What `metadata.features` may ask of this app version: nothing yet.
+const KNOWN_FEATURES = [];
+
+const roleOf = (key) => key.slice(0, key.indexOf('.'));
+const isRoleScript = (key) => {
+  const verbs = ROLE_SCRIPTS[roleOf(key)];
+  return key.includes('.') && !!verbs && verbs.includes(key.slice(key.indexOf('.') + 1));
+};
+/** The roles of a package: only scripts the app knows give one. */
+const rolesOf = (keys) => [...new Set(keys.filter(isRoleScript).map(roleOf))].sort();
+
+/** The one place a package's kind comes from: its script names and `usesAi`. Null: this app cannot run it. */
+function pluginKindOf(keys, usesAi) {
+  const roles = rolesOf(keys).join('+');
+  if (roles === 'chat') return 'ai-chat';
+  if (roles === 'translate') return usesAi ? 'ai-translate' : 'translate';
+  if (usesAi) return roles === 'romanize+translate' ? 'ai-translate' : null;
+  return { music: 'streaming', lyrics: 'lyrics', info: 'metadata' }[roles] || null;
+}
 const TRANSLATE_LANGUAGES = [
   'vi', 'en', 'ja', 'ko', 'zh-Hans', 'zh-Hant', 'fr', 'de', 'es', 'it',
   'ru', 'pt', 'th', 'id', 'hi', 'ar', 'nl', 'sv', 'pl', 'tr', 'uk', 'cs',
@@ -43,13 +78,6 @@ const TRANSLATE_LANGUAGES = [
   'hy', 'eu', 'my', 'ka', 'is', 'mk', 'mi',
 ];
 const ROMANIZE_LANGUAGES = ['ja', 'zh', 'ko'];
-const SHARED_HOSTING = [
-  'workers.dev', 'pages.dev', 'github.io', 'gitlab.io', 'netlify.app',
-  'vercel.app', 'herokuapp.com', 'appspot.com', 'web.app', 'firebaseapp.com',
-  'cloudfront.net', 'azurewebsites.net', 'blogspot.com', 'onrender.com',
-  'fly.dev', 'glitch.me', 's3.amazonaws.com', 'blob.core.windows.net',
-  'ngrok.io', 'ngrok-free.app', 'trycloudflare.com', 'googleusercontent.com',
-];
 const LOCAL_SUFFIXES = [
   '.localhost', '.local', '.internal', '.lan', '.home.arpa', '.localdomain',
   '.invalid', '.example', '.onion', '.corp', '.home', '.intranet',
@@ -130,12 +158,6 @@ function publicHostProblem(host) {
   return null;
 }
 
-function wildcardDenied(base) {
-  const l = base.split('.');
-  const registry = l.length === 2 && /^(co|com|net|org|gov|edu|ac|or|ne|go)$/.test(l[0]) && /^[a-z]{2}$/.test(l[1]);
-  return registry || SHARED_HOSTING.some((d) => base === d || base.endsWith(`.${d}`));
-}
-
 // HTTP is decided on resolved addresses. Node's BlockList also matches
 // IPv4-mapped IPv6 addresses against the IPv4 subnets, but not NAT64 ones.
 const local = new net.BlockList();
@@ -197,50 +219,54 @@ function parseUrl([value, scheme, authority, rest]) {
 }
 
 function mediaUrl(value, artwork = false) {
-  if (artwork && (typeof value !== 'string' || value.length > 2000 || !/^[\x21-\x7e]+$/.test(value))) return null;
+  if (artwork && (typeof value !== 'string' || value.length > MAX_LINK || !/^[\x21-\x7e]+$/.test(value))) return null;
   const u = networkUrl(value);
   return u && (u.protocol === 'https:' || localHost(u.hostname)) ? u : null;
 }
 
 function webPageFits(value) {
-  if (typeof value !== 'string' || value.length > 2000 || value.includes('\\')) return false;
+  if (typeof value !== 'string' || value.length > MAX_LINK || value.includes('\\')) return false;
   const authority = /^https:\/\/([^/?#]+)/i.exec(value)?.[1].toLowerCase();
   return !!authority && !publicHostProblem(authority);
 }
 
-function readHosts(value, kind) {
-  const place = 'metadata.hosts';
-  if (!Array.isArray(value) || value.length > 20) refuse(place, 'must list at most 20 host names');
-  const hosts = [...new Set(value.map((item) => {
-    if (typeof item !== 'string') refuse(place, 'every entry must be a string');
-    return trim(item).toLowerCase();
-  }))];
-  const wildcards = new Set();
-  for (const entry of hosts) {
-    const wild = entry.startsWith('*.');
-    const base = wild ? entry.slice(2) : entry;
-    const problem = base.includes('*') ? 'a * may only be a leading *. label' : publicHostProblem(base);
-    if (problem) refuse(place, `"${entry}": ${problem}`);
-    if (!wild) continue;
-    if (kind !== 'streaming') refuse(place, `"${entry}": only streaming plugins may use wildcard hosts`);
-    if (wildcardDenied(base)) refuse(place, `"${entry}": wildcard over shared hosting or a country registry`);
-    wildcards.add(entry);
-    if (wildcards.size > 10) refuse(place, 'at most 10 wildcard hosts');
-  }
-  return hosts;
-}
-
-function readScripts(value, kind) {
+function readScripts(value) {
   if (!isObject(value) || Object.keys(value).length > 50) refuse('script', 'must be an object with at most 50 entries');
   for (const [key, file] of Object.entries(value)) {
     if (!/^[A-Za-z0-9_.-]{1,64}$/.test(key) || typeof file !== 'string' || !/^[A-Za-z0-9_.-]{1,100}\.js$/.test(file)) {
       refuse(`script.${key}`, 'key is letters, digits, _ . - (64 at most), value is a file name ending in .js');
     }
   }
-  for (const key of KINDS[kind]) {
-    if (!has(value, key)) refuse(`script.${key}`, `a ${kind} plugin needs this script`);
+  if (!Object.keys(value).some((key) => key.includes('.'))) {
+    refuse('script', `no "role.verb" name such as "music.search" (roles: ${Object.keys(ROLE_SCRIPTS).join(', ')})`);
   }
   return value;
+}
+
+function readKind(scripts, usesAi) {
+  const keys = Object.keys(scripts);
+  const kind = pluginKindOf(keys, usesAi);
+  if (!kind) {
+    const roles = rolesOf(keys);
+    refuse('script', roles.length
+      ? `needs a newer Hilody: it cannot run ${roles.join(' with ')}${usesAi ? ' with "usesAi"' : ''}`
+      : 'needs a newer Hilody: no script has a role and verb this version knows');
+  }
+  for (const key of rolesOf(keys).flatMap((role) => REQUIRED[role])) {
+    if (!has(scripts, key)) refuse(`script.${key}`, `a plugin with this role needs this script`);
+  }
+  return kind;
+}
+
+/** Read before every other field: a package for a newer app may hold anything else. */
+function readFeatures(value) {
+  if (value === null) return;
+  const place = 'metadata.features';
+  if (!Array.isArray(value) || value.length > 8 || value.some((name) => typeof name !== 'string' || runes(name) < 1 || runes(name) > 40)) {
+    refuse(place, 'must list at most 8 names of 1 to 40 characters');
+  }
+  const unknown = value.find((name) => !KNOWN_FEATURES.includes(name));
+  if (unknown !== undefined) refuse(place, `needs a newer Hilody: this version has no "${unknown}"`);
 }
 
 function readTranslateBlock(value, block, allowed) {
@@ -456,11 +482,14 @@ function readConfig(value) {
   return Object.entries(value).map(([key, raw]) => readField(key, raw));
 }
 
-/** Reads the text of a plugin.json the way the app does. Throws `Refused` at the first problem. */
-function parseManifest(text) {
+/**
+ * Reads the text of a plugin.json the way the app does. Throws `Refused` at the
+ * first problem. `upgrade` rewrites the parsed JSON first (for the repository's tests).
+ */
+function parseManifest(text, upgrade = (root) => root) {
   let root;
   try {
-    root = parseJson(text.startsWith('\uFEFF') ? text.slice(1) : text);
+    root = upgrade(parseJson(text.startsWith('\uFEFF') ? text.slice(1) : text));
   } catch (e) {
     refuse('plugin.json', `is not valid JSON (${e.message})`);
   }
@@ -470,12 +499,10 @@ function parseManifest(text) {
   const apiVersion = get(metadata, 'apiVersion');
   if (!isInt(apiVersion) || apiVersion < 1) refuse('metadata.apiVersion', 'must be the whole number 1');
   if (apiVersion > 1) refuse('metadata.apiVersion', 'the app only understands 1');
-  const kind = get(metadata, 'type');
-  if (typeof kind !== 'string' || !has(KINDS, kind)) refuse('metadata.type', `must be one of: ${Object.keys(KINDS).join(', ')}`);
+  readFeatures(get(metadata, 'features'));
   readText(get(metadata, 'name'), 'metadata.name', { min: 1, max: 80 });
   const version = get(metadata, 'version');
   if (!isInt(version) || version < 1 || version > 1000000) refuse('metadata.version', 'must be a whole number 1 to 1000000');
-  const hosts = has(metadata, 'hosts') ? readHosts(metadata.hosts, kind) : [];
   if (has(metadata, 'webPage') && !webPageFits(metadata.webPage)) {
     refuse('metadata.webPage', 'expected an https URL on a public DNS name without user info or a port');
   }
@@ -490,10 +517,14 @@ function parseManifest(text) {
       refuse('metadata.regexp', 'is not a valid regular expression');
     }
   }
-  const scripts = readScripts(get(root, 'script'), kind);
+  const usesAiRaw = readBool(metadata, 'usesAi', 'metadata');
+  const scripts = readScripts(get(root, 'script'));
+  const kind = readKind(scripts, usesAiRaw);
+  // A chat always sends to an AI, declared or not.
+  const usesAi = usesAiRaw || kind === 'ai-chat';
   const lyrics = get(root, 'lyrics');
   if (lyrics !== null) {
-    if (!(kind === 'lyrics' || (kind === 'streaming' && has(scripts, 'lyrics')))) refuse('lyrics', 'only lyrics plugins, or streaming plugins with a lyrics script');
+    if (!(has(scripts, 'lyrics.get') || has(scripts, 'music.lyrics'))) refuse('lyrics', 'only with a "lyrics.get" or "music.lyrics" script');
     if (!isObject(lyrics)) refuse('lyrics', 'must be an object');
     readBool(lyrics, 'romanized', 'lyrics');
     readBool(lyrics, 'synced', 'lyrics');
@@ -505,14 +536,13 @@ function parseManifest(text) {
   if (romanize !== null) {
     if (kind !== 'ai-translate') refuse('romanize', 'only ai-translate plugins may romanize');
     if (!isObject(romanize)) refuse('romanize', 'must be an object');
-    if (!has(scripts, 'romanize')) refuse('script.romanize', 'the "romanize" block needs this script');
+    if (!has(scripts, 'romanize.lines')) refuse('script.romanize.lines', 'the "romanize" block needs this script');
     readBool(romanize, 'ruby', 'romanize');
     readTranslateBlock(romanize, 'romanize', ROMANIZE_LANGUAGES);
   }
   const chatBlock = get(root, 'chat');
   if (kind !== 'ai-chat' && chatBlock !== null) refuse('chat', 'only ai-chat plugins have a "chat" block');
   const chat = kind === 'ai-chat' ? readChat(chatBlock) : null;
-  if (kind === 'metadata' && get(root, 'config') !== null) refuse('config', 'a metadata plugin may not have settings');
   const config = readConfig(get(root, 'config'));
   const find = (key) => config.find((f) => f.key === key);
   const single = (f) => f && f.mode === 'select' && f.format === 'single' && (f.options.length > 0 || f.custom);
@@ -531,7 +561,7 @@ function parseManifest(text) {
       if (!key || !key.required || (key.mode !== 'input' && key.mode !== 'list')) refuse('chat.keyField', 'must name a required input or list field');
     }
   }
-  return { kind, hosts, scripts, config, regexp, root, metadata };
+  return { kind, usesAi, scripts, config, regexp, root, metadata };
 }
 
 // ----------------------------------------------------------------- package
@@ -776,7 +806,7 @@ function lex(source) {
 }
 
 // Names a script may expect from a browser or Node which the app's engine lacks.
-const MISSING = /(?<![.\w$])(require|setTimeout|setInterval|XMLHttpRequest|WebSocket|eval|Function|URL|URLSearchParams|TextEncoder|TextDecoder|Intl|Buffer|process|structuredClone|cacheStorage|Headers|AbortController)(?![\w$])/g;
+const MISSING = /(?<![.\w$])(require|setTimeout|setInterval|XMLHttpRequest|WebSocket|eval|Function|URL|URLSearchParams|TextEncoder|TextDecoder|Intl|Buffer|process|structuredClone|Headers|AbortController)(?![\w$])/g;
 
 /** Whether the code declares `word` itself (or asks with typeof before it uses it). */
 function declares(bare, word) {
@@ -908,10 +938,32 @@ function checkScripts({ manifest, scripts }, error, warn) {
     if (!read.has(key) && !(dynamicRead && literals.has(key))) warn(`config.${key}`, 'is declared but no script reads it');
   }
   if (manifest.kind === 'streaming') {
-    if (!has(manifest.scripts, 'stream')) warn('script.stream', 'is missing: the app takes this as a view-only source, which plays nothing');
-    const resolve = has(manifest.scripts, 'resolve');
-    if (manifest.regexp !== null && !resolve) warn('metadata.regexp', 'does nothing without a "resolve" script');
-    if (manifest.regexp === null && resolve) warn('script.resolve', 'is never called without metadata.regexp');
+    if (!has(manifest.scripts, 'music.stream')) warn('script.music.stream', 'is missing: the app takes this as a view-only source, which plays nothing');
+    const link = has(manifest.scripts, 'music.link');
+    if (manifest.regexp !== null && !link) warn('metadata.regexp', 'does nothing without a "music.link" script');
+    if (manifest.regexp === null && link) warn('script.music.link', 'is never called without metadata.regexp');
+  }
+}
+
+/** What the app accepts and then ignores, which a plugin never means to write. */
+function checkContract({ manifest }, error, warn) {
+  const { root, metadata, scripts } = manifest;
+  const roles = rolesOf(Object.keys(scripts));
+  for (const key of Object.keys(scripts)) {
+    if (isRoleScript(key)) continue;
+    if (!key.includes('.')) {
+      if (OLD_NAMES.includes(key)) error(`script.${key}`, 'is an old script name: the app never runs it, use the "role.verb" name');
+    } else if (has(ROLE_SCRIPTS, roleOf(key))) {
+      error(`script.${key}`, `Hilody has no such script (${roleOf(key)}.${ROLE_SCRIPTS[roleOf(key)].join(`, ${roleOf(key)}.`)}); a name of your own takes no dot`);
+    } else {
+      warn(`script.${key}`, 'this Hilody does not know the role and ignores the script');
+    }
+  }
+  if (roles.includes('chat') && get(metadata, 'usesAi') !== true) error('metadata.usesAi', 'must be true: a chat sends what the user writes to an AI');
+  if (get(root, 'translate') !== null && !has(scripts, 'translate.lines')) error('translate', 'does nothing without a "translate.lines" script');
+  if (has(scripts, 'romanize.lines') && get(root, 'romanize') === null) warn('script.romanize.lines', 'is never called without the "romanize" block');
+  for (const key of ['type', 'hosts']) {
+    if (has(metadata, key)) warn(`metadata.${key}`, 'is from the old contract and ignored: remove it');
   }
 }
 
@@ -925,6 +977,7 @@ function check(target) {
     const dropped = [];
     const pkg = readPackage(target, dropped);
     for (const [place, what] of dropped) warn(place, what);
+    checkContract(pkg, error, warn);
     checkScripts(pkg, error, warn);
   } catch (e) {
     if (e instanceof Refused) error(e.place, e.message);
@@ -936,7 +989,7 @@ function check(target) {
 }
 
 module.exports = {
-  check, parseManifest, readPackage, valueFits, localAddress, localHost, networkUrl, mediaUrl, webPageFits, publicHostProblem, urlFits, cleanText, lex, Refused, Dbl,
+  check, parseManifest, readPackage, valueFits, localAddress, localHost, networkUrl, mediaUrl, webPageFits, publicHostProblem, urlFits, cleanText, lex, Refused, Dbl, MAX_ID, MAX_LINK, MAX_DURATION_MS, pluginKindOf, isRoleScript,
 };
 
 if (require.main === module) {

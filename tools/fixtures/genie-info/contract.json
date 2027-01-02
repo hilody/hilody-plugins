@@ -1,0 +1,99 @@
+{
+  "cases": [
+    {
+      "script": "info.search",
+      "input": {
+        "title": "Dear my crazy soulmate",
+        "artist": "아이유"
+      },
+      "fake": [
+        {
+          "body": "<table class=\"list-wrap\"><tr class=\"list\" songid=\"116789224\"><td><img src=\"//image.genie.co.kr/Y/album.JPG\"/>\n<a class=\"title ellipsis\" onclick=\"fnPlaySong('116789224;','1');\"><span class=\"icon icon-title\">TITLE</span> Dear my crazy soulmate</a>\n<a class=\"artist ellipsis\" onclick=\"fnViewArtist('67872918');\">아이유 (<span>IU</span>)</a>\n<a class=\"albumtitle ellipsis\" onclick=\"fnViewAlbumLayer('88135998');\">이 별로부터</a></td></tr><tr class=\"list\" songid=\"116789224\"><td><img src=\"//image.genie.co.kr/Y/album.JPG\"/>\n<a class=\"title ellipsis\" onclick=\"fnPlaySong('116789224;','1');\"><span class=\"icon icon-title\">TITLE</span> Dear my crazy soulmate</a>\n<a class=\"artist ellipsis\" onclick=\"fnViewArtist('67872918');\">아이유 (<span>IU</span>)</a>\n<a class=\"albumtitle ellipsis\" onclick=\"fnViewAlbumLayer('88135998');\">이 별로부터</a></td></tr></table>",
+          "url": "/search/searchMain?query=Dear%20my%20crazy%20soulmate%20%EC%95%84%EC%9D%B4%EC%9C%A0"
+        },
+        {
+          "body": "<span><img alt=\"재생시간\" /></span> <span class=\"value\">02:36</span>",
+          "url": "/detail/songInfo?xgnm=116789224"
+        },
+        {
+          "body": "<span><img alt=\"발매일\" /></span><span class=\"value\">2026.09.10</span><table class=\"list-wrap\"><tr class=\"list\" songid=\"116789224\"><td><img src=\"//image.genie.co.kr/Y/album.JPG\"/>\n<a class=\"title ellipsis\" onclick=\"fnPlaySong('116789224;','1');\"><span class=\"icon icon-title\">TITLE</span> Dear my crazy soulmate</a>\n<a class=\"artist ellipsis\" onclick=\"fnViewArtist('67872918');\">아이유 (<span>IU</span>)</a>\n<a class=\"albumtitle ellipsis\" onclick=\"fnViewAlbumLayer('88135998');\">이 별로부터</a></td></tr><tr class=\"list\" songid=\"116789224\"><td><img src=\"//image.genie.co.kr/Y/album.JPG\"/>\n<a class=\"title ellipsis\" onclick=\"fnPlaySong('116789224;','1');\"><span class=\"icon icon-title\">TITLE</span> Dear my crazy soulmate</a>\n<a class=\"artist ellipsis\" onclick=\"fnViewArtist('67872918');\">아이유 (<span>IU</span>)</a>\n<a class=\"albumtitle ellipsis\" onclick=\"fnViewAlbumLayer('88135998');\">이 별로부터</a></td></tr></table>",
+          "url": "/detail/albumInfo?axnm=88135998"
+        }
+      ]
+    },
+    {
+      "script": "info.search",
+      "input": {
+        "title": "Dear my crazy soulmate",
+        "artist": "아이유"
+      },
+      "fake": [
+        {
+          "url": "/search/searchMain?query=Dear%20my%20crazy%20soulmate%20%EC%95%84%EC%9D%B4%EC%9C%A0",
+          "status": 429,
+          "body": "<html>"
+        }
+      ],
+      "error": "rateLimited"
+    },
+    {
+      "script": "info.search",
+      "input": {
+        "title": "Dear my crazy soulmate",
+        "artist": "아이유"
+      },
+      "fake": [
+        {
+          "url": "/search/searchMain?query=Dear%20my%20crazy%20soulmate%20%EC%95%84%EC%9D%B4%EC%9C%A0",
+          "status": 500,
+          "body": "<html>"
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "info.search",
+      "input": {
+        "title": "Dear my crazy soulmate",
+        "artist": "아이유"
+      },
+      "fake": [
+        {
+          "url": "/search/searchMain?query=Dear%20my%20crazy%20soulmate%20%EC%95%84%EC%9D%B4%EC%9C%A0",
+          "status": 200,
+          "body": "<html>"
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "info.search",
+      "input": {
+        "title": "Dear my crazy soulmate",
+        "artist": "아이유"
+      },
+      "fake": [
+        {
+          "url": "/search/searchMain?query=Dear%20my%20crazy%20soulmate%20%EC%95%84%EC%9D%B4%EC%9C%A0",
+          "status": 403,
+          "body": "<html>"
+        }
+      ],
+      "error": "unavailable"
+    },
+    {
+      "script": "info.search",
+      "input": {
+        "title": "Dear my crazy soulmate",
+        "artist": "아이유"
+      },
+      "fake": [
+        {
+          "url": "/search/searchMain?query=Dear%20my%20crazy%20soulmate%20%EC%95%84%EC%9D%B4%EC%9C%A0",
+          "error": "network"
+        }
+      ],
+      "error": "network"
+    }
+  ]
+}

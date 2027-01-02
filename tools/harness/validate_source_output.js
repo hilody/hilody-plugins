@@ -24,28 +24,25 @@
 const fs = require('fs');
 const path = require('path');
 const { runScript } = require('./source_harness');
+const scriptRunner = require('./script_runner');
+// The rules of the contract come from the skill's two tools; what is only this
+// repository's (subtitles, artist text, genres, paging) is below.
+const {
+  ERROR_KINDS, albumShapeProblem, pageShapeProblem, moreShapeProblem, detailShapeProblem,
+} = require('../../skills/hilody-plugin/scripts/run');
+const { mediaUrl, MAX_ID: MAX_ID_RUNES, MAX_DURATION_MS } = require('../../skills/hilody-plugin/scripts/check');
 
 const SRC_ROOT = path.join(__dirname, '..', '..', 'src');
 
-// Mirrors lib/src/online/domain/contract/declared_scripts.dart
-const FIXED_SCRIPTS = [
-  'search',
-  'stream',
-  'lyrics',
-  'autocomplete',
-  'home',
-  'genre',
-  'album',
-  'playlist',
-  'artist',
-  'related',
-  'resolve',
-];
 const SCRIPT_NAME = /^[A-Za-z0-9_.-]{1,64}$/;
+// The app's names in a manifest not yet on role.verb names.
+const OLD_SCRIPTS = ['search', 'stream', 'lyrics', 'autocomplete', 'home', 'genre', 'album', 'playlist',
+  'artist', 'related', 'resolve'];
+/** Such a manifest still sends the earlier answer forms. */
+const isOld = (manifest) => !Object.keys(manifest.script || {}).some((k) => k.includes('.'));
 
-// Mirrors lib/src/online/domain/contract/contract_limits.dart
+// As the app's readers count them.
 const MAX_PAGE_CARDS = 200;
-const MAX_ID_RUNES = 200;
 const MAX_TITLE_RUNES = 300;
 const MAX_SECTIONS = 20;
 const MAX_TABS = 20;
@@ -81,6 +78,7 @@ function readManifest(slug) {
   );
   const meta = manifest.metadata || {};
   activeSource = String(meta.name || manifest.name || '');
+  activeOld = isOld(manifest);
   return manifest;
 }
 
@@ -97,9 +95,9 @@ function resolveScript(manifest, name) {
     if (keys.length !== 1) return null;
     key = keys[0];
   }
-  if (FIXED_SCRIPTS.includes(key)) return null;
-  const fixedFiles = FIXED_SCRIPTS.map((k) => scripts[k]).filter(Boolean);
-  if (fixedFiles.includes(scripts[key])) return null;
+  // Names with a dot are the app's, and so are their files.
+  const apps = (k) => (isOld(manifest) ? OLD_SCRIPTS.includes(k) : k.includes('.'));
+  if (Object.keys(scripts).some((k) => apps(k) && scripts[k] === scripts[key])) return null;
   return key;
 }
 
@@ -180,10 +178,11 @@ function artistListProblem(card) {
   return null;
 }
 let activeSource = '';
-const { mediaUrl } = require('../../skills/hilody-plugin/scripts/check');
-// Sources whose upstream API genuinely omits creator/country on some records (the app falls back to "Không rõ nghệ sĩ").
-const MISSING_ARTIST_OPT_OUT = new Set(['archive-source']);
+// Sources where some records really have no creator (the app falls back to "Không rõ nghệ sĩ"):
+// upstream omits it, or the user's own files lack the tag.
+const MISSING_ARTIST_OPT_OUT = new Set(['archive-source', 'jellyfin']);
 let activeSlug = '';
+let activeOld = false;
 
 function artworkHostProblem(url) {
   return mediaUrl(url, true) ? null : 'invalid artworkUrl (printable ASCII, no user info, http only locally)';
@@ -229,8 +228,8 @@ function checkCard(card, where, problems) {
     if (hp) problems.push(`${where}: ${hp}`);
   }
   if (card.durationMs != null) {
-    const ok = Number.isInteger(card.durationMs) && card.durationMs > 0;
-    if (!ok) problems.push(`${where}: durationMs is not a positive integer (${card.durationMs})`);
+    const ok = Number.isInteger(card.durationMs) && card.durationMs > 0 && card.durationMs <= MAX_DURATION_MS;
+    if (!ok) problems.push(`${where}: durationMs is not a positive integer of 24 h at most (${card.durationMs})`);
   }
   if (card.plays != null) {
     const ok = Number.isInteger(card.plays) && card.plays >= 0;
@@ -245,7 +244,7 @@ function checkCard(card, where, problems) {
     }
   }
   const artist = typeof card.artist === 'string' ? card.artist.trim() : '';
-  if (isTrack && !artist && !MISSING_ARTIST_OPT_OUT.has(activeSlug)) {
+  if (isTrack && !artist && !MISSING_ARTIST_OPT_OUT.has(activeSlug || scriptRunner.lastSlug)) {
     problems.push(`${where}: track card missing artist`);
   }
   if (artist) {
@@ -254,15 +253,14 @@ function checkCard(card, where, problems) {
   }
   const lp = artistListProblem(card);
   if (lp) problems.push(`${where}: ${lp}`);
+  const album = !activeOld && albumShapeProblem(card);
+  if (album) problems.push(`${where}: ${album}`);
   if (card.subtitle != null) {
     const sub = typeof card.subtitle === 'string' ? card.subtitle.trim() : '';
-    const albumNames = [];
-    if (typeof card.album === 'string' && card.album.trim()) albumNames.push(card.album.trim());
-    if (Array.isArray(card.albums)) {
-      for (const a of card.albums) {
-        if (a && typeof a.title === 'string' && a.title.trim()) albumNames.push(a.title.trim());
-      }
-    }
+    // The old forms are reported below; their names are still compared with the subtitle.
+    const albumNames = [card.album, ...(Array.isArray(card.albums) ? card.albums : [])]
+      .map((a) => (typeof a === 'string' ? a : a && typeof a.title === 'string' ? a.title : '').trim())
+      .filter(Boolean);
     const albumDup = sub
       ? albumNames.find((a) => {
           const al = a.toLowerCase();
@@ -356,7 +354,8 @@ function checkFilters(filters, where, problems) {
 }
 
 /** One page object; returns the ids it shows. */
-function checkPage(page, inputNext, pageLabel, problems) {
+/** `detail` is set for the "sections" and "tracks" of a detail answer, which may hold both. */
+function checkPage(page, inputNext, pageLabel, problems, { detail = false } = {}) {
   if (!page || typeof page !== 'object' || Array.isArray(page)) {
     problems.push(`${pageLabel}: page must be an object`);
     return [];
@@ -366,6 +365,7 @@ function checkPage(page, inputNext, pageLabel, problems) {
   }
   const sections = page.sections;
   const items = page.items;
+  if (!detail && !activeOld && pageShapeProblem(page)) problems.push(`${pageLabel}: ${pageShapeProblem(page)}`);
   if (sections != null && !Array.isArray(sections)) {
     problems.push(`${pageLabel}: sections must be an array`);
     return [];
@@ -399,6 +399,8 @@ function checkPage(page, inputNext, pageLabel, problems) {
         problems.push(`${pageLabel} section ${i + 1}: no items (lazy sections are not checked here)`);
         continue;
       }
+      const more = !activeOld && moreShapeProblem(s.more);
+      if (more) problems.push(`${pageLabel} section ${i + 1}: ${more}`);
       const part = checkCardList(s.items, `${pageLabel} section ${i + 1}`, problems);
       ids.push(...part);
       count += part.length;
@@ -482,8 +484,7 @@ function validateHome(slug, opts = {}) {
 
 /**
  * Reads each tab for up to `pages` pages, carrying localStorage across calls
- * (the app keeps it per plugin) and without cacheStorage (the app has none),
- * and reports what the app would drop.
+ * (the app keeps it per plugin), and reports what the app would drop.
  */
 function validateTabs(slug, tabs, opts = {}) {
   const pages = opts.pages || 3;
@@ -509,7 +510,7 @@ function validateTabs(slug, tabs, opts = {}) {
         result = runScript(
           tab.script,
           next ? { input: tab.input, next } : { input: tab.input },
-          { pluginSlug: slug, deadlineSec, initialStorage: storage, disableCacheStorage: true },
+          { pluginSlug: slug, deadlineSec, initialStorage: storage},
         );
       } catch (err) {
         problems.push(`${label}: threw ${err.message}`);
@@ -572,7 +573,7 @@ function validateTabs(slug, tabs, opts = {}) {
           mRes = runScript(
             m.script,
             mNext ? { input: m.input, next: mNext } : { input: m.input },
-            { pluginSlug: slug, deadlineSec, disableCacheStorage: true },
+            { pluginSlug: slug, deadlineSec},
           ).result;
         } catch (err) {
           problems.push(`${mLabel}: threw ${err.message}`);
@@ -615,7 +616,7 @@ function validateDetail(slug, id, opts = {}) {
   const manifest = readManifest(slug);
   let page;
   try {
-    const run = runScript(script, { id }, { pluginSlug: slug, deadlineSec, disableCacheStorage: true });
+    const run = runScript(script, { id }, { pluginSlug: slug, deadlineSec});
     page = run.result;
   } catch (err) {
     return { problems: [`${script} threw: ${err.message}`], skipped: err.message };
@@ -624,7 +625,10 @@ function validateDetail(slug, id, opts = {}) {
     return { problems: [`${script} failed: ${page && page.message}`], data: null };
   }
   const data = page.data;
-  const header = data.info || data;
+  const shape = !activeOld && detailShapeProblem(data, null);
+  if (shape) problems.push(`${script}: ${shape}`);
+  // The earlier form may be flat: the header at the top, the list in "items".
+  const header = data.info || (activeOld ? data : {});
   const title = typeof header.title === 'string' ? header.title.trim() : '';
   if (!title || runes(title) > MAX_TITLE_RUNES) problems.push(`${script}: header title must be 1 to ${MAX_TITLE_RUNES} characters`);
   if (header.subtitle != null) {
@@ -640,7 +644,7 @@ function validateDetail(slug, id, opts = {}) {
     if (hp) problems.push(`${script}: ${hp}`);
   }
   if (typeof header.description === 'string' && runes(header.description) > 5000) problems.push(`${script}: description over 5000 characters (the app cuts it)`);
-  const ids = checkPage({ sections: data.sections || [], items: data.tracks ?? data.items }, null, script, problems);
+  const ids = checkPage({ sections: data.sections || [], items: data.tracks ?? (activeOld ? data.items : undefined) }, null, script, problems, { detail: true });
   if (!ids.length) problems.push(`${script}: no card`);
 
   const mores = [];
@@ -667,7 +671,7 @@ function validateDetail(slug, id, opts = {}) {
       const label = `${script} more "${m.title}" page ${p}`;
       let res;
       try {
-        res = runScript(m.script, next ? { input: m.input, next } : { input: m.input }, { pluginSlug: slug, deadlineSec, disableCacheStorage: true }).result;
+        res = runScript(m.script, next ? { input: m.input, next } : { input: m.input }, { pluginSlug: slug, deadlineSec}).result;
       } catch (err) {
         problems.push(`${label}: threw ${err.message}`);
         break;
@@ -746,7 +750,7 @@ function validateGenreHome(slug, opts = {}) {
   readManifest(slug);
   let run;
   try {
-    run = runScript('genre.js', {}, { pluginSlug: slug, deadlineSec: opts.deadlineSec || 40, disableCacheStorage: true });
+    run = runScript('genre.js', {}, { pluginSlug: slug, deadlineSec: opts.deadlineSec || 40});
   } catch (err) {
     return { genres: [], problems: [`genre.js threw: ${err.message}`], skipped: err.message };
   }
@@ -793,7 +797,6 @@ function validateSearch(slug, query, opts = {}) {
       deadlineSec,
       config: opts.config,
       initialStorage: opts.initialStorage,
-      disableCacheStorage: true,
     });
   } catch (err) {
     return { problems: [`search.js threw: ${err.message}`], skipped: err.message, data: null };
@@ -848,7 +851,6 @@ function validateSearchFilters(slug, query, opts = {}) {
           deadlineSec,
           config: opts.config,
           initialStorage: storage,
-          disableCacheStorage: true,
         });
       } catch (err) {
         problems.push(`${label}: threw ${err.message}`);
@@ -889,7 +891,6 @@ function validateSearchFilters(slug, query, opts = {}) {
 
 const LYRICS_MAX_BYTES = 1024 * 1024;
 const LYRICS_TYPES = ['lrc', 'txt'];
-const LYRICS_ERROR_KINDS = ['rateLimited', 'invalidResponse', 'server', 'auth', 'quota', 'unavailable', 'network', 'unsupported'];
 
 /** Check one lyrics script payload against the source-lyrics contract. */
 function checkLyricsResult(data, where, problems) {
@@ -939,10 +940,10 @@ function checkLyricsResult(data, where, problems) {
 function validateLyrics(slug, trackId, opts = {}) {
   const deadlineSec = opts.deadlineSec || 30;
   const manifest = readManifest(slug);
-  const scriptFile = manifest.script && manifest.script.lyrics;
+  const scriptFile = manifest.script && manifest.script[activeOld ? 'lyrics' : 'music.lyrics'];
   const problems = [];
   if (!scriptFile) {
-    problems.push(`${slug}: manifest.script.lyrics is not declared`);
+    problems.push(`${slug}: manifest script "music.lyrics" is not declared`);
     return { problems, result: null, data: null, skipped: null };
   }
   const label = `${slug} lyrics(${trackId})`;
@@ -953,7 +954,6 @@ function validateLyrics(slug, trackId, opts = {}) {
       deadlineSec,
       config: opts.config,
       initialStorage: opts.storage,
-      disableCacheStorage: opts.disableCacheStorage !== false,
     });
   } catch (err) {
     problems.push(`${label}: threw ${err.message}`);
@@ -967,7 +967,7 @@ function validateLyrics(slug, trackId, opts = {}) {
   }
   if (res.status !== 'ok') {
     const kind = res.opts && res.opts.kind;
-    if (kind && !LYRICS_ERROR_KINDS.includes(kind)) {
+    if (kind && !ERROR_KINDS.includes(kind)) {
       problems.push(`${label}: unknown error kind ${JSON.stringify(kind)}`);
     }
     problems.push(`${label}: error ${res.message} (kind ${kind || 'none'})`);

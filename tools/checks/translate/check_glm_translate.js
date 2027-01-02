@@ -40,16 +40,13 @@ function run(input, { replies, config = {} }) {
 let n = 0;
 const t = (name, f) => { try { f(); n++; } catch (e) { console.error('FAIL', name); throw e; } };
 
-t('manifest integrity, required fields, hosts, and icon', () => {
-  assert.strictEqual(manifest.metadata.type, 'ai-translate');
+t('manifest integrity, required fields, and icon', () => {
+  assert.strictEqual(manifest.metadata.usesAi, true);
   assert.strictEqual(manifest.metadata.apiVersion, 1);
   assert.strictEqual(manifest.metadata.name, 'GLM Translate');
-  assert.strictEqual(manifest.metadata.version, 3);
   assert.strictEqual(manifest.metadata.author, 'hilody');
-  assert.deepStrictEqual(manifest.metadata.hosts, ['api.z.ai', 'open.bigmodel.cn', 'chat.z.ai']);
   assert.strictEqual(manifest.metadata.webPage, 'https://chat.z.ai/');
-  for (const h of manifest.metadata.hosts) assert.ok(!h.includes('*'), 'no wildcard host');
-  assert.strictEqual(manifest.script.translate, 'translate.js');
+  assert.strictEqual(manifest.script['translate.lines'], 'translate.js');
 
   // Required 3 ai-translate tune fields
   assert.strictEqual(manifest.config.model.mode, 'select');

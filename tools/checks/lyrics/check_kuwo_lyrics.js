@@ -9,6 +9,16 @@ const commonCode = fs.readFileSync(path.join(DIR, 'src', 'common.js'), 'utf8');
 const searchCode = fs.readFileSync(path.join(DIR, 'src', 'search.js'), 'utf8');
 const lyricsCode = fs.readFileSync(path.join(DIR, 'src', 'lyrics.js'), 'utf8');
 
+// A bad call must never be cached as a song without lyrics.
+{
+  const get = new Function('load', 'Response', 'fetch', lyricsCode + '\nreturn execute;')(
+    () => {}, { error: (_, options) => options, success: () => assert.fail('unexpected success') },
+    () => assert.fail('invalid input reached fetch'));
+  for (const input of [undefined, null, '123', {}, { id: null }, { id: 123 }, { id: ['123'] }, { id: '' }, { id: ' ' }]) {
+    assert.strictEqual(get(input).kind, 'invalidResponse');
+  }
+}
+
 const Response = {
   success: (data) => ({ ok: data === undefined ? null : data }),
   error: (message, options) => ({ error: String(message), ...(options || {}) }),
@@ -37,13 +47,16 @@ const t = (name, f) => {
   }
 };
 
-t('plugin manifest structure and hosts', () => {
+t('a song without lyrics returns success(null)', () => {
+  const mod = loadModule(lyricsCode, { fetch: () => mockResponse(200, { code: 200, data: { lrclist: [] } }) });
+  assert.deepStrictEqual(mod.execute({ id: '228908' }), { ok: null });
+});
+
+t('plugin manifest structure', () => {
   assert.strictEqual(manifest.metadata.name, 'Kuwo Music');
-  assert.strictEqual(manifest.metadata.type, 'lyrics');
-  assert.ok(manifest.metadata.hosts.includes('search.kuwo.cn'));
-  assert.ok(manifest.metadata.hosts.includes('kuwo.cn'));
-  assert.strictEqual(manifest.script.search, 'search.js');
-  assert.strictEqual(manifest.script.lyrics, 'lyrics.js');
+  assert.strictEqual(manifest.metadata.usesAi, undefined);
+  assert.strictEqual(manifest.script['lyrics.search'], 'search.js');
+  assert.strictEqual(manifest.script['lyrics.get'], 'lyrics.js');
 });
 
 t('formatLrcTime converts seconds float to [mm:ss.xx]', () => {
@@ -96,7 +109,7 @@ t('lyrics.js converts lrclist into synced LRC and strips opening credits', () =>
     },
   });
   const mod = loadModule(lyricsCode, { fetch });
-  const res = mod.execute('228908');
+  const res = mod.execute({ id: '228908' });
 
   assert.strictEqual(res.ok.type, 'lrc');
   assert.ok(!res.ok.data.includes('词：米果'));
@@ -119,16 +132,16 @@ t('lyrics.js detects instrumental tracks', () => {
     },
   });
   const mod = loadModule(lyricsCode, { fetch });
-  const res = mod.execute('999');
+  const res = mod.execute({ id: '999' });
   assert.deepStrictEqual(res.ok, { instrumental: true });
 });
 
-t('lyrics.js rejects non-200 API code as invalidResponse, never null', () => {
+t('lyrics.js rejects non-200 API code as server, never null', () => {
   const fetch = () => mockResponse(200, { code: -1, msg: 'blocked', data: null });
   const mod = loadModule(lyricsCode, { fetch });
-  const res = mod.execute('228908');
+  const res = mod.execute({ id: '228908' });
   assert.ok(res.error, 'expected error for code !== 200');
-  assert.strictEqual(res.kind, 'invalidResponse');
+  assert.strictEqual(res.kind, 'server');
 });
 
 t('decodeHtml decodes &nbsp; and does not double-decode &amp;lt;', () => {

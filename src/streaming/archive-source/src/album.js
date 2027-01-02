@@ -35,13 +35,13 @@ function execute(input) {
     var items = trackCards(parsed.identifier, files, artists, artworkUrl);
 
     var result = {
-        kind: "album",
-        id: parsed.identifier,
-        title: title,
-        artist: artist,
-        artists: artists,
-        artworkUrl: artworkUrl,
-        items: items
+        info: {
+            title: title,
+            artist: artist,
+            artists: artists,
+            artworkUrl: artworkUrl
+        },
+        tracks: items
     };
 
     cacheSet(cacheKey, result, 300000);

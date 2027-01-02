@@ -1,16 +1,14 @@
 {
   "metadata": {
     "apiVersion": 1,
-    "type": "translate",
     "name": "Template Translate Provider",
     "version": 1,
-    "hosts": ["api.example.com"],
     "languages": ["*"],
     "author": "Your Name",
     "description": "Translates lyrics line by line with the translation API of api.example.com."
   },
   "script": {
-    "translate": "translate.js"
+    "translate.lines": "translate.js"
   },
   "translate": {
     "languages": ["vi", "en", "ja", "ko", "zh-Hans", "zh-Hant", "fr", "de", "es"],

@@ -113,13 +113,34 @@ function parseRows(html) {
 function search(query) {
   var result = searchPage(query);
   if (result.error) return result;
-  var tracks = parseRows(result.data);
-  if (!tracks.length && !/검색\s*결과가\s*없습니다/.test(plainMessage(result.data))) return failure('invalidResponse');
+  // Only search pages mix results with unrelated song recommendations.
+  var html = result.data.replace(/<!--[\s\S]*?-->|<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, '');
+  if (/<title\b[^>]*>\s*(?:access denied|just a moment|blocked)|verify (?:that )?you are human|cf-chl-/i.test(html)) {
+    return failure('invalidResponse');
+  }
+  var table = songTable(html);
+  var tracks = table ? parseRows(table) : [];
+  if (!tracks.length) {
+    var message = table || html.replace(/<table\b[^>]*>[\s\S]*?<\/table>/gi, '');
+    if (!/검색\s*결과가\s*없습니다/.test(message.replace(/<[^>]+>/g, ' '))) return failure('invalidResponse');
+  }
   return { data: tracks };
 }
 
-function plainMessage(html) {
-  return html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '').replace(/<[^>]+>/g, ' ');
+function songTable(html) {
+  var tags = /<table\b[^>]*>|<\/table\s*>/gi;
+  var start = -1;
+  var tag;
+  while ((tag = tags.exec(html))) {
+    if (tag[0][1] === '/') {
+      if (start >= 0) return html.slice(start, tags.lastIndex);
+    } else {
+      // A new table also ends an unterminated one. Never consume its rows.
+      var classes = match(tag[0], /\sclass\s*=\s*["']([^"']*)["']/i);
+      start = /(?:^|\s)list-wrap(?:\s|$)/i.test(classes) ? tag.index : -1;
+    }
+  }
+  return '';
 }
 
 var SITE = 'https://www.genie.co.kr';
@@ -133,12 +154,7 @@ function identify(tag) {
 }
 
 function searchPage(query) {
-  var page = request(SITE + '/search/searchMain', { query: query }, true);
-  if (page.error) return page;
-  // Additional tables can contain unrelated recommendations.
-  var songs = match(page.data, /(<table\b[^>]*class="list-wrap"[^>]*>[\s\S]*?<\/table>)/i);
-  if (songs) page.data = songs;
-  return page;
+  return request(SITE + '/search/searchMain', { query: query }, true);
 }
 
 function enrich(track) {

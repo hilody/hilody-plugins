@@ -21,6 +21,12 @@ function execute(input) {
   if (got.failure) return got.failure;
 
   var html = got.text || '';
+  if (/verify (?:that )?you are human|just a moment\.\.\.|cf-chl-|<title>\s*access denied/i.test(html)) return Response.error('Blocked by the lyrics service', { kind: 'server' });
+  if (got.notFound) return Response.success([]);
+  if (!/<[a-z][^>]*>/i.test(html) ||
+      (!html.replace(/<[^>]+>/g, '').trim() && !/list-group/i.test(html))) {
+    return Response.error('Missing search results', { kind: 'invalidResponse' });
+  }
   return Response.success(parseResults(html));
 }
 

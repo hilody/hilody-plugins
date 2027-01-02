@@ -70,14 +70,11 @@ const wellFormedStr = (s) => s.toWellFormed() === s;
 {
   const m = JSON.parse(fs.readFileSync(path.join(DIR, 'plugin.json'), 'utf8'));
   assert.strictEqual(m.metadata.apiVersion, 1);
-  assert.strictEqual(m.metadata.type, 'ai-chat');
+  assert.strictEqual(m.metadata.usesAi, true);
   assert.strictEqual(m.metadata.name, 'GLM Chat');
-  assert.strictEqual(m.metadata.version, 2);
   assert.strictEqual(m.metadata.author, 'hilody');
-  assert.deepStrictEqual(m.metadata.hosts, ['api.z.ai', 'open.bigmodel.cn', 'chat.z.ai']);
   assert.strictEqual(m.metadata.webPage, 'https://chat.z.ai/');
-  for (const host of m.metadata.hosts) assert.ok(!host.includes('*'), 'no wildcard host');
-  assert.strictEqual(m.script.chat, 'chat.js');
+  assert.strictEqual(m.script['chat.reply'], 'chat.js');
   assert.strictEqual(m.chat.keyField, 'apiKeys');
   assert.strictEqual(m.chat.idleTimeoutSec, 90);
   assert.deepStrictEqual(m.chat.models.map((x) => x.id), [
@@ -184,6 +181,7 @@ const wellFormedStr = (s) => s.toWellFormed() === s;
   const am = r2.requests[0].body.messages.find((m) => m.role === 'assistant');
   assert.strictEqual(am.reasoning_content, 'Need to search the user library.');
   const tm = r2.requests[0].body.messages.find((m) => m.role === 'tool');
+  assert.strictEqual(am.tool_calls[0].id, 'call_glm_1');
   assert.strictEqual(tm.tool_call_id, 'call_glm_1');
   assert.strictEqual(tm.content, 'Error: not found');
 

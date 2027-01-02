@@ -1,21 +1,14 @@
 {
   "metadata": {
     "apiVersion": 1,
-    "type": "ai-chat",
+    "usesAi": true,
     "name": "OpenAI-compatible",
-    "version": 4,
-    "hosts": [
-      "api.openai.com",
-      "api.deepseek.com",
-      "openrouter.ai",
-      "api.groq.com",
-      "generativelanguage.googleapis.com"
-    ],
+    "version": 5,
     "author": "hilody",
     "description": "Chat with OpenAI, DeepSeek, OpenRouter, Groq, Gemini (OpenAI endpoint) or any other OpenAI-compatible server. Pick the provider first, then add your API key. Tool calls are supported; provider-side search and code tools are never used."
   },
   "script": {
-    "chat": "chat.js"
+    "chat.reply": "chat.js"
   },
   "chat": {
     "custom": {

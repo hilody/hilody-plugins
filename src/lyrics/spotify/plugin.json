@@ -1,23 +1,16 @@
 {
   "metadata": {
     "apiVersion": 1,
-    "type": "lyrics",
     "name": "Spotify",
-    "version": 12,
-    "hosts": [
-      "open.spotify.com",
-      "api-partner.spotify.com",
-      "spclient.wg.spotify.com",
-      "raw.githubusercontent.com"
-    ],
+    "version": 13,
     "webPage": "https://open.spotify.com/",
     "languages": ["*"],
     "author": "hilody",
     "description": "Finds synced (LRC) lyrics at Spotify (open.spotify.com) through its web player API. Needs a Spotify account: the one signed in inside Hilody, or an sp_dc cookie in the plugin settings."
   },
   "script": {
-    "search": "search.js",
-    "lyrics": "lyrics.js"
+    "lyrics.search": "search.js",
+    "lyrics.get": "lyrics.js"
   },
   "config": {
     "spDc": {

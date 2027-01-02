@@ -1,16 +1,10 @@
 {
   "metadata": {
     "name": "Koemimi",
-    "author": "Hilody Contributors",
-    "version": 2,
+    "author": "hilody",
+    "version": 3,
     "apiVersion": 1,
-    "type": "streaming",
     "description": "Voice & ASMR audio streaming from Koemimi (koemimi.com) with rankings, genres, tags, creator profiles, related clips, and direct M4A playback.",
-    "hosts": [
-      "koemimi.com",
-      "www.koemimi.com",
-      "audio.koemimi.com"
-    ],
     "regexp": "^https?:\\/\\/(?:www\\.)?koemimi\\.com\\/(?:(?:en|ja|ko|zh|zh-hant)\\/)?(?:c|u)\\/[A-Za-z0-9_-]+",
     "webPage": "https://koemimi.com/",
     "languages": [
@@ -21,14 +15,14 @@
     ]
   },
   "script": {
-    "home": "home.js",
+    "music.home": "home.js",
     "tab": "tab.js",
-    "genre": "genre.js",
-    "search": "search.js",
-    "artist": "artist.js",
-    "related": "related.js",
-    "stream": "stream.js",
-    "resolve": "resolve.js"
+    "music.genre": "genre.js",
+    "music.search": "search.js",
+    "music.artist": "artist.js",
+    "music.related": "related.js",
+    "music.stream": "stream.js",
+    "music.link": "resolve.js"
   },
   "config": {
     "voice_lang": {

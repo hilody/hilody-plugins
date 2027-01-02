@@ -1,0 +1,263 @@
+{
+  "cases": [
+    {
+      "script": "music.home",
+      "input": {}
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "example"
+      },
+      "fake": [
+        {
+          "url": "/search/song/index.htm?q=example",
+          "status": 403
+        }
+      ],
+      "error": "unavailable"
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "example"
+      },
+      "fake": [
+        {
+          "url": "/search/song/index.htm?q=example",
+          "status": 500
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "example"
+      },
+      "fake": [
+        {
+          "url": "/search/song/index.htm?q=example",
+          "status": 429
+        }
+      ],
+      "error": "rateLimited"
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "example"
+      },
+      "fake": [
+        {
+          "url": "/search/song/index.htm?q=example",
+          "body": "<html>blocked</html>"
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "now"
+      },
+      "fake": [
+        {
+          "url": "/chart/index.htm",
+          "body": "<table class=\"list-wrap\"><tr><td><a href=\"javascript:melon.play.playSong('26020103',603052340);\">Dear my crazy soulmate</a>\n<a href=\"javascript:melon.link.goArtistDetail('261143');\">아이유</a>\n<a href=\"javascript:melon.link.goArtistDetail('261143');\">아이유</a>\n<a href=\"javascript:melon.link.goAlbumDetail('14535765');\">이&nbsp;별로부터</a></td></tr><tr><td><a href=\"javascript:melon.play.playSong('26020103',603052340);\">Dear my crazy soulmate</a>\n<a href=\"javascript:melon.link.goArtistDetail('261143');\">아이유</a>\n<a href=\"javascript:melon.link.goArtistDetail('261143');\">아이유</a>\n<a href=\"javascript:melon.link.goAlbumDetail('14535765');\">이&nbsp;별로부터</a></td></tr></table>"
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "day"
+      },
+      "fake": [
+        {
+          "url": "/chart/day/index.htm",
+          "body": "<table class=\"list-wrap\"><tr><td><a href=\"javascript:melon.play.playSong('26020103',603052340);\">Dear my crazy soulmate</a>\n<a href=\"javascript:melon.link.goArtistDetail('261143');\">아이유</a>\n<a href=\"javascript:melon.link.goArtistDetail('261143');\">아이유</a>\n<a href=\"javascript:melon.link.goAlbumDetail('14535765');\">이&nbsp;별로부터</a></td></tr><tr><td><a href=\"javascript:melon.play.playSong('26020103',603052340);\">Dear my crazy soulmate</a>\n<a href=\"javascript:melon.link.goArtistDetail('261143');\">아이유</a>\n<a href=\"javascript:melon.link.goArtistDetail('261143');\">아이유</a>\n<a href=\"javascript:melon.link.goAlbumDetail('14535765');\">이&nbsp;별로부터</a></td></tr></table>"
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "week"
+      },
+      "fake": [
+        {
+          "url": "/chart/week/index.htm",
+          "body": "<table class=\"list-wrap\"><tr><td><a href=\"javascript:melon.play.playSong('26020103',603052340);\">Dear my crazy soulmate</a>\n<a href=\"javascript:melon.link.goArtistDetail('261143');\">아이유</a>\n<a href=\"javascript:melon.link.goArtistDetail('261143');\">아이유</a>\n<a href=\"javascript:melon.link.goAlbumDetail('14535765');\">이&nbsp;별로부터</a></td></tr><tr><td><a href=\"javascript:melon.play.playSong('26020103',603052340);\">Dear my crazy soulmate</a>\n<a href=\"javascript:melon.link.goArtistDetail('261143');\">아이유</a>\n<a href=\"javascript:melon.link.goArtistDetail('261143');\">아이유</a>\n<a href=\"javascript:melon.link.goAlbumDetail('14535765');\">이&nbsp;별로부터</a></td></tr></table>"
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "example",
+        "filter": "artist"
+      },
+      "fake": [
+        {
+          "url": "/search/song/index.htm?q=example",
+          "body": "<table class=\"list-wrap\"><tr><td><a href=\"javascript:melon.play.playSong('26020103',603052340);\">Dear my crazy soulmate</a>\n<a href=\"javascript:melon.link.goArtistDetail('261143');\">아이유</a>\n<a href=\"javascript:melon.link.goArtistDetail('261143');\">아이유</a>\n<a href=\"javascript:melon.link.goAlbumDetail('14535765');\">이&nbsp;별로부터</a></td></tr><tr><td><a href=\"javascript:melon.play.playSong('26020103',603052340);\">Dear my crazy soulmate</a>\n<a href=\"javascript:melon.link.goArtistDetail('261143');\">아이유</a>\n<a href=\"javascript:melon.link.goArtistDetail('261143');\">아이유</a>\n<a href=\"javascript:melon.link.goAlbumDetail('14535765');\">이&nbsp;별로부터</a></td></tr></table>"
+        }
+      ]
+    },
+    {
+      "script": "music.artist",
+      "input": {
+        "id": "261143"
+      },
+      "fake": [
+        {
+          "url": "/artist/song.htm?artistId=261143",
+          "body": "<meta property=\"og:title\" content=\"아이유\"/><table class=\"list-wrap\"><tr><td><a href=\"javascript:melon.play.playSong('26020103',603052340);\">Dear my crazy soulmate</a>\n<a href=\"javascript:melon.link.goArtistDetail('261143');\">아이유</a>\n<a href=\"javascript:melon.link.goArtistDetail('261143');\">아이유</a>\n<a href=\"javascript:melon.link.goAlbumDetail('14535765');\">이&nbsp;별로부터</a></td></tr><tr><td><a href=\"javascript:melon.play.playSong('26020103',603052340);\">Dear my crazy soulmate</a>\n<a href=\"javascript:melon.link.goArtistDetail('261143');\">아이유</a>\n<a href=\"javascript:melon.link.goArtistDetail('261143');\">아이유</a>\n<a href=\"javascript:melon.link.goAlbumDetail('14535765');\">이&nbsp;별로부터</a></td></tr></table>"
+        }
+      ]
+    },
+    {
+      "script": "music.album",
+      "input": {
+        "id": "14535765"
+      },
+      "fake": [
+        {
+          "url": "/album/detail.htm?albumId=14535765",
+          "body": "<div class=\"song_name\"><strong>앨범명</strong>이 별로부터</div><table class=\"list-wrap\"><tr><td><a href=\"javascript:melon.play.playSong('26020103',603052340);\">Dear my crazy soulmate</a>\n<a href=\"javascript:melon.link.goArtistDetail('261143');\">아이유</a>\n<a href=\"javascript:melon.link.goArtistDetail('261143');\">아이유</a>\n<a href=\"javascript:melon.link.goAlbumDetail('14535765');\">이&nbsp;별로부터</a></td></tr><tr><td><a href=\"javascript:melon.play.playSong('26020103',603052340);\">Dear my crazy soulmate</a>\n<a href=\"javascript:melon.link.goArtistDetail('261143');\">아이유</a>\n<a href=\"javascript:melon.link.goArtistDetail('261143');\">아이유</a>\n<a href=\"javascript:melon.link.goAlbumDetail('14535765');\">이&nbsp;별로부터</a></td></tr></table>"
+        },
+        {
+          "url": "/m6/v1/album/song/list.json?albumId=14535765",
+          "body": {
+            "response": {
+              "RESULTCODE": "0",
+              "CDLIST": [
+                {
+                  "SONGLIST": [
+                    {
+                      "ALBUMID": "14535765",
+                      "SONGID": "603052340",
+                      "PLAYTIME": "156"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "example"
+      },
+      "fake": [
+        {
+          "url": "/search/song/index.htm?q=example",
+          "body": "<table class=\"list-wrap\"><tr><td><a href=\"javascript:melon.play.playSong('26020103',603052340);\">Dear my crazy soulmate</a>\n<a href=\"javascript:melon.link.goArtistDetail('261143');\">아이유</a>\n<a href=\"javascript:melon.link.goArtistDetail('261143');\">아이유</a>\n<a href=\"javascript:melon.link.goAlbumDetail('14535765');\">이&nbsp;별로부터</a></td></tr><tr><td><a href=\"javascript:melon.play.playSong('26020103',603052340);\">Dear my crazy soulmate</a>\n<a href=\"javascript:melon.link.goArtistDetail('261143');\">아이유</a>\n<a href=\"javascript:melon.link.goArtistDetail('261143');\">아이유</a>\n<a href=\"javascript:melon.link.goAlbumDetail('14535765');\">이&nbsp;별로부터</a></td></tr></table>"
+        },
+        {
+          "url": "/m6/v1/song/info.json?songId=603052340",
+          "body": {
+            "response": {
+              "RESULTCODE": "0",
+              "SONGINFO": {
+                "SONGID": "603052340",
+                "PLAYTIME": "156"
+              },
+              "ALBUMINFO": {
+                "ALBUMID": "14535765",
+                "ISSUEDATE": "2026.09.10",
+                "ALBUMIMGLARGE": "https://cdnimg.melon.co.kr/cm2/cover.jpg"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "example",
+        "filter": "track"
+      },
+      "fake": [
+        {
+          "url": "/search/song/index.htm?q=example",
+          "body": "<table class=\"list-wrap\"><tr><td><a href=\"javascript:melon.play.playSong('26020103',603052340);\">Dear my crazy soulmate</a>\n<a href=\"javascript:melon.link.goArtistDetail('261143');\">아이유</a>\n<a href=\"javascript:melon.link.goArtistDetail('261143');\">아이유</a>\n<a href=\"javascript:melon.link.goAlbumDetail('14535765');\">이&nbsp;별로부터</a></td></tr><tr><td><a href=\"javascript:melon.play.playSong('26020103',603052340);\">Dear my crazy soulmate</a>\n<a href=\"javascript:melon.link.goArtistDetail('261143');\">아이유</a>\n<a href=\"javascript:melon.link.goArtistDetail('261143');\">아이유</a>\n<a href=\"javascript:melon.link.goAlbumDetail('14535765');\">이&nbsp;별로부터</a></td></tr></table>"
+        },
+        {
+          "url": "/m6/v1/song/info.json?songId=603052340",
+          "body": {
+            "response": {
+              "RESULTCODE": "0",
+              "SONGINFO": {
+                "SONGID": "603052340",
+                "PLAYTIME": "156"
+              },
+              "ALBUMINFO": {
+                "ALBUMID": "14535765",
+                "ISSUEDATE": "2026.09.10",
+                "ALBUMIMGLARGE": "https://cdnimg.melon.co.kr/cm2/cover.jpg"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "example",
+        "filter": "album"
+      },
+      "fake": [
+        {
+          "url": "/search/song/index.htm?q=example",
+          "body": "<table class=\"list-wrap\"><tr><td><a href=\"javascript:melon.play.playSong('26020103',603052340);\">Dear my crazy soulmate</a>\n<a href=\"javascript:melon.link.goArtistDetail('261143');\">아이유</a>\n<a href=\"javascript:melon.link.goArtistDetail('261143');\">아이유</a>\n<a href=\"javascript:melon.link.goAlbumDetail('14535765');\">이&nbsp;별로부터</a></td></tr><tr><td><a href=\"javascript:melon.play.playSong('26020103',603052340);\">Dear my crazy soulmate</a>\n<a href=\"javascript:melon.link.goArtistDetail('261143');\">아이유</a>\n<a href=\"javascript:melon.link.goArtistDetail('261143');\">아이유</a>\n<a href=\"javascript:melon.link.goAlbumDetail('14535765');\">이&nbsp;별로부터</a></td></tr></table>"
+        },
+        {
+          "url": "/m6/v1/song/info.json?songId=603052340",
+          "body": {
+            "response": {
+              "RESULTCODE": "0",
+              "SONGINFO": {
+                "SONGID": "603052340",
+                "PLAYTIME": "156"
+              },
+              "ALBUMINFO": {
+                "ALBUMID": "14535765",
+                "ISSUEDATE": "2026.09.10",
+                "ALBUMIMGLARGE": "https://cdnimg.melon.co.kr/cm2/cover.jpg"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "bad"
+      },
+      "config": null,
+      "error": "unsupported"
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "example"
+      },
+      "fake": [
+        {
+          "error": true,
+          "url": "/search/song/index.htm?q=example"
+        }
+      ],
+      "config": null,
+      "error": "network"
+    }
+  ]
+}

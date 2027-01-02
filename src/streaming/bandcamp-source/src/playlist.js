@@ -50,7 +50,7 @@ function execute(input) {
             id: bandcampTrackId(pageUrl, t.id),
             title: tTitle,
             artist: artistName,
-            artists: [{ id: "", title: artistName }],
+            artists: [{ title: artistName }],
             artworkUrl: artworkUrl,
             webUrl: tUrl
         };
@@ -59,12 +59,12 @@ function execute(input) {
     }
 
     var result = {
-        kind: "playlist",
-        id: encodeBandcampId(pageUrl),
-        title: title,
-        artist: artistName,
-        artworkUrl: artworkUrl,
-        items: items
+        info: {
+            title: title,
+            artist: artistName,
+            artworkUrl: artworkUrl
+        },
+        tracks: items
     };
 
     cacheSet(cacheKey, result, 300000);

@@ -1,6 +1,7 @@
 load("common.js");
 
 function execute(input) {
+    startRequests();
     input = input || {};
     var id = extractTrackId(input.id || "");
     if (!id) {

@@ -28,7 +28,7 @@ function execute(input) {
   filters.forEach(function (f) {
     var items = groups[f.kind].slice(0, 50);
     if (items.length) sections.push({ title: f.title, layout: f.kind === 'track' ? 'list' : 'shelf',
-      items: items, more: { filter: f.input } });
+      items: items });
   });
   return Response.success({ filters: filters, sections: sections });
 }

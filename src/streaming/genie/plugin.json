@@ -1,14 +1,9 @@
 {
   "metadata": {
     "apiVersion": 1,
-    "type": "streaming",
     "name": "Genie",
-    "author": "Hilody Contributors",
-    "version": 3,
-    "hosts": [
-      "www.genie.co.kr",
-      "image.genie.co.kr"
-    ],
+    "author": "hilody",
+    "version": 4,
     "webPage": "https://www.genie.co.kr/",
     "languages": [
       "*"
@@ -16,10 +11,10 @@
     "description": "Browse-only preview of Genie search, charts, albums and artists."
   },
   "script": {
-    "search": "search.js",
-    "home": "home.js",
+    "music.search": "search.js",
+    "music.home": "home.js",
     "tab": "tab.js",
-    "album": "album.js",
-    "artist": "artist.js"
+    "music.album": "album.js",
+    "music.artist": "artist.js"
   }
 }

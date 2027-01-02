@@ -73,16 +73,19 @@ function usesAppSession() {
   return localConfig.getItem('webSession') === true;
 }
 
+var SPOTIFY_DETAILS = 'Vào Kho plugin > Đã cài > Spotify > Chi tiết. ';
+
 function signInError() {
-  return Response.error('Chưa đăng nhập Spotify trong Hilody. Mở trang plugin Spotify, bấm "Mở trong app" rồi đăng nhập, hoặc tắt "Dùng tài khoản đã đăng nhập" để dùng cookie sp_dc.', {
-    kind: 'auth'
-  });
+  return Response.error('Chưa đăng nhập Spotify trong Hilody. ' + SPOTIFY_DETAILS +
+    'Chọn "Mở trong app" để đăng nhập, hoặc tắt "Dùng tài khoản đã đăng nhập" ' +
+    'rồi nhập cookie sp_dc trong mục "Cài đặt của plugin".', { kind: 'auth' });
 }
 
 function missingSpDcError() {
-  return Response.error('Vui lòng nhập cookie sp_dc trong cài đặt plugin Spotify (Cài đặt > Nguồn lời bài hát > Spotify)', {
-    kind: 'auth'
-  });
+  return Response.error(SPOTIFY_DETAILS + 'Nếu có công tắc, hãy bật "Dùng tài khoản đã đăng nhập". ' +
+    'Nếu chưa đăng nhập, chọn "Mở trong app" để đăng nhập Spotify. ' +
+    'Nếu không có công tắc hoặc công tắc đang tắt, hãy nhập sp_dc trong mục "Cài đặt của plugin".',
+    { kind: 'auth' });
 }
 
 function getSpotifyToken(forceRefresh) {

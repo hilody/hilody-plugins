@@ -1,0 +1,218 @@
+{
+  "cases": [
+    {
+      "script": "music.home",
+      "input": {}
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "example"
+      },
+      "fake": [
+        {
+          "url": "/search/searchMain?query=example",
+          "status": 403
+        }
+      ],
+      "error": "unavailable"
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "example"
+      },
+      "fake": [
+        {
+          "url": "/search/searchMain?query=example",
+          "status": 500
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "example"
+      },
+      "fake": [
+        {
+          "url": "/search/searchMain?query=example",
+          "status": 429
+        }
+      ],
+      "error": "rateLimited"
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "example"
+      },
+      "fake": [
+        {
+          "url": "/search/searchMain?query=example",
+          "body": "<html>blocked</html>"
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "now"
+      },
+      "fake": [
+        {
+          "url": "/chart/top200?ditc=D&rtm=Y&pg=1",
+          "body": "<table class=\"list-wrap\"><tr class=\"list\" songid=\"116789224\"><td><img src=\"//image.genie.co.kr/Y/album.JPG\"/>\n<a class=\"title ellipsis\" onclick=\"fnPlaySong('116789224;','1');\"><span class=\"icon icon-title\">TITLE</span> Dear my crazy soulmate</a>\n<a class=\"artist ellipsis\" onclick=\"fnViewArtist('67872918');\">아이유 (<span>IU</span>)</a>\n<a class=\"albumtitle ellipsis\" onclick=\"fnViewAlbumLayer('88135998');\">이 별로부터</a></td></tr><tr class=\"list\" songid=\"116789224\"><td><img src=\"//image.genie.co.kr/Y/album.JPG\"/>\n<a class=\"title ellipsis\" onclick=\"fnPlaySong('116789224;','1');\"><span class=\"icon icon-title\">TITLE</span> Dear my crazy soulmate</a>\n<a class=\"artist ellipsis\" onclick=\"fnViewArtist('67872918');\">아이유 (<span>IU</span>)</a>\n<a class=\"albumtitle ellipsis\" onclick=\"fnViewAlbumLayer('88135998');\">이 별로부터</a></td></tr></table>"
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "day"
+      },
+      "fake": [
+        {
+          "url": "/chart/top200?ditc=D&rtm=N&pg=1",
+          "body": "<table class=\"list-wrap\"><tr class=\"list\" songid=\"116789224\"><td><img src=\"//image.genie.co.kr/Y/album.JPG\"/>\n<a class=\"title ellipsis\" onclick=\"fnPlaySong('116789224;','1');\"><span class=\"icon icon-title\">TITLE</span> Dear my crazy soulmate</a>\n<a class=\"artist ellipsis\" onclick=\"fnViewArtist('67872918');\">아이유 (<span>IU</span>)</a>\n<a class=\"albumtitle ellipsis\" onclick=\"fnViewAlbumLayer('88135998');\">이 별로부터</a></td></tr><tr class=\"list\" songid=\"116789224\"><td><img src=\"//image.genie.co.kr/Y/album.JPG\"/>\n<a class=\"title ellipsis\" onclick=\"fnPlaySong('116789224;','1');\"><span class=\"icon icon-title\">TITLE</span> Dear my crazy soulmate</a>\n<a class=\"artist ellipsis\" onclick=\"fnViewArtist('67872918');\">아이유 (<span>IU</span>)</a>\n<a class=\"albumtitle ellipsis\" onclick=\"fnViewAlbumLayer('88135998');\">이 별로부터</a></td></tr></table>"
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "week"
+      },
+      "fake": [
+        {
+          "url": "/chart/top200?ditc=W&rtm=N&pg=1",
+          "body": "<table class=\"list-wrap\"><tr class=\"list\" songid=\"116789224\"><td><img src=\"//image.genie.co.kr/Y/album.JPG\"/>\n<a class=\"title ellipsis\" onclick=\"fnPlaySong('116789224;','1');\"><span class=\"icon icon-title\">TITLE</span> Dear my crazy soulmate</a>\n<a class=\"artist ellipsis\" onclick=\"fnViewArtist('67872918');\">아이유 (<span>IU</span>)</a>\n<a class=\"albumtitle ellipsis\" onclick=\"fnViewAlbumLayer('88135998');\">이 별로부터</a></td></tr><tr class=\"list\" songid=\"116789224\"><td><img src=\"//image.genie.co.kr/Y/album.JPG\"/>\n<a class=\"title ellipsis\" onclick=\"fnPlaySong('116789224;','1');\"><span class=\"icon icon-title\">TITLE</span> Dear my crazy soulmate</a>\n<a class=\"artist ellipsis\" onclick=\"fnViewArtist('67872918');\">아이유 (<span>IU</span>)</a>\n<a class=\"albumtitle ellipsis\" onclick=\"fnViewAlbumLayer('88135998');\">이 별로부터</a></td></tr></table>"
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "day",
+        "next": "2"
+      },
+      "fake": [
+        {
+          "url": "/chart/top200?ditc=D&rtm=N&pg=2",
+          "body": "<table class=\"list-wrap\"><tr class=\"list\" songid=\"116789224\"><td><img src=\"//image.genie.co.kr/Y/album.JPG\"/>\n<a class=\"title ellipsis\" onclick=\"fnPlaySong('116789224;','1');\"><span class=\"icon icon-title\">TITLE</span> Dear my crazy soulmate</a>\n<a class=\"artist ellipsis\" onclick=\"fnViewArtist('67872918');\">아이유 (<span>IU</span>)</a>\n<a class=\"albumtitle ellipsis\" onclick=\"fnViewAlbumLayer('88135998');\">이 별로부터</a></td></tr><tr class=\"list\" songid=\"116789224\"><td><img src=\"//image.genie.co.kr/Y/album.JPG\"/>\n<a class=\"title ellipsis\" onclick=\"fnPlaySong('116789224;','1');\"><span class=\"icon icon-title\">TITLE</span> Dear my crazy soulmate</a>\n<a class=\"artist ellipsis\" onclick=\"fnViewArtist('67872918');\">아이유 (<span>IU</span>)</a>\n<a class=\"albumtitle ellipsis\" onclick=\"fnViewAlbumLayer('88135998');\">이 별로부터</a></td></tr></table>"
+        }
+      ]
+    },
+    {
+      "script": "music.artist",
+      "input": {
+        "id": "67872918"
+      },
+      "fake": [
+        {
+          "url": "/detail/artistInfo?xxnm=67872918",
+          "body": "<h2 class=\"name\">아이유</h2><table class=\"list-wrap\"><tr class=\"list\" songid=\"116789224\"><td><img src=\"//image.genie.co.kr/Y/album.JPG\"/>\n<a class=\"title ellipsis\" onclick=\"fnPlaySong('116789224;','1');\"><span class=\"icon icon-title\">TITLE</span> Dear my crazy soulmate</a>\n<a class=\"artist ellipsis\" onclick=\"fnViewArtist('67872918');\">아이유 (<span>IU</span>)</a>\n<a class=\"albumtitle ellipsis\" onclick=\"fnViewAlbumLayer('88135998');\">이 별로부터</a></td></tr><tr class=\"list\" songid=\"116789224\"><td><img src=\"//image.genie.co.kr/Y/album.JPG\"/>\n<a class=\"title ellipsis\" onclick=\"fnPlaySong('116789224;','1');\"><span class=\"icon icon-title\">TITLE</span> Dear my crazy soulmate</a>\n<a class=\"artist ellipsis\" onclick=\"fnViewArtist('67872918');\">아이유 (<span>IU</span>)</a>\n<a class=\"albumtitle ellipsis\" onclick=\"fnViewAlbumLayer('88135998');\">이 별로부터</a></td></tr></table>"
+        }
+      ]
+    },
+    {
+      "script": "music.album",
+      "input": {
+        "id": "88135998"
+      },
+      "fake": [
+        {
+          "url": "/detail/albumInfo?axnm=88135998",
+          "body": "<h2 class=\"name\">이 별로부터</h2><table class=\"list-wrap\"><tr class=\"list\" songid=\"116789224\"><td><img src=\"//image.genie.co.kr/Y/album.JPG\"/>\n<a class=\"title ellipsis\" onclick=\"fnPlaySong('116789224;','1');\"><span class=\"icon icon-title\">TITLE</span> Dear my crazy soulmate</a>\n<a class=\"artist ellipsis\" onclick=\"fnViewArtist('67872918');\">아이유 (<span>IU</span>)</a>\n<a class=\"albumtitle ellipsis\" onclick=\"fnViewAlbumLayer('88135998');\">이 별로부터</a></td></tr><tr class=\"list\" songid=\"116789224\"><td><img src=\"//image.genie.co.kr/Y/album.JPG\"/>\n<a class=\"title ellipsis\" onclick=\"fnPlaySong('116789224;','1');\"><span class=\"icon icon-title\">TITLE</span> Dear my crazy soulmate</a>\n<a class=\"artist ellipsis\" onclick=\"fnViewArtist('67872918');\">아이유 (<span>IU</span>)</a>\n<a class=\"albumtitle ellipsis\" onclick=\"fnViewAlbumLayer('88135998');\">이 별로부터</a></td></tr></table>"
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "example",
+        "filter": "artist"
+      },
+      "fake": [
+        {
+          "url": "/search/searchMain?query=example",
+          "body": "<table class=\"list-wrap\"><tr class=\"list\" songid=\"116789224\"><td><img src=\"//image.genie.co.kr/Y/album.JPG\"/>\n<a class=\"title ellipsis\" onclick=\"fnPlaySong('116789224;','1');\"><span class=\"icon icon-title\">TITLE</span> Dear my crazy soulmate</a>\n<a class=\"artist ellipsis\" onclick=\"fnViewArtist('67872918');\">아이유 (<span>IU</span>)</a>\n<a class=\"albumtitle ellipsis\" onclick=\"fnViewAlbumLayer('88135998');\">이 별로부터</a></td></tr><tr class=\"list\" songid=\"116789224\"><td><img src=\"//image.genie.co.kr/Y/album.JPG\"/>\n<a class=\"title ellipsis\" onclick=\"fnPlaySong('116789224;','1');\"><span class=\"icon icon-title\">TITLE</span> Dear my crazy soulmate</a>\n<a class=\"artist ellipsis\" onclick=\"fnViewArtist('67872918');\">아이유 (<span>IU</span>)</a>\n<a class=\"albumtitle ellipsis\" onclick=\"fnViewAlbumLayer('88135998');\">이 별로부터</a></td></tr></table><table class=\"recommend\"><tr class=\"list\" songid=\"999\"><td><img src=\"//image.genie.co.kr/Y/album.JPG\"/>\n<a class=\"title ellipsis\" onclick=\"fnPlaySong('999;','1');\"><span class=\"icon icon-title\">TITLE</span> Dear my crazy soulmate</a>\n<a class=\"artist ellipsis\" onclick=\"fnViewArtist('67872918');\">아이유 (<span>IU</span>)</a>\n<a class=\"albumtitle ellipsis\" onclick=\"fnViewAlbumLayer('88135998');\">이 별로부터</a></td></tr></table>"
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "example"
+      },
+      "fake": [
+        {
+          "url": "/search/searchMain?query=example",
+          "body": "<table class=\"list-wrap\"><tr class=\"list\" songid=\"116789224\"><td><img src=\"//image.genie.co.kr/Y/album.JPG\"/>\n<a class=\"title ellipsis\" onclick=\"fnPlaySong('116789224;','1');\"><span class=\"icon icon-title\">TITLE</span> Dear my crazy soulmate</a>\n<a class=\"artist ellipsis\" onclick=\"fnViewArtist('67872918');\">아이유 (<span>IU</span>)</a>\n<a class=\"albumtitle ellipsis\" onclick=\"fnViewAlbumLayer('88135998');\">이 별로부터</a></td></tr><tr class=\"list\" songid=\"116789224\"><td><img src=\"//image.genie.co.kr/Y/album.JPG\"/>\n<a class=\"title ellipsis\" onclick=\"fnPlaySong('116789224;','1');\"><span class=\"icon icon-title\">TITLE</span> Dear my crazy soulmate</a>\n<a class=\"artist ellipsis\" onclick=\"fnViewArtist('67872918');\">아이유 (<span>IU</span>)</a>\n<a class=\"albumtitle ellipsis\" onclick=\"fnViewAlbumLayer('88135998');\">이 별로부터</a></td></tr></table><table class=\"recommend\"><tr class=\"list\" songid=\"999\"><td><img src=\"//image.genie.co.kr/Y/album.JPG\"/>\n<a class=\"title ellipsis\" onclick=\"fnPlaySong('999;','1');\"><span class=\"icon icon-title\">TITLE</span> Dear my crazy soulmate</a>\n<a class=\"artist ellipsis\" onclick=\"fnViewArtist('67872918');\">아이유 (<span>IU</span>)</a>\n<a class=\"albumtitle ellipsis\" onclick=\"fnViewAlbumLayer('88135998');\">이 별로부터</a></td></tr></table>"
+        },
+        {
+          "url": "/detail/songInfo?xgnm=116789224",
+          "body": "<span><img alt=\"재생시간\" /></span> <span class=\"value\">02:36</span>"
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "example",
+        "filter": "track"
+      },
+      "fake": [
+        {
+          "url": "/search/searchMain?query=example",
+          "body": "<table class=\"list-wrap\"><tr class=\"list\" songid=\"116789224\"><td><img src=\"//image.genie.co.kr/Y/album.JPG\"/>\n<a class=\"title ellipsis\" onclick=\"fnPlaySong('116789224;','1');\"><span class=\"icon icon-title\">TITLE</span> Dear my crazy soulmate</a>\n<a class=\"artist ellipsis\" onclick=\"fnViewArtist('67872918');\">아이유 (<span>IU</span>)</a>\n<a class=\"albumtitle ellipsis\" onclick=\"fnViewAlbumLayer('88135998');\">이 별로부터</a></td></tr><tr class=\"list\" songid=\"116789224\"><td><img src=\"//image.genie.co.kr/Y/album.JPG\"/>\n<a class=\"title ellipsis\" onclick=\"fnPlaySong('116789224;','1');\"><span class=\"icon icon-title\">TITLE</span> Dear my crazy soulmate</a>\n<a class=\"artist ellipsis\" onclick=\"fnViewArtist('67872918');\">아이유 (<span>IU</span>)</a>\n<a class=\"albumtitle ellipsis\" onclick=\"fnViewAlbumLayer('88135998');\">이 별로부터</a></td></tr></table><table class=\"recommend\"><tr class=\"list\" songid=\"999\"><td><img src=\"//image.genie.co.kr/Y/album.JPG\"/>\n<a class=\"title ellipsis\" onclick=\"fnPlaySong('999;','1');\"><span class=\"icon icon-title\">TITLE</span> Dear my crazy soulmate</a>\n<a class=\"artist ellipsis\" onclick=\"fnViewArtist('67872918');\">아이유 (<span>IU</span>)</a>\n<a class=\"albumtitle ellipsis\" onclick=\"fnViewAlbumLayer('88135998');\">이 별로부터</a></td></tr></table>"
+        },
+        {
+          "url": "/detail/songInfo?xgnm=116789224",
+          "body": "<span><img alt=\"재생시간\" /></span> <span class=\"value\">02:36</span>"
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "example",
+        "filter": "album"
+      },
+      "fake": [
+        {
+          "url": "/search/searchMain?query=example",
+          "body": "<table class=\"list-wrap\"><tr class=\"list\" songid=\"116789224\"><td><img src=\"//image.genie.co.kr/Y/album.JPG\"/>\n<a class=\"title ellipsis\" onclick=\"fnPlaySong('116789224;','1');\"><span class=\"icon icon-title\">TITLE</span> Dear my crazy soulmate</a>\n<a class=\"artist ellipsis\" onclick=\"fnViewArtist('67872918');\">아이유 (<span>IU</span>)</a>\n<a class=\"albumtitle ellipsis\" onclick=\"fnViewAlbumLayer('88135998');\">이 별로부터</a></td></tr><tr class=\"list\" songid=\"116789224\"><td><img src=\"//image.genie.co.kr/Y/album.JPG\"/>\n<a class=\"title ellipsis\" onclick=\"fnPlaySong('116789224;','1');\"><span class=\"icon icon-title\">TITLE</span> Dear my crazy soulmate</a>\n<a class=\"artist ellipsis\" onclick=\"fnViewArtist('67872918');\">아이유 (<span>IU</span>)</a>\n<a class=\"albumtitle ellipsis\" onclick=\"fnViewAlbumLayer('88135998');\">이 별로부터</a></td></tr></table><table class=\"recommend\"><tr class=\"list\" songid=\"999\"><td><img src=\"//image.genie.co.kr/Y/album.JPG\"/>\n<a class=\"title ellipsis\" onclick=\"fnPlaySong('999;','1');\"><span class=\"icon icon-title\">TITLE</span> Dear my crazy soulmate</a>\n<a class=\"artist ellipsis\" onclick=\"fnViewArtist('67872918');\">아이유 (<span>IU</span>)</a>\n<a class=\"albumtitle ellipsis\" onclick=\"fnViewAlbumLayer('88135998');\">이 별로부터</a></td></tr></table>"
+        },
+        {
+          "url": "/detail/songInfo?xgnm=116789224",
+          "body": "<span><img alt=\"재생시간\" /></span> <span class=\"value\">02:36</span>"
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "bad"
+      },
+      "config": null,
+      "error": "unsupported"
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "example"
+      },
+      "fake": [
+        {
+          "error": true,
+          "url": "/search/searchMain?query=example"
+        }
+      ],
+      "config": null,
+      "error": "network"
+    }
+  ]
+}

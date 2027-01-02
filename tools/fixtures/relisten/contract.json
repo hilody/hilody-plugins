@@ -1,0 +1,682 @@
+{
+  "cases": [
+    {
+      "script": "music.home",
+      "input": {}
+    },
+    {
+      "script": "music.genre",
+      "input": {}
+    },
+    {
+      "script": "music.link",
+      "input": {
+        "url": "https://example.com/not-relisten"
+      },
+      "error": "unavailable"
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "a",
+        "filter": "artists"
+      },
+      "fake": [
+        {
+          "url": "/api/v2/search?q=a",
+          "body": {
+            "Artists": [
+              {
+                "slug": "gd",
+                "name": "GD"
+              }
+            ],
+            "Shows": [
+              {
+                "display_date": "1977-05-08",
+                "slim_artist": {
+                  "slug": "gd"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "a",
+        "filter": "shows"
+      },
+      "fake": [
+        {
+          "url": "/api/v2/search?q=a",
+          "body": {
+            "Artists": [
+              {
+                "slug": "gd",
+                "name": "GD"
+              }
+            ],
+            "Shows": [
+              {
+                "display_date": "1977-05-08",
+                "slim_artist": {
+                  "slug": "gd"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "today"
+      },
+      "fake": [
+        {
+          "body": [
+            {
+              "display_date": "1977-05-08",
+              "artist": {
+                "slug": "gd",
+                "name": "GD"
+              },
+              "slim_artist": {
+                "slug": "gd",
+                "name": "GD"
+              },
+              "sources": [
+                {
+                  "id": 7,
+                  "artist": {
+                    "slug": "gd",
+                    "name": "GD"
+                  },
+                  "display_date": "1977-05-08",
+                  "sets": [
+                    {
+                      "tracks": [
+                        {
+                          "id": 123,
+                          "title": "Rain",
+                          "slug": "rain",
+                          "mp3_url": "https://archive.org/download/band/rain.mp3"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "url": "/api/v2/shows/today"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "recent"
+      },
+      "fake": [
+        {
+          "body": [
+            {
+              "display_date": "1977-05-08",
+              "artist": {
+                "slug": "gd",
+                "name": "GD"
+              },
+              "slim_artist": {
+                "slug": "gd",
+                "name": "GD"
+              },
+              "sources": [
+                {
+                  "id": 7,
+                  "artist": {
+                    "slug": "gd",
+                    "name": "GD"
+                  },
+                  "display_date": "1977-05-08",
+                  "sets": [
+                    {
+                      "tracks": [
+                        {
+                          "id": 123,
+                          "title": "Rain",
+                          "slug": "rain",
+                          "mp3_url": "https://archive.org/download/band/rain.mp3"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "url": "/api/v2/shows/recently-added"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "artists"
+      },
+      "fake": [
+        {
+          "body": [
+            {
+              "slug": "gd",
+              "name": "GD"
+            }
+          ],
+          "url": "/api/v2/artists"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "live"
+      },
+      "fake": [
+        {
+          "body": [
+            {
+              "track": {
+                "track": {
+                  "id": 123,
+                  "title": "Rain",
+                  "slug": "rain",
+                  "mp3_url": "https://archive.org/download/band/rain.mp3"
+                },
+                "source": {
+                  "id": 7,
+                  "artist": {
+                    "slug": "gd",
+                    "name": "GD"
+                  },
+                  "display_date": "1977-05-08",
+                  "sets": [
+                    {
+                      "tracks": [
+                        {
+                          "id": 123,
+                          "title": "Rain",
+                          "slug": "rain",
+                          "mp3_url": "https://archive.org/download/band/rain.mp3"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "url": "/api/v2/live/history"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "artist_top:gd"
+      },
+      "fake": [
+        {
+          "body": {
+            "slug": "gd",
+            "name": "GD"
+          },
+          "url": "/api/v2/artists/gd",
+          "once": true
+        },
+        {
+          "body": [
+            {
+              "display_date": "1977-05-08",
+              "artist": {
+                "slug": "gd",
+                "name": "GD"
+              },
+              "slim_artist": {
+                "slug": "gd",
+                "name": "GD"
+              },
+              "sources": [
+                {
+                  "id": 7,
+                  "artist": {
+                    "slug": "gd",
+                    "name": "GD"
+                  },
+                  "display_date": "1977-05-08",
+                  "sets": [
+                    {
+                      "tracks": [
+                        {
+                          "id": 123,
+                          "title": "Rain",
+                          "slug": "rain",
+                          "mp3_url": "https://archive.org/download/band/rain.mp3"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "url": "/api/v2/artists/gd/shows/top"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "artist_year:gd:1977"
+      },
+      "fake": [
+        {
+          "body": {
+            "slug": "gd",
+            "name": "GD"
+          },
+          "url": "/api/v2/artists/gd",
+          "once": true
+        },
+        {
+          "body": {
+            "shows": [
+              {
+                "display_date": "1977-05-08",
+                "artist": {
+                  "slug": "gd",
+                  "name": "GD"
+                },
+                "slim_artist": {
+                  "slug": "gd",
+                  "name": "GD"
+                },
+                "sources": [
+                  {
+                    "id": 7,
+                    "artist": {
+                      "slug": "gd",
+                      "name": "GD"
+                    },
+                    "display_date": "1977-05-08",
+                    "sets": [
+                      {
+                        "tracks": [
+                          {
+                            "id": 123,
+                            "title": "Rain",
+                            "slug": "rain",
+                            "mp3_url": "https://archive.org/download/band/rain.mp3"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "url": "/api/v2/artists/gd/years/1977"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.genre",
+      "input": {
+        "input": "artist:grateful-dead"
+      },
+      "fake": [
+        {
+          "body": {
+            "slug": "gd",
+            "name": "GD"
+          },
+          "url": "/api/v2/artists/grateful-dead",
+          "once": true
+        },
+        {
+          "body": [
+            {
+              "display_date": "1977-05-08",
+              "artist": {
+                "slug": "gd",
+                "name": "GD"
+              },
+              "slim_artist": {
+                "slug": "gd",
+                "name": "GD"
+              },
+              "sources": [
+                {
+                  "id": 7,
+                  "artist": {
+                    "slug": "gd",
+                    "name": "GD"
+                  },
+                  "display_date": "1977-05-08",
+                  "sets": [
+                    {
+                      "tracks": [
+                        {
+                          "id": 123,
+                          "title": "Rain",
+                          "slug": "rain",
+                          "mp3_url": "https://archive.org/download/band/rain.mp3"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "url": "/api/v2/artists/grateful-dead/shows/top"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.genre",
+      "input": {
+        "input": "year:grateful-dead:1977"
+      },
+      "fake": [
+        {
+          "body": {
+            "slug": "gd",
+            "name": "GD"
+          },
+          "url": "/api/v2/artists/grateful-dead",
+          "once": true
+        },
+        {
+          "body": {
+            "shows": [
+              {
+                "display_date": "1977-05-08",
+                "artist": {
+                  "slug": "gd",
+                  "name": "GD"
+                },
+                "slim_artist": {
+                  "slug": "gd",
+                  "name": "GD"
+                },
+                "sources": [
+                  {
+                    "id": 7,
+                    "artist": {
+                      "slug": "gd",
+                      "name": "GD"
+                    },
+                    "display_date": "1977-05-08",
+                    "sets": [
+                      {
+                        "tracks": [
+                          {
+                            "id": 123,
+                            "title": "Rain",
+                            "slug": "rain",
+                            "mp3_url": "https://archive.org/download/band/rain.mp3"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "url": "/api/v2/artists/grateful-dead/years/1977"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.artist",
+      "input": {
+        "id": "artist:gd"
+      },
+      "fake": [
+        {
+          "body": {
+            "slug": "gd",
+            "name": "GD"
+          },
+          "url": "/api/v2/artists/gd",
+          "once": true
+        },
+        {
+          "body": [
+            {
+              "display_date": "1977-05-08",
+              "artist": {
+                "slug": "gd",
+                "name": "GD"
+              },
+              "slim_artist": {
+                "slug": "gd",
+                "name": "GD"
+              },
+              "sources": [
+                {
+                  "id": 7,
+                  "artist": {
+                    "slug": "gd",
+                    "name": "GD"
+                  },
+                  "display_date": "1977-05-08",
+                  "sets": [
+                    {
+                      "tracks": [
+                        {
+                          "id": 123,
+                          "title": "Rain",
+                          "slug": "rain",
+                          "mp3_url": "https://archive.org/download/band/rain.mp3"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "url": "/api/v2/artists/gd/shows/top"
+        },
+        {
+          "body": [],
+          "url": "/api/v2/artists/gd/years"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.album",
+      "input": {
+        "id": "show:gd:1977-05-08"
+      },
+      "fake": [
+        {
+          "body": {
+            "display_date": "1977-05-08",
+            "artist": {
+              "slug": "gd",
+              "name": "GD"
+            },
+            "slim_artist": {
+              "slug": "gd",
+              "name": "GD"
+            },
+            "sources": [
+              {
+                "id": 7,
+                "artist": {
+                  "slug": "gd",
+                  "name": "GD"
+                },
+                "display_date": "1977-05-08",
+                "sets": [
+                  {
+                    "tracks": [
+                      {
+                        "id": 123,
+                        "title": "Rain",
+                        "slug": "rain",
+                        "mp3_url": "https://archive.org/download/band/rain.mp3"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "url": "/api/v2/artists/gd/years/1977/1977-05-08"
+        },
+        {
+          "body": {
+            "slug": "gd",
+            "name": "GD"
+          },
+          "url": "/api/v2/artists/gd",
+          "once": true
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "track:gd:1977-05-08:7:123"
+      },
+      "fake": [
+        {
+          "body": {
+            "display_date": "1977-05-08",
+            "artist": {
+              "slug": "gd",
+              "name": "GD"
+            },
+            "slim_artist": {
+              "slug": "gd",
+              "name": "GD"
+            },
+            "sources": [
+              {
+                "id": 7,
+                "artist": {
+                  "slug": "gd",
+                  "name": "GD"
+                },
+                "display_date": "1977-05-08",
+                "sets": [
+                  {
+                    "tracks": [
+                      {
+                        "id": 123,
+                        "title": "Rain",
+                        "slug": "rain",
+                        "mp3_url": "https://archive.org/download/band/rain.mp3"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "url": "/api/v2/artists/gd/years/1977/1977-05-08"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.link",
+      "input": {
+        "url": "https://relisten.net/gd"
+      },
+      "fake": [
+        {
+          "body": {
+            "slug": "gd",
+            "name": "GD"
+          },
+          "url": "/api/v2/artists/gd"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "track:gd:1977-05-08:7:123"
+      },
+      "fake": [
+        {
+          "status": 429,
+          "url": "/api/v2/artists/gd/years/1977/1977-05-08"
+        }
+      ],
+      "config": null,
+      "error": "rateLimited"
+    },
+    {
+      "script": "music.link",
+      "input": {
+        "url": "https://relisten.net/gd"
+      },
+      "fake": [
+        {
+          "status": 400,
+          "url": "/api/v2/artists/gd"
+        }
+      ],
+      "config": null,
+      "error": "network"
+    },
+    {
+      "script": "music.artist",
+      "input": {
+        "id": "artist:gd"
+      },
+      "error": "server",
+      "fake": [
+        {
+          "url": "/artists/gd",
+          "status": 500
+        }
+      ]
+    },
+    {
+      "script": "music.artist",
+      "input": {
+        "id": "artist:gd"
+      },
+      "error": "invalidResponse",
+      "fake": [
+        {
+          "url": "/artists/gd",
+          "body": "{"
+        }
+      ]
+    }
+  ]
+}

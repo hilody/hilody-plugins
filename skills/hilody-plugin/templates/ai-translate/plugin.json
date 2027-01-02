@@ -1,16 +1,15 @@
 {
   "metadata": {
     "apiVersion": 1,
-    "type": "ai-translate",
     "name": "Template AI Translate",
     "version": 1,
-    "hosts": ["api.example.com"],
+    "usesAi": true,
     "languages": ["*"],
     "author": "Your Name",
     "description": "Translates lyrics with a language model at api.example.com, in the style you pick."
   },
   "script": {
-    "translate": "translate.js"
+    "translate.lines": "translate.js"
   },
   "translate": {
     "languages": ["vi", "en", "ja", "ko", "zh-Hans", "zh-Hant", "fr", "de", "es"],

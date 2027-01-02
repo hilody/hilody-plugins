@@ -23,10 +23,26 @@ function candidate(slug, change = () => {}) {
   return execute({ title: 'x', artist: 'y' }).data[0];
 }
 
+const VOCALOID_PICTURES = ['nicovideo.cdn.nimg.jp', 'i.ytimg.com', 'i1.ytimg.com', 'i0.hdslb.com',
+  'i1.hdslb.com', 'i2.hdslb.com', 'i1.sndcdn.com', 'f4.bcbits.com'];
+// Hosts of a plugin whose manifest no longer declares them: its site first.
+const HOSTS = {
+  itunes: ['itunes.apple.com', 'is1-ssl.mzstatic.com', 'is2-ssl.mzstatic.com', 'is3-ssl.mzstatic.com',
+    'is4-ssl.mzstatic.com', 'is5-ssl.mzstatic.com', 'music.apple.com'],
+  'netease-info': ['music.163.com', 'p1.music.126.net', 'p2.music.126.net', 'p3.music.126.net', 'p4.music.126.net'],
+  'kugou-info': ['mobiles.kugou.com', 'imge.kugou.com', 'www.kugou.com'],
+  bugs: ['m.bugs.co.kr', 'image.bugsm.co.kr'],
+  theaudiodb: ['www.theaudiodb.com', 'r2.theaudiodb.com'],
+  'zingmp3-info': ['zingmp3.vn', 'photo-resize-zmp3.zmdcdn.me'],
+  musicbrainz: ['musicbrainz.org', 'coverartarchive.org'],
+  vocadb: ['vocadb.net', ...VOCALOID_PICTURES],
+  utaitedb: ['utaitedb.net', ...VOCALOID_PICTURES],
+  touhoudb: ['touhoudb.com', ...VOCALOID_PICTURES],
+};
 const hosts = (slug) =>
-  JSON.parse(fs.readFileSync(path.join(DIR, slug, 'plugin.json'), 'utf8')).metadata.hosts;
+  JSON.parse(fs.readFileSync(path.join(DIR, slug, 'plugin.json'), 'utf8')).metadata.hosts ?? HOSTS[slug];
 const links = (c) => [c.artworkUrl, c.releases[0].artworkUrl];
-// The app downloads a picture from a declared host only.
+// A picture comes from a host the plugin is meant to use.
 const declared = (slug, url) => assert.ok(hosts(slug).includes(new URL(url).host), `${slug}: ${url}`);
 
 // [slug, the fixture's picture owners, the recording's link, the album's link]

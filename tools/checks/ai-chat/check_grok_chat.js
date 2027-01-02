@@ -62,13 +62,11 @@ const wellFormedStr = (s) => s.toWellFormed() === s;
 // ---------------------------------------------------------------- manifest
 {
   const m = JSON.parse(fs.readFileSync(path.join(DIR, 'plugin.json'), 'utf8'));
-  assert.strictEqual(m.metadata.type, 'ai-chat');
+  assert.strictEqual(m.metadata.usesAi, true);
   assert.strictEqual(m.metadata.name, 'Grok Chat');
-  assert.strictEqual(m.metadata.version, 2);
   assert.strictEqual(m.metadata.author, 'hilody');
-  assert.deepStrictEqual(m.metadata.hosts, ['api.x.ai', 'grok.com']);
   assert.strictEqual(m.metadata.webPage, 'https://grok.com/');
-  assert.strictEqual(m.script.chat, 'chat.js');
+  assert.strictEqual(m.script['chat.reply'], 'chat.js');
   assert.strictEqual(m.chat.keyField, 'apiKeys');
   assert.strictEqual(m.chat.idleTimeoutSec, 90);
   assert.deepStrictEqual(m.chat.models.map((x) => [x.id, x.context]), [
@@ -159,6 +157,8 @@ const wellFormedStr = (s) => s.toWellFormed() === s;
   }), [{ sse: fx('text_basic.sse') }]);
   const am = r2.requests[0].body.messages.find((m) => m.role === 'assistant');
   assert.strictEqual(am.tool_calls[0].id, 'call_gx_1');
+  const tm = r2.requests[0].body.messages.find((m) => m.role === 'tool');
+  assert.strictEqual(tm.tool_call_id, 'call_gx_1');
   assert.ok(!('reasoning_content' in am));
 }
 {

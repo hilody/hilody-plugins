@@ -1,0 +1,89 @@
+{
+  "cases": [
+    {
+      "script": "info.search",
+      "input": {
+        "title": "Song",
+        "artist": "Singer"
+      },
+      "fake": [
+        {
+          "url": "/search?term=Song%20Singer&country=vn&media=music&entity=song&limit=50",
+          "body": {
+            "results": [
+              {
+                "trackId": 1,
+                "trackName": "Song",
+                "artistName": "Singer",
+                "collectionName": "Album",
+                "collectionId": 2,
+                "trackTimeMillis": 200000,
+                "trackNumber": 1,
+                "trackCount": 10,
+                "kind": "song",
+                "artworkUrl100": "https://is1-ssl.mzstatic.com/a/100x100bb.jpg"
+              }
+            ]
+          }
+        },
+        {
+          "url": "/lookup?id=2&country=vn",
+          "body": {
+            "results": [
+              {
+                "wrapperType": "collection",
+                "collectionId": 2,
+                "releaseDate": "2020-05-01T00:00:00Z"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "info.search",
+      "input": {
+        "title": "Song",
+        "artist": "Singer"
+      },
+      "fake": [
+        {
+          "url": "/search?term=Song%20Singer&country=vn&media=music&entity=song&limit=50",
+          "status": 429,
+          "body": "<html>"
+        }
+      ],
+      "error": "rateLimited"
+    },
+    {
+      "script": "info.search",
+      "input": {
+        "title": "Song",
+        "artist": "Singer"
+      },
+      "fake": [
+        {
+          "url": "/search?term=Song%20Singer&country=vn&media=music&entity=song&limit=50",
+          "status": 500,
+          "body": "<html>"
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "info.search",
+      "input": {
+        "title": "Song",
+        "artist": "Singer"
+      },
+      "fake": [
+        {
+          "url": "/search?term=Song%20Singer&country=vn&media=music&entity=song&limit=50",
+          "status": 200,
+          "body": "<html>"
+        }
+      ],
+      "error": "invalidResponse"
+    }
+  ]
+}

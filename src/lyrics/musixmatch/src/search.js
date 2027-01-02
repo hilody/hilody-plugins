@@ -5,6 +5,7 @@ load('common.js');
 
 function execute(input) {
   var results = [];
+  var failure;
 
   if (typeof input.text === 'string' && input.text.trim() !== '') {
     var q = input.text.trim().normalize('NFC');
@@ -14,9 +15,9 @@ function execute(input) {
       page: 1
     });
     if (got.failure) return got.failure;
-    if (got.body && Array.isArray(got.body.track_list)) {
-      results = mapTracks(got.body.track_list);
-    }
+    if (got.notFound) return Response.success([]);
+    if (!got.body || !Array.isArray(got.body.track_list)) return invalidResponse('missing track list');
+    results = mapTracks(got.body.track_list);
   } else {
     var title = typeof input.title === 'string' ? input.title.trim().normalize('NFC') : '';
     if (title === '') return Response.success([]);
@@ -34,13 +35,16 @@ function execute(input) {
       params.page_size = 20;
       params.page = 1;
       var got = mxmGet('/track.search', params);
-      if (got.failure) return got.failure;
-      if (got.body && Array.isArray(got.body.track_list)) {
-        results = mapTracks(got.body.track_list);
+      if (got.notFound) continue;
+      if (got.failure || !got.body || !Array.isArray(got.body.track_list)) {
+        failure = failure || got.failure || invalidResponse('missing track list');
+        continue;
       }
+      results = mapTracks(got.body.track_list);
     }
   }
 
+  if (!results.length && failure) return failure;
   return Response.success(results);
 }
 

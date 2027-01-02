@@ -92,11 +92,11 @@ function execute(input) {
 
     // The app lists only tracks under `items`: the rest goes in sections.
     var result = {
-        kind: "artist",
-        id: /^https?:\/\//i.test(rawId) ? encodeBandcampId(rawId) : rawId,
-        title: displayTitle,
-        artworkUrl: artworkUrl,
-        items: tracks,
+        info: {
+            title: displayTitle,
+            artworkUrl: artworkUrl
+        },
+        tracks: tracks,
         sections: sections
     };
 

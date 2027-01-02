@@ -1,18 +1,16 @@
 {
   "metadata": {
     "apiVersion": 1,
-    "type": "lyrics",
     "name": "QQ Music",
-    "version": 6,
-    "hosts": ["c.y.qq.com", "i.y.qq.com", "u.y.qq.com", "y.qq.com"],
+    "version": 7,
     "webPage": "https://y.qq.com/",
     "languages": ["zh"],
     "author": "hilody",
     "description": "Finds synced (LRC) lyrics at QQ Music (QQ音乐) through its unofficial web API. Not affiliated with QQ Music or Tencent; it may stop working when the service changes."
   },
   "script": {
-    "search": "search.js",
-    "lyrics": "lyrics.js"
+    "lyrics.search": "search.js",
+    "lyrics.get": "lyrics.js"
   },
   "lyrics": {
     "synced": true

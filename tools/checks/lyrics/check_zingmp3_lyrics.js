@@ -11,16 +11,31 @@ const code = ['common.js', 'lyrics.js']
   .map((f) => fs.readFileSync(path.join(SRC, f), 'utf8').replace(/^load\(.*$/gm, ''))
   .join('\n');
 
+// A bad call must never be cached as a song without lyrics.
+{
+  const get = new Function('load', 'Response', 'fetch', code + '\nreturn execute;')(
+    () => {}, { error: (_, options) => options, success: () => assert.fail('unexpected success') },
+    () => assert.fail('invalid input reached fetch'));
+  for (const input of [undefined, null, '123', {}, { id: null }, { id: 123 }, { id: ['123'] }, { id: '' }, { id: ' ' }]) {
+    assert.strictEqual(get(input).kind, 'invalidResponse');
+  }
+}
+
 // The app's word tag; `baseline` files are what version 4 returned.
 const strip = (s) => s.replace(/<(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?>/g, '');
 
 function run(fixture) {
   const calls = [];
   const file = fixture.lrc === undefined ? undefined : 'https://static-zmp3.zmdcdn.me/x.lrc';
-  const fetch = (url) => {
+  let signed;
+  const fetch = (url, options) => {
     calls.push(url);
-    if (url === file) return { status: 200, text: () => fixture.lrc };
+    if (url === file) return { status: 200, header: () => fixture.mime, text: () => fixture.lrc };
     const home = url === 'https://zingmp3.vn/';
+    if (!home) {
+      assert.strictEqual(options.queries.id, 'abc');
+      assert.strictEqual(signed, 'ctime=' + options.queries.ctime + 'id=abcversion=x');
+    }
     return {
       status: 200,
       header: (n) => (n === 'set-cookie' ? 'zmp3_rqid=a' : home ? 'text/html' : 'application/json'),
@@ -29,16 +44,21 @@ function run(fixture) {
   };
   const hash = { toString: () => 'h' };
   const execute = new Function('Response', 'fetch', 'CryptoJS', 'localStorage', 'localConfig', code + '\nreturn execute;')(
-    { success: (v) => ({ ok: v }), error: (m) => ({ error: m }) },
+    { success: (v) => ({ ok: v }), error: (m, o) => ({ error: m, kind: o.kind }) },
     fetch,
-    { SHA256: () => hash, HmacSHA512: () => hash },
+    { SHA256: (value) => { signed = value; return hash; }, HmacSHA512: () => hash },
     { getItem: () => null, setItem: () => {} },
     { getItem: () => 'x' },
   );
-  const out = execute('abc');
+  const out = execute({ id: 'abc' });
   assert.strictEqual(calls.length, file ? 3 : 2, 'no extra request');
-  return out.ok;
+  return out.kind || out.ok;
 }
+
+assert.strictEqual(run({ sentences: [] }), null);
+assert.strictEqual(run({}), 'invalidResponse');
+assert.strictEqual(run({ lrc: '' }), 'invalidResponse');
+assert.strictEqual(run({ sentences: [{ words: [null] }] }), 'invalidResponse');
 
 const fileFixture = JSON.parse(read('file.json'));
 const sentencesFixture = JSON.parse(read('sentences.json'));
@@ -66,6 +86,12 @@ assert.deepStrictEqual(got.data.split('\n'), [
 got = run(sentencesFixture);
 assert.strictEqual(strip(got.data), read('sentences.baseline.lrc'));
 assert.strictEqual(got.data.split('\n')[2], '[00:04.96]<00:04.96>bánh <00:05.30>đa<00:05.60>');
+
+for (const file of [{ lrc: '<title>Verify you are human</title>' }, { lrc: 'blocked', mime: 'text/html' }]) {
+  assert.strictEqual(run(file), 'server');
+  assert.deepStrictEqual(run({ ...file, ...sentencesFixture }), got);
+  assert.deepStrictEqual(run({ ...file, lyric: 'backup' }), { type: 'txt', data: 'backup' });
+}
 
 // The limit of 100 ms is inclusive; each sentence serves one line, in order.
 const two = [0, 1].map((i) => ({ words: [{ startTime: 1100 + i * 50, endTime: 1500, data: 'la' }] }));
@@ -105,5 +131,4 @@ assert.strictEqual(run({ lrc: big, sentences: [{ words: [{ startTime: 1000, endT
 }
 
 const manifest = JSON.parse(fs.readFileSync(path.join(SRC, '..', 'plugin.json'), 'utf8'));
-assert.strictEqual(manifest.metadata.version, 8);
 console.log('ok');

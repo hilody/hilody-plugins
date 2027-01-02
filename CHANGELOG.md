@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- **New plugin contract (checker and tools; the plugins follow).** Scripts are named `role.verb` and `metadata.type` and `metadata.hosts` are gone; `usesAi` marks AI plugins; each answer has one form; `cacheStorage` and the error kinds `restricted` and `live` are new; ids may be 256 code points and links 2048 characters. Catalogues list `scripts`. `node tools/check.js plugin <slug>` checks one plugin, running each of its scripts with the saved replies in `tools/fixtures/<slug>/contract.json`.
 - **One content repository**: the skins of `hilody-skins` now live in `skins/`, with their history. Skin catalogue: `https://raw.githubusercontent.com/hilody/hilody-plugins/main/skins/skins.json`; the suggested repositories point there.
 - **License**: the repository and every official skin are MIT (skins were `CC0-1.0`); every skin goes up one version.
 - **Lyrics.ovh v4, Kuwo v7, BiniLyrics v7, Color Coded Lyrics v8, NetEase v11, Musixmatch v10, ZingMP3 v8, NhacCuaTui v8, Lyrical Nonsense v4** — Lyrics search results now include cover art when available.

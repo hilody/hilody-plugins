@@ -74,6 +74,16 @@ function qqGet(url, queries) {
     return { failure: invalidResponse('bad JSON response from QQ Music') };
   }
 
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    return { failure: invalidResponse('missing response object') };
+  }
+  var codes = [data.code, data.retcode];
+  for (var i = 0; i < codes.length; i++) {
+    var code = codes[i];
+    if (code === undefined || code === 0 || code === 1101) continue;
+    if (typeof code !== 'number') return { failure: invalidResponse('invalid QQ Music code') };
+    return { failure: Response.error('QQ Music error ' + code, { kind: code === 429 ? 'rateLimited' : 'server' }) };
+  }
   return { data: data };
 }
 

@@ -1,0 +1,427 @@
+{
+  "cases": [
+    {
+      "script": "music.home",
+      "input": {}
+    },
+    {
+      "script": "music.genre",
+      "input": {}
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "ted"
+      },
+      "fake": [
+        {
+          "url": "/search?media=podcast&entity=podcast&country=vn&limit=15&term=ted",
+          "status": 500
+        },
+        {
+          "url": "/search?media=podcast&entity=podcastEpisode&country=vn&limit=20&term=ted",
+          "status": 500
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "a",
+        "filter": "shows"
+      },
+      "fake": [
+        {
+          "url": "/search?media=podcast&entity=podcast&country=vn&limit=15&term=a",
+          "body": {
+            "results": [
+              {
+                "collectionId": 1,
+                "collectionName": "S1",
+                "artistName": "A"
+              },
+              {
+                "collectionId": 2,
+                "collectionName": "S2",
+                "artistName": "A"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "ted"
+      },
+      "fake": [
+        {
+          "url": "/search?media=podcast&entity=podcast&country=vn&limit=15&term=ted",
+          "body": {
+            "results": [
+              {
+                "collectionId": 1,
+                "collectionName": "TED"
+              }
+            ]
+          }
+        },
+        {
+          "url": "/search?media=podcast&entity=podcastEpisode&country=vn&limit=20&term=ted",
+          "status": 500
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "a",
+        "filter": "episodes"
+      },
+      "fake": [
+        {
+          "url": "/search?media=podcast&entity=podcastEpisode&country=vn&limit=20&term=a",
+          "body": {
+            "results": [
+              {
+                "collectionId": 1,
+                "trackId": 1,
+                "trackName": "E1",
+                "episodeUrl": "https://anchor.fm/1.mp3"
+              },
+              {
+                "collectionId": 1,
+                "trackId": 2,
+                "trackName": "E2",
+                "episodeUrl": "https://anchor.fm/2.mp3"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "top"
+      },
+      "fake": [
+        {
+          "body": {
+            "feed": {
+              "entry": [
+                {
+                  "id": {
+                    "attributes": {
+                      "im:id": "123"
+                    }
+                  },
+                  "im:name": {
+                    "label": "Show"
+                  }
+                }
+              ]
+            }
+          },
+          "url": "/vn/rss/toppodcasts/limit=25/json"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "1324"
+      },
+      "fake": [
+        {
+          "body": {
+            "feed": {
+              "entry": [
+                {
+                  "id": {
+                    "attributes": {
+                      "im:id": "123"
+                    }
+                  },
+                  "im:name": {
+                    "label": "Show"
+                  }
+                }
+              ]
+            }
+          },
+          "url": "/vn/rss/toppodcasts/limit=25/genre=1324/json"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "1310"
+      },
+      "fake": [
+        {
+          "body": {
+            "feed": {
+              "entry": [
+                {
+                  "id": {
+                    "attributes": {
+                      "im:id": "123"
+                    }
+                  },
+                  "im:name": {
+                    "label": "Show"
+                  }
+                }
+              ]
+            }
+          },
+          "url": "/vn/rss/toppodcasts/limit=25/genre=1310/json"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "1303"
+      },
+      "fake": [
+        {
+          "body": {
+            "feed": {
+              "entry": [
+                {
+                  "id": {
+                    "attributes": {
+                      "im:id": "123"
+                    }
+                  },
+                  "im:name": {
+                    "label": "Show"
+                  }
+                }
+              ]
+            }
+          },
+          "url": "/vn/rss/toppodcasts/limit=25/genre=1303/json"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "1304"
+      },
+      "fake": [
+        {
+          "body": {
+            "feed": {
+              "entry": [
+                {
+                  "id": {
+                    "attributes": {
+                      "im:id": "123"
+                    }
+                  },
+                  "im:name": {
+                    "label": "Show"
+                  }
+                }
+              ]
+            }
+          },
+          "url": "/vn/rss/toppodcasts/limit=25/genre=1304/json"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "1318"
+      },
+      "fake": [
+        {
+          "body": {
+            "feed": {
+              "entry": [
+                {
+                  "id": {
+                    "attributes": {
+                      "im:id": "123"
+                    }
+                  },
+                  "im:name": {
+                    "label": "Show"
+                  }
+                }
+              ]
+            }
+          },
+          "url": "/vn/rss/toppodcasts/limit=25/genre=1318/json"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.genre",
+      "input": {
+        "input": "1310"
+      },
+      "fake": [
+        {
+          "body": {
+            "feed": {
+              "entry": [
+                {
+                  "id": {
+                    "attributes": {
+                      "im:id": "123"
+                    }
+                  },
+                  "im:name": {
+                    "label": "Show"
+                  }
+                }
+              ]
+            }
+          },
+          "url": "/vn/rss/toppodcasts/limit=25/genre=1310/json"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.album",
+      "input": {
+        "id": "123"
+      },
+      "fake": [
+        {
+          "body": {
+            "results": [
+              {
+                "collectionName": "Show",
+                "collectionId": 123,
+                "artistName": "River"
+              },
+              {
+                "collectionId": 123,
+                "trackId": 99,
+                "trackName": "Talk",
+                "episodeUrl": "https://new.example.org/talk.mp3"
+              }
+            ]
+          },
+          "url": "/lookup?id=123&media=podcast&entity=podcastEpisode&limit=50"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.link",
+      "input": {
+        "url": "https://podcasts.apple.com/us/podcast/show/id123"
+      },
+      "fake": [
+        {
+          "body": {
+            "results": [
+              {
+                "collectionName": "Show",
+                "collectionId": 123,
+                "artistName": "River"
+              },
+              {
+                "collectionId": 123,
+                "trackId": 99,
+                "trackName": "Talk",
+                "episodeUrl": "https://new.example.org/talk.mp3"
+              }
+            ]
+          },
+          "url": "/lookup?id=123&entity=podcast"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "123:99"
+      },
+      "fake": [
+        {
+          "body": {
+            "results": [
+              {
+                "collectionName": "Show",
+                "collectionId": 123,
+                "artistName": "River"
+              },
+              {
+                "collectionId": 123,
+                "trackId": 99,
+                "trackName": "Talk",
+                "episodeUrl": "https://new.example.org/talk.mp3"
+              }
+            ]
+          },
+          "url": "/lookup?id=123&media=podcast&entity=podcastEpisode&limit=100"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.album",
+      "input": {
+        "id": "123"
+      },
+      "fake": [
+        {
+          "status": 429,
+          "url": "/lookup?id=123&media=podcast&entity=podcastEpisode&limit=50"
+        }
+      ],
+      "config": null,
+      "error": "rateLimited"
+    },
+    {
+      "script": "music.album",
+      "input": {
+        "id": "123"
+      },
+      "fake": [
+        {
+          "body": "{",
+          "url": "/lookup?id=123&media=podcast&entity=podcastEpisode&limit=50"
+        }
+      ],
+      "config": null,
+      "error": "invalidResponse"
+    },
+    {
+      "script": "music.album",
+      "input": {
+        "id": "123"
+      },
+      "fake": [
+        {
+          "body": {
+            "results": []
+          },
+          "url": "/lookup?id=123&media=podcast&entity=podcastEpisode&limit=50"
+        }
+      ],
+      "config": null,
+      "error": "unavailable"
+    }
+  ]
+}

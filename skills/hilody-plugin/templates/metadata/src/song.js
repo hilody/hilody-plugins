@@ -37,7 +37,7 @@ function execute(input) {
       title: song.title,
       artists: song.artists,
       durationMs: song.durationMs > 0 ? Math.round(song.durationMs) : undefined,
-      // Pictures are shown only from a host in metadata.hosts.
+      // Pictures are shown only from an https address.
       releases: song.album ? [{ album: song.album, date: song.date, artworkUrl: song.cover }] : []
     };
   }));

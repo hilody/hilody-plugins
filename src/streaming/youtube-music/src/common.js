@@ -1,3 +1,4 @@
+var IS_MUSIC_SOURCE = true;
 var YT_BASE = "https://www.youtube.com";
 var YTM_BASE = "https://music.youtube.com";
 var YT_PREFERRED_HL = "en";
@@ -70,9 +71,11 @@ var ANDROID_LEGACY_CLIENT = {
 };
 
 var ERROR_KIND = {
-    AUTH: "auth",               // Giới hạn tuổi, cần đăng nhập
-    UNAVAILABLE: "unavailable", // Video bị xoá, chặn vùng, ID sai
-    UNSUPPORTED: "unsupported", // Livestream, không có audio
+    AUTH: "auth",
+    RESTRICTED: "restricted",
+    LIVE: "live",
+    UNAVAILABLE: "unavailable",
+    UNSUPPORTED: "unsupported",
     NETWORK: "network",         // Lỗi kết nối mạng
     INVALID_RESPONSE: "invalidResponse" // YouTube đổi format, parse hỏng
 };
@@ -352,7 +355,7 @@ function pushLinkedArtist(list, token, name) {
     if (token.names) {
         for (var i = 0; i < token.names.length; i++) list.push(token.names[i]);
     } else {
-        list.push({ id: token.shared ? "" : (token.channelId || ""), title: name });
+        list.push(token.shared || !token.channelId ? { title: name } : { id: token.channelId, title: name });
     }
 }
 
@@ -367,7 +370,7 @@ function pushUnlinkedArtist(list, raw, hasSeparator) {
     if (!name || ARTIST_SEP_TOKEN.test(name)) return;
     if (/^\d+\s*(?:(?:người|nghệ sĩ)\s+)?(?:khác|others?|more)(?=\s|$)/i.test(name)) return;
     if (/^(?:(?:nhiều|các|many|and)\s+)?(?:(?:người|nghệ sĩ)\s+)?(?:khác|others?|more)$/i.test(name)) return;
-    list.push({ id: "", title: name });
+    list.push({ title: name });
 }
 
 // Single consolidated extractor for artist, channelId, albumInfo, plays, durationMs, and extraParts.
@@ -545,7 +548,7 @@ function extractCardMetadata(tokens, opts) {
             var merged = mergeArtistParts(row0Tail);
             if (merged.artist && !isNonArtistPart(merged.artist) && !isSourceOnlyArtist(merged.artist, allowYtMusic) && !looksLikeDescription(merged.artist)) {
                 result.artist = merged.artist;
-                result.artists = [{ id: "", title: merged.artist }];
+                result.artists = [{ title: merged.artist }];
                 for (var b = 0; b < artistIdx; b++) result.extraParts.push(plainSegs[b].text);
                 for (var r1 = 0; r1 < merged.rest.length; r1++) result.extraParts.push(merged.rest[r1]);
                 for (var r2 = 0; r2 < otherRows.length; r2++) result.extraParts.push(otherRows[r2]);
@@ -680,29 +683,39 @@ function buildPreferredHeaders(headers) {
     return out;
 }
 
-// Storage helper: prefers cacheStorage (1 MiB), falls back to localStorage (64 KiB)
 var CACHE_PREFIX = "ytm:";
 
-function getStorage() {
-    if (typeof cacheStorage !== "undefined" && cacheStorage) {
-        return cacheStorage;
+function usingWebSession() {
+    return typeof localConfig !== "undefined" && localConfig.getItem("webSession") === true;
+}
+
+function readVisitor(key) {
+    if (usingWebSession()) return "";
+    var entry = safeJsonParse(localStorage.getItem(CACHE_PREFIX + key));
+    return entry && entry.e > Date.now() && typeof entry.v === "string" ? entry.v : "";
+}
+
+function saveVisitor(key, value, ttlMs) {
+    if (usingWebSession() || !value) return;
+    var raw = JSON.stringify({ v: value, e: Date.now() + ttlMs });
+    try {
+        localStorage.setItem(CACHE_PREFIX + key, raw);
+    } catch (e) {
+        if (e.name !== "QuotaExceededError") throw e;
+        // Older versions also kept pages in this store.
+        localStorage.clear();
+        localStorage.setItem(CACHE_PREFIX + key, raw);
     }
-    if (typeof localStorage !== "undefined" && localStorage) {
-        return localStorage;
-    }
-    return null;
 }
 
 function cacheGet(key) {
-    var store = getStorage();
-    if (!store) return null;
     try {
-        var raw = store.getItem(CACHE_PREFIX + key);
+        var raw = cacheStorage.getItem(CACHE_PREFIX + key);
         if (!raw) return null;
         var entry = safeJsonParse(raw);
         if (!entry || !entry.e || entry.e < Date.now()) {
             try {
-                store.removeItem(CACHE_PREFIX + key);
+                cacheStorage.removeItem(CACHE_PREFIX + key);
             } catch (ignored) {}
             return null;
         }
@@ -713,27 +726,18 @@ function cacheGet(key) {
 }
 
 function cacheSet(key, value, ttlMs) {
-    var store = getStorage();
-    if (!store) return;
     try {
         var entry = {
             v: value,
             e: Date.now() + (ttlMs || 300000)
         };
-        var raw = JSON.stringify(entry);
-        try {
-            store.setItem(CACHE_PREFIX + key, raw);
-        } catch (quotaError) {
-            // If quota exceeded, silently ignore and continue without caching
-        }
+        cacheStorage.setItem(CACHE_PREFIX + key, JSON.stringify(entry));
     } catch (e) {}
 }
 
 function cacheRemove(key) {
-    var store = getStorage();
-    if (!store) return;
     try {
-        store.removeItem(CACHE_PREFIX + key);
+        cacheStorage.removeItem(CACHE_PREFIX + key);
     } catch (ignored) {}
 }
 

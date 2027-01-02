@@ -1,4 +1,5 @@
 // Shared YouTube Music (music.youtube.com) helpers. Loaded after common.js.
+var CARD_BASE = IS_MUSIC_SOURCE ? YTM_BASE : YT_BASE;
 var YTM_CLIENT_VERSION = "1.20260320.01.00";
 var YTM_VISITOR_CACHE_KEY = "ytm:vd";
 var YTM_VISITOR_TTL_MS = 6 * 60 * 60 * 1000;
@@ -7,7 +8,7 @@ var _ytmVisitorData = "";
 function getYtmVisitorData(override) {
     if (typeof override === "string" && override) return override;
     if (_ytmVisitorData) return _ytmVisitorData;
-    var cached = cacheGet(YTM_VISITOR_CACHE_KEY);
+    var cached = readVisitor(YTM_VISITOR_CACHE_KEY);
     if (typeof cached === "string" && cached) {
         _ytmVisitorData = cached;
         return cached;
@@ -16,12 +17,13 @@ function getYtmVisitorData(override) {
 }
 
 function saveYtmVisitorData(json) {
+    if (usingWebSession()) return;
     var vd = json && json.responseContext && json.responseContext.visitorData;
     if (typeof vd !== "string" || !vd) return;
     // Do not overwrite/seed the session visitorData from an empty messageRenderer error page.
     if (collectRenderers(json, "messageRenderer").length) return;
     _ytmVisitorData = vd;
-    cacheSet(YTM_VISITOR_CACHE_KEY, vd, YTM_VISITOR_TTL_MS);
+    saveVisitor(YTM_VISITOR_CACHE_KEY, vd, YTM_VISITOR_TTL_MS);
 }
 
 function ytmContext(visitorData) {
@@ -56,7 +58,7 @@ function ytmRequest(body, endpoint, visitorData) {
     });
     if (!rsp.ok) {
         // 429 and 5xx are the server's; a 4xx means the request/browse id is wrong.
-        var kind = (rsp.status === 429 || rsp.status >= 500) ? ERROR_KIND.NETWORK : ERROR_KIND.UNAVAILABLE;
+        var kind = rsp.status === 401 ? ERROR_KIND.AUTH : (rsp.status === 429 || rsp.status >= 500) ? ERROR_KIND.NETWORK : ERROR_KIND.UNAVAILABLE;
         return { failure: Response.error("Failed to load YouTube Music data (HTTP " + rsp.status + ")", { kind: kind }) };
     }
     var json = safeJsonParse(rsp.text());
@@ -144,12 +146,12 @@ function parsePlaylistPanelVideo(panel) {
         title: title,
         artists: parsed.artists,
         artworkUrl: artworkUrl,
-        webUrl: YTM_BASE + "/watch?v=" + videoId
+        webUrl: CARD_BASE + "/watch?v=" + videoId
     };
     if (artist) card.artist = artist;
     if (parsed.albumInfo && parsed.albumInfo.title) {
-        card.album = parsed.albumInfo.title;
-        if (parsed.albumInfo.id) card.albums = [{ id: parsed.albumInfo.id, title: parsed.albumInfo.title }];
+        card.album = { title: parsed.albumInfo.title };
+        if (parsed.albumInfo.id) card.album.id = parsed.albumInfo.id;
     }
     if (parsed.plays > 0) card.plays = parsed.plays;
     if (extra) card.subtitle = extra;
@@ -210,14 +212,13 @@ function moreCall(endpoint, owner, visitorData) {
     var browse = endpoint && endpoint.browseEndpoint;
     if (!browse || !browse.browseId) return null;
     // The moods page lists categories, not cards (genre.js shows it); the album one is 404 without an account.
-    if (/^FEmusic_(?:moods_and_genres|new_releases_albums)$/.test(browse.browseId)) return null;
+    if (IS_MUSIC_SOURCE && /^FEmusic_(?:moods_and_genres|new_releases_albums)$/.test(browse.browseId)) return null;
     var payload = { b: browse.browseId, p: browse.params || "" };
     if (owner && owner.id && owner.title) {
         payload.a = { id: owner.id, title: owner.title };
     }
-    if (typeof visitorData === "string" && visitorData && visitorData.length <= 300) {
-        payload.v = visitorData;
-    }
+    // Visitor data belongs in localStorage and request headers. Never put it in a
+    // page's cached navigation input, where it can leak into logs or stale pages.
     var input = JSON.stringify(payload);
     if (input.length > 2000) return null;
     return { script: "tab.js", input: input };
@@ -238,10 +239,26 @@ function fillDurations(items) {
     }
     if (!ids.length) return;
     var panels;
-    try {
-        panels = ytmQueue(ids).panels || [];
-    } catch (e) {
-        return;
+    if (IS_MUSIC_SOURCE) {
+        try {
+            panels = ytmQueue(ids).panels || [];
+        } catch (e) {
+            return;
+        }
+    } else {
+        var rsp = fetch(YTM_BASE + "/youtubei/v1/music/get_queue?prettyPrint=false", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Origin": YTM_BASE,
+                "Referer": YTM_BASE + "/"
+            },
+            body: JSON.stringify({ videoIds: ids, context: ytmContext() })
+        });
+        if (!rsp.ok) return;
+        var json = safeJsonParse(rsp.text());
+        if (!json) return;
+        panels = collectRenderers(json, "playlistPanelVideoRenderer");
     }
     var byId = {};
     for (var p = 0; p < panels.length; p++) {
@@ -405,12 +422,12 @@ function parseResponsiveListItem(item, ranked) {
         title: title,
         artists: artists,
         artworkUrl: artworkUrl,
-        webUrl: YTM_BASE + "/watch?v=" + id
+        webUrl: CARD_BASE + "/watch?v=" + id
     };
     if (artist) card.artist = artist;
     if (albumInfo && albumInfo.title) {
-        card.album = albumInfo.title;
-        if (albumInfo.id) card.albums = [{ id: albumInfo.id, title: albumInfo.title }];
+        card.album = { title: albumInfo.title };
+        if (albumInfo.id) card.album.id = albumInfo.id;
     }
     if (plays > 0) card.plays = plays;
     if (extra) card.subtitle = extra;
@@ -420,7 +437,7 @@ function parseResponsiveListItem(item, ranked) {
 }
 
 // A two-row card of an artist page, discover shelf, or see-all grid: an album / single
-// (id = its MPREb_ page), a playlist, an artist, or a track/video.
+// (MPREb_ on Music, OLAK on YouTube), a playlist, an artist, or a track/video.
 // `owner` is optional { id, title } when the page belongs to a single artist.
 // Returns null when the card has no id the other scripts can open.
 function parseYtmTwoRow(item, owner) {
@@ -448,13 +465,13 @@ function parseYtmTwoRow(item, owner) {
             title: title,
             artists: parsedTrack.artists,
             artworkUrl: chooseArtworkUrl(thumbs, videoId),
-            webUrl: YTM_BASE + "/watch?v=" + videoId
+            webUrl: CARD_BASE + "/watch?v=" + videoId
         };
         if (artist) trackCard.artist = artist;
         if (hasOwner) trackCard.artists = artistsOnOwnerPage(trackCard, owner);
         if (parsedTrack.albumInfo && parsedTrack.albumInfo.title) {
-            trackCard.album = parsedTrack.albumInfo.title;
-            if (parsedTrack.albumInfo.id) trackCard.albums = [{ id: parsedTrack.albumInfo.id, title: parsedTrack.albumInfo.title }];
+            trackCard.album = { title: parsedTrack.albumInfo.title };
+            if (parsedTrack.albumInfo.id) trackCard.album.id = parsedTrack.albumInfo.id;
         }
         if (parsedTrack.plays > 0) trackCard.plays = parsedTrack.plays;
         if (trackExtra) trackCard.subtitle = trackExtra;
@@ -475,28 +492,42 @@ function parseYtmTwoRow(item, owner) {
             id: browseId,
             title: title,
             artworkUrl: chooseAvatarUrl(thumbs) || chooseArtworkUrl(thumbs, browseId),
-            webUrl: YTM_BASE + "/channel/" + browseId
+            webUrl: CARD_BASE + "/channel/" + browseId
         };
         if (artistExtra) artistCard.subtitle = artistExtra;
         return artistCard;
     }
 
     title = stripKindPrefix(title); // albums and playlists only: tracks and artists returned above
-    var parsedSub = extractCardMetadata(tokensFromRuns(item.subtitle), { allowYtMusic: false, allowUnlinkedFallback: true });
+    var parsedSub = extractCardMetadata(tokensFromRuns(item.subtitle), { allowYtMusic: !IS_MUSIC_SOURCE, allowUnlinkedFallback: true });
     var cardArtist = hasOwner ? owner.title : parsedSub.artist;
     var cardExtraParts = hasOwner ? subParts : parsedSub.extraParts;
     var cardExtra = joinExtraParts(cardExtraParts, cardArtist);
 
-    var isAlbum = /^MPREb_/.test(browseId);
-    if (!isAlbum && !/^VL./.test(browseId)) return null;
     var listId = browseId.replace(/^VL/, "");
+    var isAlbum;
+    if (IS_MUSIC_SOURCE) {
+        isAlbum = /^MPREb_/.test(browseId);
+        if (!isAlbum && !/^VL./.test(browseId)) return null;
+    } else {
+        var isList = /^(VL|PL|OLAK5uy_)/.test(browseId);
+        if (!isList && (pageType === "MUSIC_PAGE_TYPE_ALBUM" || /^MPREb_/.test(browseId))) {
+            var m = JSON.stringify(item).match(/"playlistId":"(OLAK5uy_[A-Za-z0-9_-]+)"/);
+            if (!m) return null;
+            listId = m[1];
+            if (/^MPREb_/.test(browseId)) cacheSet("albumBrowse:" + listId, browseId, 300000);
+        } else if (!isList || !listId) {
+            return null;
+        }
+        isAlbum = /^OLAK5uy_/.test(listId);
+    }
     if (isAlbum && SOURCE_ONLY_PART.test(cardArtist)) cardArtist = "";
     var card = {
         kind: isAlbum ? "album" : "playlist",
         id: listId,
         title: title,
         artworkUrl: chooseArtworkUrl(thumbs, listId),
-        webUrl: YTM_BASE + (isAlbum ? "/browse/" : "/playlist?list=") + listId
+        webUrl: CARD_BASE + (IS_MUSIC_SOURCE && isAlbum ? "/browse/" : "/playlist?list=") + listId
     };
     if (cardArtist) {
         card.artist = cardArtist;

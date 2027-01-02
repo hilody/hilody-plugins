@@ -1,20 +1,16 @@
 {
   "metadata": {
     "apiVersion": 1,
-    "type": "lyrics",
     "name": "LRCLIB",
-    "version": 7,
-    "hosts": [
-      "lrclib.net"
-    ],
+    "version": 8,
     "webPage": "https://lrclib.net/",
     "languages": ["*"],
     "author": "hilody",
     "description": "Finds synced (LRC) and plain text lyrics from LRCLIB (lrclib.net), the community-driven open lyrics database."
   },
   "script": {
-    "search": "search.js",
-    "lyrics": "lyrics.js"
+    "lyrics.search": "search.js",
+    "lyrics.get": "lyrics.js"
   },
   "lyrics": {
     "synced": true,

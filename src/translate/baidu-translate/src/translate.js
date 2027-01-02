@@ -1,4 +1,4 @@
-// Entry of the Baidu lyrics translator (`translate` plugin type).
+// Entry of the Baidu lyrics translator (`translate.lines`).
 //
 // execute({lines, to, song?}) → Response.success([{text, detected?}]), one
 // item per input line, in order.
@@ -95,8 +95,10 @@ function execute(input) {
 
 function baiduError(data) {
   var code = String(data.error_code);
-  var msg = String(data.error_msg || ('error ' + code));
-  var message = 'Baidu Translate ' + code + ': ' + msg;
+  var message = 'Baidu Translate failed';
+  if (typeof data.error_code === 'number' || (typeof data.error_code === 'string' && /^[0-9]{1,10}$/.test(code))) {
+    message += ' (code ' + code + ')';
+  }
 
   if (code === '52003' || code === '54001' || code === '58000') {
     return Response.error(message, { kind: 'auth' });

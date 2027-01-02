@@ -1,4 +1,4 @@
-// Entry of the Edge lyrics translator (`translate` plugin type).
+// Entry of the Edge lyrics translator (`translate.lines`).
 //
 // execute({lines, to, song?}) → Response.success([{text, detected?}]), one
 // item per input line, in order.
@@ -73,8 +73,13 @@ function execute(input) {
     var item = data[k];
     var transText = item && item.translations && item.translations[0] ? item.translations[0].text : '';
     var detected = item && item.detectedLanguage ? item.detectedLanguage.language : undefined;
+    if (!item || !item.translations || !Array.isArray(item.translations) ||
+        !item.translations[0] || typeof item.translations[0].text !== 'string' ||
+        item.translations[0].text.trim() === '') {
+      return Response.error('Edge Translate returned a line without a translation', { kind: 'invalidResponse' });
+    }
     out[todo[k]] = {
-      text: decodeHtml(String(transText || '').trim()),
+      text: decodeHtml(item.translations[0].text.trim()),
       detected: detectedTag(detected),
     };
   }
@@ -87,11 +92,11 @@ function failure(res) {
   try {
     var data = res.json();
     if (data && (data.error || data.message)) {
-      detail = ': ' + String(data.error.message || data.error || data.message).slice(0, 300);
+      detail = '';
     }
   } catch (_) {}
 
-  var message = 'Edge Translate HTTP ' + res.status + detail;
+  var message = 'Edge Translate HTTP ' + res.status;
   var s = res.status;
   if (s === 401 || s === 403) return Response.error(message, { kind: 'auth' });
   if (s === 429) return Response.error(message, { kind: 'rateLimited' });

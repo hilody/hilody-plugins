@@ -1,0 +1,116 @@
+{
+  "cases": [
+    {
+      "script": "lyrics.search",
+      "input": {
+        "title": "Bad Habits",
+        "artist": "Ed Sheeran",
+        "artists": [
+          "Ed Sheeran"
+        ],
+        "album": null,
+        "durationMs": null
+      },
+      "fake": [
+        {
+          "url": "/api/search?track_name=Bad%20Habits&artist_name=Ed%20Sheeran",
+          "body": []
+        },
+        {
+          "url": "/api/search?q=Bad%20Habits%20Ed%20Sheeran",
+          "body": [
+            {
+              "id": 202,
+              "trackName": "Bad Habits",
+              "artistName": "Ed Sheeran",
+              "instrumental": false,
+              "plainLyrics": "Bad habits lead to late nights"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "101"
+      },
+      "fake": [
+        {
+          "url": "/api/get/101",
+          "body": {
+            "id": 101,
+            "trackName": "Song",
+            "syncedLyrics": "[00:05.00] Hello world"
+          }
+        }
+      ]
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "101"
+      },
+      "fake": [
+        {
+          "url": "/api/get/101",
+          "status": 429
+        }
+      ],
+      "error": "rateLimited"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "101"
+      },
+      "fake": [
+        {
+          "url": "/api/get/101",
+          "status": 500
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "101"
+      },
+      "fake": [
+        {
+          "url": "/api/get/101",
+          "status": 200,
+          "body": "<html>maintenance</html>"
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "101"
+      },
+      "fake": [
+        {
+          "url": "/api/get/101",
+          "body": {}
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.search",
+      "input": {
+        "text": "T"
+      },
+      "fake": [
+        {
+          "url": "/search?q=T",
+          "body": {}
+        }
+      ],
+      "error": "invalidResponse"
+    }
+  ]
+}

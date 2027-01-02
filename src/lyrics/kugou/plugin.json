@@ -1,18 +1,16 @@
 {
   "metadata": {
     "apiVersion": 1,
-    "type": "lyrics",
     "name": "Kugou Music",
-    "version": 8,
-    "hosts": ["lyrics.kugou.com", "www.kugou.com"],
+    "version": 9,
     "webPage": "https://www.kugou.com/",
     "languages": ["zh"],
     "author": "hilody",
     "description": "Finds synced (LRC) lyrics at Kugou Music (酷狗音乐) through its official desktop lyric API. Not affiliated with Kugou or Tencent Music Entertainment."
   },
   "script": {
-    "search": "search.js",
-    "lyrics": "lyrics.js"
+    "lyrics.search": "search.js",
+    "lyrics.get": "lyrics.js"
   },
   "lyrics": {
     "synced": true,

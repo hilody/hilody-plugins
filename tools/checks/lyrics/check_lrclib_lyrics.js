@@ -2,12 +2,37 @@
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
+{
+  const { runScript } = require('../../harness/script_runner');
+  const lookup = records => runScript('lyrics/lrclib', 'search.js', { title: 'T', artist: 'A' },
+    url => ({ json: url.includes('track_name=') ? {} : records })).result;
+  assert.strictEqual(lookup([]).kind, 'invalidResponse');
+  const track = { id: 101, artistName: 'A', trackName: 'T', plainLyrics: 'line' };
+  assert.strictEqual(lookup([track]).data[0].id, '101');
+}
+
+for (const id of ['title=', '../a/b']) {
+  const { runScript } = require('../../harness/script_runner');
+  const { result } = runScript('lyrics/lrclib', 'lyrics.js', { id }, () => assert.fail('invalid ID reached fetch'));
+  assert.strictEqual(result.kind, 'invalidResponse');
+}
+
 
 const DIR = path.join(__dirname, '..', '..', '..', 'src', 'lyrics', 'lrclib');
 const manifest = JSON.parse(fs.readFileSync(path.join(DIR, 'plugin.json'), 'utf8'));
 const commonCode = fs.readFileSync(path.join(DIR, 'src', 'common.js'), 'utf8');
 const searchCode = fs.readFileSync(path.join(DIR, 'src', 'search.js'), 'utf8');
 const lyricsCode = fs.readFileSync(path.join(DIR, 'src', 'lyrics.js'), 'utf8');
+
+// A bad call must never be cached as a song without lyrics.
+{
+  const get = new Function('load', 'Response', 'fetch', lyricsCode + '\nreturn execute;')(
+    () => {}, { error: (_, options) => options, success: () => assert.fail('unexpected success') },
+    () => assert.fail('invalid input reached fetch'));
+  for (const input of [undefined, null, '123', {}, { id: null }, { id: 123 }, { id: ['123'] }, { id: '' }, { id: ' ' }]) {
+    assert.strictEqual(get(input).kind, 'invalidResponse');
+  }
+}
 
 const Response = {
   success: (data) => ({ ok: data === undefined ? null : data }),
@@ -40,13 +65,12 @@ const t = (name, f) => {
   }
 };
 
-t('plugin manifest structure and hosts', () => {
+t('plugin manifest structure', () => {
   assert.strictEqual(manifest.metadata.name, 'LRCLIB');
-  assert.strictEqual(manifest.metadata.type, 'lyrics');
+  assert.strictEqual(manifest.metadata.usesAi, undefined);
   assert.strictEqual(manifest.metadata.apiVersion, 1);
-  assert.ok(manifest.metadata.hosts.includes('lrclib.net'));
-  assert.strictEqual(manifest.script.search, 'search.js');
-  assert.strictEqual(manifest.script.lyrics, 'lyrics.js');
+  assert.strictEqual(manifest.script['lyrics.search'], 'search.js');
+  assert.strictEqual(manifest.script['lyrics.get'], 'lyrics.js');
 });
 
 t('search by text query', () => {
@@ -128,7 +152,7 @@ t('lyrics.js fetches synced lyrics', () => {
     });
   };
   const mod = loadModule(lyricsCode, { fetch });
-  const res = mod.execute('101');
+  const res = mod.execute({ id: '101' });
   assert.deepStrictEqual(res.ok, {
     data: '[00:05.00] Hello world',
     type: 'lrc',
@@ -138,21 +162,21 @@ t('lyrics.js fetches synced lyrics', () => {
 t('lyrics.js handles instrumental', () => {
   const fetch = () => mockResponse(200, { id: 303, instrumental: true });
   const mod = loadModule(lyricsCode, { fetch });
-  const res = mod.execute('303');
+  const res = mod.execute({ id: '303' });
   assert.deepStrictEqual(res.ok, { instrumental: true });
 });
 
 t('lyrics.js handles 404 not found', () => {
   const fetch = () => mockResponse(404, { message: 'Not found' });
   const mod = loadModule(lyricsCode, { fetch });
-  const res = mod.execute('999999');
+  const res = mod.execute({ id: '999999' });
   assert.strictEqual(res.ok, null);
 });
 
 t('handles rate limit 429', () => {
   const fetch = () => mockResponse(429, {}, { 'retry-after': '5' });
   const mod = loadModule(lyricsCode, { fetch });
-  const res = mod.execute('101');
+  const res = mod.execute({ id: '101' });
   assert.strictEqual(res.kind, 'rateLimited');
   assert.strictEqual(res.retryAfterSec, 5);
 });
@@ -165,7 +189,7 @@ const strip = (s) => s.replace(/<\d{2}:\d{2}\.\d{2}>/g, '');
 // The one fixture line that arrives already tagged keeps that tag in both.
 const stripAll = (o) => JSON.parse(JSON.stringify(o), (k, v) => (typeof v === 'string' ? strip(v) : v));
 const answer = (code, body, arg) => loadModule(code, { fetch: () => mockResponse(200, body) }).execute(arg).ok;
-const lyricsOf = (item) => answer(lyricsCode, item, String(item.id));
+const lyricsOf = (item) => answer(lyricsCode, item, { id: String(item.id) });
 
 t('without tags, both scripts answer as version 4 did', () => {
   assert.deepStrictEqual(stripAll(answer(searchCode, items, { text: 'x' })), stripAll(baseline.search));

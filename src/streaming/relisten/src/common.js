@@ -210,18 +210,14 @@ function relistenGetJson(pathOrUrl) {
     return relistenGetJsonOnce(url);
 }
 
-// Compact localStorage helpers (strictly under 64 KiB quota)
+// Short-lived lists and artist metadata
 var META_CACHE_PREFIX = "rl_a:";
 var LIST_CACHE_PREFIX = "rl_l:";
 
-function getStorageSafe() {
-    if (typeof localStorage !== "undefined" && localStorage) return localStorage;
-    return null;
-}
 
 function getCompactCache(key) {
-    var store = getStorageSafe();
-    if (!store || !key) return null;
+    var store = cacheStorage;
+    if (!key) return null;
     try {
         var raw = store.getItem(LIST_CACHE_PREFIX + key);
         if (!raw) return null;
@@ -237,11 +233,11 @@ function getCompactCache(key) {
 }
 
 function setCompactCache(key, value, ttlMs) {
-    var store = getStorageSafe();
-    if (!store || !key) return;
+    var store = cacheStorage;
+    if (!key) return;
     try {
         var raw = JSON.stringify({ v: value, e: Date.now() + (ttlMs || 1800000) });
-        // Keep individual entries strictly bounded (<= 22 KB) so total stays well below 64 KiB
+        // Keep individual entries strictly bounded (<= 22 KB)
         if (raw.length > 22000) return;
         store.setItem(LIST_CACHE_PREFIX + key, raw);
     } catch (quotaErr) {
@@ -250,8 +246,8 @@ function setCompactCache(key, value, ttlMs) {
 }
 
 function getCachedArtistMeta(slug) {
-    var store = getStorageSafe();
-    if (!store || !slug) return null;
+    var store = cacheStorage;
+    if (!slug) return null;
     try {
         var raw = store.getItem(META_CACHE_PREFIX + slug);
         if (!raw) return null;
@@ -267,8 +263,8 @@ function getCachedArtistMeta(slug) {
 }
 
 function setCachedArtistMeta(slug, name, archiveId) {
-    var store = getStorageSafe();
-    if (!store || !slug || !name) return;
+    var store = cacheStorage;
+    if (!slug || !name) return;
     try {
         var payload = {
             n: name,
@@ -602,8 +598,7 @@ function buildTrackCard(trackObj, ctx) {
         title: title,
         artist: artistName,
         artists: [{ id: "artist:" + artistSlug, title: artistName }],
-        album: showTitle,
-        albums: [{ id: "show:" + artistSlug + ":" + displayDate, title: showTitle }],
+        album: { id: "show:" + artistSlug + ":" + displayDate, title: showTitle },
         webUrl: buildTrackWebUrl(artistSlug, displayDate, trackObj.slug)
     };
 

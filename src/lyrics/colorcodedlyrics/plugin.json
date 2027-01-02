@@ -1,12 +1,8 @@
 {
   "metadata": {
     "apiVersion": 1,
-    "type": "lyrics",
     "name": "Color Coded Lyrics",
-    "version": 8,
-    "hosts": [
-      "colorcodedlyrics.com"
-    ],
+    "version": 9,
     "webPage": "https://colorcodedlyrics.com/",
     "languages": [
       "ko"
@@ -15,8 +11,8 @@
     "description": "Original Asian pop lyrics with Korean, Japanese or Chinese readings."
   },
   "script": {
-    "search": "search.js",
-    "lyrics": "lyrics.js"
+    "lyrics.search": "search.js",
+    "lyrics.get": "lyrics.js"
   },
   "lyrics": {
     "romanized": true

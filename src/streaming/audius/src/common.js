@@ -4,7 +4,8 @@ var DEFAULT_APP_NAME = "Hilody";
 var CACHE_PREFIX = "ad:";
 
 var ERROR_KIND = {
-    AUTH: "auth",               // Track is gated/NFT or requires USDC purchase
+    RESTRICTED: "restricted",
+    AUTH: "auth",
     UNAVAILABLE: "unavailable", // Track does not exist, was removed, or invalid ID
     UNSUPPORTED: "unsupported", // Track does not support streaming (is_streamable: false)
     NETWORK: "network",         // Network error, 5xx server error, or timeout
@@ -33,19 +34,8 @@ function getAppName() {
     return DEFAULT_APP_NAME;
 }
 
-function getStorage() {
-    if (typeof cacheStorage !== "undefined" && cacheStorage) {
-        return cacheStorage;
-    }
-    if (typeof localStorage !== "undefined" && localStorage) {
-        return localStorage;
-    }
-    return null;
-}
-
 function cacheGet(key) {
-    var store = getStorage();
-    if (!store) return null;
+    var store = cacheStorage;
     try {
         var raw = store.getItem(CACHE_PREFIX + key);
         if (!raw) return null;
@@ -63,8 +53,7 @@ function cacheGet(key) {
 }
 
 function cacheSet(key, value, ttlMs) {
-    var store = getStorage();
-    if (!store) return;
+    var store = cacheStorage;
     try {
         var entry = {
             e: Date.now() + (ttlMs || 60000),
@@ -77,23 +66,19 @@ function cacheSet(key, value, ttlMs) {
 }
 
 function cacheRemove(key) {
-    var store = getStorage();
-    if (!store) return;
+    var store = cacheStorage;
     try {
         store.removeItem(CACHE_PREFIX + key);
     } catch (e) {}
 }
 
-// Artwork lives on rotating content-node hosts, which the app refuses (only
-// manifest hosts are fetched). Content is addressed by id, so serve it from
-// the stable declared host `creatornode.audius.co`, which answers with the
-// image bytes directly (no redirect to another host).
+// Use a stable content node so the same artwork keeps its URL across requests.
 var ARTWORK_HOST = "https://creatornode.audius.co";
 
 function stableArtworkUrl(url) {
     var m = /\/content\/([^\/?#]+)\/(\d+x\d+)\.(?:jpg|jpeg|png|webp)(?:[?#].*)?$/i.exec(url);
     if (m) return ARTWORK_HOST + "/content/" + m[1] + "/" + m[2] + ".jpg";
-    // Anything else is kept only when it is already on a declared host.
+    // Anything else is kept only when it is already on an Audius domain.
     return /^https:\/\/(?:[a-z0-9-]+\.)*audius\.co\//i.test(url) ? url : "";
 }
 
@@ -164,7 +149,7 @@ function parseTrackCard(track) {
         kind: "track",
         id: id,
         title: title,
-        artists: artist ? [{ id: userId, title: artist }] : [],
+        artists: artist ? [{ id: userId || undefined, title: artist }] : [],
         artworkUrl: artworkUrl,
         webUrl: webUrl
     };

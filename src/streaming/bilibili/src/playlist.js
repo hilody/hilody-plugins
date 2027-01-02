@@ -47,7 +47,7 @@ function execute(input) {
                 id: id + "?p=" + p.page,
                 title: stripHtml(p.part || (title + " - P" + p.page)),
                 artist: artist,
-                artists: [{ id: String((vData.owner && vData.owner.mid) || ""), title: artist }],
+                artists: [{ id: String((vData.owner && vData.owner.mid) || "") || undefined, title: artist }],
                 artworkUrl: artworkUrl,
                 webUrl: webUrl + "?p=" + p.page
             };
@@ -67,7 +67,7 @@ function execute(input) {
             artworkUrl: artworkUrl,
             description: description,
             webUrl: webUrl,
-            artists: knownArtist ? [{ id: String((vData.owner && vData.owner.mid) || ""), title: knownArtist }] : []
+            artists: knownArtist ? [{ id: String((vData.owner && vData.owner.mid) || "") || undefined, title: knownArtist }] : []
         },
         tracks: tracks,
         next: null,

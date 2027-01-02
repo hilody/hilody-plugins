@@ -68,7 +68,9 @@ function execute(input) {
     }
 
     var nowMs = Date.now();
-    if (!isFresh) {
+    if (isFresh) {
+        cacheRemove(cacheKey);
+    } else {
         var cached = cacheGet(cacheKey);
         if (cached && cached.url && cached.expiresAtMs && cached.expiresAtMs - nowMs > 60000) {
             return Response.success(cached);

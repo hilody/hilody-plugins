@@ -35,6 +35,7 @@ function getStreamCandidates(transcodings) {
 }
 
 function execute(input) {
+    startRequests();
     input = input || {};
     var isFresh = false;
     var idParam = "";
@@ -51,6 +52,7 @@ function execute(input) {
     if (!trackId && isSoundCloudUrl(idParam)) {
         try {
             var resolveRsp = fetchWithAuth(SC_API_BASE + "/resolve?url=" + encodeURIComponent(idParam));
+            if (resolveRsp.status === 401) return fail("SoundCloud rejected the client ID", ERROR_KIND.AUTH);
             if (resolveRsp.ok) {
                 var resolveJson = safeJsonParse(resolveRsp.text());
                 if (resolveJson && resolveJson.id) {
@@ -63,9 +65,6 @@ function execute(input) {
     var cacheKey = trackId ? ("st:" + trackId) : "";
 
     function fail(message, kind) {
-        if (isFresh && cacheKey) {
-            cacheRemove(cacheKey);
-        }
         return Response.error(message, { kind: kind || ERROR_KIND.INVALID_RESPONSE });
     }
 
@@ -75,7 +74,9 @@ function execute(input) {
 
     // Cache check (bypassed if fresh: true)
     var nowMs = Date.now();
-    if (!isFresh) {
+    if (isFresh) {
+        cacheRemove(cacheKey);
+    } else {
         var cached = cacheGet(cacheKey);
         if (cached && cached.expiresAtMs) {
             if (cached.expiresAtMs - nowMs > 60000) {
@@ -88,6 +89,7 @@ function execute(input) {
     var trackUrl = SC_API_BASE + "/tracks/" + encodeURIComponent(trackId);
     var trackRsp = fetchWithAuth(trackUrl);
 
+    if (trackRsp.status === 401) return fail("SoundCloud rejected the client ID", ERROR_KIND.AUTH);
     if (trackRsp.status === 404) {
         return fail("SoundCloud track does not exist or has been removed: " + trackId, ERROR_KIND.UNAVAILABLE);
     }
@@ -104,10 +106,10 @@ function execute(input) {
     }
 
     if (trackJson.policy === "BLOCK") {
-        return fail("Track is geo-blocked in this region or country", ERROR_KIND.UNAVAILABLE);
+        return fail("Track is geo-blocked in this region or country", ERROR_KIND.RESTRICTED);
     }
-    if (trackJson.policy === "SNIP") {
-        return fail("Track requires SoundCloud Go+ (30s preview only)", ERROR_KIND.AUTH);
+    if (trackJson.policy === "SNIP" || trackJson.snipped === true) {
+        return fail("Track requires SoundCloud Go+ (30s preview only)", ERROR_KIND.RESTRICTED);
     }
     if (trackJson.streamable === false) {
         return fail("This track is not available for streaming", ERROR_KIND.UNSUPPORTED);
@@ -120,6 +122,9 @@ function execute(input) {
     }
 
     var streamCandidates = getStreamCandidates(transcodings);
+    if (!streamCandidates.length && transcodings.some(function (t) { return t && t.snipped; })) {
+        return fail("Track requires SoundCloud Go+ (30s preview only)", ERROR_KIND.RESTRICTED);
+    }
     if (!streamCandidates.length) {
         return fail("No playable audio transcoding (HLS / Progressive) available", ERROR_KIND.UNSUPPORTED);
     }
@@ -127,12 +132,17 @@ function execute(input) {
     // 2. Try transcodings in priority order until a stream URL succeeds
     var playUrl = "";
     var chosen = null;
-    for (var i = 0; i < streamCandidates.length; i++) {
+    var expiresAtMs;
+    for (var i = 0; i < streamCandidates.length && requestsLeft; i++) {
         var cand = streamCandidates[i];
         var streamRsp = fetchWithAuth(cand.url, {}, trackAuth);
         if (streamRsp && streamRsp.ok) {
             var streamJson = safeJsonParse(streamRsp.text());
             if (streamJson && streamJson.url) {
+                nowMs = Date.now();
+                var expiry = streamJson.url.match(/[?&]expires=(\d+)/);
+                expiresAtMs = expiry ? Number(expiry[1]) * 1000 : nowMs + 2 * 60 * 60 * 1000;
+                if (expiresAtMs <= nowMs) continue;
                 playUrl = streamJson.url;
                 chosen = cand;
                 break;
@@ -141,14 +151,8 @@ function execute(input) {
     }
 
     if (!playUrl || !chosen) {
+        if (!requestsLeft) return fail("SoundCloud request budget exhausted resolving audio", ERROR_KIND.UNAVAILABLE);
         return fail("Failed to obtain audio stream from SoundCloud", ERROR_KIND.UNAVAILABLE);
-    }
-
-    // Parse expiration from URL if present
-    var expiresAtMs = nowMs + 2 * 60 * 60 * 1000; // Default: 2 hours
-    var expMatch = playUrl.match(/[?&]expires=(\d+)/);
-    if (expMatch && expMatch[1]) {
-        expiresAtMs = parseInt(expMatch[1], 10) * 1000;
     }
 
     var chosenProtocol = String((chosen.format && chosen.format.protocol) || "").toLowerCase();
@@ -185,8 +189,6 @@ function execute(input) {
     var ttlMs = Math.min(30 * 60 * 1000, expiresAtMs - nowMs - 60000);
     if (ttlMs > 0) {
         cacheSet(cacheKey, result, ttlMs);
-    } else if (isFresh) {
-        cacheRemove(cacheKey);
     }
 
     return Response.success(result);

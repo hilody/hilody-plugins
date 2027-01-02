@@ -1,22 +1,11 @@
 // Check of the YouTube Music source plugin: `node tools/checks/streaming/check_youtube_music_source.js`
 // Offline with small replies in YouTube Music's shape; the last part asks the real service.
 const assert = require('assert');
+const { createTests, runLive } = require('./streaming_tests');
+const { pass, liveTest, summary } = createTests();
 const { runScript } = require('../../harness/source_harness.js');
 const meta = require('../../../src/streaming/youtube-music/plugin.json').metadata;
 
-// stream.js keeps a link per quality.
-require('../../harness/assert_stream_quality').assertStreamQuality('youtube-music', {
-  id: 'CHw1b_1LVBA',
-  oldKey: 'ytm:st:CHw1b_1LVBA',
-  high: ['Highest', 160000],
-  low: ['Data Saver', 128000],
-  answer: (url) => ({ json: url.includes('/visitor_id') ? { responseContext: { visitorData: 'v' } } : {
-    playabilityStatus: { status: 'OK' },
-    streamingData: { adaptiveFormats: [160000, 128000].map((bitrate) => ({
-      mimeType: 'audio/webm', bitrate, url: `https://rr1.googlevideo.com/videoplayback?expire=4000000000&b=${bitrate}`,
-    })) },
-  } }),
-});
 
 const ARTIST = 'UC3muIvzjhubNpJ4Pn_0kCQw';
 const page = (browseId, pageType) => ({ browseEndpoint: {
@@ -55,7 +44,7 @@ for (const url of [
   meta.webPage, 'https://music.youtube.com/explore', 'https://music.youtube.com/search?q=a', 'https://music.youtube.com/watch',
   'https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'https://youtu.be/dQw4w9WgXcQ', 'https://music.youtube.com.evil.com/watch?v=dQw4w9WgXcQ',
 ]) assert.ok(!link.test(url), `regexp should not match ${url}`);
-console.log('✓ regexp takes only YouTube Music links');
+pass('regexp takes only YouTube Music links');
 
 // Search without a filter
 {
@@ -79,28 +68,32 @@ console.log('✓ regexp takes only YouTube Music links');
   assert.deepStrictEqual(data.sections.map((s) => s.title), ['Top Result', 'Songs', 'Videos', 'Albums', 'Playlists'], 'no podcasts, episodes or profiles');
   const [top, song, clip, album, list] = data.sections.map((s) => s.items[0]);
   assert.strictEqual(top.kind, 'artist');
-  assert.deepStrictEqual(data.sections[0].more, { filter: 'artists' }, 'the only artist still tells which filter lists artists');
+  assert.strictEqual(data.filters.find(f => f.kind === top.kind).input, 'artists');
   assert.strictEqual(song.artist, 'Sơn Tùng M-TP', 'a song under the artist result gets the name');
   assert.strictEqual(song.durationMs, 155000);
   assert.strictEqual(song.plays, 12000000);
-  assert.strictEqual(song.artworkUrl, 'https://yt3.googleusercontent.com/abc=w544-h544-l90-rj', 'large cover on a declared host');
+  assert.strictEqual(song.artworkUrl, 'https://yt3.googleusercontent.com/abc=w544-h544-l90-rj', 'large cover');
   assert.strictEqual(clip.durationMs, 207000, 'missing length comes from the queue');
   assert.deepStrictEqual([album.kind, album.id, album.artist, album.subtitle], ['album', 'MPREb_sky', 'Sơn Tùng M-TP', '2020']);
   assert.deepStrictEqual([list.kind, list.id, list.artist], ['playlist', 'RDCLAK5uy_x', undefined], 'the service is not an artist');
   assert.strictEqual(calls.length, 2);
+  assert.deepStrictEqual(calls[1].body.videoIds, ['bbbbbbbbbbb']);
+  const empty = run('search.js', { query: 'missing' }, () => ({ contents: [] })).data;
+  assert.deepStrictEqual(empty.items, []);
+  assert.strictEqual(empty.sections, undefined);
 
   const shelf = reply('').contents[0];
   const other = row([[{ text: 'Other' }], [{ text: 'Artist' }]], { navigationEndpoint: page('UCother', 'ARTIST') });
   const two = run('search.js', { query: 'two' }, () => ({ contents: [shelf, other] })).data;
-  assert.deepStrictEqual(two.sections.filter((s) => s.more && s.more.filter === 'artists').map((s) => s.title), ['Artists'], 'one section names a filter');
+  assert.deepStrictEqual(two.sections.filter((s) => s.layout !== 'top' && s.items[0].kind === 'artist').map((s) => s.title), ['Artists'], 'one dedicated artist section');
   const onlySong = { musicCardShelfRenderer: {
     title: { runs: [{ text: 'Song', navigationEndpoint: { watchEndpoint: { videoId: 'fffffffffff' } } }] },
     onTap: { watchEndpoint: { videoId: 'fffffffffff' } }, thumbnail: cover('https://yt3.googleusercontent.com/a=w120-h120'),
     subtitle: { runs: [{ text: 'Song' }, dot, artistRun, dot, { text: '3:00' }] },
   } };
   const one = run('search.js', { query: 'one' }, () => ({ contents: [onlySong] })).data;
-  assert.deepStrictEqual(one.sections.map((s) => [s.title, s.more]), [['Top Result', { filter: 'songs' }]]);
-  console.log('✓ search groups songs, videos, albums and playlists');
+  assert.deepStrictEqual(one.sections.map((s) => [s.title, s.more]), [['Top Result', undefined]]);
+  pass('search groups songs, videos, albums and playlists');
 }
 
 {
@@ -114,7 +107,7 @@ console.log('✓ regexp takes only YouTube Music links');
   require('../../harness/assert_filter_kinds').assertFilterKinds(
     { songs: 'track', videos: 'track', albums: 'album', artists: 'artist', playlists: 'playlist' },
     (filter) => run('search.js', { query: 'x', filter }, () => ({ shelf: [rows[filter]] })).data);
-  console.log('✓ each search filter declares the card it returns');
+  pass('each search filter declares the card it returns');
 }
 
 // Filter, paging, errors
@@ -127,12 +120,12 @@ console.log('✓ regexp takes only YouTube Music links');
   const first = run('search.js', { query: 'x', filter: 'songs' }, reply, calls).data;
   assert.ok(calls[0].body.params && calls[0].body.query === 'x');
   assert.strictEqual(first.next, 'TOKEN2');
-  assert.deepStrictEqual(first.items[0].albums, [{ id: 'MPREb_run', title: 'Chạy Ngay Đi' }]);
+  assert.deepStrictEqual(first.items[0].album, { id: 'MPREb_run', title: 'Chạy Ngay Đi' });
   const second = run('search.js', { query: 'x', filter: 'songs', next: 'TOKEN2' }, reply, calls).data;
   assert.strictEqual(calls[1].body.continuation, 'TOKEN2');
   assert.strictEqual(second.next, null, 'the same token again ends the paging');
   assert.strictEqual(run('search.js', { query: 'x' }, () => ({ status: 503 })).status, 'scriptError');
-  console.log('✓ search pages, and a failed request is an error');
+  pass('search pages, and a failed request is an error');
 }
 
 // Playlist: only the token inside the shelf is the next page
@@ -148,7 +141,7 @@ console.log('✓ regexp takes only YouTube Music links');
   const { data } = run('playlist.js', { id: 'PL1' }, reply);
   assert.deepStrictEqual([data.info.title, data.info.subtitle, data.tracks.length, data.next], ['Mine', 'Owner', 1, 'MORE']);
   assert.strictEqual(run('playlist.js', { id: 'PL1' }, () => ({})).status, 'scriptError', 'an empty answer is not an empty playlist');
-  console.log('✓ playlist reads its own next page');
+  pass('playlist reads its own next page');
 }
 
 // Genres and their shelves
@@ -162,7 +155,7 @@ console.log('✓ regexp takes only YouTube Music links');
   } });
   const { data } = run('genre.js', { input: 'P1' }, () => ({ a: [shelf('One', 'FEmusic_x'), shelf('Two', 'FEmusic_new_releases_albums')] }));
   assert.deepStrictEqual(data.sections.map((s) => [s.title, s.items.length, !!s.more]), [['One', 12, true], ['Two', 12, false]]);
-  console.log('✓ genres list and open');
+  pass('genres list and open');
 }
 
 // An album shared as a list opens as the album
@@ -170,26 +163,65 @@ console.log('✓ regexp takes only YouTube Music links');
   const reply = () => ({ musicPlaylistShelfRenderer: { contents: [
     row([[{ text: 'Intro' }], [artistRun], [{ text: 'Sky Tour', navigationEndpoint: page('MPREb_sky', 'ALBUM') }]], video('fffffffffff')),
   ] } });
-  const { data } = run('resolve.js', { url: 'https://music.youtube.com/playlist?list=OLAK5uy_1' }, reply);
+  const calls = [];
+  const { data } = run('resolve.js', { url: 'https://music.youtube.com/playlist?list=OLAK5uy_1' }, reply, calls);
+  assert.strictEqual(calls[0].body.browseId, 'VLOLAK5uy_1');
   assert.deepStrictEqual([data.kind, data.id, data.title], ['album', 'MPREb_sky', 'Sky Tour']);
-  console.log('✓ album links resolve to the album');
+  pass('album links resolve to the album');
 }
 
 // Live
-{
-  const live = (script, input) => runScript(script, input, { pluginSlug: 'youtube-music', deadlineSec: 40 }).result;
-  let first;
-  try {
-    first = live('search.js', { query: 'son tung mtp' });
-  } catch (err) {
-    console.log(`SKIPPED live part (offline): ${err.message}`);
-    process.exit(0);
-  }
-  assert.strictEqual(first.status, 'ok');
+liveTest('live: search, tabs, genres, album and stream', () => {
+  const live = (script, input) => {
+    const { result } = runLive(runScript, script, input, { pluginSlug: 'youtube-music', deadlineSec: 40 });
+    assert.strictEqual(result.status, 'ok', script);
+    return result;
+  };
+  const first = live('search.js', { query: 'son tung mtp' });
   assert.ok(first.data.sections.length >= 3);
   for (const input of ['discover', 'chart', 'new']) assert.strictEqual(live('tab.js', { input }).status, 'ok', `tab ${input}`);
   assert.ok(live('genre.js', {}).data.length > 10);
   assert.ok(live('album.js', { id: 'MPREb_02D9VvpRQPT' }).data.tracks.length >= 8);
   assert.ok(/^https:\/\/[^/]+\.googlevideo\.com\//.test(live('stream.js', { id: 'qHpE45b4INk' }).data.url));
-  console.log('✓ live: search, tabs, genres, album and stream');
-}
+});
+
+const fs = require('fs');
+const player = (slug, file = "stream.js") => fs.readFileSync(require.resolve('../../../src/streaming/' + slug + '/src/' + file), 'utf8');
+assert.strictEqual(player('youtube-music'), player('youtube'), 'YouTube Music plays the same way');
+assert.ok(player('youtube-music', 'ytm.js') === player('youtube', 'ytm.js'), 'ytm.js copies differ');
+const { checkSessions, checkRequests } = require('./youtube_sessions');
+checkSessions('youtube-music', 'ytm:');
+pass('quality, expiry, storage quota and signed-in visitor isolation');
+
+checkRequests('youtube-music', (script, input) => {
+  if (script === 'music.lyrics') return [{ videoId: input.id, isAudioOnly: true }, { browseId: 'MPLYtest' }];
+  if (script === 'music.related') return [{
+    videoId: input.id, playlistId: 'RDAMVM' + input.id, isAudioOnly: true, enablePersistentPlaylistPanel: true,
+  }];
+  if (input.next) return [{ continuation: input.next }];
+  if (script === 'music.playlist') return [{ browseId: 'VL' + input.id }];
+  if (input.id) return [{ browseId: input.id }];
+  if (script === 'music.link') return [{ browseId: input.url.split('/').pop() }];
+  if (script === 'music.suggest') return [{ input: input.query }];
+  if (script === 'music.search') {
+    const params = {
+      songs: 'EgWKAQIIAWoSEAUQEBAEEAMQCRAKEBUQDhAR',
+      videos: 'EgWKAQIQAWoSEAUQEBAEEAMQCRAKEBUQDhAR',
+      albums: 'EgWKAQIYAWoSEAUQEBAEEAMQCRAKEBUQDhAR',
+      artists: 'EgWKAQIgAWoSEAUQEBAEEAMQCRAKEBUQDhAR',
+      playlists: 'EgeKAQQoAEABahIQBRAQEAQQAxAJEAoQFRAOEBE%3D',
+    };
+    return [{ query: input.query, ...(input.filter && { params: params[input.filter] }) }];
+  }
+  if (script === 'music.genre') return [input.input
+    ? { browseId: 'FEmusic_moods_and_genres_category', params: input.input }
+    : { browseId: 'FEmusic_moods_and_genres' }];
+  if (input.input === 'discover') return [{ browseId: 'FEmusic_home' }];
+  if (input.input === 'new') return [{ browseId: 'FEmusic_explore' }];
+  if (input.input === 'chart') return [{ browseId: 'VLPL4fGSI1pDJn5kI81J1fYWK5eZRl1zJ5kM' }];
+  const { b, p } = JSON.parse(input.input);
+  return [{ browseId: b, ...(p && { params: p }) }];
+});
+pass('POST bodies match requested IDs, filters and continuation');
+
+summary();

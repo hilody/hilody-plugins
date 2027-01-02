@@ -157,11 +157,15 @@ function readFailure(res) {
   try {
     info = (res.json() || {}).error || {};
   } catch (e) {}
-  var message = 'Gemini HTTP ' + res.status + (info.message ? ': ' + String(info.message).slice(0, 300) : '');
+  var message = 'Gemini request failed (HTTP ' + res.status + ')';
+  if (res.status === 503 && /overloaded/i.test(info.message || '')) {
+    message = 'Gemini HTTP 503: overloaded';
+  }
   var reasons = JSON.stringify(info.details || []);
   var badKey = res.status === 401 || res.status === 403 ||
     (res.status === 400 && /API_KEY_INVALID|API key not valid/.test(reasons + (info.message || '')));
 
+  if (res.status === 402) return { error: message, kind: 'quota', nextKey: true };
   if (res.status === 429) {
     // A per-day (or per-project daily) quota will not come back in a minute.
     var daily = /PerDay|per day/i.test(reasons) || /PerDay|per day/i.test(info.message || '');
@@ -169,7 +173,7 @@ function readFailure(res) {
     return { error: message, kind: 'rateLimited', retryAfterSec: retryAfter(res, info), nextKey: true };
   }
   if (badKey) return { error: message, kind: 'auth', nextKey: true };
-  return { error: message, kind: res.status === 400 ? 'invalidResponse' : 'server' };
+  return { error: message, kind: res.status === 400 ? 'invalidResponse' : 'server', retryable: res.status === 400 && rejectedOutputLimit(info.message) };
 }
 
 /** Seconds to wait, from `Retry-After` or Gemini's RetryInfo ("37s"). */
@@ -183,4 +187,11 @@ function retryAfter(res, info) {
     if (m) return Math.ceil(Number(m[1]));
   }
   return undefined;
+}
+
+// Only a rejected output ceiling can be lowered without changing the prompt.
+function rejectedOutputLimit(detail) {
+  if (typeof detail !== 'string' || /context|prompt|input/i.test(detail)) return false;
+  return /\b(?:max(?:[_ ]?(?:completion|output))?[_ ]?tokens|output token limit)\b/i.test(detail) &&
+    /too (?:large|big|high|many|long)|exceed|at most|maximum|less than|out of range|above|cannot be greater|must be (?:between|<=)|limit (?:is|of)/i.test(detail);
 }

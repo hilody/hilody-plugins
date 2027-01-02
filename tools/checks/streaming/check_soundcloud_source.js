@@ -1,18 +1,18 @@
 // Smoke test and offline unit test for SoundCloud source plugin: `node tools/checks/streaming/check_soundcloud_source.js`
 const fs = require('fs');
 const path = require('path');
+const { createTests, runLive, validated } = require('./streaming_tests');
+const { test, liveTest, pass, summary } = createTests();
 const assert = require('assert');
 const vm = require('vm');
 const { runScript } = require('../../harness/soundcloud_harness');
 
-// Search result kinds: the app maps its chips to filters by a section's `more.filter` alone.
 {
   const assert = require('assert');
   const { runScript } = require('../../harness/script_runner');
   const many = (n, make) => Array.from({ length: n }, (_, i) => make(i + 1));
   const shape = (data) => (data.sections || []).map((s) => [s.layout,
-    [...new Set(s.items.map((c) => c.kind))].join('+'), s.items.length, s.more ? s.more.filter : null]);
-  const chips = (data) => data.sections.filter((s) => s.more).map((s) => s.more.filter);
+    [...new Set(s.items.map((c) => c.kind))].join('+'), s.items.length, s.more || null]);
   const raw = {
     tracks: (i) => ({ id: i, title: `T${i}`, user: { username: 'A' } }),
     // Albums come as playlists too: one card kind.
@@ -33,22 +33,23 @@ const { runScript } = require('../../harness/soundcloud_harness');
   const known = () => ({ 'sc:client_id': JSON.stringify({ e: 4e12, v: 'k'.repeat(32) }) });
   const search = (input, answer) => runScript('streaming/soundcloud', 'search.js', input, answer, { storage: known() });
   const run = (input, over) => search(input, serve(over));
-  const songs = ['list', 'track', 2, 'tracks'];
+  const songs = ['list', 'track', 2, null];
   const top = ['top', 'track', 1, null];
 
   const all = run({ query: 'a' });
-  assert.deepStrictEqual(shape(all.result.data), [top, songs, ['list', 'playlist', 10, 'playlists'], ['shelf', 'artist', 10, 'users']]);
-  assert.deepStrictEqual(chips(all.result.data), all.result.data.filters.map((f) => f.input));
+  assert.deepStrictEqual(all.result.data.sections[0].items[0].artists, [{ title: 'A' }]);
+  assert.deepStrictEqual(shape(all.result.data), [top, songs, ['list', 'playlist', 10, null], ['shelf', 'artist', 10, null]]);
+  assert.deepStrictEqual(all.result.data.filters.map((f) => f.input), ['tracks', 'playlists', 'users']);
   require('../../harness/assert_filter_kinds').assertFilterKinds(
     { tracks: 'track', playlists: 'playlist', users: 'artist' },
     (filter) => run({ query: 'a', filter }).result.data);
-  assert.strictEqual(all.result.data.items.length, 3);
+  assert.strictEqual(all.result.data.sections.flatMap(s => s.items).filter(c => c.kind === 'track').length, 3);
   assert.strictEqual(all.calls.filter((c) => isApi(c.url)).length, 3);
   // Ten are shown, so ten are asked for: twenty playlists are a body of over 400 KB.
   for (const c of all.calls.slice(1)) assert.match(c.url, /&limit=10&/);
   const one = run({ query: 'a' }, { tracks: many(1, raw.tracks) });
-  assert.deepStrictEqual(shape(one.result.data)[0], ['top', 'track', 1, 'tracks']);
-  assert.strictEqual(chips(one.result.data).filter((f) => f === 'tracks').length, 1);
+  assert.deepStrictEqual(shape(one.result.data)[0], ['top', 'track', 1, null]);
+  assert.strictEqual(one.result.data.filters.filter((f) => f.kind === 'track').length, 1);
 
   // A failed, refused, garbled or thrown extra search drops only its own sections.
   for (const bad of [{ status: 500 }, { status: 429 }, { text: '{' }, 'throw']) {
@@ -92,7 +93,7 @@ const { runScript } = require('../../harness/soundcloud_harness');
   // Without a known client id the songs come alone; the next search has the extras,
   // asked with the id that worked: the built-in one, or the one found after a 401.
   for (const [refused, id] of [[false, '39AVoiZVrdvJEMFLH8T0c5WGshQaAPRJ'], [true, 'x'.repeat(32)]]) {
-    const storage = {};
+    const storage = { old: 'x'.repeat(65533) };
     let refuse = refused;
     const answer = (url, options) => {
       if (url === 'https://soundcloud.com') return { text: '<script src="https://a-v2.sndcdn.com/assets/app.js">' };
@@ -102,6 +103,8 @@ const { runScript } = require('../../harness/soundcloud_harness');
     };
     const first = runScript('streaming/soundcloud', 'search.js', { query: 'a' }, answer, { storage });
     assert.deepStrictEqual(shape(first.result.data), [top, songs]);
+    assert.deepStrictEqual(Object.keys(storage), ['sc:client_id']);
+    assert.strictEqual(JSON.parse(storage['sc:client_id']).v, id);
     const second = runScript('streaming/soundcloud', 'search.js', { query: 'b' }, answer, { storage });
     assert.strictEqual(second.result.data.sections.length, 4);
     for (const c of second.calls) assert.ok(c.url.includes(`client_id=${id}`), c.url);
@@ -117,7 +120,7 @@ const { runScript } = require('../../harness/soundcloud_harness');
     const got = run({ query: 'a', filter: 'playlists' });
     assert.deepStrictEqual(shape(got.result.data), [['list', 'playlist', 12, null]]);
     assert.strictEqual(got.result.data.sections[0].title, 'Playlists & Albums');
-    assert.deepStrictEqual(got.result.data.items, got.result.data.sections[0].items);
+    assert.strictEqual(got.result.data.items, undefined);
     assert.strictEqual(got.result.data.next, null);
     assert.strictEqual(got.calls.filter((c) => isApi(c.url)).length, 1);
     assert.strictEqual(run({ query: 'a', filter: 'playlists' }, { extra: { status: 500 } }).result.ok, false);
@@ -126,7 +129,7 @@ const { runScript } = require('../../harness/soundcloud_harness');
     const got = run({ query: 'a', filter: 'users' });
     assert.deepStrictEqual(shape(got.result.data), [['list', 'artist', 12, null]]);
     assert.strictEqual(got.result.data.sections[0].title, 'Artists');
-    assert.deepStrictEqual(got.result.data.items, got.result.data.sections[0].items);
+    assert.strictEqual(got.result.data.items, undefined);
     assert.strictEqual(got.result.data.next, null);
     assert.strictEqual(got.calls.filter((c) => isApi(c.url)).length, 1);
     assert.strictEqual(run({ query: 'a', filter: 'users' }, { extra: { status: 500 } }).result.ok, false);
@@ -171,7 +174,10 @@ const { runScript } = require('../../harness/soundcloud_harness');
     assert.match(page.calls[0].url, /&limit=20&offset=0&/);
     assert.match(after.calls[0].url, /&limit=20&offset=20&/);
   }
-  console.log('✓ search: one section per chip, extras are best effort, chips and pages unchanged');
+  const empty = run({ query: 'missing' }, { tracks: [], extra: { json: list([]) } }).result.data;
+  assert.deepStrictEqual(empty.items, []);
+  assert.strictEqual(empty.sections, undefined);
+  pass('search: one section per chip, extras are best effort, chips and pages unchanged');
 }
 
 // The app offers the plugin on the links `metadata.regexp` matches.
@@ -217,7 +223,7 @@ const { runScript } = require('../../harness/soundcloud_harness');
     'https://soundcloud.com/get-soundcloud',
     'https://soundcloud.com/artist/spotlight',
   ]) require('assert').ok(!link.test(url), `regexp should not match ${url}`);
-  console.log('✓ regexp takes only the links resolve.js can open');
+  pass('regexp takes only the links resolve.js can open');
 }
 
 const pluginDir = path.join(__dirname, '..', '..', '..', 'src', 'streaming', 'soundcloud');
@@ -228,31 +234,13 @@ const streamCode = fs.readFileSync(path.join(pluginDir, 'src', 'stream.js'), 'ut
 const homeCode = fs.readFileSync(path.join(pluginDir, 'src', 'home.js'), 'utf8');
 const tabCode = fs.readFileSync(path.join(pluginDir, 'src', 'tab.js'), 'utf8');
 
-let passedTests = 0;
-function test(name, fn) {
-  try {
-    fn();
-    passedTests++;
-    console.log(`✓ ${name}`);
-  } catch (err) {
-    console.error(`✗ ${name}:`, err);
-    throw err;
-  }
-}
-
 // 1. Manifest structure check
 test('plugin.json structure and fields', () => {
   assert.strictEqual(manifest.metadata.apiVersion, 1);
-  assert.strictEqual(manifest.metadata.type, 'streaming');
   assert.strictEqual(manifest.metadata.name, 'SoundCloud');
   assert.strictEqual(typeof manifest.metadata.version, 'number');
-  assert.ok(Array.isArray(manifest.metadata.hosts));
-  assert.ok(manifest.metadata.hosts.includes('soundcloud.com'));
-  assert.ok(manifest.metadata.hosts.includes('*.soundcloud.com'));
-  assert.ok(manifest.metadata.hosts.includes('*.sndcdn.com'));
-  assert.ok(manifest.metadata.hosts.includes('*.soundcloud.cloud'));
-  assert.strictEqual(manifest.script.search, 'search.js');
-  assert.strictEqual(manifest.script.stream, 'stream.js');
+  assert.strictEqual(manifest.script['music.search'], 'search.js');
+  assert.strictEqual(manifest.script['music.stream'], 'stream.js');
   assert.strictEqual(manifest.script.tab, 'tab.js');
   assert.ok(!(manifest.config && manifest.config.quality));
 });
@@ -388,14 +376,14 @@ test('search.js: offline search parsing, URL resolve, and pagination', () => {
   // 3b. Pasted track URL
   const urlRes = ctx.execute({ query: 'https://soundcloud.com/skrillex/cinema' });
   assert.strictEqual(urlRes.status, 'ok');
-  assert.strictEqual(urlRes.data.items.length, 1);
-  assert.strictEqual(urlRes.data.items[0].id, '24715050');
-  assert.strictEqual(urlRes.data.items[0].title, 'Cinema (Skrillex Remix)');
+  assert.strictEqual(urlRes.data.sections[0].items.length, 1);
+  assert.strictEqual(urlRes.data.sections[0].items[0].id, '24715050');
+  assert.strictEqual(urlRes.data.sections[0].items[0].title, 'Cinema (Skrillex Remix)');
 
   // 3c. Search query with pagination token
   const searchRes = ctx.execute({ query: 'skrillex' });
   assert.strictEqual(searchRes.status, 'ok');
-  assert.strictEqual(searchRes.data.items.length, 20);
+  assert.strictEqual(searchRes.data.sections.flatMap(s => s.items).length, 20);
   assert.strictEqual(searchRes.data.next, '20');
 });
 
@@ -407,6 +395,8 @@ test('stream.js: resolves HLS stream URL and maps error kinds', () => {
     error: (m, o) => { responseData = { status: 'scriptError', message: m, opts: o }; return responseData; },
   };
 
+  let suffix = '?expires=1893957152';
+  let mediaCalls = 0;
   let mockTrackData = {
     id: 24715050,
     policy: 'ALLOW',
@@ -425,6 +415,7 @@ test('stream.js: resolves HLS stream URL and maps error kinds', () => {
   let mockStatus = 200;
 
   const sandbox = {
+    Date: { now: () => 1800000000000 },
     Response: mockResponse,
     load: () => {},
     localConfig: { getItem: () => null },
@@ -444,7 +435,8 @@ test('stream.js: resolves HLS stream URL and maps error kinds', () => {
           status: 200,
           ok: true,
           text: () => JSON.stringify({
-            url: 'https://playback.media-streaming.soundcloud.cloud/playlist.m3u8?expires=1793957152',
+            url: 'https://playback.media-streaming.soundcloud.cloud/playlist.m3u8' +
+              (Array.isArray(suffix) ? suffix[mediaCalls++] : suffix),
           }),
         };
       }
@@ -461,19 +453,32 @@ test('stream.js: resolves HLS stream URL and maps error kinds', () => {
   assert.strictEqual(okRes.status, 'ok');
   assert.ok(okRes.data.url.includes('playlist.m3u8'));
   assert.strictEqual(okRes.data.bitrate, 160000);
-  assert.strictEqual(okRes.data.expiresAtMs, 1793957152000);
+  assert.strictEqual(okRes.data.expiresAtMs, 1893957152000);
+  suffix = '';
+  const untimed = ctx.execute({ id: '24715050', fresh: true });
+  assert.strictEqual(untimed.status, 'ok', 'soundcloud accepts URL without expiry');
+  assert.strictEqual(untimed.data.expiresAtMs, 1800000000000 + 2 * 3600000);
+  suffix = '?expires=1800000045';
+  const play = () => ctx.execute({ id: '24715050', fresh: true });
+  assert.strictEqual(play().status, 'ok', '03d-4 SoundCloud 45s');
+  suffix = '?expires=1799999999';
+  assert.strictEqual(play().opts.kind, 'unavailable');
+  mockTrackData.media.transcodings.push({ ...mockTrackData.media.transcodings[0], url: 'https://api-v2.soundcloud.com/media/second' });
+  suffix = ['?expires=1799999999', '?expires=1800000045'];
+  assert.strictEqual(play().data.expiresAtMs, 1800000045000);
+  assert.strictEqual(mediaCalls, 2);
 
-  // 4b. SNIP policy (SoundCloud Go+ required) -> auth kind
+  // 4b. SNIP policy (SoundCloud Go+ required) -> restricted kind
   mockTrackData.policy = 'SNIP';
   const authRes = ctx.execute({ id: '24715050', fresh: true });
   assert.strictEqual(authRes.status, 'scriptError');
-  assert.strictEqual(authRes.opts.kind, 'auth');
+  assert.strictEqual(authRes.opts.kind, 'restricted');
 
-  // 4c. BLOCK policy (Region locked) -> unavailable kind
+  // 4c. BLOCK policy (Region locked) -> restricted kind
   mockTrackData.policy = 'BLOCK';
   const blockRes = ctx.execute({ id: '24715050', fresh: true });
   assert.strictEqual(blockRes.status, 'scriptError');
-  assert.strictEqual(blockRes.opts.kind, 'unavailable');
+  assert.strictEqual(blockRes.opts.kind, 'restricted');
 
   // 4d. streamable: false -> unsupported kind
   mockTrackData.policy = 'ALLOW';
@@ -576,6 +581,13 @@ test('stream.js: cache hit, fresh bypass, and eviction on failure', () => {
   assert.strictEqual(fetchCount, 0);
   assert.ok(r4.data.url.includes('stream_2.m3u8'));
 
+  const fetch = ctx.fetch;
+  ctx.fetch = () => { throw new Error('offline'); };
+  assert.throws(() => ctx.execute({ id: '24715050', fresh: true }), /offline/);
+  assert.strictEqual(ctx.cacheGet('st:24715050'), null);
+  ctx.fetch = fetch;
+  assert.strictEqual(ctx.execute({ id: '24715050' }).status, 'ok');
+
   // 5. fresh: true call that fails: evicts old cache
   mockStatus = 404;
   fetchCount = 0;
@@ -643,12 +655,12 @@ test('resolve.js: the API gets the bare host and no trailing slash', () => {
 });
 
 // 7. Live integration test with real SoundCloud API
-test('Live integration test: search and stream resolution', () => {
+liveTest('Live integration test: search and stream resolution', () => {
   // Search live tracks
   // Three searches in one run, and this harness ignores `fetch`'s timeout: more than its 15 s.
-  const searchResult = runScript('search.js', { query: 'alan walker' }, { deadlineSec: 40 });
+  const searchResult = runLive(runScript, 'search.js', { query: 'alan walker' }, { deadlineSec: 40 });
   assert.strictEqual(searchResult.result.status, 'ok');
-  const items = searchResult.result.data.items;
+  const items = searchResult.result.data.sections.flatMap(s => s.items).filter(c => c.kind === 'track');
   assert.ok(items.length > 0, 'Live search should return at least 1 track');
   const firstTrack = items[0];
   assert.ok(firstTrack.id);
@@ -657,7 +669,7 @@ test('Live integration test: search and stream resolution', () => {
   console.log(`  Live track found: "${firstTrack.title}" by ${firstTrack.artist} (id: ${firstTrack.id})`);
 
   // Stream live track
-  const streamResult = runScript('stream.js', { id: firstTrack.id });
+  const streamResult = runLive(runScript, 'stream.js', { id: firstTrack.id });
   assert.strictEqual(streamResult.result.status, 'ok');
   assert.ok(streamResult.result.data.url.startsWith('http'), 'Stream URL must be valid HTTP(S) URL');
   assert.ok(streamResult.result.data.bitrate >= 96000);
@@ -665,45 +677,47 @@ test('Live integration test: search and stream resolution', () => {
 });
 
 // Live: every track card of the tabs, a playlist and related has a real duration, never a 30 s preview.
-test('Live integration test: track cards have durations, no snippet previews', () => {
+liveTest('Live integration test: track cards have durations, no snippet previews', () => {
   const tracksOf = (data) => { const a = []; (function w(o) { if (o && typeof o === 'object') { if (o.kind === 'track') a.push(o); for (const k in o) w(o[k]); } })(data); return a; };
-  const trending = runScript('tab.js', { input: 'trending', next: null }, { pluginSlug: 'soundcloud' });
+  const trending = runLive(runScript, 'tab.js', { input: 'trending', next: null }, { pluginSlug: 'soundcloud' });
   assert.strictEqual(trending.result.status, 'ok');
   const cards = tracksOf(trending.result.data);
   assert.ok(cards.length > 0);
   assert.strictEqual(cards.filter((c) => !(c.durationMs > 0)).length, 0);
   assert.strictEqual(cards.filter((c) => c.durationMs === 30000).map((c) => c.title).length, 0);
-  const pls = runScript('tab.js', { input: 'playlists', next: null }, { pluginSlug: 'soundcloud' });
+  const pls = runLive(runScript, 'tab.js', { input: 'playlists', next: null }, { pluginSlug: 'soundcloud' });
   const pl = pls.result.data.items.find((i) => i.kind === 'playlist');
-  if (pl) {
-    const full = runScript('playlist.js', { id: pl.id }, { pluginSlug: 'soundcloud' });
-    assert.strictEqual(full.result.status, 'ok');
-    const tr = full.result.data.tracks;
-    assert.strictEqual(tr.filter((c) => !(c.durationMs > 0) || !c.title || c.title === 'Untitled').length, 0);
-  }
+  assert.ok(pl && pl.id, 'expected a playlist to check track durations');
+  const full = runLive(runScript, 'playlist.js', { id: pl.id }, { pluginSlug: 'soundcloud' });
+  assert.strictEqual(full.result.status, 'ok');
+  const tr = full.result.data.tracks;
+  assert.strictEqual(tr.filter((c) => !(c.durationMs > 0) || !c.title || c.title === 'Untitled').length, 0);
+  assert.ok(tr.length > 0, 'expected playlist tracks');
 });
 
 // 8. Test all new source specification scripts
-test('all 10 scripts exported and conform to latest source contract', () => {
-  // autocomplete
-  const autoRes = runScript('autocomplete.js', { query: 'alan' }, { pluginSlug: 'soundcloud' });
-  assert.strictEqual(autoRes.result.status, 'ok');
-  assert.ok(Array.isArray(autoRes.result.data));
-
-  // genre list
+test('genre.js returns a list of genres', () => {
   const genreRes = runScript('genre.js', {}, { pluginSlug: 'soundcloud' });
   assert.strictEqual(genreRes.result.status, 'ok');
   assert.ok(Array.isArray(genreRes.result.data));
   assert.ok(genreRes.result.data.length > 0);
   assert.strictEqual(genreRes.result.data[0].script, 'genre.js');
+});
+
+liveTest('Live: autocomplete and linked items follow the source contract', () => {
+  // autocomplete
+  const autoRes = runLive(runScript, 'autocomplete.js', { query: 'alan' }, { pluginSlug: 'soundcloud' });
+  assert.strictEqual(autoRes.result.status, 'ok');
+  assert.ok(Array.isArray(autoRes.result.data));
+
 
   // related
-  const relRes = runScript('related.js', { id: '1204583251' }, { pluginSlug: 'soundcloud' });
+  const relRes = runLive(runScript, 'related.js', { id: '1204583251' }, { pluginSlug: 'soundcloud' });
   assert.strictEqual(relRes.result.status, 'ok');
   assert.ok(Array.isArray(relRes.result.data.items));
 
   // resolve
-  const resolveRes = runScript('resolve.js', { url: 'https://soundcloud.com/spinninrecords/alok-alan-walker-headlights-feat-kiddo-listen-link' }, { pluginSlug: 'soundcloud' });
+  const resolveRes = runLive(runScript, 'resolve.js', { url: 'https://soundcloud.com/spinninrecords/alok-alan-walker-headlights-feat-kiddo-listen-link' }, { pluginSlug: 'soundcloud' });
   assert.strictEqual(resolveRes.result.status, 'ok');
   assert.strictEqual(resolveRes.result.data.kind, 'track');
 });
@@ -783,36 +797,81 @@ test('home.js returns tabs with no fetch and tab.js parses trending/playlists', 
 });
 
 // 10. Live integration test for tab.js
-test('Live integration test: tab.js trending and playlists', () => {
+liveTest('Live integration test: tab.js trending and playlists', () => {
   for (const which of ['trending', 'playlists']) {
-    const res = runScript('tab.js', { input: which, next: null }, { pluginSlug: 'soundcloud' });
+    const res = runLive(runScript, 'tab.js', { input: which, next: null }, { pluginSlug: 'soundcloud' });
     assert.strictEqual(res.result.status, 'ok', `tab ${which} failed`);
     assert.ok(Array.isArray(res.result.data.items) && res.result.data.items.length > 0, `tab ${which} empty`);
   }
 });
 
 // 11. The app's own reader rules for home.js and every tab.
-test('home.js and tab.js output passes the app reader rules', () => {
+test('home.js passes the app reader rules', () => {
   const { validateHome, validateTabs } = require('../../harness/validate_source_output');
   const home = validateHome('soundcloud');
+  if (process.env.LIVE === '1') assert.ok(!home.skipped, home.skipped);
   assert.deepStrictEqual(home.problems, []);
-  const tabs = validateTabs('soundcloud', home.tabs, { pages: 2 });
-  if (tabs.skipped) {
-    console.log(`  SKIPPED: ${tabs.skipped}`);
-    return;
-  }
-  assert.deepStrictEqual(tabs.problems, []);
+
+  liveTest('tab.js output passes the app reader rules', () => {
+    validated(validateTabs('soundcloud', home.tabs, { pages: 2 }), 'Tabs');
+  });
 });
 
-test('search.js filters pass the app reader rules (unfiltered + each chip, 2 pages)', () => {
+liveTest('search.js filters pass the app reader rules (unfiltered + each chip, 2 pages)', () => {
   const { validateSearchFilters } = require('../../harness/validate_source_output');
-  const res = validateSearchFilters('soundcloud', 'lofi', { pages: 2 });
-  if (res.skipped || (res.problems.length && res.problems.every((p) => p.includes('(kind network)')))) {
-    console.log(`  SKIPPED: ${res.skipped || res.problems.join('; ')}`);
-    return;
-  }
+  const res = validated(validateSearchFilters('soundcloud', 'lofi', { pages: 2 }), 'SearchFilters');
   assert.ok(res.filters.length > 0, 'expected search filters');
-  assert.deepStrictEqual(res.problems, []);
 });
 
-console.log(`\nAll ${passedTests} SoundCloud tests passed successfully.`);
+test('Playlist continuation only returns the remaining tracks', () => {
+  const tracks = Array.from({ length: 201 }, (_, i) => ({ id: i + 1, title: 'Song ' + i }));
+  const page = next => require('../../harness/script_runner').runScript(
+    'streaming/soundcloud', 'playlist.js', { id: '1001', next },
+    () => ({ json: { title: 'Set', tracks } })).result.data;
+  const first = page(null);
+  assert.strictEqual(first.info.title, 'Set');
+  assert.strictEqual(first.tracks.length, 200);
+  assert.strictEqual(first.next, '200');
+  const last = page(first.next);
+  assert.strictEqual(last.info, undefined);
+  assert.deepStrictEqual(last.tracks.map(track => track.id), ['201']);
+  assert.strictEqual(last.next, null);
+});
+
+test('F3: one SoundCloud budget includes discovery, retry, media and batches', () => {
+  const run = (file, reply) => require('../../harness/script_runner').runScript(
+    'streaming/soundcloud', file + '.js', { id: '123', query: 'song' }, url => {
+      if (url === 'https://soundcloud.com') return { text: [1, 2, 3, 4].map(i =>
+        '"https://a-v2.sndcdn.com/assets/' + i + '.js"').join(' ') };
+      if (url.includes('/assets/')) return { text: '' };
+      return reply(url);
+    }, { storage: { 'sc:client_id': JSON.stringify({ e: 4e12, v: 'a'.repeat(32) }) } });
+  const transcodings = Array.from({ length: 8 }, (_, i) => ({
+    url: 'https://api-v2.soundcloud.com/media/' + i, format: { protocol: 'hls' },
+  }));
+  const got = run('stream', url => url.includes('/tracks/')
+    ? { json: { media: { transcodings } } } : { status: 401 });
+  assert.strictEqual(got.calls.length, 10, 'F3 total including four assets');
+  assert.strictEqual(got.calls.filter(c => c.url.includes('/assets/')).length, 4);
+  assert.strictEqual(got.result.kind, 'unavailable');
+  assert.match(got.result.message, /budget/);
+  for (const file of ['playlist', 'album']) {
+    let first = true;
+    const page = run(file, url => {
+      if (first) { first = false; return { status: 401 }; }
+      if (url.includes('/playlists/')) return { json: { tracks: Array.from({ length: 200 }, (_, i) => ({ id: i + 1 })) } };
+      return { json: new URL(url).searchParams.get('ids').split(',').map(id => ({ id, title: id })) };
+    });
+    assert.strictEqual(page.calls.length, 10);
+    assert.strictEqual(page.result.data.next, '150');
+    assert.strictEqual(page.result.data.tracks.at(-1).title, '150');
+  }
+  for (const file of ['artist', 'search']) {
+    const page = run(file, url => /search\/tracks|users\/123\?/.test(url)
+      ? { json: { id: 123, collection: [{ id: 1, title: 'song' }] } } : { status: 401 });
+    assert.ok(page.calls.length <= 10);
+    assert.strictEqual(page.calls.filter(c => c.url.includes('/assets/')).length, 4);
+  }
+});
+
+summary(passed => `\nAll ${passed} SoundCloud tests passed successfully.`);

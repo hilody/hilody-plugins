@@ -1,0 +1,187 @@
+{
+  "cases": [
+    {
+      "script": "lyrics.search",
+      "input": {
+        "title": "晴天",
+        "artist": null,
+        "artists": null,
+        "album": null,
+        "durationMs": null
+      },
+      "fake": [
+        {
+          "url": "/r.s?client=kt&all=%E6%99%B4%E5%A4%A9&pn=0&rn=20&vipver=1&ft=music&encoding=utf8&rformat=json&mobi=1",
+          "body": {
+            "abslist": [
+              {
+                "DC_TARGETID": "228908",
+                "SONGNAME": "&#26228;&#22825;",
+                "ARTIST": "&#21608;&#26480;&#20262;",
+                "ALBUM": "&#21494;&#24800;&#32654;",
+                "DURATION": "269"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "228908"
+      },
+      "fake": [
+        {
+          "url": "/openapi/v1/www/lyric/getlyric?musicId=228908",
+          "body": {
+            "code": 200,
+            "data": {
+              "lrclist": [
+                {
+                  "lineLyric": "起风了 (原版) - 买辣椒也用券",
+                  "time": "0.0"
+                },
+                {
+                  "lineLyric": "词：米果",
+                  "time": "1.0"
+                },
+                {
+                  "lineLyric": "曲：高桥优",
+                  "time": "2.0"
+                },
+                {
+                  "lineLyric": "编曲：池洼浩一",
+                  "time": "3.0"
+                },
+                {
+                  "lineLyric": "（未经著作人许可，不得翻唱、翻录或使用）",
+                  "time": "3.5"
+                },
+                {
+                  "lineLyric": "故事的小黄花 &nbsp;&amp;lt;tag&amp;gt;",
+                  "time": "4.5"
+                },
+                {
+                  "lineLyric": "从出生那年就飘着",
+                  "time": "8.2"
+                },
+                {
+                  "lineLyric": "制作人：张三",
+                  "time": "12.0"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "228908"
+      },
+      "fake": [
+        {
+          "url": "/openapi/v1/www/lyric/getlyric?musicId=228908",
+          "status": 429
+        }
+      ],
+      "error": "rateLimited"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "228908"
+      },
+      "fake": [
+        {
+          "url": "/openapi/v1/www/lyric/getlyric?musicId=228908",
+          "status": 500
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "228908"
+      },
+      "fake": [
+        {
+          "url": "/openapi/v1/www/lyric/getlyric?musicId=228908",
+          "status": 200,
+          "body": "<html>maintenance</html>"
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "228908"
+      },
+      "fake": [
+        {
+          "url": "/openapi/v1/www/lyric/getlyric?musicId=228908",
+          "body": {
+            "code": 200
+          }
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "228908"
+      },
+      "fake": [
+        {
+          "url": "/openapi/v1/www/lyric/getlyric?musicId=228908",
+          "body": {
+            "code": 200,
+            "data": {
+              "lrclist": [
+                {}
+              ]
+            }
+          }
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "228908"
+      },
+      "fake": [
+        {
+          "url": "/openapi/v1/www/lyric/getlyric?musicId=228908",
+          "body": {
+            "code": 500
+          }
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "lyrics.search",
+      "input": {
+        "title": "晴天",
+        "artist": null,
+        "artists": null,
+        "album": null,
+        "durationMs": null
+      },
+      "fake": [
+        {
+          "url": "/r.s?client=kt&all=%E6%99%B4%E5%A4%A9&pn=0&rn=20&vipver=1&ft=music&encoding=utf8&rformat=json&mobi=1",
+          "body": {}
+        }
+      ],
+      "error": "invalidResponse"
+    }
+  ]
+}

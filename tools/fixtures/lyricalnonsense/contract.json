@@ -1,0 +1,93 @@
+{
+  "cases": [
+    {
+      "script": "lyrics.search",
+      "input": {
+        "title": "Idol (feat. Guest)",
+        "artist": "YOASOBI",
+        "artists": [
+          "YOASOBI"
+        ],
+        "album": null,
+        "durationMs": null
+      },
+      "fake": [
+        {
+          "url": "/music-api/site/v1/search?q=Idol%20YOASOBI&site=global",
+          "body": "{\"html\":\"\\n    <div class=\\\"search-page-results\\\">\\n      <section class=\\\"search-group\\\">\\n        <h2 class=\\\"search-group-title\\\">Songs</h2>\\n        <div class=\\\"search-group-results\\\">\\n          <a class=\\\"search-result search-result-lyric\\\" href=\\\"https://www.utatime.com/global/lyrics/yoasobi/idol/\\\">\\n            <div class=\\\"search-result-text\\\">\\n              <div class=\\\"search-title\\\">Idol</div>\\n              <div class=\\\"search-secondary search-secondary-artist\\\">YOASOBI</div>\\n              <div class=\\\"search-secondary search-secondary-tiein\\\">&quot;Oshi no Ko&quot; Opening</div>\\n            </div>\\n          </a>\\n          <a class=\\\"search-result search-result-lyric\\\" href=\\\"https://www.utatime.com/global/lyrics/yoasobi/idol/\\\">\\n            <div class=\\\"search-result-text\\\">\\n              <div class=\\\"search-title\\\">Idol</div>\\n              <div class=\\\"search-secondary search-secondary-artist\\\">YOASOBI</div>\\n            </div>\\n          </a>\\n          <a class=\\\"search-result search-result-lyric\\\" href=\\\"https://www.utatime.com/global/lyrics/utada-hikaru/dont-think-twice/\\\">\\n            <div class=\\\"search-result-text\\\">\\n              <div class=\\\"search-title\\\">Don&#039;t Think Twice</div>\\n              <div class=\\\"search-secondary search-secondary-artist\\\">Hikaru Utada &amp; Friends</div>\\n            </div>\\n          </a>\\n        </div>\\n      </section>\\n      <section class=\\\"search-group\\\">\\n        <h2 class=\\\"search-group-title\\\">Artists</h2>\\n        <a class=\\\"search-result search-result-artist\\\" href=\\\"https://www.utatime.com/global/lyrics/yoasobi/\\\">\\n          <div class=\\\"search-title\\\">YOASOBI</div>\\n        </a>\\n      </section>\\n    </div>\\n  \"}"
+        }
+      ]
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "global:a/b"
+      },
+      "fake": [
+        {
+          "url": "/global/lyrics/a/b/",
+          "body": "<div id=\"Original\"><div class=\"olyrictext\"><span class=\"line-number\">1.</span><span class=\"line-text\"><ruby>紙<rt>かみ</rt></ruby>の</span><div>ad</div><span class=\"line-text\"><span class=\"ruby\"><span class=\"rb\">箱</span><span class=\"rt\">はこ</span></span></span></div></div><div id=\"Romaji\"><div class=\"olyrictext\">kami no<br>hako</div></div><div id=\"EnglishOff\"><div class=\"olyrictext\">Paper</div></div>"
+        }
+      ]
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "global:a/b"
+      },
+      "fake": [
+        {
+          "url": "/global/lyrics/a/b/",
+          "status": 429
+        }
+      ],
+      "error": "rateLimited"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "global:a/b"
+      },
+      "fake": [
+        {
+          "url": "/global/lyrics/a/b/",
+          "status": 500
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "bad:id"
+      },
+      "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "global:a/b"
+      },
+      "fake": [
+        {
+          "url": "/global/lyrics/a/b/",
+          "body": "<html><title>Verify you are human</title></html>"
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "global:a/b"
+      },
+      "fake": [
+        {
+          "url": "/global/lyrics/a/b/",
+          "body": "<html></html>"
+        }
+      ],
+      "error": "invalidResponse"
+    }
+  ]
+}

@@ -9,6 +9,17 @@ const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'),
 const commonCode = fs.readFileSync(path.join(pluginDir, 'src', 'common.js'), 'utf8');
 const searchCode = fs.readFileSync(path.join(pluginDir, 'src', 'search.js'), 'utf8');
 const lyricsCode = fs.readFileSync(path.join(pluginDir, 'src', 'lyrics.js'), 'utf8');
+
+// A bad call must never be cached as a song without lyrics.
+{
+  const get = new Function('load', 'Response', 'fetch', lyricsCode + '\nreturn execute;')(
+    () => {}, { error: (_, options) => options, success: () => assert.fail('unexpected success') },
+    () => assert.fail('invalid input reached fetch'));
+  for (const input of [undefined, null, '123', {}, { id: null }, { id: 123 }, { id: ['123'] }, { id: '' }, { id: ' ' }]) {
+    assert.strictEqual(get(input).kind, 'invalidResponse');
+  }
+}
+
 const iconPath = path.join(pluginDir, 'icon.png');
 
 const Html = require('./html_host');
@@ -63,15 +74,11 @@ function test(name, fn) {
 // 1. Manifest & icon checks
 test('plugin.json manifest, config schema, and icon.png checks', () => {
   assert.strictEqual(manifest.metadata.apiVersion, 1);
-  assert.strictEqual(manifest.metadata.type, 'lyrics');
+  assert.strictEqual(manifest.metadata.usesAi, undefined);
   assert.strictEqual(manifest.metadata.name, 'Lyrical Nonsense');
-  assert.strictEqual(manifest.metadata.version, 4);
-  assert.ok(Array.isArray(manifest.metadata.hosts));
-  assert.ok(manifest.metadata.hosts.includes('www.lyrical-nonsense.com'));
-  assert.ok(manifest.metadata.hosts.includes('www.utatime.com'));
   assert.deepStrictEqual(manifest.metadata.languages, ['ja', 'ko', 'en']);
-  assert.strictEqual(manifest.script.search, 'search.js');
-  assert.strictEqual(manifest.script.lyrics, 'lyrics.js');
+  assert.strictEqual(manifest.script['lyrics.search'], 'search.js');
+  assert.strictEqual(manifest.script['lyrics.get'], 'lyrics.js');
 
   assert.strictEqual(manifest.config, undefined);
   assert.ok(fs.existsSync(iconPath), 'icon.png exists');
@@ -224,7 +231,7 @@ test('line markup, native ruby, span ruby and retired section settings', () => {
   const read = (original, romaji, preferredSection = 'english') => {
     const html = block('Original', original) + block('Romaji', romaji) + block('EnglishOff', 'Paper');
     return createRunner(lyricsCode, { config: { preferredSection }, fetch: () => mockRes(200, html) })
-      .execute('global:a/b').data;
+      .execute({ id: 'global:a/b' }).data;
   };
   const lines = '<span class="line-number">1.</span><span class="line-text"><ruby>紙<rt>かみ</rt></ruby>の</span>' +
     '<div>ad</div><span class="line-text"><span class="ruby"><span class="rb">箱</span><span class="rt">はこ</span></span></span>';
@@ -241,11 +248,11 @@ test('line markup, native ruby, span ruby and retired section settings', () => {
   assert.strictEqual(read('', ''), null);
   const english = block('EnglishOfficial', 'Paper<br>Box');
   assert.deepStrictEqual(createRunner(lyricsCode, { fetch: () => mockRes(200, english) })
-    .execute('global:a/b').data, { data: 'Paper\nBox', type: 'txt' });
+    .execute({ id: 'global:a/b' }).data, { data: 'Paper\nBox', type: 'txt' });
   const runner = createRunner(lyricsCode, { fetch: () => mockRes(404, '') });
-  assert.strictEqual(runner.execute('global:a/b').data, null);
-  assert.strictEqual(runner.execute('').data, null);
-  assert.strictEqual(runner.execute('bad:id').kind, 'invalidResponse');
+  assert.strictEqual(runner.execute({ id: 'global:a/b' }).data, null);
+  assert.strictEqual(runner.execute({ id: '' }).kind, 'invalidResponse');
+  assert.strictEqual(runner.execute({ id: 'bad:id' }).kind, 'invalidResponse');
 });
 
 console.log('ok', passed);

@@ -3,6 +3,12 @@
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
+for (const id of ['title=', '../a/b']) {
+  const { runScript } = require('../../harness/script_runner');
+  const { result } = runScript('lyrics/spotify', 'lyrics.js', { id }, () => assert.fail('invalid ID reached fetch'));
+  assert.strictEqual(result.kind, 'invalidResponse');
+}
+
 const cp = require('child_process');
 
 const pluginDir = path.join(__dirname, '..', '..', '..', 'src', 'lyrics', 'spotify');
@@ -10,6 +16,16 @@ const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'),
 const commonCode = fs.readFileSync(path.join(pluginDir, 'src', 'common.js'), 'utf8');
 const searchCode = fs.readFileSync(path.join(pluginDir, 'src', 'search.js'), 'utf8');
 const lyricsCode = fs.readFileSync(path.join(pluginDir, 'src', 'lyrics.js'), 'utf8');
+
+// A bad call must never be cached as a song without lyrics.
+{
+  const get = new Function('load', 'Response', 'fetch', lyricsCode + '\nreturn execute;')(
+    () => {}, { error: (_, options) => options, success: () => assert.fail('unexpected success') },
+    () => assert.fail('invalid input reached fetch'));
+  for (const input of [undefined, null, '123', {}, { id: null }, { id: 123 }, { id: ['123'] }, { id: '' }, { id: ' ' }]) {
+    assert.strictEqual(get(input).kind, 'invalidResponse');
+  }
+}
 
 // The CryptoJS bundled in the app, from HILODY_APP or ../hilody-community.
 const app = path.resolve(process.env.HILODY_APP || path.join(__dirname, '../../../../hilody-community'));
@@ -29,15 +45,11 @@ function assertJsonEqual(actual, expected) {
 // 1. Manifest structure check
 test('plugin.json structure and fields', () => {
   assert.strictEqual(manifest.metadata.apiVersion, 1);
-  assert.strictEqual(manifest.metadata.type, 'lyrics');
+  assert.strictEqual(manifest.metadata.usesAi, undefined);
   assert.strictEqual(manifest.metadata.name, 'Spotify');
   assert.strictEqual(typeof manifest.metadata.version, 'number');
-  assert.ok(Array.isArray(manifest.metadata.hosts));
-  assert.ok(manifest.metadata.hosts.includes('open.spotify.com'));
-  assert.ok(manifest.metadata.hosts.includes('api-partner.spotify.com'));
-  assert.ok(manifest.metadata.hosts.includes('spclient.wg.spotify.com'));
-  assert.strictEqual(manifest.script.search, 'search.js');
-  assert.strictEqual(manifest.script.lyrics, 'lyrics.js');
+  assert.strictEqual(manifest.script['lyrics.search'], 'search.js');
+  assert.strictEqual(manifest.script['lyrics.get'], 'lyrics.js');
   assert.ok(manifest.config && manifest.config.spDc);
   assert.strictEqual(manifest.config.spDc.format, 'text');
 });
@@ -148,9 +160,15 @@ test('missing sp_dc handling in search and lyrics', () => {
   assert.ok(searchRes.message.includes('sp_dc'));
 
   vm.runInContext(lyricsCode, sandbox);
-  const lyricsRes = sandbox.execute('track_123');
+  const lyricsRes = sandbox.execute({ id: 'track_123' });
   assert.strictEqual(lyricsRes.ok, false);
-  assert.ok(lyricsRes.message.includes('sp_dc'));
+  for (const result of [searchRes, lyricsRes]) {
+    assert.strictEqual(result.kind, 'auth');
+    assert.match(result.message, /Kho plugin > Đã cài > Spotify > Chi tiết/);
+    assert.match(result.message, /Nếu có công tắc.*Mở trong app.*Nếu không có công tắc.*nhập sp_dc/);
+    assert.match(result.message, /bật "Dùng tài khoản đã đăng nhập".*sp_dc.*Cài đặt của plugin/);
+    assert.ok(result.message.indexOf('Dùng tài khoản đã đăng nhập') < result.message.indexOf('sp_dc'));
+  }
 });
 
 // 4. search.js candidate mapping
@@ -267,7 +285,7 @@ test('lyrics.js executes and formats color-lyrics response', () => {
   vm.runInContext(lyricsCode, sandbox);
 
   // Case A: Valid lyrics
-  const resValid = sandbox.execute('track1');
+  const resValid = sandbox.execute({ id: 'track1' });
   assert.strictEqual(resValid.ok, true);
   assertJsonEqual(resValid.data, {
     data: '[00:13.42] Yesterday\n[00:17.25] All my troubles seemed so far away',
@@ -275,7 +293,7 @@ test('lyrics.js executes and formats color-lyrics response', () => {
   });
 
   // Case B: 404 Not Found
-  const res404 = sandbox.execute('track_404');
+  const res404 = sandbox.execute({ id: 'track_404' });
   assert.strictEqual(res404.ok, true);
   assert.strictEqual(res404.data, null);
 });
@@ -294,6 +312,23 @@ const goodToken = {
   status: 200,
   json: () => ({ accessToken: 'mock', accessTokenExpirationTimestampMs: Date.now() + 3600000, isAnonymous: false })
 };
+
+test('a second 401 after one token refresh is an authentication error', () => {
+  const headers = [];
+  let tokens = 0;
+  const { sandbox } = createMockEnv({
+    localConfig: { spDc: 'test' },
+    fetch(url, options) {
+      if (url.includes('/api/server-time')) return { status: 200, json: () => ({ serverTime: 1793511565 }) };
+      if (url.includes('/api/token')) return { status: 200, json: () => ({ accessToken: 'mock' + ++tokens }) };
+      headers.push(options.headers.Authorization);
+      return { status: 401 };
+    }
+  });
+  require('vm').runInContext(lyricsCode, sandbox);
+  assert.strictEqual(sandbox.execute({ id: 'track1' }).kind, 'auth');
+  assert.deepStrictEqual(headers, ['Bearer mock1', 'Bearer mock2']);
+});
 
 test('the switch wins over the typed cookie, and a change of it drops the token', () => {
   const calls = [];
@@ -326,6 +361,7 @@ test('the switch on without a sign-in is an auth error, never the typed cookie',
     const { failure } = sandbox.getSpotifyToken(false);
     assert.strictEqual(failure.kind, 'auth');
     assert.ok(failure.message.includes('đăng nhập'));
+    assert.match(failure.message, /Mở trong app.*tắt "Dùng tài khoản đã đăng nhập".*sp_dc.*Cài đặt của plugin/);
     assert.strictEqual(calls.length, 1);
     assert.ok(!JSON.stringify(calls).includes('typed_secret'));
   }

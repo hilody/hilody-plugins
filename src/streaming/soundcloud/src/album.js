@@ -1,13 +1,15 @@
 load("common.js");
 
 function execute(input) {
+    startRequests();
     input = input || {};
     var id = trimText(input.id || "");
     if (!id) {
         return Response.error("Missing album ID", { kind: ERROR_KIND.UNAVAILABLE });
     }
 
-    var cacheKey = "alb:" + id;
+    var offset = Math.max(0, parseInt(input.next, 10) || 0);
+    var cacheKey = "alb:" + id + ":" + offset;
     var cached = cacheGet(cacheKey);
     if (cached) {
         return Response.success(cached);
@@ -20,7 +22,7 @@ function execute(input) {
         return Response.error("Album not found on SoundCloud", { kind: ERROR_KIND.UNAVAILABLE });
     }
     if (!rsp.ok) {
-        return Response.error("Failed to load SoundCloud album (HTTP " + rsp.status + ")", { kind: ERROR_KIND.NETWORK });
+        return Response.error("Failed to load SoundCloud album (HTTP " + rsp.status + ")", { kind: rsp.status === 401 ? ERROR_KIND.AUTH : ERROR_KIND.NETWORK });
     }
 
     var json = safeJsonParse(rsp.text());
@@ -36,7 +38,9 @@ function execute(input) {
     var description = trimText(json.description || "");
 
     var tracks = [];
-    var rawTracks = hydrateTrackStubs(Array.isArray(json.tracks) ? json.tracks : []);
+    var allTracks = Array.isArray(json.tracks) ? json.tracks : [];
+    var rawTracks = hydrateTrackStubs(allTracks.slice(offset, offset + 200));
+    var end = offset + rawTracks.length;
     for (var i = 0; i < rawTracks.length; i++) {
         var card = parseTrackCard(rawTracks[i]);
         if (card) tracks.push(card);
@@ -48,13 +52,14 @@ function execute(input) {
             artworkUrl: artworkUrl,
             description: description,
             webUrl: webUrl,
-            artists: knownArtist ? [{ id: String(json.user ? json.user.id : ""), title: knownArtist }] : []
+            artists: knownArtist ? [json.user.id ? { id: String(json.user.id), title: knownArtist } : { title: knownArtist }] : []
         },
         tracks: tracks,
-        next: null,
+        next: end < allTracks.length ? String(end) : null,
         sections: []
     };
-    if (knownArtist) result.info.subtitle = knownArtist;
+    if (offset) delete result.info;
+    else if (knownArtist) result.info.subtitle = knownArtist;
 
     cacheSet(cacheKey, result, 120000);
     return Response.success(result);

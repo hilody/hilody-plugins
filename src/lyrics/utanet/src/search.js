@@ -25,7 +25,13 @@ function fetchUtaNetPage(url) {
     };
   }
 
-  return { html: res.text() };
+  var html = res.text();
+  if (/verify (?:that )?you are human|just a moment\.\.\.|cf-chl-|<title>\s*access denied/i.test(html)) return { failure: Response.error('Blocked by the lyrics service', { kind: 'server' }) };
+  if (!/<[a-z][^>]*>/i.test(html) ||
+      (!html.replace(/<[^>]+>/g, '').trim() && !/songlist-table-body/i.test(html))) {
+    return { failure: Response.error('Missing search results', { kind: 'invalidResponse' }) };
+  }
+  return { html: html };
 }
 
 function searchByTitle(keyword) {
@@ -243,8 +249,8 @@ function handleManualSearch(rawText) {
 
   // 1. Direct title search
   var r1 = searchByTitle(text);
-  if (r1.failure) return r1.failure;
-  if (r1.items.length > 0) {
+  var failure = r1.failure;
+  if (!failure && r1.items.length > 0) {
     return Response.success(toTopResults(rankCandidates(r1.items, text, [])));
   }
 
@@ -256,7 +262,10 @@ function handleManualSearch(rawText) {
 
     for (var i = 0; i < pairs.length; i++) {
       var rSplit = searchByTitle(pairs[i].title);
-      if (rSplit.failure) return rSplit.failure;
+      if (rSplit.failure) {
+        failure = failure || rSplit.failure;
+        continue;
+      }
       if (rSplit.items.length > 0) {
         var ranked = rankCandidates(rSplit.items, pairs[i].title, [pairs[i].artist]);
         if (ranked.length > 0 && ranked[0].artistScore > 0) {
@@ -280,7 +289,7 @@ function handleManualSearch(rawText) {
     return Response.success(rArtist.items.slice(0, MAX_RESULTS));
   }
 
-  return Response.success([]);
+  return failure || Response.success([]);
 }
 
 function execute(input) {
@@ -306,8 +315,8 @@ function execute(input) {
 
   // 1. Title search (popularity-ordered on Uta-Net)
   var res = searchByTitle(title);
-  if (res.failure) return res.failure;
-  var items = res.items;
+  var failure = res.failure;
+  var items = res.items || [];
 
   // 2. Fallback: strip parenthetical / version suffix if title search returned nothing
   var effectiveTitle = title;
@@ -316,8 +325,8 @@ function execute(input) {
     if (stripped && stripped !== title) {
       effectiveTitle = stripped;
       var resStripped = searchByTitle(stripped);
-      if (resStripped.failure) return resStripped.failure;
-      items = resStripped.items;
+      failure = failure || resStripped.failure;
+      items = resStripped.items || [];
     }
   }
 
@@ -345,5 +354,6 @@ function execute(input) {
     }
   }
 
+  if (!ranked.length && failure) return failure;
   return Response.success(toTopResults(ranked));
 }

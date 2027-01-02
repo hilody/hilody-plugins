@@ -1,24 +1,26 @@
 {
   "metadata": {
     "apiVersion": 1,
-    "type": "ai-translate",
     "name": "ChatGPT Translate",
-    "version": 8,
-    "hosts": [
-      "api.openai.com",
-      "chatgpt.com"
-    ],
+    "version": 9,
     "webPage": "https://chatgpt.com/",
-    "languages": ["*"],
+    "languages": [
+      "*"
+    ],
     "author": "hilody",
-    "description": "Translates lyrics line by line with the OpenAI ChatGPT API, keeping the singer’s voice and the lines in sync. Needs your own API key from platform.openai.com/api-keys; the lines, and the title, artist and lyrics when song context is on, are sent to OpenAI. Also transliterates Japanese, Chinese and Korean lyrics."
+    "description": "Translates lyrics line by line with the OpenAI ChatGPT API, keeping the singer’s voice and the lines in sync. Needs your own API key from platform.openai.com/api-keys; the lines, and the title, artist and lyrics when song context is on, are sent to OpenAI. Also transliterates Japanese, Chinese and Korean lyrics.",
+    "usesAi": true
   },
   "script": {
-    "translate": "translate.js",
-    "romanize": "romanize.js"
+    "translate.lines": "translate.js",
+    "romanize.lines": "romanize.js"
   },
   "romanize": {
-    "languages": ["ja", "zh", "ko"],
+    "languages": [
+      "ja",
+      "zh",
+      "ko"
+    ],
     "ruby": true,
     "maxLines": 30,
     "maxChars": 1500,

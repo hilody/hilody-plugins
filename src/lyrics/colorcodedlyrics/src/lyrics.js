@@ -1,12 +1,14 @@
 // Fetch and parse lyrics from Color Coded Lyrics (colorcodedlyrics.com).
 load('common.js');
 
-function execute(id) {
-  if (typeof id !== 'string' || id.trim().length === 0) {
-    return Response.success(null);
+function execute(input) {
+  var id = input && input.id;
+  if (typeof id !== 'string' || !id.trim()) {
+    return Response.error('Expected a non-empty song ID', { kind: 'invalidResponse' });
   }
 
   var postId = id.trim();
+  if (!/^\d+$/.test(postId)) return Response.error('Invalid song ID', { kind: 'invalidResponse' });
   var url = CCL_HOST + '/wp-json/wp/v2/posts/' + encodeURIComponent(postId);
   var res = fetch(url, {
     headers: {
@@ -37,14 +39,17 @@ function execute(id) {
   }
 
   if (!post || !post.content || typeof post.content.rendered !== 'string') {
-    return Response.success(null);
+    return Response.error('Invalid lyrics response', { kind: 'invalidResponse' });
   }
 
   var html = post.content.rendered;
+  if (!html.trim()) return Response.success(null);
+  if (/verify (?:that )?you are human|just a moment\.\.\.|cf-chl-|<title>\s*access denied/i.test(html)) return Response.error('Blocked by the lyrics service', { kind: 'server' });
   var sections = extractSections(html);
   if (!sections || sections.length === 0) {
-    return Response.success(null);
+    return Response.error('Invalid lyrics response', { kind: 'invalidResponse' });
   }
 
-  return Response.success(formatSections(sections));
+  var result = formatSections(sections);
+  return result ? Response.success(result) : Response.error('Invalid lyrics response', { kind: 'invalidResponse' });
 }

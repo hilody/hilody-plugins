@@ -1,0 +1,144 @@
+{
+  "cases": [
+    {
+      "script": "lyrics.search",
+      "input": {
+        "title": "Melt",
+        "artist": null,
+        "artists": null,
+        "album": null,
+        "durationMs": null
+      },
+      "fake": [
+        {
+          "url": "/w/api.php?format=json&action=query&list=search&srsearch=Melt&srlimit=20",
+          "body": {
+            "query": {
+              "search": [
+                {
+                  "pageid": 1234,
+                  "title": "Melt (ryo)"
+                },
+                {
+                  "pageid": 5678,
+                  "title": "Supercell (album)"
+                },
+                {
+                  "pageid": 9012,
+                  "title": "Melt feat. Hatsune Miku"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "3"
+      },
+      "fake": [
+        {
+          "url": "/w/api.php?format=json&action=parse&pageid=3&prop=wikitext&redirects=1",
+          "body": {
+            "parse": {
+              "wikitext": {
+                "*": "{|\n|-\n|紙の{{ruby|箱|はこ}}だ\n|kami no hako da\n|Box\n|-\n|窓 || mado || Window\n|}"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "3"
+      },
+      "fake": [
+        {
+          "url": "/w/api.php?format=json&action=parse&pageid=3&prop=wikitext&redirects=1",
+          "status": 429
+        }
+      ],
+      "error": "rateLimited"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "3"
+      },
+      "fake": [
+        {
+          "url": "/w/api.php?format=json&action=parse&pageid=3&prop=wikitext&redirects=1",
+          "status": 500
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "3"
+      },
+      "fake": [
+        {
+          "url": "/w/api.php?format=json&action=parse&pageid=3&prop=wikitext&redirects=1",
+          "status": 200,
+          "body": "<html>maintenance</html>"
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "3"
+      },
+      "fake": [
+        {
+          "url": "/w/api.php?format=json&action=parse&pageid=3&prop=wikitext&redirects=1",
+          "body": {}
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "3"
+      },
+      "fake": [
+        {
+          "url": "/w/api.php?format=json&action=parse&pageid=3&prop=wikitext&redirects=1",
+          "body": {
+            "parse": {
+              "wikitext": {
+                "*": "No lyrics table"
+              }
+            }
+          }
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.search",
+      "input": {
+        "title": "Melt",
+        "artist": null,
+        "artists": null,
+        "album": null,
+        "durationMs": null
+      },
+      "fake": [
+        {
+          "url": "/w/api.php?format=json&action=query&list=search&srsearch=Melt&srlimit=20",
+          "body": {}
+        }
+      ],
+      "error": "invalidResponse"
+    }
+  ]
+}

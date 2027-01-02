@@ -1,22 +1,18 @@
 {
   "metadata": {
     "apiVersion": 1,
-    "type": "lyrics",
     "name": "Uta-Net",
-    "version": 3,
-    "hosts": [
-      "www.uta-net.com"
-    ],
+    "version": 4,
     "webPage": "https://www.uta-net.com/",
     "languages": [
       "ja"
     ],
-    "author": "Hilody Contributors",
+    "author": "hilody",
     "description": "Japanese lyrics from Uta-Net (www.uta-net.com), with furigana when the page has it."
   },
   "script": {
-    "search": "search.js",
-    "lyrics": "lyrics.js"
+    "lyrics.search": "search.js",
+    "lyrics.get": "lyrics.js"
   },
   "lyrics": {
     "romanized": true

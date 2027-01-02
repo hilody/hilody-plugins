@@ -1,11 +1,12 @@
 // lyrics.js: fetch and extract lyrics from Lyrical Nonsense (UtaTime).
 //
-// execute(id) -> Response.success({ data, type: 'txt' }) | Response.success(null)
+// execute({id}) -> Response.success({ data, type: 'txt' }) | Response.success(null)
 load('common.js');
 
-function execute(id) {
-  if (typeof id !== 'string' || id.trim() === '') {
-    return Response.success(null);
+function execute(input) {
+  var id = input && input.id;
+  if (typeof id !== 'string' || !id.trim()) {
+    return Response.error('Expected a non-empty song ID', { kind: 'invalidResponse' });
   }
 
   var url = idToUrl(id);
@@ -17,12 +18,14 @@ function execute(id) {
   if (got.notFound) return Response.success(null);
   if (got.failure) return got.failure;
 
+  if (/verify (?:that )?you are human|just a moment\.\.\.|cf-chl-|<title>\s*access denied/i.test(got.text)) return Response.error('Blocked by the lyrics service', { kind: 'server' });
   var doc = Html.parse((got.text || '').replace(
     /<span\b[^>]*\bclass=["'][^"']*\bline-number\b[^"']*["'][^>]*>[^<]*<\/span>/gi, ''));
   var original = doc.selectFirst('#Original .olyrictext');
   var latin = extractLyricBlock(doc.selectFirst('#Romaji .olyrictext'));
   // An English song may only have the English block.
   if (!original && !latin) original = doc.selectFirst('.olyrictext');
+  if (!original && !latin) return Response.error('Invalid lyrics response', { kind: 'invalidResponse' });
   var result = original && readRuby(original, extractLyricBlock);
   if (!result || !result.data) {
     return Response.success(latin ? { data: latin, type: 'txt' } : null);

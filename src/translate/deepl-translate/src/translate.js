@@ -1,4 +1,4 @@
-// Entry of the DeepL lyrics translator (`translate` plugin type).
+// Entry of the DeepL lyrics translator (`translate.lines`).
 //
 // execute({lines, to, song?}) → Response.success([{text, detected?}]), one
 // item per input line, in order. DeepL detects the source language per line.
@@ -74,9 +74,9 @@ function failure(res) {
   var detail = '';
   try {
     var data = res.json();
-    detail = data && data.message ? ': ' + String(data.message).slice(0, 300) : '';
+    detail = '';
   } catch (e) {}
-  var message = 'DeepL HTTP ' + res.status + detail;
+  var message = 'DeepL HTTP ' + res.status;
   var s = res.status;
   if (s === 403 || s === 401) return Response.error(message, { kind: 'auth' });
   if (s === 456) return Response.error(message, { kind: 'quota' });

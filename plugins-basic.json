@@ -7,12 +7,11 @@
     {
       "slug": "animesonglyrics",
       "name": "Anime Song Lyrics",
-      "version": 4,
+      "version": 5,
       "apiVersion": 1,
-      "type": "lyrics",
-      "hosts": [
-        "www.animesonglyrics.com",
-        "animesonglyrics.com"
+      "scripts": [
+        "lyrics.search",
+        "lyrics.get"
       ],
       "path": "dist/animesonglyrics/plugin.zip",
       "author": "hilody",
@@ -27,12 +26,10 @@
     {
       "slug": "baidu-translate",
       "name": "Baidu Translate",
-      "version": 5,
+      "version": 6,
       "apiVersion": 1,
-      "type": "translate",
-      "hosts": [
-        "fanyi-api.baidu.com",
-        "fanyi.baidu.com"
+      "scripts": [
+        "translate.lines"
       ],
       "path": "dist/baidu-translate/plugin.zip",
       "author": "hilody",
@@ -45,12 +42,11 @@
     {
       "slug": "binilyrics",
       "name": "BiniLyrics",
-      "version": 7,
+      "version": 8,
       "apiVersion": 1,
-      "type": "lyrics",
-      "hosts": [
-        "lyricsplus.binimum.org",
-        "lrc.red"
+      "scripts": [
+        "lyrics.search",
+        "lyrics.get"
       ],
       "path": "dist/binilyrics/plugin.zip",
       "author": "hilody",
@@ -63,12 +59,10 @@
     {
       "slug": "bugs",
       "name": "Bugs",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
-      "type": "metadata",
-      "hosts": [
-        "m.bugs.co.kr",
-        "image.bugsm.co.kr"
+      "scripts": [
+        "info.search"
       ],
       "path": "dist/bugs/plugin.zip",
       "author": "hilody",
@@ -81,14 +75,13 @@
     {
       "slug": "chatgpt-chat",
       "name": "ChatGPT",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
-      "type": "ai-chat",
-      "hosts": [
-        "api.openai.com",
-        "chatgpt.com"
+      "scripts": [
+        "chat.reply"
       ],
       "path": "dist/chatgpt-chat/plugin.zip",
+      "usesAi": true,
       "author": "hilody",
       "description": "Chat with the OpenAI ChatGPT API, with tools. Needs your own API key from platform.openai.com/api-keys; the conversation, and any song data the assistant reads, are sent to OpenAI.",
       "icon": "dist/chatgpt-chat/icon.png"
@@ -96,14 +89,14 @@
     {
       "slug": "chatgpt-translate",
       "name": "ChatGPT Translate",
-      "version": 8,
+      "version": 9,
       "apiVersion": 1,
-      "type": "ai-translate",
-      "hosts": [
-        "api.openai.com",
-        "chatgpt.com"
+      "scripts": [
+        "translate.lines",
+        "romanize.lines"
       ],
       "path": "dist/chatgpt-translate/plugin.zip",
+      "usesAi": true,
       "author": "hilody",
       "description": "Translates lyrics line by line with the OpenAI ChatGPT API, keeping the singer’s voice and the lines in sync. Needs your own API key from platform.openai.com/api-keys; the lines, and the title, artist and lyrics when song context is on, are sent to OpenAI. Also transliterates Japanese, Chinese and Korean lyrics.",
       "languages": [
@@ -114,14 +107,13 @@
     {
       "slug": "claude-chat",
       "name": "Claude Chat",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
-      "type": "ai-chat",
-      "hosts": [
-        "api.anthropic.com",
-        "claude.ai"
+      "scripts": [
+        "chat.reply"
       ],
       "path": "dist/claude-chat/plugin.zip",
+      "usesAi": true,
       "author": "hilody",
       "description": "Chat with the Anthropic Claude API, with tools. Needs your own API key from platform.claude.com/settings/keys; the conversation, and any song data the assistant reads, are sent to Anthropic.",
       "icon": "dist/claude-chat/icon.png"
@@ -129,14 +121,14 @@
     {
       "slug": "claude-translate",
       "name": "Claude Translate",
-      "version": 9,
+      "version": 10,
       "apiVersion": 1,
-      "type": "ai-translate",
-      "hosts": [
-        "api.anthropic.com",
-        "claude.ai"
+      "scripts": [
+        "translate.lines",
+        "romanize.lines"
       ],
       "path": "dist/claude-translate/plugin.zip",
+      "usesAi": true,
       "author": "hilody",
       "description": "Translates lyrics line by line with the Anthropic Claude API, keeping the singer’s voice and the lines in sync. Needs your own API key from console.anthropic.com; the lines, and the title, artist and lyrics when song context is on, are sent to Anthropic. Also transliterates Japanese, Chinese and Korean lyrics.",
       "languages": [
@@ -147,11 +139,11 @@
     {
       "slug": "colorcodedlyrics",
       "name": "Color Coded Lyrics",
-      "version": 8,
+      "version": 9,
       "apiVersion": 1,
-      "type": "lyrics",
-      "hosts": [
-        "colorcodedlyrics.com"
+      "scripts": [
+        "lyrics.search",
+        "lyrics.get"
       ],
       "path": "dist/colorcodedlyrics/plugin.zip",
       "author": "hilody",
@@ -164,13 +156,10 @@
     {
       "slug": "deepl-translate",
       "name": "DeepL Translate",
-      "version": 9,
+      "version": 10,
       "apiVersion": 1,
-      "type": "translate",
-      "hosts": [
-        "api-free.deepl.com",
-        "api.deepl.com",
-        "www.deepl.com"
+      "scripts": [
+        "translate.lines"
       ],
       "path": "dist/deepl-translate/plugin.zip",
       "author": "hilody",
@@ -183,14 +172,13 @@
     {
       "slug": "deepseek-chat",
       "name": "DeepSeek Chat",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
-      "type": "ai-chat",
-      "hosts": [
-        "api.deepseek.com",
-        "chat.deepseek.com"
+      "scripts": [
+        "chat.reply"
       ],
       "path": "dist/deepseek-chat/plugin.zip",
+      "usesAi": true,
       "author": "hilody",
       "description": "Chat with the DeepSeek API, with tools. Needs your own API key from platform.deepseek.com/api_keys; the conversation, and any song data the assistant reads, are sent to DeepSeek.",
       "icon": "dist/deepseek-chat/icon.png"
@@ -198,14 +186,14 @@
     {
       "slug": "deepseek-translate",
       "name": "DeepSeek Translate",
-      "version": 7,
+      "version": 8,
       "apiVersion": 1,
-      "type": "ai-translate",
-      "hosts": [
-        "api.deepseek.com",
-        "chat.deepseek.com"
+      "scripts": [
+        "translate.lines",
+        "romanize.lines"
       ],
       "path": "dist/deepseek-translate/plugin.zip",
+      "usesAi": true,
       "author": "hilody",
       "description": "Translates lyrics line by line with the DeepSeek API, keeping the singer’s voice and the lines in sync. Needs your own API key from platform.deepseek.com; the lines, and the title, artist and lyrics when song context is on, are sent to DeepSeek. Also transliterates Japanese, Chinese and Korean lyrics.",
       "languages": [
@@ -216,13 +204,10 @@
     {
       "slug": "deezer-info",
       "name": "Deezer Info",
-      "version": 3,
+      "version": 4,
       "apiVersion": 1,
-      "type": "metadata",
-      "hosts": [
-        "www.deezer.com",
-        "api.deezer.com",
-        "cdn-images.dzcdn.net"
+      "scripts": [
+        "info.search"
       ],
       "path": "dist/deezer-info/plugin.zip",
       "author": "hilody",
@@ -235,12 +220,10 @@
     {
       "slug": "edge-translate",
       "name": "Edge Translate",
-      "version": 4,
+      "version": 5,
       "apiVersion": 1,
-      "type": "translate",
-      "hosts": [
-        "edge.microsoft.com",
-        "www.bing.com"
+      "scripts": [
+        "translate.lines"
       ],
       "path": "dist/edge-translate/plugin.zip",
       "author": "hilody",
@@ -253,14 +236,13 @@
     {
       "slug": "gemini-chat",
       "name": "Gemini Chat",
-      "version": 5,
+      "version": 6,
       "apiVersion": 1,
-      "type": "ai-chat",
-      "hosts": [
-        "generativelanguage.googleapis.com",
-        "gemini.google.com"
+      "scripts": [
+        "chat.reply"
       ],
       "path": "dist/gemini-chat/plugin.zip",
+      "usesAi": true,
       "author": "hilody",
       "description": "Chat with the Google Gemini API, with tools. Needs your own API key from aistudio.google.com/app/apikey; the conversation, and any song data the assistant reads, are sent to Google.",
       "icon": "dist/gemini-chat/icon.png"
@@ -268,14 +250,14 @@
     {
       "slug": "gemini-translate",
       "name": "Gemini Translate",
-      "version": 10,
+      "version": 11,
       "apiVersion": 1,
-      "type": "ai-translate",
-      "hosts": [
-        "generativelanguage.googleapis.com",
-        "gemini.google.com"
+      "scripts": [
+        "translate.lines",
+        "romanize.lines"
       ],
       "path": "dist/gemini-translate/plugin.zip",
+      "usesAi": true,
       "author": "hilody",
       "description": "Translates lyrics line by line with the Google Gemini API, keeping the singer’s voice and the lines in sync. Needs your own API key from aistudio.google.com/app/apikey; the lines, and the title, artist and lyrics when song context is on, are sent to Google. Also transliterates Japanese, Chinese and Korean lyrics.",
       "languages": [
@@ -286,12 +268,10 @@
     {
       "slug": "genie-info",
       "name": "Genie Info",
-      "version": 3,
+      "version": 4,
       "apiVersion": 1,
-      "type": "metadata",
-      "hosts": [
-        "www.genie.co.kr",
-        "image.genie.co.kr"
+      "scripts": [
+        "info.search"
       ],
       "path": "dist/genie-info/plugin.zip",
       "author": "hilody",
@@ -304,15 +284,13 @@
     {
       "slug": "glm-chat",
       "name": "GLM Chat",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
-      "type": "ai-chat",
-      "hosts": [
-        "api.z.ai",
-        "open.bigmodel.cn",
-        "chat.z.ai"
+      "scripts": [
+        "chat.reply"
       ],
       "path": "dist/glm-chat/plugin.zip",
+      "usesAi": true,
       "author": "hilody",
       "description": "Chat with the Z.AI / Zhipu AI GLM API, with tools. Needs your own API key from z.ai or open.bigmodel.cn; the conversation, and any song data the assistant reads, are sent to Z.AI / Zhipu AI.",
       "icon": "dist/glm-chat/icon.png"
@@ -320,15 +298,14 @@
     {
       "slug": "glm-translate",
       "name": "GLM Translate",
-      "version": 3,
+      "version": 4,
       "apiVersion": 1,
-      "type": "ai-translate",
-      "hosts": [
-        "api.z.ai",
-        "open.bigmodel.cn",
-        "chat.z.ai"
+      "scripts": [
+        "translate.lines",
+        "romanize.lines"
       ],
       "path": "dist/glm-translate/plugin.zip",
+      "usesAi": true,
       "author": "hilody",
       "description": "Translates lyrics line by line with the Z.AI / Zhipu AI GLM API, keeping the singer’s voice and the lines in sync. Needs your own API key from z.ai or open.bigmodel.cn; the lines, and the title, artist and lyrics when song context is on, are sent to Z.AI / Zhipu AI. Also transliterates Japanese, Chinese and Korean lyrics.",
       "languages": [
@@ -339,13 +316,10 @@
     {
       "slug": "google-translate",
       "name": "Google Translate",
-      "version": 7,
+      "version": 8,
       "apiVersion": 1,
-      "type": "translate",
-      "hosts": [
-        "translate.googleapis.com",
-        "translate.google.com",
-        "translation.googleapis.com"
+      "scripts": [
+        "translate.lines"
       ],
       "path": "dist/google-translate/plugin.zip",
       "author": "hilody",
@@ -358,14 +332,13 @@
     {
       "slug": "grok-chat",
       "name": "Grok Chat",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
-      "type": "ai-chat",
-      "hosts": [
-        "api.x.ai",
-        "grok.com"
+      "scripts": [
+        "chat.reply"
       ],
       "path": "dist/grok-chat/plugin.zip",
+      "usesAi": true,
       "author": "hilody",
       "description": "Chat with the xAI Grok API, with tools. Needs your own API key from console.x.ai; the conversation, and any song data the assistant reads, are sent to xAI.",
       "icon": "dist/grok-chat/icon.png"
@@ -373,14 +346,14 @@
     {
       "slug": "grok-translate",
       "name": "Grok Translate",
-      "version": 7,
+      "version": 8,
       "apiVersion": 1,
-      "type": "ai-translate",
-      "hosts": [
-        "api.x.ai",
-        "grok.com"
+      "scripts": [
+        "translate.lines",
+        "romanize.lines"
       ],
       "path": "dist/grok-translate/plugin.zip",
+      "usesAi": true,
       "author": "hilody",
       "description": "Translates lyrics line by line with the xAI Grok API, keeping the singer’s voice and the lines in sync. Needs your own API key from console.x.ai; the lines, and the title, artist and lyrics when song context is on, are sent to xAI. Also transliterates Japanese, Chinese and Korean lyrics.",
       "languages": [
@@ -391,11 +364,11 @@
     {
       "slug": "hopamchuan",
       "name": "Hợp Âm Chuẩn",
-      "version": 4,
+      "version": 5,
       "apiVersion": 1,
-      "type": "lyrics",
-      "hosts": [
-        "hopamchuan.com"
+      "scripts": [
+        "lyrics.search",
+        "lyrics.get"
       ],
       "path": "dist/hopamchuan/plugin.zip",
       "author": "hilody",
@@ -409,13 +382,10 @@
     {
       "slug": "immersive-translate",
       "name": "Immersive Translate",
-      "version": 7,
+      "version": 8,
       "apiVersion": 1,
-      "type": "translate",
-      "hosts": [
-        "api2.immersivetranslate.com",
-        "api2.imtedge.com",
-        "app.immersivetranslate.com"
+      "scripts": [
+        "translate.lines"
       ],
       "path": "dist/immersive-translate/plugin.zip",
       "author": "hilody",
@@ -428,17 +398,10 @@
     {
       "slug": "itunes",
       "name": "iTunes",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
-      "type": "metadata",
-      "hosts": [
-        "itunes.apple.com",
-        "is1-ssl.mzstatic.com",
-        "is2-ssl.mzstatic.com",
-        "is3-ssl.mzstatic.com",
-        "is4-ssl.mzstatic.com",
-        "is5-ssl.mzstatic.com",
-        "music.apple.com"
+      "scripts": [
+        "info.search"
       ],
       "path": "dist/itunes/plugin.zip",
       "author": "hilody",
@@ -451,13 +414,10 @@
     {
       "slug": "jiosaavn-info",
       "name": "JioSaavn Info",
-      "version": 3,
+      "version": 4,
       "apiVersion": 1,
-      "type": "metadata",
-      "hosts": [
-        "www.jiosaavn.com",
-        "c.saavncdn.com",
-        "c.sop.saavncdn.com"
+      "scripts": [
+        "info.search"
       ],
       "path": "dist/jiosaavn-info/plugin.zip",
       "author": "hilody",
@@ -470,11 +430,11 @@
     {
       "slug": "jlyric",
       "name": "J-Lyric",
-      "version": 7,
+      "version": 8,
       "apiVersion": 1,
-      "type": "lyrics",
-      "hosts": [
-        "j-lyric.net"
+      "scripts": [
+        "lyrics.search",
+        "lyrics.get"
       ],
       "path": "dist/jlyric/plugin.zip",
       "author": "hilody",
@@ -487,15 +447,13 @@
     {
       "slug": "kimi-chat",
       "name": "Kimi Chat",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
-      "type": "ai-chat",
-      "hosts": [
-        "api.moonshot.ai",
-        "api.moonshot.cn",
-        "www.kimi.com"
+      "scripts": [
+        "chat.reply"
       ],
       "path": "dist/kimi-chat/plugin.zip",
+      "usesAi": true,
       "author": "hilody",
       "description": "Chat with the Moonshot AI (Kimi) API, with tools. Needs your own API key from platform.moonshot.ai or platform.moonshot.cn; the conversation, and any song data the assistant reads, are sent to Moonshot AI.",
       "icon": "dist/kimi-chat/icon.png"
@@ -503,15 +461,14 @@
     {
       "slug": "kimi-translate",
       "name": "Kimi Translate",
-      "version": 4,
+      "version": 5,
       "apiVersion": 1,
-      "type": "ai-translate",
-      "hosts": [
-        "api.moonshot.ai",
-        "api.moonshot.cn",
-        "www.kimi.com"
+      "scripts": [
+        "translate.lines",
+        "romanize.lines"
       ],
       "path": "dist/kimi-translate/plugin.zip",
+      "usesAi": true,
       "author": "hilody",
       "description": "Translates lyrics line by line with the Moonshot AI (Kimi) API, keeping the singer’s voice and the lines in sync. Needs your own API key from platform.moonshot.ai or platform.moonshot.cn; the lines, and the title, artist and lyrics when song context is on, are sent to Moonshot AI. Also transliterates Japanese, Chinese and Korean lyrics.",
       "languages": [
@@ -522,12 +479,11 @@
     {
       "slug": "kugou",
       "name": "Kugou Music",
-      "version": 8,
+      "version": 9,
       "apiVersion": 1,
-      "type": "lyrics",
-      "hosts": [
-        "lyrics.kugou.com",
-        "www.kugou.com"
+      "scripts": [
+        "lyrics.search",
+        "lyrics.get"
       ],
       "path": "dist/kugou/plugin.zip",
       "author": "hilody",
@@ -540,13 +496,10 @@
     {
       "slug": "kugou-info",
       "name": "KuGou",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
-      "type": "metadata",
-      "hosts": [
-        "mobiles.kugou.com",
-        "imge.kugou.com",
-        "www.kugou.com"
+      "scripts": [
+        "info.search"
       ],
       "path": "dist/kugou-info/plugin.zip",
       "author": "hilody",
@@ -559,13 +512,11 @@
     {
       "slug": "kuwo",
       "name": "Kuwo Music",
-      "version": 7,
+      "version": 8,
       "apiVersion": 1,
-      "type": "lyrics",
-      "hosts": [
-        "search.kuwo.cn",
-        "kuwo.cn",
-        "www.kuwo.cn"
+      "scripts": [
+        "lyrics.search",
+        "lyrics.get"
       ],
       "path": "dist/kuwo/plugin.zip",
       "author": "hilody",
@@ -579,14 +530,13 @@
     {
       "slug": "libretranslate",
       "name": "LibreTranslate",
-      "version": 3,
+      "version": 4,
       "apiVersion": 1,
-      "type": "translate",
-      "hosts": [
-        "libretranslate.com"
+      "scripts": [
+        "translate.lines"
       ],
       "path": "dist/libretranslate/plugin.zip",
-      "author": "Hilody Contributors",
+      "author": "hilody",
       "description": "Translates lyrics line by line using a LibreTranslate server (self-hosted HTTPS or libretranslate.com). Supports batch translation, language auto-detection, and optional API key rotation.",
       "languages": [
         "*"
@@ -596,11 +546,11 @@
     {
       "slug": "lrclib",
       "name": "LRCLIB",
-      "version": 7,
+      "version": 8,
       "apiVersion": 1,
-      "type": "lyrics",
-      "hosts": [
-        "lrclib.net"
+      "scripts": [
+        "lyrics.search",
+        "lyrics.get"
       ],
       "path": "dist/lrclib/plugin.zip",
       "author": "hilody",
@@ -613,11 +563,10 @@
     {
       "slug": "lrclib-info",
       "name": "LRCLIB Info",
-      "version": 3,
+      "version": 4,
       "apiVersion": 1,
-      "type": "metadata",
-      "hosts": [
-        "lrclib.net"
+      "scripts": [
+        "info.search"
       ],
       "path": "dist/lrclib-info/plugin.zip",
       "author": "hilody",
@@ -630,12 +579,11 @@
     {
       "slug": "lyricalnonsense",
       "name": "Lyrical Nonsense",
-      "version": 4,
+      "version": 5,
       "apiVersion": 1,
-      "type": "lyrics",
-      "hosts": [
-        "www.utatime.com",
-        "www.lyrical-nonsense.com"
+      "scripts": [
+        "lyrics.search",
+        "lyrics.get"
       ],
       "path": "dist/lyricalnonsense/plugin.zip",
       "author": "hilody",
@@ -650,15 +598,14 @@
     {
       "slug": "lyricsovh",
       "name": "Lyrics.ovh",
-      "version": 4,
+      "version": 5,
       "apiVersion": 1,
-      "type": "lyrics",
-      "hosts": [
-        "api.lyrics.ovh",
-        "lyrics.ovh"
+      "scripts": [
+        "lyrics.search",
+        "lyrics.get"
       ],
       "path": "dist/lyricsovh/plugin.zip",
-      "author": "Hilody Contributors",
+      "author": "hilody",
       "description": "Finds plain text song lyrics from Lyrics.ovh (api.lyrics.ovh).",
       "languages": [
         "*"
@@ -668,12 +615,11 @@
     {
       "slug": "megalobiz",
       "name": "Megalobiz",
-      "version": 5,
+      "version": 6,
       "apiVersion": 1,
-      "type": "lyrics",
-      "hosts": [
-        "api.megalobiz.com",
-        "megalobiz.com"
+      "scripts": [
+        "lyrics.search",
+        "lyrics.get"
       ],
       "path": "dist/megalobiz/plugin.zip",
       "author": "hilody",
@@ -686,13 +632,10 @@
     {
       "slug": "melon-info",
       "name": "Melon Info",
-      "version": 3,
+      "version": 4,
       "apiVersion": 1,
-      "type": "metadata",
-      "hosts": [
-        "www.melon.com",
-        "m2.melon.com",
-        "cdnimg.melon.co.kr"
+      "scripts": [
+        "info.search"
       ],
       "path": "dist/melon-info/plugin.zip",
       "author": "hilody",
@@ -705,14 +648,13 @@
     {
       "slug": "mistral-chat",
       "name": "Mistral Chat",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
-      "type": "ai-chat",
-      "hosts": [
-        "api.mistral.ai",
-        "chat.mistral.ai"
+      "scripts": [
+        "chat.reply"
       ],
       "path": "dist/mistral-chat/plugin.zip",
+      "usesAi": true,
       "author": "hilody",
       "description": "Chat with the Mistral AI API, with tools. Needs your own API key from console.mistral.ai; the conversation, and any song data the assistant reads, are sent to Mistral.",
       "icon": "dist/mistral-chat/icon.png"
@@ -720,14 +662,14 @@
     {
       "slug": "mistral-translate",
       "name": "Mistral Translate",
-      "version": 3,
+      "version": 4,
       "apiVersion": 1,
-      "type": "ai-translate",
-      "hosts": [
-        "api.mistral.ai",
-        "chat.mistral.ai"
+      "scripts": [
+        "translate.lines",
+        "romanize.lines"
       ],
       "path": "dist/mistral-translate/plugin.zip",
+      "usesAi": true,
       "author": "hilody",
       "description": "Translates lyrics line by line with the Mistral AI API, keeping the singer’s voice and the lines in sync. Strong European and multilingual quality. Needs your own API key from console.mistral.ai; the lines, and the title, artist and lyrics when song context is on, are sent to Mistral. Also transliterates Japanese, Chinese and Korean lyrics.",
       "languages": [
@@ -738,12 +680,10 @@
     {
       "slug": "musicbrainz",
       "name": "MusicBrainz",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
-      "type": "metadata",
-      "hosts": [
-        "musicbrainz.org",
-        "coverartarchive.org"
+      "scripts": [
+        "info.search"
       ],
       "path": "dist/musicbrainz/plugin.zip",
       "author": "hilody",
@@ -756,12 +696,11 @@
     {
       "slug": "musixmatch",
       "name": "Musixmatch",
-      "version": 10,
+      "version": 11,
       "apiVersion": 1,
-      "type": "lyrics",
-      "hosts": [
-        "apic-appmobile.musixmatch.com",
-        "www.musixmatch.com"
+      "scripts": [
+        "lyrics.search",
+        "lyrics.get"
       ],
       "path": "dist/musixmatch/plugin.zip",
       "author": "hilody",
@@ -774,15 +713,13 @@
     {
       "slug": "mymemory-translate",
       "name": "MyMemory Translate",
-      "version": 4,
+      "version": 5,
       "apiVersion": 1,
-      "type": "translate",
-      "hosts": [
-        "api.mymemory.translated.net",
-        "mymemory.translated.net"
+      "scripts": [
+        "translate.lines"
       ],
       "path": "dist/mymemory-translate/plugin.zip",
-      "author": "Hilody Contributors",
+      "author": "hilody",
       "description": "Translates lyrics line by line using MyMemory Translation API. Works out of the box for free (5,000 chars/day), or enter an email address for up to 50,000 chars/day.",
       "languages": [
         "*"
@@ -792,11 +729,11 @@
     {
       "slug": "netease",
       "name": "NetEase Cloud Music",
-      "version": 11,
+      "version": 12,
       "apiVersion": 1,
-      "type": "lyrics",
-      "hosts": [
-        "music.163.com"
+      "scripts": [
+        "lyrics.search",
+        "lyrics.get"
       ],
       "path": "dist/netease/plugin.zip",
       "author": "hilody",
@@ -809,15 +746,10 @@
     {
       "slug": "netease-info",
       "name": "NetEase Cloud Music",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
-      "type": "metadata",
-      "hosts": [
-        "music.163.com",
-        "p1.music.126.net",
-        "p2.music.126.net",
-        "p3.music.126.net",
-        "p4.music.126.net"
+      "scripts": [
+        "info.search"
       ],
       "path": "dist/netease-info/plugin.zip",
       "author": "hilody",
@@ -830,13 +762,11 @@
     {
       "slug": "nhaccuatui",
       "name": "NhacCuaTui",
-      "version": 8,
+      "version": 9,
       "apiVersion": 1,
-      "type": "lyrics",
-      "hosts": [
-        "graph.nhaccuatui.com",
-        "lyric.nct.vn",
-        "www.nhaccuatui.com"
+      "scripts": [
+        "lyrics.search",
+        "lyrics.get"
       ],
       "path": "dist/nhaccuatui/plugin.zip",
       "author": "hilody",
@@ -849,17 +779,13 @@
     {
       "slug": "openai-compatible-chat",
       "name": "OpenAI-compatible",
-      "version": 4,
+      "version": 5,
       "apiVersion": 1,
-      "type": "ai-chat",
-      "hosts": [
-        "api.openai.com",
-        "api.deepseek.com",
-        "openrouter.ai",
-        "api.groq.com",
-        "generativelanguage.googleapis.com"
+      "scripts": [
+        "chat.reply"
       ],
       "path": "dist/openai-compatible-chat/plugin.zip",
+      "usesAi": true,
       "author": "hilody",
       "description": "Chat with OpenAI, DeepSeek, OpenRouter, Groq, Gemini (OpenAI endpoint) or any other OpenAI-compatible server. Pick the provider first, then add your API key. Tool calls are supported; provider-side search and code tools are never used.",
       "icon": "dist/openai-compatible-chat/icon.png"
@@ -867,32 +793,14 @@
     {
       "slug": "openai-compatible-translate",
       "name": "OpenAI-compatible Translate",
-      "version": 7,
+      "version": 8,
       "apiVersion": 1,
-      "type": "ai-translate",
-      "hosts": [
-        "api.deepseek.com",
-        "api.openai.com",
-        "openrouter.ai",
-        "api.groq.com",
-        "api.together.xyz",
-        "api.mistral.ai",
-        "generativelanguage.googleapis.com",
-        "api.siliconflow.cn",
-        "api.moonshot.cn",
-        "api.minimax.chat",
-        "dashscope.aliyuncs.com",
-        "api.novita.ai",
-        "api.fireworks.ai",
-        "api.x.ai",
-        "api.perplexity.ai",
-        "api.cohere.com",
-        "api.cloudflare.com",
-        "gateway.ai.cloudflare.com",
-        "api.anthropic.com",
-        "api.deepinfra.com"
+      "scripts": [
+        "translate.lines",
+        "romanize.lines"
       ],
       "path": "dist/openai-compatible-translate/plugin.zip",
+      "usesAi": true,
       "author": "hilody",
       "description": "Translates lyrics line by line with any OpenAI-compatible API (DeepSeek, OpenRouter, Groq, Together, SiliconFlow, etc.), keeping the singer’s voice and the lines in sync. Configure your Base URL, API key and Model name in settings. Also transliterates Japanese, Chinese and Korean lyrics.",
       "languages": [
@@ -903,14 +811,10 @@
     {
       "slug": "papago-translate",
       "name": "Naver Papago Translate",
-      "version": 7,
+      "version": 8,
       "apiVersion": 1,
-      "type": "translate",
-      "hosts": [
-        "papago.apigw.ntruss.com",
-        "naveropenapi.apigw.ntruss.com",
-        "openapi.naver.com",
-        "papago.naver.com"
+      "scripts": [
+        "translate.lines"
       ],
       "path": "dist/papago-translate/plugin.zip",
       "author": "hilody",
@@ -923,12 +827,11 @@
     {
       "slug": "petitlyrics",
       "name": "PetitLyrics",
-      "version": 7,
+      "version": 8,
       "apiVersion": 1,
-      "type": "lyrics",
-      "hosts": [
-        "on.petitlyrics.com",
-        "petitlyrics.com"
+      "scripts": [
+        "lyrics.search",
+        "lyrics.get"
       ],
       "path": "dist/petitlyrics/plugin.zip",
       "author": "hilody",
@@ -941,14 +844,11 @@
     {
       "slug": "qqmusic",
       "name": "QQ Music",
-      "version": 6,
+      "version": 7,
       "apiVersion": 1,
-      "type": "lyrics",
-      "hosts": [
-        "c.y.qq.com",
-        "i.y.qq.com",
-        "u.y.qq.com",
-        "y.qq.com"
+      "scripts": [
+        "lyrics.search",
+        "lyrics.get"
       ],
       "path": "dist/qqmusic/plugin.zip",
       "author": "hilody",
@@ -961,15 +861,13 @@
     {
       "slug": "qwen-chat",
       "name": "Qwen Chat",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
-      "type": "ai-chat",
-      "hosts": [
-        "dashscope-intl.aliyuncs.com",
-        "dashscope.aliyuncs.com",
-        "chat.qwen.ai"
+      "scripts": [
+        "chat.reply"
       ],
       "path": "dist/qwen-chat/plugin.zip",
+      "usesAi": true,
       "author": "hilody",
       "description": "Chat with the Alibaba Cloud DashScope (Qwen) API, with tools. Needs your own API key from modelstudio.console.alibabacloud.com or dashscope.console.aliyun.com; the conversation, and any song data the assistant reads, are sent to Alibaba Cloud.",
       "icon": "dist/qwen-chat/icon.png"
@@ -977,15 +875,14 @@
     {
       "slug": "qwen-translate",
       "name": "Qwen Translate",
-      "version": 7,
+      "version": 8,
       "apiVersion": 1,
-      "type": "ai-translate",
-      "hosts": [
-        "dashscope-intl.aliyuncs.com",
-        "dashscope.aliyuncs.com",
-        "chat.qwen.ai"
+      "scripts": [
+        "translate.lines",
+        "romanize.lines"
       ],
       "path": "dist/qwen-translate/plugin.zip",
+      "usesAi": true,
       "author": "hilody",
       "description": "Translates lyrics line by line with Alibaba Cloud DashScope (Qwen) API, keeping the singer’s voice and the lines in sync. Renowned for outstanding Chinese and Japanese comprehension. Needs your DashScope API key from alibabacloud.com or dashscope.console.aliyun.com. Also transliterates Japanese, Chinese and Korean lyrics.",
       "languages": [
@@ -996,14 +893,11 @@
     {
       "slug": "spotify",
       "name": "Spotify",
-      "version": 12,
+      "version": 13,
       "apiVersion": 1,
-      "type": "lyrics",
-      "hosts": [
-        "open.spotify.com",
-        "api-partner.spotify.com",
-        "spclient.wg.spotify.com",
-        "raw.githubusercontent.com"
+      "scripts": [
+        "lyrics.search",
+        "lyrics.get"
       ],
       "path": "dist/spotify/plugin.zip",
       "author": "hilody",
@@ -1016,12 +910,10 @@
     {
       "slug": "theaudiodb",
       "name": "TheAudioDB",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
-      "type": "metadata",
-      "hosts": [
-        "www.theaudiodb.com",
-        "r2.theaudiodb.com"
+      "scripts": [
+        "info.search"
       ],
       "path": "dist/theaudiodb/plugin.zip",
       "author": "hilody",
@@ -1034,19 +926,10 @@
     {
       "slug": "touhoudb",
       "name": "TouhouDB",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
-      "type": "metadata",
-      "hosts": [
-        "touhoudb.com",
-        "nicovideo.cdn.nimg.jp",
-        "i.ytimg.com",
-        "i1.ytimg.com",
-        "i0.hdslb.com",
-        "i1.hdslb.com",
-        "i2.hdslb.com",
-        "i1.sndcdn.com",
-        "f4.bcbits.com"
+      "scripts": [
+        "info.search"
       ],
       "path": "dist/touhoudb/plugin.zip",
       "author": "hilody",
@@ -1059,11 +942,11 @@
     {
       "slug": "unison",
       "name": "Unison",
-      "version": 6,
+      "version": 7,
       "apiVersion": 1,
-      "type": "lyrics",
-      "hosts": [
-        "unison.betterlyrics.org"
+      "scripts": [
+        "lyrics.search",
+        "lyrics.get"
       ],
       "path": "dist/unison/plugin.zip",
       "author": "hilody",
@@ -1076,19 +959,10 @@
     {
       "slug": "utaitedb",
       "name": "UtaiteDB",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
-      "type": "metadata",
-      "hosts": [
-        "utaitedb.net",
-        "nicovideo.cdn.nimg.jp",
-        "i.ytimg.com",
-        "i1.ytimg.com",
-        "i0.hdslb.com",
-        "i1.hdslb.com",
-        "i2.hdslb.com",
-        "i1.sndcdn.com",
-        "f4.bcbits.com"
+      "scripts": [
+        "info.search"
       ],
       "path": "dist/utaitedb/plugin.zip",
       "author": "hilody",
@@ -1101,14 +975,14 @@
     {
       "slug": "utanet",
       "name": "Uta-Net",
-      "version": 3,
+      "version": 4,
       "apiVersion": 1,
-      "type": "lyrics",
-      "hosts": [
-        "www.uta-net.com"
+      "scripts": [
+        "lyrics.search",
+        "lyrics.get"
       ],
       "path": "dist/utanet/plugin.zip",
-      "author": "Hilody Contributors",
+      "author": "hilody",
       "description": "Japanese lyrics from Uta-Net (www.uta-net.com), with furigana when the page has it.",
       "languages": [
         "ja"
@@ -1118,19 +992,10 @@
     {
       "slug": "vocadb",
       "name": "VocaDB",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
-      "type": "metadata",
-      "hosts": [
-        "vocadb.net",
-        "nicovideo.cdn.nimg.jp",
-        "i.ytimg.com",
-        "i1.ytimg.com",
-        "i0.hdslb.com",
-        "i1.hdslb.com",
-        "i2.hdslb.com",
-        "i1.sndcdn.com",
-        "f4.bcbits.com"
+      "scripts": [
+        "info.search"
       ],
       "path": "dist/vocadb/plugin.zip",
       "author": "hilody",
@@ -1143,11 +1008,11 @@
     {
       "slug": "vocaloidlyrics",
       "name": "Vocaloid Lyrics Wiki",
-      "version": 4,
+      "version": 5,
       "apiVersion": 1,
-      "type": "lyrics",
-      "hosts": [
-        "vocaloidlyrics.miraheze.org"
+      "scripts": [
+        "lyrics.search",
+        "lyrics.get"
       ],
       "path": "dist/vocaloidlyrics/plugin.zip",
       "author": "hilody",
@@ -1162,12 +1027,11 @@
     {
       "slug": "zingmp3",
       "name": "ZingMP3",
-      "version": 8,
+      "version": 9,
       "apiVersion": 1,
-      "type": "lyrics",
-      "hosts": [
-        "zingmp3.vn",
-        "static-zmp3.zmdcdn.me"
+      "scripts": [
+        "lyrics.search",
+        "lyrics.get"
       ],
       "path": "dist/zingmp3/plugin.zip",
       "author": "hilody",
@@ -1180,12 +1044,10 @@
     {
       "slug": "zingmp3-info",
       "name": "ZingMP3",
-      "version": 2,
+      "version": 3,
       "apiVersion": 1,
-      "type": "metadata",
-      "hosts": [
-        "zingmp3.vn",
-        "photo-resize-zmp3.zmdcdn.me"
+      "scripts": [
+        "info.search"
       ],
       "path": "dist/zingmp3-info/plugin.zip",
       "author": "hilody",

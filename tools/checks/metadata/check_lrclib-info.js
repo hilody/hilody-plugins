@@ -2,13 +2,12 @@
 const assert = require('assert');
 const { runScript } = require('../../harness/script_runner');
 const manifest = require('../../../src/metadata/lrclib-info/plugin.json');
-assert.strictEqual(manifest.metadata.type, 'metadata');
+assert.strictEqual(manifest.metadata.usesAi, undefined);
 assert.strictEqual(manifest.config, undefined);
-assert.deepStrictEqual(manifest.metadata.hosts, ['lrclib.net']);
 const query = { title: 'Nàng Thơ', artist: 'Hoàng Dũng' };
 const row = { id: 3851835, trackName: 'Nàng Thơ', artistName: 'Hoàng Dũng', albumName: 'Nàng Thơ - Single', duration: 254 };
 function run(reply, input = query) {
-  const { result, calls } = runScript('metadata/lrclib-info', 'song.js', input, () => {
+  const { result, calls } = runScript('metadata/lrclib-info', manifest.script['info.search'], input, () => {
     if (!reply) throw new Error('offline');
     return reply;
   });

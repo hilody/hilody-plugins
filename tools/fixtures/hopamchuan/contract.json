@@ -1,0 +1,108 @@
+{
+  "cases": [
+    {
+      "script": "lyrics.search",
+      "input": {
+        "title": "Cơn Mưa Ngang Qua",
+        "artist": null,
+        "artists": null,
+        "album": null,
+        "durationMs": null
+      },
+      "fake": [
+        {
+          "url": "/search?q=C%C6%A1n%20M%C6%B0a%20Ngang%20Qua",
+          "body": "\n    <div class=\"song-item\">\n      <div class=\"song-title-singers\">\n        <a href=\"https://hopamchuan.com/song/2691/con-mua-ngang-qua/?s=1\" class=\"song-title\">\n          Cơn Mưa Ngang Qua\n        </a>\n        <span class=\"song-singers\"> -\n          <a href=\"https://hopamchuan.com/artist/9940/m-tp\" class=\"author-item\">M-TP</a>\n        </span>\n      </div>\n    </div>\n    <div class=\"song-item\">\n      <div class=\"song-title-singers\">\n        <a href=\"https://hopamchuan.com/song/31898/mashup-con-mua-ngang-qua\" class=\"song-title\">\n          Mashup Cơn Mưa Ngang Qua\n        </a>\n        <span class=\"song-singers\"> -\n          <a href=\"/artist/1\" class=\"author-item\">Sơn Tùng M-TP</a>,\n          <a href=\"/artist/2\" class=\"author-item\">Yanbi</a>\n        </span>\n      </div>\n    </div>\n  "
+        }
+      ]
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "2691/con-mua-ngang-qua"
+      },
+      "fake": [
+        {
+          "url": "/song/2691/con-mua-ngang-qua",
+          "body": "\n    <div id=\"song-lyric\" class=\"no-column\">\n      <div class=\"pre\">\n        <div class=\"chord_lyric_line text_only\">Eh..Eh..Eh..</div>\n        <div class=\"chord_lyric_line\"><span class=\"hopamchuan_lyric\">Cơn mưa ngang </span><span class=\"hopamchuan_chord_inline\"><i>[</i><span class=\"hopamchuan_chord\">Am</span><i>]</i></span><span class=\"hopamchuan_lyric\">qua…..</span></div>\n        <div class=\"chord_lyric_line\"><span class=\"hopamchuan_lyric\">Cơn mưa đi ngang </span><span class=\"hopamchuan_chord_inline\"><i>[</i><span class=\"hopamchuan_chord\">F</span><i>]</i></span><span class=\"hopamchuan_lyric\">qua…</span></div>\n        <div class=\"chord_lyric_line empty_line\">&nbsp;</div>\n        <div class=\"chord_lyric_line\"><span class=\"hopamchuan_lyric\">Đừng làm rơi </span><span class=\"hopamchuan_chord_inline\"><i>[</i><span class=\"hopamchuan_chord\">C</span><i>]</i></span><span class=\"hopamchuan_lyric\">thêm giọt lệ </span><span class=\"hopamchuan_chord_inline\"><i>[</i><span class=\"hopamchuan_chord\">G</span><i>]</i></span></div>\n      </div>\n    </div>\n    <div id=\"song-leftover-space\"></div>\n  "
+        }
+      ]
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "2691/con-mua-ngang-qua"
+      },
+      "fake": [
+        {
+          "url": "/song/2691/con-mua-ngang-qua",
+          "status": 429
+        }
+      ],
+      "error": "rateLimited"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "2691/con-mua-ngang-qua"
+      },
+      "fake": [
+        {
+          "url": "/song/2691/con-mua-ngang-qua",
+          "status": 500
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": " "
+      },
+      "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "2691/con-mua-ngang-qua"
+      },
+      "fake": [
+        {
+          "url": "/song/2691/con-mua-ngang-qua",
+          "body": "<html><title>Verify you are human</title></html>"
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "2691/con-mua-ngang-qua"
+      },
+      "fake": [
+        {
+          "url": "/song/2691/con-mua-ngang-qua",
+          "body": "<html></html>"
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.search",
+      "input": {
+        "title": "Cơn Mưa Ngang Qua",
+        "artist": null,
+        "artists": null,
+        "album": null,
+        "durationMs": null
+      },
+      "fake": [
+        {
+          "url": "/search?q=C%C6%A1n%20M%C6%B0a%20Ngang%20Qua",
+          "body": "<html><title>Verify you are human</title></html>"
+        }
+      ],
+      "error": "server"
+    }
+  ]
+}

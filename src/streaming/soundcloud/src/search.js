@@ -8,7 +8,7 @@ function resolveSoundCloudUrl(url) {
         return { error: "SoundCloud content not found for this URL", kind: ERROR_KIND.UNAVAILABLE };
     }
     if (!rsp.ok) {
-        return { error: "Failed to resolve SoundCloud URL (HTTP " + rsp.status + ")", kind: ERROR_KIND.NETWORK };
+        return { error: "Failed to resolve SoundCloud URL (HTTP " + rsp.status + ")", kind: rsp.status === 401 ? ERROR_KIND.AUTH : ERROR_KIND.NETWORK };
     }
 
     var json = safeJsonParse(rsp.text());
@@ -35,12 +35,12 @@ function resolveSoundCloudUrl(url) {
         if (uCard) cards.push(uCard);
     }
 
+    if (!cards.length) return { filters: [], items: [], next: null };
     return {
         filters: [],
         sections: [
             { title: "Link Result", layout: "list", items: cards }
         ],
-        items: cards,
         next: null
     };
 }
@@ -63,7 +63,7 @@ function searchKind(filter, query, offset, limit, timeout) {
         return { failure: Response.error("SoundCloud server error (HTTP " + rsp.status + ")", { kind: ERROR_KIND.NETWORK }) };
     }
     if (!rsp.ok) {
-        return { failure: Response.error("Failed to load SoundCloud " + kind.many + " (HTTP " + rsp.status + ")", { kind: ERROR_KIND.INVALID_RESPONSE }) };
+        return { failure: Response.error("Failed to load SoundCloud " + kind.many + " (HTTP " + rsp.status + ")", { kind: rsp.status === 401 ? ERROR_KIND.AUTH : ERROR_KIND.INVALID_RESPONSE }) };
     }
     var json = safeJsonParse(rsp.text());
     if (!json || !Array.isArray(json.collection)) {
@@ -84,17 +84,18 @@ function searchKind(filter, query, offset, limit, timeout) {
 // The unfiltered page's section of one more kind. Best effort: the songs stand without it.
 function extraSection(filter, layout, query, deadline) {
     var left = deadline - Date.now();
-    if (left < 1000) return null;
+    if (!requestsLeft || left < 1000) return null;
     try {
         var found = searchKind(filter, query, 0, 10, left);
         if (!found.failure && found.items.length) {
-            return { title: KINDS[filter].title, layout: layout, items: found.items.slice(0, 10), more: { filter: filter } };
+            return { title: KINDS[filter].title, layout: layout, items: found.items.slice(0, 10) };
         }
     } catch (e) {}
     return null;
 }
 
 function execute(input) {
+    startRequests();
     input = input || {};
     var extraDeadline = Date.now() + EXTRA_UNTIL_MS;
     var query = trimText(input.query || "");
@@ -104,7 +105,7 @@ function execute(input) {
     var hadClientId = !!rememberedClientId();
 
     if (!query && !next) {
-        return Response.success({ filters: [], sections: [], items: [], next: null });
+        return Response.success({ filters: [], items: [], next: null });
     }
 
     var filters = [
@@ -114,8 +115,7 @@ function execute(input) {
     ];
 
     // Cache check
-    // The unfiltered page has its own prefix: its sections changed shape.
-    var cacheKey = (filter || next ? "s:q:" : "s2:q:") + query + ":f:" + filter + (next ? (":n:" + next) : "");
+    var cacheKey = "s3:q:" + query + ":f:" + filter + (next ? (":n:" + next) : "");
     var cached = cacheGet(cacheKey);
     if (cached) {
         return Response.success(cached);
@@ -140,10 +140,10 @@ function execute(input) {
         if (found.failure) return found.failure;
         var kindPage = {
             filters: filters,
-            sections: found.items.length ? [{ title: KINDS[filter].title, layout: "list", items: found.items }] : [],
-            items: found.items,
+            sections: [{ title: KINDS[filter].title, layout: "list", items: found.items }],
             next: found.next
         };
+        if (!found.items.length) kindPage = { filters: filters, items: [], next: found.next };
         cacheSet(cacheKey, kindPage, 60000);
         return Response.success(kindPage);
     }
@@ -156,7 +156,7 @@ function execute(input) {
         return Response.error("SoundCloud server error (HTTP " + rsp.status + ")", { kind: ERROR_KIND.NETWORK });
     }
     if (!rsp.ok) {
-        return Response.error("Failed to load SoundCloud search results (HTTP " + rsp.status + ")", { kind: ERROR_KIND.INVALID_RESPONSE });
+        return Response.error("Failed to load SoundCloud search results (HTTP " + rsp.status + ")", { kind: rsp.status === 401 ? ERROR_KIND.AUTH : ERROR_KIND.INVALID_RESPONSE });
     }
 
     var json = safeJsonParse(rsp.text());
@@ -193,9 +193,7 @@ function execute(input) {
                 items: [items[0]]
             });
             if (items.length > 1) {
-                sections.push({ title: "Top Tracks", layout: "list", items: items.slice(1), more: { filter: "tracks" } });
-            } else {
-                sections[0].more = { filter: "tracks" };
+                sections.push({ title: "Top Tracks", layout: "list", items: items.slice(1) });
             }
         }
         if (!filter && hadClientId) {
@@ -207,11 +205,11 @@ function execute(input) {
         result = {
             filters: filters,
             sections: sections.filter(Boolean),
-            items: items,
             next: nextToken
         };
     }
 
+    if (result.sections && !result.sections.length) result = { filters: filters, items: [], next: nextToken };
     cacheSet(cacheKey, result, 60000);
     return Response.success(result);
 }

@@ -78,7 +78,7 @@ for (slug of SLUGS) {
   t('same script and manifest block', () => {
     assert.ok(first.equals(fs.readFileSync(path.join(ROOT, slug, 'src', 'romanize.js'))));
     const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, slug, 'plugin.json'), 'utf8'));
-    assert.strictEqual(manifest.script.romanize, 'romanize.js');
+    assert.strictEqual(manifest.script['romanize.lines'], 'romanize.js');
     assert.deepStrictEqual(manifest.romanize,
       { languages: ['ja', 'zh', 'ko'], ruby: true, maxLines: 30, maxChars: 1500, timeoutSec: 90 });
   });
@@ -145,6 +145,57 @@ for (slug of SLUGS) {
       assert.deepStrictEqual(result.ok, [{ text: 'r0' }]);
     }
   });
+
+  if (slug === 'grok-translate') {
+    for (const [message, expected] of [
+      ['invalid model', [8192]],
+      ['max_tokens exceeds the maximum', [8192, 4096]],
+    ]) {
+      t('Grok 400 ' + message, () => {
+        const { calls, result } = run(slug, ja(SAKURA), {
+          config: { maxOutputTokens: 4096 },
+          replies: [makeResponse(400, { error: { message } }), model()],
+        });
+        assert.deepStrictEqual(calls.map(c => c.maxTokens), expected);
+        assert.strictEqual(expected.length === 1 ? result.kind : result.ok[0].text,
+          expected.length === 1 ? 'invalidResponse' : 'r0');
+      });
+    }
+  }
+
+  const limitNames = slug === 'chatgpt-translate' ? ['max_completion_tokens'] :
+    slug === 'gemini-translate' ? ['maxOutputTokens', 'max_output_tokens'] : ['max_tokens'];
+  for (const name of limitNames) {
+    t('400 rejects ' + name, () => {
+      const refused = makeResponse(400, { error: { message: name + ' is too high' } });
+      const { calls } = run(slug, ja(SAKURA), {
+        config: { maxOutputTokens: 4096 }, replies: [refused, model()],
+      });
+      assert.deepStrictEqual(calls.map(c => c.maxTokens),
+        slug === 'openai-compatible-translate' ? [4096] : [8192, 4096]);
+    });
+  }
+
+  for (const message of ['context length exceeded with max_tokens', 'prompt too long: too many tokens',
+    'unsupported parameter max_tokens', 'input token limit exceeded']) {
+    t('400 does not lower output for ' + message, () => {
+      const { calls, result } = run(slug, ja(SAKURA), {
+        config: { maxOutputTokens: 4096 }, replies: [makeResponse(400, { error: { message } }), model()],
+      });
+      assert.strictEqual(calls.length, 1);
+      assert.strictEqual(result.kind, 'invalidResponse');
+    });
+  }
+
+  if (slug === 'qwen-translate') {
+    t('400 without JSON is not retryable', () => {
+      const { calls, result } = run(slug, ja(SAKURA), {
+        config: { maxOutputTokens: 4096 }, replies: [makeResponse(400, 'bad request')],
+      });
+      assert.strictEqual(calls.length, 1);
+      assert.strictEqual(result.kind, 'invalidResponse');
+    });
+  }
 
   t('a refused raised token limit is sent again once with the user limit', () => {
     const refused = makeResponse(400, { error: { message: 'max_tokens is too large' } });

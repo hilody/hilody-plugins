@@ -27,7 +27,9 @@ function execute(input) {
 
     // Cache check
     var nowMs = Date.now();
-    if (!isFresh) {
+    if (isFresh) {
+        cacheRemove(cacheKey);
+    } else {
         var cached = cacheGet(cacheKey);
         if (cached && cached.expiresAtMs) {
             if (cached.expiresAtMs - nowMs > 60000) {
@@ -51,7 +53,7 @@ function execute(input) {
 
     // For a song it may not play, Kuwo sends an 11-second notice, always this file.
     if (!streamUrl || streamUrl.indexOf("http") !== 0 || streamUrl.indexOf("refuse") !== -1 || /\/588957081\.mp3(?:\?|$)/.test(streamUrl)) {
-        return fail("This track requires a Kuwo VIP account or is copyright-restricted", ERROR_KIND.UNAVAILABLE);
+        return fail("This track requires a Kuwo VIP account or is copyright-restricted", ERROR_KIND.RESTRICTED);
     }
 
     // The hex segment in the path is the time the address was issued, not its expiry.

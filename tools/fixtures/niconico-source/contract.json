@@ -1,0 +1,1013 @@
+{
+  "cases": [
+    {
+      "script": "music.home",
+      "input": {}
+    },
+    {
+      "script": "music.genre",
+      "input": {}
+    },
+    {
+      "script": "music.suggest",
+      "input": {
+        "query": "miku"
+      },
+      "fake": [
+        {
+          "url": "/suggestion/complete/miku",
+          "body": {
+            "candidates": [
+              "MikuMikuDance",
+              "MikuPOP"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.playlist",
+      "input": {
+        "id": "12345"
+      },
+      "fake": [
+        {
+          "url": "/v2/mylists/12345?pageSize=30&page=1",
+          "body": {
+            "data": {
+              "mylist": {
+                "name": "Best Vocaloid Songs",
+                "owner": {
+                  "name": "Producer Ryo"
+                },
+                "items": [
+                  {
+                    "video": {
+                      "id": "sm1001",
+                      "title": "World is Mine",
+                      "duration": 240
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "ryo"
+      },
+      "fake": [
+        {
+          "url": "/api/v2/snapshot/video/contents/search?q=ryo&targets=title,description,tags&fields=contentId,title,lengthSeconds,thumbnailUrl,viewCounter,categoryTags,tags&_sort=-viewCounter&_limit=20&_offset=0",
+          "body": {
+            "meta": {
+              "status": 200,
+              "totalCount": 1
+            },
+            "data": [
+              {
+                "contentId": "sm1001",
+                "title": "World is Mine",
+                "lengthSeconds": 240,
+                "categoryTags": "VOCALOID"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "vocaloid",
+        "next": null
+      },
+      "fake": [
+        {
+          "url": "/api/v2/snapshot/video/contents/search?q=VOCALOID&targets=tags&fields=contentId,title,lengthSeconds,thumbnailUrl,viewCounter,categoryTags,tags&_sort=-viewCounter&_limit=20&_offset=0&filters%5Btags%5D%5B0%5D=VOCALOID",
+          "body": {
+            "meta": {
+              "status": 200
+            },
+            "data": [
+              {
+                "contentId": "sm100",
+                "title": "Nico Song 0",
+                "lengthSeconds": "200",
+                "thumbnailUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/100/100",
+                "categoryTags": "音楽",
+                "tags": "VOCALOID 初音ミク"
+              },
+              {
+                "contentId": "sm101",
+                "title": "Nico Song 1",
+                "lengthSeconds": "200",
+                "thumbnailUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/101/101",
+                "categoryTags": "音楽",
+                "tags": "VOCALOID 初音ミク"
+              },
+              {
+                "contentId": "sm102",
+                "title": "Nico Song 2",
+                "lengthSeconds": "200",
+                "thumbnailUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/102/102",
+                "categoryTags": "音楽",
+                "tags": "VOCALOID 初音ミク"
+              },
+              {
+                "contentId": "sm103",
+                "title": "Nico Song 3",
+                "lengthSeconds": "200",
+                "thumbnailUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/103/103",
+                "categoryTags": "音楽",
+                "tags": "VOCALOID 初音ミク"
+              },
+              {
+                "contentId": "sm104",
+                "title": "Nico Song 4",
+                "lengthSeconds": "200",
+                "thumbnailUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/104/104",
+                "categoryTags": "音楽",
+                "tags": "VOCALOID 初音ミク"
+              },
+              {
+                "contentId": "sm105",
+                "title": "Nico Song 5",
+                "lengthSeconds": "200",
+                "thumbnailUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/105/105",
+                "categoryTags": "音楽",
+                "tags": "VOCALOID 初音ミク"
+              },
+              {
+                "contentId": "sm106",
+                "title": "Nico Song 6",
+                "lengthSeconds": "200",
+                "thumbnailUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/106/106",
+                "categoryTags": "音楽",
+                "tags": "VOCALOID 初音ミク"
+              },
+              {
+                "contentId": "sm107",
+                "title": "Nico Song 7",
+                "lengthSeconds": "200",
+                "thumbnailUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/107/107",
+                "categoryTags": "音楽",
+                "tags": "VOCALOID 初音ミク"
+              },
+              {
+                "contentId": "sm108",
+                "title": "Nico Song 8",
+                "lengthSeconds": "200",
+                "thumbnailUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/108/108",
+                "categoryTags": "音楽",
+                "tags": "VOCALOID 初音ミク"
+              },
+              {
+                "contentId": "sm109",
+                "title": "Nico Song 9",
+                "lengthSeconds": "200",
+                "thumbnailUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/109/109",
+                "categoryTags": "音楽",
+                "tags": "VOCALOID 初音ミク"
+              },
+              {
+                "contentId": "sm110",
+                "title": "Nico Song 10",
+                "lengthSeconds": "200",
+                "thumbnailUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/110/110",
+                "categoryTags": "音楽",
+                "tags": "VOCALOID 初音ミク"
+              },
+              {
+                "contentId": "sm111",
+                "title": "Nico Song 11",
+                "lengthSeconds": "200",
+                "thumbnailUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/111/111",
+                "categoryTags": "音楽",
+                "tags": "VOCALOID 初音ミク"
+              },
+              {
+                "contentId": "sm112",
+                "title": "Nico Song 12",
+                "lengthSeconds": "200",
+                "thumbnailUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/112/112",
+                "categoryTags": "音楽",
+                "tags": "VOCALOID 初音ミク"
+              },
+              {
+                "contentId": "sm113",
+                "title": "Nico Song 13",
+                "lengthSeconds": "200",
+                "thumbnailUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/113/113",
+                "categoryTags": "音楽",
+                "tags": "VOCALOID 初音ミク"
+              },
+              {
+                "contentId": "sm114",
+                "title": "Nico Song 14",
+                "lengthSeconds": "200",
+                "thumbnailUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/114/114",
+                "categoryTags": "音楽",
+                "tags": "VOCALOID 初音ミク"
+              },
+              {
+                "contentId": "sm115",
+                "title": "Nico Song 15",
+                "lengthSeconds": "200",
+                "thumbnailUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/115/115",
+                "categoryTags": "音楽",
+                "tags": "VOCALOID 初音ミク"
+              },
+              {
+                "contentId": "sm116",
+                "title": "Nico Song 16",
+                "lengthSeconds": "200",
+                "thumbnailUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/116/116",
+                "categoryTags": "音楽",
+                "tags": "VOCALOID 初音ミク"
+              },
+              {
+                "contentId": "sm117",
+                "title": "Nico Song 17",
+                "lengthSeconds": "200",
+                "thumbnailUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/117/117",
+                "categoryTags": "音楽",
+                "tags": "VOCALOID 初音ミク"
+              },
+              {
+                "contentId": "sm118",
+                "title": "Nico Song 18",
+                "lengthSeconds": "200",
+                "thumbnailUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/118/118",
+                "categoryTags": "音楽",
+                "tags": "VOCALOID 初音ミク"
+              },
+              {
+                "contentId": "sm119",
+                "title": "Nico Song 19",
+                "lengthSeconds": "200",
+                "thumbnailUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/119/119",
+                "categoryTags": "音楽",
+                "tags": "VOCALOID 初音ミク"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "touhou",
+        "next": "20"
+      },
+      "fake": [
+        {
+          "url": "/api/v2/snapshot/video/contents/search?q=%E6%9D%B1%E6%96%B9&targets=tags&fields=contentId,title,lengthSeconds,thumbnailUrl,viewCounter,categoryTags,tags&_sort=-viewCounter&_limit=20&_offset=20&filters%5Btags%5D%5B0%5D=%E6%9D%B1%E6%96%B9",
+          "body": {
+            "meta": {
+              "status": 200
+            },
+            "data": [
+              {
+                "contentId": "sm100",
+                "title": "Nico Song 0",
+                "lengthSeconds": "200",
+                "thumbnailUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/100/100",
+                "categoryTags": "音楽",
+                "tags": "VOCALOID 初音ミク"
+              },
+              {
+                "contentId": "sm101",
+                "title": "Nico Song 1",
+                "lengthSeconds": "200",
+                "thumbnailUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/101/101",
+                "categoryTags": "音楽",
+                "tags": "VOCALOID 初音ミク"
+              },
+              {
+                "contentId": "sm102",
+                "title": "Nico Song 2",
+                "lengthSeconds": "200",
+                "thumbnailUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/102/102",
+                "categoryTags": "音楽",
+                "tags": "VOCALOID 初音ミク"
+              },
+              {
+                "contentId": "sm103",
+                "title": "Nico Song 3",
+                "lengthSeconds": "200",
+                "thumbnailUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/103/103",
+                "categoryTags": "音楽",
+                "tags": "VOCALOID 初音ミク"
+              },
+              {
+                "contentId": "sm104",
+                "title": "Nico Song 4",
+                "lengthSeconds": "200",
+                "thumbnailUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/104/104",
+                "categoryTags": "音楽",
+                "tags": "VOCALOID 初音ミク"
+              },
+              {
+                "contentId": "sm105",
+                "title": "Nico Song 5",
+                "lengthSeconds": "200",
+                "thumbnailUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/105/105",
+                "categoryTags": "音楽",
+                "tags": "VOCALOID 初音ミク"
+              },
+              {
+                "contentId": "sm106",
+                "title": "Nico Song 6",
+                "lengthSeconds": "200",
+                "thumbnailUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/106/106",
+                "categoryTags": "音楽",
+                "tags": "VOCALOID 初音ミク"
+              },
+              {
+                "contentId": "sm107",
+                "title": "Nico Song 7",
+                "lengthSeconds": "200",
+                "thumbnailUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/107/107",
+                "categoryTags": "音楽",
+                "tags": "VOCALOID 初音ミク"
+              },
+              {
+                "contentId": "sm108",
+                "title": "Nico Song 8",
+                "lengthSeconds": "200",
+                "thumbnailUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/108/108",
+                "categoryTags": "音楽",
+                "tags": "VOCALOID 初音ミク"
+              },
+              {
+                "contentId": "sm109",
+                "title": "Nico Song 9",
+                "lengthSeconds": "200",
+                "thumbnailUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/109/109",
+                "categoryTags": "音楽",
+                "tags": "VOCALOID 初音ミク"
+              },
+              {
+                "contentId": "sm110",
+                "title": "Nico Song 10",
+                "lengthSeconds": "200",
+                "thumbnailUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/110/110",
+                "categoryTags": "音楽",
+                "tags": "VOCALOID 初音ミク"
+              },
+              {
+                "contentId": "sm111",
+                "title": "Nico Song 11",
+                "lengthSeconds": "200",
+                "thumbnailUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/111/111",
+                "categoryTags": "音楽",
+                "tags": "VOCALOID 初音ミク"
+              },
+              {
+                "contentId": "sm112",
+                "title": "Nico Song 12",
+                "lengthSeconds": "200",
+                "thumbnailUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/112/112",
+                "categoryTags": "音楽",
+                "tags": "VOCALOID 初音ミク"
+              },
+              {
+                "contentId": "sm113",
+                "title": "Nico Song 13",
+                "lengthSeconds": "200",
+                "thumbnailUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/113/113",
+                "categoryTags": "音楽",
+                "tags": "VOCALOID 初音ミク"
+              },
+              {
+                "contentId": "sm114",
+                "title": "Nico Song 14",
+                "lengthSeconds": "200",
+                "thumbnailUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/114/114",
+                "categoryTags": "音楽",
+                "tags": "VOCALOID 初音ミク"
+              },
+              {
+                "contentId": "sm115",
+                "title": "Nico Song 15",
+                "lengthSeconds": "200",
+                "thumbnailUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/115/115",
+                "categoryTags": "音楽",
+                "tags": "VOCALOID 初音ミク"
+              },
+              {
+                "contentId": "sm116",
+                "title": "Nico Song 16",
+                "lengthSeconds": "200",
+                "thumbnailUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/116/116",
+                "categoryTags": "音楽",
+                "tags": "VOCALOID 初音ミク"
+              },
+              {
+                "contentId": "sm117",
+                "title": "Nico Song 17",
+                "lengthSeconds": "200",
+                "thumbnailUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/117/117",
+                "categoryTags": "音楽",
+                "tags": "VOCALOID 初音ミク"
+              },
+              {
+                "contentId": "sm118",
+                "title": "Nico Song 18",
+                "lengthSeconds": "200",
+                "thumbnailUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/118/118",
+                "categoryTags": "音楽",
+                "tags": "VOCALOID 初音ミク"
+              },
+              {
+                "contentId": "sm119",
+                "title": "Nico Song 19",
+                "lengthSeconds": "200",
+                "thumbnailUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/119/119",
+                "categoryTags": "音楽",
+                "tags": "VOCALOID 初音ミク"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "music",
+        "next": null
+      },
+      "fake": [
+        {
+          "url": "/api/v2/snapshot/video/contents/search?q=%E9%9F%B3%E6%A5%BD&targets=tags&fields=contentId,title,lengthSeconds,thumbnailUrl,viewCounter,categoryTags,tags&_sort=-viewCounter&_limit=20&_offset=0&filters%5BcategoryTags%5D%5B0%5D=%E9%9F%B3%E6%A5%BD",
+          "body": {
+            "meta": {
+              "status": 200
+            },
+            "data": [
+              {
+                "contentId": "sm100",
+                "title": "Nico Song 0",
+                "lengthSeconds": "200",
+                "thumbnailUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/100/100",
+                "categoryTags": "音楽",
+                "tags": "VOCALOID 初音ミク"
+              },
+              {
+                "contentId": "sm101",
+                "title": "Nico Song 1",
+                "lengthSeconds": "200",
+                "thumbnailUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/101/101",
+                "categoryTags": "音楽",
+                "tags": "VOCALOID 初音ミク"
+              },
+              {
+                "contentId": "sm102",
+                "title": "Nico Song 2",
+                "lengthSeconds": "200",
+                "thumbnailUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/102/102",
+                "categoryTags": "音楽",
+                "tags": "VOCALOID 初音ミク"
+              },
+              {
+                "contentId": "sm103",
+                "title": "Nico Song 3",
+                "lengthSeconds": "200",
+                "thumbnailUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/103/103",
+                "categoryTags": "音楽",
+                "tags": "VOCALOID 初音ミク"
+              },
+              {
+                "contentId": "sm104",
+                "title": "Nico Song 4",
+                "lengthSeconds": "200",
+                "thumbnailUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/104/104",
+                "categoryTags": "音楽",
+                "tags": "VOCALOID 初音ミク"
+              },
+              {
+                "contentId": "sm105",
+                "title": "Nico Song 5",
+                "lengthSeconds": "200",
+                "thumbnailUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/105/105",
+                "categoryTags": "音楽",
+                "tags": "VOCALOID 初音ミク"
+              },
+              {
+                "contentId": "sm106",
+                "title": "Nico Song 6",
+                "lengthSeconds": "200",
+                "thumbnailUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/106/106",
+                "categoryTags": "音楽",
+                "tags": "VOCALOID 初音ミク"
+              },
+              {
+                "contentId": "sm107",
+                "title": "Nico Song 7",
+                "lengthSeconds": "200",
+                "thumbnailUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/107/107",
+                "categoryTags": "音楽",
+                "tags": "VOCALOID 初音ミク"
+              },
+              {
+                "contentId": "sm108",
+                "title": "Nico Song 8",
+                "lengthSeconds": "200",
+                "thumbnailUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/108/108",
+                "categoryTags": "音楽",
+                "tags": "VOCALOID 初音ミク"
+              },
+              {
+                "contentId": "sm109",
+                "title": "Nico Song 9",
+                "lengthSeconds": "200",
+                "thumbnailUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/109/109",
+                "categoryTags": "音楽",
+                "tags": "VOCALOID 初音ミク"
+              },
+              {
+                "contentId": "sm110",
+                "title": "Nico Song 10",
+                "lengthSeconds": "200",
+                "thumbnailUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/110/110",
+                "categoryTags": "音楽",
+                "tags": "VOCALOID 初音ミク"
+              },
+              {
+                "contentId": "sm111",
+                "title": "Nico Song 11",
+                "lengthSeconds": "200",
+                "thumbnailUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/111/111",
+                "categoryTags": "音楽",
+                "tags": "VOCALOID 初音ミク"
+              },
+              {
+                "contentId": "sm112",
+                "title": "Nico Song 12",
+                "lengthSeconds": "200",
+                "thumbnailUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/112/112",
+                "categoryTags": "音楽",
+                "tags": "VOCALOID 初音ミク"
+              },
+              {
+                "contentId": "sm113",
+                "title": "Nico Song 13",
+                "lengthSeconds": "200",
+                "thumbnailUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/113/113",
+                "categoryTags": "音楽",
+                "tags": "VOCALOID 初音ミク"
+              },
+              {
+                "contentId": "sm114",
+                "title": "Nico Song 14",
+                "lengthSeconds": "200",
+                "thumbnailUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/114/114",
+                "categoryTags": "音楽",
+                "tags": "VOCALOID 初音ミク"
+              },
+              {
+                "contentId": "sm115",
+                "title": "Nico Song 15",
+                "lengthSeconds": "200",
+                "thumbnailUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/115/115",
+                "categoryTags": "音楽",
+                "tags": "VOCALOID 初音ミク"
+              },
+              {
+                "contentId": "sm116",
+                "title": "Nico Song 16",
+                "lengthSeconds": "200",
+                "thumbnailUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/116/116",
+                "categoryTags": "音楽",
+                "tags": "VOCALOID 初音ミク"
+              },
+              {
+                "contentId": "sm117",
+                "title": "Nico Song 17",
+                "lengthSeconds": "200",
+                "thumbnailUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/117/117",
+                "categoryTags": "音楽",
+                "tags": "VOCALOID 初音ミク"
+              },
+              {
+                "contentId": "sm118",
+                "title": "Nico Song 18",
+                "lengthSeconds": "200",
+                "thumbnailUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/118/118",
+                "categoryTags": "音楽",
+                "tags": "VOCALOID 初音ミク"
+              },
+              {
+                "contentId": "sm119",
+                "title": "Nico Song 19",
+                "lengthSeconds": "200",
+                "thumbnailUrl": "https://nicovideo.cdn.nimg.jp/thumbnails/119/119",
+                "categoryTags": "音楽",
+                "tags": "VOCALOID 初音ミク"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "Rain",
+        "filter": "vocaloid"
+      },
+      "fake": [
+        {
+          "body": {
+            "data": [
+              {
+                "contentId": "sm1001",
+                "title": "Rain",
+                "lengthSeconds": 123
+              }
+            ]
+          },
+          "url": "/api/v2/snapshot/video/contents/search?q=Rain&targets=title,description,tags&fields=contentId,title,lengthSeconds,thumbnailUrl,viewCounter,categoryTags,tags&_sort=-viewCounter&_limit=20&_offset=0&filters%5Btags%5D%5B0%5D=VOCALOID"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "utaite"
+      },
+      "fake": [
+        {
+          "body": {
+            "data": [
+              {
+                "contentId": "sm1001",
+                "title": "Rain",
+                "lengthSeconds": 123
+              }
+            ]
+          },
+          "url": "/api/v2/snapshot/video/contents/search?q=%E6%AD%8C%E3%81%A3%E3%81%A6%E3%81%BF%E3%81%9F&targets=tags&fields=contentId,title,lengthSeconds,thumbnailUrl,viewCounter,categoryTags,tags&_sort=-viewCounter&_limit=20&_offset=0&filters%5Btags%5D%5B0%5D=%E6%AD%8C%E3%81%A3%E3%81%A6%E3%81%BF%E3%81%9F"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "Rain",
+        "filter": "utaite"
+      },
+      "fake": [
+        {
+          "body": {
+            "data": [
+              {
+                "contentId": "sm1001",
+                "title": "Rain",
+                "lengthSeconds": 123
+              }
+            ]
+          },
+          "url": "/api/v2/snapshot/video/contents/search?q=Rain&targets=title,description,tags&fields=contentId,title,lengthSeconds,thumbnailUrl,viewCounter,categoryTags,tags&_sort=-viewCounter&_limit=20&_offset=0&filters%5Btags%5D%5B0%5D=%E6%AD%8C%E3%81%A3%E3%81%A6%E3%81%BF%E3%81%9F"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "touhou"
+      },
+      "fake": [
+        {
+          "body": {
+            "data": [
+              {
+                "contentId": "sm1001",
+                "title": "Rain",
+                "lengthSeconds": 123
+              }
+            ]
+          },
+          "url": "/api/v2/snapshot/video/contents/search?q=%E6%9D%B1%E6%96%B9&targets=tags&fields=contentId,title,lengthSeconds,thumbnailUrl,viewCounter,categoryTags,tags&_sort=-viewCounter&_limit=20&_offset=0&filters%5Btags%5D%5B0%5D=%E6%9D%B1%E6%96%B9"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "Rain",
+        "filter": "touhou"
+      },
+      "fake": [
+        {
+          "body": {
+            "data": [
+              {
+                "contentId": "sm1001",
+                "title": "Rain",
+                "lengthSeconds": 123
+              }
+            ]
+          },
+          "url": "/api/v2/snapshot/video/contents/search?q=Rain&targets=title,description,tags&fields=contentId,title,lengthSeconds,thumbnailUrl,viewCounter,categoryTags,tags&_sort=-viewCounter&_limit=20&_offset=0&filters%5Btags%5D%5B0%5D=%E6%9D%B1%E6%96%B9"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "Rain",
+        "filter": "music"
+      },
+      "fake": [
+        {
+          "body": {
+            "data": [
+              {
+                "contentId": "sm1001",
+                "title": "Rain",
+                "lengthSeconds": 123
+              }
+            ]
+          },
+          "url": "/api/v2/snapshot/video/contents/search?q=Rain&targets=title,description,tags&fields=contentId,title,lengthSeconds,thumbnailUrl,viewCounter,categoryTags,tags&_sort=-viewCounter&_limit=20&_offset=0&filters%5BcategoryTags%5D%5B0%5D=%E9%9F%B3%E6%A5%BD"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.genre",
+      "input": {
+        "input": "VOCALOID"
+      },
+      "fake": [
+        {
+          "body": {
+            "data": [
+              {
+                "contentId": "sm1001",
+                "title": "Rain",
+                "lengthSeconds": 123
+              }
+            ]
+          },
+          "url": "/api/v2/snapshot/video/contents/search?q=VOCALOID&targets=tags&fields=contentId,title,lengthSeconds,thumbnailUrl,categoryTags,tags&filters%5Btags%5D%5B0%5D=VOCALOID&_sort=-viewCounter&_limit=20&_offset=0"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.artist",
+      "input": {
+        "id": "Rain"
+      },
+      "fake": [
+        {
+          "body": {
+            "data": [
+              {
+                "contentId": "sm1001",
+                "title": "Rain",
+                "lengthSeconds": 123
+              }
+            ]
+          },
+          "url": "/api/v2/snapshot/video/contents/search?q=Rain&targets=title,description,tags&fields=contentId,title,lengthSeconds,thumbnailUrl,viewCounter,categoryTags,tags&_sort=-viewCounter&_limit=25&_offset=0"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.artist",
+      "input": {
+        "id": "Rain",
+        "next": "25"
+      },
+      "fake": [
+        {
+          "body": {
+            "data": [
+              {
+                "contentId": "sm1001",
+                "title": "Rain",
+                "lengthSeconds": 123
+              }
+            ]
+          },
+          "url": "/api/v2/snapshot/video/contents/search?q=Rain&targets=title,description,tags&fields=contentId,title,lengthSeconds,thumbnailUrl,viewCounter,categoryTags,tags&_sort=-viewCounter&_limit=25&_offset=25"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.album",
+      "input": {
+        "id": "12"
+      },
+      "fake": [
+        {
+          "body": {
+            "data": {
+              "detail": {
+                "title": "Songs"
+              },
+              "items": [
+                {
+                  "video": {
+                    "id": "sm1001",
+                    "title": "Rain"
+                  }
+                }
+              ]
+            }
+          },
+          "url": "/v2/series/12"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.related",
+      "input": {
+        "id": "sm1002"
+      },
+      "fake": [
+        {
+          "body": {
+            "data": {
+              "items": []
+            }
+          },
+          "url": "/v1/recommend?video=sm1002"
+        },
+        {
+          "body": {
+            "data": [
+              {
+                "contentId": "sm1001",
+                "title": "Rain",
+                "lengthSeconds": 123
+              }
+            ]
+          },
+          "url": "/api/v2/snapshot/video/contents/search?q=VOCALOID&targets=tags&fields=contentId,title,lengthSeconds,thumbnailUrl,categoryTags,tags&_sort=-viewCounter&_limit=10"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.link",
+      "input": {
+        "url": "https://www.nicovideo.jp/mylist/12345"
+      },
+      "config": null
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "sm1001"
+      },
+      "fake": [
+        {
+          "body": {
+            "data": {
+              "media": {
+                "domand": {
+                  "accessRightKey": "test",
+                  "videos": [
+                    {
+                      "id": "video"
+                    }
+                  ],
+                  "audios": [
+                    {
+                      "id": "audio-192kbps"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "url": "/api/watch/v3_guest/sm1001"
+        },
+        {
+          "status": 200,
+          "headers": {
+            "set-cookie": "domand_bid=test"
+          },
+          "body": {
+            "data": {
+              "contentUrl": "https://delivery.domand.nicovideo.jp/test.m3u8"
+            }
+          },
+          "url": "/v1/watch/sm1001/access-rights/hls"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "sm1001"
+      },
+      "fake": [
+        {
+          "body": {
+            "data": {
+              "media": {
+                "domand": null
+              }
+            }
+          },
+          "url": "/api/watch/v3_guest/sm1001"
+        }
+      ],
+      "config": null,
+      "error": "restricted"
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "sm1001"
+      },
+      "fake": [
+        {
+          "body": {
+            "data": {
+              "media": {
+                "domand": {
+                  "accessRightKey": "test"
+                }
+              }
+            }
+          },
+          "url": "/api/watch/v3_guest/sm1001"
+        }
+      ],
+      "config": null,
+      "error": "unsupported"
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "sm1001"
+      },
+      "fake": [
+        {
+          "status": 401,
+          "url": "/api/watch/v3_guest/sm1001"
+        }
+      ],
+      "config": null,
+      "error": "auth"
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "sm1001"
+      },
+      "fake": [
+        {
+          "status": 500,
+          "url": "/api/watch/v3_guest/sm1001"
+        }
+      ],
+      "config": null,
+      "error": "network"
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "sm1001"
+      },
+      "fake": [
+        {
+          "body": "{",
+          "url": "/api/watch/v3_guest/sm1001"
+        }
+      ],
+      "config": null,
+      "error": "invalidResponse"
+    },
+    {
+      "script": "music.link",
+      "input": {
+        "url": "https://www.nicovideo.jp/"
+      },
+      "config": null,
+      "error": "unavailable"
+    }
+  ]
+}

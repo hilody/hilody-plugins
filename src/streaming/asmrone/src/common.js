@@ -150,8 +150,7 @@ function walkAudioTracks(nodes, folderPath, workMeta, out) {
             title: title.replace(AUDIO_EXT, ""),
             artist: workMeta.artist,
             artists: workMeta.artists,
-            album: workMeta.title,
-            albums: [{ id: workMeta.id, title: workMeta.title }],
+            album: { id: workMeta.id, title: workMeta.title },
             artworkUrl: workMeta.artworkUrl,
             webUrl: workMeta.webUrl
         };

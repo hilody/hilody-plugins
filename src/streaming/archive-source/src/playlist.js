@@ -35,12 +35,12 @@ function execute(input) {
     var items = trackCards(parsed.identifier, files, artists, artworkUrl);
 
     var result = {
-        kind: "playlist",
-        id: parsed.identifier,
-        title: title,
-        artist: artist,
-        artworkUrl: artworkUrl,
-        items: items
+        info: {
+            title: title,
+            artist: artist,
+            artworkUrl: artworkUrl
+        },
+        tracks: items
     };
 
     cacheSet(cacheKey, result, 300000);

@@ -15,7 +15,8 @@ function apiError(res) {
 }
 
 // Returns { data } or { error }.
-// `one` is set for a single track: there a 403 means that track is locked.
+// `one` is set for a single track: there a 403 means that track is locked, not
+// that the source is broken.
 function apiGet(path, queries, one) {
   var res;
   try {
@@ -25,7 +26,7 @@ function apiGet(path, queries, one) {
     return { error: Response.error('Could not reach api.example.com', { kind: 'network' }) };
   }
   if (one && res.status === 403) {
-    return { error: Response.error('This track is not available', { kind: 'unavailable' }) };
+    return { error: Response.error('This track is not open to you', { kind: 'restricted' }) };
   }
   if (!res.ok) return { error: apiError(res) };
   try {
@@ -42,9 +43,9 @@ function trackCard(track) {
     id: String(track.id),
     title: String(track.title),
     artist: track.artist ? String(track.artist) : undefined,
-    album: track.album ? String(track.album) : undefined,
+    album: track.album ? { title: String(track.album) } : undefined,
     durationMs: track.durationMs > 0 ? Math.round(track.durationMs) : undefined,
-    // Kept by the app only when its host is in metadata.hosts.
+    // Kept by the app only for https, or http on the home network.
     artworkUrl: track.artworkUrl || undefined,
     webUrl: track.webUrl || undefined
   };

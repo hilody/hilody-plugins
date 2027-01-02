@@ -1,0 +1,302 @@
+{
+  "config": {
+    "apiKeys": [
+      "test-key"
+    ]
+  },
+  "cases": [
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "hello",
+          "good night"
+        ],
+        "to": "vi",
+        "song": {
+          "lyrics": "hello\ngood night",
+          "title": "",
+          "artist": ""
+        }
+      },
+      "fake": [
+        {
+          "url": "https://api.x.ai/v1/chat/completions",
+          "body": {
+            "choices": [
+              {
+                "message": {
+                  "role": "assistant",
+                  "content": "{\"lines\": [{\"i\": 0, \"t\": \"xin chào\", \"l\": \"en\"}, {\"i\": 1, \"t\": \"chúc ngủ ngon\", \"l\": \"en\"}]}"
+                },
+                "finish_reason": "stop"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "romanize.lines",
+      "input": {
+        "lines": [
+          "사랑해"
+        ],
+        "from": "ko",
+        "ruby": false,
+        "song": {
+          "lyrics": "사랑해"
+        }
+      },
+      "fake": [
+        {
+          "url": "https://api.x.ai/v1/chat/completions",
+          "body": {
+            "choices": [
+              {
+                "message": {
+                  "role": "assistant",
+                  "content": "{\"lines\": [{\"i\": 0, \"t\": \"saranghae\", \"l\": \"사랑해\"}]}"
+                },
+                "finish_reason": "stop"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "hello",
+          "good night"
+        ],
+        "to": "vi",
+        "song": {
+          "lyrics": "hello\ngood night",
+          "title": "",
+          "artist": ""
+        }
+      },
+      "fake": [
+        {
+          "url": "https://api.x.ai/v1/chat/completions",
+          "status": 401,
+          "body": {
+            "error": {
+              "message": "Invalid API key"
+            }
+          }
+        }
+      ],
+      "error": "auth"
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "hello",
+          "good night"
+        ],
+        "to": "vi",
+        "song": {
+          "lyrics": "hello\ngood night",
+          "title": "",
+          "artist": ""
+        }
+      },
+      "fake": [
+        {
+          "url": "https://api.x.ai/v1/chat/completions",
+          "status": 429,
+          "body": {
+            "error": {
+              "code": "insufficient_quota",
+              "message": "Quota exceeded"
+            }
+          }
+        }
+      ],
+      "error": "quota"
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "hello",
+          "good night"
+        ],
+        "to": "vi",
+        "song": {
+          "lyrics": "hello\ngood night",
+          "title": "",
+          "artist": ""
+        }
+      },
+      "fake": [
+        {
+          "url": "https://api.x.ai/v1/chat/completions",
+          "status": 429,
+          "body": {
+            "error": {
+              "message": "Rate limit exceeded"
+            }
+          }
+        }
+      ],
+      "error": "rateLimited"
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "hello",
+          "good night"
+        ],
+        "to": "vi",
+        "song": {
+          "lyrics": "hello\ngood night",
+          "title": "",
+          "artist": ""
+        }
+      },
+      "fake": [
+        {
+          "url": "https://api.x.ai/v1/chat/completions",
+          "status": 400,
+          "body": {
+            "error": {
+              "message": "Invalid request"
+            }
+          }
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "hello",
+          "good night"
+        ],
+        "to": "vi",
+        "song": {
+          "lyrics": "hello\ngood night",
+          "title": "",
+          "artist": ""
+        }
+      },
+      "fake": [
+        {
+          "url": "https://api.x.ai/v1/chat/completions",
+          "status": 500,
+          "body": {
+            "error": {
+              "message": "Internal server error"
+            }
+          }
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "hello",
+          "good night"
+        ],
+        "to": "vi",
+        "song": {
+          "lyrics": "hello\ngood night",
+          "title": "",
+          "artist": ""
+        }
+      },
+      "fake": [
+        {
+          "url": "https://api.x.ai/v1/chat/completions",
+          "status": 402,
+          "body": {
+            "error": "no credits"
+          }
+        }
+      ],
+      "error": "quota"
+    },
+    {
+      "script": "romanize.lines",
+      "input": {
+        "lines": [
+          "사랑해"
+        ],
+        "from": "ko",
+        "ruby": false,
+        "song": {
+          "lyrics": "사랑해"
+        }
+      },
+      "fake": [
+        {
+          "url": "https://api.x.ai/v1/chat/completions",
+          "status": 401,
+          "body": {
+            "error": {
+              "message": "Invalid API key"
+            }
+          }
+        }
+      ],
+      "error": "auth"
+    },
+    {
+      "script": "romanize.lines",
+      "input": {
+        "lines": [
+          "사랑해",
+          "하늘",
+          "바람",
+          "노래"
+        ],
+        "from": "ko",
+        "ruby": false,
+        "song": {
+          "lyrics": "사랑해\n하늘\n바람\n노래"
+        }
+      },
+      "fake": [
+        {
+          "url": "https://api.x.ai/v1/chat/completions",
+          "body": {
+            "choices": [
+              {
+                "message": {
+                  "role": "assistant",
+                  "content": "{\"lines\": [{\"i\": 0, \"t\": \"saranghae\", \"l\": \"사랑해\"}]}"
+                },
+                "finish_reason": "stop"
+              }
+            ]
+          }
+        },
+        {
+          "url": "https://api.x.ai/v1/chat/completions",
+          "body": {
+            "choices": [
+              {
+                "message": {
+                  "role": "assistant",
+                  "content": "{\"lines\": [{\"i\": 0, \"t\": \"saranghae\", \"l\": \"사랑해\"}]}"
+                },
+                "finish_reason": "stop"
+              }
+            ]
+          }
+        }
+      ],
+      "error": "invalidResponse"
+    }
+  ]
+}

@@ -11,6 +11,16 @@ const commonCode = fs.readFileSync(path.join(pluginDir, 'src', 'common.js'), 'ut
 const searchCode = fs.readFileSync(path.join(pluginDir, 'src', 'search.js'), 'utf8');
 const lyricsCode = fs.readFileSync(path.join(pluginDir, 'src', 'lyrics.js'), 'utf8');
 
+// A bad call must never be cached as a song without lyrics.
+{
+  const get = new Function('load', 'Response', 'fetch', lyricsCode + '\nreturn execute;')(
+    () => {}, { error: (_, options) => options, success: () => assert.fail('unexpected success') },
+    () => assert.fail('invalid input reached fetch'));
+  for (const input of [undefined, null, '123', {}, { id: null }, { id: 123 }, { id: ['123'] }, { id: '' }, { id: ' ' }]) {
+    assert.strictEqual(get(input).kind, 'invalidResponse');
+  }
+}
+
 let n = 0;
 function test(name, fn) {
   fn();
@@ -18,16 +28,21 @@ function test(name, fn) {
   console.log(`✓ ${name}`);
 }
 
+test('a song without lyrics returns success(null)', () => {
+  const { runScript } = require('../../harness/script_runner');
+  const { result } = runScript('lyrics/petitlyrics', 'lyrics.js', { id: '101' },
+    () => ({ text: '<response><status>00000000</status><songs></songs></response>' }));
+  assert.deepStrictEqual(result, { ok: true, data: null });
+});
+
 // 1. Manifest structure check
 test('plugin.json structure and fields', () => {
   assert.strictEqual(manifest.metadata.apiVersion, 1);
-  assert.strictEqual(manifest.metadata.type, 'lyrics');
+  assert.strictEqual(manifest.metadata.usesAi, undefined);
   assert.strictEqual(manifest.metadata.name, 'PetitLyrics');
   assert.strictEqual(typeof manifest.metadata.version, 'number');
-  assert.ok(Array.isArray(manifest.metadata.hosts));
-  assert.ok(manifest.metadata.hosts.includes('on.petitlyrics.com'));
-  assert.strictEqual(manifest.script.search, 'search.js');
-  assert.strictEqual(manifest.script.lyrics, 'lyrics.js');
+  assert.strictEqual(manifest.script['lyrics.search'], 'search.js');
+  assert.strictEqual(manifest.script['lyrics.get'], 'lyrics.js');
 });
 
 // 2. Unit tests for Base64, UTF-8, WSY and LSY decoders
@@ -104,10 +119,13 @@ test('search.js maps songs from XML and embeds WSY lyrics', () => {
   const g = {
     load() {},
     Response,
-    fetch: () => ({
-      status: 200,
-      text: () => mockXml,
-    })
+    fetch: (_, options) => {
+      assert.strictEqual(options.method, 'POST');
+      const form = new URLSearchParams(options.body);
+      assert.strictEqual(form.get('key_title'), 'Song');
+      assert.strictEqual(form.get('key_artist'), 'Artist');
+      return { status: 200, text: () => mockXml };
+    }
   };
 
   const fullSearch = commonCode + '\n' + searchCode;
@@ -156,17 +174,42 @@ test('lyrics.js executes and decodes lyrics by lyricsId', () => {
   const g = {
     load() {},
     Response,
-    fetch: () => ({
-      status: 200,
-      text: () => mockXml,
-    })
+    fetch: (_, options) => {
+      assert.strictEqual(options.method, 'POST');
+      const form = new URLSearchParams(options.body);
+      assert.strictEqual(form.get('key_lyricsId'), '101');
+      return { status: 200, text: () => mockXml };
+    }
   };
 
   const fullLyrics = commonCode + '\n' + lyricsCode;
   const fn = new Function(...Object.keys(g), fullLyrics + '\nreturn execute;')(...Object.values(g));
-  const res = fn('101');
+  const res = fn({ id: '101' });
 
   assert.deepStrictEqual(res, { ok: { data: '[00:03.50] Line from lyrics.js', type: 'lrc' } });
+});
+
+test('type 2 fetches plain text for the same song and checks both replies', () => {
+  const { runScript } = require('../../harness/script_runner');
+  const lsy = Buffer.alloc(0xce);
+  lsy.writeUInt32LE(1, 0x38);
+  lsy.writeUInt16LE(150, 0xcc);
+  const song = (type, bytes) => '<response><status>00000000</status><songs><song>' +
+    '<lyricsType>' + type + '</lyricsType><lyricsData>' + bytes.toString('base64') +
+    '</lyricsData></song></songs></response>';
+  function read(second) {
+    const replies = [song(2, lsy), second];
+    const { calls, result } = runScript('lyrics/petitlyrics', 'lyrics.js', { id: '101' },
+      () => ({ text: replies.shift() }));
+    assert.deepStrictEqual(calls.map(({ options }) => {
+      const form = new URLSearchParams(options.body);
+      return [options.method, form.getAll('key_lyricsId'), form.getAll('lyricsType')];
+    }), [['POST', ['101'], ['3']], ['POST', ['101'], ['1']]]);
+    return result;
+  }
+  assert.deepStrictEqual(read(song(1, Buffer.from('Paper'))).data, { type: 'lrc', data: '[00:01.50] Paper' });
+  assert.strictEqual(read('<response><status>8150f001</status></response>').kind, 'server');
+  assert.strictEqual(read('<response/>').kind, 'invalidResponse');
 });
 
 // 5. Live network test
@@ -231,7 +274,7 @@ if (process.env.LIVE) test('live PetitLyrics API search and lyrics smoke test', 
 
   // Verify lyrics directly returned or through lyrics.js
   const lyricsFn = new Function(...Object.keys(g), commonCode + '\n' + lyricsCode + '\nreturn execute;')(...Object.values(g));
-  const lyrRes = lyricsFn(firstTrack.id);
+  const lyrRes = lyricsFn({ id: firstTrack.id });
   assert.ok(lyrRes && lyrRes.ok && lyrRes.ok.data, 'Should return lyrics data');
   assert.strictEqual(lyrRes.ok.type, 'lrc');
   assert.ok(lyrRes.ok.data.includes('夢ならばどれほどよかったでしょう'), 'Lyrics should contain first line of Lemon');

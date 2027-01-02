@@ -1,15 +1,9 @@
 {
   "metadata": {
     "apiVersion": 1,
-    "type": "streaming",
     "name": "Deezer",
-    "author": "Hilody Contributors",
-    "version": 3,
-    "hosts": [
-      "www.deezer.com",
-      "api.deezer.com",
-      "cdn-images.dzcdn.net"
-    ],
+    "author": "hilody",
+    "version": 4,
     "webPage": "https://www.deezer.com/",
     "languages": [
       "*"
@@ -17,11 +11,11 @@
     "description": "Browse-only preview of Deezer charts, songs, albums, artists and playlists. Developer approval required."
   },
   "script": {
-    "search": "search.js",
-    "home": "home.js",
+    "music.search": "search.js",
+    "music.home": "home.js",
     "tab": "tab.js",
-    "album": "album.js",
-    "artist": "artist.js",
-    "playlist": "playlist.js"
+    "music.album": "album.js",
+    "music.artist": "artist.js",
+    "music.playlist": "playlist.js"
   }
 }

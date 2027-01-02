@@ -17,7 +17,10 @@ jobs:
           node-version: 24
       - name: Read the pinned app commit
         id: app
-        run: echo "commit=$(cat tools/app-commit.txt)" >> "$GITHUB_OUTPUT"
+        run: |
+          # A branch name would pass the next step and then move under every pull request.
+          grep -qxE '[0-9a-f]{40}' tools/app-commit.txt || { echo 'tools/app-commit.txt must hold a full commit id'; exit 1; }
+          echo "commit=$(cat tools/app-commit.txt)" >> "$GITHUB_OUTPUT"
       - name: The pinned commit is on the app's dev branch
         env:
           GH_TOKEN: ${{ github.token }}
@@ -35,10 +38,15 @@ jobs:
             docs
             rust/crates/hilody_plugin_runtime/src/js
           persist-credentials: false
+      # In a network namespace with only the loopback device, so a check that calls a real
+      # server fails. The checks run as the runner user again, with the Node set up above.
       - name: Offline checks
-        env:
-          HILODY_APP: app
-        run: node tools/check.js
+        run: |
+          sudo unshare --net -- sh -ec '
+            ip link set lo up
+            if curl -s -o /dev/null --max-time 5 https://github.com; then echo "still online"; exit 1; fi
+            exec sudo -u "$1" env "PATH=$2" CI=true HILODY_APP=app node tools/check.js
+          ' sh "$(id -un)" "$PATH"
       - name: Packages and catalogues match the sources
         run: |
           python3 tools/build.py

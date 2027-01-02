@@ -1,6 +1,7 @@
 var USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
 
 var ERROR_KIND = {
+    RESTRICTED: "restricted",
     AUTH: "auth",
     UNAVAILABLE: "unavailable",
     UNSUPPORTED: "unsupported",
@@ -74,6 +75,7 @@ function nicoGet(url, headers) {
 
     if (!res.ok) {
         var msg = "NicoNico HTTP " + res.status;
+        if (res.status === 401) return { failure: Response.error(msg, { kind: ERROR_KIND.AUTH }) };
         if (res.status === 429) {
             return { failure: Response.error(msg, { kind: ERROR_KIND.NETWORK, retryAfterSec: 5 }) };
         }
@@ -100,22 +102,11 @@ function readSetCookie(res, name) {
     return (m && m[1]) ? m[1] : "";
 }
 
-// Storage helpers (Quota-safe < 64 KiB)
+// Storage helpers (best effort)
 var CACHE_PREFIX = "nico:";
 
-function getStorage() {
-    if (typeof cacheStorage !== "undefined" && cacheStorage) {
-        return cacheStorage;
-    }
-    if (typeof localStorage !== "undefined" && localStorage) {
-        return localStorage;
-    }
-    return null;
-}
-
 function cacheGet(key) {
-    var store = getStorage();
-    if (!store) return null;
+    var store = cacheStorage;
     try {
         var raw = store.getItem(CACHE_PREFIX + key);
         if (!raw) return null;
@@ -131,8 +122,7 @@ function cacheGet(key) {
 }
 
 function cacheSet(key, value, ttlMs) {
-    var store = getStorage();
-    if (!store) return;
+    var store = cacheStorage;
     try {
         var entry = {
             v: value,
@@ -188,7 +178,7 @@ function parseNicoSnapshotItem(item) {
         id: contentId,
         title: cutTitle(trimText(title)) || contentId,
         artist: artist,
-        artists: [{ id: "", title: artist }],
+        artists: [{ title: artist }],
         artworkUrl: artworkUrl,
         webUrl: "https://www.nicovideo.jp/watch/" + contentId
     };

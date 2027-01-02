@@ -1,0 +1,120 @@
+{
+  "cases": [
+    {
+      "script": "info.search",
+      "input": {
+        "title": "Tum Hi Ho",
+        "artist": "Arijit Singh"
+      },
+      "fake": [
+        {
+          "body": {
+            "results": [
+              {
+                "id": "aRZbUYD7",
+                "type": "song",
+                "title": "Tum Hi Ho",
+                "year": "2013",
+                "image": "https://c.saavncdn.com/430/Aashiqui-2-Hindi-2013-150x150.jpg",
+                "more_info": {
+                  "album": "Aashiqui 2",
+                  "duration": "262",
+                  "artistMap": {
+                    "primary_artists": [
+                      {
+                        "name": "Mithoon"
+                      },
+                      {
+                        "name": "Arijit Singh"
+                      }
+                    ],
+                    "featured_artists": [
+                      {
+                        "name": "Mithoon"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "url": "/api.php?__call=search.getResults&_format=json&_marker=0&api_version=4&ctx=web6dot0&q=Tum%20Hi%20Ho%20Arijit%20Singh&p=1&n=10"
+        }
+      ]
+    },
+    {
+      "script": "info.search",
+      "input": {
+        "title": "Tum Hi Ho",
+        "artist": "Arijit Singh"
+      },
+      "fake": [
+        {
+          "url": "/api.php?__call=search.getResults&_format=json&_marker=0&api_version=4&ctx=web6dot0&q=Tum%20Hi%20Ho%20Arijit%20Singh&p=1&n=10",
+          "status": 429,
+          "body": "<html>"
+        }
+      ],
+      "error": "rateLimited"
+    },
+    {
+      "script": "info.search",
+      "input": {
+        "title": "Tum Hi Ho",
+        "artist": "Arijit Singh"
+      },
+      "fake": [
+        {
+          "url": "/api.php?__call=search.getResults&_format=json&_marker=0&api_version=4&ctx=web6dot0&q=Tum%20Hi%20Ho%20Arijit%20Singh&p=1&n=10",
+          "status": 500,
+          "body": "<html>"
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "info.search",
+      "input": {
+        "title": "Tum Hi Ho",
+        "artist": "Arijit Singh"
+      },
+      "fake": [
+        {
+          "url": "/api.php?__call=search.getResults&_format=json&_marker=0&api_version=4&ctx=web6dot0&q=Tum%20Hi%20Ho%20Arijit%20Singh&p=1&n=10",
+          "status": 200,
+          "body": "<html>"
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "info.search",
+      "input": {
+        "title": "Tum Hi Ho",
+        "artist": "Arijit Singh"
+      },
+      "fake": [
+        {
+          "url": "/api.php?__call=search.getResults&_format=json&_marker=0&api_version=4&ctx=web6dot0&q=Tum%20Hi%20Ho%20Arijit%20Singh&p=1&n=10",
+          "status": 403,
+          "body": "<html>"
+        }
+      ],
+      "error": "unavailable"
+    },
+    {
+      "script": "info.search",
+      "input": {
+        "title": "Tum Hi Ho",
+        "artist": "Arijit Singh"
+      },
+      "fake": [
+        {
+          "url": "/api.php?__call=search.getResults&_format=json&_marker=0&api_version=4&ctx=web6dot0&q=Tum%20Hi%20Ho%20Arijit%20Singh&p=1&n=10",
+          "error": "network"
+        }
+      ],
+      "error": "network"
+    }
+  ]
+}

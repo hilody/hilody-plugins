@@ -3,6 +3,14 @@
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
+{
+  const { runScript } = require('../../harness/script_runner');
+  const { calls } = runScript('lyrics/kugou', 'lyrics.js', { id: '101_KEY_AAA' },
+    () => ({ json: { status: 200, content: Buffer.from('[00:01]Hello').toString('base64') } }));
+  assert.deepStrictEqual(calls.map(({ options: { queries: q } }) => [q.fmt, q.id, q.accesskey]),
+    [['lrc', '101', 'KEY_AAA'], ['krc', '101', 'KEY_AAA']]);
+}
+
 const cp = require('child_process');
 
 const pluginDir = path.join(__dirname, '..', '..', '..', 'src', 'lyrics', 'kugou');
@@ -10,6 +18,16 @@ const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'),
 const commonCode = fs.readFileSync(path.join(pluginDir, 'src', 'common.js'), 'utf8');
 const searchCode = fs.readFileSync(path.join(pluginDir, 'src', 'search.js'), 'utf8');
 const lyricsCode = fs.readFileSync(path.join(pluginDir, 'src', 'lyrics.js'), 'utf8');
+
+// A bad call must never be cached as a song without lyrics.
+{
+  const get = new Function('load', 'Response', 'fetch', lyricsCode + '\nreturn execute;')(
+    () => {}, { error: (_, options) => options, success: () => assert.fail('unexpected success') },
+    () => assert.fail('invalid input reached fetch'));
+  for (const input of [undefined, null, '123', {}, { id: null }, { id: 123 }, { id: ['123'] }, { id: '' }, { id: ' ' }]) {
+    assert.strictEqual(get(input).kind, 'invalidResponse');
+  }
+}
 
 let n = 0;
 function test(name, fn) {
@@ -21,13 +39,11 @@ function test(name, fn) {
 // 1. Manifest structure check
 test('plugin.json structure and fields', () => {
   assert.strictEqual(manifest.metadata.apiVersion, 1);
-  assert.strictEqual(manifest.metadata.type, 'lyrics');
+  assert.strictEqual(manifest.metadata.usesAi, undefined);
   assert.strictEqual(manifest.metadata.name, 'Kugou Music');
   assert.strictEqual(typeof manifest.metadata.version, 'number');
-  assert.ok(Array.isArray(manifest.metadata.hosts));
-  assert.ok(manifest.metadata.hosts.includes('lyrics.kugou.com'));
-  assert.strictEqual(manifest.script.search, 'search.js');
-  assert.strictEqual(manifest.script.lyrics, 'lyrics.js');
+  assert.strictEqual(manifest.script['lyrics.search'], 'search.js');
+  assert.strictEqual(manifest.script['lyrics.get'], 'lyrics.js');
 });
 
 // 2. Unit tests for Base64, UTF-8, and stripCredits
@@ -196,7 +212,7 @@ test('lyrics.js executes and decodes lyrics by id_accesskey', () => {
   // Case A: Valid LRC
   {
     const fn = createEnv({ status: 200, content: lrcB64 });
-    const res = fn('101_KEY_AAA');
+    const res = fn({ id: '101_KEY_AAA' });
     assert.deepStrictEqual(res, { ok: { data: sampleLrc, type: 'lrc' } });
   }
 
@@ -204,14 +220,14 @@ test('lyrics.js executes and decodes lyrics by id_accesskey', () => {
   {
     const instB64 = Buffer.from('[00:00.00]此歌曲为没有填词的纯音乐，请您欣赏', 'utf8').toString('base64');
     const fn = createEnv({ status: 200, content: instB64 });
-    const res = fn('102_KEY_BBB');
+    const res = fn({ id: '102_KEY_BBB' });
     assert.deepStrictEqual(res, { ok: { instrumental: true } });
   }
 
   // Case C: Status != 200 / not found
   {
     const fn = createEnv({ status: 404 });
-    const res = fn('103_KEY_CCC');
+    const res = fn({ id: '103_KEY_CCC' });
     assert.deepStrictEqual(res, { ok: null });
   }
 });
@@ -242,7 +258,7 @@ function run(krc, lrc = lrcText) {
   };
   const Response = { success: (v) => ({ ok: v }), error: (m, o) => ({ error: m, ...o }) };
   const fn = new Function('load', 'Response', 'fetch', commonCode + '\n' + lyricsCode + '\nreturn execute;')(() => {}, Response, fetch);
-  return { res: fn('1_A').ok, asked, timeouts };
+  return { res: fn({ id: '1_A' }).ok, asked, timeouts };
 }
 
 const lineAt = (data, time) => data.split('\n').find((l) => l.startsWith(time));
@@ -419,7 +435,7 @@ if (process.env.LIVE) test('live Kugou Music API search and lyrics smoke test', 
 
   // Lyrics for the found track
   const lyricsFn = new Function(...Object.keys(g), commonCode + '\n' + lyricsCode + '\nreturn execute;')(...Object.values(g));
-  const lyrRes = lyricsFn(firstTrack.id);
+  const lyrRes = lyricsFn({ id: firstTrack.id });
   assert.ok(lyrRes && lyrRes.ok && lyrRes.ok.data, 'Should return lyrics data');
   assert.strictEqual(lyrRes.ok.type, 'lrc');
   assert.ok(lyrRes.ok.data.includes('Yesterday'), 'Lyrics should contain "Yesterday"');
@@ -427,7 +443,7 @@ if (process.env.LIVE) test('live Kugou Music API search and lyrics smoke test', 
   // Test "晴天 - 周杰伦"
   const qingTianSearch = searchFn({ title: '晴天', artist: '周杰伦', durationMs: 269000 });
   assert.ok(qingTianSearch && qingTianSearch.ok && qingTianSearch.ok.length > 0);
-  const qingTianLyr = lyricsFn(qingTianSearch.ok[0].id);
+  const qingTianLyr = lyricsFn({ id: qingTianSearch.ok[0].id });
   assert.ok(qingTianLyr && qingTianLyr.ok && qingTianLyr.ok.data);
 });
 

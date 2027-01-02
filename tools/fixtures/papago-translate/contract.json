@@ -1,0 +1,225 @@
+{
+  "config": {
+    "clientId": "test-id",
+    "clientSecret": "test-secret"
+  },
+  "cases": [
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "Hello"
+        ],
+        "to": "vi",
+        "song": {
+          "lyrics": "Hello",
+          "title": "",
+          "artist": ""
+        }
+      },
+      "fake": [
+        {
+          "url": "papago.apigw.ntruss.com/nmt/v1/translation",
+          "method": "POST",
+          "body": {
+            "message": {
+              "result": {
+                "srcLangType": "en",
+                "tarLangType": "vi",
+                "translatedText": "Xin chào"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "Hello"
+        ],
+        "to": "vi",
+        "song": {
+          "lyrics": "Hello",
+          "title": "",
+          "artist": ""
+        }
+      },
+      "fake": [
+        {
+          "url": "papago.apigw.ntruss.com/nmt/v1/translation",
+          "method": "POST",
+          "status": 403,
+          "body": {
+            "error": {
+              "errorCode": "403",
+              "message": "Forbidden"
+            }
+          }
+        }
+      ],
+      "error": "auth"
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "Hello"
+        ],
+        "to": "vi",
+        "song": {
+          "lyrics": "Hello",
+          "title": "",
+          "artist": ""
+        }
+      },
+      "fake": [
+        {
+          "url": "papago.apigw.ntruss.com/nmt/v1/translation",
+          "method": "POST",
+          "status": 429,
+          "body": {
+            "error": {
+              "errorCode": "429",
+              "message": "Too many requests"
+            }
+          }
+        }
+      ],
+      "error": "rateLimited"
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "Hello"
+        ],
+        "to": "vi",
+        "song": {
+          "lyrics": "Hello",
+          "title": "",
+          "artist": ""
+        }
+      },
+      "fake": [
+        {
+          "url": "papago.apigw.ntruss.com/nmt/v1/translation",
+          "method": "POST",
+          "status": 400,
+          "body": {
+            "error": {
+              "errorCode": "400",
+              "message": "Bad request"
+            }
+          }
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "Hello"
+        ],
+        "to": "vi",
+        "song": {
+          "lyrics": "Hello",
+          "title": "",
+          "artist": ""
+        }
+      },
+      "fake": [
+        {
+          "url": "papago.apigw.ntruss.com/nmt/v1/translation",
+          "method": "POST",
+          "status": 500,
+          "body": {
+            "error": {
+              "errorCode": "500",
+              "message": "Internal server error"
+            }
+          }
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "Hello"
+        ],
+        "to": "vi",
+        "song": {
+          "lyrics": "Hello",
+          "title": "",
+          "artist": ""
+        }
+      },
+      "fake": [
+        {
+          "url": "papago.apigw.ntruss.com/nmt/v1/translation",
+          "method": "POST",
+          "status": 429,
+          "body": {
+            "error": {
+              "errorCode": "010",
+              "message": "Quota exceeded"
+            }
+          }
+        }
+      ],
+      "error": "quota"
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "Hello"
+        ],
+        "to": "vi",
+        "song": {
+          "lyrics": "Hello",
+          "title": "",
+          "artist": ""
+        }
+      },
+      "fake": [
+        {
+          "url": "papago.apigw.ntruss.com/nmt/v1/translation",
+          "status": 200,
+          "body": "<html>",
+          "method": "POST"
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "translate.lines",
+      "input": {
+        "lines": [
+          "Hello"
+        ],
+        "to": "vi",
+        "song": {
+          "lyrics": "Hello",
+          "title": "",
+          "artist": ""
+        }
+      },
+      "fake": [
+        {
+          "url": "papago.apigw.ntruss.com/nmt/v1/translation",
+          "status": 200,
+          "body": {
+            "message": {}
+          },
+          "method": "POST"
+        }
+      ],
+      "error": "invalidResponse"
+    }
+  ]
+}

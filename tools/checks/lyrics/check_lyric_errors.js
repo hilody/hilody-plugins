@@ -54,12 +54,16 @@ test('musixmatch does not save the shared token when token.get fails', () => {
   assert.strictEqual(run.calls.filter((c) => c.url.includes('token.get')).length, 1);
 });
 
-const petit = (answer) => runScript('lyrics/petitlyrics', 'lyrics.js', '1', answer).result;
+// "lyrics.get" takes {id}; a manifest not yet renamed takes the id alone.
+const petitId = require('../../../src/lyrics/petitlyrics/plugin.json').script['lyrics.get'] ? { id: '1' } : '1';
+const petit = (answer) => runScript('lyrics/petitlyrics', 'lyrics.js', petitId, answer).result;
 
 test('petitlyrics does not answer "no lyrics" to an error', () => {
   assert.strictEqual(petit(() => ({ text: '<response><status>8150f001</status></response>' })).ok, false);
   assert.strictEqual(petit(() => ({ text: '<html>maintenance</html>' })).ok, false);
-  assert.strictEqual(petit(() => ({ text: '<response><status>00000000</status></response>' })).data, null);
+  assert.strictEqual(petit(() => ({ text: '<response><status>00000000</status></response>' })).kind, 'invalidResponse');
+  assert.deepStrictEqual(petit(() => ({ text: '<response><status>00000000</status><songs/></response>' })),
+    { ok: true, data: null });
 });
 
 test('colorcodedlyrics and jlyric report a later lookup that failed', () => {

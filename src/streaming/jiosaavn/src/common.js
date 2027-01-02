@@ -201,16 +201,9 @@ function jioGet(callName, extraQueries, opts) {
     return { data: json };
 }
 
-// Storage / Cache helpers (quota-safe < 64 KiB)
-function getStorage() {
-    if (typeof cacheStorage !== "undefined" && cacheStorage) return cacheStorage;
-    if (typeof localStorage !== "undefined" && localStorage) return localStorage;
-    return null;
-}
-
+// Short-lived responses and links.
 function cacheGet(key) {
-    var store = getStorage();
-    if (!store) return null;
+    var store = cacheStorage;
     try {
         var raw = store.getItem(CACHE_PREFIX + key);
         if (!raw) return null;
@@ -226,8 +219,7 @@ function cacheGet(key) {
 }
 
 function cacheSet(key, value, ttlMs) {
-    var store = getStorage();
-    if (!store) return;
+    var store = cacheStorage;
     try {
         var entry = { v: value, e: Date.now() + (ttlMs || 300000) };
         store.setItem(CACHE_PREFIX + key, JSON.stringify(entry));
@@ -235,8 +227,7 @@ function cacheSet(key, value, ttlMs) {
 }
 
 function cacheRemove(key) {
-    var store = getStorage();
-    if (!store) return;
+    var store = cacheStorage;
     try { store.removeItem(CACHE_PREFIX + key); } catch (ignored) {}
 }
 
@@ -518,8 +509,8 @@ function parseTrackCard(item) {
     };
     if (artists.length) card.artists = artists;
     if (albumTitle) {
-        card.album = albumTitle;
-        if (albumId) card.albums = [{ id: albumId, title: albumTitle }];
+        card.album = { title: albumTitle };
+        if (albumId) card.album.id = albumId;
     }
     if (durationSec > 0 && durationSec <= 86400) {
         card.durationMs = durationSec * 1000;

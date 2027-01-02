@@ -1,4 +1,4 @@
-// Entry of the Gemini lyrics translator (`translate` plugin type).
+// Entry of the Gemini lyrics translator (`translate.lines`).
 //
 // execute({lines, to, song?}) → Response.success([{text, detected?}])
 // with one item per input line, in order. There is no source language: the

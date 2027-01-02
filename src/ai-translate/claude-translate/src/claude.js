@@ -116,11 +116,11 @@ function readFailure(res) {
     info = (res.json() || {}).error || {};
   } catch (e) {}
 
-  var message = 'Claude HTTP ' + res.status + (info.message ? ': ' + String(info.message).slice(0, 300) : '');
+  var message = 'Claude request failed (HTTP ' + res.status + ')';
   var badKey = res.status === 401 || res.status === 403;
 
   // Billing problems come as 402, or as 400 "Your credit balance is too low".
-  if (res.status === 402 || (res.status === 400 && /credit balance/i.test(message))) {
+  if (res.status === 402 || (res.status === 400 && /credit balance/i.test(String(info.message || '')))) {
     return { error: message, kind: 'quota', nextKey: true };
   }
   if (res.status === 429) {
@@ -130,7 +130,7 @@ function readFailure(res) {
     return { error: message, kind: 'server', nextKey: true };
   }
   if (badKey) return { error: message, kind: 'auth', nextKey: true };
-  return { error: message, kind: res.status === 400 ? 'invalidResponse' : 'server' };
+  return { error: message, kind: res.status === 400 ? 'invalidResponse' : 'server', retryable: res.status === 400 && rejectedOutputLimit(info.message) };
 }
 
 function retryAfter(res) {
@@ -138,4 +138,11 @@ function retryAfter(res) {
   var header = raw === null || raw === '' ? NaN : Number(raw);
   if (header >= 0) return Math.floor(header);
   return undefined;
+}
+
+// Only a rejected output ceiling can be lowered without changing the prompt.
+function rejectedOutputLimit(detail) {
+  if (typeof detail !== 'string' || /context|prompt|input/i.test(detail)) return false;
+  return /\b(?:max(?:[_ ]?(?:completion|output))?[_ ]?tokens|output token limit)\b/i.test(detail) &&
+    /too (?:large|big|high|many|long)|exceed|at most|maximum|less than|out of range|above|cannot be greater|must be (?:between|<=)|limit (?:is|of)/i.test(detail);
 }

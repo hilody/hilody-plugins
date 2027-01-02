@@ -2,12 +2,30 @@
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
+{
+  const { runScript } = require('../../harness/script_runner');
+  for (const reply of [{ text: '<html>blocked</html>' }, { text: 'blocked', headers: { 'content-type': 'text/html' } }]) {
+    const { result } = runScript('lyrics/megalobiz', 'lyrics.js', { id: '731' }, () => reply);
+    assert.strictEqual(result.kind, 'server');
+  }
+}
+
 
 const DIR = path.join(__dirname, '..', '..', '..', 'src', 'lyrics', 'megalobiz');
 const manifest = JSON.parse(fs.readFileSync(path.join(DIR, 'plugin.json'), 'utf8'));
 const commonCode = fs.readFileSync(path.join(DIR, 'src', 'common.js'), 'utf8');
 const searchCode = fs.readFileSync(path.join(DIR, 'src', 'search.js'), 'utf8');
 const lyricsCode = fs.readFileSync(path.join(DIR, 'src', 'lyrics.js'), 'utf8');
+
+// A bad call must never be cached as a song without lyrics.
+{
+  const get = new Function('load', 'Response', 'fetch', lyricsCode + '\nreturn execute;')(
+    () => {}, { error: (_, options) => options, success: () => assert.fail('unexpected success') },
+    () => assert.fail('invalid input reached fetch'));
+  for (const input of [undefined, null, '123', {}, { id: null }, { id: 123 }, { id: ['123'] }, { id: '' }, { id: ' ' }]) {
+    assert.strictEqual(get(input).kind, 'invalidResponse');
+  }
+}
 
 const Response = {
   success: (data) => ({ ok: data === undefined ? null : data }),
@@ -43,13 +61,12 @@ const t = (name, f) => {
   }
 };
 
-t('plugin manifest structure and hosts', () => {
+t('plugin manifest structure', () => {
   assert.strictEqual(manifest.metadata.name, 'Megalobiz');
-  assert.strictEqual(manifest.metadata.type, 'lyrics');
+  assert.strictEqual(manifest.metadata.usesAi, undefined);
   assert.strictEqual(manifest.metadata.apiVersion, 1);
-  assert.ok(manifest.metadata.hosts.includes('api.megalobiz.com'));
-  assert.strictEqual(manifest.script.search, 'search.js');
-  assert.strictEqual(manifest.script.lyrics, 'lyrics.js');
+  assert.strictEqual(manifest.script['lyrics.search'], 'search.js');
+  assert.strictEqual(manifest.script['lyrics.get'], 'lyrics.js');
 });
 
 t('search by text query', () => {
@@ -114,7 +131,7 @@ t('lyrics.js fetches and cleans lrc text', () => {
     return mockResponse(200, '[re:Megalobiz]\n[00:10.00] Line one\n[00:15.00] Line two');
   };
   const mod = loadModule(lyricsCode, { fetch });
-  const res = mod.execute('731');
+  const res = mod.execute({ id: '731' });
 
   assert.deepStrictEqual(res.ok, {
     data: '[00:10.00] Line one\n[00:15.00] Line two',
@@ -125,14 +142,14 @@ t('lyrics.js fetches and cleans lrc text', () => {
 t('lyrics.js handles 404 not found', () => {
   const fetch = () => mockResponse(404, 'Not found');
   const mod = loadModule(lyricsCode, { fetch });
-  const res = mod.execute('99999');
+  const res = mod.execute({ id: '99999' });
   assert.strictEqual(res.ok, null);
 });
 
 t('lyrics.js handles 429 rate limit', () => {
   const fetch = () => mockResponse(429, 'Rate limited', { 'retry-after': '10' });
   const mod = loadModule(lyricsCode, { fetch });
-  const res = mod.execute('731');
+  const res = mod.execute({ id: '731' });
   assert.strictEqual(res.kind, 'rateLimited');
   assert.strictEqual(res.retryAfterSec, 10);
 });

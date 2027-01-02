@@ -1,19 +1,15 @@
 {
   "metadata": {
     "apiVersion": 1,
-    "type": "ai-chat",
     "name": "Grok Chat",
-    "version": 2,
-    "hosts": [
-      "api.x.ai",
-      "grok.com"
-    ],
+    "version": 3,
     "webPage": "https://grok.com/",
     "author": "hilody",
-    "description": "Chat with the xAI Grok API, with tools. Needs your own API key from console.x.ai; the conversation, and any song data the assistant reads, are sent to xAI."
+    "description": "Chat with the xAI Grok API, with tools. Needs your own API key from console.x.ai; the conversation, and any song data the assistant reads, are sent to xAI.",
+    "usesAi": true
   },
   "script": {
-    "chat": "chat.js"
+    "chat.reply": "chat.js"
   },
   "chat": {
     "models": [

@@ -1,4 +1,4 @@
-// Entry of the LibreTranslate lyrics translator (`translate` plugin type).
+// Entry of the LibreTranslate lyrics translator (`translate.lines`).
 //
 // execute({lines, to, song?}) -> Response.success([{text, detected?}]), one
 // item per input line, in order.
@@ -250,7 +250,7 @@ function postTranslate(endpoint, qValue, target, keys, startKeyIndex, budget) {
       return { data: data, keyIndex: k };
     }
 
-    var fail = classifyHttpFailure(res, keys, Array.isArray(qValue));
+    var fail = classifyHttpFailure(res, Array.isArray(qValue));
     fail.keyIndex = k;
     if (!fail.retryableKey) return fail;
     bestFailure = pickBetterFailure(bestFailure, fail);
@@ -262,7 +262,7 @@ function postTranslate(endpoint, qValue, target, keys, startKeyIndex, budget) {
   };
 }
 
-function classifyHttpFailure(res, keys, sentArray) {
+function classifyHttpFailure(res, sentArray) {
   var detailText = '';
   try {
     var body = res.json();
@@ -277,11 +277,12 @@ function classifyHttpFailure(res, keys, sentArray) {
     }
   } catch (e) {}
 
-  detailText = redactSecrets(String(detailText || '').trim(), keys).slice(0, 300);
-  var message = 'LibreTranslate HTTP ' + res.status + (detailText ? ': ' + detailText : '');
+  // Use the provider text only for classification, never for display.
+  var message = 'LibreTranslate HTTP ' + res.status;
   var s = res.status;
 
   if (s === 401 || s === 403) {
+    if (/invalid api key/i.test(detailText)) message += ': Invalid API key';
     return { error: message, options: { kind: 'auth' }, retryableKey: true };
   }
   if (s === 402) {
@@ -338,18 +339,6 @@ function pickBetterFailure(current, candidate) {
   var curRank = FAILURE_RANK[(current.options && current.options.kind) || ''] || 0;
   var candRank = FAILURE_RANK[(candidate.options && candidate.options.kind) || ''] || 0;
   return candRank > curRank ? candidate : current;
-}
-
-function redactSecrets(text, keys) {
-  if (!text || !Array.isArray(keys)) return text;
-  var out = text;
-  for (var i = 0; i < keys.length; i++) {
-    var k = keys[i];
-    if (k && out.indexOf(k) !== -1) {
-      out = out.split(k).join('[redacted]');
-    }
-  }
-  return out;
 }
 
 function makeItem(text, detected) {

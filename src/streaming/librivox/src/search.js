@@ -198,8 +198,7 @@ function execute(input) {
         sections.push({
             title: "Audiobooks",
             layout: "list",
-            items: titleBooks,
-            more: { filter: "titles" }
+            items: titleBooks
         });
     } else if (authorBooks.length > 0) {
         sections.push({
@@ -213,15 +212,14 @@ function execute(input) {
         sections.push({
             title: "Authors",
             layout: "shelf",
-            items: authorCards,
-            more: { filter: "authors" }
+            items: authorCards
         });
     }
 
+    if (!sections.length) return Response.success({ filters: SEARCH_FILTERS, items: [], next: null });
     return Response.success({
         filters: SEARCH_FILTERS,
         sections: sections,
-        items: titleBooks.length > 0 ? titleBooks : authorBooks,
         next: null
     });
 }

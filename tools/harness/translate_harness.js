@@ -6,10 +6,11 @@ const fs = require('fs');
 const path = require('path');
 const nodeCrypto = require('crypto');
 const { MAX_SENDS, appError, checkUrl } = require('./app_rules');
+const { createLocalConfig } = require('./source_harness');
+const { ERROR_KINDS: KINDS } = require('../../skills/hilody-plugin/scripts/run');
 
 // The app's Response: a failure has no `error` field, and no `retryAfterSec`
 // but null when none was given.
-const KINDS = ['rateLimited', 'invalidResponse', 'server', 'auth', 'quota', 'unavailable', 'network', 'unsupported'];
 const Response = Object.freeze({
   success: (data) => Object.freeze({ ok: true, data: data === undefined ? null : data }),
   error: (message, options) => {
@@ -46,10 +47,11 @@ function loadPlugin(pluginDir, { fetch, config = {}, logs = [], script = 'transl
     const code = fs.readFileSync(path.join(srcDir, name), 'utf8');
     return code.replace(/^\s*load\(['"]([^'"]+)['"]\);?\s*$/gm, (_, dep) => inline(dep));
   };
-  const code = inline(manifest.script[script]);
-  const localConfig = {
-    getItem: (key) => (Object.prototype.hasOwnProperty.call(config, key) ? config[key] : null),
-  };
+  // A manifest not yet on role.verb names has the bare role.
+  const entry = manifest.script[`${script}.lines`] || manifest.script[script];
+  if (!entry) throw new Error(`plugin.json has no script "${script}.lines"`);
+  const code = inline(entry);
+  const localConfig = createLocalConfig(pluginDir, config);
   const console = { log: (...a) => logs.push(a.join(' ')), warn: (...a) => logs.push(a.join(' ')) };
   const sleep = () => {};
   let sends = 0;

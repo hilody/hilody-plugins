@@ -2,10 +2,29 @@
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
+{
+  const { runScript } = require('../../harness/script_runner');
+  const timedLyric = 'https://lyric.nct.vn/song';
+  const read = content => runScript('lyrics/nhaccuatui', 'lyrics.js', { id: 'abc' }, url =>
+    url === timedLyric ? { text: '123' } : { json: { code: 0, data: { timedLyric, content } } }).result;
+  assert.strictEqual(read('').kind, 'invalidResponse');
+  assert.deepStrictEqual(read('backup').data, { type: 'txt', data: 'backup' });
+}
+
 
 const commonCode = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'src', 'lyrics', 'nhaccuatui', 'src', 'common.js'), 'utf8');
 const searchCode = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'src', 'lyrics', 'nhaccuatui', 'src', 'search.js'), 'utf8');
 const lyricsCode = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'src', 'lyrics', 'nhaccuatui', 'src', 'lyrics.js'), 'utf8');
+
+// A bad call must never be cached as a song without lyrics.
+{
+  const get = new Function('load', 'Response', 'fetch', lyricsCode + '\nreturn execute;')(
+    () => {}, { error: (_, options) => options, success: () => assert.fail('unexpected success') },
+    () => assert.fail('invalid input reached fetch'));
+  for (const input of [undefined, null, '123', {}, { id: null }, { id: 123 }, { id: ['123'] }, { id: '' }, { id: ' ' }]) {
+    assert.strictEqual(get(input).kind, 'invalidResponse');
+  }
+}
 
 function rc4Encrypt(text, keyStr) {
   const bytes = Buffer.from(text, 'utf8');
@@ -41,6 +60,13 @@ function test(name, fn) {
   console.log(`✓ ${name}`);
 }
 
+test('a song without lyrics returns success(null)', () => {
+  const { runScript } = require('../../harness/script_runner');
+  const { result } = runScript('lyrics/nhaccuatui', 'lyrics.js', { id: 'abc123Key' },
+    () => ({ json: { code: 224 } }));
+  assert.deepStrictEqual(result, { ok: true, data: null });
+});
+
 // 1. Test RC4 Decrypt in common.js
 test('RC4 decrypt and UTF-8 decode', () => {
   const Response = {
@@ -51,6 +77,9 @@ test('RC4 decrypt and UTF-8 decode', () => {
   
   const sample = '[00:12.34]Người theo hương hoa mây mù giăng lối\n[00:15.50]Lạc Trôi';
   const key = 'TestKey123';
+  assert.strictEqual(env.decodeUtf8([0xe2, 0x82]), '');
+  assert.strictEqual(env.decodeUtf8([0xed, 0xa0, 0x80]), '');
+  assert.strictEqual(env.decodeUtf8([0xf0, 0x9f, 0x8c, 0xb8]), '🌸');
   const hex = rc4Encrypt(sample, key);
   const decrypted = env.decryptNctLyric(hex, key);
   assert.strictEqual(decrypted, sample);
@@ -96,7 +125,7 @@ test('lyrics.js successfully decrypts timed lyric', () => {
 
   const fullCode = commonCode + '\n' + lyricsCode;
   const fn = new Function(...Object.keys(g), fullCode + '\nreturn execute;')(...Object.values(g));
-  const res = fn('abc123Key');
+  const res = fn({ id: 'abc123Key' });
   assert.deepStrictEqual(res, {
     ok: {
       type: 'lrc',
@@ -134,7 +163,7 @@ test('lyrics.js fallback to content plain text', () => {
 
   const fullCode = commonCode + '\n' + lyricsCode;
   const fn = new Function(...Object.keys(g), fullCode + '\nreturn execute;')(...Object.values(g));
-  const res = fn('abc123Key');
+  const res = fn({ id: 'abc123Key' });
   assert.deepStrictEqual(res, {
     ok: {
       type: 'txt',

@@ -31,7 +31,9 @@ function execute(input) {
 
     // Check cache
     var cacheKey = "stream:" + parsed.identifier + ":" + (preferredFormat || "def");
-    if (!input.fresh) {
+    if (input.fresh) {
+        cacheStorage.removeItem(CACHE_PREFIX + cacheKey);
+    } else {
         var cached = cacheGet(cacheKey);
         if (cached) {
             return Response.success(cached);

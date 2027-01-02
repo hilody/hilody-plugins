@@ -38,9 +38,8 @@ function plugin(slug, hosts) {
   const code = fs.readFileSync(path.join(dir, 'src', 'song.js'), 'utf8');
   test(`${slug}: manifest`, () => {
     const meta = manifest.metadata;
-    assert.deepStrictEqual([meta.type, meta.apiVersion, meta.version, meta.hosts],
-      ['metadata', 1, 2, hosts]);
-    assert.deepStrictEqual(manifest.script, { song: 'song.js' });
+    assert.deepStrictEqual([meta.type, meta.apiVersion, meta.hosts], [undefined, 1, undefined]);
+    assert.deepStrictEqual(manifest.script, { 'info.search': 'song.js' });
     assert.strictEqual(manifest.config, undefined);
   });
   const run = (input, answer) => {

@@ -20,7 +20,6 @@ function resolveAudiusUrl(url) {
             return {
                 filters: [],
                 sections: [{ title: "Result", layout: "list", items: [directCard] }],
-                items: [directCard],
                 next: null
             };
         }
@@ -45,7 +44,6 @@ function resolveAudiusUrl(url) {
                     return {
                         filters: [],
                         sections: [{ title: "Result", layout: "list", items: [card] }],
-                        items: [card],
                         next: null
                     };
                 }
@@ -112,7 +110,7 @@ function extraSections(query, deadline) {
         for (var filter in layouts) {
             var found = Array.isArray(data[filter]) ? uniqueCards(data[filter], KINDS[filter].parse) : [];
             if (found.length) {
-                sections.push({ title: KINDS[filter].title, layout: layouts[filter], items: found.slice(0, 10), more: { filter: filter } });
+                sections.push({ title: KINDS[filter].title, layout: layouts[filter], items: found.slice(0, 10) });
             }
         }
     } catch (e) {}
@@ -127,7 +125,7 @@ function execute(input) {
     var next = input.next ? trimText(input.next) : null;
 
     if (!query && !next) {
-        return Response.success({ filters: [], sections: [], items: [], next: null });
+        return Response.success({ filters: [], items: [], next: null });
     }
 
     var filters = [
@@ -164,9 +162,11 @@ function execute(input) {
         var kindPage = {
             filters: filters,
             sections: found.items.length ? [{ title: KINDS[filter].title, layout: "list", items: found.items }] : [],
-            items: found.items,
             next: found.next
         };
+        if (kindPage.sections && !kindPage.sections.length) {
+            kindPage = { filters: filters, items: [], next: null };
+        }
         cacheSet(cacheKey, kindPage, 60000);
         return Response.success(kindPage);
     }
@@ -217,9 +217,7 @@ function execute(input) {
                 items: [items[0]]
             });
             if (items.length > 1) {
-                sections.push({ title: "Top Tracks", layout: "list", items: items.slice(1), more: { filter: "tracks" } });
-            } else {
-                sections[0].more = { filter: "tracks" };
+                sections.push({ title: "Top Tracks", layout: "list", items: items.slice(1) });
             }
         }
         if (!filter) {
@@ -228,11 +226,13 @@ function execute(input) {
         result = {
             filters: filters,
             sections: sections,
-            items: items,
             next: nextToken
         };
     }
 
+    if (result.sections && !result.sections.length) {
+        result = { filters: filters, items: [], next: null };
+    }
     cacheSet(cacheKey, result, 60000);
     return Response.success(result);
 }

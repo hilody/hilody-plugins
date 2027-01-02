@@ -1,20 +1,24 @@
 // lyrics.js: the lyrics of one Kugou Music song.
 //
-// input is the `id` (lyricId_accessKey) string of a search result. Returns null (no lyrics),
+// input.id is the identifier (lyricId_accessKey) of a search result. Returns null (no lyrics),
 // {instrumental: true}, or {data, type: 'lrc'|'txt'}.
 load('common.js');
 
-function execute(id) {
-  var idStr = String(id).trim();
-  var parts = idStr.split('_');
-  if (parts.length < 2) {
+function execute(input) {
+  var id = input && input.id;
+  if (typeof id !== 'string' || !id.trim()) {
+    return Response.error('Expected a non-empty song ID', { kind: 'invalidResponse' });
+  }
+  var idStr = id.trim();
+  var separator = idStr.indexOf('_');
+  if (separator < 1) {
     return invalidResponse('the id is not a valid Kugou lyric id');
   }
 
-  var lyricId = parts[0].trim();
-  var accessKey = parts[1].trim();
+  var lyricId = idStr.slice(0, separator);
+  var accessKey = idStr.slice(separator + 1);
 
-  if (!/^\d{1,32}$/.test(lyricId) || !/^[A-Za-z0-9]{1,64}$/.test(accessKey)) {
+  if (!validIdentifiers(lyricId, accessKey)) {
     return invalidResponse('the id contains invalid Kugou lyric identifiers');
   }
 
@@ -34,18 +38,21 @@ function execute(id) {
   if (got.failure) return got.failure;
 
   var data = got.data;
-  if (!data || data.status !== 200 || !data.content) {
+  if (data.status === 404) {
     return Response.success(null);
   }
 
-  var raw = base64ToString(data.content);
+  if (data.status !== 200 || typeof data.content !== 'string') return invalidResponse('missing Kugou content');
+  var encoded = data.content.trim();
+  if (!encoded) return Response.success(null);
+  var raw = base64ToString(encoded);
   if (raw.trim() === '') {
-    return Response.success(null);
+    return invalidResponse('empty decoded lyrics');
   }
 
   var text = htmlDecode(raw.replace(/^﻿/, '').replace(/\r\n?/g, '\n')).trim();
   var lines = realLines(text);
-  if (lines.length === 0) return Response.success(null);
+  if (lines.length === 0) return invalidResponse('no readable lines');
   if (lines.length === 1 && PURE_MUSIC.test(lines[0])) {
     return Response.success({ instrumental: true });
   }

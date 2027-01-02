@@ -1,21 +1,16 @@
 {
   "metadata": {
     "apiVersion": 1,
-    "type": "lyrics",
     "name": "Megalobiz",
-    "version": 5,
-    "hosts": [
-      "api.megalobiz.com",
-      "megalobiz.com"
-    ],
+    "version": 6,
     "webPage": "https://megalobiz.com/",
     "languages": ["*"],
     "author": "hilody",
     "description": "Finds synchronized (LRC) lyrics from Megalobiz (megalobiz.com) using its official public API."
   },
   "script": {
-    "search": "search.js",
-    "lyrics": "lyrics.js"
+    "lyrics.search": "search.js",
+    "lyrics.get": "lyrics.js"
   },
   "config": {
     "apiKey": {

@@ -1,0 +1,84 @@
+{
+  "cases": [
+    {
+      "script": "info.search",
+      "input": {
+        "title": "Nàng Thơ",
+        "artist": "Hoàng Dũng"
+      },
+      "fake": [
+        {
+          "url": "/api/v2/search?track_name=N%C3%A0ng%20Th%C6%A1&artist_name=Ho%C3%A0ng%20D%C5%A9ng",
+          "body": [
+            {
+              "id": 3851835,
+              "trackName": "Nàng Thơ",
+              "artistName": "Hoàng Dũng",
+              "albumName": "Nàng Thơ - Single",
+              "duration": 254
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "script": "info.search",
+      "input": {
+        "title": "Nàng Thơ",
+        "artist": "Hoàng Dũng"
+      },
+      "fake": [
+        {
+          "url": "/api/v2/search?track_name=N%C3%A0ng%20Th%C6%A1&artist_name=Ho%C3%A0ng%20D%C5%A9ng",
+          "status": 429,
+          "body": "<html>"
+        }
+      ],
+      "error": "rateLimited"
+    },
+    {
+      "script": "info.search",
+      "input": {
+        "title": "Nàng Thơ",
+        "artist": "Hoàng Dũng"
+      },
+      "fake": [
+        {
+          "url": "/api/v2/search?track_name=N%C3%A0ng%20Th%C6%A1&artist_name=Ho%C3%A0ng%20D%C5%A9ng",
+          "status": 500,
+          "body": "<html>"
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "info.search",
+      "input": {
+        "title": "Nàng Thơ",
+        "artist": "Hoàng Dũng"
+      },
+      "fake": [
+        {
+          "url": "/api/v2/search?track_name=N%C3%A0ng%20Th%C6%A1&artist_name=Ho%C3%A0ng%20D%C5%A9ng",
+          "status": 200,
+          "body": "<html>"
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "info.search",
+      "input": {
+        "title": "Nàng Thơ",
+        "artist": "Hoàng Dũng"
+      },
+      "fake": [
+        {
+          "url": "/api/v2/search?track_name=N%C3%A0ng%20Th%C6%A1&artist_name=Ho%C3%A0ng%20D%C5%A9ng",
+          "error": "network"
+        }
+      ],
+      "error": "network"
+    }
+  ]
+}

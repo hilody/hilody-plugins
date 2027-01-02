@@ -38,9 +38,9 @@ let n = 0;
 const t = (name, f) => { try { f(); n++; } catch (e) { console.error('FAIL', name); throw e; } };
 
 t('manifest integrity and default options', () => {
-  assert.strictEqual(manifest.metadata.type, 'ai-translate');
+  assert.strictEqual(manifest.metadata.usesAi, true);
   assert.strictEqual(manifest.metadata.apiVersion, 1);
-  assert.strictEqual(manifest.script.translate, 'translate.js');
+  assert.strictEqual(manifest.script['translate.lines'], 'translate.js');
   assert.ok(manifest.config.model.options.some((o) => o.value === manifest.config.model.default));
 });
 
@@ -80,6 +80,23 @@ t('token limit reached reports length error', () => {
   });
   assert.strictEqual(result.kind, 'invalidResponse');
   assert.match(result.error, /token limit/i);
+});
+
+t('Claude 400 credit balance reports quota', () => {
+  const { result } = run({ lines: ['hello world'], to: 'vi' }, {
+    replies: [makeResponse(400, { error: { message: 'Your credit balance is too low key=secret' } })],
+  });
+  assert.strictEqual(result.kind, 'quota');
+  assert.doesNotMatch(result.error, /secret/);
+});
+
+t('Claude 400 credit balance rotates keys', () => {
+  const { result, calls } = run({ lines: ['hello world'], to: 'vi' }, {
+    config: { apiKeys: 'empty, funded' },
+    replies: [makeResponse(400, { error: { message: 'Your credit balance is too low' } }), echo],
+  });
+  assert.deepStrictEqual(calls.map(c => c.headers['x-api-key']), ['empty', 'funded']);
+  assert.strictEqual(result.ok[0].text, '[vi] hello world');
 });
 
 t('auth error rotates through keys until success', () => {
@@ -127,7 +144,6 @@ t('overloaded 529 rotates to next key', () => {
 
 {
   const m = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', '..', '..', 'src', 'ai-translate/claude-translate', 'plugin.json'), 'utf8'));
-  assert.ok(m.metadata.hosts.includes('claude.ai'));
   assert.strictEqual(m.metadata.webPage, 'https://claude.ai/');
 }
 

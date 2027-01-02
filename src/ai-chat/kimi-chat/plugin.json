@@ -1,20 +1,15 @@
 {
   "metadata": {
     "apiVersion": 1,
-    "type": "ai-chat",
     "name": "Kimi Chat",
-    "version": 2,
-    "hosts": [
-      "api.moonshot.ai",
-      "api.moonshot.cn",
-      "www.kimi.com"
-    ],
+    "version": 3,
     "webPage": "https://www.kimi.com/",
     "author": "hilody",
-    "description": "Chat with the Moonshot AI (Kimi) API, with tools. Needs your own API key from platform.moonshot.ai or platform.moonshot.cn; the conversation, and any song data the assistant reads, are sent to Moonshot AI."
+    "description": "Chat with the Moonshot AI (Kimi) API, with tools. Needs your own API key from platform.moonshot.ai or platform.moonshot.cn; the conversation, and any song data the assistant reads, are sent to Moonshot AI.",
+    "usesAi": true
   },
   "script": {
-    "chat": "chat.js"
+    "chat.reply": "chat.js"
   },
   "chat": {
     "models": [

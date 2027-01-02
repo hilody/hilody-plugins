@@ -1,12 +1,8 @@
 {
   "metadata": {
     "apiVersion": 1,
-    "type": "lyrics",
     "name": "J-Lyric",
-    "version": 7,
-    "hosts": [
-      "j-lyric.net"
-    ],
+    "version": 8,
     "webPage": "https://j-lyric.net/",
     "languages": [
       "ja"
@@ -15,8 +11,8 @@
     "description": "Japanese lyrics from J-Lyric.net (J-Pop, Anisong, Vocaloid, Enka), with furigana when the page has it. Licensed by JASRAC and NexTone."
   },
   "script": {
-    "search": "search.js",
-    "lyrics": "lyrics.js"
+    "lyrics.search": "search.js",
+    "lyrics.get": "lyrics.js"
   },
   "lyrics": {
     "romanized": true

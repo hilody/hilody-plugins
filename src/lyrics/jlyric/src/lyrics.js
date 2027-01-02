@@ -1,9 +1,10 @@
 // Fetch and parse plain text lyrics from J-Lyric.net song page.
 load('common.js');
 
-function execute(id) {
-  if (typeof id !== 'string' || id.trim().length === 0) {
-    return Response.success(null);
+function execute(input) {
+  var id = input && input.id;
+  if (typeof id !== 'string' || !id.trim()) {
+    return Response.error('Expected a non-empty song ID', { kind: 'invalidResponse' });
   }
 
   var path = id.trim();
@@ -11,6 +12,7 @@ function execute(id) {
     path = '/' + path;
   }
 
+  if (!/^\/artist\/(?!\.{1,2}\/)[^/?#\\\s]+\/l[0-9a-f]+\.html$/.test(path)) return Response.error('Invalid song ID', { kind: 'invalidResponse' });
   var url = JLYRIC_HOST + path;
   var res = fetch(url, {
     headers: {
@@ -33,8 +35,10 @@ function execute(id) {
     return Response.error('J-Lyric HTTP ' + res.status, { kind: 'server' });
   }
 
-  var area = Html.parse(res.text()).selectFirst('#Lyric');
-  if (!area) return Response.success(null);
+  var html = res.text();
+  if (/verify (?:that )?you are human|just a moment\.\.\.|cf-chl-|<title>\s*access denied/i.test(html)) return Response.error('Blocked by the lyrics service', { kind: 'server' });
+  var area = Html.parse(html).selectFirst('#Lyric');
+  if (!area) return Response.error('Invalid lyrics response', { kind: 'invalidResponse' });
   var result = readRuby(area, function (el) {
     return el.text().split('\n').map(function (line) { return line.trim(); }).join('\n').trim();
   });

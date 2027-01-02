@@ -1,15 +1,9 @@
 {
   "metadata": {
     "apiVersion": 1,
-    "type": "metadata",
     "name": "JioSaavn Info",
     "author": "hilody",
-    "version": 3,
-    "hosts": [
-      "www.jiosaavn.com",
-      "c.saavncdn.com",
-      "c.sop.saavncdn.com"
-    ],
+    "version": 4,
     "webPage": "https://www.jiosaavn.com/",
     "languages": [
       "*"
@@ -17,6 +11,6 @@
     "description": "Experimental JioSaavn song credits, album, year and duration. Requires service permission."
   },
   "script": {
-    "song": "song.js"
+    "info.search": "song.js"
   }
 }

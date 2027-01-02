@@ -1,0 +1,577 @@
+{
+  "cases": [
+    {
+      "script": "music.home",
+      "input": {}
+    },
+    {
+      "script": "music.genre",
+      "input": {}
+    },
+    {
+      "script": "music.genre",
+      "input": {
+        "input": "electronic"
+      },
+      "fake": [
+        {
+          "url": "/search/tracks?q=electronic",
+          "body": {
+            "collection": [
+              {
+                "id": 24715050,
+                "title": "Cinema",
+                "user": {
+                  "id": 4321,
+                  "username": "Skrillex",
+                  "kind": "user"
+                },
+                "duration": 210000,
+                "kind": "track",
+                "policy": "ALLOW"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "cinema"
+      },
+      "fake": [
+        {
+          "url": "/search/tracks?q=cinema",
+          "body": {
+            "collection": [
+              {
+                "id": 24715050,
+                "title": "Cinema",
+                "user": {
+                  "id": 4321,
+                  "username": "Skrillex",
+                  "kind": "user"
+                },
+                "duration": 210000,
+                "kind": "track",
+                "policy": "ALLOW"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "cinema",
+        "filter": "tracks"
+      },
+      "fake": [
+        {
+          "url": "/search/tracks?q=cinema",
+          "body": {
+            "collection": [
+              {
+                "id": 24715050,
+                "title": "Cinema",
+                "user": {
+                  "id": 4321,
+                  "username": "Skrillex",
+                  "kind": "user"
+                },
+                "duration": 210000,
+                "kind": "track",
+                "policy": "ALLOW"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "cinema",
+        "filter": "playlists"
+      },
+      "fake": [
+        {
+          "url": "/search/playlists?q=cinema",
+          "body": {
+            "collection": [
+              {
+                "id": 1001,
+                "title": "Remixes",
+                "kind": "playlist",
+                "user": {
+                  "id": 4321,
+                  "username": "Skrillex",
+                  "kind": "user"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "cinema",
+        "filter": "users"
+      },
+      "fake": [
+        {
+          "url": "/search/users?q=cinema",
+          "body": {
+            "collection": [
+              {
+                "id": 4321,
+                "username": "Skrillex",
+                "kind": "user"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.suggest",
+      "input": {
+        "query": "cine"
+      },
+      "fake": [
+        {
+          "url": "/search/queries?q=cine",
+          "body": {
+            "collection": [
+              {
+                "query": "cinema"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "trending"
+      },
+      "fake": [
+        {
+          "url": "/charts?kind=trending",
+          "body": {
+            "collection": [
+              {
+                "track": {
+                  "id": 24715050,
+                  "title": "Cinema",
+                  "user": {
+                    "id": 4321,
+                    "username": "Skrillex",
+                    "kind": "user"
+                  },
+                  "duration": 210000,
+                  "kind": "track",
+                  "policy": "ALLOW"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "playlists"
+      },
+      "fake": [
+        {
+          "url": "/search/playlists?q=hot%20hits",
+          "body": {
+            "collection": [
+              {
+                "id": 1001,
+                "title": "Remixes",
+                "kind": "playlist",
+                "user": {
+                  "id": 4321,
+                  "username": "Skrillex",
+                  "kind": "user"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.playlist",
+      "input": {
+        "id": "1001"
+      },
+      "fake": [
+        {
+          "url": "/playlists/1001?",
+          "body": {
+            "id": 1001,
+            "title": "Remixes",
+            "kind": "playlist",
+            "user": {
+              "id": 4321,
+              "username": "Skrillex",
+              "kind": "user"
+            },
+            "tracks": [
+              {
+                "id": 24715050,
+                "title": "Cinema",
+                "user": {
+                  "id": 4321,
+                  "username": "Skrillex",
+                  "kind": "user"
+                },
+                "duration": 210000,
+                "kind": "track",
+                "policy": "ALLOW"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.album",
+      "input": {
+        "id": "1001"
+      },
+      "fake": [
+        {
+          "url": "/playlists/1001?",
+          "body": {
+            "id": 1001,
+            "title": "Remixes",
+            "kind": "playlist",
+            "user": {
+              "id": 4321,
+              "username": "Skrillex",
+              "kind": "user"
+            },
+            "tracks": [
+              {
+                "id": 24715050,
+                "title": "Cinema",
+                "user": {
+                  "id": 4321,
+                  "username": "Skrillex",
+                  "kind": "user"
+                },
+                "duration": 210000,
+                "kind": "track",
+                "policy": "ALLOW"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.artist",
+      "input": {
+        "id": "4321"
+      },
+      "fake": [
+        {
+          "url": "/users/4321?",
+          "body": {
+            "id": 4321,
+            "username": "Skrillex",
+            "kind": "user"
+          }
+        },
+        {
+          "url": "/users/4321/tracks?",
+          "body": {
+            "collection": [
+              {
+                "id": 24715050,
+                "title": "Cinema",
+                "user": {
+                  "id": 4321,
+                  "username": "Skrillex",
+                  "kind": "user"
+                },
+                "duration": 210000,
+                "kind": "track",
+                "policy": "ALLOW"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.related",
+      "input": {
+        "id": "24715050"
+      },
+      "fake": [
+        {
+          "url": "/tracks/24715050/related?",
+          "body": {
+            "collection": [
+              {
+                "id": 24715051,
+                "title": "Remix",
+                "user": {
+                  "id": 4321,
+                  "username": "Skrillex",
+                  "kind": "user"
+                },
+                "duration": 210000,
+                "kind": "track",
+                "policy": "ALLOW"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.link",
+      "input": {
+        "url": "https://soundcloud.com/skrillex/cinema"
+      },
+      "fake": [
+        {
+          "url": "/resolve?url=https%3A%2F%2Fsoundcloud.com%2Fskrillex%2Fcinema",
+          "body": {
+            "id": 24715050,
+            "title": "Cinema",
+            "user": {
+              "id": 4321,
+              "username": "Skrillex",
+              "kind": "user"
+            },
+            "duration": 210000,
+            "kind": "track",
+            "policy": "ALLOW"
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "24715050"
+      },
+      "fake": [
+        {
+          "url": "/tracks/24715050?",
+          "body": {
+            "id": 24715050,
+            "title": "Cinema",
+            "user": {
+              "id": 4321,
+              "username": "Skrillex",
+              "kind": "user"
+            },
+            "duration": 210000,
+            "kind": "track",
+            "policy": "ALLOW",
+            "media": {
+              "transcodings": [
+                {
+                  "preset": "aac_160k",
+                  "url": "https://api-v2.soundcloud.com/media/transcoding",
+                  "format": {
+                    "protocol": "hls"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "url": "https://api-v2.soundcloud.com/media/transcoding",
+          "body": {
+            "url": "https://playback.media-streaming.soundcloud.cloud/stream.m3u8?expires=2094122958"
+          }
+        }
+      ]
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "24715050"
+      },
+      "fake": [
+        {
+          "url": "/tracks/24715050?",
+          "body": {
+            "id": 24715050,
+            "title": "Cinema",
+            "user": {
+              "id": 4321,
+              "username": "Skrillex",
+              "kind": "user"
+            },
+            "duration": 210000,
+            "kind": "track",
+            "policy": "BLOCK"
+          }
+        }
+      ],
+      "error": "restricted"
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "24715050"
+      },
+      "fake": [
+        {
+          "url": "/tracks/24715050?",
+          "body": {
+            "id": 24715050,
+            "title": "Cinema",
+            "user": {
+              "id": 4321,
+              "username": "Skrillex",
+              "kind": "user"
+            },
+            "duration": 210000,
+            "kind": "track",
+            "policy": "SNIP"
+          }
+        }
+      ],
+      "error": "restricted"
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "24715050"
+      },
+      "fake": [
+        {
+          "url": "/tracks/24715050?",
+          "body": {
+            "id": 24715050,
+            "title": "Cinema",
+            "user": {
+              "id": 4321,
+              "username": "Skrillex",
+              "kind": "user"
+            },
+            "duration": 210000,
+            "kind": "track",
+            "policy": "ALLOW",
+            "media": {
+              "transcodings": [
+                {
+                  "preset": "aac_160k",
+                  "url": "https://api-v2.soundcloud.com/media/transcoding",
+                  "format": {
+                    "protocol": "hls"
+                  },
+                  "snipped": true
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "error": "restricted"
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "24715050"
+      },
+      "fake": [
+        {
+          "url": "/tracks/24715050?",
+          "status": 401,
+          "body": "{"
+        },
+        {
+          "url": "https://soundcloud.com/",
+          "status": 503
+        }
+      ],
+      "error": "auth"
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "24715050"
+      },
+      "fake": [
+        {
+          "url": "/tracks/24715050?",
+          "status": 404,
+          "body": "{"
+        }
+      ],
+      "error": "unavailable"
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "24715050"
+      },
+      "fake": [
+        {
+          "url": "/tracks/24715050?",
+          "status": 503,
+          "body": "{"
+        }
+      ],
+      "error": "network"
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "24715050"
+      },
+      "fake": [
+        {
+          "url": "/tracks/24715050?",
+          "status": 200,
+          "body": "{"
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "24715050"
+      },
+      "fake": [
+        {
+          "url": "/tracks/24715050?",
+          "body": {
+            "id": 24715050,
+            "title": "Cinema",
+            "user": {
+              "id": 4321,
+              "username": "Skrillex",
+              "kind": "user"
+            },
+            "duration": 210000,
+            "kind": "track",
+            "policy": "ALLOW",
+            "streamable": false
+          }
+        }
+      ],
+      "error": "unsupported"
+    }
+  ]
+}

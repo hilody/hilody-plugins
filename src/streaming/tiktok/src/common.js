@@ -15,6 +15,7 @@ var ERROR_KIND = {
     NETWORK: "network",
     SERVER: "server",
     RATE_LIMITED: "rateLimited",
+    RESTRICTED: "restricted",
     AUTH_REQUIRED: "auth",
     UNAVAILABLE: "unavailable",
     INVALID_RESPONSE: "invalidResponse"
@@ -126,7 +127,12 @@ function readApiProfile() {
             if (typeof localStorage !== "undefined" && localStorage) {
                 localStorage.setItem(TT_PROFILE_KEY, JSON.stringify(profile));
             }
-        } catch (e2) {}
+        } catch (e2) {
+            if (e2.name === "QuotaExceededError") {
+                localStorage.clear();
+                localStorage.setItem(TT_PROFILE_KEY, JSON.stringify(profile));
+            }
+        }
     }
     return profile;
 }
@@ -416,7 +422,7 @@ function buildCompactRecord(item, mediaCookie) {
     };
 }
 
-// The app gives a plugin no cacheStorage, only localStorage with 64 KiB.
+// Preserve recently discovered records across app restarts within 64 KiB.
 function cacheRecord(record) {
     if (!record || !record.id) return;
     var old = safeJsonParse(localStorage.getItem(TT_CACHE_INDEX_KEY));
@@ -539,7 +545,8 @@ function fetchVideoDetail(urlOrId) {
         var res = fetch(info.url, { headers: headers, timeout: 15000 });
         if (res.status === 429) return { rec: null, kind: ERROR_KIND.RATE_LIMITED };
         if (res.status === 404 || res.status === 410) return { rec: null, kind: ERROR_KIND.UNAVAILABLE };
-        if (res.status === 401 || res.status === 403) return { rec: null, kind: ERROR_KIND.AUTH_REQUIRED };
+        if (res.status === 401) return { rec: null, kind: ERROR_KIND.AUTH_REQUIRED };
+        if (res.status === 403) return { rec: null, kind: ERROR_KIND.RESTRICTED };
         if (!res.ok) continue;
 
         var data = extractUniversalData(String(res.text() || ""));

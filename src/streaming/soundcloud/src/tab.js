@@ -20,6 +20,7 @@ function playlistSearchUrl(offset) {
 }
 
 function execute(input) {
+    startRequests();
     input = input || {};
     var which = trimText(input.input || "trending") || "trending";
     var tab = TABS[which];
@@ -43,7 +44,7 @@ function execute(input) {
         return Response.error("SoundCloud server error (HTTP " + rsp.status + ")", { kind: ERROR_KIND.NETWORK });
     }
     if (!rsp.ok) {
-        return Response.error("Failed to load SoundCloud data (HTTP " + rsp.status + ")", { kind: ERROR_KIND.INVALID_RESPONSE });
+        return Response.error("Failed to load SoundCloud data (HTTP " + rsp.status + ")", { kind: rsp.status === 401 ? ERROR_KIND.AUTH : ERROR_KIND.INVALID_RESPONSE });
     }
 
     var json = safeJsonParse(rsp.text());

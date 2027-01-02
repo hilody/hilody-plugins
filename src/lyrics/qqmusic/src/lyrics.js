@@ -1,11 +1,15 @@
 // lyrics.js: the lyrics of one QQ Music song.
 //
-// input is the `id` (songmid) string of a search result. Returns null (no lyrics),
+// input.id is the identifier (songmid) of a search result. Returns null (no lyrics),
 // {instrumental: true}, or {data, type: 'lrc'|'txt'}.
 load('common.js');
 
-function execute(id) {
-  var mid = String(id).trim();
+function execute(input) {
+  var id = input && input.id;
+  if (typeof id !== 'string' || !id.trim()) {
+    return Response.error('Expected a non-empty song ID', { kind: 'invalidResponse' });
+  }
+  var mid = id.trim();
   if (!/^[A-Za-z0-9_-]{1,64}$/.test(mid)) {
     return invalidResponse('the id is not a QQ Music song mid');
   }
@@ -22,23 +26,20 @@ function execute(id) {
   if (got.failure) return got.failure;
 
   var data = got.data;
-  if (!data) return Response.success(null);
+  if (data.code === undefined && data.retcode === undefined) return invalidResponse('missing QQ Music code');
 
   if (data.code === 1101 || data.retcode === 1101) {
     return Response.success(null);
   }
-  if (data.code !== 0 && data.retcode !== 0) {
-    return Response.error('QQ Music API error: code ' + (data.code || data.retcode), { kind: 'server' });
-  }
-
   var raw = data.lyric;
-  if (typeof raw !== 'string' || raw.trim() === '') {
+  if (typeof raw !== 'string') return invalidResponse('missing QQ Music lyric');
+  if (raw.trim() === '') {
     return Response.success(null);
   }
 
   var text = htmlDecode(raw.replace(/^﻿/, '').replace(/\r\n?/g, '\n')).trim();
   var lines = realLines(text);
-  if (lines.length === 0) return Response.success(null);
+  if (lines.length === 0) return invalidResponse('no readable lines');
   if (lines.length === 1 && lines[0] === PLACEHOLDER) return Response.success(null);
   if (lines.length === 1 && PURE_MUSIC.test(lines[0])) {
     return Response.success({ instrumental: true });

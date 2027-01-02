@@ -29,12 +29,13 @@ function execute(input) {
     walkAudioTracks(treeRes.json, "", workMeta, tracks);
 
     return Response.success({
-        id: workMeta.id,
-        title: workMeta.title,
-        artist: workMeta.artist,
-        artists: workMeta.artists,
-        artworkUrl: workMeta.artworkUrl,
-        webUrl: workMeta.webUrl,
+        info: {
+            title: workMeta.title,
+            artist: workMeta.artist,
+            artists: workMeta.artists,
+            artworkUrl: workMeta.artworkUrl,
+            webUrl: workMeta.webUrl
+        },
         tracks: tracks
     });
 }

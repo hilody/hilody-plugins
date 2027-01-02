@@ -1,15 +1,14 @@
 {
   "metadata": {
     "apiVersion": 1,
-    "type": "ai-chat",
     "name": "Template AI Chat",
     "version": 1,
-    "hosts": ["api.example.com"],
+    "usesAi": true,
     "author": "Your Name",
     "description": "Chat assistant on the OpenAI-style API of api.example.com: streams its answer and can use the app's tools."
   },
   "script": {
-    "chat": "chat.js"
+    "chat.reply": "chat.js"
   },
   "chat": {
     "models": [

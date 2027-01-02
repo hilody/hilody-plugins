@@ -1,4 +1,4 @@
-// Entry of the Google Translate lyrics translator (`translate` plugin type).
+// Entry of the Google Translate lyrics translator (`translate.lines`).
 //
 // execute({lines, to, song?}) → Response.success([{text, detected?}]), one
 // item per input line, in order.
@@ -73,6 +73,7 @@ function translateFree(lines, targetLangCode, serviceHost) {
     }
   }
   if (!Array.isArray(result)) return result;
+  if (result.some(function (item) { return !item || typeof item.text !== 'string' || item.text.trim() === ''; })) return Response.error('Google Translate returned a line without a translation', { kind: 'invalidResponse' });
   if (Date.now() - started <= SECOND_PASS_DEADLINE_MS) translateLeftovers(host, lines, result, targetLangCode);
   return Response.success(result);
 }
@@ -161,8 +162,11 @@ function requestFree(host, lines, targetLangCode, sourceLangCode, timeoutMs) {
     var item = data[i];
     var transText = Array.isArray(item) ? item[0] : (typeof item === 'string' ? item : '');
     var detected = Array.isArray(item) ? item[1] : undefined;
+    if (typeof transText !== 'string' || transText.trim() === '') {
+      return Response.error('Google Translate returned a line without a translation', { kind: 'invalidResponse' });
+    }
     results.push({
-      text: decodeHtml(String(transText || '').trim()),
+      text: decodeHtml(transText.trim()),
       detected: detectedTag(detected),
     });
   }
@@ -207,9 +211,12 @@ function translateCloud(lines, targetLangCode, apiKeys) {
       var results = [];
       for (var i = 0; i < lines.length; i++) {
         var item = list[i];
+        if (!item || typeof item.translatedText !== 'string' || item.translatedText.trim() === '') {
+          return Response.error('Google Cloud Translation returned a line without a translation', { kind: 'invalidResponse' });
+        }
         results.push({
-          text: decodeHtml(String((item && item.translatedText) || '').trim()),
-          detected: detectedTag(item && item.detectedSourceLanguage),
+          text: decodeHtml(item.translatedText.trim()),
+          detected: detectedTag(item.detectedSourceLanguage),
         });
       }
       return Response.success(results);
@@ -233,9 +240,9 @@ function failure(res, prefix) {
   try {
     var data = res.json();
     if (data && data.error) {
-      detail = ': ' + String(data.error.message || data.error).slice(0, 300);
+      detail = '';
     } else if (data && data.message) {
-      detail = ': ' + String(data.message).slice(0, 300);
+      detail = '';
     }
   } catch (e) {}
 

@@ -5,13 +5,14 @@ load('common.js');
 
 function execute(input) {
   var candidates = [];
+  var failure;
 
   if (input && typeof input.text === 'string' && input.text.trim() !== '') {
     var got = megalobizGet('/search?q=' + encodeURIComponent(input.text.trim()));
     if (got.failure) return got.failure;
-    if (got.data && Array.isArray(got.data.results)) {
-      candidates = got.data.results;
-    }
+    if (got.notFound) return Response.success([]);
+    candidates = got.data && got.data.results;
+    if (!Array.isArray(candidates)) return Response.error('Missing search results', { kind: 'invalidResponse' });
   } else if (input) {
     var title = typeof input.title === 'string' ? input.title.trim() : '';
     if (!title) return Response.success([]);
@@ -32,14 +33,19 @@ function execute(input) {
 
     for (var i = 0; i < paths.length && candidates.length === 0; i++) {
       var res = megalobizGet(paths[i]);
-      if (res.failure) return res.failure;
-      if (res.data && Array.isArray(res.data.results) && res.data.results.length > 0) {
-        candidates = res.data.results;
+      if (res.notFound) continue;
+      var list = res.data && res.data.results;
+      if (res.failure || !Array.isArray(list)) {
+        failure = failure || res.failure || Response.error('Missing search results', { kind: 'invalidResponse' });
+        continue;
       }
+      candidates = list;
     }
   }
 
-  return Response.success(mapCandidates(candidates));
+  var items = mapCandidates(candidates);
+  if (!items.length && failure) return failure;
+  return Response.success(items);
 }
 
 function mapCandidates(list) {

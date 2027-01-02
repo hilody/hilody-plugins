@@ -1,20 +1,15 @@
 {
   "metadata": {
     "apiVersion": 1,
-    "type": "ai-chat",
     "name": "GLM Chat",
-    "version": 2,
-    "hosts": [
-      "api.z.ai",
-      "open.bigmodel.cn",
-      "chat.z.ai"
-    ],
+    "version": 3,
     "webPage": "https://chat.z.ai/",
     "author": "hilody",
-    "description": "Chat with the Z.AI / Zhipu AI GLM API, with tools. Needs your own API key from z.ai or open.bigmodel.cn; the conversation, and any song data the assistant reads, are sent to Z.AI / Zhipu AI."
+    "description": "Chat with the Z.AI / Zhipu AI GLM API, with tools. Needs your own API key from z.ai or open.bigmodel.cn; the conversation, and any song data the assistant reads, are sent to Z.AI / Zhipu AI.",
+    "usesAi": true
   },
   "script": {
-    "chat": "chat.js"
+    "chat.reply": "chat.js"
   },
   "chat": {
     "models": [

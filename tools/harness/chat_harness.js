@@ -357,8 +357,9 @@ function readManifest(pluginDir) {
 function createChatHarness(pluginDir, opts = {}) {
   const manifest = readManifest(pluginDir);
   const chatBlock = manifest.chat || {};
-  const entry = manifest.script && manifest.script.chat;
-  if (!entry) throw new Error('plugin.json has no script.chat');
+  // A manifest not yet on role.verb names says "chat".
+  const entry = manifest.script && (manifest.script['chat.reply'] || manifest.script.chat);
+  if (!entry) throw new Error('plugin.json has no script "chat.reply"');
   const config = opts.config || {};
   const authHeader = String(opts.authHeader || 'authorization').toLowerCase();
   const idleMs = Math.min(90, Math.max(1, opts.idleSec === undefined ? 90 : opts.idleSec)) * 1000;
@@ -737,8 +738,8 @@ function selfTest() {
   try {
     fs.mkdirSync(path.join(dir, 'src'));
     fs.writeFileSync(path.join(dir, 'plugin.json'), JSON.stringify({
-      metadata: { type: 'ai-chat', hosts: ['api.example.com', '*.wild.example.org'] },
-      script: { chat: 'chat.js' },
+      metadata: { usesAi: true },
+      script: { 'chat.reply': 'chat.js' },
       chat: { keyField: 'apiKeys', idleTimeoutSec: 90 },
       config: { baseUrl: { format: 'url' }, apiKeys: { mode: 'list' } },
     }));

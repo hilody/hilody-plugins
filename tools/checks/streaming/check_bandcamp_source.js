@@ -1,29 +1,32 @@
 // Smoke test and offline unit test for Bandcamp source plugin: `node tools/checks/streaming/check_bandcamp_source.js`
 const fs = require('fs');
 const path = require('path');
+const { createTests, runLive, validated } = require('./streaming_tests');
+const { test, liveTest, pass, summary } = createTests();
 const assert = require('assert');
 const vm = require('vm');
 
-// Search result kinds: the app maps its chips to filters by a section's `more.filter` alone.
+// Each section kind maps to its declared filter.
 {
   const assert = require('assert');
   const { runScript } = require('../../harness/script_runner');
   const many = (n, make) => Array.from({ length: n }, (_, i) => make(i + 1));
   const shape = (data) => (data.sections || []).map((s) => [s.layout,
-    [...new Set(s.items.map((c) => c.kind))].join('+'), s.items.length, s.more ? s.more.filter : null]);
-  const chips = (data) => data.sections.filter((s) => s.more).map((s) => s.more.filter);
+    [...new Set(s.items.map((c) => c.kind))].join('+'), s.items.length, s.more ?? null]);
+  const chips = (data) => [...new Set(data.sections.map(s =>
+    data.filters.find(f => f.kind === s.items[0].kind).input))];
   const hit = (type) => (i) => ({ type, id: i, name: `${type}${i}`, band_name: 'A', url: `https://a.bandcamp.com/${type}/${i}` });
   // The first page is all tracks: albums and artists sit further down, a fan last.
   const results = [...many(25, hit('t')), ...many(12, hit('a')), ...many(12, hit('b')), hit('f')(1)];
   const run = (input, list = results) => runScript('streaming/bandcamp-source', 'search.js', input, () => ({ json: { results: list } }));
 
   const all = run({ query: 'a' });
-  assert.deepStrictEqual(shape(all.result.data), [['list', 'track', 20, 'track'], ['list', 'album', 10, 'album'], ['shelf', 'artist', 10, 'artist']]);
+  assert.deepStrictEqual(shape(all.result.data), [['list', 'track', 20, null], ['list', 'album', 10, null], ['shelf', 'artist', 10, null]]);
   assert.deepStrictEqual(chips(all.result.data), all.result.data.filters.map((f) => f.input));
   require('../../harness/assert_filter_kinds').assertFilterKinds(
     { track: 'track', album: 'album', artist: 'artist' },
     (filter) => run({ query: 'a', filter }).result.data);
-  assert.strictEqual(all.result.data.items.length, 20);
+  assert.strictEqual(all.result.data.sections.filter(s => s.items[0].kind === 'track').flatMap(s => s.items).length, 20);
   assert.strictEqual(all.result.data.next, '20');
   assert.strictEqual(all.calls.length, 1);
   assert.deepStrictEqual(chips(run({ query: 'a' }, [hit('b')(1)]).result.data), ['artist']);
@@ -45,7 +48,7 @@ const vm = require('vm');
     const seen = new Set(first.sections.flatMap((s) => s.items).map((c) => c.webUrl));
     for (let next = first.next; next;) {
       const page = run({ query: 'a', next }, list).result.data;
-      page.items.forEach((c) => seen.add(c.webUrl));
+      page.sections[0].items.forEach((c) => seen.add(c.webUrl));
       next = page.next;
     }
     assert.deepStrictEqual(list.filter((r) => r.type !== 'f' && !seen.has(r.url)), []);
@@ -61,11 +64,11 @@ const vm = require('vm');
   for (const filter of ['album', 'artist']) {
     const list = many(25, hit(filter === 'album' ? 'a' : 'b'));
     const page = run({ query: 'a', filter }, list).result.data;
-    assert.deepStrictEqual([page.items.length, page.next], [20, '20']);
+    assert.deepStrictEqual([page.sections[0].items.length, page.next], [20, '20']);
     const after = run({ query: 'a', filter, next: page.next }, list).result.data;
-    assert.deepStrictEqual([after.items.length, after.items[0].title, after.next], [5, `${list[20].type}21`, null]);
+    assert.deepStrictEqual([after.sections[0].items.length, after.sections[0].items[0].title, after.next], [5, `${list[20].type}21`, null]);
   }
-  console.log('✓ search: one section per chip, chips and pages unchanged');
+  pass('search: one section per chip, chips and pages unchanged');
 }
 
 // The app offers the plugin on the links `metadata.regexp` matches.
@@ -86,7 +89,7 @@ const vm = require('vm');
     'https://artist.bandcamp.com/merch',
     'https://daily.bandcamp.com/album-of-the-day/x',
   ]) require('assert').ok(!link.test(url), `regexp should not match ${url}`);
-  console.log('✓ regexp takes only the links resolve.js can open');
+  pass('regexp takes only the links resolve.js can open');
 }
 
 const pluginDir = path.join(__dirname, '..', '..', '..', 'src', 'streaming', 'bandcamp-source');
@@ -104,38 +107,22 @@ const genreCode = fs.readFileSync(path.join(pluginDir, 'src', 'genre.js'), 'utf8
 const resolveCode = fs.readFileSync(path.join(pluginDir, 'src', 'resolve.js'), 'utf8');
 const autocompleteCode = fs.readFileSync(path.join(pluginDir, 'src', 'autocomplete.js'), 'utf8');
 
-let passedTests = 0;
-function test(name, fn) {
-  try {
-    fn();
-    passedTests++;
-    console.log(`✓ ${name}`);
-  } catch (err) {
-    console.error(`✗ ${name}:`, err);
-    throw err;
-  }
-}
-
 // 1. Manifest structure check
 test('plugin.json structure and fields', () => {
   assert.strictEqual(manifest.metadata.apiVersion, 1);
-  assert.strictEqual(manifest.metadata.type, 'streaming');
   assert.strictEqual(manifest.metadata.name, 'Bandcamp');
   assert.strictEqual(typeof manifest.metadata.version, 'number');
-  assert.ok(Array.isArray(manifest.metadata.hosts));
-  assert.ok(manifest.metadata.hosts.includes('bandcamp.com'));
-  assert.ok(manifest.metadata.hosts.includes('t4.bcbits.com'));
-  assert.strictEqual(manifest.script.search, 'search.js');
-  assert.strictEqual(manifest.script.stream, 'stream.js');
-  assert.strictEqual(manifest.script.playlist, 'playlist.js');
-  assert.strictEqual(manifest.script.album, 'album.js');
-  assert.strictEqual(manifest.script.artist, 'artist.js');
-  assert.strictEqual(manifest.script.related, 'related.js');
-  assert.strictEqual(manifest.script.home, 'home.js');
+  assert.strictEqual(manifest.script['music.search'], 'search.js');
+  assert.strictEqual(manifest.script['music.stream'], 'stream.js');
+  assert.strictEqual(manifest.script['music.playlist'], 'playlist.js');
+  assert.strictEqual(manifest.script['music.album'], 'album.js');
+  assert.strictEqual(manifest.script['music.artist'], 'artist.js');
+  assert.strictEqual(manifest.script['music.related'], 'related.js');
+  assert.strictEqual(manifest.script['music.home'], 'home.js');
   assert.strictEqual(manifest.script.tab, 'tab.js');
-  assert.strictEqual(manifest.script.genre, 'genre.js');
-  assert.strictEqual(manifest.script.resolve, 'resolve.js');
-  assert.strictEqual(manifest.script.autocomplete, 'autocomplete.js');
+  assert.strictEqual(manifest.script['music.genre'], 'genre.js');
+  assert.strictEqual(manifest.script['music.link'], 'resolve.js');
+  assert.strictEqual(manifest.script['music.suggest'], 'autocomplete.js');
 });
 
 // 2. Unit tests for common helpers & tralbum extraction
@@ -177,7 +164,7 @@ test('stream.js: audio stream extraction, referer and expire timestamp', () => {
       if (f === 'common.js') vm.runInContext(commonCode, ctx);
     },
     localConfig: { getItem: () => null },
-    cacheStorage: null,
+    cacheStorage: require('../../../skills/hilody-plugin/scripts/run').createCacheStorage(),
     localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
     fetch: (url) => {
       return {
@@ -215,7 +202,7 @@ test('search.js: offline search parsing for Bandcamp autocomplete API', () => {
       if (f === 'common.js') vm.runInContext(commonCode, ctx);
     },
     localConfig: { getItem: () => null },
-    cacheStorage: null,
+    cacheStorage: require('../../../skills/hilody-plugin/scripts/run').createCacheStorage(),
     localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
     fetch: (url) => {
       return {
@@ -238,10 +225,10 @@ test('search.js: offline search parsing for Bandcamp autocomplete API', () => {
 
   const res = ctx.execute({ query: 'chill' });
   assert.strictEqual(res.status, 'ok');
-  assert.strictEqual(res.data.items.length, 2);
-  assert.strictEqual(res.data.items[0].kind, 'track');
-  assert.strictEqual(res.data.items[0].title, 'Lofi Beat');
-  assert.strictEqual(res.data.items[1].kind, 'album');
+  assert.strictEqual(res.data.sections.flatMap(s => s.items).length, 2);
+  assert.strictEqual(res.data.sections.flatMap(s => s.items)[0].kind, 'track');
+  assert.strictEqual(res.data.sections.flatMap(s => s.items)[0].title, 'Lofi Beat');
+  assert.strictEqual(res.data.sections.flatMap(s => s.items)[1].kind, 'album');
 
   // upgradeBandcampArtworkUrl (album/track adds a + _10, artist keeps no a + _10, png/jpg, non-matching, missing)
   assert.strictEqual(
@@ -284,7 +271,7 @@ test('album.js & playlist.js multi-track parsing from HTML', () => {
       if (f === 'common.js') vm.runInContext(commonCode, ctx);
     },
     localConfig: { getItem: () => null },
-    cacheStorage: null,
+    cacheStorage: require('../../../skills/hilody-plugin/scripts/run').createCacheStorage(),
     localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
     fetch: (url) => {
       return {
@@ -302,9 +289,9 @@ test('album.js & playlist.js multi-track parsing from HTML', () => {
 
   const res = ctx.execute({ id: 'https://star.bandcamp.com/album/ep-2026' });
   assert.strictEqual(res.status, 'ok');
-  assert.strictEqual(res.data.title, 'EP 2026');
-  assert.strictEqual(res.data.items.length, 2);
-  assert.strictEqual(res.data.items[0].durationMs, 120000);
+  assert.strictEqual(res.data.info.title, 'EP 2026');
+  assert.strictEqual(res.data.tracks.length, 2);
+  assert.strictEqual(res.data.tracks[0].durationMs, 120000);
 });
 
 // 6. resolve.js URL routing
@@ -323,7 +310,7 @@ test('resolve.js: detects Bandcamp URL and resolves unified metadata', () => {
       if (f === 'common.js') vm.runInContext(commonCode, ctx);
     },
     localConfig: { getItem: () => null },
-    cacheStorage: null,
+    cacheStorage: require('../../../skills/hilody-plugin/scripts/run').createCacheStorage(),
     localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
     fetch: (url) => {
       return {
@@ -354,7 +341,7 @@ test('autocomplete.js returns an array of strings, as the app reader requires', 
   });
   assert.ok(Array.isArray(found.result.data));
   assert.deepStrictEqual(Array.from(found.result.data), ['Lofi Nights', 'Sleepy Band']);
-  const cached = run({ query: 'lofi' }, { initialStorage: found.storage, mockFetch: () => { throw new Error('cached'); } });
+  const cached = run({ query: 'lofi' }, { initialCacheStorage: found.cacheStorage, mockFetch: () => { throw new Error('cached'); } });
   assert.deepStrictEqual(Array.from(cached.result.data), ['Lofi Nights', 'Sleepy Band']);
   const failed = run({ query: 'lofi' }, { mockFetch: () => ({ status: 500, ok: false }) });
   const short = run({ query: 'a' }, { mockFetch: () => { throw new Error('no fetch'); } });
@@ -417,10 +404,10 @@ test('home.js returns tabs with no fetch and tab.js parses each genre query', ()
 });
 
 // 9. Live integration test for tab.js
-test('Bandcamp live tab.js lofi/synthwave/game', () => {
+liveTest('Bandcamp live tab.js lofi/synthwave/game', () => {
   const { runScript } = require('../../harness/source_harness.js');
   for (const which of ['lofi', 'synthwave', 'game']) {
-    const res = runScript('tab.js', { input: which, next: null }, { pluginSlug: 'bandcamp-source' });
+    const res = runLive(runScript, 'tab.js', { input: which, next: null }, { pluginSlug: 'bandcamp-source' });
     assert.strictEqual(res.result.status, 'ok', `tab ${which} failed`);
     assert.ok(Array.isArray(res.result.data.items) && res.result.data.items.length > 0, `tab ${which} empty`);
   }
@@ -429,42 +416,35 @@ test('Bandcamp live tab.js lofi/synthwave/game', () => {
 
 // The app's own reader rules for home.js and every tab (ids, layouts, card
 // fields, next progress over 2-3 pages).
-test('home.js and tab.js output passes the app reader rules', () => {
+test('home.js passes the app reader rules', () => {
   const { validateHome, validateTabs } = require('../../harness/validate_source_output');
   const home = validateHome('bandcamp-source');
+  if (process.env.LIVE === '1') assert.ok(!home.skipped, home.skipped);
   assert.deepStrictEqual(home.problems, []);
-  const tabs = validateTabs('bandcamp-source', home.tabs, { pages: 3 });
-  if (tabs.skipped) {
-    console.log(`  SKIPPED: ${tabs.skipped}`);
-    return;
-  }
-  assert.deepStrictEqual(tabs.problems, []);
+
+  liveTest('tab.js output passes the app reader rules', () => {
+    validated(validateTabs('bandcamp-source', home.tabs, { pages: 3 }), 'Tabs');
+  });
 });
 
 // Genre home is an array of {title, group, input, script} (shape A, no color) and one
 // genre answer passes the app reader rules, paging included.
-test('genre.js home is shape A and a genre answer passes the app reader rules', () => {
+test('genre.js returns a valid genre list', () => {
   const { validateGenreHome, validateGenreAnswer } = require('../../harness/validate_source_output');
   const home = validateGenreHome('bandcamp-source');
+  if (process.env.LIVE === '1') assert.ok(!home.skipped, home.skipped);
   assert.deepStrictEqual(home.problems, []);
   assert.ok(home.genres.every((g) => g.group), 'every genre has a group');
-  const ans = validateGenreAnswer('bandcamp-source', home.genres, { pages: 1 });
-  if (ans.skipped) {
-    console.log(`  SKIPPED: ${ans.skipped}`);
-    return;
-  }
-  assert.deepStrictEqual(ans.problems, []);
+
+  liveTest('Live: genre pages pass the app reader rules', () => {
+    validated(validateGenreAnswer('bandcamp-source', home.genres, { pages: 1 }), 'GenreAnswer');
+  });
 });
 
-test('search.js filters pass the app reader rules (unfiltered + each chip, 2 pages)', () => {
+liveTest('search.js filters pass the app reader rules (unfiltered + each chip, 2 pages)', () => {
   const { validateSearchFilters } = require('../../harness/validate_source_output');
-  const res = validateSearchFilters('bandcamp-source', 'ambient', { pages: 2 });
-  if (res.skipped || (res.problems.length && res.problems.every((p) => p.includes('(kind network)')))) {
-    console.log(`  SKIPPED: ${res.skipped || res.problems.join('; ')}`);
-    return;
-  }
+  const res = validated(validateSearchFilters('bandcamp-source', 'ambient', { pages: 2 }), 'SearchFilters');
   assert.ok(res.filters.length > 0, 'expected search filters');
-  assert.deepStrictEqual(res.problems, []);
 });
 
 test('lyrics.js offline: challenge page without track data -> invalidResponse, bogus album track -> unavailable', () => {
@@ -491,51 +471,79 @@ test('lyrics.js offline: challenge page without track data -> invalidResponse, b
   assert.strictEqual(bogusTrack.result.opts && bogusTrack.result.opts.kind, 'unavailable');
 });
 
-test('lyrics.js live: track page, album#trackId, real no-lyrics track, and bogus id', () => {
+test('lyrics.js rejects a bare string instead of an object', () => {
   const { runScript } = require('../../harness/source_harness');
-  const { validateLyrics } = require('../../harness/validate_source_output');
-
   const bad = runScript('lyrics.js', 'carseatheadrest.bandcamp.com/track/my-boy-twin-fantasy', { pluginSlug: 'bandcamp-source' });
   assert.strictEqual(bad.result.status, 'scriptError');
-
-  const skipped = [];
-
-  // 1. Track page with lyrics (My Boy - Car Seat Headrest)
-  const track = validateLyrics('bandcamp-source', 'carseatheadrest.bandcamp.com/track/my-boy-twin-fantasy');
-  if (track.skipped) {
-    skipped.push(`track: ${track.skipped}`);
-  } else {
-    assert.deepStrictEqual(track.problems, []);
-    assert.strictEqual(track.shape.kind, 'txt');
-  }
-
-  // 2. Album track with lyrics via JSON-LD
-  const albumTrack = validateLyrics('bandcamp-source', 'carseatheadrest.bandcamp.com/album/twin-fantasy#1661928256');
-  if (albumTrack.skipped) {
-    skipped.push(`albumTrack: ${albumTrack.skipped}`);
-  } else {
-    assert.deepStrictEqual(albumTrack.problems, []);
-    assert.strictEqual(albumTrack.shape.kind, 'txt');
-  }
-
-  // 3. Real track without lyrics (C418 - Sweden) — verify it resolves via stream
-  const exists = runScript('stream.js', { id: 'c418.bandcamp.com/track/sweden' }, { pluginSlug: 'bandcamp-source', deadlineSec: 20 });
-  const none = validateLyrics('bandcamp-source', 'c418.bandcamp.com/track/sweden');
-  if (none.skipped) {
-    skipped.push(`no-lyrics: ${none.skipped}`);
-  } else {
-    assert.strictEqual(exists.result.status, 'ok', 'no-lyrics track c418.bandcamp.com/track/sweden must exist');
-    assert.deepStrictEqual(none.problems, []);
-    assert.strictEqual(none.data, null);
-  }
-
-  // 4. Made-up track URL -> error (HTTP 404), never null
-  const bogus = runScript('lyrics.js', { id: 'https://c418.bandcamp.com/track/does-not-exist-zzzz999' }, { pluginSlug: 'bandcamp-source', deadlineSec: 20 });
-  assert.strictEqual(bogus.result.status, 'scriptError', 'made-up Bandcamp track URL must return error');
-
-  if (skipped.length > 0) {
-    console.log(`  SKIPPED (${skipped.length}/4): ${skipped.join('; ')}`);
-  }
 });
 
-console.log(`\nAll ${passedTests} unit tests passed for Bandcamp!`);
+liveTest('lyrics.js live: Track page with lyrics (My Boy - Car Seat Headrest)', () => {
+  const { validateLyrics } = require('../../harness/validate_source_output');
+  const track = validated(validateLyrics('bandcamp-source', 'carseatheadrest.bandcamp.com/track/my-boy-twin-fantasy'), 'Lyrics');
+  assert.strictEqual(track.shape.kind, 'txt');
+});
+
+liveTest('lyrics.js live: Album track with lyrics via JSON-LD', () => {
+  const { validateLyrics } = require('../../harness/validate_source_output');
+  const albumTrack = validated(validateLyrics('bandcamp-source', 'carseatheadrest.bandcamp.com/album/twin-fantasy#1661928256'), 'Lyrics');
+  assert.strictEqual(albumTrack.shape.kind, 'txt');
+});
+
+liveTest('lyrics.js live: Real track without lyrics (C418 - Sweden) — verify it resolves via stream', () => {
+  const { runScript } = require('../../harness/source_harness');
+  const { validateLyrics } = require('../../harness/validate_source_output');
+  const exists = runLive(runScript, 'stream.js', { id: 'c418.bandcamp.com/track/sweden' }, { pluginSlug: 'bandcamp-source', deadlineSec: 20 });
+  assert.strictEqual(exists.result.status, 'ok', 'no-lyrics track c418.bandcamp.com/track/sweden must exist');
+  const none = validated(validateLyrics('bandcamp-source', 'c418.bandcamp.com/track/sweden'), 'Lyrics');
+  assert.strictEqual(none.data, null);
+});
+
+liveTest('lyrics.js live: Made-up track URL -> error (HTTP 404), never null', () => {
+  const { runScript } = require('../../harness/source_harness');
+  const bogus = runLive(runScript, 'lyrics.js', { id: 'https://c418.bandcamp.com/track/does-not-exist-zzzz999' }, { pluginSlug: 'bandcamp-source', deadlineSec: 20 });
+  assert.strictEqual(bogus.result.status, 'scriptError', 'made-up Bandcamp track URL must return error');
+});
+
+test('artist lookup posts the requested band number', () => {
+  const { runScript } = require('../../harness/script_runner');
+  const { calls } = runScript('streaming/bandcamp-source', 'artist.js', { id: '42' },
+    () => ({ json: { name: 'River', results: [] } }));
+  assert.strictEqual(calls[0].options.method, 'POST');
+  assert.deepStrictEqual(JSON.parse(calls[0].options.body), { band_id: 42 });
+});
+
+test('no matches return an empty items page without sections', () => {
+  const { runScript } = require('../../harness/script_runner');
+  const { result } = runScript('streaming/bandcamp-source', 'search.js', { query: 'zzqx' },
+    () => ({ json: { results: [] } }));
+  assert.strictEqual(result.ok, true);
+  assert.deepStrictEqual(result.data.items, []);
+  assert.strictEqual(result.data.sections, undefined);
+});
+
+test('a song without lyrics returns null', () => {
+  const { runScript } = require('../../harness/script_runner');
+  const { result } = runScript('streaming/bandcamp-source', 'lyrics.js', { id: 'star.bandcamp.com/track/intro' },
+    () => ({ text: '<div data-tralbum="{&quot;current&quot;:{&quot;title&quot;:&quot;Intro&quot;}}"></div>' }));
+  assert.deepStrictEqual(result, { ok: true, data: null });
+});
+
+test('a failed fresh lookup cannot revive the previous stream', () => {
+  const { runScript } = require('../../harness/script_runner');
+  const sample = require('../../fixtures/bandcamp-source/contract.json').cases.find(c => c.script === 'music.stream' && !c.error);
+  const cacheStorage = require('../../../skills/hilody-plugin/scripts/run').createCacheStorage();
+  const play = (fresh, answer) => runScript('streaming/bandcamp-source', 'stream.js',
+    { ...sample.input, fresh }, answer, { globals: { cacheStorage } });
+  const replies = sample.fake.slice();
+  const first = play(false, () => {
+    const { status, body, headers } = replies.shift();
+    return { status, headers, text: typeof body === 'string' ? body : JSON.stringify(body) };
+  });
+  assert.strictEqual(first.result.ok, true);
+  const offline = () => ({ status: 500 });
+  assert.strictEqual(play(false, offline).calls.length, 0);
+  assert.strictEqual(play(true, offline).result.ok, false);
+  assert.strictEqual(play(false, offline).result.ok, false);
+});
+
+summary(passed => `\nAll ${passed} unit tests passed for Bandcamp!`);

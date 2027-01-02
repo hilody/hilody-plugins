@@ -57,13 +57,11 @@ const t = (name, f) => {
 
 t('plugin manifest structure, config, and icon constraints', () => {
   assert.strictEqual(manifest.metadata.apiVersion, 1);
-  assert.strictEqual(manifest.metadata.type, 'translate');
+  assert.strictEqual(manifest.metadata.usesAi, undefined);
   assert.strictEqual(manifest.metadata.name, 'MyMemory Translate');
-  assert.strictEqual(manifest.metadata.version, 4);
-  assert.deepStrictEqual(manifest.metadata.hosts, ['api.mymemory.translated.net', 'mymemory.translated.net']);
   assert.deepStrictEqual(manifest.metadata.languages, ['*']);
-  assert.strictEqual(manifest.metadata.author, 'Hilody Contributors');
-  assert.strictEqual(manifest.script.translate, 'translate.js');
+  assert.strictEqual(manifest.metadata.author, 'hilody');
+  assert.strictEqual(manifest.script['translate.lines'], 'translate.js');
 
   assert(Array.isArray(manifest.translate.languages));
   assert(manifest.translate.languages.includes('vi'));
@@ -318,6 +316,9 @@ t('quota exceeded responses map to kind: quota', () => {
     ),
   });
   assert.strictEqual(r3.result.kind, 'quota');
+  for (const { result } of [r1, r2, r3]) {
+    assert.strictEqual(result.error, 'MyMemory Translate quota exceeded');
+  }
 });
 
 t('an error inside a split half or a long line keeps its kind', () => {

@@ -1,0 +1,239 @@
+{
+  "cases": [
+    {
+      "script": "lyrics.search",
+      "input": {
+        "text": "T"
+      },
+      "fake": [
+        {
+          "url": "https://zingmp3.vn/",
+          "headers": {
+            "set-cookie": "zmp3_rqid=test"
+          },
+          "once": true
+        },
+        {
+          "url": "/api/v2/search?q=T&type=song",
+          "body": {
+            "err": 0,
+            "data": {
+              "items": [
+                {
+                  "encodeId": "0",
+                  "title": "T",
+                  "artistsNames": "A",
+                  "hasLyric": true,
+                  "thumbnailM": "https://photo-resize-zmp3.zmdcdn.me/w240_r1x1_jpeg/covers/9/8/album.jpg"
+                }
+              ]
+            }
+          },
+          "headers": {
+            "content-type": "application/json"
+          }
+        }
+      ]
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "abc"
+      },
+      "fake": [
+        {
+          "url": "https://zingmp3.vn/",
+          "headers": {
+            "set-cookie": "zmp3_rqid=test"
+          },
+          "once": true
+        },
+        {
+          "url": "/api/v2/lyric/get/lyric?id=abc",
+          "body": {
+            "err": 0,
+            "data": {
+              "sentences": [
+                {
+                  "words": [
+                    {
+                      "startTime": 1000,
+                      "endTime": 1400,
+                      "data": "mèo"
+                    },
+                    {
+                      "startTime": 1400,
+                      "endTime": 1400,
+                      "data": "xanh"
+                    },
+                    {
+                      "startTime": 1900,
+                      "endTime": 2300,
+                      "data": "nhảy dây"
+                    }
+                  ]
+                },
+                {
+                  "words": [
+                    {
+                      "startTime": 3050,
+                      "endTime": 3400,
+                      "data": "trời"
+                    },
+                    {
+                      "startTime": 3600,
+                      "endTime": 4000,
+                      "data": "tím"
+                    }
+                  ]
+                },
+                {
+                  "words": [
+                    {
+                      "startTime": 4960,
+                      "endTime": 5300,
+                      "data": "bánh"
+                    },
+                    {
+                      "startTime": 5300,
+                      "endTime": 5600,
+                      "data": "đa"
+                    }
+                  ]
+                },
+                {
+                  "words": [
+                    {
+                      "startTime": 8000,
+                      "endTime": 8300,
+                      "data": "la"
+                    },
+                    {
+                      "startTime": 8300,
+                      "endTime": 8800,
+                      "data": "la"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "headers": {
+            "content-type": "application/json"
+          }
+        }
+      ]
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "abc"
+      },
+      "fake": [
+        {
+          "url": "https://zingmp3.vn/",
+          "headers": {
+            "set-cookie": "zmp3_rqid=test"
+          },
+          "once": true
+        },
+        {
+          "url": "/api/v2/lyric/get/lyric?id=abc",
+          "status": 429
+        }
+      ],
+      "error": "rateLimited"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "abc"
+      },
+      "fake": [
+        {
+          "url": "https://zingmp3.vn/",
+          "headers": {
+            "set-cookie": "zmp3_rqid=test"
+          },
+          "once": true
+        },
+        {
+          "url": "/api/v2/lyric/get/lyric?id=abc",
+          "status": 500
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "abc"
+      },
+      "fake": [
+        {
+          "url": "https://zingmp3.vn/",
+          "headers": {
+            "set-cookie": "zmp3_rqid=test"
+          },
+          "once": true
+        },
+        {
+          "url": "/api/v2/lyric/get/lyric?id=abc",
+          "status": 200,
+          "body": "<html>maintenance</html>"
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "abc"
+      },
+      "fake": [
+        {
+          "url": "https://zingmp3.vn/",
+          "headers": {
+            "set-cookie": "zmp3_rqid=test"
+          },
+          "once": true
+        },
+        {
+          "url": "/api/v2/lyric/get/lyric?id=abc",
+          "body": {
+            "err": 0
+          },
+          "headers": {
+            "content-type": "application/json"
+          }
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.search",
+      "input": {
+        "text": "T"
+      },
+      "fake": [
+        {
+          "url": "https://zingmp3.vn/",
+          "headers": {
+            "set-cookie": "zmp3_rqid=test"
+          },
+          "once": true
+        },
+        {
+          "url": "/api/v2/search?q=T&type=song",
+          "body": {
+            "err": 0
+          },
+          "headers": {
+            "content-type": "application/json"
+          }
+        }
+      ],
+      "error": "invalidResponse"
+    }
+  ]
+}

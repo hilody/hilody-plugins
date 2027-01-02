@@ -35,12 +35,13 @@ function execute(input) {
     var artworkUrl = upgradeArtworkUrl(data.image || data.imageShare || "");
 
     var result = {
-        id: id,
-        title: title,
-        artist: artist,
-        artists: artist === "NhacCuaTui" ? [] : nctArtists(artist, data.listArtist, data.artistId),
-        artworkUrl: artworkUrl,
-        items: items,
+        info: {
+            title: title,
+            artist: artist,
+            artists: artist === "NhacCuaTui" ? [] : nctArtists(artist, data.listArtist, data.artistId),
+            artworkUrl: artworkUrl
+        },
+        tracks: items,
         next: null
     };
 

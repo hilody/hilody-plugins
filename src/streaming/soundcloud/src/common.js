@@ -2,10 +2,24 @@ var SC_API_BASE = "https://api-v2.soundcloud.com";
 var SC_WEB_BASE = "https://soundcloud.com";
 var FALLBACK_CLIENT_ID = "39AVoiZVrdvJEMFLH8T0c5WGshQaAPRJ";
 var CACHE_PREFIX = "sc:";
+var requestsLeft;
+var refreshedClient;
+
+function startRequests() {
+    requestsLeft = 10;
+    refreshedClient = false;
+}
+
+function scFetch(url, options) {
+    if (!requestsLeft) throw new Error("SoundCloud request budget exhausted");
+    requestsLeft--;
+    return fetch(url, options);
+}
 
 var ERROR_KIND = {
-    AUTH: "auth",               // Requires SoundCloud Go+ (policy: SNIP / snipped: true)
-    UNAVAILABLE: "unavailable", // Track removed, invalid ID, or geo-blocked (policy: BLOCK)
+    AUTH: "auth",
+    RESTRICTED: "restricted",
+    UNAVAILABLE: "unavailable",
     UNSUPPORTED: "unsupported", // Track does not allow streaming (streamable: false)
     NETWORK: "network",         // Network error, HTTP 5xx, or timeout
     INVALID_RESPONSE: "invalidResponse" // SoundCloud API response structure changed
@@ -23,26 +37,14 @@ function safeJsonParse(text) {
     }
 }
 
-function getStorage() {
-    if (typeof cacheStorage !== "undefined" && cacheStorage) {
-        return cacheStorage;
-    }
-    if (typeof localStorage !== "undefined" && localStorage) {
-        return localStorage;
-    }
-    return null;
-}
-
 function cacheGet(key) {
-    var store = getStorage();
-    if (!store) return null;
     try {
-        var raw = store.getItem(CACHE_PREFIX + key);
+        var raw = cacheStorage.getItem(CACHE_PREFIX + key);
         if (!raw) return null;
         var entry = safeJsonParse(raw);
         if (!entry || !entry.e || entry.e < Date.now()) {
             try {
-                store.removeItem(CACHE_PREFIX + key);
+                cacheStorage.removeItem(CACHE_PREFIX + key);
             } catch (ignored) {}
             return null;
         }
@@ -53,22 +55,18 @@ function cacheGet(key) {
 }
 
 function cacheSet(key, value, ttlMs) {
-    var store = getStorage();
-    if (!store) return;
     try {
         var entry = {
             e: Date.now() + (ttlMs || 60000),
             v: value
         };
-        store.setItem(CACHE_PREFIX + key, JSON.stringify(entry));
+        cacheStorage.setItem(CACHE_PREFIX + key, JSON.stringify(entry));
     } catch (e) {}
 }
 
 function cacheRemove(key) {
-    var store = getStorage();
-    if (!store) return;
     try {
-        store.removeItem(CACHE_PREFIX + key);
+        cacheStorage.removeItem(CACHE_PREFIX + key);
     } catch (e) {}
 }
 
@@ -108,8 +106,9 @@ function timeLeft(until) {
 }
 
 function scrapeClientIdFromWeb(until) {
+    if (requestsLeft < 3) return null; // home, one asset and API retry
     try {
-        var rsp = fetch(SC_WEB_BASE, {
+        var rsp = scFetch(SC_WEB_BASE, {
             timeout: timeLeft(until),
             headers: {
                 "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
@@ -124,8 +123,8 @@ function scrapeClientIdFromWeb(until) {
             urls.push(m[0]);
         }
         // Inspect in reverse order (app/vendor scripts containing client_id are near the end)
-        for (var i = urls.length - 1; i >= 0 && i >= urls.length - 4; i--) {
-            var jsRsp = fetch(urls[i], {
+        for (var i = urls.length - 1; i >= 0 && i >= urls.length - 4 && requestsLeft > 1; i--) {
+            var jsRsp = scFetch(urls[i], {
                 timeout: timeLeft(until),
                 headers: {
                     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
@@ -155,12 +154,24 @@ function rememberedClientId(forceFresh) {
 
     // 2. Check storage cache
     if (!forceFresh) {
-        var cached = cacheGet("client_id");
+        var entry = safeJsonParse(localStorage.getItem("sc:client_id"));
+        var cached = entry && entry.e > Date.now() && entry.v;
         if (cached && typeof cached === "string" && cached.length === 32) {
             return cached;
         }
     }
     return "";
+}
+
+function saveClientId(id) {
+    var entry = JSON.stringify({ e: Date.now() + 24 * 60 * 60 * 1000, v: id });
+    try {
+        localStorage.setItem("sc:client_id", entry);
+    } catch (e) {
+        if (e.name !== "QuotaExceededError") throw e;
+        localStorage.clear();
+        localStorage.setItem("sc:client_id", entry);
+    }
 }
 
 function getClientId(forceFresh, until) {
@@ -171,7 +182,7 @@ function getClientId(forceFresh, until) {
     if (forceFresh) {
         var scraped = scrapeClientIdFromWeb(until);
         if (scraped) {
-            cacheSet("client_id", scraped, 24 * 60 * 60 * 1000); // 24 hours
+            saveClientId(scraped);
             return scraped;
         }
     }
@@ -196,20 +207,22 @@ function fetchWithAuth(url, options, trackAuth) {
         authedUrl += "&track_authorization=" + encodeURIComponent(trackAuth);
     }
 
-    var rsp = fetch(authedUrl, options);
+    var rsp = scFetch(authedUrl, options);
     // If 401 Unauthorized, client_id likely expired -> scrape fresh and retry once
     if (rsp.status === 401) {
-        cacheRemove("client_id");
+        if (refreshedClient || !requestsLeft) return rsp;
+        refreshedClient = true;
+        localStorage.removeItem("sc:client_id");
         clientId = getClientId(true, until);
         var retryUrl = url + delimiter + "client_id=" + encodeURIComponent(clientId);
         if (trackAuth) {
             retryUrl += "&track_authorization=" + encodeURIComponent(trackAuth);
         }
         if (until) options.timeout = timeLeft(until);
-        rsp = fetch(retryUrl, options);
+        rsp = scFetch(retryUrl, options);
     }
     // The built-in id has worked: remember it, as a scraped one already is.
-    if (rsp.ok && clientId === FALLBACK_CLIENT_ID) cacheSet("client_id", clientId, 24 * 60 * 60 * 1000);
+    if (rsp.ok && clientId === FALLBACK_CLIENT_ID) saveClientId(clientId);
     return rsp;
 }
 
@@ -231,13 +244,21 @@ function isPlayableTrack(track) {
 // stubs in batches of 50 so every card has a title and a duration.
 function hydrateTrackStubs(rawTracks) {
     var stubIds = [];
+    var positions = [];
     for (var i = 0; i < rawTracks.length; i++) {
         var t = rawTracks[i];
-        if (t && t.id && !t.title && isPlayableTrack(t)) stubIds.push(String(t.id));
+        if (t && t.id && !t.title && isPlayableTrack(t)) {
+            positions.push(i);
+            stubIds.push(String(t.id));
+        }
     }
     if (!stubIds.length) return rawTracks;
     var full = {};
     for (var start = 0; start < stubIds.length; start += 50) {
+        if (!requestsLeft) {
+            rawTracks = rawTracks.slice(0, positions[start]);
+            break;
+        }
         var batch = stubIds.slice(start, start + 50);
         var rsp = fetchWithAuth(SC_API_BASE + "/tracks?ids=" + batch.join(","));
         var list = rsp && rsp.ok ? safeJsonParse(rsp.text()) : null;
@@ -281,7 +302,7 @@ function parseTrackCard(track) {
         kind: "track",
         id: id,
         title: title,
-        artists: artist ? [{ id: userId, title: artist }] : [],
+        artists: artist ? [userId ? { id: userId, title: artist } : { title: artist }] : [],
         artworkUrl: artworkUrl,
         webUrl: webUrl
     };
@@ -365,7 +386,7 @@ function followersText(n) {
 // The collection of a good answer, or { failure }: a failed load is not an empty list.
 function scList(rsp) {
     if (!rsp.ok) {
-        return { failure: Response.error("SoundCloud HTTP " + rsp.status, { kind: ERROR_KIND.NETWORK }) };
+        return { failure: Response.error("SoundCloud HTTP " + rsp.status, { kind: rsp.status === 401 ? ERROR_KIND.AUTH : ERROR_KIND.NETWORK }) };
     }
     var json = safeJsonParse(rsp.text());
     if (!json || !Array.isArray(json.collection)) {

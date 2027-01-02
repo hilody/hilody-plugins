@@ -1,47 +1,24 @@
 {
   "metadata": {
     "name": "Podcasts",
-    "author": "Hilody Contributors",
-    "version": 8,
+    "author": "hilody",
+    "version": 9,
     "apiVersion": 1,
-    "type": "streaming",
-    "description": "Global & Vietnamese podcasts powered by Apple Podcasts directory. Browse top charts, genres, search shows and episodes, and stream audio directly. Episodes on servers it may not reach are left out.",
+    "description": "Global & Vietnamese podcasts powered by Apple Podcasts directory. Browse top charts, genres, search shows and episodes, and stream audio directly.",
     "webPage": "https://podcasts.apple.com/",
-    "hosts": [
-      "itunes.apple.com",
-      "*.mzstatic.com",
-      "anchor.fm",
-      "*.podtrac.com",
-      "pdst.fm",
-      "mgln.ai",
-      "traffic.megaphone.fm",
-      "pscrb.fm",
-      "prfx.byspotify.com",
-      "podtrac.com",
-      "rss.art19.com",
-      "tracking.swap.fm",
-      "feeds.soundcloud.com",
-      "sphinx.acast.com",
-      "jt.ximalaya.com",
-      "audio.vnecdn.net",
-      "clrtpod.com",
-      "pdrl.fm",
-      "media.blubrry.com",
-      "c10.patreonusercontent.com"
-    ],
     "regexp": "^https?:\\/\\/podcasts\\.apple\\.com\\/.*\\/id\\d+",
     "languages": [
       "*"
     ]
   },
   "script": {
-    "home": "home.js",
+    "music.home": "home.js",
     "tab": "tab.js",
-    "genre": "genre.js",
-    "search": "search.js",
-    "album": "album.js",
-    "stream": "stream.js",
-    "resolve": "resolve.js"
+    "music.genre": "genre.js",
+    "music.search": "search.js",
+    "music.album": "album.js",
+    "music.stream": "stream.js",
+    "music.link": "resolve.js"
   },
   "config": {
     "country": {

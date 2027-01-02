@@ -4,7 +4,7 @@
  * whether the app would accept what it returned.
  *
  *   node run.js <plugin folder> <script> [input JSON] [--config file.json]
- *               [--fake replies.json] [--json]
+ *               [--fake replies.json] [--expect <error kind>] [--json]
  *
  * <script> is a key of "script" in plugin.json. --config holds the settings as
  * the user would save them, e.g. {"apiKey": "k"}. --fake answers fetch from a
@@ -14,19 +14,22 @@
  * The first entry whose "url" is part of the requested URL answers; an entry
  * with "once" answers a single time.
  *
- * Exit code: 0 the app accepts the answer (a Response.error is an answer),
- * 1 it does not, 2 wrong usage, 3 the plugin needs something this tool cannot
- * do like the app (Html, crypto.js).
+ * Exit code: 0 the app takes the whole answer. 1 it does not: the run is
+ * refused, something is dropped, the script returns a Response.error (unless
+ * --expect names its kind), or the answer to a --fake run is empty. 2 wrong
+ * usage. 3 the plugin needs something this tool cannot do like the app (Html,
+ * crypto.js).
  *
  * Node is not QuickJS: run only plugins you trust. No packages, Node 20+.
  */
 'use strict';
 
 const fs = require('fs');
+const path = require('path');
 const vm = require('vm');
 const { execFileSync } = require('child_process');
 const {
-  readPackage, valueFits, networkUrl, mediaUrl, localHost, cleanText, Refused,
+  readPackage, valueFits, networkUrl, mediaUrl, localHost, cleanText, Refused, MAX_ID, MAX_LINK, MAX_DURATION_MS,
 } = require('./check.js');
 
 const MIB = 1024 * 1024;
@@ -37,6 +40,8 @@ const MAX_PAIRS_BYTES = 256 * 1024;
 const MAX_RESPONSE = 4 * MIB;
 const MAX_OUTPUT = 2 * MIB;
 const STORAGE_QUOTA = 64 * 1024;
+const CACHE_QUOTA = 1024 * 1024;
+const ERROR_KINDS = ['rateLimited', 'invalidResponse', 'server', 'auth', 'quota', 'unavailable', 'network', 'unsupported', 'restricted', 'live'];
 const FORBIDDEN_HEADERS = /^(accept-encoding|host|connection|content-length|transfer-encoding|te|upgrade|keep-alive|trailer|expect|proxy-.*)$/;
 const PLAYABLE = [
   'audio/mpeg', 'audio/mp3', 'audio/mp4', 'audio/x-m4a', 'video/mp4', 'audio/webm', 'video/webm',
@@ -44,7 +49,53 @@ const PLAYABLE = [
   'application/vnd.apple.mpegurl', 'application/x-mpegurl', 'audio/mpegurl', 'audio/x-mpegurl',
 ];
 const CHAT_CODES = ['key', 'quota', 'rate_limit', 'config', 'bad_request', 'model_not_found', 'context_length', 'too_large', 'blocked', 'empty', 'server'];
-const FIXED_SCRIPTS = ['search', 'stream', 'autocomplete', 'lyrics', 'home', 'genre', 'album', 'playlist', 'artist', 'related', 'resolve'];
+
+// ---------------------------------------------------------------- the cache
+
+/** The app's cacheStorage: when full it forgets what was written longest ago. */
+function createCacheStorage(initial = {}, quota = CACHE_QUOTA) {
+  const entries = new Map();
+  let used = 0;
+  const size = (k, v) => Buffer.byteLength(k) + Buffer.byteLength(v);
+  const remove = (k) => {
+    if (!entries.has(k)) return;
+    used -= size(k, entries.get(k));
+    entries.delete(k);
+  };
+  const cache = {
+    getItem: (key) => (entries.has(String(key)) ? entries.get(String(key)) : null),
+    setItem: (key, value) => {
+      const k = String(key);
+      const v = String(value);
+      if (size(k, v) > quota) {
+        throw Object.assign(new Error('the item is larger than cacheStorage'), { name: 'QuotaExceededError' });
+      }
+      remove(k);
+      entries.set(k, v);
+      used += size(k, v);
+      while (used > quota) remove(entries.keys().next().value);
+    },
+    removeItem: (key) => remove(String(key)),
+    clear: () => {
+      entries.clear();
+      used = 0;
+    },
+    bytes: () => used,
+    snapshot: () => Object.fromEntries(entries),
+  };
+  for (const [k, v] of Object.entries(initial)) cache.setItem(k, v);
+  return cache;
+}
+
+/** The app gives cacheStorage to no package that still has the old script names. */
+function hasCacheStorage(pluginDir) {
+  try {
+    const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'), 'utf8'));
+    return Object.keys(manifest.script || {}).some((key) => key.includes('.'));
+  } catch (e) {
+    return false;
+  }
+}
 
 // ------------------------------------------------------------- the network
 
@@ -140,6 +191,7 @@ function makeFetch(host) {
       return fail('BlockedHostError');
     }
     host.requests.push({ method, url: parsed.href, headers, body });
+    if (PRINTED_OBJECT.test(`${parsed.href} ${JSON.stringify(headers)} ${body}`)) host.objectSent = parsed.href;
     const left = Math.max(1, host.deadline - Date.now());
     const timeout = options.timeout >= 1 ? Math.min(Math.trunc(options.timeout), left) : left;
     let reply;
@@ -173,6 +225,9 @@ function makeFetch(host) {
     return { id, status: reply.status, url: parsed.href, headers: reply.headers, stream: options.stream && host.kind === 'ai-chat' };
   };
 }
+
+// An object put into a text: the script took its input for a string.
+const PRINTED_OBJECT = /\[object(?: |%20|\+)Object\]|%5Bobject(?:%20|\+)Object%5D/i;
 
 // Printed after every run: where this tool is kinder than the app.
 const NOT_CHECKED = `not checked here:
@@ -280,6 +335,12 @@ const PRELUDE = `(function (n, streaming) {
     removeItem: function (key) { call(n.storage('remove', String(key), '')); },
     clear: function () { call(n.storage('clear', '', '')); }
   }));
+  define('cacheStorage', Object.freeze({
+    getItem: function (key) { return call(n.cache('get', String(key), '')); },
+    setItem: function (key, value) { call(n.cache('set', String(key), String(value))); },
+    removeItem: function (key) { call(n.cache('remove', String(key), '')); },
+    clear: function () { call(n.cache('clear', '', '')); }
+  }));
   define('Html', Object.freeze({ parse: function () { throw new Error(n.cannot('Html.parse (CSS selectors)')); } }));
   if (streaming) {
     define('emit', function emit(value) {
@@ -301,13 +362,14 @@ const PRELUDE = `(function (n, streaming) {
 
   var made = new WeakSet();
   function brand(o) { Object.freeze(o); made.add(o); return o; }
-  var kinds = ['rateLimited', 'invalidResponse', 'server', 'auth', 'quota', 'unavailable', 'network', 'unsupported'];
+  var kinds = ${JSON.stringify(ERROR_KINDS)};
   Object.defineProperty(globalThis, 'Response', { value: Object.freeze({
     success: function (data) { return brand({ ok: true, data: data }); },
     error: function (message, options) {
       var o = options !== null && typeof options === 'object' ? options : {};
       var r = o.retryAfterSec;
       return brand({ ok: false, message: String(message), kind: kinds.indexOf(o.kind) >= 0 ? o.kind : 'server',
+        unknownKind: o.kind !== undefined && kinds.indexOf(o.kind) < 0 ? String(o.kind).slice(0, 40) : null,
         retryAfterSec: typeof r === 'number' && isFinite(r) && r >= 0 ? Math.min(Math.floor(r), 4294967295) : null });
     }
   }) });
@@ -319,17 +381,17 @@ const PRELUDE = `(function (n, streaming) {
       var data = stringify(out.data);
       return stringify({ ok: true, json: data === undefined ? 'null' : data });
     }
-    return stringify({ ok: false, message: out.message.slice(0, 1000), kind: out.kind, retryAfterSec: out.retryAfterSec });
+    return stringify({ ok: false, message: out.message.slice(0, 1000), kind: out.kind, retryAfterSec: out.retryAfterSec, unknownKind: out.unknownKind });
   });
 })`;
 
 function wallTime(manifest, key) {
-  const block = key === 'romanize' ? manifest.root.romanize : manifest.root.translate;
+  const block = key === 'romanize.lines' ? manifest.root.romanize : manifest.root.translate;
   switch (manifest.kind) {
     case 'lyrics': return 30900;
     case 'metadata': return 30000;
     case 'ai-chat': return 300000;
-    case 'streaming': return key === 'autocomplete' ? 5900 : 20900;
+    case 'streaming': return key === 'music.suggest' ? 5900 : 20900;
     default: return Math.min(90000, ((block && block.timeoutSec) || 15) * 1000 + 900);
   }
 }
@@ -380,15 +442,43 @@ function webLink(value, max) {
   return networkUrl(value);
 }
 
+/** An id is handed back to the plugin untouched: it is checked, never trimmed. */
+const badId = (id) => typeof id !== 'string' || !within(id, 1, MAX_ID) || /\p{Cc}/u.test(id) || id === '.' || id === '..'
+  || id.includes('://') || id.startsWith('//') || !id.isWellFormed();
+
 /** Why the app drops this card, or null. */
 function cardProblem(card) {
   if (!isObject(card)) return 'a card must be an object';
   if (isSet(card.kind) && !['track', 'album', 'playlist', 'artist'].includes(card.kind)) return `unknown kind "${card.kind}"`;
-  const id = card.id;
-  if (typeof id !== 'string' || !within(id, 1, 200) || /\p{Cc}/u.test(id) || id === '.' || id === '..'
-    || id.includes('://') || id.startsWith('//') || !id.isWellFormed()) return 'bad "id" (1 to 200 characters, not a URL)';
+  if (badId(card.id)) return `bad "id" (1 to ${MAX_ID} characters, not a URL)`;
   if (!within(clean(card.title), 1, 300)) return '"title" must be 1 to 300 characters';
   return null;
+}
+
+// The shapes of the old contract. The repository's page validator refuses them
+// with these same functions.
+
+/** One album, as {id?, title}. */
+function albumShapeProblem(card) {
+  if (card.albums !== undefined) return '"albums" is gone, send "album": {"id"?, "title"}';
+  return isSet(card.album) && !isObject(card.album) ? '"album" must be {"id"?, "title"}' : null;
+}
+
+const pageShapeProblem = (data) => (isSet(data.sections) && isSet(data.items) ? 'a page sends "sections" or "items", not both' : null);
+
+const moreShapeProblem = (more) => (isObject(more) && more.filter !== undefined ? '"more.filter" is gone, give the search filter a "kind"' : null);
+
+// What a detail answer carried at the top before its header moved into "info".
+const OLD_DETAIL_KEYS = ['kind', 'id', 'title', 'subtitle', 'artist', 'artists', 'artworkUrl', 'webUrl', 'description', 'year', 'trackCount', 'items'];
+
+/** Why an `album`, `playlist` or `artist` answer has not the shape {info, tracks?, sections?, next?}. */
+function detailShapeProblem(data, input) {
+  const old = OLD_DETAIL_KEYS.filter((key) => data[key] !== undefined);
+  if (old.length) return `the answer is {info, tracks?, sections?, next?}: move or remove "${old.join('", "')}"`;
+  if (input && isSet(input.next)) return data.info === undefined ? null : 'a later page sends no "info"';
+  if (!isObject(data.info)) return '"info" must be an object on the first page';
+  if (data.info.kind !== undefined || data.info.id !== undefined) return '"info" has no "kind" or "id"';
+  return within(clean(data.info.title), 1, 300) ? null : '"info.title" (1 to 300) is required on the first page';
 }
 
 /** Notes the optional fields the app reads as absent. */
@@ -397,12 +487,27 @@ function cardFields(card, where, host, out) {
   for (const [name, max] of [['subtitle', 300], ['artist', 200]]) {
     if (isSet(card[name]) && (typeof card[name] !== 'string' || runes(clean(card[name])) > max)) drop(`"${name}" is ignored (not a string of at most ${max})`);
   }
-  if (isSet(card.durationMs) && !isWhole(card.durationMs, 1, 86400000)) drop('"durationMs" is ignored (whole milliseconds, 24 h at most)');
+  const album = albumShapeProblem(card);
+  if (album) out.refused.push(`${where}: ${album}`);
+  else if (isSet(card.album) && !within(clean(card.album.title), 1, 300)) drop('"album" is ignored ("title" must be 1 to 300 characters)');
+  else if (isSet(card.album?.id) && badId(card.album.id)) drop(`"album.id" is ignored (a string of 1 to ${MAX_ID} characters, not a URL)`);
+  if (isSet(card.artists)) {
+    if (!Array.isArray(card.artists)) drop('"artists" is ignored (a list of {title, id?})');
+    else {
+      if (card.artists.length > 10) drop('"artists": only 10 are kept');
+      card.artists.slice(0, 10).forEach((a, i) => {
+        if (!isObject(a) || !within(clean(a.title), 1, 200)) drop(`"artists" #${i + 1} is ignored ("title" must be 1 to 200 characters)`);
+        else if (isSet(a.id) && badId(a.id)) drop(`"artists" #${i + 1}: "id" is ignored (a string, not a URL)`);
+      });
+    }
+  }
+  if (isSet(card.plays) && !isWhole(card.plays, 0, 10000000000000)) drop('"plays" is ignored (a whole number from 0)');
+  if (isSet(card.durationMs) && !isWhole(card.durationMs, 1, MAX_DURATION_MS)) drop('"durationMs" is ignored (whole milliseconds, 24 h at most)');
   for (const name of ['artworkUrl', 'webUrl']) {
     if (!isSet(card[name]) || card[name] === '') continue;
     if (name === 'artworkUrl') {
       if (!mediaUrl(card[name], true)) drop('"artworkUrl" is ignored (printable ASCII, no user info, http only locally)');
-    } else if (!webLink(card[name], 2000)) drop('"webUrl" is ignored (https, no port, printable ASCII)');
+    } else if (!webLink(card[name], MAX_LINK)) drop('"webUrl" is ignored (https, no port, printable ASCII)');
   }
 }
 
@@ -415,7 +520,8 @@ function scriptRef(manifest, name) {
     if (keys.length !== 1) return false;
     [key] = keys;
   }
-  return !FIXED_SCRIPTS.includes(key) && !FIXED_SCRIPTS.some((k) => scripts[k] === scripts[key]);
+  // Names with a dot are the app's, and so are their files.
+  return !Object.keys(scripts).some((k) => k.includes('.') && scripts[k] === scripts[key]);
 }
 
 /** A `{script, input?}` call the app can run. */
@@ -448,6 +554,12 @@ function checkSections(sections, ctx, lazy) {
   sections.slice(0, 20).forEach((section, i) => {
     const where = `section #${i + 1}`;
     if (!isObject(section)) return ctx.out.dropped.push(`${where}: not an object`);
+    if (isSet(section.more)) {
+      const old = moreShapeProblem(section.more);
+      if (old) ctx.out.refused.push(`${where}: ${old}`);
+      else if (!lazy) ctx.out.dropped.push(`${where}: the app reads no "more" on music.search`);
+      else if (!isObject(section.more) || !isCall(ctx.manifest, section.more)) ctx.out.dropped.push(`${where}: "more" needs a "script" of your own and a string "input"`);
+    }
     if (!Array.isArray(section.items)) {
       if (lazy && isCall(ctx.manifest, section)) kept++;
       else ctx.out.dropped.push(`${where}: no "items"${lazy ? ' and no usable "script" with a string "input"' : ''}`);
@@ -479,6 +591,7 @@ function checkPage(data, ctx, search) {
   for (const name of ['sections', 'items']) {
     if (isSet(data[name]) && !Array.isArray(data[name])) return out.refused.push(`"${name}" must be an array`);
   }
+  if (pageShapeProblem(data)) return out.refused.push(pageShapeProblem(data));
   const sections = data.sections && data.sections.length;
   if (!sections && !data.items) return out.refused.push('a page needs non-empty "sections" or an "items" array');
   if (!checkNext(data, ctx)) return undefined;
@@ -487,6 +600,7 @@ function checkPage(data, ctx, search) {
   if (search && Array.isArray(data.filters)) {
     data.filters.forEach((f, i) => {
       if (i >= 20 || !isObject(f) || !within(clean(f.title), 1, 50) || !isToken(f.input)) out.dropped.push(`filter #${i + 1}: needs "title" (1-50) and "input"; 20 at most`);
+      else if (isSet(f.kind) && !['track', 'album', 'artist', 'playlist'].includes(f.kind)) out.dropped.push(`filter #${i + 1}: unknown "kind" is ignored`);
     });
   }
   return undefined;
@@ -530,7 +644,7 @@ function checkLyricsSearch(data, ctx) {
     }
     const id = item.id;
     let problem = null;
-    if (typeof id !== 'string' || !id.trim() || runes(id) > 256 || /[\x00-\x1f\x7f]/.test(id)) problem = '"id" must be a string of 1 to 256 characters';
+    if (typeof id !== 'string' || !id.trim() || runes(id) > MAX_ID || /[\x00-\x1f\x7f]/.test(id)) problem = `"id" must be a string of 1 to ${MAX_ID} characters`;
     else if (!within(label(item.title), 1, 512)) problem = '"title" must be 1 to 512 characters';
     else if (!within(label(item.artist), 1, 512)) problem = '"artist" must be 1 to 512 characters';
     else if (isSet(item.album) && typeof item.album !== 'string') problem = '"album" must be a string';
@@ -538,7 +652,13 @@ function checkLyricsSearch(data, ctx) {
     else if (isSet(item.lyrics) && (typeof item.lyrics !== 'string' || Buffer.byteLength(item.lyrics) > MIB)) problem = '"lyrics" must be a string of at most 1 MiB';
     else if (seen.has(id)) problem = '"id" repeats an earlier result';
     if (problem) drop(problem);
-    else seen.add(id);
+    else {
+      seen.add(id);
+      if (item.durationMs > MAX_DURATION_MS) drop('"durationMs" is ignored (24 h at most)');
+      if (isSet(item.artworkUrl) && item.artworkUrl !== '' && !mediaUrl(item.artworkUrl, true)) {
+        drop('"artworkUrl" is ignored (printable ASCII, no user info, http only locally)');
+      }
+    }
   }
   if (!data.length) ctx.empty = true;
   else if (!seen.size) out.refused.push('no result is valid');
@@ -599,18 +719,27 @@ function checkRomanize(data, ctx) {
   out.notes.push('romanize: only the shape is checked here, the app also checks letters, digits and ruby');
 }
 
+/** The optional fields of a detail header; the app reads a wrong one as absent. */
+function checkHeader(info, ctx) {
+  const drop = (why) => ctx.out.dropped.push(`info: ${why}`);
+  cardFields(info, 'info', ctx.host, ctx.out);
+  if (isSet(info.year) && !isWhole(info.year, 1000, 9999)) drop('"year" is ignored (a whole number)');
+  if (isSet(info.trackCount) && !isWhole(info.trackCount, 0, 1000000)) drop('"trackCount" is ignored (a whole number from 0)');
+  if (isSet(info.description) && (typeof info.description !== 'string' || runes(info.description) > 5000)) {
+    drop('"description" is ignored or cut (a string of at most 5000 characters)');
+  }
+}
+
 function checkDetail(data, ctx) {
   const { out, input } = ctx;
-  if (!isObject(data)) return void out.refused.push('the output must be an object');
-  const first = !(input && isSet(input.next));
-  if (first) {
-    if (isSet(data.info) && !isObject(data.info)) return void out.refused.push('"info" must be an object');
-    if (!within(clean((data.info || data).title), 1, 300)) return void out.refused.push('"title" (1 to 300) is required on the first page');
-  }
-  const tracks = isSet(data.tracks) ? data.tracks : data.items;
+  if (!isObject(data)) return void out.refused.push('the output must be an object {info, tracks?, sections?, next?}');
+  const problem = detailShapeProblem(data, input);
+  if (problem) return void out.refused.push(problem);
+  const { tracks } = data;
   if (isSet(tracks) && !Array.isArray(tracks)) return void out.refused.push('"tracks" must be an array');
   if (isSet(data.sections) && !Array.isArray(data.sections)) return void out.refused.push('"sections" must be an array');
   if (!checkNext(data, ctx)) return;
+  if (isObject(data.info) && !isSet(input?.next)) checkHeader(data.info, ctx);
   const kept = tracks ? checkList(tracks, 'tracks', ctx, { max: 500, tracksOnly: true }) : 0;
   const sections = data.sections ? checkSections(data.sections, ctx, true) : 0;
   if (!kept && !sections) ctx.empty = true;
@@ -618,8 +747,7 @@ function checkDetail(data, ctx) {
 
 function checkHome(data, ctx) {
   const { out, manifest } = ctx;
-  if (isObject(data)) return void checkPage(data, ctx, false);
-  if (!Array.isArray(data)) return void out.refused.push('home output must be an object or an array');
+  if (!Array.isArray(data)) return void out.refused.push('home output must be an array of tabs: send one page as one tab');
   let good = 0;
   data.forEach((tab, i) => {
     if (good < 20 && isObject(tab) && within(clean(tab.title), 1, 50) && isCall(manifest, tab)) good++;
@@ -709,8 +837,8 @@ function checkSongs(data, ctx, json) {
     const drop = (why) => out.dropped.push(`${where}: ${why}`);
     if (!isObject(song)) {
       drop('not an object');
-    } else if (typeof song.id !== 'string' || !within(song.id, 1, 256) || /[\p{Cc}\p{Cf}\u2028\u2029]/u.test(song.id) || !song.id.isWellFormed()) {
-      drop('"id" must be 1 to 256 visible characters');
+    } else if (typeof song.id !== 'string' || !within(song.id, 1, MAX_ID) || /[\p{Cc}\p{Cf}\u2028\u2029]/u.test(song.id) || !song.id.isWellFormed()) {
+      drop(`"id" must be 1 to ${MAX_ID} visible characters`);
     } else if (!within(text(song.title), 1, 300) || !names(song.artists)) {
       drop('needs "title" and 1 to 20 "artists" of 1 to 300 characters');
     } else if (tooLong(text(song.title), song.artists)) {
@@ -733,10 +861,10 @@ function checkSongs(data, ctx, json) {
 /** The parts of a kept candidate the app drops one by one. */
 function songExtras(song, where, host, out, { text, names, tooLong }) {
   const drop = (why) => out.dropped.push(`${where}: ${why}`);
-  if (isSet(song.durationMs) && !isWhole(song.durationMs, 1, 86399999)) drop('"durationMs" is ignored');
+  if (isSet(song.durationMs) && !isWhole(song.durationMs, 1, MAX_DURATION_MS)) drop('"durationMs" is ignored');
   const picture = (url, name) => {
     if (!isSet(url)) return;
-    if (typeof url !== 'string' || url.length > 2048 || networkUrl(url)?.protocol !== 'https:') {
+    if (typeof url !== 'string' || url.length > MAX_LINK || networkUrl(url)?.protocol !== 'https:') {
       drop(name + ' is not shown (https without user info required)');
     }
   };
@@ -783,34 +911,37 @@ function checkChat(data, ctx) {
 }
 
 function validate(manifest, key, ctx, data, json) {
-  const kind = manifest.kind;
-  if (kind === 'ai-chat') return checkChat(data, ctx);
-  if (kind === 'metadata') return checkSongs(data, ctx, json);
-  if (kind === 'translate' || kind === 'ai-translate') return key === 'romanize' ? checkRomanize(data, ctx) : checkTranslate(data, ctx);
-  if (key === 'lyrics') return checkLyrics(data, ctx);
-  if (kind === 'lyrics') return key === 'search' ? checkLyricsSearch(data, ctx) : undefined;
   const readers = {
-    search: () => checkPage(data, ctx, true),
-    stream: () => checkStream(data, ctx),
-    autocomplete: () => checkSuggestions(data, ctx),
-    home: () => checkHome(data, ctx),
-    genre: () => checkGenre(data, ctx),
-    album: () => checkDetail(data, ctx),
-    playlist: () => checkDetail(data, ctx),
-    artist: () => checkDetail(data, ctx),
-    resolve: () => {
+    'chat.reply': () => checkChat(data, ctx),
+    'info.search': () => checkSongs(data, ctx, json),
+    'translate.lines': () => checkTranslate(data, ctx),
+    'romanize.lines': () => checkRomanize(data, ctx),
+    'lyrics.search': () => checkLyricsSearch(data, ctx),
+    'lyrics.get': () => checkLyrics(data, ctx),
+    'music.lyrics': () => checkLyrics(data, ctx),
+    'music.search': () => checkPage(data, ctx, true),
+    'music.stream': () => checkStream(data, ctx),
+    'music.suggest': () => checkSuggestions(data, ctx),
+    'music.home': () => checkHome(data, ctx),
+    'music.genre': () => checkGenre(data, ctx),
+    'music.album': () => checkDetail(data, ctx),
+    'music.playlist': () => checkDetail(data, ctx),
+    'music.artist': () => checkDetail(data, ctx),
+    'music.link': () => {
       const problem = cardProblem(data);
-      if (problem) ctx.out.refused.push(`resolve: ${problem}`);
-      else cardFields(data, 'resolve', ctx.host, ctx.out);
+      if (problem) ctx.out.refused.push(`music.link: ${problem}`);
+      else cardFields(data, 'music.link', ctx.host, ctx.out);
     },
   };
-  return (readers[key] || (() => checkPage(data, ctx, false)))();
+  // A source's own scripts and "music.related" answer with a page.
+  if (readers[key]) return readers[key]();
+  return manifest.kind === 'streaming' ? checkPage(data, ctx, false) : undefined;
 }
 
 // --------------------------------------------------------------------- run
 
-function run(target, key, input, { config = {}, fake = null } = {}) {
-  const out = { outcome: 'failed', refused: [], dropped: [], notes: [], logs: [], emits: [], requests: [] };
+function run(target, key, input, { config = {}, fake = null, libs = {} } = {}) {
+  const out = { outcome: 'failed', empty: false, refused: [], dropped: [], notes: [], logs: [], emits: [], requests: [] };
   let pkg;
   try {
     pkg = readPackage(target);
@@ -825,6 +956,10 @@ function run(target, key, input, { config = {}, fake = null } = {}) {
   const entry = manifest.scripts[key];
   if (!entry) {
     out.refused.push(`plugin.json has no script "${key}" (it has: ${Object.keys(manifest.scripts).join(', ')})`);
+    return out;
+  }
+  if ((key === 'lyrics.get' || key === 'music.lyrics') && !(isObject(input) && typeof input.id === 'string')) {
+    out.refused.push(`the app calls "${key}" with {"id": "…"}`);
     return out;
   }
   const { values, missing } = settings(manifest, config, out.notes);
@@ -845,6 +980,7 @@ function run(target, key, input, { config = {}, fake = null } = {}) {
   const value = (v) => JSON.stringify({ value: v === undefined ? null : v });
   const thrown = (name, message) => JSON.stringify({ throws: name, message });
   const storage = new Map();
+  const cache = createCacheStorage();
   const loaded = new Set([entry]);
   let emitted = 0;
   const evaluate = (code, filename) => new vm.Script(code, { filename }).runInContext(context, {
@@ -890,6 +1026,10 @@ function run(target, key, input, { config = {}, fake = null } = {}) {
     },
     // A nested evaluation: an error of the loaded file reaches the caller.
     load: (name) => {
+      if (name === 'crypto.js' && libs['crypto.js']) {
+        new vm.Script(libs['crypto.js'], { filename: name }).runInContext(context);
+        return;
+      }
       if (name === 'crypto.js') {
         cannot.add('load("crypto.js") (the CryptoJS bundled in the app)');
         throw new Error('crypto.js is not available in run.js');
@@ -916,6 +1056,19 @@ function run(target, key, input, { config = {}, fake = null } = {}) {
       }
       return value(null);
     },
+    cache: (action, name, text) => {
+      if (action === 'get') return value(cache.getItem(name));
+      if (action === 'remove') cache.removeItem(name);
+      if (action === 'clear') cache.clear();
+      if (action === 'set') {
+        try {
+          cache.setItem(name, text);
+        } catch (e) {
+          return thrown(e.name, e.message);
+        }
+      }
+      return value(null);
+    },
     emit: (text) => {
       const size = Buffer.byteLength(text);
       emitted += size;
@@ -932,6 +1085,8 @@ function run(target, key, input, { config = {}, fake = null } = {}) {
   let answer = null;
   try {
     evaluate(PRELUDE, 'runtime')(natives, manifest.kind === 'ai-chat');
+    // A stand-in that is a CommonJS file, for the callers that have one.
+    if (libs.Html) evaluate(`(function (module) {\n${libs.Html}\n;globalThis.Html = module.exports; })({})`, 'Html');
     evaluate(scripts.get(entry), entry);
     answer = JSON.parse(evaluate(`__run(${JSON.stringify(JSON.stringify(input))})`, 'runtime'));
   } catch (e) {
@@ -940,6 +1095,7 @@ function run(target, key, input, { config = {}, fake = null } = {}) {
       : `the script failed: ${e && e.name}: ${e && e.message}`);
   }
   for (const request of host.unanswered) out.refused.push(`no reply in --fake matches ${request}`);
+  if (host.objectSent) out.refused.push(`an object was sent as text (the script takes its input for a string?): ${host.objectSent}`);
   if (cannot.size) {
     out.outcome = 'cannot';
     for (const what of cannot) out.refused.push(`run.js cannot do ${what}; this run proves nothing, try the plugin in the app`);
@@ -950,6 +1106,7 @@ function run(target, key, input, { config = {}, fake = null } = {}) {
   if (!answer.ok) {
     out.outcome = 'error';
     out.error = { message: answer.message, kind: answer.kind, retryAfterSec: answer.retryAfterSec };
+    if (answer.unknownKind) out.dropped.push(`error kind "${answer.unknownKind}" is unknown: the app reads it as "server"`);
     const code = /^ai:([a-z_]+)$/.exec(answer.message);
     if (manifest.kind === 'ai-chat' && !(code && CHAT_CODES.includes(code[1]))) {
       out.dropped.push('an ai-chat error message must be only "ai:<code>"; the app discards other text');
@@ -967,13 +1124,33 @@ function run(target, key, input, { config = {}, fake = null } = {}) {
   // metadata reader takes no notice of a 429 or 503 answer.
   const sticky = host.failed || (host.rateSeen && manifest.kind !== 'metadata' ? `HTTP ${host.rateSeen}` : null);
   if (ctx.empty && sticky && !out.refused.length) out.refused.push(`the app reports the failed request (${sticky}), not an empty result`);
+  out.empty = ctx.empty;
   out.outcome = out.refused.length ? 'failed' : 'success';
   return out;
 }
 
-module.exports = { run, validate, wallTime, CHILD };
+/**
+ * Why a run is not good enough for a plugin that works: `error` is the kind of
+ * the Response.error this run must give, `data` says the replies hold something
+ * to answer with.
+ */
+function shortfalls(out, { error = null, data = false } = {}) {
+  const found = out.refused.slice();
+  if (!found.length && error) {
+    if (out.outcome !== 'error') found.push(`expected a Response.error of kind ${error}, the script answered`);
+    else if (out.error.kind !== error) found.push(`expected kind ${error}, got ${out.error.kind}: ${out.error.message}`);
+  } else if (!found.length && out.outcome === 'error') {
+    found.push(`result: error kind=${out.error.kind}: ${out.error.message}`);
+  } else if (!found.length && data && out.empty) {
+    found.push('the answer is empty');
+  }
+  return found.concat(out.dropped.map((d) => `dropped by the app: ${d}`));
+}
 
-const USAGE = 'usage: node run.js <folder> <script> [input JSON] [--config file.json] [--fake replies.json] [--json]';
+module.exports = { run, shortfalls, validate, wallTime, createCacheStorage, hasCacheStorage, ERROR_KINDS, CHILD,
+  albumShapeProblem, pageShapeProblem, moreShapeProblem, detailShapeProblem, };
+
+const USAGE = 'usage: node run.js <folder> <script> [input JSON] [--config file.json] [--fake replies.json] [--expect kind] [--json]';
 
 function main(argv) {
   const positional = [];
@@ -981,7 +1158,7 @@ function main(argv) {
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--json') flags.json = true;
     else if (argv[i] === '--help' || argv[i] === '-h') flags.help = true;
-    else if (argv[i] === '--config' || argv[i] === '--fake') flags[argv[i].slice(2)] = argv[++i];
+    else if (['--config', '--fake', '--expect'].includes(argv[i])) flags[argv[i].slice(2)] = argv[++i];
     else positional.push(argv[i]);
   }
   const [target, key, rawInput = '{}'] = positional;
@@ -989,7 +1166,7 @@ function main(argv) {
     console.log(`${USAGE}\n${NOT_CHECKED}`);
     return 0;
   }
-  if (!target || !key || positional.length > 3) {
+  if (!target || !key || positional.length > 3 || ('expect' in flags && !ERROR_KINDS.includes(flags.expect))) {
     console.error(USAGE);
     return 2;
   }
@@ -1022,7 +1199,10 @@ function main(argv) {
     for (const r of out.refused) console.log(`refused: ${r}`);
     console.log(NOT_CHECKED);
   }
-  return out.outcome === 'cannot' ? 3 : out.outcome === 'failed' ? 1 : 0;
+  if (out.outcome === 'cannot') return 3;
+  const short = shortfalls(out, { error: flags.expect, data: !!options.fake });
+  if (short.length && !flags.json) console.log(`not good enough:\n${short.map((s) => `  ${s}`).join('\n')}`);
+  return short.length ? 1 : 0;
 }
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));

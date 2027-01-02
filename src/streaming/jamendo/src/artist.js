@@ -63,11 +63,11 @@ function execute(input) {
     }
 
     var result = {
-        kind: "artist",
-        id: artistId,
-        title: artistName,
-        artworkUrl: artworkUrl,
-        items: items
+        info: {
+            title: artistName,
+            artworkUrl: artworkUrl
+        },
+        tracks: items
     };
 
     cacheSet(cacheKey, result, 300000);

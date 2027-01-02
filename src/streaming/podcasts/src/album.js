@@ -30,12 +30,10 @@ function execute(input) {
     }
 
     var out = {
-        id: String(id),
-        title: showTitle,
-        artist: showArtist,
+        info: { title: showTitle, artist: showArtist },
         tracks: tracks
     };
-    if (showArt && isAllowedArtwork(showArt)) out.artworkUrl = showArt;
-    if (show.collectionViewUrl) out.webUrl = String(show.collectionViewUrl);
+    if (showArt && isAllowedArtwork(showArt)) out.info.artworkUrl = showArt;
+    if (show.collectionViewUrl) out.info.webUrl = String(show.collectionViewUrl);
     return Response.success(out);
 }

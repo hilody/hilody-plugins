@@ -1,13 +1,15 @@
 // lyrics.js: fetch lyrics for one LRCLIB track ID.
 //
-// execute(id) → Response.success({ data, type, instrumental? }) | Response.success(null)
+// execute({id}) → Response.success({ data, type, instrumental? }) | Response.success(null)
 load('common.js');
 
-function execute(id) {
-  var idStr = String(id == null ? '' : id).trim();
-  if (!idStr) {
-    return Response.error('LRCLIB: missing track ID', { kind: 'invalidResponse' });
+function execute(input) {
+  var id = input && input.id;
+  if (typeof id !== 'string' || !id.trim()) {
+    return Response.error('Expected a non-empty song ID', { kind: 'invalidResponse' });
   }
+  var idStr = id.trim();
+  if (!/^\d+$/.test(idStr)) return Response.error('Invalid song ID', { kind: 'invalidResponse' });
 
   var res = lrclibGet('/get/' + encodeURIComponent(idStr));
   if (res.notFound) {
@@ -18,8 +20,8 @@ function execute(id) {
   }
 
   var item = res.data;
-  if (!item) {
-    return Response.success(null);
+  if (!item || typeof item !== 'object' || Array.isArray(item)) {
+    return Response.error('Invalid lyrics response', { kind: 'invalidResponse' });
   }
 
   if (item.instrumental === true) {
@@ -40,5 +42,10 @@ function execute(id) {
     });
   }
 
+  if (item.id == null || !('syncedLyrics' in item) || !('plainLyrics' in item) ||
+      (item.syncedLyrics != null && typeof item.syncedLyrics !== 'string') ||
+      (item.plainLyrics != null && typeof item.plainLyrics !== 'string')) {
+    return Response.error('Invalid lyrics response', { kind: 'invalidResponse' });
+  }
   return Response.success(null);
 }

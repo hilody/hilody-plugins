@@ -64,11 +64,10 @@ const wellFormedStr = (s) => s.toWellFormed() === s;
 // ---------------------------------------------------------------- manifest
 {
   const m = JSON.parse(fs.readFileSync(path.join(DIR, 'plugin.json'), 'utf8'));
-  assert.strictEqual(m.metadata.type, 'ai-chat');
-  assert.deepStrictEqual(m.metadata.hosts, ['api.openai.com', 'api.deepseek.com', 'openrouter.ai', 'api.groq.com', 'generativelanguage.googleapis.com']);
+  assert.strictEqual(m.metadata.usesAi, true);
   assert.deepStrictEqual(Object.keys(m.config), ['preset', 'apiKeys', 'baseUrl', 'model', 'temperature', 'maxOutputTokens', 'thinking']);
   assert.deepStrictEqual(m.chat, { custom: { tools: true, vision: false, context: 32768 }, keyField: 'apiKeys', idleTimeoutSec: 90 });
-  assert.strictEqual(m.script.chat, 'chat.js');
+  assert.strictEqual(m.script['chat.reply'], 'chat.js');
 }
 // no preset -> needs config (manifest): required select, no default, 6 options, key field required
 {

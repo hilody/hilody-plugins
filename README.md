@@ -161,9 +161,9 @@ All ten also transliterate Japanese, Chinese and Korean lyrics (romaji with furi
 
 ## Developing Plugins
 
-**Not in the store for now.** Deezer, Genie, Jellyfin and Melon are built but left out of the catalogues (`HIDDEN` in `tools/build.py`) until the app can play their songs from another source. They require a Hilody version that supports browsing without playback. A source without `script.stream` is view only: `tools/build.py` writes `"features": ["browse-only"]` for it, and `tools/checks/catalog/check_packages.js` holds the list of the sources meant to be view only. See the [integration report](CATALOGUE-TRIAL.md) before distributing any preview.
+**Not in the store for now.** Deezer, Genie, Jellyfin and Melon are built but left out of the catalogues (`HIDDEN` in `tools/build.py`) until the app can play their songs from another source. A source without `music.stream` is view only; `tools/checks/catalog/plugin_rules.js` holds the list of the sources meant to be view only. See the [integration report](CATALOGUE-TRIAL.md) before distributing any preview.
 
-Each plugin lives in `src/<type>/<slug>/`, where `<type>` matches `metadata.type` (`lyrics`, `streaming`, `translate`, `ai-translate`, `ai-chat`, `metadata`). Built packages are output flat into `dist/<slug>/` alongside three root catalogues: [`plugins.json`](./plugins.json) (everything), [`plugins-basic.json`](./plugins-basic.json) (all but streaming) and [`plugins-streaming.json`](./plugins-streaming.json) (streaming only).
+Each plugin lives in `src/<folder>/<slug>/` (`lyrics`, `streaming`, `translate`, `ai-translate`, `ai-chat`, `metadata`). The folder only sorts the sources; what a plugin is comes from its script names (`music.search`, `lyrics.get`, …), and `tools/checks/catalog/folders.json` says which ones each folder needs. Built packages are output flat into `dist/<slug>/` alongside three root catalogues: [`plugins.json`](./plugins.json) (everything), [`plugins-basic.json`](./plugins-basic.json) (all but music sources) and [`plugins-streaming.json`](./plugins-streaming.json) (music sources only).
 
 [`suggested-repos.json`](./suggested-repos.json) is the list the app shows as "Suggested". It is edited by hand, holds only repositories without music sources, and must stay at this address; `node tools/check.js` checks it.
 
@@ -178,8 +178,15 @@ src/<type>/<slug>/
 
 ```bash
 python3 tools/build.py             # build dist/ packages and the three catalogues
-node tools/check.js                # run offline checks (ai-chat, translate, metadata, catalogues, subtitle rules)
+node tools/check.js                # every offline check
+node tools/check.js plugin <slug>  # the contract rules for one plugin
 ```
+
+`check.js plugin` also runs every script of the plugin with the saved replies in `tools/fixtures/<slug>/contract.json`; the format is at the top of `tools/checks/catalog/sample_runs.js`.
+
+`build.py` stops, and names them, when a plugin is still in the old form (`metadata.type`, one-word script names): a catalogue never holds both.
+
+Beyond what the app asks, `tools/harness/validate_source_output.js` holds the music sources to stricter rules: `music.home` answers without a request with tabs only; every section has a known `layout` and its own items; no `rank` beside `sections`; no empty, oversized or repeated `next`; a detail page has at least one card; `hasLyrics` is `true` on track cards only; genres have unique `input` and no `color`; source lyrics are `null`, `{"instrumental": true}` or `{data, type?}` with `lrc` / `txt`, no BOM or `\r`.
 
 ### Chat skills (`skills.json`)
 

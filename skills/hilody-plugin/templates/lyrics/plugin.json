@@ -1,17 +1,15 @@
 {
   "metadata": {
     "apiVersion": 1,
-    "type": "lyrics",
     "name": "Template Lyrics Provider",
     "version": 1,
-    "hosts": ["api.example.com"],
     "languages": ["*"],
     "author": "Your Name",
     "description": "Searches api.example.com for a song and returns its synced or plain lyrics."
   },
   "script": {
-    "search": "search.js",
-    "lyrics": "lyrics.js"
+    "lyrics.search": "search.js",
+    "lyrics.get": "lyrics.js"
   },
   "config": {
     "apiKey": {

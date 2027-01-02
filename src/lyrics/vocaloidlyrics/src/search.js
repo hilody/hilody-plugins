@@ -28,10 +28,8 @@ function execute(input) {
 
   if (got.failure) return got.failure;
 
-  var list = got.data && got.data.query && Array.isArray(got.data.query.search)
-    ? got.data.query.search
-    : [];
-
+  var list = got.data && got.data.query && got.data.query.search;
+  if (!Array.isArray(list)) return Response.error('Missing search results', { kind: 'invalidResponse' });
   return Response.success(mapCandidates(list));
 }
 

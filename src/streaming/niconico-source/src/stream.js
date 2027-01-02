@@ -16,9 +16,11 @@ function execute(input) {
     }
 
     var cacheKey = "stream:" + videoId + ":" + preferredBitrate;
-    if (!input.fresh) {
+    if (input.fresh) {
+        cacheStorage.removeItem(CACHE_PREFIX + cacheKey);
+    } else {
         var cached = cacheGet(cacheKey);
-        if (cached) {
+        if (cached && (!cached.expiresAtMs || cached.expiresAtMs > Date.now() + 60000)) {
             return Response.success(cached);
         }
     }
@@ -42,7 +44,7 @@ function execute(input) {
     var domand = (watchData.media && watchData.media.domand) ? watchData.media.domand : null;
 
     if (!domand || !domand.accessRightKey) {
-        return Response.error("Unable to obtain streaming rights from NicoNico (video may be region-locked or VIP-only)", { kind: ERROR_KIND.AUTH });
+        return Response.error("Unable to obtain streaming rights from NicoNico (video may be region-locked or VIP-only)", { kind: ERROR_KIND.RESTRICTED });
     }
 
     var videos = Array.isArray(domand.videos) ? domand.videos : [];

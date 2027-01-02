@@ -1,4 +1,4 @@
-// Entry of the OpenAI-compatible lyrics translator (`translate` plugin type).
+// Entry of the OpenAI-compatible lyrics translator (`translate.lines`).
 //
 // execute({lines, to, song?}) → Response.success([{text, detected?}])
 load('prompts.js');

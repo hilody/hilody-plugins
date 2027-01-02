@@ -98,9 +98,12 @@ t('no key: kind auth, nothing sent', () => {
 
 t('HTTP errors map to kinds', () => {
   const kind = (status, headers) => run({ lines: ['hi there'], to: 'vi' }, {
-    replies: [makeResponse(status, { message: 'm' }, headers)],
+    replies: [makeResponse(status, { message: 'provider-only-detail' }, headers)],
   }).result;
-  assert.strictEqual(kind(403).kind, 'auth');
+  const forbidden = kind(403);
+  assert.strictEqual(forbidden.kind, 'auth');
+  assert.strictEqual(forbidden.error, 'DeepL HTTP 403');
+  assert.doesNotMatch(forbidden.error, /provider-only-detail/);
   assert.strictEqual(kind(456).kind, 'quota');
   assert.strictEqual(kind(400).kind, 'invalidResponse');
   assert.strictEqual(kind(500).kind, 'server');
@@ -110,7 +113,6 @@ t('HTTP errors map to kinds', () => {
   assert.strictEqual(limited.retryAfterSec, 7);
   assert.strictEqual(kind(529).kind, 'rateLimited');
   assert.strictEqual(kind(529).retryAfterSec, undefined);
-  assert.match(kind(403).error, /HTTP 403: m/);
 });
 
 t('one send per chunk, never more', () => {
@@ -132,10 +134,9 @@ t('the key never appears in an error message', () => {
 
 t('manifest: contract limits, languages map to targets, config valid', () => {
   const m = manifest.translate;
-  assert.strictEqual(manifest.metadata.type, 'translate');
+  assert.strictEqual(manifest.metadata.usesAi, undefined);
   assert.strictEqual(manifest.metadata.supportUrl, undefined);
-  assert.strictEqual(manifest.script.translate, 'translate.js');
-  assert.deepStrictEqual(manifest.metadata.hosts, ['api-free.deepl.com', 'api.deepl.com', 'www.deepl.com']);
+  assert.strictEqual(manifest.script['translate.lines'], 'translate.js');
   assert.ok(m.maxLines <= 50 && m.maxLines >= 10 && m.maxChars >= 1000 && m.timeoutSec <= 90);
   const app = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', '..', 'src', 'ai-translate', 'gemini-translate', 'plugin.json'), 'utf8')).translate.languages;
   const languages = fs.readFileSync(path.join(DIR, 'src', 'languages.js'), 'utf8');

@@ -1,11 +1,31 @@
 // Smoke test and offline unit test for NhacCuaTui source plugin: `node tools/checks/streaming/check_nhaccuatui_source.js`
 const fs = require('fs');
 const path = require('path');
+const { createTests, runLive, validated } = require('./streaming_tests');
+const { test, liveTest, pass, summary } = createTests();
 const assert = require('assert');
 const vm = require('vm');
 
+function assertStreamQuality(plugin, { id, oldKey, high, low, answer }) {
+  const { runScript } = require('../../harness/script_runner');
+  const initial = { [oldKey]: JSON.stringify({ e: 4e12, v: { url: 'https://old', bitrate: 1, expiresAtMs: 4e12 } }) };
+  const cacheStorage = require('../../../skills/hilody-plugin/scripts/run').createCacheStorage(initial);
+  const play = ([quality, bitrate], resolves) => {
+    const got = runScript(`streaming/${plugin}`, 'stream.js', { id }, answer, { config: { quality }, globals: { cacheStorage } });
+    assert.strictEqual(got.result.data.bitrate, bitrate, `${plugin}: bitrate at ${quality}`);
+    assert.strictEqual(got.calls.length > 0, resolves, `${plugin}: ${got.calls.length} requests at ${quality}`);
+  };
+  play(high, true);
+  assert.strictEqual(cacheStorage.getItem(oldKey), null, `${plugin}: the old entry is removed`);
+  play(high, false);
+  play(low, true);
+  play(low, false);
+  play(high, false);
+  console.log(`✓ ${plugin}: a stream link is kept per quality`);
+}
+
 // stream.js keeps a link per quality.
-require('../../harness/assert_stream_quality').assertStreamQuality('nhaccuatui-source', {
+assertStreamQuality('nhaccuatui-source', {
   id: 'CTCrPh2Yblky',
   oldKey: 'nct:st:CTCrPh2Yblky',
   high: ['320 kbps', 320000],
@@ -13,6 +33,7 @@ require('../../harness/assert_stream_quality').assertStreamQuality('nhaccuatui-s
   answer: () => ({ json: { code: 0, data: { key: 'CTCrPh2Yblky',
     streamURL: ['128', '320'].map((type) => ({ type, stream: `https://stream.nct.vn/${type}.mp3?e=4000000000` })) } } }),
 });
+pass(); // assertStreamQuality prints its own check mark.
 
 const pluginDir = path.join(__dirname, '..', '..', '..', 'src', 'streaming', 'nhaccuatui-source');
 const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'), 'utf8'));
@@ -29,7 +50,6 @@ const genreCode = fs.readFileSync(path.join(pluginDir, 'src', 'genre.js'), 'utf8
 const resolveCode = fs.readFileSync(path.join(pluginDir, 'src', 'resolve.js'), 'utf8');
 const autocompleteCode = fs.readFileSync(path.join(pluginDir, 'src', 'autocomplete.js'), 'utf8');
 
-let passedTests = 0;
 // Each search filter declares the card its run returns.
 {
   const { runScript } = require('../../harness/script_runner');
@@ -38,40 +58,42 @@ let passedTests = 0;
   require('../../harness/assert_filter_kinds').assertFilterKinds(
     { songs: 'track', playlists: 'playlist', artists: 'artist' },
     (filter) => runScript('streaming/nhaccuatui-source', 'search.js', { query: 'a', filter }, answer).result.data);
-  console.log('✓ each search filter declares the card it returns');
+  pass('each search filter declares the card it returns');
 }
 
-function test(name, fn) {
-  try {
-    fn();
-    passedTests++;
-    console.log(`✓ ${name}`);
-  } catch (err) {
-    console.error(`✗ ${name}:`, err);
-    throw err;
+test('a failed fresh request evicts the stale link for that quality', () => {
+  const { runScript } = require('../../harness/script_runner');
+  const cacheStorage = require('../../../skills/hilody-plugin/scripts/run').createCacheStorage();
+  const id = 'CTCrPh2Yblky';
+  for (const failure of [() => ({ status: 503 }), () => { throw new Error('offline'); }]) {
+    const play = (fresh, answer) => runScript('streaming/nhaccuatui-source', 'stream.js',
+      { id, fresh }, answer, { globals: { cacheStorage } });
+    const link = (name) => () => ({ json: { code: 0, data: {
+      streamURL: [{ type: '320', stream: 'https://stream.nct.vn/' + name }],
+    } } });
+    assert.ok(play(true, link('old')).result.ok);
+    assert.strictEqual(play(false, link('unused')).calls.length, 0);
+    assert.strictEqual(play(true, failure).result.kind, 'network');
+    assert.strictEqual(play(false, link('new')).result.data.url, 'https://stream.nct.vn/new');
   }
-}
+});
 
 // 1. Manifest structure check
 test('plugin.json structure and fields', () => {
   assert.strictEqual(manifest.metadata.apiVersion, 1);
-  assert.strictEqual(manifest.metadata.type, 'streaming');
   assert.strictEqual(manifest.metadata.name, 'NhacCuaTui');
   assert.strictEqual(typeof manifest.metadata.version, 'number');
-  assert.ok(Array.isArray(manifest.metadata.hosts));
-  assert.ok(manifest.metadata.hosts.includes('graph.nhaccuatui.com'));
-  assert.ok(manifest.metadata.hosts.includes('stream.nct.vn'));
-  assert.strictEqual(manifest.script.search, 'search.js');
-  assert.strictEqual(manifest.script.stream, 'stream.js');
-  assert.strictEqual(manifest.script.playlist, 'playlist.js');
-  assert.strictEqual(manifest.script.album, 'album.js');
-  assert.strictEqual(manifest.script.artist, 'artist.js');
-  assert.strictEqual(manifest.script.related, 'related.js');
-  assert.strictEqual(manifest.script.home, 'home.js');
+  assert.strictEqual(manifest.script['music.search'], 'search.js');
+  assert.strictEqual(manifest.script['music.stream'], 'stream.js');
+  assert.strictEqual(manifest.script['music.playlist'], 'playlist.js');
+  assert.strictEqual(manifest.script['music.album'], 'album.js');
+  assert.strictEqual(manifest.script['music.artist'], 'artist.js');
+  assert.strictEqual(manifest.script['music.related'], 'related.js');
+  assert.strictEqual(manifest.script['music.home'], 'home.js');
   assert.strictEqual(manifest.script.tab, 'tab.js');
-  assert.strictEqual(manifest.script.genre, 'genre.js');
-  assert.strictEqual(manifest.script.resolve, 'resolve.js');
-  assert.strictEqual(manifest.script.autocomplete, 'autocomplete.js');
+  assert.strictEqual(manifest.script['music.genre'], 'genre.js');
+  assert.strictEqual(manifest.script['music.link'], 'resolve.js');
+  assert.strictEqual(manifest.script['music.suggest'], 'autocomplete.js');
   assert.ok(manifest.config && manifest.config.quality);
 });
 
@@ -173,7 +195,7 @@ test('stream.js: audio stream extraction, quality selector, and expire timestamp
       if (f === 'common.js') vm.runInContext(commonCode, ctx);
     },
     localConfig: { getItem: () => '320 kbps' },
-    cacheStorage: null,
+    cacheStorage: require('../../../skills/hilody-plugin/scripts/run').createCacheStorage(),
     localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
     fetch: (url) => {
       if (url.includes('/song/detail/CTCrPh2Yblky')) {
@@ -221,7 +243,7 @@ test('search.js: offline search parsing for all categories and filters', () => {
       if (f === 'common.js') vm.runInContext(commonCode, ctx);
     },
     localConfig: { getItem: () => null },
-    cacheStorage: null,
+    cacheStorage: require('../../../skills/hilody-plugin/scripts/run').createCacheStorage(),
     localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
     fetch: (url) => {
       if (url.includes('/search/all')) {
@@ -253,7 +275,7 @@ test('search.js: offline search parsing for all categories and filters', () => {
   assert.strictEqual(res.data.sections[0].title, 'Bài hát');
   assert.strictEqual(res.data.sections[1].title, 'Danh sách phát');
   assert.strictEqual(res.data.sections[2].title, 'Nghệ sĩ');
-  assert.strictEqual(res.data.items.length, 3);
+  assert.strictEqual(res.data.sections.flatMap(s => s.items).length, 3);
 });
 
 // 5. playlist.js & album.js verification
@@ -270,7 +292,7 @@ test('playlist.js and album.js parsing', () => {
       if (f === 'common.js') vm.runInContext(commonCode, ctx);
     },
     localConfig: { getItem: () => null },
-    cacheStorage: null,
+    cacheStorage: require('../../../skills/hilody-plugin/scripts/run').createCacheStorage(),
     localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
     fetch: (url) => {
       if (url.includes('/playlist/detail/1704876910JwGr')) {
@@ -302,8 +324,8 @@ test('playlist.js and album.js parsing', () => {
   vm.runInContext(playlistCode, ctx);
   const pRes = ctx.execute({ id: '1704876910JwGr' });
   assert.strictEqual(pRes.status, 'ok');
-  assert.strictEqual(pRes.data.title, 'Top 100 Pop');
-  assert.strictEqual(pRes.data.items.length, 1);
+  assert.strictEqual(pRes.data.info.title, 'Top 100 Pop');
+  assert.strictEqual(pRes.data.tracks.length, 1);
 
   // Test album.js
   vm.runInContext(albumCode, ctx);
@@ -327,7 +349,7 @@ test('related.js parsing', () => {
       if (f === 'common.js') vm.runInContext(commonCode, ctx);
     },
     localConfig: { getItem: () => null },
-    cacheStorage: null,
+    cacheStorage: require('../../../skills/hilody-plugin/scripts/run').createCacheStorage(),
     localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
     fetch: (url) => {
       if (url.includes('/song/similar/CTCrPh2Yblky')) {
@@ -467,7 +489,7 @@ test('cards carry one artists entry per person, each with its own key', () => {
   const one = plain(ctx.parseTrackCard({ key: 'k', name: 'T', artistName: 'GREY D', artistId: 154648 }));
   assert.deepStrictEqual(one.artists, [{ id: '154648', title: 'GREY D' }]);
   const unknown = plain(ctx.parsePlaylistCard({ key: 'p', name: 'P', artistName: 'A, B', listArtist: [], artistId: 1 }));
-  assert.deepStrictEqual(unknown.artists, [{ id: '', title: 'A, B' }]);
+  assert.deepStrictEqual(unknown.artists, [{ title: 'A, B' }]);
 });
 
 test('artist names match whole entries of the line, not parts of another name', () => {
@@ -498,16 +520,11 @@ test('search.js and tab.js do not serve cards cached under the old keys', () => 
   }
 });
 
-test('NhacCuaTui live tab.js discover and each area tab', () => {
+liveTest('NhacCuaTui live tab.js discover and each area tab', () => {
   const { runScript } = require('../../harness/source_harness.js');
   for (const which of ['discover', 'area:Vietnam', 'area:US-UK', 'area:Asia']) {
-    const res = runScript('tab.js', { input: which, next: null }, { pluginSlug: 'nhaccuatui-source' });
+    const res = runLive(runScript, 'tab.js', { input: which, next: null }, { pluginSlug: 'nhaccuatui-source' });
     if (res.result.status !== 'ok') {
-      // No network is SKIPPED (reported, not a pass); any other error fails.
-      if (res.result.opts && res.result.opts.kind === 'network') {
-        console.log(`  SKIPPED: ${res.result.message}`);
-        return;
-      }
       throw new Error(`tab ${which} failed: ${res.result.message}`);
     }
     if (which === 'discover') {
@@ -521,7 +538,8 @@ test('NhacCuaTui live tab.js discover and each area tab', () => {
 // 6d. Offline artist.js shelf `more` + tab.js artist-albums paging
 test('artist.js attaches shelf more and tab.js pages artist-albums', () => {
   const { checkPage, validateHome } = require('../../harness/validate_source_output');
-  validateHome('nhaccuatui-source');
+  const homeReport = validateHome('nhaccuatui-source');
+  if (process.env.LIVE === '1') validated(homeReport, 'Home');
   const mockResponse = {
     success: (d) => ({ status: 'ok', data: d }),
     error: (m, o) => ({ status: 'scriptError', message: m, opts: o }),
@@ -534,7 +552,7 @@ test('artist.js attaches shelf more and tab.js pages artist-albums', () => {
       Response: mockResponse,
       load: () => {},
       localConfig: { getItem: () => null },
-      cacheStorage: null,
+      cacheStorage: require('../../../skills/hilody-plugin/scripts/run').createCacheStorage(),
       localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
       fetch: (url, opts) => {
         const q = (opts && opts.queries) || {};
@@ -583,6 +601,7 @@ test('artist.js takes the name and picture from the artist, not from the songs',
   const run = (id, songs, detail) => {
     const answer = (body) => ({ status: 200, header: () => null, json: () => body });
     const ctx = {
+      cacheStorage: require("../../../skills/hilody-plugin/scripts/run").createCacheStorage(),
       Response: { success: (data) => ({ data }), error: (msg, opts) => ({ error: { msg, ...opts } }) },
       fetch: (url) => {
         if (url.includes('/artist/song/')) return answer(songs.length ? { code: 0, data: songs } : { code: 224 });
@@ -607,24 +626,18 @@ test('artist.js takes the name and picture from the artist, not from the songs',
 });
 
 // 6e. The app's own reader rules for home.js, every tab, and artist shelf more.
-test('home.js, tab.js, and artist.js shelf more pass the app reader rules', () => {
+test('home.js passes the app reader rules', () => {
   const { validateHome, validateTabs, validateDetail } = require('../../harness/validate_source_output');
   const home = validateHome('nhaccuatui-source');
+  if (process.env.LIVE === '1') assert.ok(!home.skipped, home.skipped);
   assert.deepStrictEqual(home.problems, []);
-  const tabs = validateTabs('nhaccuatui-source', home.tabs, { pages: 2, morePages: 2 });
-  if (tabs.skipped) {
-    console.log(`  SKIPPED: ${tabs.skipped}`);
-    return;
-  }
-  assert.deepStrictEqual(tabs.problems, []);
 
-  const artist = validateDetail('nhaccuatui-source', '63207', { script: 'artist.js', pages: 2 });
-  if (artist.skipped) {
-    console.log(`  SKIPPED artist: ${artist.skipped}`);
-    return;
-  }
-  assert.deepStrictEqual(artist.problems, []);
-  for (const line of artist.summary) console.log(`  artist ${line}`);
+  liveTest('tab.js and artist.js shelf more pass the app reader rules', () => {
+    validated(validateTabs('nhaccuatui-source', home.tabs, { pages: 2, morePages: 2 }), 'Tabs');
+
+    const artist = validated(validateDetail('nhaccuatui-source', '63207', { script: 'artist.js', pages: 2 }), 'Detail');
+    for (const line of artist.summary) console.log(`  artist ${line}`);
+  });
 });
 
 // 7. resolve.js URL parser
@@ -641,7 +654,7 @@ test('resolve.js parses NhacCuaTui URLs', () => {
       if (f === 'common.js') vm.runInContext(commonCode, ctx);
     },
     localConfig: { getItem: () => null },
-    cacheStorage: null,
+    cacheStorage: require('../../../skills/hilody-plugin/scripts/run').createCacheStorage(),
     localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
     fetch: (url) => {
       if (url.includes('/song/detail/CTCrPh2Yblky')) {
@@ -699,7 +712,6 @@ test('regexp takes only the links resolve.js can open', () => {
     'https://nhaccuatui.com.example.com/song/CTCrPh2Yblky',
   ];
   for (const url of others) assert.ok(!pattern.test(url), `should not match ${url}`);
-  assert.ok(manifest.metadata.hosts.includes(new URL(manifest.metadata.webPage).host));
 });
 
 test('autocomplete.js returns names, nothing for no match, and an error when the site fails', () => {
@@ -710,7 +722,7 @@ test('autocomplete.js returns names, nothing for no match, and an error when the
         error: (m, o) => ({ status: 'scriptError', message: m, opts: o }),
       },
       load: () => {},
-      cacheStorage: null,
+      cacheStorage: require('../../../skills/hilody-plugin/scripts/run').createCacheStorage(),
       localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
       fetch: () => ({ header: () => null, ...response }),
     });
@@ -728,60 +740,55 @@ test('autocomplete.js returns names, nothing for no match, and an error when the
   assert.strictEqual(down.opts.kind, 'network');
 });
 
-test('search.js filters pass the app reader rules (unfiltered + each chip, 2 pages)', () => {
+liveTest('search.js filters pass the app reader rules (unfiltered + each chip, 2 pages)', () => {
   const { validateSearchFilters } = require('../../harness/validate_source_output');
-  const res = validateSearchFilters('nhaccuatui-source', 'sơn tùng', { pages: 2 });
-  if (res.skipped || (res.problems.length && res.problems.every((p) => p.includes('(kind network)')))) {
-    console.log(`  SKIPPED: ${res.skipped || res.problems.join('; ')}`);
-    return;
-  }
+  const res = validated(validateSearchFilters('nhaccuatui-source', 'sơn tùng', { pages: 2 }), 'SearchFilters');
   assert.ok(res.filters.length > 0, 'expected search filters');
-  assert.deepStrictEqual(res.problems, []);
 });
 
-test('lyrics.js live: synced LRC, real no-lyrics track, and bogus id pass contract', () => {
+test('lyrics.js rejects a bare string instead of an object', () => {
   const { runScript } = require('../../harness/source_harness');
-  const { validateLyrics } = require('../../harness/validate_source_output');
-
   const bad = runScript('lyrics.js', 'kM9SkAzMbTKV', { pluginSlug: 'nhaccuatui-source' });
   assert.strictEqual(bad.result.status, 'scriptError');
-
-  const skipped = [];
-
-  // 1. Track with synced LRC lyrics (Lạc Trôi - Sơn Tùng M-TP)
-  const synced = validateLyrics('nhaccuatui-source', 'kM9SkAzMbTKV');
-  if (synced.skipped) {
-    skipped.push(`synced(kM9SkAzMbTKV): ${synced.skipped}`);
-  } else {
-    assert.deepStrictEqual(synced.problems, []);
-    assert.strictEqual(synced.shape.kind, 'lrc');
-  }
-
-  // 2. Real track without lyrics (Someday My Prince Will Come) — verify it resolves via stream
-  const exists = runScript('stream.js', { id: 'A9lQOIqv7ccP' }, { pluginSlug: 'nhaccuatui-source', deadlineSec: 20 });
-  const none = validateLyrics('nhaccuatui-source', 'A9lQOIqv7ccP');
-  if (none.skipped) {
-    skipped.push(`no-lyrics(A9lQOIqv7ccP): ${none.skipped}`);
-  } else {
-    // Blocked in some countries; the site says so only for a track it has.
-    const blocked = /not available in your country/i.test(exists.result.message || '');
-    assert.ok(exists.result.status === 'ok' || blocked, 'no-lyrics track id A9lQOIqv7ccP must exist');
-    assert.deepStrictEqual(none.problems, []);
-    assert.strictEqual(none.data, null);
-  }
-
-  // 3. Made-up songKey — NCT lyric endpoint returns code 224 identically to no-lyrics -> null
-  const bogus = validateLyrics('nhaccuatui-source', 'ZZZZZZZZZZ');
-  if (bogus.skipped) {
-    skipped.push(`bogus(ZZZZZZZZZZ): ${bogus.skipped}`);
-  } else {
-    assert.deepStrictEqual(bogus.problems, []);
-    assert.strictEqual(bogus.data, null);
-  }
-
-  if (skipped.length > 0) {
-    console.log(`  SKIPPED (${skipped.length}/3): ${skipped.join('; ')}`);
-  }
 });
 
-console.log(`\nAll ${passedTests} tests passed successfully.`);
+liveTest('lyrics.js live: Track with synced LRC lyrics (Lạc Trôi - Sơn Tùng M-TP)', () => {
+  const { validateLyrics } = require('../../harness/validate_source_output');
+  const synced = validated(validateLyrics('nhaccuatui-source', 'kM9SkAzMbTKV'), 'Lyrics');
+  assert.strictEqual(synced.shape.kind, 'lrc');
+});
+
+liveTest('lyrics.js live: Real track without lyrics (Someday My Prince Will Come) — verify it resolves via stream', () => {
+  const { runScript } = require('../../harness/source_harness');
+  const { validateLyrics } = require('../../harness/validate_source_output');
+  const exists = runLive(runScript, 'stream.js', { id: 'A9lQOIqv7ccP' }, { pluginSlug: 'nhaccuatui-source', deadlineSec: 20 });
+  // Blocked in some countries; the site says so only for a track it has.
+  const blocked = /not available in your country/i.test(exists.result.message || '');
+  assert.ok(exists.result.status === 'ok' || blocked, 'no-lyrics track id A9lQOIqv7ccP must exist');
+  const none = validated(validateLyrics('nhaccuatui-source', 'A9lQOIqv7ccP'), 'Lyrics');
+  assert.strictEqual(none.data, null);
+});
+
+liveTest('lyrics.js live: Made-up songKey — NCT lyric endpoint returns code 224 identically to no-lyrics -> null', () => {
+  const { validateLyrics } = require('../../harness/validate_source_output');
+  const bogus = validated(validateLyrics('nhaccuatui-source', 'ZZZZZZZZZZ'), 'Lyrics');
+  assert.strictEqual(bogus.data, null);
+});
+
+test('no matches return an empty items page without sections', () => {
+  const { runScript } = require('../../harness/script_runner');
+  const { result } = runScript('streaming/nhaccuatui-source', 'search.js', { query: 'zzqx' },
+    () => ({ json: { code: 0, data: { songs: [], playlists: [], artists: [] } } }));
+  assert.strictEqual(result.ok, true);
+  assert.deepStrictEqual(result.data.items, []);
+  assert.strictEqual(result.data.sections, undefined);
+});
+
+test('a song without lyrics returns null', () => {
+  const { runScript } = require('../../harness/script_runner');
+  const { result } = runScript('streaming/nhaccuatui-source', 'lyrics.js', { id: 'CTCrPh2Yblky' },
+    () => ({ json: { code: 224 } }));
+  assert.deepStrictEqual(result, { ok: true, data: null });
+});
+
+summary(passed => `\nAll ${passed} tests passed successfully.`);

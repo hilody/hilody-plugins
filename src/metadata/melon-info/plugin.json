@@ -1,15 +1,9 @@
 {
   "metadata": {
     "apiVersion": 1,
-    "type": "metadata",
     "name": "Melon Info",
     "author": "hilody",
-    "version": 3,
-    "hosts": [
-      "www.melon.com",
-      "m2.melon.com",
-      "cdnimg.melon.co.kr"
-    ],
+    "version": 4,
     "webPage": "https://www.melon.com/",
     "languages": [
       "*"
@@ -17,6 +11,6 @@
     "description": "Experimental Melon search with album, duration and release date when available."
   },
   "script": {
-    "song": "song.js"
+    "info.search": "song.js"
   }
 }

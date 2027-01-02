@@ -1,12 +1,8 @@
 {
   "metadata": {
     "apiVersion": 1,
-    "type": "lyrics",
     "name": "Hợp Âm Chuẩn",
-    "version": 4,
-    "hosts": [
-      "hopamchuan.com"
-    ],
+    "version": 5,
     "webPage": "https://hopamchuan.com/",
     "languages": [
       "vi",
@@ -16,8 +12,8 @@
     "description": "Finds Vietnamese song lyrics with guitar chords from Hợp Âm Chuẩn (hopamchuan.com)."
   },
   "script": {
-    "search": "search.js",
-    "lyrics": "lyrics.js"
+    "lyrics.search": "search.js",
+    "lyrics.get": "lyrics.js"
   },
   "config": {
     "showChords": {

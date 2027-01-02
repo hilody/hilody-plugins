@@ -54,7 +54,7 @@ function execute(input) {
             artworkUrl: artworkUrl,
             description: trimText(pl.description || ""),
             webUrl: webUrl,
-            artists: knownArtist ? [{ id: String(pl.user ? pl.user.id : ""), title: knownArtist }] : []
+            artists: knownArtist ? [{ id: pl.user && pl.user.id ? String(pl.user.id) : undefined, title: knownArtist }] : []
         },
         tracks: tracks,
         next: null,

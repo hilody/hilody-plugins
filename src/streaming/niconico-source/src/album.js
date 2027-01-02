@@ -43,7 +43,7 @@ function execute(input) {
             id: v.id,
             title: decodeHtml(v.title || v.id),
             artist: vArtist,
-            artists: [{ id: "", title: vArtist }],
+            artists: [{ title: vArtist }],
             artworkUrl: chooseNicoThumbnail(v.thumbnail) || artworkUrl,
             webUrl: "https://www.nicovideo.jp/watch/" + v.id
         };
@@ -52,13 +52,13 @@ function execute(input) {
     }
 
     var result = {
-        kind: "album",
-        id: id,
-        title: title,
-        artist: creator,
-        artists: [{ id: "", title: creator }],
-        artworkUrl: artworkUrl,
-        items: items
+        info: {
+            title: title,
+            artist: creator,
+            artists: [{ title: creator }],
+            artworkUrl: artworkUrl
+        },
+        tracks: items
     };
 
     cacheSet(cacheKey, result, 300000);

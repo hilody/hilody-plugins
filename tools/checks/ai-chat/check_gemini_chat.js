@@ -589,7 +589,8 @@ t('no key, no model -> config; coalesced emits; settings', () => {
 
 {
   const m = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', '..', '..', 'src', 'ai-chat/gemini-chat', 'plugin.json'), 'utf8'));
-  assert.ok(m.metadata.hosts.includes('gemini.google.com'));
+  assert.strictEqual(m.metadata.usesAi, true);
+  assert.strictEqual(m.script['chat.reply'], 'chat.js');
   assert.strictEqual(m.metadata.webPage, 'https://gemini.google.com/');
 }
 

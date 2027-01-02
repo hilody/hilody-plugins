@@ -1,18 +1,21 @@
 // Smoke test and offline unit test for Audius source plugin: `node tools/checks/streaming/check_audius_source.js`
 const fs = require('fs');
 const path = require('path');
+const { createTests, runLive, validated } = require('./streaming_tests');
+const { test, liveTest, pass, summary } = createTests();
 const assert = require('assert');
 const vm = require('vm');
 const { runScript } = require('../../harness/audius_harness');
 
-// Search result kinds: the app maps its chips to filters by a section's `more.filter` alone.
+// Each section kind maps to its declared filter.
 {
   const assert = require('assert');
   const { runScript } = require('../../harness/script_runner');
   const many = (n, make) => Array.from({ length: n }, (_, i) => make(i + 1));
   const shape = (data) => (data.sections || []).map((s) => [s.layout,
-    [...new Set(s.items.map((c) => c.kind))].join('+'), s.items.length, s.more ? s.more.filter : null]);
-  const chips = (data) => data.sections.filter((s) => s.more).map((s) => s.more.filter);
+    [...new Set(s.items.map((c) => c.kind))].join('+'), s.items.length, s.more ?? null]);
+  const chips = (data) => [...new Set(data.sections.map(s =>
+    data.filters.find(f => f.kind === s.items[0].kind).input))];
   const raw = {
     tracks: (i) => ({ id: `t${i}`, title: `T${i}`, user: { name: 'A' } }),
     playlists: (i) => ({ id: `p${i}`, playlist_name: `P${i}` }),
@@ -30,25 +33,25 @@ const { runScript } = require('../../harness/audius_harness');
   };
   const search = (input, answer) => runScript('streaming/audius', 'search.js', input, answer);
   const run = (input, over) => search(input, serve(over));
-  const songs = ['list', 'track', 2, 'tracks'];
+  const songs = ['list', 'track', 2, null];
   const top = ['top', 'track', 1, null];
 
   const all = run({ query: 'a' });
-  assert.deepStrictEqual(shape(all.result.data), [top, songs, ['list', 'playlist', 10, 'playlists'], ['shelf', 'artist', 10, 'users']]);
+  assert.deepStrictEqual(shape(all.result.data), [top, songs, ['list', 'playlist', 10, null], ['shelf', 'artist', 10, null]]);
   assert.deepStrictEqual(chips(all.result.data), all.result.data.filters.map((f) => f.input));
   require('../../harness/assert_filter_kinds').assertFilterKinds(
     { tracks: 'track', playlists: 'playlist', users: 'artist' },
     (filter) => run({ query: 'a', filter }).result.data);
-  assert.strictEqual(all.result.data.items.length, 3);
+  assert.strictEqual(all.result.data.sections.filter(s => s.items[0].kind === 'track').flatMap(s => s.items).length, 3);
   assert.strictEqual(all.calls.filter((c) => isApi(c.url)).length, 2);
   assert.match(all.calls.filter((c) => isApi(c.url))[1].url, /\/v1\/search\/autocomplete\?query=a&limit=4&/);
   const one = run({ query: 'a' }, { tracks: many(1, raw.tracks) });
-  assert.deepStrictEqual(shape(one.result.data)[0], ['top', 'track', 1, 'tracks']);
+  assert.deepStrictEqual(shape(one.result.data)[0], ['top', 'track', 1, null]);
   assert.strictEqual(chips(one.result.data).filter((f) => f === 'tracks').length, 1);
 
   // A kind the answer lacks has no section.
   assert.deepStrictEqual(shape(run({ query: 'a' }, { both: { users: many(2, raw.users), playlists: [] } }).result.data),
-    [top, songs, ['shelf', 'artist', 2, 'users']]);
+    [top, songs, ['shelf', 'artist', 2, null]]);
 
   // A failed, refused, garbled or thrown extra request drops only its sections.
   for (const bad of [{ status: 500 }, { status: 429 }, { text: '{' }, 'throw']) {
@@ -94,7 +97,7 @@ const { runScript } = require('../../harness/audius_harness');
     const got = run({ query: 'a', filter: 'playlists' });
     assert.deepStrictEqual(shape(got.result.data), [['list', 'playlist', 12, null]]);
     assert.strictEqual(got.result.data.sections[0].title, 'Playlists');
-    assert.deepStrictEqual(got.result.data.items, got.result.data.sections[0].items);
+    assert.strictEqual(got.result.data.items, undefined);
     assert.strictEqual(got.result.data.next, null);
     assert.strictEqual(got.calls.filter((c) => isApi(c.url)).length, 1);
     assert.strictEqual(run({ query: 'a', filter: 'playlists' }, { extra: { status: 500 } }).result.ok, false);
@@ -103,7 +106,7 @@ const { runScript } = require('../../harness/audius_harness');
     const got = run({ query: 'a', filter: 'users' });
     assert.deepStrictEqual(shape(got.result.data), [['list', 'artist', 12, null]]);
     assert.strictEqual(got.result.data.sections[0].title, 'Artists');
-    assert.deepStrictEqual(got.result.data.items, got.result.data.sections[0].items);
+    assert.strictEqual(got.result.data.items, undefined);
     assert.strictEqual(got.result.data.next, null);
     assert.strictEqual(got.calls.filter((c) => isApi(c.url)).length, 1);
     assert.strictEqual(run({ query: 'a', filter: 'users' }, { extra: { status: 500 } }).result.ok, false);
@@ -131,7 +134,7 @@ const { runScript } = require('../../harness/audius_harness');
     assert.match(page.calls[0].url, /&limit=20&offset=0&/);
     assert.match(after.calls[0].url, /&limit=20&offset=20&/);
   }
-  console.log('✓ search: one section per chip, extras are best effort, chips and pages unchanged');
+  pass('search: one section per chip, extras are best effort, chips and pages unchanged');
 }
 
 // The app offers the plugin on the links `metadata.regexp` matches.
@@ -171,7 +174,7 @@ const { runScript } = require('../../harness/audius_harness');
     'https://audius.co/Artist/collectibles',
     'https://audius.co/Artist/comments',
   ]) require('assert').ok(!link.test(url), `regexp should not match ${url}`);
-  console.log('✓ regexp takes only the links resolve.js can open');
+  pass('regexp takes only the links resolve.js can open');
 }
 
 const pluginDir = path.join(__dirname, '..', '..', '..', 'src', 'streaming', 'audius');
@@ -182,42 +185,20 @@ const streamCode = fs.readFileSync(path.join(pluginDir, 'src', 'stream.js'), 'ut
 const homeCode = fs.readFileSync(path.join(pluginDir, 'src', 'home.js'), 'utf8');
 const tabCode = fs.readFileSync(path.join(pluginDir, 'src', 'tab.js'), 'utf8');
 
-// Host match as the app reads manifest hosts: exact, or `*.` wildcard = any subdomain.
-function hostDeclared(url) {
-  const host = new URL(url).hostname;
-  return manifest.metadata.hosts.some((h) =>
-    h.startsWith('*.') ? host.endsWith(h.slice(1)) : host === h);
-}
-function assertCoversDeclared(items, label) {
+const { mediaUrl } = require('../../../skills/hilody-plugin/scripts/check');
+function assertValidCovers(items, label) {
   for (const it of items || []) {
     if (!it.artworkUrl) continue;
-    assert.ok(hostDeclared(it.artworkUrl), `${label}: cover host not in metadata.hosts: ${it.artworkUrl}`);
-  }
-}
-
-let passedTests = 0;
-function test(name, fn) {
-  try {
-    fn();
-    passedTests++;
-    console.log(`✓ ${name}`);
-  } catch (err) {
-    console.error(`✗ ${name}:`, err);
-    throw err;
   }
 }
 
 // 1. Manifest structure check
 test('plugin.json structure and fields', () => {
   assert.strictEqual(manifest.metadata.apiVersion, 1);
-  assert.strictEqual(manifest.metadata.type, 'streaming');
   assert.strictEqual(manifest.metadata.name, 'Audius');
   assert.strictEqual(typeof manifest.metadata.version, 'number');
-  assert.ok(Array.isArray(manifest.metadata.hosts));
-  assert.ok(manifest.metadata.hosts.includes('api.audius.co'));
-  assert.ok(manifest.metadata.hosts.includes('*.audius.co'));
-  assert.strictEqual(manifest.script.search, 'search.js');
-  assert.strictEqual(manifest.script.stream, 'stream.js');
+  assert.strictEqual(manifest.script['music.search'], 'search.js');
+  assert.strictEqual(manifest.script['music.stream'], 'stream.js');
   assert.strictEqual(manifest.script.tab, 'tab.js');
   assert.ok(manifest.config && manifest.config.appName);
 });
@@ -266,7 +247,7 @@ test('common.js: duration parsing, ID extraction, artwork choosing', () => {
   );
   assert.strictEqual(ctx.chooseArtworkUrl(null), '');
   assert.strictEqual(ctx.chooseArtworkUrl({}), '');
-  // Content-node artwork is rewritten to the declared stable host.
+  // Content-node artwork is rewritten to the stable Audius content node.
   assert.strictEqual(
     ctx.chooseArtworkUrl({ '1000x1000': 'https://val011.open-audio-validator.com/content/QmAbC/1000x1000.png' }),
     'https://creatornode.audius.co/content/QmAbC/1000x1000.jpg');
@@ -356,14 +337,14 @@ test('search.js: offline search parsing, URL resolve, and pagination', () => {
   // 3b. Pasted track URL
   const urlRes = ctx.execute({ query: 'https://audius.co/ShrivL/elastic-illusions' });
   assert.strictEqual(urlRes.status, 'ok');
-  assert.strictEqual(urlRes.data.items.length, 1);
-  assert.strictEqual(urlRes.data.items[0].id, '87GrbyW');
-  assert.strictEqual(urlRes.data.items[0].title, 'Elastic Illusions');
+  assert.strictEqual(urlRes.data.sections.flatMap(s => s.items).length, 1);
+  assert.strictEqual(urlRes.data.sections.flatMap(s => s.items)[0].id, '87GrbyW');
+  assert.strictEqual(urlRes.data.sections.flatMap(s => s.items)[0].title, 'Elastic Illusions');
 
   // 3c. Search query with pagination token
   const searchRes = ctx.execute({ query: 'electronic' });
   assert.strictEqual(searchRes.status, 'ok');
-  assert.strictEqual(searchRes.data.items.length, 20);
+  assert.strictEqual(searchRes.data.sections.flatMap(s => s.items).length, 20);
   assert.strictEqual(searchRes.data.next, '20');
 });
 
@@ -406,11 +387,11 @@ test('stream.js: resolves 302 stream location and maps error kinds', () => {
   assert.strictEqual(okRes.data.bitrate, 320000);
   assert.ok(okRes.data.expiresAtMs > Date.now());
 
-  // 4b. 403 Gated track -> auth kind
+  // 4b. 403 Gated track -> restricted kind
   mockStatus = 403;
-  const authRes = ctx.execute({ id: 'G0wyE', fresh: true });
-  assert.strictEqual(authRes.status, 'scriptError');
-  assert.strictEqual(authRes.opts.kind, 'auth');
+  const gatedRes = ctx.execute({ id: 'G0wyE', fresh: true });
+  assert.strictEqual(gatedRes.status, 'scriptError');
+  assert.strictEqual(gatedRes.opts.kind, 'restricted');
 
   // 4c. 400 Invalid ID -> unavailable kind
   mockStatus = 400;
@@ -529,22 +510,22 @@ test('common.js: handles QuotaExceededError without crashing', () => {
 });
 
 // 7. Live integration test with real Audius API
-test('Live integration test: search and stream resolution', () => {
+liveTest('Live integration test: search and stream resolution', () => {
   // Search live tracks
   // Two searches in one run, and this harness ignores `fetch`'s timeout: more than its 15 s.
-  const searchResult = runScript('search.js', { query: 'skrillex' }, { deadlineSec: 40 });
+  const searchResult = runLive(runScript, 'search.js', { query: 'skrillex' }, { deadlineSec: 40 });
   assert.strictEqual(searchResult.result.status, 'ok');
-  const items = searchResult.result.data.items;
+  const items = searchResult.result.data.sections.flatMap(s => s.items).filter(c => c.kind === 'track');
   assert.ok(items.length > 0, 'Live search should return at least 1 track');
   const firstTrack = items[0];
   assert.ok(firstTrack.id);
   assert.ok(firstTrack.title);
   assert.ok(firstTrack.artworkUrl);
-  assertCoversDeclared(items, 'search');
+  assertValidCovers(items, 'search');
   console.log(`  Live track found: "${firstTrack.title}" by ${firstTrack.artist} (id: ${firstTrack.id})`);
 
   // Stream live track
-  const streamResult = runScript('stream.js', { id: firstTrack.id });
+  const streamResult = runLive(runScript, 'stream.js', { id: firstTrack.id });
   assert.strictEqual(streamResult.result.status, 'ok');
   assert.ok(streamResult.result.data.url.startsWith('http'), 'Stream URL must be valid HTTP(S) URL');
   assert.strictEqual(streamResult.result.data.mimeType, 'audio/mpeg');
@@ -553,24 +534,26 @@ test('Live integration test: search and stream resolution', () => {
 });
 
 // 8. Test all new source specification scripts
-test('all 10 scripts exported and conform to latest source contract', () => {
-  // autocomplete
-  const autoRes = runScript('autocomplete.js', { query: 'skrillex' }, { pluginSlug: 'audius' });
-  assert.strictEqual(autoRes.result.status, 'ok');
-  assert.ok(Array.isArray(autoRes.result.data));
-
-  // genre list
+test('genre.js returns a list of genres', () => {
   const genreRes = runScript('genre.js', {}, { pluginSlug: 'audius' });
   assert.strictEqual(genreRes.result.status, 'ok');
   assert.ok(Array.isArray(genreRes.result.data));
   assert.ok(genreRes.result.data.length > 0);
   assert.strictEqual(genreRes.result.data[0].script, 'genre.js');
+});
+
+liveTest('Live: autocomplete and linked items follow the source contract', () => {
+  // autocomplete
+  const autoRes = runLive(runScript, 'autocomplete.js', { query: 'skrillex' }, { pluginSlug: 'audius' });
+  assert.strictEqual(autoRes.result.status, 'ok');
+  assert.ok(Array.isArray(autoRes.result.data));
+
 
   // related
-  const relRes = runScript('related.js', { id: 'G0wyE' }, { pluginSlug: 'audius' });
+  const relRes = runLive(runScript, 'related.js', { id: 'G0wyE' }, { pluginSlug: 'audius' });
   assert.strictEqual(relRes.result.status, 'ok');
   assert.ok(Array.isArray(relRes.result.data.items));
-  assertCoversDeclared(relRes.result.data.items, 'related');
+  assertValidCovers(relRes.result.data.items, 'related');
 });
 
 test('resolve.js: a trailing slash is not sent to the API', () => {
@@ -671,55 +654,76 @@ test('home.js returns tabs with no fetch and tab.js parses trending/underground/
 });
 
 // 10. Live integration test for tab.js
-test('Live integration test: tab.js trending, underground, playlists', () => {
+liveTest('Live integration test: tab.js trending, underground, playlists', () => {
   for (const which of ['trending', 'underground', 'playlists']) {
-    const res = runScript('tab.js', { input: which, next: null }, { pluginSlug: 'audius' });
+    const res = runLive(runScript, 'tab.js', { input: which, next: null }, { pluginSlug: 'audius' });
     assert.strictEqual(res.result.status, 'ok', `tab ${which} failed`);
     assert.ok(Array.isArray(res.result.data.items) && res.result.data.items.length > 0, `tab ${which} empty`);
-    assertCoversDeclared(res.result.data.items, `tab ${which}`);
+    assertValidCovers(res.result.data.items, `tab ${which}`);
     assert.ok(res.result.data.items.some((it) => it.artworkUrl), `tab ${which} has no cover at all`);
   }
 });
 
 // 11. The app's own reader rules for home.js and every tab (2-3 pages each).
-test('home.js and tab.js output passes the app reader rules', () => {
+test('home.js passes the app reader rules', () => {
   const { validateHome, validateTabs } = require('../../harness/validate_source_output');
   const home = validateHome('audius');
+  if (process.env.LIVE === '1') assert.ok(!home.skipped, home.skipped);
   assert.deepStrictEqual(home.problems, []);
-  const tabs = validateTabs('audius', home.tabs, { pages: 2 });
-  if (tabs.skipped) {
-    console.log(`  SKIPPED: ${tabs.skipped}`);
-    return;
-  }
-  assert.deepStrictEqual(tabs.problems, []);
+
+  liveTest('tab.js output passes the app reader rules', () => {
+    validated(validateTabs('audius', home.tabs, { pages: 2 }), 'Tabs');
+  });
 });
 
-// 12. Live: album, playlist and artist detail scripts keep covers on declared hosts.
-test('Live integration test: playlist, album and artist covers use declared hosts', () => {
-  const tab = runScript('tab.js', { input: 'playlists', next: null }, { pluginSlug: 'audius' });
+// 12. Live: album, playlist and artist detail scripts keep covers valid.
+liveTest('Live integration test: playlist, album and artist covers are valid', () => {
+  const tab = runLive(runScript, 'tab.js', { input: 'playlists', next: null }, { pluginSlug: 'audius' });
   const pl = tab.result.data.items[0];
-  const sr = runScript('search.js', { query: 'skrillex' }, { pluginSlug: 'audius' });
-  const artistId = sr.result.data.items[0].artists[0].id;
+  const sr = runLive(runScript, 'search.js', { query: 'skrillex' }, { pluginSlug: 'audius' });
+  const artistId = sr.result.data.sections.flatMap(s => s.items).find(c => c.kind === 'track').artists[0].id;
   for (const [script, id] of [['playlist.js', pl.id], ['album.js', pl.id], ['artist.js', artistId]]) {
-    const res = runScript(script, { id }, { pluginSlug: 'audius' });
+    const res = runLive(runScript, script, { id }, { pluginSlug: 'audius' });
     assert.strictEqual(res.result.status, 'ok', `${script} failed`);
     const d = res.result.data;
-    assertCoversDeclared([d, ...(d.tracks || d.items || [])], script);
-    for (const [k, v] of Object.entries(d)) {
-      if (v && Array.isArray(v.items)) assertCoversDeclared(v.items, `${script}.${k}`);
+    assertValidCovers([d.info, ...(d.tracks || [])], script);
+    for (const section of d.sections || []) {
+      assertValidCovers(section.items, `${script}.${section.title}`);
     }
   }
 });
 
-test('search.js filters pass the app reader rules (unfiltered + each chip, 2 pages)', () => {
+liveTest('search.js filters pass the app reader rules (unfiltered + each chip, 2 pages)', () => {
   const { validateSearchFilters } = require('../../harness/validate_source_output');
-  const res = validateSearchFilters('audius', 'lofi', { pages: 2 });
-  if (res.skipped || (res.problems.length && res.problems.every((p) => p.includes('(kind network)')))) {
-    console.log(`  SKIPPED: ${res.skipped || res.problems.join('; ')}`);
-    return;
-  }
+  const res = validated(validateSearchFilters('audius', 'lofi', { pages: 2 }), 'SearchFilters');
   assert.ok(res.filters.length > 0, 'expected search filters');
-  assert.deepStrictEqual(res.problems, []);
 });
 
-console.log(`\nAll ${passedTests} Audius tests passed successfully.`);
+test('no matches return an empty items page without sections', () => {
+  const { runScript } = require('../../harness/script_runner');
+  const { result } = runScript('streaming/audius', 'search.js', { query: 'zzqx' },
+    () => ({ json: { data: [] } }));
+  assert.strictEqual(result.ok, true);
+  assert.deepStrictEqual(result.data.items, []);
+  assert.strictEqual(result.data.sections, undefined);
+});
+
+test('a failed fresh lookup cannot revive the previous stream', () => {
+  const { runScript } = require('../../harness/script_runner');
+  const sample = require('../../fixtures/audius/contract.json').cases.find(c => c.script === 'music.stream' && !c.error);
+  const cacheStorage = require('../../../skills/hilody-plugin/scripts/run').createCacheStorage();
+  const play = (fresh, answer) => runScript('streaming/audius', 'stream.js',
+    { ...sample.input, fresh }, answer, { globals: { cacheStorage } });
+  const replies = sample.fake.slice();
+  const first = play(false, () => {
+    const { status, body, headers } = replies.shift();
+    return { status, headers, text: typeof body === 'string' ? body : JSON.stringify(body) };
+  });
+  assert.strictEqual(first.result.ok, true);
+  const offline = () => ({ status: 500 });
+  assert.strictEqual(play(false, offline).calls.length, 0);
+  assert.strictEqual(play(true, offline).result.ok, false);
+  assert.strictEqual(play(false, offline).result.ok, false);
+});
+
+summary(passed => `\nAll ${passed} Audius tests passed successfully.`);

@@ -2,9 +2,9 @@ load('common.js');
 
 var CREDIT = /^(\[[\d:.]+\]\s*)?(composed by|written by|lyrics by|作词|作曲|编曲)\s*[:：]/i;
 
-// input: the chosen id itself, a string (not an object).
-function execute(id) {
-  var reply = apiGet('/lyrics/' + encodeURIComponent(id));
+// input: { id }, the id of the chosen search result.
+function execute(input) {
+  var reply = apiGet('/lyrics/' + encodeURIComponent(input.id));
   if (reply.error) return reply.error;
   var song = reply.data;
   if (song === null) return Response.success(null);

@@ -48,19 +48,8 @@ function safeJsonParse(text) {
     }
 }
 
-function getStorage() {
-    if (typeof cacheStorage !== "undefined" && cacheStorage) {
-        return cacheStorage;
-    }
-    if (typeof localStorage !== "undefined" && localStorage) {
-        return localStorage;
-    }
-    return null;
-}
-
 function cacheGet(key) {
-    var store = getStorage();
-    if (!store) return null;
+    var store = cacheStorage;
     try {
         var raw = store.getItem(CACHE_PREFIX + key);
         if (!raw) return null;
@@ -78,8 +67,7 @@ function cacheGet(key) {
 }
 
 function cacheSet(key, value, ttlMs) {
-    var store = getStorage();
-    if (!store) return;
+    var store = cacheStorage;
     try {
         var entry = {
             e: Date.now() + (ttlMs || 60000),
@@ -90,8 +78,7 @@ function cacheSet(key, value, ttlMs) {
 }
 
 function cacheRemove(key) {
-    var store = getStorage();
-    if (!store) return;
+    var store = cacheStorage;
     try {
         store.removeItem(CACHE_PREFIX + key);
     } catch (e) {}
@@ -159,11 +146,8 @@ function timeLeft(until) {
 }
 
 function getBilibiliCookie(until) {
-    var store = getStorage();
-    if (store) {
-        var cached = store.getItem("bili_cookie");
-        if (cached) return cached;
-    }
+    var cached = localStorage.getItem("bili_cookie");
+    if (cached) return cached;
 
     try {
         var res = fetch(BILI_WEB_BASE + "/", {
@@ -175,8 +159,13 @@ function getBilibiliCookie(until) {
         var setCookie = (res.header ? res.header("set-cookie") : (res.headers && res.headers["set-cookie"])) || "";
         var m = setCookie.match(/buvid3=([^;]+)/);
         var cookieVal = m ? ("buvid3=" + m[1]) : "buvid3=infoc";
-        if (store) {
-            try { store.setItem("bili_cookie", cookieVal); } catch (e) {}
+        try {
+            localStorage.setItem("bili_cookie", cookieVal);
+        } catch (e) {
+            if (e.name === "QuotaExceededError") {
+                localStorage.clear();
+                localStorage.setItem("bili_cookie", cookieVal);
+            }
         }
         return cookieVal;
     } catch (e) {
@@ -217,7 +206,7 @@ function parseTrackCard(item) {
         kind: "track",
         id: bvid,
         title: title,
-        artists: artist ? [{ id: mid, title: artist }] : [],
+        artists: artist ? [{ id: mid || undefined, title: artist }] : [],
         artworkUrl: artworkUrl,
         webUrl: webUrl
     };

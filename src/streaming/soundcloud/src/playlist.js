@@ -3,6 +3,7 @@ load("common.js");
 var SC_DETAIL_PAGE = 200;
 
 function execute(input) {
+    startRequests();
     input = input || {};
     var id = trimText(input.id || "");
     if (!id) {
@@ -25,7 +26,7 @@ function execute(input) {
         return Response.error("Playlist not found on SoundCloud", { kind: ERROR_KIND.UNAVAILABLE });
     }
     if (!rsp.ok) {
-        return Response.error("Failed to load SoundCloud playlist (HTTP " + rsp.status + ")", { kind: ERROR_KIND.NETWORK });
+        return Response.error("Failed to load SoundCloud playlist (HTTP " + rsp.status + ")", { kind: rsp.status === 401 ? ERROR_KIND.AUTH : ERROR_KIND.NETWORK });
     }
 
     var json = safeJsonParse(rsp.text());
@@ -42,8 +43,9 @@ function execute(input) {
 
     var tracks = [];
     var rawTracks = Array.isArray(json.tracks) ? json.tracks : [];
-    var nextOffset = offset + SC_DETAIL_PAGE < rawTracks.length ? offset + SC_DETAIL_PAGE : -1;
+    var total = rawTracks.length;
     rawTracks = hydrateTrackStubs(rawTracks.slice(offset, offset + SC_DETAIL_PAGE));
+    var nextOffset = offset + rawTracks.length < total ? offset + rawTracks.length : -1;
     for (var i = 0; i < rawTracks.length; i++) {
         var card = parseTrackCard(rawTracks[i]);
         if (card) tracks.push(card);
@@ -55,13 +57,14 @@ function execute(input) {
             artworkUrl: artworkUrl,
             description: description,
             webUrl: webUrl,
-            artists: knownArtist ? [{ id: String(json.user ? json.user.id : ""), title: knownArtist }] : []
+            artists: knownArtist ? [json.user.id ? { id: String(json.user.id), title: knownArtist } : { title: knownArtist }] : []
         },
         tracks: tracks,
         next: nextOffset > 0 ? String(nextOffset) : null,
         sections: []
     };
-    if (knownArtist) result.info.subtitle = knownArtist;
+    if (offset) delete result.info;
+    else if (knownArtist) result.info.subtitle = knownArtist;
 
     cacheSet(cacheKey, result, 120000);
     return Response.success(result);

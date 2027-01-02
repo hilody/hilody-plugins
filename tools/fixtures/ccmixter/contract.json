@@ -1,0 +1,594 @@
+{
+  "cases": [
+    {
+      "script": "music.home",
+      "input": {}
+    },
+    {
+      "script": "music.genre",
+      "input": {}
+    },
+    {
+      "script": "music.link",
+      "input": {
+        "url": "https://ccmixter.org/about"
+      },
+      "error": "unsupported"
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "discover"
+      },
+      "fake": [
+        {
+          "body": [
+            {
+              "upload_id": 123,
+              "upload_name": "Rain",
+              "user_name": "river",
+              "user_real_name": "River",
+              "upload_tags": "electronic",
+              "files": [
+                {
+                  "download_url": "https://ccmixter.org/content/river/rain.mp3"
+                }
+              ]
+            }
+          ],
+          "url": "/api/query?f=js&tags=editorial_pick&sort=date&ord=desc&limit=12&dataview=rss_20"
+        },
+        {
+          "body": [
+            {
+              "upload_id": 123,
+              "upload_name": "Rain",
+              "user_name": "river",
+              "user_real_name": "River",
+              "upload_tags": "electronic",
+              "files": [
+                {
+                  "download_url": "https://ccmixter.org/content/river/rain.mp3"
+                }
+              ]
+            }
+          ],
+          "url": "/api/query?f=js&tags=remix&sort=rank&ord=desc&limit=10&dataview=rss_20"
+        },
+        {
+          "body": [
+            {
+              "upload_id": 123,
+              "upload_name": "Rain",
+              "user_name": "river",
+              "user_real_name": "River",
+              "upload_tags": "electronic",
+              "files": [
+                {
+                  "download_url": "https://ccmixter.org/content/river/rain.mp3"
+                }
+              ]
+            }
+          ],
+          "url": "/api/query?f=js&tags=instrumental&sort=rank&ord=desc&limit=12&dataview=rss_20"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "top"
+      },
+      "fake": [
+        {
+          "body": [
+            {
+              "upload_id": 123,
+              "upload_name": "Rain",
+              "user_name": "river",
+              "user_real_name": "River",
+              "upload_tags": "electronic",
+              "files": [
+                {
+                  "download_url": "https://ccmixter.org/content/river/rain.mp3"
+                }
+              ]
+            }
+          ],
+          "url": "/api/query?f=js&sort=rank&ord=desc&limit=25&offset=0&dataview=rss_20"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "latest"
+      },
+      "fake": [
+        {
+          "body": [
+            {
+              "upload_id": 123,
+              "upload_name": "Rain",
+              "user_name": "river",
+              "user_real_name": "River",
+              "upload_tags": "electronic",
+              "files": [
+                {
+                  "download_url": "https://ccmixter.org/content/river/rain.mp3"
+                }
+              ]
+            }
+          ],
+          "url": "/api/query?f=js&sort=date&ord=desc&limit=25&offset=0&dataview=rss_20"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "remixes"
+      },
+      "fake": [
+        {
+          "body": [
+            {
+              "upload_id": 123,
+              "upload_name": "Rain",
+              "user_name": "river",
+              "user_real_name": "River",
+              "upload_tags": "electronic",
+              "files": [
+                {
+                  "download_url": "https://ccmixter.org/content/river/rain.mp3"
+                }
+              ]
+            }
+          ],
+          "url": "/api/query?f=js&sort=rank&ord=desc&tags=remix&limit=25&offset=0&dataview=rss_20"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.genre",
+      "input": {
+        "input": "electronic"
+      },
+      "fake": [
+        {
+          "body": [
+            {
+              "upload_id": 123,
+              "upload_name": "Rain",
+              "user_name": "river",
+              "user_real_name": "River",
+              "upload_tags": "electronic",
+              "files": [
+                {
+                  "download_url": "https://ccmixter.org/content/river/rain.mp3"
+                }
+              ]
+            }
+          ],
+          "url": "/api/query?f=js&tags=electronic&sort=rank&ord=desc&limit=25&offset=0&dataview=rss_20"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "rain"
+      },
+      "fake": [
+        {
+          "body": [
+            {
+              "upload_id": 123,
+              "upload_name": "Rain",
+              "user_name": "river",
+              "user_real_name": "River",
+              "upload_tags": "electronic",
+              "files": [
+                {
+                  "download_url": "https://ccmixter.org/content/river/rain.mp3"
+                }
+              ]
+            }
+          ],
+          "url": "/api/query?f=js&search=rain&sort=rank&ord=desc&limit=25&offset=0&dataview=rss_20"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.artist",
+      "input": {
+        "id": "river"
+      },
+      "fake": [
+        {
+          "body": [
+            {
+              "upload_id": 123,
+              "upload_name": "Rain",
+              "user_name": "river",
+              "user_real_name": "River",
+              "upload_tags": "electronic",
+              "files": [
+                {
+                  "download_url": "https://ccmixter.org/content/river/rain.mp3"
+                }
+              ]
+            }
+          ],
+          "url": "/api/query?f=js&u=river&sort=date&ord=desc&limit=25&offset=0&dataview=rss_20"
+        },
+        {
+          "body": [
+            {
+              "upload_id": 123,
+              "upload_name": "Rain",
+              "user_name": "river",
+              "user_real_name": "River",
+              "upload_tags": "electronic",
+              "files": [
+                {
+                  "download_url": "https://ccmixter.org/content/river/rain.mp3"
+                }
+              ]
+            }
+          ],
+          "url": "/api/query?f=js&dataview=user_basic&u=river"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "123"
+      },
+      "fake": [
+        {
+          "body": [
+            {
+              "upload_id": 123,
+              "upload_name": "Rain",
+              "user_name": "river",
+              "user_real_name": "River",
+              "upload_tags": "electronic",
+              "files": [
+                {
+                  "download_url": "https://ccmixter.org/content/river/rain.mp3"
+                }
+              ]
+            }
+          ],
+          "url": "/api/query?f=js&ids=123&dataview=rss_20"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.link",
+      "input": {
+        "url": "https://ccmixter.org/files/river/123"
+      },
+      "fake": [
+        {
+          "body": [
+            {
+              "upload_id": 123,
+              "upload_name": "Rain",
+              "user_name": "river",
+              "user_real_name": "River",
+              "upload_tags": "electronic",
+              "files": [
+                {
+                  "download_url": "https://ccmixter.org/content/river/rain.mp3"
+                }
+              ]
+            }
+          ],
+          "url": "/api/query?f=js&ids=123&dataview=rss_20"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.related",
+      "input": {
+        "id": "124"
+      },
+      "fake": [
+        {
+          "body": [
+            {
+              "upload_id": 124,
+              "upload_name": "Rain",
+              "user_name": "river",
+              "user_real_name": "River",
+              "upload_tags": "electronic",
+              "files": [
+                {
+                  "download_url": "https://ccmixter.org/content/river/rain.mp3"
+                }
+              ]
+            }
+          ],
+          "url": "/api/query?f=js&ids=124&dataview=rss_20"
+        },
+        {
+          "body": [
+            {
+              "upload_id": 123,
+              "upload_name": "Rain",
+              "user_name": "river",
+              "user_real_name": "River",
+              "upload_tags": "electronic",
+              "files": [
+                {
+                  "download_url": "https://ccmixter.org/content/river/rain.mp3"
+                }
+              ]
+            }
+          ],
+          "url": "/api/query?f=js&remixes=124&sort=rank&ord=desc&limit=8&dataview=rss_20"
+        },
+        {
+          "body": [
+            {
+              "upload_id": 123,
+              "upload_name": "Rain",
+              "user_name": "river",
+              "user_real_name": "River",
+              "upload_tags": "electronic",
+              "files": [
+                {
+                  "download_url": "https://ccmixter.org/content/river/rain.mp3"
+                }
+              ]
+            }
+          ],
+          "url": "/api/query?f=js&sort=rank&ord=desc&tags=electronic&limit=20&offset=0&dataview=rss_20"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "123"
+      },
+      "fake": [
+        {
+          "status": 429,
+          "url": "/api/query?f=js&ids=123&dataview=rss_20"
+        }
+      ],
+      "config": null,
+      "error": "rateLimited"
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "123"
+      },
+      "fake": [
+        {
+          "status": 500,
+          "url": "/api/query?f=js&ids=123&dataview=rss_20"
+        }
+      ],
+      "config": null,
+      "error": "server"
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "123"
+      },
+      "fake": [
+        {
+          "body": [],
+          "url": "/api/query?f=js&ids=123&dataview=rss_20"
+        }
+      ],
+      "config": null,
+      "error": "unavailable"
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "123"
+      },
+      "fake": [
+        {
+          "body": "{",
+          "url": "/api/query?f=js&ids=123&dataview=rss_20"
+        }
+      ],
+      "config": null,
+      "error": "invalidResponse"
+    },
+    {
+      "script": "music.stream",
+      "input": {
+        "id": "123"
+      },
+      "fake": [
+        {
+          "error": true,
+          "url": "/api/query?f=js&ids=123&dataview=rss_20"
+        }
+      ],
+      "config": null,
+      "error": "network"
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "rain",
+        "filter": "remix"
+      },
+      "fake": [
+        {
+          "body": [
+            {
+              "upload_id": 123,
+              "upload_name": "Rain",
+              "user_name": "river",
+              "user_real_name": "River",
+              "upload_tags": "electronic",
+              "files": [
+                {
+                  "download_url": "https://ccmixter.org/content/river/rain.mp3"
+                }
+              ]
+            }
+          ],
+          "url": "/api/query?f=js&search=rain&sort=rank&ord=desc&tags=remix&limit=25&offset=0&dataview=rss_20"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "rain",
+        "filter": "instrumental"
+      },
+      "fake": [
+        {
+          "body": [
+            {
+              "upload_id": 123,
+              "upload_name": "Rain",
+              "user_name": "river",
+              "user_real_name": "River",
+              "upload_tags": "electronic",
+              "files": [
+                {
+                  "download_url": "https://ccmixter.org/content/river/rain.mp3"
+                }
+              ]
+            }
+          ],
+          "url": "/api/query?f=js&search=rain&sort=rank&ord=desc&tags=instrumental&limit=25&offset=0&dataview=rss_20"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "rain",
+        "filter": "acapella"
+      },
+      "fake": [
+        {
+          "body": [
+            {
+              "upload_id": 123,
+              "upload_name": "Rain",
+              "user_name": "river",
+              "user_real_name": "River",
+              "upload_tags": "electronic",
+              "files": [
+                {
+                  "download_url": "https://ccmixter.org/content/river/rain.mp3"
+                }
+              ]
+            }
+          ],
+          "url": "/api/query?f=js&search=rain&sort=rank&ord=desc&tags=acapella&limit=25&offset=0&dataview=rss_20"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "music.search",
+      "input": {
+        "query": "rain",
+        "filter": "sample"
+      },
+      "fake": [
+        {
+          "body": [
+            {
+              "upload_id": 123,
+              "upload_name": "Rain",
+              "user_name": "river",
+              "user_real_name": "River",
+              "upload_tags": "electronic",
+              "files": [
+                {
+                  "download_url": "https://ccmixter.org/content/river/rain.mp3"
+                }
+              ]
+            }
+          ],
+          "url": "/api/query?f=js&search=rain&sort=rank&ord=desc&tags=sample&limit=25&offset=0&dataview=rss_20"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "more:picks"
+      },
+      "fake": [
+        {
+          "body": [
+            {
+              "upload_id": 123,
+              "upload_name": "Rain",
+              "user_name": "river",
+              "user_real_name": "River",
+              "upload_tags": "electronic",
+              "files": [
+                {
+                  "download_url": "https://ccmixter.org/content/river/rain.mp3"
+                }
+              ]
+            }
+          ],
+          "url": "/api/query?f=js&sort=date&ord=desc&tags=editorial_pick&limit=25&offset=0&dataview=rss_20"
+        }
+      ],
+      "config": null
+    },
+    {
+      "script": "tab",
+      "input": {
+        "input": "more:instrumental"
+      },
+      "fake": [
+        {
+          "body": [
+            {
+              "upload_id": 123,
+              "upload_name": "Rain",
+              "user_name": "river",
+              "user_real_name": "River",
+              "upload_tags": "electronic",
+              "files": [
+                {
+                  "download_url": "https://ccmixter.org/content/river/rain.mp3"
+                }
+              ]
+            }
+          ],
+          "url": "/api/query?f=js&sort=rank&ord=desc&tags=instrumental&limit=25&offset=0&dataview=rss_20"
+        }
+      ],
+      "config": null
+    }
+  ]
+}

@@ -43,7 +43,7 @@ function extraSections(query, deadline) {
         [["playlists", "list"], ["artists", "shelf"]].forEach(function (pair) {
             var filter = pair[0];
             var items = kindCards(res.data[filter], filter).slice(0, 10);
-            if (items.length) sections.push({ title: KINDS[filter].title, layout: pair[1], items: items, more: { filter: filter } });
+            if (items.length) sections.push({ title: KINDS[filter].title, layout: pair[1], items: items });
         });
     } catch (e) {}
     return sections;
@@ -57,7 +57,7 @@ function execute(input) {
     var next = input.next ? trimText(input.next) : null;
 
     if (!query && !next) {
-        return Response.success({ filters: [], sections: [], items: [], next: null });
+        return Response.success({ filters: [], items: [], next: null });
     }
 
     var filters = [
@@ -66,8 +66,7 @@ function execute(input) {
         { title: "Nghệ sĩ", input: "artists", kind: "artist" }
     ];
 
-    // The unfiltered page has its own prefix: its sections changed shape.
-    var cacheKey = (filter || next ? "s2:q:" : "s3:q:") + query + ":f:" + filter + (next ? (":n:" + next) : "");
+    var cacheKey = "s4:q:" + query + ":f:" + filter + (next ? (":n:" + next) : "");
     var cached = cacheGet(cacheKey);
     if (cached) {
         return Response.success(cached);
@@ -85,7 +84,6 @@ function execute(input) {
                     sections: [
                         { title: "Bài hát", layout: "list", items: [item] }
                     ],
-                    items: [item],
                     next: null
                 };
                 cacheSet(cacheKey, directPage, 120000);
@@ -102,10 +100,10 @@ function execute(input) {
         if (found.failure) return found.failure;
         var kindPage = {
             filters: filters,
-            sections: found.items.length ? [{ title: KINDS[filter].title, layout: "list", items: found.items }] : [],
-            items: found.items,
+            sections: [{ title: KINDS[filter].title, layout: "list", items: found.items }],
             next: found.next
         };
+        if (!found.items.length) kindPage = { filters: filters, items: [], next: found.next };
         cacheSet(cacheKey, kindPage, 60000);
         return Response.success(kindPage);
     }
@@ -146,20 +144,18 @@ function execute(input) {
                 items: [items[0]]
             });
             if (items.length > 1) {
-                sections.push({ title: "Bài hát", layout: "list", items: items.slice(1), more: { filter: "songs" } });
-            } else {
-                sections[0].more = { filter: "songs" };
+                sections.push({ title: "Bài hát", layout: "list", items: items.slice(1) });
             }
         }
         if (!filter) sections = sections.concat(extraSections(query, Math.min(extraDeadline, Date.now() + EXTRA_MS)));
         result = {
             filters: filters,
             sections: sections,
-            items: items,
             next: nextToken
         };
     }
 
+    if (result.sections && !result.sections.length) result = { filters: filters, items: [], next: nextToken };
     cacheSet(cacheKey, result, 60000);
     return Response.success(result);
 }

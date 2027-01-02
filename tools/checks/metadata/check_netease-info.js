@@ -37,12 +37,9 @@ function test(name, fn) {
 }
 
 test('manifest', () => {
-  assert.strictEqual(manifest.metadata.type, 'metadata');
+  assert.strictEqual(manifest.metadata.author, 'hilody');
   assert.strictEqual(manifest.metadata.apiVersion, 1);
-  assert.strictEqual(manifest.metadata.version, 2);
-  assert.deepStrictEqual(manifest.metadata.hosts,
-    ['music.163.com', 'p1.music.126.net', 'p2.music.126.net', 'p3.music.126.net', 'p4.music.126.net']);
-  assert.deepStrictEqual(manifest.script, { song: 'song.js' });
+  assert.deepStrictEqual(manifest.script, { 'info.search': 'song.js' });
   assert.strictEqual(manifest.config, undefined);
 });
 

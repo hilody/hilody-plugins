@@ -1,20 +1,10 @@
 {
   "metadata": {
     "name": "Jamendo Music",
-    "author": "Hilody Contributors",
-    "version": 16,
+    "author": "hilody",
+    "version": 17,
     "apiVersion": 1,
-    "type": "streaming",
     "description": "Jamendo Music streaming source (api.jamendo.com - MP3 320 kbps) for Hilody. Explore the world's largest Creative Commons independent music catalog with over 600,000 royalty-free tracks.",
-    "hosts": [
-      "api.jamendo.com",
-      "*.jamendo.com",
-      "prod-1.storage.jamendo.com",
-      "usercontent.jamendo.com",
-      "mp3d.jamendo.com",
-      "jamen.do",
-      "www.jamendo.com"
-    ],
     "regexp": "^https?:\\/\\/(?:(?:(?:www|api|mp3d)\\.)?jamendo\\.com\\/(?:track|album|artist|playlist)\\/\\d+|(?:www\\.)?jamen\\.do\\/t\\/\\d+)",
     "webPage": "https://www.jamendo.com/",
     "languages": [
@@ -27,17 +17,17 @@
     ]
   },
   "script": {
-    "search": "search.js",
-    "stream": "stream.js",
-    "lyrics": "lyrics.js",
-    "home": "home.js",
-    "genre": "genre.js",
-    "album": "album.js",
-    "playlist": "playlist.js",
-    "artist": "artist.js",
-    "related": "related.js",
-    "autocomplete": "autocomplete.js",
-    "resolve": "resolve.js",
+    "music.search": "search.js",
+    "music.stream": "stream.js",
+    "music.lyrics": "lyrics.js",
+    "music.home": "home.js",
+    "music.genre": "genre.js",
+    "music.album": "album.js",
+    "music.playlist": "playlist.js",
+    "music.artist": "artist.js",
+    "music.related": "related.js",
+    "music.suggest": "autocomplete.js",
+    "music.link": "resolve.js",
     "tab": "tab.js"
   },
   "config": {

@@ -1,21 +1,17 @@
 {
   "metadata": {
     "apiVersion": 1,
-    "type": "ai-translate",
+    "usesAi": true,
     "name": "Gemini Translate",
-    "version": 10,
-    "hosts": [
-      "generativelanguage.googleapis.com",
-      "gemini.google.com"
-    ],
+    "version": 11,
     "webPage": "https://gemini.google.com/",
     "languages": ["*"],
     "author": "hilody",
     "description": "Translates lyrics line by line with the Google Gemini API, keeping the singer’s voice and the lines in sync. Needs your own API key from aistudio.google.com/app/apikey; the lines, and the title, artist and lyrics when song context is on, are sent to Google. Also transliterates Japanese, Chinese and Korean lyrics."
   },
   "script": {
-    "translate": "translate.js",
-    "romanize": "romanize.js"
+    "translate.lines": "translate.js",
+    "romanize.lines": "romanize.js"
   },
   "romanize": {
     "languages": ["ja", "zh", "ko"],

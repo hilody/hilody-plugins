@@ -11,6 +11,7 @@ const path = require('path');
 const cp = require('child_process');
 const os = require('os');
 const vm = require('vm');
+const { createCacheStorage } = require('../../skills/hilody-plugin/scripts/run');
 const { createLocalConfig } = require('./source_harness');
 
 const DEFAULT_STORAGE_QUOTA = 64 * 1024; // 64 KiB
@@ -54,7 +55,6 @@ function createHostEnvironment(options = {}) {
     uaMode = 'plugin', // 'plugin' or 'forced'
     storageQuota = DEFAULT_STORAGE_QUOTA,
     cacheStorageQuota = DEFAULT_CACHE_STORAGE_QUOTA,
-    disableCacheStorage = false,
     maxSends = DEFAULT_MAX_SENDS,
     deadlineSec = DEFAULT_DEADLINE_SEC,
     initialStorage = {},
@@ -121,30 +121,7 @@ function createHostEnvironment(options = {}) {
   };
 
   // 4. cacheStorage host object
-  const cacheStorageMap = { ...initialCacheStorage };
-  const cacheStorage = disableCacheStorage ? undefined : {
-    getItem: (key) => {
-      const k = String(key);
-      return k in cacheStorageMap ? cacheStorageMap[k] : null;
-    },
-    setItem: (key, val) => {
-      const k = String(key);
-      const v = String(val);
-      const oldVal = cacheStorageMap[k];
-      cacheStorageMap[k] = v;
-      if (calculateStorageBytes(cacheStorageMap) > cacheStorageQuota) {
-        if (oldVal !== undefined) cacheStorageMap[k] = oldVal;
-        else delete cacheStorageMap[k];
-        throw new QuotaExceededError(`cacheStorage quota of ${cacheStorageQuota} bytes exceeded`);
-      }
-    },
-    removeItem: (key) => {
-      delete cacheStorageMap[String(key)];
-    },
-    clear: () => {
-      for (const k of Object.keys(cacheStorageMap)) delete cacheStorageMap[k];
-    },
-  };
+  const cacheStorage = createCacheStorage(initialCacheStorage, cacheStorageQuota);
 
   // 5. console host object
   const consoleObj = {
@@ -281,8 +258,6 @@ function createHostEnvironment(options = {}) {
     localStorage,
     storageMap,
     cacheStorage,
-    cacheStorageMap,
-    calculateCacheStorageBytes: () => calculateStorageBytes(cacheStorageMap),
     console: consoleObj,
     sleep,
     fetch: fetchFn,
@@ -344,7 +319,7 @@ function runScript(scriptName, input, options = {}) {
   env.metrics.endTime = Date.now();
   env.metrics.durationMs = env.metrics.endTime - env.metrics.startTime;
   env.metrics.storageBytes = calculateStorageBytes(env.storageMap);
-  env.metrics.cacheStorageBytes = env.calculateCacheStorageBytes();
+  env.metrics.cacheStorageBytes = env.cacheStorage.bytes();
   if (result) {
     env.metrics.outputBytes = Buffer.byteLength(JSON.stringify(result), 'utf8');
   }
@@ -353,7 +328,7 @@ function runScript(scriptName, input, options = {}) {
     result,
     metrics: env.metrics,
     storage: env.storageMap,
-    cacheStorage: env.cacheStorageMap,
+    cacheStorage: env.cacheStorage.snapshot(),
   };
 }
 

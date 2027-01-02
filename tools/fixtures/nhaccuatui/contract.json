@@ -1,0 +1,133 @@
+{
+  "cases": [
+    {
+      "script": "lyrics.search",
+      "input": {
+        "title": "Lạc Trôi",
+        "artist": "Sơn Tùng M-TP",
+        "artists": [
+          "Sơn Tùng M-TP"
+        ],
+        "album": null,
+        "durationMs": null
+      },
+      "fake": [
+        {
+          "url": "/api/v1/search/song?keyword=S%C6%A1n%20T%C3%B9ng%20M-TP%20L%E1%BA%A1c%20Tr%C3%B4i",
+          "body": {
+            "code": 0,
+            "data": {
+              "songs": [
+                {
+                  "key": "kM9SkAzMbTKV",
+                  "name": "Lạc Trôi",
+                  "artistName": "Sơn Tùng M-TP",
+                  "duration": 233,
+                  "album": [
+                    {
+                      "name": "m-tp M-TP"
+                    }
+                  ]
+                },
+                {
+                  "key": "invalidNoArtist",
+                  "name": "Song No Artist",
+                  "artistName": "",
+                  "artist": []
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "abc123Key"
+      },
+      "fake": [
+        {
+          "url": "/api/v1/song/lyric/detail?songKey=abc123Key",
+          "body": {
+            "code": 0,
+            "data": {
+              "timedLyric": null,
+              "content": "Lời bài hát: Lạc Trôi\n\nNgười theo hương hoa mây mù giăng lối"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "abc123Key"
+      },
+      "fake": [
+        {
+          "url": "/api/v1/song/lyric/detail?songKey=abc123Key",
+          "status": 429
+        }
+      ],
+      "error": "rateLimited"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "abc123Key"
+      },
+      "fake": [
+        {
+          "url": "/api/v1/song/lyric/detail?songKey=abc123Key",
+          "status": 500
+        }
+      ],
+      "error": "server"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "abc123Key"
+      },
+      "fake": [
+        {
+          "url": "/api/v1/song/lyric/detail?songKey=abc123Key",
+          "status": 200,
+          "body": "<html>maintenance</html>"
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.get",
+      "input": {
+        "id": "abc123Key"
+      },
+      "fake": [
+        {
+          "url": "/api/v1/song/lyric/detail?songKey=abc123Key",
+          "body": {
+            "code": 0
+          }
+        }
+      ],
+      "error": "invalidResponse"
+    },
+    {
+      "script": "lyrics.search",
+      "input": {
+        "text": "T"
+      },
+      "fake": [
+        {
+          "url": "keyword=T",
+          "body": {
+            "code": 0
+          }
+        }
+      ],
+      "error": "invalidResponse"
+    }
+  ]
+}

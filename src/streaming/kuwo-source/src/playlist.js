@@ -51,19 +51,20 @@ function execute(input) {
         };
         if (mArtist) trackCard.artist = mArtist;
         if (mAlbum) {
-            trackCard.album = mAlbum;
-            if (m.albumid) trackCard.albums = [{ id: String(m.albumid), title: mAlbum }];
+            trackCard.album = { title: mAlbum };
+            if (m.albumid) trackCard.album.id = String(m.albumid);
         }
         if (mDur > 0) trackCard.durationMs = mDur;
         items.push(trackCard);
     }
 
     var result = {
-        id: id,
-        title: title,
-        artist: artist,
-        artworkUrl: artworkUrl,
-        items: items,
+        info: {
+            title: title,
+            artist: artist,
+            artworkUrl: artworkUrl
+        },
+        tracks: items,
         next: null
     };
 

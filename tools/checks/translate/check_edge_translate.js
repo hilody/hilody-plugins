@@ -43,9 +43,8 @@ const t = (name, f) => {
 
 t('plugin manifest structure and fields', () => {
   assert.strictEqual(manifest.metadata.name, 'Edge Translate');
-  assert.strictEqual(manifest.metadata.type, 'translate');
-  assert(manifest.metadata.hosts.includes('edge.microsoft.com'));
-  assert.strictEqual(manifest.script.translate, 'translate.js');
+  assert.strictEqual(manifest.metadata.author, 'hilody');
+  assert.strictEqual(manifest.script['translate.lines'], 'translate.js');
   assert(manifest.translate.languages.includes('vi'));
 });
 

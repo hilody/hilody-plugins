@@ -1,10 +1,14 @@
 // lyrics.js: fetch synchronized lyrics for one Megalobiz track ID.
 //
-// execute(id) → Response.success({ data, type, instrumental? }) | Response.success(null)
+// execute({id}) → Response.success({ data, type, instrumental? }) | Response.success(null)
 load('common.js');
 
-function execute(id) {
-  var idStr = String(id == null ? '' : id).trim();
+function execute(input) {
+  var id = input && input.id;
+  if (typeof id !== 'string' || !id.trim()) {
+    return Response.error('Expected a non-empty song ID', { kind: 'invalidResponse' });
+  }
+  var idStr = id.trim();
   if (!idStr || !/^\d+$/.test(idStr)) {
     return Response.error('Megalobiz: invalid track ID', { kind: 'invalidResponse' });
   }
@@ -19,12 +23,12 @@ function execute(id) {
 
   var raw = typeof res.text === 'string' ? res.text.trim() : '';
   if (!raw) {
-    return Response.success(null);
+    return Response.error('Invalid lyrics response', { kind: 'invalidResponse' });
   }
 
   var cleaned = cleanLrc(raw);
-  if (!cleaned) {
-    return Response.success(null);
+  if (!cleaned || !cleaned.replace(/\[(?:\d+:\d+(?:[.:]\d+)?|[a-z]+:[^\]]*)\]/gi, '').trim()) {
+    return Response.error('Invalid lyrics response', { kind: 'invalidResponse' });
   }
 
   var hasSync = /\[\d{1,3}:\d{1,2}/.test(cleaned);
