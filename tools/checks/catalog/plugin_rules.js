@@ -12,7 +12,7 @@ const FOLDERS = require('./folders.json');
 
 // Sources meant to be browsed only. Written out: a playing source that loses its
 // "music.stream" by mistake must not pass as view only.
-const VIEW_ONLY = ['deezer', 'genie', 'jellyfin', 'melon'];
+const VIEW_ONLY = ['apple-music', 'deezer', 'genie', 'jellyfin', 'melon'];
 // Script names that are no "role.verb" the app knows: a plugin's own, on
 // purpose. Any other is a typo or a half-done rename, which the app never runs.
 const OWN_SCRIPTS = ['tab'];

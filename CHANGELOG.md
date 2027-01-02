@@ -45,6 +45,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **5sing Kugou** — nothing could be found: the search server has no valid https certificate, and the app only calls https.
 
 ### Added
+- **Apple Music v1** — Browse-only songs and albums charts, three-way search, album and artist pages, with 600×600 artwork and links back to Apple Music.
 - **YouTube v41** — A Playlists tab for the signed-in account. The account tabs (History, Subscriptions, Playlists) now come before New Releases.
 - **Line-by-line lyrics are declared** — 17 plugins that return timed lyrics say so (`lyrics.synced`), so the plugin page of the next app version lists “Line by line” next to “Word by word”: BiniLyrics, Kugou, Kuwo, LRCLIB, Megalobiz, Musixmatch, NetEase, NhacCuaTui, PetitLyrics, QQ Music, Spotify, Unison and ZingMP3 lyrics, and the lyrics of the ASMR.one, Kuwo, NhacCuaTui and ZingMP3 sources.
 - **YouTube v40** — Two new tabs, History and Subscriptions, for the account signed in inside Hilody. They appear after you turn on "Use the signed-in account" on the plugin page; the plugin now opens m.youtube.com in the app.
