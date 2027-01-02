@@ -38,8 +38,9 @@ def old_form(folder: str, manifest: dict) -> bool:
         or (meta.get("usesAi") is True) != rule["usesAi"]
     )
 
-# Built and checked like the others, but not offered in the catalogues: their songs cannot be played yet.
-HIDDEN = {"deezer", "genie", "jellyfin", "melon"}
+# Built and checked like the others, but not offered in the catalogues: the terms of
+# these services limit it (CATALOGUE-TRIAL.md).
+HIDDEN = {"deezer", "genie", "melon"}
 
 
 def build_one(plugin_dir: pathlib.Path) -> dict:

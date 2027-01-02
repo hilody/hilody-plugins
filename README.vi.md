@@ -162,7 +162,7 @@ Cả mười plugin còn phiên âm được lời tiếng Nhật, Trung, Hàn (
 
 ## Phát triển Plugin
 
-**Tạm chưa có trong kho.** Deezer, Genie, Jellyfin và Melon vẫn được đóng gói nhưng không nằm trong danh mục (`HIDDEN` trong `tools/build.py`), cho tới khi ứng dụng phát được bài của chúng từ nguồn khác. Nguồn không có `music.stream` là nguồn chỉ xem; `tools/checks/catalog/plugin_rules.js` giữ danh sách những nguồn được phép chỉ xem. Xem [báo cáo tích hợp](CATALOGUE-TRIAL.md) trước khi phát hành.
+**Không có trong kho.** Deezer, Genie và Melon vẫn được đóng gói nhưng không nằm trong danh mục (`HIDDEN` trong `tools/build.py`) vì điều khoản của họ, xem [CATALOGUE-TRIAL.md](CATALOGUE-TRIAL.md). Nguồn không có `music.stream` là nguồn chỉ xem: ứng dụng phát bài của nó từ nguồn khác; `tools/checks/catalog/plugin_rules.js` giữ danh sách những nguồn được phép chỉ xem.
 
 Mỗi plugin nằm trong `src/<thư mục>/<slug>/` (`lyrics`, `streaming`, `translate`, `ai-translate`, `ai-chat`, `metadata`). Thư mục chỉ để sắp xếp; plugin là gì do tên script quyết định (`music.search`, `lyrics.get`, …), và `tools/checks/catalog/folders.json` ghi script mà mỗi thư mục phải có. Gói sau khi build được xuất phẳng vào `dist/<slug>/` cùng ba tệp danh mục ở gốc: [`plugins.json`](./plugins.json) (tất cả), [`plugins-basic.json`](./plugins-basic.json) (trừ nguồn nhạc) và [`plugins-streaming.json`](./plugins-streaming.json) (chỉ nguồn nhạc).
 

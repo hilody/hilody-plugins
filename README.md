@@ -162,7 +162,7 @@ All ten also transliterate Japanese, Chinese and Korean lyrics (romaji with furi
 
 ## Developing Plugins
 
-**Not in the store for now.** Deezer, Genie, Jellyfin and Melon are built but left out of the catalogues (`HIDDEN` in `tools/build.py`) until the app can play their songs from another source. A source without `music.stream` is view only; `tools/checks/catalog/plugin_rules.js` holds the list of the sources meant to be view only. See the [integration report](CATALOGUE-TRIAL.md) before distributing any preview.
+**Not in the store.** Deezer, Genie and Melon are built but left out of the catalogues (`HIDDEN` in `tools/build.py`) because of their terms, see [CATALOGUE-TRIAL.md](CATALOGUE-TRIAL.md). A source without `music.stream` is view only: the app plays its songs from another source; `tools/checks/catalog/plugin_rules.js` holds the list of the sources meant to be view only.
 
 Each plugin lives in `src/<folder>/<slug>/` (`lyrics`, `streaming`, `translate`, `ai-translate`, `ai-chat`, `metadata`). The folder only sorts the sources; what a plugin is comes from its script names (`music.search`, `lyrics.get`, …), and `tools/checks/catalog/folders.json` says which ones each folder needs. Built packages are output flat into `dist/<slug>/` alongside three root catalogues: [`plugins.json`](./plugins.json) (everything), [`plugins-basic.json`](./plugins-basic.json) (all but music sources) and [`plugins-streaming.json`](./plugins-streaming.json) (music sources only).
 
