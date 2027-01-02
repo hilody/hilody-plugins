@@ -90,11 +90,8 @@ const leftovers = (built) => built.filter((name) => !slugs.has(name));
 assert.deepStrictEqual(leftovers(['gone-source']), ['gone-source']);
 assert.deepStrictEqual(leftovers(folders(path.join(ROOT, 'dist'))), [], 'built packages without a source (delete them)');
 
-// Not offered in any catalogue while their songs cannot be played (HIDDEN in tools/build.py).
-const HIDDEN = ['deezer', 'genie', 'jellyfin', 'melon'];
 const catalog = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8')).data;
 for (const file of ['plugins.json', 'plugins-basic.json', 'plugins-streaming.json']) {
-  assert.deepStrictEqual(catalog(file).map((e) => e.slug).filter((slug) => HIDDEN.includes(slug)), [], `${file}: hidden sources`);
   for (const entry of catalog(file)) {
     const [type] = all.find((p) => p[1] === entry.slug);
     const manifest = JSON.parse(fs.readFileSync(path.join(SRC, type, entry.slug, 'plugin.json'), 'utf8'));
