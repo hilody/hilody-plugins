@@ -1,0 +1,456 @@
+{
+  "feed": {
+    "results": [
+      {
+        "artistName": "Mer",
+        "id": "6850654821",
+        "name": "Nhân Ngã",
+        "artistId": "1561104224",
+        "artistUrl": "https://music.apple.com/vn/artist/mer/1561104224",
+        "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/14/ac/d5/14acd5c0-f5e9-ee50-4dc4-edaf9e8d02a5/26UM1IM61608.rgb.jpg/100x100bb.jpg",
+        "url": "https://music.apple.com/vn/album/nh%C3%A2n-ng%C3%A3/6850654821"
+      },
+      {
+        "artistName": "RPT MCK",
+        "id": "6779205137",
+        "name": "HVL",
+        "artistId": "1533293457",
+        "artistUrl": "https://music.apple.com/vn/artist/rpt-mck/1533293457",
+        "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/b7/a7/44/b7a74422-4b59-390c-a9d0-2028d28d0144/1200214343408.jpg/100x100bb.jpg",
+        "url": "https://music.apple.com/vn/album/hvl/6779205137"
+      },
+      {
+        "artistName": "Trúc Nhân",
+        "id": "6827469068",
+        "name": "Tân Mùi",
+        "artistId": "881116366",
+        "artistUrl": "https://music.apple.com/vn/artist/tr%C3%BAc-nh%C3%A2n/881116366",
+        "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/4b/82/30/4b82303f-4c45-c9d2-6c33-24d44b22f016/26UM1IM39251.rgb.jpg/100x100bb.jpg",
+        "url": "https://music.apple.com/vn/album/t%C3%A2n-m%C3%B9i/6827469068"
+      },
+      {
+        "artistName": "GREY D",
+        "id": "1887775049",
+        "name": "ÁNH SÁNG • MÀN ĐÊM",
+        "artistId": "1567749590",
+        "artistUrl": "https://music.apple.com/vn/artist/grey-d/1567749590",
+        "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/5c/4d/32/5c4d322c-9209-9441-3438-183004e7de7d/ticket.eyredyia.jpg/100x100bb.jpg",
+        "url": "https://music.apple.com/vn/album/%C3%A1nh-s%C3%A1ng-m%C3%A0n-%C4%91%C3%AAm/1887775049"
+      },
+      {
+        "artistName": "Orange",
+        "id": "6826242064",
+        "name": "DADOI",
+        "artistId": "1462975739",
+        "artistUrl": "https://music.apple.com/vn/artist/orange/1462975739",
+        "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/2e/99/1b/2e991b5a-31c4-b0f4-9a86-bcbc079860af/823375556763_Cover.jpg/100x100bb.jpg",
+        "url": "https://music.apple.com/vn/album/dadoi/6826242064"
+      },
+      {
+        "artistName": "Phùng Khánh Linh",
+        "id": "6798770026",
+        "name": "GIỮA MỘT VẠN NGƯỜI (MỞ RỘNG)",
+        "artistId": "1399511678",
+        "artistUrl": "https://music.apple.com/vn/artist/ph%C3%B9ng-kh%C3%A1nh-linh/1399511678",
+        "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/b9/b6/c8/b9b6c8c8-5456-8040-fde4-d40fa36dae4f/cover.jpg/100x100bb.jpg",
+        "url": "https://music.apple.com/vn/album/gi%E1%BB%AFa-m%E1%BB%99t-v%E1%BA%A1n-ng%C6%B0%E1%BB%9Di-m%E1%BB%9F-r%E1%BB%99ng/6798770026"
+      },
+      {
+        "artistName": "Dangrangto & DONAL",
+        "id": "6777959302",
+        "name": "trái tim băng bó",
+        "artistId": "1537281045",
+        "artistUrl": "https://music.apple.com/vn/artist/dangrangto/1537281045",
+        "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/ef/a9/f7/efa9f731-a9dd-7ce0-4986-541a5e5a2f46/cover.jpg/100x100bb.jpg",
+        "url": "https://music.apple.com/vn/album/tr%C3%A1i-tim-b%C4%83ng-b%C3%B3/6777959302"
+      },
+      {
+        "artistName": "Hoàng Thùy Linh",
+        "id": "6830224631",
+        "name": "THUỲ",
+        "artistId": "385693827",
+        "artistUrl": "https://music.apple.com/vn/artist/ho%C3%A0ng-th%C3%B9y-linh/385693827",
+        "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/23/f7/ee/23f7ee7b-877a-d837-26e1-dc415676b36c/196874964798.jpg/100x100bb.jpg",
+        "url": "https://music.apple.com/vn/album/thu%E1%BB%B3/6830224631"
+      },
+      {
+        "artistName": "Wren Evans & itsnk",
+        "id": "1865441304",
+        "name": "NỔ",
+        "artistId": "1481985767",
+        "artistUrl": "https://music.apple.com/vn/artist/wren-evans/1481985767",
+        "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/45/4e/11/454e11ba-66e9-bc85-cdf7-01331fe11303/25UM2IM10673.rgb.jpg/100x100bb.jpg",
+        "url": "https://music.apple.com/vn/album/n%E1%BB%95/1865441304"
+      },
+      {
+        "artistName": "Olivia Rodrigo",
+        "id": "1889992111",
+        "name": "you seem pretty sad for a girl so in love",
+        "artistId": "979458609",
+        "artistUrl": "https://music.apple.com/vn/artist/olivia-rodrigo/979458609",
+        "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/1d/1b/f9/1d1bf9b1-44c6-9a6c-6ffb-c158488c06ce/26UMGIM39303.rgb.jpg/100x100bb.jpg",
+        "url": "https://music.apple.com/vn/album/you-seem-pretty-sad-for-a-girl-so-in-love/1889992111"
+      },
+      {
+        "artistName": "Wren Evans & itsnk",
+        "id": "1721519022",
+        "name": "LOI CHOI: The Neo Pop Punk",
+        "artistId": "1481985767",
+        "artistUrl": "https://music.apple.com/vn/artist/wren-evans/1481985767",
+        "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/8f/6b/8d/8f6b8d5d-dcb4-3205-6e11-2af72f46437b/23UM1IM65964.rgb.jpg/100x100bb.jpg",
+        "url": "https://music.apple.com/vn/album/loi-choi-the-neo-pop-punk/1721519022"
+      },
+      {
+        "artistName": "Hoàng Dũng",
+        "id": "1823719724",
+        "name": "XOAY TRÒN",
+        "artistId": "1435877792",
+        "artistUrl": "https://music.apple.com/vn/artist/ho%C3%A0ng-d%C5%A9ng/1435877792",
+        "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/1e/78/0d/1e780d6a-074f-81c1-f071-fe372b3528a2/cover.jpg/100x100bb.jpg",
+        "url": "https://music.apple.com/vn/album/xoay-tr%C3%B2n/1823719724"
+      },
+      {
+        "artistName": "RPT MCK",
+        "id": "6773655341",
+        "name": "99%",
+        "artistId": "1533293457",
+        "artistUrl": "https://music.apple.com/vn/artist/rpt-mck/1533293457",
+        "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/ad/69/c3/ad69c316-8324-629c-404a-abe9bb877e00/197188116262.jpg/100x100bb.jpg",
+        "url": "https://music.apple.com/vn/album/99/6773655341"
+      },
+      {
+        "artistName": "Ariana Grande",
+        "id": "1895420989",
+        "name": "petal",
+        "artistId": "412778295",
+        "artistUrl": "https://music.apple.com/vn/artist/ariana-grande/412778295",
+        "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/7e/e6/82/7ee682bd-1b17-6adc-be63-b5af1bdff369/26UMGIM51126.rgb.jpg/100x100bb.jpg",
+        "url": "https://music.apple.com/vn/album/petal/1895420989"
+      },
+      {
+        "artistName": "Don Toliver",
+        "id": "6842594048",
+        "name": "NITROUS",
+        "artistId": "1237012992",
+        "artistUrl": "https://music.apple.com/vn/artist/don-toliver/1237012992",
+        "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/a3/87/aa/a387aaf2-367f-5445-1196-5ae316b7eba4/075679547279.jpg/100x100bb.jpg",
+        "url": "https://music.apple.com/vn/album/nitrous/6842594048"
+      },
+      {
+        "artistName": "Doja Cat",
+        "id": "6851317781",
+        "name": "GIRLJUNK MIXTAPE",
+        "artistId": "830588310",
+        "artistUrl": "https://music.apple.com/vn/artist/doja-cat/830588310",
+        "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/c4/8c/5e/c48c5ea4-d884-68a2-4c9a-c6a211e28f64/196875112778.jpg/100x100bb.jpg",
+        "url": "https://music.apple.com/vn/album/girljunk-mixtape/6851317781"
+      },
+      {
+        "artistName": "H2O Remix",
+        "id": "1862115777",
+        "name": "Nhạc Trẻ Remix Gây Bão TikTok (H2O Remix)",
+        "artistId": "1673495523",
+        "artistUrl": "https://music.apple.com/vn/artist/h2o-remix/1673495523",
+        "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/0d/5f/ad/0d5fad84-8f3a-23fa-f3dc-b2a538e9606e/196873975658.jpg/100x100bb.jpg",
+        "url": "https://music.apple.com/vn/album/nh%E1%BA%A1c-tr%E1%BA%BB-remix-g%C3%A2y-b%C3%A3o-tiktok-h2o-remix/1862115777"
+      },
+      {
+        "artistName": "Văn Mai Hương",
+        "id": "1854075357",
+        "name": "Giai Nhân",
+        "artistId": "470811872",
+        "artistUrl": "https://music.apple.com/vn/artist/v%C4%83n-mai-h%C6%B0%C6%A1ng/470811872",
+        "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/42/81/d5/4281d580-87bc-48f9-a2ab-f60335674731/5026854257808.jpg/100x100bb.jpg",
+        "url": "https://music.apple.com/vn/album/giai-nh%C3%A2n/1854075357"
+      },
+      {
+        "artistName": "BTS",
+        "id": "1868862375",
+        "name": "ARIRANG",
+        "artistId": "883131348",
+        "artistUrl": "https://music.apple.com/vn/artist/bts/883131348",
+        "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/83/cb/bc/83cbbc49-cfad-aeaf-3292-0dd428290d81/198704942365_Cover.jpg/100x100bb.jpg",
+        "url": "https://music.apple.com/vn/album/arirang/1868862375"
+      },
+      {
+        "artistName": "tlinh",
+        "id": "1819687165",
+        "name": "ái",
+        "artistId": "1492872981",
+        "artistUrl": "https://music.apple.com/vn/artist/tlinh/1492872981",
+        "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/d8/87/d7/d887d7f7-6568-c81c-2bc5-24f9285d0690/00602458392609_Cover.jpg/100x100bb.jpg",
+        "url": "https://music.apple.com/vn/album/%C3%A1i/1819687165"
+      },
+      {
+        "artistName": "VSTRA, Tyronee & TGSN",
+        "id": "1860817011",
+        "name": "Triệu (Phase 1 of 3)",
+        "artistId": "1459318018",
+        "artistUrl": "https://music.apple.com/vn/artist/vstra/1459318018",
+        "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/c9/a5/18/c9a51843-4036-afe7-659b-4408ac7ec065/199806596920.jpg/100x100bb.jpg",
+        "url": "https://music.apple.com/vn/album/tri%E1%BB%87u-phase-1-of-3/1860817011"
+      },
+      {
+        "artistName": "Binz",
+        "id": "6770941371",
+        "name": "Gặp Lại",
+        "artistId": "1448933762",
+        "artistUrl": "https://music.apple.com/vn/artist/binz/1448933762",
+        "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/5d/54/62/5d546225-ce49-fc95-059c-eb16d8179865/1200214069483.jpg/100x100bb.jpg",
+        "url": "https://music.apple.com/vn/album/g%E1%BA%B7p-l%E1%BA%A1i/6770941371"
+      },
+      {
+        "artistName": "B-Wine",
+        "id": "6845487370",
+        "name": "DETOUR VOL 1",
+        "artistId": "1524524291",
+        "artistUrl": "https://music.apple.com/vn/artist/b-wine/1524524291",
+        "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/f2/00/a3/f200a368-a954-60a9-4c1d-305140bc81ce/1200220628148.jpg/100x100bb.jpg",
+        "url": "https://music.apple.com/vn/album/detour-vol-1/6845487370"
+      },
+      {
+        "artistName": "HIEUTHUHAI",
+        "id": "1893717429",
+        "name": "Mắt Nhắm Mắt Mở",
+        "artistId": "1502299577",
+        "artistUrl": "https://music.apple.com/vn/artist/hieuthuhai/1502299577",
+        "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/7e/cd/a4/7ecda44f-1232-38a7-4ee9-d7de364eca0c/823375124306_Cover.jpg/100x100bb.jpg",
+        "url": "https://music.apple.com/vn/album/m%E1%BA%AFt-nh%E1%BA%AFm-m%E1%BA%AFt-m%E1%BB%9F/1893717429"
+      },
+      {
+        "artistName": "Ariana Grande",
+        "id": "6839351321",
+        "name": "the eternal sunshine tour live",
+        "artistId": "412778295",
+        "artistUrl": "https://music.apple.com/vn/artist/ariana-grande/412778295",
+        "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/5d/4e/8f/5d4e8f4e-8567-d4ff-ca01-320480dad109/26UM1IM51134.rgb.jpg/100x100bb.jpg",
+        "url": "https://music.apple.com/vn/album/the-eternal-sunshine-tour-live/6839351321"
+      },
+      {
+        "artistName": "HIEUTHUHAI",
+        "id": "1728885950",
+        "name": "Ai Cũng Phải Bắt Đầu Từ Đâu Đó",
+        "artistId": "1502299577",
+        "artistUrl": "https://music.apple.com/vn/artist/hieuthuhai/1502299577",
+        "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/9a/80/e5/9a80e53a-197d-6d4d-2799-ac0a68427d12/602458735987_Cover.jpg/100x100bb.jpg",
+        "url": "https://music.apple.com/vn/album/ai-c%C5%A9ng-ph%E1%BA%A3i-b%E1%BA%AFt-%C4%91%E1%BA%A7u-t%E1%BB%AB-%C4%91%C3%A2u-%C4%91%C3%B3/1728885950"
+      },
+      {
+        "artistName": "Sơn Tùng M-TP",
+        "id": "1710356049",
+        "name": "m-tp M-TP",
+        "artistId": "705007874",
+        "artistUrl": "https://music.apple.com/vn/artist/s%C6%A1n-t%C3%B9ng-m-tp/705007874",
+        "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/63/1b/1a/631b1a1d-f87c-2864-1b9f-47ffd625e33f/23UM1IM10806.rgb.jpg/100x100bb.jpg",
+        "url": "https://music.apple.com/vn/album/m-tp-m-tp/1710356049"
+      },
+      {
+        "artistName": "Taylor Swift",
+        "id": "6814997249",
+        "name": "The Life of a Showgirl: The Encore",
+        "artistId": "159260351",
+        "artistUrl": "https://music.apple.com/vn/artist/taylor-swift/159260351",
+        "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/a0/dd/fd/a0ddfd72-ee9e-f046-6466-a5dbefc696fa/26UM1IM21436.rgb.jpg/100x100bb.jpg",
+        "url": "https://music.apple.com/vn/album/the-life-of-a-showgirl-the-encore/6814997249"
+      },
+      {
+        "artistName": "Obito & Shiki",
+        "id": "6819132410",
+        "name": "Đánh Đổi",
+        "artistId": "1580461456",
+        "artistUrl": "https://music.apple.com/vn/artist/obito/1580461456",
+        "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/93/2e/79/932e7998-e79d-e8dd-76c4-4594c70cc8b4/1200220247707.jpg/100x100bb.jpg",
+        "url": "https://music.apple.com/vn/album/%C4%91%C3%A1nh-%C4%91%E1%BB%95i/6819132410"
+      },
+      {
+        "artistName": "Lil Wuyn",
+        "id": "6850729966",
+        "name": "TT_TT",
+        "artistId": "1288650690",
+        "artistUrl": "https://music.apple.com/vn/artist/lil-wuyn/1288650690",
+        "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/67/42/ea/6742eaa1-317d-3114-595c-382414581210/1200220745579.jpg/100x100bb.jpg",
+        "url": "https://music.apple.com/vn/album/tt-tt/6850729966"
+      },
+      {
+        "artistName": "MIN",
+        "id": "1845806348",
+        "name": "Dear Min",
+        "artistId": "1354823848",
+        "artistUrl": "https://music.apple.com/vn/artist/min/1354823848",
+        "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/d4/e0/d5/d4e0d55b-2e45-3573-aec3-157de1fcb82c/5026854110714.jpg/100x100bb.jpg",
+        "url": "https://music.apple.com/vn/album/dear-min/1845806348"
+      },
+      {
+        "artistName": "Yung Ni99",
+        "id": "6813072855",
+        "name": "WILD WEST",
+        "artistId": "1809093031",
+        "artistUrl": "https://music.apple.com/vn/artist/yung-ni99/1809093031",
+        "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/86/f4/ad/86f4ad85-3688-906f-4ba5-8a525ad77f92/823375455189_Cover.jpg/100x100bb.jpg",
+        "url": "https://music.apple.com/vn/album/wild-west/6813072855"
+      },
+      {
+        "artistName": "Thái Đinh",
+        "id": "6850241297",
+        "name": "anh, ô kính, và anh",
+        "artistId": "1460559730",
+        "artistUrl": "https://music.apple.com/vn/artist/th%C3%A1i-%C4%91inh/1460559730",
+        "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/f0/7a/2e/f07a2ee9-3642-c756-f8f3-766dec318b5c/1200220736782.jpg/100x100bb.jpg",
+        "url": "https://music.apple.com/vn/album/anh-%C3%B4-k%C3%ADnh-v%C3%A0-anh/6850241297"
+      },
+      {
+        "artistName": "Phùng Khánh Linh",
+        "id": "1652111431",
+        "name": "CITOPIA",
+        "artistId": "1399511678",
+        "artistUrl": "https://music.apple.com/vn/artist/ph%C3%B9ng-kh%C3%A1nh-linh/1399511678",
+        "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/61/3d/86/613d86b4-e539-108e-84f7-46ce1962f778/190296036132.jpg/100x100bb.jpg",
+        "url": "https://music.apple.com/vn/album/citopia/1652111431"
+      },
+      {
+        "artistName": "Ariana Grande",
+        "id": "6848363636",
+        "name": "petal – the complete live album",
+        "artistId": "412778295",
+        "artistUrl": "https://music.apple.com/vn/artist/ariana-grande/412778295",
+        "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/9a/3c/f0/9a3cf075-90c7-def8-5d60-bc12c3f326b7/26UM1IM14714.rgb.jpg/100x100bb.jpg",
+        "url": "https://music.apple.com/vn/album/petal-the-complete-live-album/6848363636"
+      },
+      {
+        "artistName": "VƯƠNG BÌNH",
+        "id": "1869569086",
+        "name": "ANH BỜ VAI (Ấn Bản KIM)",
+        "artistId": "1776822883",
+        "artistUrl": "https://music.apple.com/vn/artist/v%C6%B0%C6%A1ng-b%C3%ACnh/1776822883",
+        "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/39/d5/db/39d5db4d-d344-c709-4275-1357adde5ca1/26UMGIM04249.rgb.jpg/100x100bb.jpg",
+        "url": "https://music.apple.com/vn/album/anh-b%E1%BB%9D-vai-%E1%BA%A5n-b%E1%BA%A3n-kim/1869569086"
+      },
+      {
+        "artistName": "Phương Mỹ Chi & DTAP",
+        "id": "6801119380",
+        "name": "DÂN CHƠI DÂN CA",
+        "artistId": "1477161468",
+        "artistUrl": "https://music.apple.com/vn/artist/ph%C6%B0%C6%A1ng-m%E1%BB%B9-chi/1477161468",
+        "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/78/f5/72/78f57222-1d26-611e-cbf2-306920a97afa/26UM1IM05207.rgb.jpg/100x100bb.jpg",
+        "url": "https://music.apple.com/vn/album/d%C3%A2n-ch%C6%A1i-d%C3%A2n-ca/6801119380"
+      },
+      {
+        "artistName": "Wxrdie",
+        "id": "1777991317",
+        "name": "THE WXRDIES",
+        "artistId": "1452734309",
+        "artistUrl": "https://music.apple.com/vn/artist/wxrdie/1452734309",
+        "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/b8/42/e8/b842e8ab-846e-e6df-9c43-46272f06ebbd/24UM1IM23155.rgb.jpg/100x100bb.jpg",
+        "url": "https://music.apple.com/vn/album/the-wxrdies/1777991317"
+      },
+      {
+        "artistName": "Ariana Grande",
+        "id": "1800579610",
+        "name": "eternal sunshine deluxe: brighter days ahead",
+        "artistId": "412778295",
+        "artistUrl": "https://music.apple.com/vn/artist/ariana-grande/412778295",
+        "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/14/2a/2d/142a2d3e-fb3a-e818-8c7b-6eeb92990084/25UMGIM42095.rgb.jpg/100x100bb.jpg",
+        "url": "https://music.apple.com/vn/album/eternal-sunshine-deluxe-brighter-days-ahead/1800579610"
+      },
+      {
+        "artistName": "SS Remix",
+        "id": "1886443039",
+        "name": "Nhạc Remix Trend Viral TikTok 2026 (SS Remix)",
+        "artistId": "1709085097",
+        "artistUrl": "https://music.apple.com/vn/artist/ss-remix/1709085097",
+        "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/e6/8d/1e/e68d1e57-0c41-a864-931d-8f6a2fb95596/196874235430.jpg/100x100bb.jpg",
+        "url": "https://music.apple.com/vn/album/nh%E1%BA%A1c-remix-trend-viral-tiktok-2026-ss-remix/1886443039"
+      },
+      {
+        "artistName": "Jack - J97",
+        "id": "6808542758",
+        "name": "Tam Thái Tử",
+        "artistId": "1532718030",
+        "artistUrl": "https://music.apple.com/vn/artist/jack-j97/1532718030",
+        "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/a2/9b/af/a29baf4f-0441-473c-c703-f7a759abdff7/196874705902.jpg/100x100bb.jpg",
+        "url": "https://music.apple.com/vn/album/tam-th%C3%A1i-t%E1%BB%AD/6808542758"
+      },
+      {
+        "artistName": "Don Toliver",
+        "id": "1871258329",
+        "name": "OCTANE",
+        "artistId": "1237012992",
+        "artistUrl": "https://music.apple.com/vn/artist/don-toliver/1237012992",
+        "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/e8/e5/c6/e8e5c690-a958-622e-eb62-0dce6059300e/075679599360.jpg/100x100bb.jpg",
+        "url": "https://music.apple.com/vn/album/octane/1871258329"
+      },
+      {
+        "artistName": "TAEYEON",
+        "id": "6835781570",
+        "name": "Unspecial - The 4th Album",
+        "artistId": "435966642",
+        "artistUrl": "https://music.apple.com/vn/artist/taeyeon/435966642",
+        "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/92/56/b1/9256b135-a929-bfc4-607a-b37dd3ea74cc/888735957604.png/100x100bb.jpg",
+        "url": "https://music.apple.com/vn/album/unspecial-the-4th-album/6835781570"
+      },
+      {
+        "artistName": "ROSÉ",
+        "id": "1771105914",
+        "name": "rosie",
+        "artistId": "1406242696",
+        "artistUrl": "https://music.apple.com/vn/artist/ros%C3%A9/1406242696",
+        "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/2d/14/66/2d14661b-345b-d0f3-4e86-56ef626e68aa/075679629203.jpg/100x100bb.jpg",
+        "url": "https://music.apple.com/vn/album/rosie/1771105914"
+      },
+      {
+        "artistName": "Vũ.",
+        "id": "1770496699",
+        "name": "Bảo Tàng Của Nuối Tiếc",
+        "artistId": "1369025793",
+        "artistUrl": "https://music.apple.com/vn/artist/v%C5%A9/1369025793",
+        "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/21/2d/f4/212df4ab-0f11-2233-5c0e-721de3cc8f1b/5021732505477.jpg/100x100bb.jpg",
+        "url": "https://music.apple.com/vn/album/b%E1%BA%A3o-t%C3%A0ng-c%E1%BB%A7a-nu%E1%BB%91i-ti%E1%BA%BFc/1770496699"
+      },
+      {
+        "artistName": "Hồ Ngọc Hà",
+        "id": "6834851357",
+        "name": "Hồ Ngọc Hà, Vol. 8",
+        "artistId": "200860236",
+        "artistUrl": "https://music.apple.com/vn/artist/h%E1%BB%93-ng%E1%BB%8Dc-h%C3%A0/200860236",
+        "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/41/c3/f2/41c3f2ac-c767-c7f2-d3cc-c460594c69ae/cover.jpg/100x100bb.jpg",
+        "url": "https://music.apple.com/vn/album/h%E1%BB%93-ng%E1%BB%8Dc-h%C3%A0-vol-8/6834851357"
+      },
+      {
+        "artistName": "The Masked Singer",
+        "id": "6845901277",
+        "name": "THE MASKED SINGER VIETNAM 2026, TẬP 11 - EP",
+        "artistId": "1540328192",
+        "artistUrl": "https://music.apple.com/vn/artist/the-masked-singer/1540328192",
+        "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/bc/e9/0e/bce90e59-861c-5f81-64b4-bf482470f1e5/196875091981.jpg/100x100bb.jpg",
+        "url": "https://music.apple.com/vn/album/the-masked-singer-vietnam-2026-t%E1%BA%ADp-11-ep/6845901277"
+      },
+      {
+        "artistName": "JENNIE",
+        "id": "1795979743",
+        "name": "Ruby",
+        "artistId": "913944",
+        "artistUrl": "https://music.apple.com/vn/artist/jennie/913944",
+        "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/ec/13/67/ec13677e-f7b4-acc2-b59b-ea8533b1a374/196872890983.jpg/100x100bb.jpg",
+        "url": "https://music.apple.com/vn/album/ruby/1795979743"
+      },
+      {
+        "artistName": "SOOBIN",
+        "id": "1849870786",
+        "name": "BẬT NÓ LÊN",
+        "artistId": "1089399411",
+        "artistUrl": "https://music.apple.com/vn/artist/soobin/1089399411",
+        "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/0b/db/67/0bdb67ba-4e23-30d2-4b9c-87f1ded1b5e8/5026854189833.jpg/100x100bb.jpg",
+        "url": "https://music.apple.com/vn/album/b%E1%BA%ADt-n%C3%B3-l%C3%AAn/1849870786"
+      },
+      {
+        "artistName": "ADÉLA",
+        "id": "6792883860",
+        "name": "PRIMA",
+        "artistId": "1765924916",
+        "artistUrl": "https://music.apple.com/vn/artist/ad%C3%A9la/1765924916",
+        "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/5d/77/7b/5d777b87-e796-0b3e-cef6-d37d993dd8fe/26UMGIM82371.rgb.jpg/100x100bb.jpg",
+        "url": "https://music.apple.com/vn/album/prima/6792883860"
+      }
+    ]
+  }
+}

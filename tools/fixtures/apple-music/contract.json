@@ -1,0 +1,11 @@
+{
+  "cases": [
+    {"script":"music.search","input":{"query":"Sơn Tùng"},"fake":[{"url":"itunes.apple.com/search","bodyFile":"search-song.json"},{"url":"itunes.apple.com/search","bodyFile":"search-album.json"},{"url":"itunes.apple.com/search","bodyFile":"search-artist.json"}]},
+    {"script":"music.search","input":{"query":"Sơn Tùng","filter":"albums"},"fake":[{"url":"itunes.apple.com/search","bodyFile":"search-album.json"}]},
+    {"script":"music.home","input":{},"fake":[]},
+    {"script":"tab","input":{"input":"songs"},"fake":[{"url":"rss.marketingtools.apple.com","bodyFile":"songs.json"},{"url":"itunes.apple.com/lookup","bodyFile":"lookup-songs.json"}]},
+    {"script":"tab","input":{"input":"albums"},"fake":[{"url":"rss.marketingtools.apple.com","bodyFile":"albums.json"}]},
+    {"script":"music.album","input":{"id":"6850654821"},"fake":[{"url":"itunes.apple.com/lookup","bodyFile":"lookup-album.json"}]},
+    {"script":"music.artist","input":{"id":"705007874"},"fake":[{"url":"itunes.apple.com/lookup","bodyFile":"lookup-artist-albums.json"},{"url":"itunes.apple.com/lookup","bodyFile":"lookup-artist-songs.json"}]}
+  ]
+}

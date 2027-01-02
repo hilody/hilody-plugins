@@ -1,0 +1,18 @@
+{
+  "metadata": {
+    "apiVersion": 1,
+    "name": "Apple Music",
+    "author": "hilody",
+    "version": 1,
+    "webPage": "https://music.apple.com/",
+    "languages": ["*"],
+    "description": "Browse-only Apple Music charts, search results, albums and artists."
+  },
+  "script": {
+    "music.search": "search.js",
+    "music.home": "home.js",
+    "tab": "tab.js",
+    "music.album": "album.js",
+    "music.artist": "artist.js"
+  }
+}

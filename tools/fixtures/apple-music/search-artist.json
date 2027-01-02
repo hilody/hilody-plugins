@@ -1,0 +1,65 @@
+{
+  "resultCount": 10,
+  "results": [
+    {
+      "wrapperType": "artist",
+      "artistId": 705007874,
+      "artistName": "Sơn Tùng M-TP",
+      "artistLinkUrl": "https://music.apple.com/vn/artist/s%C6%A1n-t%C3%B9ng-m-tp/705007874?uo=4"
+    },
+    {
+      "wrapperType": "artist",
+      "artistId": 1184820591,
+      "artistName": "Son Tung",
+      "artistLinkUrl": "https://music.apple.com/vn/artist/son-tung/1184820591?uo=4"
+    },
+    {
+      "wrapperType": "artist",
+      "artistId": 1545544838,
+      "artistName": "Son Tung M-TP",
+      "artistLinkUrl": "https://music.apple.com/vn/artist/son-tung-m-tp/1545544838?uo=4"
+    },
+    {
+      "wrapperType": "artist",
+      "artistId": 1631132729,
+      "artistName": "Lê Sơn Tùng",
+      "artistLinkUrl": "https://music.apple.com/vn/artist/l%C3%AA-s%C6%A1n-t%C3%B9ng/1631132729?uo=4"
+    },
+    {
+      "wrapperType": "artist",
+      "artistId": 1452776861,
+      "artistName": "Lưu Sơn Tùng",
+      "artistLinkUrl": "https://music.apple.com/vn/artist/l%C6%B0u-s%C6%A1n-t%C3%B9ng/1452776861?uo=4"
+    },
+    {
+      "wrapperType": "artist",
+      "artistId": 268893121,
+      "artistName": "Tyga",
+      "artistLinkUrl": "https://music.apple.com/vn/artist/tyga/268893121?uo=4"
+    },
+    {
+      "wrapperType": "artist",
+      "artistId": 990402287,
+      "artistName": "Summer Walker",
+      "artistLinkUrl": "https://music.apple.com/vn/artist/summer-walker/990402287?uo=4"
+    },
+    {
+      "wrapperType": "artist",
+      "artistId": 1175595427,
+      "artistName": "DaBaby",
+      "artistLinkUrl": "https://music.apple.com/vn/artist/dababy/1175595427?uo=4"
+    },
+    {
+      "wrapperType": "artist",
+      "artistId": 1478164763,
+      "artistName": "HUNTR/X",
+      "artistLinkUrl": "https://music.apple.com/vn/artist/huntr-x/1478164763?uo=4"
+    },
+    {
+      "wrapperType": "artist",
+      "artistId": 549236696,
+      "artistName": "Travis Scott",
+      "artistLinkUrl": "https://music.apple.com/vn/artist/travis-scott/549236696?uo=4"
+    }
+  ]
+}

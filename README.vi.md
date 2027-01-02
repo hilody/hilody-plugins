@@ -61,10 +61,11 @@ Trước đây skin nằm ở [hilody/hilody-skins](https://github.com/hilody/hi
 | Vocaloid Lyrics Wiki | Không | Lời Vocaloid, CeVIO và Utaite kèm furigana và Romaji |
 | ZingMP3 | Không | Lời đồng bộ LRC, từng chữ nếu có (nhạc Việt) |
 
-### Phát nhạc trực tuyến — Streaming (26)
+### Phát nhạc trực tuyến — Streaming (27)
 
 | Plugin | Yêu cầu | Mô tả |
 | :--- | :--- | :--- |
+| Apple Music | Không | Chỉ xem bài hát, album, bảng xếp hạng và nghệ sĩ, có liên kết về Apple Music |
 | ASMR.one | Không | Kho ASMR & Drama CD kèm danh sách thư mục |
 | Audius | Không | MP3 320 kbps, tìm kiếm, khám phá, thể loại |
 | Bandcamp | Không | Khám phá nhạc Indie & điện tử, MP3 128 kbps |

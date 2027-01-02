@@ -16,7 +16,7 @@ function takesObject(plugin, file, input) {
   if (key && typeof input?.id !== 'string') throw new Error(`the app calls "${key}" with {"id": "…"}`);
 }
 
-function runScript(plugin, script, input, answer, { config = {}, storage = {}, globals = {} } = {}) {
+function runScript(plugin, script, input, answer, { config = {}, storage = {}, cacheStorage = null, globals = {} } = {}) {
   const calls = [];
   // For checks of single answers, which are not told whose they are.
   module.exports.lastSlug = path.basename(plugin);
@@ -28,7 +28,7 @@ function runScript(plugin, script, input, answer, { config = {}, storage = {}, g
     },
     localConfig: createLocalConfig(path.join(ROOT, plugin), config),
     localStorage: createLocalStorage(storage),
-    ...(hasCacheStorage(path.join(ROOT, plugin)) && { cacheStorage: createCacheStorage() }),
+    ...(hasCacheStorage(path.join(ROOT, plugin)) && { cacheStorage: cacheStorage || createCacheStorage() }),
     load: (name) => {
       const file = path.join(ROOT, plugin, 'src', name);
       // crypto.js is the host's: a test passes its stand-in as a global.

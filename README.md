@@ -61,10 +61,11 @@ Skins used to live in [hilody/hilody-skins](https://github.com/hilody/hilody-ski
 | Vocaloid Lyrics Wiki | None | Vocaloid, CeVIO and Utaite lyrics with ruby and Romaji |
 | ZingMP3 | None | Synced LRC, word-by-word when available (Vietnamese) |
 
-### Streaming (26)
+### Streaming (27)
 
 | Plugin | Setup | Notes |
 | :--- | :--- | :--- |
+| Apple Music | None | Browse-only Apple Music songs, albums, charts and artists with links to Apple Music |
 | ASMR.one | None | ASMR & Drama CD audio archive with folder tracklists |
 | Audius | None | MP3 320 kbps, search, explore, genres |
 | Bandcamp | None | Indie & electronic discovery, MP3 128 kbps |
